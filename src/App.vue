@@ -1,21 +1,29 @@
 <script setup lang="ts">
-  import { ref, watchEffect } from 'vue';
+  import { computed } from 'vue';
+  import ProbeLevel1 from './dev/ProbeLevel1.vue';
   import {
+    CConfigProvider,
     DENSITIES,
-    DEFAULT_DENSITY,
-    DEFAULT_THEME,
     THEMES,
     VERSION,
+    useDensity,
+    useTheme,
     type Density,
     type Theme,
   } from './index';
 
-  const theme = ref<Theme>(DEFAULT_THEME);
-  const density = ref<Density>(DEFAULT_DENSITY);
+  const { theme, setTheme, resetTheme } = useTheme();
+  const { density, setDensity } = useDensity();
 
-  watchEffect(() => {
-    document.documentElement.dataset.theme = theme.value;
-    document.documentElement.dataset.density = density.value;
+  // v-model targets: the composable refs are read-only by design, so the
+  // selectors go through the setters.
+  const themeModel = computed<Theme>({
+    get: () => theme.value,
+    set: setTheme,
+  });
+  const densityModel = computed<Density>({
+    get: () => density.value,
+    set: setDensity,
   });
 
   const SEMANTIC = ['primary', 'info', 'success', 'warning', 'error'] as const;
@@ -31,136 +39,175 @@
 </script>
 
 <template>
-  <main class="dev">
-    <header class="dev__head">
-      <div>
-        <h3 class="dev__title">Clyso UI Kit</h3>
+  <CConfigProvider>
+    <main class="dev">
+      <header class="dev__head">
+        <div>
+          <h3 class="dev__title">Clyso UI Kit</h3>
 
-        <p class="dev__meta mono-label">
-          v{{ VERSION }} · phase 3 · tokens and themes
-        </p>
-      </div>
+          <p class="dev__meta mono-label">
+            v{{ VERSION }} · phase 4 · CConfigProvider
+          </p>
+        </div>
 
-      <div class="dev__switchers">
-        <label class="dev__field">
-          <span class="mono-label">Theme</span>
+        <div class="dev__switchers">
+          <label class="dev__field">
+            <span class="mono-label">Theme</span>
 
-          <select
-            v-model="theme"
-            class="dev__select"
-          >
-            <option
-              v-for="t in THEMES"
-              :key="t"
-              :value="t"
+            <select
+              v-model="themeModel"
+              class="dev__select"
             >
-              {{ t }}
-            </option>
-          </select>
-        </label>
+              <option
+                v-for="t in THEMES"
+                :key="t"
+                :value="t"
+              >
+                {{ t }}
+              </option>
+            </select>
+          </label>
 
-        <label class="dev__field">
-          <span class="mono-label">Density</span>
+          <label class="dev__field">
+            <span class="mono-label">Density</span>
 
-          <select
-            v-model="density"
-            class="dev__select"
-          >
-            <option
-              v-for="d in DENSITIES"
-              :key="d"
-              :value="d"
+            <select
+              v-model="densityModel"
+              class="dev__select"
             >
-              {{ d }}
-            </option>
-          </select>
-        </label>
-      </div>
-    </header>
+              <option
+                v-for="d in DENSITIES"
+                :key="d"
+                :value="d"
+              >
+                {{ d }}
+              </option>
+            </select>
+          </label>
 
-    <section class="dev__section">
-      <p class="mono-label">Semantic colours</p>
-
-      <div class="dev__row">
-        <div
-          v-for="name in SEMANTIC"
-          :key="name"
-          class="swatch"
-        >
-          <span
-            class="swatch__chip"
-            :style="{ background: `var(--${name})` }"
-          ></span>
-
-          <span class="swatch__name mono">--{{ name }}</span>
+          <button
+            type="button"
+            class="dev__reset"
+            @click="resetTheme"
+          >
+            follow system
+          </button>
         </div>
-      </div>
-    </section>
+      </header>
 
-    <section class="dev__section">
-      <p class="mono-label">Surfaces</p>
+      <section class="dev__section">
+        <p class="mono-label">Semantic colours</p>
 
-      <div class="dev__row">
-        <div
-          v-for="name in SURFACES"
-          :key="name"
-          class="swatch"
-        >
-          <span
-            class="swatch__chip swatch__chip--bordered"
-            :style="{ background: `var(--${name})` }"
-          ></span>
+        <div class="dev__row">
+          <div
+            v-for="name in SEMANTIC"
+            :key="name"
+            class="swatch"
+          >
+            <span
+              class="swatch__chip"
+              :style="{ background: `var(--${name})` }"
+            ></span>
 
-          <span class="swatch__name mono">--{{ name }}</span>
+            <span class="swatch__name mono">--{{ name }}</span>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="dev__section">
-      <p class="mono-label">Typography</p>
+      <section class="dev__section">
+        <p class="mono-label">Surfaces</p>
 
-      <h1>NeueMachina h1</h1>
+        <div class="dev__row">
+          <div
+            v-for="name in SURFACES"
+            :key="name"
+            class="swatch"
+          >
+            <span
+              class="swatch__chip swatch__chip--bordered"
+              :style="{ background: `var(--${name})` }"
+            ></span>
 
-      <h3>NeueMachina h3</h3>
-
-      <p>Poppins — body text. Migrate Ceph clusters without downtime.</p>
-
-      <p class="mono">JetBrains Mono — 142 ops/s · 99.98% · tabular nums</p>
-    </section>
-
-    <section class="dev__section">
-      <p class="mono-label">Density tokens — {{ density }}</p>
-
-      <div class="dev__row">
-        <div
-          v-for="token in DENSITY_TOKENS"
-          :key="token"
-          class="dtoken"
-        >
-          <span class="dtoken__name mono">{{ token }}</span>
-
-          <span
-            class="dtoken__bar"
-            :style="{ height: `var(${token})` }"
-          ></span>
+            <span class="swatch__name mono">--{{ name }}</span>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="fauxinput">field sized by var(--d-input-h)</div>
-    </section>
+      <section class="dev__section">
+        <p class="mono-label">Typography</p>
 
-    <section class="dev__section">
-      <p class="mono-label">Pin classes — unaffected by the page theme</p>
+        <h1>NeueMachina h1</h1>
 
-      <div class="dev__row">
-        <div class="pinned pin-light">light</div>
+        <h3>NeueMachina h3</h3>
 
-        <div class="pinned pin-dark">dark</div>
+        <p>Poppins — body text. Migrate Ceph clusters without downtime.</p>
 
-        <div class="pinned pin-hc">hc</div>
-      </div>
-    </section>
-  </main>
+        <p class="mono">JetBrains Mono — 142 ops/s · 99.98% · tabular nums</p>
+      </section>
+
+      <section class="dev__section">
+        <p class="mono-label">Density tokens — {{ density }}</p>
+
+        <div class="dev__row">
+          <div
+            v-for="token in DENSITY_TOKENS"
+            :key="token"
+            class="dtoken"
+          >
+            <span class="dtoken__name mono">{{ token }}</span>
+
+            <span
+              class="dtoken__bar"
+              :style="{ height: `var(${token})` }"
+            ></span>
+          </div>
+        </div>
+
+        <div class="fauxinput">field sized by var(--d-input-h)</div>
+      </section>
+
+      <section class="dev__section">
+        <p class="mono-label">Injection — three levels below the provider</p>
+
+        <div class="dev__stack">
+          <ProbeLevel1 />
+        </div>
+      </section>
+
+      <section class="dev__section">
+        <p class="mono-label">Scoped provider — target="self", subtree only</p>
+
+        <div class="dev__row">
+          <CConfigProvider
+            v-for="scoped in THEMES"
+            :key="scoped"
+            :theme="scoped"
+            density="compact"
+            target="self"
+            class="scoped"
+          >
+            <p class="mono-label">{{ scoped }} · compact</p>
+
+            <ProbeLevel1 />
+
+            <div class="fauxinput">var(--d-input-h)</div>
+          </CConfigProvider>
+        </div>
+      </section>
+
+      <section class="dev__section">
+        <p class="mono-label">Pin classes — unaffected by the page theme</p>
+
+        <div class="dev__row">
+          <div class="pinned pin-light">light</div>
+
+          <div class="pinned pin-dark">dark</div>
+
+          <div class="pinned pin-hc">hc</div>
+        </div>
+      </section>
+    </main>
+  </CConfigProvider>
 </template>
 
 <style scoped>
@@ -278,6 +325,44 @@
     background: var(--input-bg-subtle);
     border: var(--bw-hair) solid var(--input-border);
     border-radius: var(--d-radius);
+  }
+
+  .dev__stack {
+    margin-top: var(--d-stack);
+  }
+
+  .dev__reset {
+    height: var(--d-input-h);
+    padding: 0 var(--d-input-px);
+    font-family: var(--font-mono);
+    font-size: var(--d-text-meta);
+    color: var(--fg-2);
+    cursor: pointer;
+    background: transparent;
+    border: var(--bw-hair) solid var(--input-border);
+    border-radius: var(--d-radius);
+  }
+
+  .dev__reset:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .dev__reset:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .scoped {
+    display: flex;
+    flex: 1 1 220px;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    color: var(--fg-1);
+    background: var(--bg);
+    border: var(--bw-hair) solid var(--card-border);
+    border-radius: var(--radius-md);
   }
 
   .pinned {

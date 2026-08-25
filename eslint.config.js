@@ -2,7 +2,7 @@ import pluginVue from 'eslint-plugin-vue';
 import vueTsEslintConfig from '@vue/eslint-config-typescript';
 import oxlint from 'eslint-plugin-oxlint';
 import skipFormatting from '@vue/eslint-config-prettier/skip-formatting';
-import importPlugin from 'eslint-plugin-import';
+import importPlugin from 'eslint-plugin-import-x';
 
 export default [
   {
@@ -23,7 +23,10 @@ export default [
   skipFormatting,
   {
     plugins: {
-      import: importPlugin,
+      // The maintained fork. eslint-plugin-import still calls
+      // sourceCode.getTokenOrCommentBefore, removed in ESLint 10, so its
+      // import/order rule throws the moment it has something to report.
+      'import-x': importPlugin,
     },
     rules: {
       'vue/html-button-has-type': [
@@ -75,7 +78,7 @@ export default [
         },
       ],
 
-      'import/order': [
+      'import-x/order': [
         'error',
         {
           groups: [
