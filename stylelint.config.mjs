@@ -1,4 +1,7 @@
 export default {
+  // Vendored from the design system — copied verbatim, never hand-edited,
+  // so our rules must not apply to it. See src/tokens/VENDORED.md.
+  ignoreFiles: ['src/tokens/colors_and_type.css'],
   extends: ['stylelint-config-recommended'],
   overrides: [
     {

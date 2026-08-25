@@ -1,0 +1,11 @@
+/*
+ * The library's single style entry point. Applications import this once:
+ *
+ *   import '@clyso/clyso-ui-kit/styles';
+ *
+ * Order matters: vendored design-system tokens first (they declare the fonts,
+ * the palette and the base element styles), density transcription second.
+ * Component styles are injected per-component by vite-plugin-lib-inject-css.
+ */
+@import '../tokens/colors_and_type.css';
+@import '../tokens/density.css';

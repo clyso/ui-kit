@@ -1,0 +1,823 @@
+/*
+ * CLYSO / MCB design system — color & type tokens
+ * --------------------------------------------------
+ * Pulled from clyso-ui-kit (css-colors.scss, fonts.scss, variables.scss),
+ * the MCB landing site (Tailwind theme), the docs-site theme overrides,
+ * and the operator-console direction in design/iss-225-vm-wizard.md.
+ *
+ * Two surfaces share the kit but read very differently:
+ *   • DEFAULT — light marketing / docs surface (Clyso green olive on white)
+ *   • [data-theme="dark"] / body.color-scheme-dark — dark operator console
+ *     (lime accent on navy, the load-bearing brand combo)
+ *
+ * Add `data-theme="dark"` to <html> or <body> to flip the palette.
+ */
+
+/* ─────────── Fonts (self-hosted, copied into /fonts) ─────────── */
+@font-face { font-family: "Poppins"; font-weight: 300; font-display: swap;
+  src: url("./fonts/Poppins-Light.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-weight: 400; font-display: swap;
+  src: url("./fonts/Poppins-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-weight: 500; font-display: swap;
+  src: url("./fonts/Poppins-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-weight: 600; font-display: swap;
+  src: url("./fonts/Poppins-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-weight: 700; font-display: swap;
+  src: url("./fonts/Poppins-Bold.ttf") format("truetype"); }
+@font-face { font-family: "NeueMachina"; font-weight: 400 700; font-display: swap;
+  src: url("./fonts/NeueMachina.woff2") format("woff2"); }
+
+/* JetBrains Mono — self-hosted variable webfont (SIL OFL 1.1, see fonts/JetBrainsMono-OFL.txt).
+   Single file covers the 100–800 weight axis; operator surfaces use 400/500/600.
+   Falls back to IBM Plex Mono / ui-monospace if unavailable. */
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap;
+  src: url("./fonts/JetBrainsMono.woff2") format("woff2"); }
+
+/* Source Sans 3 — self-hosted variable webfont (SIL OFL 1.1, see fonts/SourceSans3-OFL.txt).
+   The MARKETING sans: body/UI text on marketing collateral (landing pages, decks, booklets).
+   Product/UI + docs surfaces stay on Poppins (--font-sans). One file covers the 200–900 axis. */
+@font-face { font-family: "Source Sans 3"; font-weight: 200 900; font-display: swap;
+  src: url("./fonts/SourceSans3.woff2") format("woff2"); }
+
+:root {
+  /* ── Brand cores (always-on, theme-independent) ── */
+  --clyso-lime:        #d7ff84;  /* the load-bearing accent on dark */
+  --clyso-lime-2:      #eaf581;  /* lighter tint */
+  --clyso-lime-deep:   #b8de63;  /* hover/pressed on lime */
+  --clyso-olive:       #808f12;  /* primary on light surfaces */
+  --clyso-olive-deep:  #6b7a0e;
+  --clyso-olive-light: #c0cb72;
+  --clyso-navy-900:    #101b29;  /* the canonical CLYSO dark BG */
+  --clyso-navy-800:    #152236;
+  --clyso-navy-700:    #1a2d44;
+  --clyso-navy-600:    #243a54;
+  --clyso-deep:        #0c1520;  /* sub-navy / panel */
+  --clyso-bone:        #ddd2c0;  /* sculptural artwork backdrop */
+
+  /* ── Semantic colors — light theme (default) ── */
+  --primary:           var(--clyso-olive);
+  --primary-hover:     var(--clyso-olive-light);
+  --primary-pressed:   #95a403;
+  --accent:            var(--clyso-lime);
+  --on-primary:        #ffffff;       /* readable text on --primary (olive on light → white) */
+  --on-accent:         var(--clyso-navy-900); /* lime + navy across themes */
+
+  --info:    #0799a6;
+  --success: #179f57;
+  --warning: #f0a01f;
+  --error:   #d02f4f;
+
+  /* Semantic ink — darker, AA-on-tint counterparts for pill/badge text on light. */
+  --info-ink:    #0a7480;
+  --success-ink: #0d6e3b;
+  --warning-ink: #a16404;
+  --error-ink:   #a32340;
+
+  /* Semantic tint — low-alpha background fills for pills, banners, callouts. */
+  --info-tint:    rgba(7,153,166,0.14);
+  --success-tint: rgba(23,159,87,0.12);
+  --warning-tint: rgba(240,160,31,0.16);
+  --error-tint:   rgba(208,47,79,0.14);
+
+  /* Lag scale — the T3.5 distinctive primitive. Five stops applied across
+     chips, sparklines, status rows, maps. See preview/lag-primitive.html. */
+  --lag-good:      #c2d54f;
+  --lag-good-ink:  #4d5814;
+  --lag-good-tint: rgba(194,213,79,0.18);
+  --lag-fine:      #5a5e62;
+  --lag-fine-ink:  #2a3138;
+  --lag-fine-tint: rgba(94,98,102,0.10);
+  --lag-watch:     #c37b0c;
+  --lag-watch-ink: #8a560a;
+  --lag-watch-tint: rgba(195,123,12,0.15);
+  --lag-alarm:     #d02f4f;
+  --lag-alarm-ink: #a32340;
+  --lag-alarm-tint: rgba(208,47,79,0.15);
+  --lag-unknown:   #5a5e62;
+
+  --bg:        #f8f9fb;
+  --bg-elev:   #ffffff;
+  --bg-deep:   #efeff5;
+
+  --fg-1: #070b18;          /* primary text */
+  --fg-2: #333639;          /* body text */
+  --fg-3: #767c82;          /* muted / metadata */
+  --fg-disabled: #c2c2c2;
+
+  --border:        rgba(239, 239, 245, 1);
+  --border-strong: rgba(0, 0, 0, 0.12);
+  --line:          rgba(0, 0, 0, 0.06);
+
+  --card-bg:     #ffffff;
+  --card-border: #efeff5;
+
+  /* ── Interactive surfaces — input borders, hover overlays, focus rings.
+   * These collect the rgba one-offs that _lib.css used to inline. Each token
+   * has light / dark / hc values defined below so component CSS can stop
+   * spelling out alpha literals. */
+  --input-border:        rgba(0, 0, 0, 0.18);
+  --input-border-hover:  rgba(0, 0, 0, 0.32);
+  --input-bg-subtle:     #ffffff;
+  --hover-overlay:       rgba(0, 0, 0, 0.04);
+  --focus-ring:          0 0 0 3px rgba(128, 143, 18, 0.18);   /* olive tint on light */
+  --scrollbar-thumb:     rgba(0, 0, 0, 0.16);
+  --row-zebra:           rgba(0, 0, 0, 0.02);
+  --track-bg:            rgba(0, 0, 0, 0.16);  /* toggle / slider track on light */
+  --scrim:               rgba(0, 0, 0, 0.45);  /* modal/drawer backdrop */
+  --shadow-modal:        0 24px 64px rgba(0, 0, 0, 0.25);
+
+  /* ── Typography stacks ── */
+  --font-display: "NeueMachina", "Poppins", system-ui, sans-serif;
+  --font-sans:    "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    "JetBrains Mono", "IBM Plex Mono", ui-monospace,
+                  SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Marketing sans — body/UI text on marketing collateral (landing, decks, booklets).
+     Applied via [data-typeface="marketing"], which rebinds --font-sans for that subtree.
+     Product/UI + docs keep Poppins; headings stay NeueMachina; mono stays JetBrains Mono.
+     TO SWAP THE MARKETING FACE (e.g. to Noto Sans): change the first family below AND
+     self-host the replacement in /fonts (update the @font-face above). One-line change. */
+  --font-marketing: "Source Sans 3", "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Type ramp — display = NeueMachina (h1-h5), body = Poppins */
+  --fs-tiny:   10px;
+  --fs-2xs:    11px;     /* library nav, swatch-hex micro-labels */
+  --fs-xs:     12px;
+  --fs-sm:     13px;
+  --fs-base:   14px;     /* product / operator surfaces (default) */
+  --fs-md:     15px;     /* alias of --fs-prose; kept for back-compat */
+  --fs-prose:  15px;     /* prose surfaces — marketing, docs, foundation pages */
+  --fs-lg:     17px;
+  --fs-xl:     20px;
+  --fs-h5:     18px;
+  --fs-h4:     22px;
+  --fs-h3:     28px;
+  --fs-h2:     36px;
+  --fs-h1:     48px;
+  --fs-display: 64px;
+
+  /* Marketing/landing display scale — bigger than product ramp. Use on
+     hero h1, landing kickers, oversized statements. Product/docs surfaces
+     stay on --fs-h1..h5. See preview/typography.html for usage. */
+  --fs-mkt-h3:      30px;
+  --fs-mkt-h2:      44px;
+  --fs-mkt-h1:      64px;
+  --fs-mkt-display: 96px;
+
+  --lh-tight: 1.2;   /* @kind other */
+  --lh-snug:  1.35;  /* @kind other */
+  --lh-base:  1.6;   /* @kind other */
+
+  --tracking-loose:      0.14em;  /* eyebrow / mono labels (default) */
+  --tracking-mono-tight: 0.06em;  /* tighter eyebrow — pills, sub-meta, dense rows */
+  --tracking-pill:       0.08em;  /* pills, play buttons, mid-strength mono labels — added v0.4.1 */
+  --tracking-strong:     0.12em;  /* strong mono caps — verbs, gauge captions, "DEFAULT" markers — added v0.4.1 */
+  --tracking-tight:     -0.01em;  /* display headlines */
+  --tracking-mono:       0.04em;  /* small mono caps */
+  --tracking-wordmark:   0.18em;  /* CLYSO wordmark — brand-spec spacing */
+
+  /* ── Spacing (4px base unit, kit convention) ── */
+  --space-0:  0;
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-7:  32px;
+  --space-8:  40px;
+  --space-9:  56px;
+  --space-9b: 64px;       /* outer page padding — the common 64 that the numbered scale skips */
+  --space-10: 72px;
+  --space-12: 96px;
+
+  /* ── Radii (sharp; kit uses 4 / 2; wizard uses 1) ── */
+  --radius-0:    0px;     /* sharp — operator console */
+  --radius-1:    1px;     /* the wizard preference */
+  --radius-sm:   2px;
+  --radius-md:   4px;     /* default kit */
+  --radius-lg:   8px;     /* marketing cards */
+  --radius-xl:   12px;
+  --radius-2xl:  16px;
+  --radius-pill: 999px;   /* status tags only */
+
+  /* ── Border widths (exempt from the 4-px grid; weight ≠ rhythm) ──
+   * Use these for borders, dividers, and accent rails. 1.5 is reserved
+   * for SVG stroke-width on icons (see iconography). Nothing > 4px
+   * outside of focus rings; if you need more visual weight, use a fill. */
+  --bw-hair:   1px;
+  --bw-thin:   1.5px;     /* icon stroke only */
+  --bw-base:   2px;
+  --bw-accent: 3px;       /* left-rail / is-latest / status accents */
+  --bw-heavy:  4px;
+
+  /* ── Icon sizes (currentColor SVG, 24-grid, 1.5-stroke per README) ──
+   * Use these instead of inline width="N" / height="N" attributes.
+   * Smaller sizes inherit from 24-px artwork — scale, don't redesign. */
+  --ico-sm:  14px;        /* button + dense inline */
+  --ico-md:  16px;        /* default inline icon */
+  --ico-lg:  20px;        /* table rows · list items */
+  --ico-xl:  24px;        /* standalone · gallery · 1:1 with grid */
+
+  /* ── Shadows (soft on light, deep on dark) ── */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 24px -8px rgb(0 0 0 / 0.18);
+  --shadow-glow: 0 0 0 3px rgba(215, 255, 132, 0.18);
+
+  /* ── Glass / floating chrome (density toggle, theme toggle floating, terminal overlays) ──
+   * Two surfaces use a backdrop-blurred translucent panel; promote to tokens so
+   * they look identical and respond to theme. */
+  --glass-bg:     rgba(255, 255, 255, 0.92);
+  --glass-border: var(--border);
+  --glass-shadow: 0 4px 12px rgba(16, 27, 41, 0.08);
+  --glass-blur:   blur(8px);   /* @kind other */
+
+  /* ── Marketing glass — separate from chrome glass (added v0.4.3).
+   * Marketing surfaces use bone-tinted sticky chrome and white-tinted floating
+   * spec cards over photography. These are deliberately NOT --glass-* because
+   * they sit on imagery, not on the app shell. Only used in landing.html.
+   *
+   *   --mkt-glass-bone-bg    sticky nav on bone-coloured marketing surfaces
+   *   --mkt-glass-white-bg   floating spec cards over photography
+   *   --mkt-glass-blur       blur (heavier than chrome — content sits below) */
+  --mkt-glass-bone-bg:   rgba(221, 210, 192, 0.78);   /* clyso-bone @ 78% */
+  --mkt-glass-white-bg:  rgba(255, 255, 255, 0.85);
+  --mkt-glass-border:    rgba(0, 0, 0, 0.06);
+  --mkt-glass-blur:      blur(12px);   /* @kind other */
+
+  /* ── Publication / paper surface (T2.8) — print-ink constants, theme-independent
+   *    like the brand cores and the --lag-* scale. Long-form authored documents
+   *    (user guides, playbooks, whitepapers) print black-on-cream: dark screen
+   *    themes waste ink and collapse on B&W laser / photocopy / fax. Covers use
+   *    the brand surfaces (navy / bone / light) by audience; interiors always
+   *    use this paper palette. Mirrors the .a4 specimen in print-export.html
+   *    (T2.4), promoted to tokens now that publications are a real surface.
+   *    See preview/publications.html. */
+  --pub-paper:    #fffdf8;   /* the cream sheet */
+  --pub-paper-2:  #f7f6f0;   /* soft fill — callouts, stat tiles, table zebra */
+  --pub-paper-3:  #fafaf6;   /* softest fill — code / figure ground */
+  --pub-rule:     #d8d6cc;   /* hairline rules + borders on paper */
+  --pub-cell:     #e6e4dc;   /* table cell dividers */
+  --pub-ink-1:    #1a1a14;   /* primary ink — warm near-black */
+  --pub-ink-2:    #5a5b4f;   /* body ink */
+  --pub-ink-3:    #8c8c80;   /* muted / metadata ink */
+  --pub-olive:    #5a5b22;   /* olive reduced for print — greys cleanly on B&W */
+
+  /* ── Wireframe token family (templates.html and other low-fidelity
+   *    illustrative previews). These are deliberately separate from the
+   *    semantic ui tokens — they describe a CARTOON of UI, not real UI. */
+  --wf-bg:           #f5f6f7;  /* panel / aside / footer fills */
+  --wf-fill:         #e6e7ea;  /* default bar / divider / chip */
+  --wf-fill-strong:  #c8cacd;  /* stronger bar / label fill */
+  --wf-line:         #d6d8da;  /* 1px borders */
+  --wf-line-soft:    #f0f1f3;  /* row dividers */
+  --wf-text:         #8b9197;  /* placeholder / metadata text */
+  --wf-active:       #2b3346;  /* active nav / selected dark fill */
+  --wf-active-soft:  #6b7280;  /* secondary dark accent */
+
+  /* ── Motion ── */
+  --ease-precise: cubic-bezier(0.4, 0, 0.2, 1);   /* @kind other */
+  --dur-fast:   120ms;   /* @kind other */
+  --dur-base:   150ms;   /* @kind other */
+  --dur-slow:   250ms;   /* @kind other */
+
+  /* ── Code syntax & editor-chrome tokens ───────────────────────────────
+   * SINGLE SOURCE OF TRUTH for syntax highlighting across every consumer —
+   * the VitePress docs site, the product code viewer, and the playground.
+   * A TextMate/Shiki theme is GENERATED from these values, shipped at
+   * fonts/code-theme.light.json and fonts/code-theme.dark.json; nobody
+   * re-derives colors. preview/code.html consumes these variables directly.
+   *
+   * Two surfaces, mirroring the brand contract: warm solarized paper (light)
+   * and the deep-navy console (dark). The code bg is deliberately NOT the
+   * page bg — it is its own near-black/near-white ground.
+   *
+   * RESTRAINT. Syntax colors REUSE existing brand hues; no hue is invented:
+   *   gold  = keyword          (existing --code-keyword tone)
+   *   teal  = type/attribute   (the kit's --info)
+   *   blue  = function/builtin
+   *   olive/lime = string      (THE accent — the code surface's one-lime rule:
+   *                             the bright lime is reserved for STRING only)
+   *   red   = number/constant/invalid
+   *   amber = find-match       (the kit's --warning)
+   * Roles that don't need to be told apart deliberately share a value
+   * (identifier = variable = property = foreground). See the mapping table
+   * and per-color rationale in preview/code.html.
+   *
+   * CONTRAST. Every color is audited against its OWN code bg (not the page
+   * surface). Ratios + pass/fail live in preview/code.html. Comment and
+   * punctuation sit at the muted tier (>=3:1 legibility floor) by design;
+   * everything a reader must parse clears AA (4.5:1). Ratios noted inline. */
+  --code-bg:               #fbfaf6;   /* warm paper ground */
+  --code-bg-header:        #f4f1ea;   /* filename / actions strip */
+  --code-border:           var(--border);
+  --code-fg:               #101b29;   /* identifier · variable · property · member — foreground · 16.6:1 AAA */
+  --code-comment:          #6e6f66;   /* italic · muted · 4.9:1 AA */
+  --code-punctuation:      #5f6169;   /* delimiters · brackets · commas · 5.9:1 AA */
+  --code-operator:         #3d4046;   /* + - = := => != && · 9.9:1 AAA */
+  --code-keyword:          #806020;   /* keyword · storage.modifier · tag · md-heading · 5.6:1 AA */
+  --code-type:             #0a7480;   /* type / class name · attribute (teal = --info-ink) · 5.3:1 AA */
+  --code-function:         #2a4d8f;   /* function · builtin/support · md-link · 7.9:1 AAA */
+  --code-string:           #6b7a0e;   /* string · yaml value (olive-deep, the light accent) · 4.6:1 AA */
+  --code-string-escape:    #566411;   /* \n \t %s · regex · md inline-code/raw (deep olive) · 6.2:1 AA */
+  --code-number:           #b3324c;   /* number · language-constant true/false/null/nil · 5.8:1 AA */
+  --code-invalid:          #a32340;   /* invalid / error token · 7.0:1 AAA (6.3:1 on its tint) */
+  --code-invalid-bg:       rgba(208,47,79,0.12);   /* faint red wash behind an invalid token */
+  --code-gutter-fg:        #898778;   /* inactive line numbers · 3.5:1 muted (auxiliary) */
+  --code-gutter-active-fg: #54565c;   /* current line number · 7.0:1 AAA */
+  --code-selection-bg:     rgba(128,143,18,0.20);   /* olive-tinted text selection */
+  --code-line-highlight-bg: rgba(128,143,18,0.07);  /* active-line background */
+  --code-find-match-bg:    rgba(240,160,31,0.30);   /* search match (amber = --warning) */
+  --code-diff-add-bg:      rgba(128,143,18,0.10);   /* added-line ground */
+  --code-diff-add-fg:      #566411;                 /* + symbol · add gutter · 5.6:1 on add ground */
+  --code-diff-del-bg:      rgba(208,47,79,0.08);    /* removed-line ground */
+  --code-diff-del-fg:      #a32340;                 /* − symbol · del gutter · 6.3:1 on del ground */
+}
+
+/* ─────────── Dark theme — operator console / app shell ─────────── */
+:root[data-theme="dark"],
+body.color-scheme-dark,
+.theme-dark,
+.surface-dark {
+  --primary:         var(--clyso-lime);
+  --primary-hover:   #e0fca7;
+  --primary-pressed: #b9fa35;
+  --accent:          var(--clyso-lime);
+  --on-primary:      var(--clyso-navy-900); /* lime bg + navy ink — the load-bearing dark contract */
+  --on-accent:       var(--clyso-navy-900);
+
+  --info:    #4fc0da;
+  --success: #62e2b7;
+  --warning: #f2c97c;
+  --error:   #e87f7f;
+
+  /* Semantic ink on dark — soft variants for pill/badge text on navy tints. */
+  --info-ink:    #82d5ea;
+  --success-ink: #82ebbe;
+  --warning-ink: #f2c97c;
+  --error-ink:   #f0a0a0;
+
+  /* Semantic tint on dark — white-mixed soft fills. */
+  --info-tint:    rgba(79,192,218,0.14);
+  --success-tint: rgba(98,226,183,0.14);
+  --warning-tint: rgba(242,201,124,0.14);
+  --error-tint:   rgba(232,127,127,0.16);
+
+  /* Lag scale on dark — lime / soft amber / soft red. */
+  --lag-good:      #c2d54f;
+  --lag-good-ink:  #c2d54f;
+  --lag-good-tint: rgba(194,213,79,0.12);
+  --lag-fine:      rgba(255,255,255,0.5);
+  --lag-fine-ink:  rgba(255,255,255,0.7);
+  --lag-fine-tint: rgba(255,255,255,0.08);
+  --lag-watch:     #e89a3c;
+  --lag-watch-ink: #e89a3c;
+  --lag-watch-tint: rgba(232,154,60,0.14);
+  --lag-alarm:     #e87f7f;
+  --lag-alarm-ink: #e87f7f;
+  --lag-alarm-tint: rgba(232,127,127,0.14);
+  --lag-unknown:   rgba(255,255,255,0.45);
+
+  --bg:        var(--clyso-navy-900);
+  --bg-elev:   var(--clyso-navy-800);
+  --bg-deep:   var(--clyso-deep);
+
+  --fg-1: rgba(255, 255, 255, 0.92);
+  --fg-2: rgba(255, 255, 255, 0.78);
+  --fg-3: rgba(255, 255, 255, 0.52);
+  --fg-disabled: rgba(255, 255, 255, 0.32);
+
+  --border:        rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --line:          rgba(255, 255, 255, 0.06);
+
+  --card-bg:     var(--clyso-navy-800);
+  --card-border: rgba(255, 255, 255, 0.08);
+
+  /* Interactive surfaces on dark */
+  --input-border:        rgba(255, 255, 255, 0.12);
+  --input-border-hover:  rgba(255, 255, 255, 0.24);
+  --input-bg-subtle:     rgba(255, 255, 255, 0.04);
+  --hover-overlay:       rgba(255, 255, 255, 0.04);
+  --focus-ring:          0 0 0 3px rgba(215, 255, 132, 0.20);  /* lime tint on dark */
+  --scrollbar-thumb:     rgba(255, 255, 255, 0.16);
+  --row-zebra:           rgba(255, 255, 255, 0.03);
+  --track-bg:            rgba(255, 255, 255, 0.12);
+  --scrim:               rgba(0, 0, 0, 0.45);
+  --shadow-modal:        0 24px 64px rgba(0, 0, 0, 0.6);
+
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.4), -4px 0 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+
+  /* Glass on dark — semi-opaque navy with blur */
+  --glass-bg:     rgba(20, 32, 50, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+
+  /* ── Code tokens — dark console surface (see :root for the full contract) ──
+   * Bright lime is the STRING accent and nothing else; the deep lime carries
+   * escapes + inline raw so a page of `code` spans doesn't turn into a lime
+   * wall. Selection is a cool navy lift, chosen so no accent sits on itself. */
+  --code-bg:               #04070d;   /* the deep near-black console ground */
+  --code-bg-header:        rgba(255,255,255,0.02);
+  --code-border:           rgba(255,255,255,0.06);
+  --code-fg:               rgba(255,255,255,0.92);   /* identifier · variable · property · 16.9:1 AAA */
+  --code-comment:          rgba(255,255,255,0.45);   /* italic · muted · 4.5:1 AA */
+  --code-punctuation:      rgba(255,255,255,0.55);   /* delimiters · 6.2:1 AA */
+  --code-operator:         rgba(255,255,255,0.75);   /* operators · 11.2:1 AAA */
+  --code-keyword:          #f0c674;   /* keyword · storage.modifier · tag · md-heading · 12.5:1 AAA */
+  --code-type:             #4fc0da;   /* type / class · attribute (teal = --info) · 9.5:1 AAA */
+  --code-function:         #82a4d4;   /* function · builtin · md-link · 7.9:1 AAA */
+  --code-string:           #d7ff84;   /* string · yaml value — THE bright lime accent · 17.8:1 AAA */
+  --code-string-escape:    #b8de63;   /* escapes · regex · md raw (lime-deep) · 13.1:1 AAA */
+  --code-number:           #e87f7f;   /* number · language-constant · 7.5:1 AAA */
+  --code-invalid:          #f0a0a0;   /* invalid / error token · 9.8:1 AAA */
+  --code-invalid-bg:       rgba(232,127,127,0.14);
+  --code-gutter-fg:        rgba(255,255,255,0.40);   /* inactive line numbers · 3.7:1 muted */
+  --code-gutter-active-fg: rgba(255,255,255,0.70);   /* current line number · 9.8:1 AAA */
+  --code-selection-bg:     rgba(126,160,208,0.32);   /* cool navy lift — no accent-on-accent */
+  --code-line-highlight-bg: rgba(255,255,255,0.045);
+  --code-find-match-bg:    rgba(242,201,124,0.26);   /* soft amber */
+  --code-diff-add-bg:      rgba(215,255,132,0.07);
+  --code-diff-add-fg:      #d7ff84;                  /* + symbol · add gutter · 15.9:1 on add ground */
+  --code-diff-del-bg:      rgba(232,127,127,0.08);
+  --code-diff-del-fg:      #e87f7f;                  /* − symbol · del gutter · 6.9:1 on del ground */
+}
+
+/* ─────────── High-contrast theme — AAA, color-blind safe, NOC-friendly ───────────
+ * Manual toggle via [data-theme="hc"] OR auto-trigger when the OS asks for more
+ * contrast. Both paths apply the same token block. */
+:root[data-theme="hc"],
+body.color-scheme-hc,
+.theme-hc,
+.surface-hc {
+  --primary:         #ffd60a;
+  --primary-hover:   #ffd60a;
+  --primary-pressed: #ffd60a;
+  --accent:          #ffd60a;
+  --on-primary:      #000814;
+  --on-accent:       #000814;
+
+  --info:    #ffd60a;
+  --success: #ffd60a;
+  --warning: #ffd60a;
+  --error:   #ffd60a;
+
+  --info-ink:    #ffd60a;
+  --success-ink: #ffd60a;
+  --warning-ink: #ffd60a;
+  --error-ink:   #ffd60a;
+
+  /* HC tints — transparent. HC uses solid borders + yellow accents, not tints. */
+  --info-tint:    transparent;
+  --success-tint: transparent;
+  --warning-tint: transparent;
+  --error-tint:   transparent;
+
+  /* Lag scale on HC — collapse to yellow + white, redundancy via shape. */
+  --lag-good:      var(--accent);
+  --lag-good-ink:  var(--accent);
+  --lag-good-tint: transparent;
+  --lag-fine:      #fff;
+  --lag-fine-ink:  #fff;
+  --lag-fine-tint: transparent;
+  --lag-watch:     var(--accent);
+  --lag-watch-ink: var(--accent);
+  --lag-watch-tint: transparent;
+  --lag-alarm:     var(--accent);
+  --lag-alarm-ink: var(--accent);
+  --lag-alarm-tint: transparent;
+  --lag-unknown:   #fff;
+
+  --bg:        #000814;
+  --bg-elev:   #000814;
+  --bg-deep:   #000814;
+
+  --fg-1: #ffffff;
+  --fg-2: #ffffff;
+  --fg-3: #ffffff;
+  --fg-disabled: #ffffff;
+
+  --border:        #ffffff;
+  --border-strong: #ffffff;
+  --line:          #ffffff;
+
+  --card-bg:     #000814;
+  --card-border: #ffffff;
+
+  /* Interactive surfaces on HC — collapse to solid white + yellow accent */
+  --input-border:        #ffffff;
+  --input-border-hover:  #ffd60a;
+  --input-bg-subtle:     #000814;
+  --hover-overlay:       transparent;
+  --focus-ring:          0 0 0 3px #ffd60a;
+  --scrollbar-thumb:     #ffd60a;
+  --row-zebra:           transparent;
+  --track-bg:            #ffffff;
+  --scrim:               #000814;            /* HC: solid backdrop, no transparency */
+  --shadow-modal:        0 0 0 var(--bw-base) #ffd60a;
+
+  --shadow-sm: 0 0 0 1px #000814;
+  --shadow-md: 0 0 0 2px #ffd60a;
+  --shadow-lg: 0 0 0 2px #ffd60a;
+  --shadow-glow: 0 0 0 3px #ffd60a;
+
+  /* Glass on HC — opaque, hard yellow border */
+  --glass-bg:     #000814;
+  --glass-border: #ffd60a;
+  --glass-shadow: 0 0 0 1px #000814, 0 4px 16px rgba(0, 0, 0, 0.5);
+
+  /* Code tokens — high-contrast: collapse to yellow accent + white on black,
+   * so a consumer's code viewer stays usable under forced/AAA contrast. */
+  --code-bg: #000814; --code-bg-header: #000814; --code-border: #ffffff;
+  --code-fg: #ffffff; --code-comment: #ffffff; --code-punctuation: #ffffff; --code-operator: #ffffff;
+  --code-keyword: #ffd60a; --code-type: #ffffff; --code-function: #ffffff;
+  --code-string: #ffd60a; --code-string-escape: #ffd60a; --code-number: #ffffff;
+  --code-invalid: #ffd60a; --code-invalid-bg: transparent;
+  --code-gutter-fg: #ffffff; --code-gutter-active-fg: #ffd60a;
+  --code-selection-bg: #ffd60a; --code-line-highlight-bg: transparent; --code-find-match-bg: #ffd60a;
+  --code-diff-add-bg: transparent; --code-diff-add-fg: #ffd60a;
+  --code-diff-del-bg: transparent; --code-diff-del-fg: #ffffff;
+}
+
+/* Auto-apply HC when the OS asks for more contrast. Targets plain :root so the
+ * tokens register as design-system tokens; every manual theme selector
+ * (:root[data-theme="…"], body.color-scheme-*, .theme-*, .surface-*) has higher
+ * specificity, so an explicit user choice always overrides this auto block. */
+@media (prefers-contrast: more) {
+  :root {
+    --primary:         #ffd60a;
+    --primary-hover:   #ffd60a;
+    --primary-pressed: #ffd60a;
+    --accent:          #ffd60a;
+    --on-primary:      #000814;
+    --on-accent:       #000814;
+
+    --info:    #ffd60a;
+    --success: #ffd60a;
+    --warning: #ffd60a;
+    --error:   #ffd60a;
+
+    --info-ink:    #ffd60a;
+    --success-ink: #ffd60a;
+    --warning-ink: #ffd60a;
+    --error-ink:   #ffd60a;
+
+    --bg:        #000814;
+    --bg-elev:   #000814;
+    --bg-deep:   #000814;
+
+    --fg-1: #ffffff;
+    --fg-2: #ffffff;
+    --fg-3: #ffffff;
+    --fg-disabled: #ffffff;
+
+    --border:        #ffffff;
+    --border-strong: #ffffff;
+    --line:          #ffffff;
+
+    --card-bg:     #000814;
+    --card-border: #ffffff;
+
+    --shadow-sm: 0 0 0 1px #000814;
+    --shadow-md: 0 0 0 2px #ffd60a;
+    --shadow-lg: 0 0 0 2px #ffd60a;
+    --shadow-glow: 0 0 0 3px #ffd60a;
+
+    /* Code tokens — auto-HC mirror of the explicit [data-theme="hc"] set. */
+    --code-bg: #000814; --code-bg-header: #000814; --code-border: #ffffff;
+    --code-fg: #ffffff; --code-comment: #ffffff; --code-punctuation: #ffffff; --code-operator: #ffffff;
+    --code-keyword: #ffd60a; --code-type: #ffffff; --code-function: #ffffff;
+    --code-string: #ffd60a; --code-string-escape: #ffd60a; --code-number: #ffffff;
+    --code-invalid: #ffd60a; --code-invalid-bg: transparent;
+    --code-gutter-fg: #ffffff; --code-gutter-active-fg: #ffd60a;
+    --code-selection-bg: #ffd60a; --code-line-highlight-bg: transparent; --code-find-match-bg: #ffd60a;
+    --code-diff-add-bg: transparent; --code-diff-add-fg: #ffd60a;
+    --code-diff-del-bg: transparent; --code-diff-del-fg: #ffffff;
+  }
+}
+
+/* ─────────── Semantic element styles ─────────── */
+html, body {
+  font-family: var(--font-sans);
+  font-size:   var(--fs-base);
+  line-height: var(--lh-base);
+  color:       var(--fg-1);
+  background:  var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family:    var(--font-display);
+  font-weight:    600;
+  line-height:    var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  margin: 0 0 var(--space-3);
+}
+h1 { font-size: var(--fs-h1); font-weight: 700; }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+h4 { font-size: var(--fs-h4); }
+h5 { font-size: var(--fs-h5); }
+
+.display { font-family: var(--font-display); font-size: var(--fs-display);
+  font-weight: 700; letter-spacing: var(--tracking-tight); line-height: 1.05; }
+
+p, .body { font-family: var(--font-sans); font-size: var(--fs-base);
+  line-height: var(--lh-base); color: var(--fg-2); margin: 0 0 var(--space-3); }
+.body-sm { font-size: var(--fs-sm); }
+.body-lg { font-size: var(--fs-lg); }
+
+.eyebrow, .mono-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-loose);
+  color: var(--fg-3);
+  font-weight: 600;
+}
+
+code, kbd, .mono, pre {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum", "ss01";
+  font-variant-numeric: tabular-nums;
+}
+
+a { color: var(--primary); text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-precise); }
+a:hover { color: var(--primary-hover); }
+
+/* ─────────── Surface contract ───────────
+ * Every page declares its content type with `data-surface` on <body>:
+ *   data-surface="product"   product UI / operator console / dashboards (default; 14px body)
+ *   data-surface="prose"     marketing, docs, foundation pages (15px body, looser line-height)
+ * Composes orthogonally with data-theme (light/dark/hc). New pages MUST set this. */
+[data-surface="prose"] {
+  font-size: var(--fs-prose);
+}
+[data-surface="prose"] p,
+[data-surface="prose"] .body {
+  font-size: var(--fs-prose);
+  line-height: var(--lh-base);
+}
+
+/* Marketing collateral (landing pages, decks, booklets) renders body/UI text in the
+ * marketing sans; product + docs surfaces keep Poppins. Add data-typeface="marketing"
+ * to <body>. Rebinds --font-sans only — headings stay NeueMachina, mono stays JetBrains Mono. */
+[data-typeface="marketing"] {
+  --font-sans: var(--font-marketing);
+}
+
+::selection { background: var(--accent); color: var(--clyso-navy-900); }
+
+/* ─────────── PIN classes ───────────
+ * Lock a block to a specific surface's full token set regardless of the page
+ * theme. Use these on any showcase / specimen / illustrative block whose
+ * appearance should NOT change when the visitor flips the page theme.
+ *
+ *   <div class="card pin-light">…</div>   always looks light
+ *   <div class="card pin-dark">…</div>    always looks dark
+ *   <div class="card pin-hc">…</div>      always looks HC
+ *
+ * The block's descendants resolve var(--fg-*), var(--bg), var(--success), etc.
+ * against the PINNED values, not the page theme. This is the canonical way to
+ * build a side-by-side "this is what light looks like / this is what dark looks
+ * like" demo: drop one of each pin class.
+ *
+ * Pin classes set surface bg + fg + full semantic token suite. They do not
+ * apply padding/radius/border — those stay on the block's component class.
+ */
+.pin-light {
+  background:        #f8f9fb;
+  color:             #070b18;
+  --bg:              #f8f9fb;
+  --bg-elev:         #ffffff;
+  --bg-deep:         #efeff5;
+  --fg-1:            #070b18;
+  --fg-2:            #333639;
+  --fg-3:            #767c82;
+  --fg-disabled:     #c2c2c2;
+  --border:          #efeff5;
+  --border-strong:   rgba(0, 0, 0, 0.12);
+  --line:            rgba(0, 0, 0, 0.06);
+  --card-bg:         #ffffff;
+  --card-border:     #efeff5;
+  --primary:         var(--clyso-olive);
+  --primary-hover:   var(--clyso-olive-light);
+  --accent:          var(--clyso-lime);
+  --on-primary:      #ffffff;
+  --on-accent:       var(--clyso-navy-900);
+  --info:    #0799a6;  --info-ink:    #0a7480;  --info-tint:    rgba(7,153,166,0.14);
+  --success: #179f57;  --success-ink: #0d6e3b;  --success-tint: rgba(23,159,87,0.12);
+  --warning: #f0a01f;  --warning-ink: #a16404;  --warning-tint: rgba(240,160,31,0.16);
+  --error:   #d02f4f;  --error-ink:   #a32340;  --error-tint:   rgba(208,47,79,0.14);
+  --lag-good:  #c2d54f; --lag-good-ink:  #4d5814; --lag-good-tint:  rgba(194,213,79,0.18);
+  --lag-fine:  #5a5e62; --lag-fine-ink:  #2a3138; --lag-fine-tint:  rgba(94,98,102,0.10);
+  --lag-watch: #c37b0c; --lag-watch-ink: #8a560a; --lag-watch-tint: rgba(195,123,12,0.15);
+  --lag-alarm: #d02f4f; --lag-alarm-ink: #a32340; --lag-alarm-tint: rgba(208,47,79,0.15);
+  --lag-unknown: #5a5e62;
+  --input-border: rgba(0,0,0,0.18); --input-border-hover: rgba(0,0,0,0.32);
+  --input-bg-subtle: #ffffff; --hover-overlay: rgba(0,0,0,0.04);
+  --focus-ring: 0 0 0 3px rgba(128,143,18,0.18);
+  --scrollbar-thumb: rgba(0,0,0,0.16); --row-zebra: rgba(0,0,0,0.02); --track-bg: rgba(0,0,0,0.16);
+  --scrim: rgba(0,0,0,0.45); --shadow-modal: 0 24px 64px rgba(0,0,0,0.25);
+  --code-bg: #fbfaf6; --code-bg-header: #f4f1ea; --code-border: #efeff5;
+  --code-fg: #101b29; --code-comment: #6e6f66; --code-punctuation: #5f6169; --code-operator: #3d4046;
+  --code-keyword: #806020; --code-type: #0a7480; --code-function: #2a4d8f;
+  --code-string: #6b7a0e; --code-string-escape: #566411; --code-number: #b3324c;
+  --code-invalid: #a32340; --code-invalid-bg: rgba(208,47,79,0.12);
+  --code-gutter-fg: #898778; --code-gutter-active-fg: #54565c;
+  --code-selection-bg: rgba(128,143,18,0.20); --code-line-highlight-bg: rgba(128,143,18,0.07); --code-find-match-bg: rgba(240,160,31,0.30);
+  --code-diff-add-bg: rgba(128,143,18,0.10); --code-diff-add-fg: #566411;
+  --code-diff-del-bg: rgba(208,47,79,0.08); --code-diff-del-fg: #a32340;
+}
+.pin-dark {
+  background:        var(--clyso-navy-900);
+  color:             rgba(255, 255, 255, 0.92);
+  --bg:              var(--clyso-navy-900);
+  --bg-elev:         var(--clyso-navy-800);
+  --bg-deep:         var(--clyso-deep);
+  --fg-1:            rgba(255, 255, 255, 0.92);
+  --fg-2:            rgba(255, 255, 255, 0.78);
+  --fg-3:            rgba(255, 255, 255, 0.52);
+  --fg-disabled:     rgba(255, 255, 255, 0.32);
+  --border:          rgba(255, 255, 255, 0.08);
+  --border-strong:   rgba(255, 255, 255, 0.16);
+  --line:            rgba(255, 255, 255, 0.06);
+  --card-bg:         var(--clyso-navy-800);
+  --card-border:     rgba(255, 255, 255, 0.08);
+  --primary:         var(--clyso-lime);
+  --primary-hover:   #e0fca7;
+  --accent:          var(--clyso-lime);
+  --on-primary:      var(--clyso-navy-900);
+  --on-accent:       var(--clyso-navy-900);
+  --info:    #4fc0da;  --info-ink:    #82d5ea;  --info-tint:    rgba(79,192,218,0.14);
+  --success: #62e2b7;  --success-ink: #82ebbe;  --success-tint: rgba(98,226,183,0.14);
+  --warning: #f2c97c;  --warning-ink: #f2c97c;  --warning-tint: rgba(242,201,124,0.14);
+  --error:   #e87f7f;  --error-ink:   #f0a0a0;  --error-tint:   rgba(232,127,127,0.16);
+  --lag-good:  #c2d54f; --lag-good-ink:  #c2d54f; --lag-good-tint:  rgba(194,213,79,0.12);
+  --lag-fine:  rgba(255,255,255,0.5); --lag-fine-ink: rgba(255,255,255,0.7); --lag-fine-tint: rgba(255,255,255,0.08);
+  --lag-watch: #e89a3c; --lag-watch-ink: #e89a3c; --lag-watch-tint: rgba(232,154,60,0.14);
+  --lag-alarm: #e87f7f; --lag-alarm-ink: #e87f7f; --lag-alarm-tint: rgba(232,127,127,0.14);
+  --lag-unknown: rgba(255,255,255,0.45);
+  --input-border: rgba(255,255,255,0.12); --input-border-hover: rgba(255,255,255,0.24);
+  --input-bg-subtle: rgba(255,255,255,0.04); --hover-overlay: rgba(255,255,255,0.04);
+  --focus-ring: 0 0 0 3px rgba(215,255,132,0.20);
+  --scrollbar-thumb: rgba(255,255,255,0.16); --row-zebra: rgba(255,255,255,0.03); --track-bg: rgba(255,255,255,0.12);
+  --scrim: rgba(0,0,0,0.45); --shadow-modal: 0 24px 64px rgba(0,0,0,0.6);
+  --code-bg: #04070d; --code-bg-header: rgba(255,255,255,0.02); --code-border: rgba(255,255,255,0.06);
+  --code-fg: rgba(255,255,255,0.92); --code-comment: rgba(255,255,255,0.45); --code-punctuation: rgba(255,255,255,0.55); --code-operator: rgba(255,255,255,0.75);
+  --code-keyword: #f0c674; --code-type: #4fc0da; --code-function: #82a4d4;
+  --code-string: #d7ff84; --code-string-escape: #b8de63; --code-number: #e87f7f;
+  --code-invalid: #f0a0a0; --code-invalid-bg: rgba(232,127,127,0.14);
+  --code-gutter-fg: rgba(255,255,255,0.40); --code-gutter-active-fg: rgba(255,255,255,0.70);
+  --code-selection-bg: rgba(126,160,208,0.32); --code-line-highlight-bg: rgba(255,255,255,0.045); --code-find-match-bg: rgba(242,201,124,0.26);
+  --code-diff-add-bg: rgba(215,255,132,0.07); --code-diff-add-fg: #d7ff84;
+  --code-diff-del-bg: rgba(232,127,127,0.08); --code-diff-del-fg: #e87f7f;
+}
+.pin-hc {
+  background:        #000814;
+  color:             #ffffff;
+  --bg:              #000814;
+  --bg-elev:         #000814;
+  --bg-deep:         #000814;
+  --fg-1:            #ffffff;
+  --fg-2:            #ffffff;
+  --fg-3:            #ffffff;
+  --fg-disabled:     #ffffff;
+  --border:          #ffffff;
+  --border-strong:   #ffffff;
+  --line:            #ffffff;
+  --card-bg:         #000814;
+  --card-border:     #ffffff;
+  --primary:         #ffd60a;
+  --primary-hover:   #ffd60a;
+  --accent:          #ffd60a;
+  --on-primary:      #000814;
+  --on-accent:       #000814;
+  --info:    #ffd60a;  --info-ink:    #ffd60a;  --info-tint:    transparent;
+  --success: #ffd60a;  --success-ink: #ffd60a;  --success-tint: transparent;
+  --warning: #ffd60a;  --warning-ink: #ffd60a;  --warning-tint: transparent;
+  --error:   #ffd60a;  --error-ink:   #ffd60a;  --error-tint:   transparent;
+  --lag-good:  #ffd60a; --lag-good-ink:  #ffd60a; --lag-good-tint:  transparent;
+  --lag-fine:  #ffffff; --lag-fine-ink:  #ffffff; --lag-fine-tint:  transparent;
+  --lag-watch: #ffd60a; --lag-watch-ink: #ffd60a; --lag-watch-tint: transparent;
+  --lag-alarm: #ffd60a; --lag-alarm-ink: #ffd60a; --lag-alarm-tint: transparent;
+  --lag-unknown: #ffffff;
+  --input-border: #ffffff; --input-border-hover: #ffd60a;
+  --input-bg-subtle: #000814; --hover-overlay: transparent;
+  --focus-ring: 0 0 0 3px #ffd60a;
+  --scrollbar-thumb: #ffd60a; --row-zebra: transparent; --track-bg: #ffffff;
+  --scrim: #000814; --shadow-modal: 0 0 0 2px #ffd60a;
+  --code-bg: #000814; --code-bg-header: #000814; --code-border: #ffffff;
+  --code-fg: #ffffff; --code-comment: #ffffff; --code-punctuation: #ffffff; --code-operator: #ffffff;
+  --code-keyword: #ffd60a; --code-type: #ffffff; --code-function: #ffffff;
+  --code-string: #ffd60a; --code-string-escape: #ffd60a; --code-number: #ffffff;
+  --code-invalid: #ffd60a; --code-invalid-bg: transparent;
+  --code-gutter-fg: #ffffff; --code-gutter-active-fg: #ffd60a;
+  --code-selection-bg: #ffd60a; --code-line-highlight-bg: transparent; --code-find-match-bg: #ffd60a;
+  --code-diff-add-bg: transparent; --code-diff-add-fg: #ffd60a;
+  --code-diff-del-bg: transparent; --code-diff-del-fg: #ffffff;
+}

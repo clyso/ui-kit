@@ -23,7 +23,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "rimraf dist && vite build && vue-tsc -p tsconfig.json",
+    "build": "rimraf dist && vite build && vue-tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "lint:types": "vue-tsc -p tsconfig.app.json --noEmit",
     "lint:eslint": "eslint --no-fix --max-warnings 0",
     "lint:oxlint": "oxlint . -D correctness",
@@ -34,7 +34,9 @@
     "fix:stylelint": "stylelint \"src/**/*.{vue,css}\" --allow-empty-input --fix",
     "fix:prettier": "prettier --write src/",
     "lint": "run-s \"lint:*\"",
-    "fix": "run-s \"fix:*\""
+    "fix": "run-s \"fix:*\"",
+    "tokens:check": "node scripts/check-tokens.mjs",
+    "tokens:hash": "node scripts/check-tokens.mjs --print"
   },
   "peerDependencies": {
     "vue": "^3.5.41"
@@ -61,7 +63,6 @@
     "typescript": "~6.0.3",
     "vite": "^8.2.2",
     "vite-plugin-lib-inject-css": "^2.2.2",
-    "vite-plugin-static-copy": "^4.1.1",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vue": "^3.5.41",
     "vue-eslint-parser": "^10.2.0",
