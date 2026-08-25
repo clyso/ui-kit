@@ -12,7 +12,8 @@
     "**/*.css"
   ],
   "files": [
-    "dist"
+    "dist",
+    "COMPONENTS.md"
   ],
   "exports": {
     ".": {
@@ -25,6 +26,7 @@
     "dev": "vite",
     "build": "rimraf dist && vite build && vue-tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "lint:types": "vue-tsc -p tsconfig.app.json --noEmit",
+    "lint:docs": "node scripts/gen-components-doc.mjs --check",
     "lint:eslint": "eslint --no-fix --max-warnings 0",
     "lint:oxlint": "oxlint . -D correctness",
     "lint:stylelint": "stylelint \"src/**/*.{vue,css}\" --allow-empty-input",
@@ -37,7 +39,8 @@
     "fix": "run-s \"fix:*\"",
     "tokens:check": "node scripts/check-tokens.mjs",
     "tokens:hash": "node scripts/check-tokens.mjs --print",
-    "test:unit": "vitest"
+    "test:unit": "vitest",
+    "docs:components": "node scripts/gen-components-doc.mjs"
   },
   "peerDependencies": {
     "vue": "^3.5.41"
@@ -71,6 +74,7 @@
     "vite-plugin-vue-devtools": "^8.2.1",
     "vitest": "^4.1.11",
     "vue": "^3.5.41",
+    "vue-component-meta": "^3.3.11",
     "vue-eslint-parser": "^10.2.0",
     "vue-tsc": "^3.3.11"
   }
