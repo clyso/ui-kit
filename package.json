@@ -1,0 +1,68 @@
+{
+  "name": "@clyso/clyso-ui-kit",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "packageManager": "yarn@4.6.0",
+  "description": "Clyso Vue 3 Component Library. Implements the CLYSO Design System. Uses TypeScript.",
+  "author": "Clyso GmbH",
+  "type": "module",
+  "module": "./dist/clyso-ui-kit.es.js",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/clyso-ui-kit.es.js"
+    },
+    "./styles": "./dist/styles/index.css"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "rimraf dist && vite build && vue-tsc -p tsconfig.json",
+    "lint:types": "vue-tsc -p tsconfig.app.json --noEmit",
+    "lint:eslint": "eslint --no-fix --max-warnings 0",
+    "lint:oxlint": "oxlint . -D correctness",
+    "lint:stylelint": "stylelint \"src/**/*.{vue,css}\" --allow-empty-input",
+    "lint:prettier": "prettier --check src/",
+    "fix:eslint": "eslint . --fix",
+    "fix:oxlint": "oxlint . --fix -D correctness",
+    "fix:stylelint": "stylelint \"src/**/*.{vue,css}\" --allow-empty-input --fix",
+    "fix:prettier": "prettier --write src/",
+    "lint": "run-s \"lint:*\"",
+    "fix": "run-s \"fix:*\""
+  },
+  "peerDependencies": {
+    "vue": "^3.5.12"
+  },
+  "devDependencies": {
+    "@tsconfig/node20": "^20.1.4",
+    "@types/node": "^20.17.6",
+    "@vitejs/plugin-vue": "^5.1.4",
+    "@vue/eslint-config-prettier": "^10.1.0",
+    "@vue/eslint-config-typescript": "^14.1.3",
+    "@vue/tsconfig": "^0.5.1",
+    "eslint": "^9.14.0",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-oxlint": "^0.11.0",
+    "eslint-plugin-vue": "^9.30.0",
+    "npm-run-all2": "^7.0.1",
+    "oxlint": "^0.11.0",
+    "postcss-html": "^1.7.0",
+    "prettier": "^3.3.3",
+    "rimraf": "^5.0.1",
+    "stylelint": "^16.10.0",
+    "stylelint-config-recommended-vue": "^1.5.0",
+    "typescript": "~5.6.3",
+    "vite": "^5.4.10",
+    "vite-plugin-lib-inject-css": "^2.1.0",
+    "vite-plugin-static-copy": "^0.17.0",
+    "vite-plugin-vue-devtools": "^7.5.4",
+    "vue": "^3.5.12",
+    "vue-tsc": "^v2.1.10"
+  }
+}
