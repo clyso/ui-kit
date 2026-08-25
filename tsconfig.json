@@ -14,6 +14,7 @@
     "declaration": true,
     "emitDeclarationOnly": true,
     "declarationDir": "./dist/types",
+    "rootDir": "./src",
     "isolatedModules": true,
     "skipLibCheck": true,
     "types": ["vite/client"]

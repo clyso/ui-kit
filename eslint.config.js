@@ -19,7 +19,7 @@ export default [
   ...pluginVue.configs['flat/essential'],
   ...vueTsEslintConfig(),
 
-  oxlint.configs['flat/recommended'],
+  ...oxlint.configs['flat/recommended'],
   skipFormatting,
   {
     plugins: {
@@ -45,7 +45,7 @@ export default [
           },
         },
       ],
-      'vue/component-tags-order': [
+      'vue/block-order': [
         'error',
         { order: ['script', 'template', 'style'] },
       ],

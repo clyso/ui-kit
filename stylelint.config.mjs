@@ -1,5 +1,11 @@
 export default {
-  extends: ['stylelint-config-recommended-vue'],
+  extends: ['stylelint-config-recommended'],
+  overrides: [
+    {
+      files: ['**/*.vue'],
+      customSyntax: 'postcss-html',
+    },
+  ],
   rules: {
     'no-descending-specificity': null,
     'at-rule-empty-line-before': null,

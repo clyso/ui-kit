@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vueDevTools from 'vite-plugin-vue-devtools';
-import path from 'path';
+import path from 'node:path';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
 
 export default defineConfig(({ command }) => ({
@@ -12,7 +12,7 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     lib: {
-      entry: path.resolve(__dirname, 'src/index.ts'),
+      entry: path.resolve(import.meta.dirname, 'src/index.ts'),
       name: 'clyso-ui-kit',
       formats: ['es'],
       fileName: (format) => `clyso-ui-kit.${format}.js`,
