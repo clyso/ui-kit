@@ -4,8 +4,10 @@
  *   import '@clyso/clyso-ui-kit/styles';
  *
  * Order matters: vendored design-system tokens first (they declare the fonts,
- * the palette and the base element styles), density transcription second.
+ * the palette and the base element styles), then the density scale, then the
+ * component-level tokens that derive from both.
  * Component styles are injected per-component by vite-plugin-lib-inject-css.
  */
 @import '../tokens/colors_and_type.css';
 @import '../tokens/density.css';
+@import '../tokens/components.css';

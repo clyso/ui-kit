@@ -36,22 +36,27 @@
     "lint": "run-s \"lint:*\"",
     "fix": "run-s \"fix:*\"",
     "tokens:check": "node scripts/check-tokens.mjs",
-    "tokens:hash": "node scripts/check-tokens.mjs --print"
+    "tokens:hash": "node scripts/check-tokens.mjs --print",
+    "test:unit": "vitest"
   },
   "peerDependencies": {
     "vue": "^3.5.41"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.5",
+    "@types/jsdom": "^30",
     "@types/node": "^24.10.1",
     "@vitejs/plugin-vue": "^6.0.8",
+    "@vitest/eslint-plugin": "^1.6.27",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.4.11",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.9.1",
     "eslint-plugin-import-x": "^4.17.1",
     "eslint-plugin-oxlint": "^1.80.0",
     "eslint-plugin-vue": "^10.10.0",
+    "jsdom": "^30.0.1",
     "npm-run-all2": "^9.0.3",
     "oxlint": "^1.80.0",
     "postcss": "^8.5.6",
@@ -64,6 +69,7 @@
     "vite": "^8.2.2",
     "vite-plugin-lib-inject-css": "^2.2.2",
     "vite-plugin-vue-devtools": "^8.2.1",
+    "vitest": "^4.1.11",
     "vue": "^3.5.41",
     "vue-eslint-parser": "^10.2.0",
     "vue-tsc": "^3.3.11"

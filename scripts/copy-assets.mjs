@@ -13,6 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TARGETS = [
   ['src/tokens/colors_and_type.css', 'dist/tokens/colors_and_type.css'],
   ['src/tokens/density.css', 'dist/tokens/density.css'],
+  ['src/tokens/components.css', 'dist/tokens/components.css'],
   ['src/tokens/fonts', 'dist/tokens/fonts'],
   ['src/styles/index.css', 'dist/styles/index.css'],
 ];

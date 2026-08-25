@@ -1,0 +1,83 @@
+/*
+ * Component-level tokens.
+ *
+ * The layer boundary: components read ONLY tokens from this file (and the
+ * --d-* density scale). They never read semantic tokens directly and never
+ * read primitives (--clyso-*). This file is where a component's appearance is
+ * bound to the design system, and it is the only place a theme name appears.
+ *
+ * Most values derive from semantic tokens, so they follow every theme — and
+ * every .pin-* block in colors_and_type.css — without being restated. Only
+ * genuinely divergent values get a per-theme override below.
+ *
+ * The theme selectors mirror those in colors_and_type.css, .pin-* included,
+ * so a pinned showcase block renders its components correctly too.
+ */
+
+:root {
+  /* ── Button ── */
+  --btn-border-width: var(--bw-hair);
+
+  --btn-primary-bg: var(--primary);
+  --btn-primary-fg: var(--on-primary);
+  --btn-primary-bg-hover: var(--primary-hover);
+  --btn-primary-weight: 500;
+
+  --btn-secondary-fg: var(--fg-1);
+  --btn-secondary-fg-hover: var(--primary);
+  --btn-secondary-border: var(--input-border);
+  --btn-secondary-border-hover: var(--primary);
+
+  --btn-ghost-fg: var(--fg-1);
+  --btn-ghost-fg-hover: var(--fg-1);
+  --btn-ghost-bg-hover: var(--hover-overlay);
+
+  --btn-danger-bg: var(--error);
+  --btn-danger-fg: #ffffff;
+  /* The handoff spec does not give a danger hover. Derived by darkening the
+     error colour; the dark theme lightens instead. Worth confirming with the
+     design system. */
+  --btn-danger-bg-hover: color-mix(in srgb, var(--error) 86%, #000000);
+}
+
+:root[data-theme='dark'],
+body.color-scheme-dark,
+.theme-dark,
+.surface-dark,
+.pin-dark {
+  --btn-primary-weight: 600;
+
+  /* Dark uses the softer body ink for a secondary button, not the primary ink. */
+  --btn-secondary-fg: var(--fg-2);
+
+  --btn-ghost-fg-hover: var(--primary);
+
+  --btn-danger-bg-hover: color-mix(in srgb, var(--error) 86%, #ffffff);
+}
+
+:root[data-theme='hc'],
+body.color-scheme-hc,
+.theme-hc,
+.surface-hc,
+.pin-hc {
+  /* HC replaces tints and hovers with solid white/accent and thicker borders.
+     Colour is never the only signal: the danger variant also renders a marker
+     glyph (see CButton). */
+  --btn-border-width: var(--bw-base);
+
+  --btn-primary-bg-hover: #ffffff;
+  --btn-primary-weight: 700;
+
+  --btn-secondary-fg: #ffffff;
+  --btn-secondary-fg-hover: var(--accent);
+  --btn-secondary-border: #ffffff;
+  --btn-secondary-border-hover: var(--accent);
+
+  --btn-ghost-fg: #ffffff;
+  --btn-ghost-fg-hover: var(--accent);
+  --btn-ghost-bg-hover: transparent;
+
+  --btn-danger-bg: var(--accent);
+  --btn-danger-fg: var(--on-accent);
+  --btn-danger-bg-hover: var(--accent);
+}

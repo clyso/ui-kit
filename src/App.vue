@@ -2,6 +2,9 @@
   import { computed } from 'vue';
   import ProbeLevel1 from './dev/ProbeLevel1.vue';
   import {
+    BUTTON_SIZES,
+    BUTTON_VARIANTS,
+    CButton,
     CConfigProvider,
     DENSITIES,
     THEMES,
@@ -45,9 +48,7 @@
         <div>
           <h3 class="dev__title">Clyso UI Kit</h3>
 
-          <p class="dev__meta mono-label">
-            v{{ VERSION }} · phase 4 · CConfigProvider
-          </p>
+          <p class="dev__meta mono-label">v{{ VERSION }} · phase 5 · CButton</p>
         </div>
 
         <div class="dev__switchers">
@@ -94,6 +95,111 @@
           </button>
         </div>
       </header>
+
+      <section class="dev__section">
+        <p class="mono-label">CButton — variants</p>
+
+        <div class="dev__row">
+          <CButton
+            v-for="variant in BUTTON_VARIANTS"
+            :key="variant"
+            :variant="variant"
+          >
+            {{ variant }}
+          </CButton>
+        </div>
+
+        <p class="mono-label dev__sublabel">Sizes — sm and lg bypass density</p>
+
+        <div class="dev__row dev__row--baseline">
+          <CButton
+            v-for="size in BUTTON_SIZES"
+            :key="size"
+            variant="primary"
+            :size="size"
+          >
+            {{ size }}
+          </CButton>
+        </div>
+
+        <p class="mono-label dev__sublabel">States</p>
+
+        <div class="dev__row">
+          <CButton
+            variant="primary"
+            disabled
+          >
+            disabled
+          </CButton>
+
+          <CButton
+            variant="primary"
+            loading
+          >
+            loading
+          </CButton>
+
+          <CButton
+            variant="secondary"
+            loading
+          >
+            loading
+          </CButton>
+
+          <CButton
+            variant="primary"
+            icon-only
+            label="Add"
+          >
+            <template #icon>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </template>
+          </CButton>
+
+          <CButton as="a">as="a"</CButton>
+        </div>
+
+        <p class="mono-label dev__sublabel">With icon</p>
+
+        <div class="dev__row">
+          <CButton variant="primary">
+            <template #icon>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d="M5 13l4 4L19 7" />
+              </svg>
+            </template>
+
+            Save
+          </CButton>
+
+          <CButton variant="danger">
+            <template #icon>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
+              </svg>
+            </template>
+
+            Delete
+          </CButton>
+        </div>
+      </section>
 
       <section class="dev__section">
         <p class="mono-label">Semantic colours</p>
@@ -190,7 +296,16 @@
 
             <ProbeLevel1 />
 
-            <div class="fauxinput">var(--d-input-h)</div>
+            <div class="dev__row">
+              <CButton
+                v-for="variant in BUTTON_VARIANTS"
+                :key="variant"
+                :variant="variant"
+                size="sm"
+              >
+                {{ variant }}
+              </CButton>
+            </div>
           </CConfigProvider>
         </div>
       </section>
@@ -325,6 +440,14 @@
     background: var(--input-bg-subtle);
     border: var(--bw-hair) solid var(--input-border);
     border-radius: var(--d-radius);
+  }
+
+  .dev__sublabel {
+    margin-top: var(--d-section);
+  }
+
+  .dev__row--baseline {
+    align-items: baseline;
   }
 
   .dev__stack {
