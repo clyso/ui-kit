@@ -60,9 +60,61 @@ export const cButtonDemo: ComponentDemo = {
           slots: ['icon'],
         },
         {
-          props: { variant: 'ghost', iconOnly: true, label: 'Export' },
+          props: { variant: 'secondary', iconOnly: true, label: 'Export' },
           slots: ['icon'],
           label: 'iconOnly',
+        },
+        {
+          props: { variant: 'ghost', iconOnly: true, label: 'Export' },
+          slots: ['icon'],
+          label: 'iconOnly · ghost',
+        },
+        {
+          props: {
+            variant: 'primary',
+            iconOnly: true,
+            block: true,
+            label: 'Export',
+          },
+          slots: ['icon'],
+          label: 'iconOnly · block',
+        },
+      ],
+    },
+    {
+      title: 'Icon-only sizes',
+      description:
+        'The square is `--d-input-h` at `md`, so it follows density; `sm` and `lg` stay 30 and 44. In `compact` the ambient height is 30 too, which makes `sm` and `md` the same button.',
+      items: [
+        {
+          props: {
+            variant: 'secondary',
+            iconOnly: true,
+            size: 'sm',
+            label: 'Export',
+          },
+          slots: ['icon'],
+          label: 'sm',
+        },
+        {
+          props: {
+            variant: 'secondary',
+            iconOnly: true,
+            size: 'md',
+            label: 'Export',
+          },
+          slots: ['icon'],
+          label: 'md',
+        },
+        {
+          props: {
+            variant: 'secondary',
+            iconOnly: true,
+            size: 'lg',
+            label: 'Export',
+          },
+          slots: ['icon'],
+          label: 'lg',
         },
       ],
     },

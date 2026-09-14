@@ -227,10 +227,6 @@
     padding: 0 20px;
   }
 
-  .c-button--block {
-    width: 100%;
-  }
-
   .c-button--icon-only {
     width: var(--d-input-h);
     padding: 0;
@@ -242,6 +238,16 @@
 
   .c-button--lg.c-button--icon-only {
     width: 44px;
+  }
+
+  /*
+   * Last, so it wins over the square icon-only widths above: `block` is an
+   * instruction about the row, and a caller who asks an icon button to own its
+   * row means it. Same specificity, so the order is what decides.
+   */
+  .c-button--block,
+  .c-button--block.c-button--icon-only {
+    width: 100%;
   }
 
   /* ── Variants. One rule each; the themes supply the values. ── */
@@ -291,6 +297,18 @@
     justify-content: center;
     width: var(--ico-sm);
     height: var(--ico-sm);
+  }
+
+  /*
+   * The slot content is sized here rather than trusted to size itself. Icons
+   * come from the design system's 24-grid sprite and usually carry width="24",
+   * which would otherwise render at 24px inside a 14px slot and push the label
+   * out of the button.
+   */
+  .c-button__icon > :deep(svg) {
+    width: 100%;
+    height: 100%;
+    stroke-width: var(--bw-thin);
   }
 
   .c-button__marker {

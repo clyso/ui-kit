@@ -113,9 +113,11 @@ spinner is a guess). Take the values from it, not the API.
   value is fixed in the design system, not here.
 - **English only** — code, comments, docs, dev-page labels, script output,
   commit messages. The language of the conversation does not change this.
-- **`chore(v2):` for commits, never `feat`.** Until the root `.releaserc`
-  ignores the `v2` scope, a `feat` commit makes semantic-release publish a new
-  **v1**. Conventional Commits, `Signed-off-by` (`git commit -s`).
+- **`chore(v2):` or `docs(v2):` for commits — never `feat`, never `fix`.** Both
+  of those trigger semantic-release at the repository root, which would publish
+  a new **v1** from v2 work; `feat` a minor, `fix` a patch. Until `.releaserc`
+  gains a rule ignoring the `v2` scope, the type is the only guard. Conventional
+  Commits, `Signed-off-by` (`git commit -s`).
 
 ## 7. Pitfalls
 
@@ -160,3 +162,9 @@ Facts that cost time once and are not visible in the code.
   `Package for @clyso/ui-kit@workspace:. not found`.
 - **Vue puts the scope attribute on a child component's root element**, so
   `:deep()` is unnecessary to reach it.
+- **Slot content is sized by the component that receives it.** An icon from the
+  24-grid sprite carries `width="24"`; without a `:deep(svg)` rule it renders at
+  24px inside a 14px slot and pushes the label out.
+- **The dev server can serve a stale module after an edit here.** If a change
+  does not show up in the playground, restart `yarn dev` before believing the
+  screen.

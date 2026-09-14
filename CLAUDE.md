@@ -37,8 +37,9 @@ the density scale (`--d-*`). Never semantic tokens, never primitives. Writing
 
 ## Commits
 
-`chore(v2):`, never `feat` — a `feat` commit makes the root semantic-release
-publish a new **v1**. Conventional Commits, `git commit -s`.
+`chore(v2):` or `docs(v2):` — never `feat` and never `fix`. Both trigger the
+root semantic-release, which would publish a new **v1** from v2 work.
+Conventional Commits, `git commit -s`.
 
 Everything written into this repository is English, whatever the language of the
 conversation.
