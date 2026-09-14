@@ -1,0 +1,146 @@
+# Development
+
+The one document for working on this library.
+
+| File | What it is |
+|---|---|
+| `DEVELOPMENT.md` | this — pipeline, rules, status |
+| `README.md` | for the consumer of the package: install, theming, density |
+| `COMPONENTS.md` | generated from JSDoc by `yarn docs:components`. Never edited by hand |
+| `CLAUDE.md` | rules for the agent, loaded automatically |
+| `src/tokens/VENDORED.md` | how the vendored token files are updated |
+
+Design system: Claude Design project `the CLYSO design system`
+("My Design System"). It is the source of truth for every value. Specs are the
+`preview/*.html` pages; real values are in `preview/_lib.css`.
+
+Run every command from `v2/`, never from the repository root (that is v1).
+
+---
+
+## 1. Pipeline for one component
+
+1. **Spec.** Read the component in the design system: its `preview/*.html`
+   block, and `preview/_lib.css` for the values. Prose is not a spec.
+2. **Tokens.** Anything that differs per theme goes to `src/tokens/components.css`
+   as `--<abbr>-*`, derived from semantic tokens. The component itself never
+   names a theme.
+3. **Implement.** `src/components/CX/CX.vue` — `<script setup lang="ts">`,
+   `defineProps` + `withDefaults`, JSDoc on **every** prop.
+4. **Export.** `src/components/index.ts`, plus `composables/index.ts` and
+   `types/index.ts` if the component adds either.
+5. **Demo.** A block in `src/App.vue`, then `yarn dev` and check by eye:
+   3 themes × 3 densities, 360px wide, 200% font size, Tab for focus.
+6. **Test.** `src/components/CX/__tests__/CX.spec.ts` — roles, attributes,
+   keyboard, announced state. jsdom computes no CSS: never assert a colour or a
+   size.
+7. **Docs.** `yarn docs:components`. `yarn lint` fails while `COMPONENTS.md` is
+   stale, and nothing regenerates it for you.
+8. **Status.** Mark the row in §4. Put any question the design system has to
+   answer in §5 — not in a code comment.
+9. **Verify.** `yarn lint && yarn lint:types && yarn test:unit --run && yarn build && yarn tokens:check`
+10. **Commit.** `git commit -s -m "chore(v2): add CX"`. Never `feat` — see §3.
+
+## 2. Definition of done
+
+**Tokens**
+
+- Every value is `var(--…)`. No literal colours, no literal sizes.
+- The component reads component tokens (`--btn-*`) and the density scale
+  (`--d-*`). Never semantic (`--fg-1`), never primitives (`--clyso-*`).
+- One rule per variant. A theme name in a component's CSS means the value
+  belongs in `components.css`.
+
+**Themes and density**
+
+- Correct in `light`, `dark`, `hc` × `compact`, `cozy`, `comfortable`.
+- In `hc` every semantic colour collapses to one yellow, so anything told apart
+  by colour also needs a glyph, a shape or a border — as a real element, not CSS
+  `content` (it does not render under forced colours and is not translated).
+
+**Accessibility**
+
+- `focus-visible` ring, never removed. Enter and Space activate; arrow keys
+  where the pattern calls for them.
+- Anything without visible text carries an accessible name. Nothing that shows
+  text gets an `aria-label` (WCAG 2.5.3).
+- State is announced, not only drawn: `aria-busy`, `aria-disabled`,
+  `aria-invalid`, `aria-expanded`, `aria-checked`.
+- Decorative content is `aria-hidden`.
+- `prefers-reduced-motion` and `forced-colors: active` honoured.
+
+**Responsiveness**
+
+- Usable at 360px and at 200% font size.
+- Container queries, not viewport media queries: a component does not know
+  where it will be placed.
+
+**Public API**
+
+- Props are union types, not strings.
+- No prop the design system does not describe.
+- A third-party implementation used inside never leaks its props outward. That
+  trap is why v2 exists.
+
+**Done also means**
+
+- A test exists, `COMPONENTS.md` is regenerated, the row in §4 is marked.
+
+## 3. Rules with no linter behind them
+
+- **Token layers.** Primitives (`--clyso-lime`) → semantic (`--fg-1`,
+  `--primary`, `--d-*`) → component (`--btn-primary-bg`, in
+  `src/tokens/components.css`, the only file where a theme name appears).
+  Components read the third layer and `--d-*`.
+- **`src/tokens/colors_and_type.css` is vendored.** Never edit it; replace it
+  wholesale and update the hash. `yarn tokens:check` fails otherwise. A wrong
+  value is fixed in the design system, not here.
+- **English only** — code, comments, docs, dev-page labels, script output,
+  commit messages. The language of the conversation does not change this.
+- **`chore(v2):` for commits, never `feat`.** Until the root `.releaserc`
+  ignores the `v2` scope, a `feat` commit makes semantic-release publish a new
+  **v1**. Conventional Commits, `Signed-off-by` (`git commit -s`).
+
+## 6. Pitfalls
+
+Facts that cost time once and are not visible in the code.
+
+- **A container query never matches the element that declares
+  `container-type`.** It resolves against the nearest *ancestor* container.
+  `CFieldRow` sets both on itself, so its columns never apply — the container
+  has to move to a wrapper. Verified in Chrome.
+- **`useId()` counts per app instance.** Two apps on one page produce colliding
+  ids and a `<label for>` pointing at the wrong input. Consumers set
+  `app.config.idPrefix`.
+- **`:has(… :focus-visible)`, not `:focus-within`** — the latter also fires on a
+  mouse click.
+- **`inheritAttrs: false`** where a component draws a wrapper around the real
+  control, so a stray `autocomplete` lands on the control.
+- **The blanket `prefers-reduced-motion` rule in `density.css` freezes
+  animations mid-frame.** Anything animated needs a deliberate static state —
+  `CButton` closes its spinner ring instead of leaving a broken arc.
+- **Fonts are overridden, not vendored.** The design system ships seven Noto
+  TTFs (4.2 MB); `src/tokens/fonts.css` re-declares them as woff2 subsets and
+  must stay imported *after* `colors_and_type.css`, with weight ranges that
+  mirror the vendored ones exactly. A narrower range falls through to a TTF that
+  is not shipped.
+- **That Noto set has no Light or Medium upright**: `300` resolves to Regular,
+  `500` to SemiBold.
+- **TypeScript is capped at 6.0.3.** `typescript-eslint` requires `<6.1`, and
+  Yarn's compat patch cannot find `lib/_tsc.js` in the TS 7 Go rewrite.
+- **`eslint-plugin-import` is out, `eslint-plugin-import-x` is in** — the
+  original declares `eslint ^9` and breaks on ESLint 10.
+- **`eslint-plugin-oxlint@1` returns an array** from
+  `configs['flat/recommended']`; spread it or ESLint dies with
+  `TypeError: Unexpected array`.
+- **`vue/component-tags-order` is `vue/block-order`** in `eslint-plugin-vue@10`.
+- **TS 6 dropped `baseUrl`** and needs an explicit `rootDir` for declaration
+  output, or types land in `dist/types/src/` and miss the path in `exports`.
+- **Vite 8 wants `import.meta.dirname`**, not `__dirname`.
+- **`stylelint-config-recommended-vue@2` pulls the SCSS config** as a peer —
+  plain `stylelint-config-recommended` plus `postcss-html` via `overrides`.
+- **`v2/` is its own Yarn project** — own lockfile, own Yarn binary. Renaming
+  the package needs `yarn install`, or every script fails with
+  `Package for @clyso/ui-kit@workspace:. not found`.
+- **Vue puts the scope attribute on a child component's root element**, so
+  `:deep()` is unnecessary to reach it.

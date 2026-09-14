@@ -2,7 +2,7 @@
 
 Vue 3 + TypeScript component library implementing the CLYSO design system.
 
-Not published yet. See `MIGRATION_PLAN.md` for status.
+Not published yet. `DEVELOPMENT.md` has the status table and the component pipeline.
 
 ## Install
 
@@ -145,5 +145,5 @@ yarn test:unit --run
 yarn build
 ```
 
-`CONTRIBUTING.md` holds the definition of done for a component, including the
+`DEVELOPMENT.md` holds the definition of done for a component, including the
 accessibility requirements.
