@@ -9,5 +9,7 @@
  * Component styles are injected per-component by vite-plugin-lib-inject-css.
  */
 @import '../tokens/colors_and_type.css';
+/* Must come after: supersedes the vendored TTF @font-face block. */
+@import '../tokens/fonts.css';
 @import '../tokens/density.css';
 @import '../tokens/components.css';
