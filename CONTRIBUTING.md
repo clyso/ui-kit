@@ -1,4 +1,4 @@
-# Contributing to clyso-ui-kit v2
+# Contributing to @clyso/ui-kit v2
 
 The design system is the source of truth for how anything looks. If a value
 looks wrong, it gets fixed there — through its `rfcs/` process — not here.

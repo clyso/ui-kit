@@ -1,5 +1,5 @@
 {
-  "name": "@clyso/clyso-ui-kit",
+  "name": "@clyso/ui-kit",
   "version": "2.0.0-alpha.0",
   "private": true,
   "license": "Apache-2.0",
@@ -7,7 +7,7 @@
   "description": "Clyso Vue 3 Component Library. Implements the CLYSO Design System. Uses TypeScript.",
   "author": "Clyso GmbH",
   "type": "module",
-  "module": "./dist/clyso-ui-kit.es.js",
+  "module": "./dist/ui-kit.es.js",
   "sideEffects": [
     "**/*.css"
   ],
@@ -18,7 +18,7 @@
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "import": "./dist/clyso-ui-kit.es.js"
+      "import": "./dist/ui-kit.es.js"
     },
     "./styles": "./dist/styles/index.css"
   },

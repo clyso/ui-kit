@@ -495,9 +495,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@clyso/clyso-ui-kit@workspace:.":
+"@clyso/ui-kit@workspace:.":
   version: 0.0.0-use.local
-  resolution: "@clyso/clyso-ui-kit@workspace:."
+  resolution: "@clyso/ui-kit@workspace:."
   dependencies:
     "@tsconfig/node24": "npm:^24.0.5"
     "@types/jsdom": "npm:^30"

@@ -13,9 +13,9 @@ export default defineConfig(({ command }) => ({
   build: {
     lib: {
       entry: path.resolve(import.meta.dirname, 'src/index.ts'),
-      name: 'clyso-ui-kit',
+      name: 'ui-kit',
       formats: ['es'],
-      fileName: (format) => `clyso-ui-kit.${format}.js`,
+      fileName: (format) => `ui-kit.${format}.js`,
     },
     rollupOptions: {
       // external modules won't be bundled into the library

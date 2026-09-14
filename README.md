@@ -1,4 +1,4 @@
-# @clyso/clyso-ui-kit v2
+# @clyso/ui-kit v2
 
 Vue 3 + TypeScript component library implementing the CLYSO design system.
 
@@ -7,7 +7,7 @@ Not published yet. See `MIGRATION_PLAN.md` for status.
 ## Install
 
 ```bash
-yarn add @clyso/clyso-ui-kit
+yarn add @clyso/ui-kit
 ```
 
 Peer dependency: Vue 3.5 or newer. Nothing else — v2 has no Naive UI.
@@ -19,7 +19,7 @@ fonts, the palette for all three themes, the density scale and the
 component-level tokens.
 
 ```ts
-import '@clyso/clyso-ui-kit/styles';
+import '@clyso/ui-kit/styles';
 ```
 
 Wrap the application in `CConfigProvider`. It sets `data-theme` and
@@ -28,7 +28,7 @@ tooltips rendered outside your component tree — picks up the theme.
 
 ```vue
 <script setup lang="ts">
-  import { CConfigProvider } from '@clyso/clyso-ui-kit';
+  import { CConfigProvider } from '@clyso/ui-kit';
 </script>
 
 <template>
@@ -51,7 +51,7 @@ knows nothing about which theme is active.
 Change either from anywhere:
 
 ```ts
-import { useDensity, useTheme } from '@clyso/clyso-ui-kit';
+import { useDensity, useTheme } from '@clyso/ui-kit';
 
 const { theme, setTheme, resetTheme } = useTheme();
 const { density, setDensity } = useDensity();
