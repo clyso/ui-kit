@@ -9,6 +9,7 @@ The one document for working on this library.
 | `COMPONENTS.md` | generated from JSDoc by `yarn docs:components`. Never edited by hand |
 | `CLAUDE.md` | rules for the agent, loaded automatically |
 | `src/tokens/VENDORED.md` | how the vendored token files are updated |
+| `dev/` | the playground: `yarn dev`, one page per component with editable props |
 
 Design system: Claude Design project `the CLYSO design system`
 ("My Design System"). It is the source of truth for every value. Specs are the
@@ -29,15 +30,18 @@ Run every command from `v2/`, never from the repository root (that is v1).
    `defineProps` + `withDefaults`, JSDoc on **every** prop.
 4. **Export.** `src/components/index.ts`, plus `composables/index.ts` and
    `types/index.ts` if the component adds either.
-5. **Demo.** A block in `src/App.vue`, then `yarn dev` and check by eye:
-   3 themes × 3 densities, 360px wide, 200% font size, Tab for focus.
+5. **Demo.** `dev/demos/<c-name>.ts` with the examples, registered in
+   `dev/registry.ts`. Then `yarn dev` and check by eye: 3 themes × 3 densities,
+   360px wide, 200% font size, Tab for focus.
+   `?theme=dark&density=compact` opens a given state directly.
 6. **Test.** `src/components/CX/__tests__/CX.spec.ts` — roles, attributes,
    keyboard, announced state. jsdom computes no CSS: never assert a colour or a
    size.
-7. **Docs.** `yarn docs:components`. `yarn lint` fails while `COMPONENTS.md` is
-   stale, and nothing regenerates it for you.
-8. **Status.** Mark the row in §4. Put any question the design system has to
-   answer in §5 — not in a code comment.
+7. **Docs.** `yarn docs:components` — writes `COMPONENTS.md` and `dev/api.json`,
+   which is what gives the playground its prop controls. `yarn lint` fails while
+   either is stale, and nothing regenerates them for you.
+8. **Status.** Mark the row in §5. Put any question the design system has to
+   answer in §6 — not in a code comment.
 9. **Verify.** `yarn lint && yarn lint:types && yarn test:unit --run && yarn build && yarn tokens:check`
 10. **Commit.** `git commit -s -m "chore(v2): add CX"`. Never `feat` — see §3.
 
@@ -84,9 +88,21 @@ Run every command from `v2/`, never from the repository root (that is v1).
 
 **Done also means**
 
-- A test exists, `COMPONENTS.md` is regenerated, the row in §4 is marked.
+- A test exists, `COMPONENTS.md` is regenerated, the row in §5 is marked.
 
-## 3. Rules with no linter behind them
+## 3. What a component is
+
+The design system's `preview/*.html` shows how something **looks**. It is a
+drawing, not an implementation: flat markup, no API, no states beyond the ones
+on display. A component here is the real thing — a wrapper that owns its
+structure, slots for icons and affixes on either side, states the preview never
+draws, keyboard behaviour, and an accessible name it cannot be used without.
+Copying the preview's markup produces something that looks right and is useless.
+
+The design system will also keep changing (the button has no `active` state, the
+spinner is a guess). Take the values from it, not the API.
+
+## 4. Rules with no linter behind them
 
 - **Token layers.** Primitives (`--clyso-lime`) → semantic (`--fg-1`,
   `--primary`, `--d-*`) → component (`--btn-primary-bg`, in
@@ -101,7 +117,7 @@ Run every command from `v2/`, never from the repository root (that is v1).
   ignores the `v2` scope, a `feat` commit makes semantic-release publish a new
   **v1**. Conventional Commits, `Signed-off-by` (`git commit -s`).
 
-## 6. Pitfalls
+## 7. Pitfalls
 
 Facts that cost time once and are not visible in the code.
 

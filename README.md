@@ -139,7 +139,7 @@ slots. It is generated from the sources, so it cannot drift.
 
 ```bash
 yarn          # install
-yarn dev      # dev page: all themes, all densities, every component
+yarn dev      # playground: every component, all themes, all densities
 yarn lint     # eslint + oxlint + stylelint + prettier
 yarn test:unit --run
 yarn build

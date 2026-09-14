@@ -1,0 +1,391 @@
+{
+  "CButton": {
+    "props": [
+      {
+        "name": "variant",
+        "type": "\"secondary\" | \"primary\" | \"ghost\" | \"danger\"",
+        "values": [
+          "secondary",
+          "primary",
+          "ghost",
+          "danger"
+        ],
+        "default": "\"secondary\"",
+        "required": false,
+        "description": "Visual role. `secondary` is the default because most buttons on a screen are not the primary action — the design system allows one primary per visible region."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\"",
+        "values": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`md` follows the ambient density. `sm` and `lg` are fixed heights that deliberately bypass density — use them rarely, when a specific layout demands it."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Blocks interaction and drops opacity. `click` is not emitted."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Shows a spinner in place of the label. The button keeps its width, so layout does not shift. `click` is not emitted and `aria-busy` is set."
+      },
+      {
+        "name": "block",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Stretches to the full width of its container. For form footers, drawers and narrow layouts where a button owns its row."
+      },
+      {
+        "name": "iconOnly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Square button with no label. Requires `label` for assistive technology."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name. Required when `iconOnly` — an icon alone tells a screen reader nothing."
+      },
+      {
+        "name": "type",
+        "type": "\"button\" | \"submit\" | \"reset\"",
+        "values": [
+          "button",
+          "submit",
+          "reset"
+        ],
+        "default": "\"button\"",
+        "required": false,
+        "description": "The native `type` attribute. Means what it means in HTML."
+      },
+      {
+        "name": "as",
+        "type": "string",
+        "values": null,
+        "default": "\"button\"",
+        "required": false,
+        "description": "Element to render. `a` and `router-link` are the usual alternatives when the button is really a navigation target."
+      }
+    ],
+    "events": [
+      {
+        "name": "click",
+        "payload": "[event: MouseEvent]"
+      }
+    ],
+    "slots": [
+      "default",
+      "icon"
+    ]
+  },
+  "CConfigProvider": {
+    "props": [
+      {
+        "name": "theme",
+        "type": "\"light\" | \"dark\" | \"hc\"",
+        "values": [
+          "light",
+          "dark",
+          "hc"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "Colour theme. Leave unset to follow the page-wide value, which starts from the stored choice or, absent one, from the system preference."
+      },
+      {
+        "name": "density",
+        "type": "\"compact\" | \"cozy\" | \"comfortable\"",
+        "values": [
+          "compact",
+          "cozy",
+          "comfortable"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "Data density. Leave unset to follow the page-wide value."
+      },
+      {
+        "name": "target",
+        "type": "\"root\" | \"self\"",
+        "values": [
+          "root",
+          "self"
+        ],
+        "default": "\"root\"",
+        "required": false,
+        "description": "Where the `data-theme` / `data-density` attributes go. `root` — on `<html>`. The normal case: one provider wrapping the app, and teleported content (modals, tooltips, dropdowns) inherits too, because it still lives inside `<html>`. `self` — on this component's own element, and provided to descendants. For a subtree that must differ from the page — a dark panel on a light page — or for a widget embedded in someone else's page where touching `<html>` is not allowed."
+      },
+      {
+        "name": "as",
+        "type": "string",
+        "values": null,
+        "default": "\"div\"",
+        "required": false,
+        "description": "Element to render when `target=\"self\"`. Ignored for `target=\"root\"`, which renders no wrapper at all."
+      }
+    ],
+    "events": [],
+    "slots": [
+      "default"
+    ]
+  },
+  "CField": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Visible label. Omit it only when the control is labelled some other way, and then say how — a field with no label is a bug, not a style."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Marks the field required: an asterisk next to the label, and `aria-required` on the control."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Helper text under the control. Replaced by `error` when there is one, so the two never compete for the same space."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Error message. Its presence is what puts the field in an error state: the control gets an error border and `aria-invalid`, and this text is announced through `aria-describedby`."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Id for the control. Generated when omitted, which is the normal case."
+      }
+    ],
+    "events": [],
+    "slots": [
+      "default",
+      "hint",
+      "label"
+    ]
+  },
+  "CFieldRow": {
+    "props": [
+      {
+        "name": "columns",
+        "type": "3 | 2",
+        "values": null,
+        "default": "2",
+        "required": false,
+        "description": "Number of columns on a wide enough row. Fields stack into one column when the row itself is narrow, regardless of this value."
+      }
+    ],
+    "events": [],
+    "slots": [
+      "default"
+    ]
+  },
+  "CInput": {
+    "props": [
+      {
+        "name": "type",
+        "type": "\"number\" | \"text\" | \"email\" | \"password\" | \"search\" | \"tel\" | \"url\"",
+        "values": [
+          "number",
+          "text",
+          "email",
+          "password",
+          "search",
+          "tel",
+          "url"
+        ],
+        "default": "\"text\"",
+        "required": false,
+        "description": "Native input type. Restricted to the text-like ones: everything else has a dedicated component, because a date or a checkbox is not a styled text box."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Placeholder. Not a substitute for a label — it disappears on typing."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Marks the input invalid on its own, for use outside a `CField`. Inside one, the field's `error` prop already does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for an input used without a `CField`."
+      },
+      {
+        "name": "suffixLabel",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for the `suffix` slot. Passing it is what makes the suffix interactive: it becomes a real `<button>` and emits `suffix-click`. Without it the suffix is inert — correct for a unit (`GB`, `€`), wrong for a reveal or clear action. There is deliberately no way to get a clickable suffix without a name."
+      },
+      {
+        "name": "suffixDisabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Disables the suffix button. Ignored when the suffix is inert."
+      },
+      {
+        "name": "modelValue",
+        "type": "string",
+        "values": null,
+        "default": "\"\"",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: string]"
+      },
+      {
+        "name": "suffix-click",
+        "payload": "[event: MouseEvent]"
+      }
+    ],
+    "slots": [
+      "prefix",
+      "suffix"
+    ]
+  },
+  "CTextarea": {
+    "props": [
+      {
+        "name": "placeholder",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "values": null,
+        "default": "3",
+        "required": false,
+        "description": "Visible rows before scrolling. Below that the box uses its minimum height, which is set on the density scale rather than by row count."
+      },
+      {
+        "name": "resizable",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Whether the user may drag the box taller. Vertical only — horizontal resizing breaks the layout it sits in."
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Marks the textarea invalid on its own, for use outside a `CField`."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a textarea used without a `CField`."
+      },
+      {
+        "name": "modelValue",
+        "type": "string",
+        "values": null,
+        "default": "\"\"",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: string]"
+      }
+    ],
+    "slots": []
+  }
+}

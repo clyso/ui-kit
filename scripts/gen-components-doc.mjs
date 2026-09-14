@@ -5,9 +5,15 @@
 // to open forty .vue files. It is generated, never hand-edited, so it cannot
 // drift from the code the way a hand-written API doc does.
 //
+// Two outputs from one parse:
+//   COMPONENTS.md   the human/agent-readable index
+//   dev/api.json    the same metadata for the dev playground, which builds its
+//                   prop controls from it — so a new component gets controls
+//                   without anything being written twice
+//
 // Two modes:
-//   yarn docs:components          write COMPONENTS.md
-//   node … --check                fail if the file on disk is out of date
+//   yarn docs:components          write both files
+//   node … --check                fail if either file on disk is out of date
 //
 // The check runs as part of `yarn lint`, so a component whose API changed
 // without the index being regenerated fails before the push, the same way
@@ -65,6 +71,24 @@ function cleanType(type) {
     .join(' \\| ');
 }
 
+/**
+ * The string literals of a union type, so the playground can offer a select
+ * instead of a free-text box. Returns null for anything that is not a union of
+ * quoted literals.
+ */
+function literalValues(type) {
+  const parts = type
+    .split('|')
+    .map((part) => part.trim())
+    .filter((part) => part !== 'undefined');
+
+  if (parts.length < 2 || !parts.every((part) => /^["'].*["']$/.test(part))) {
+    return null;
+  }
+
+  return parts.map((part) => part.slice(1, -1));
+}
+
 function cell(text) {
   return (text ?? '')
     .replace(/\s*\n\s*/g, ' ')
@@ -84,6 +108,8 @@ const checker = createChecker(resolve(root, 'tsconfig.app.json'), {
   forceUseTs: true,
   printer: { newLine: 1 },
 });
+
+const api = {};
 
 const sections = componentFiles.map(({ name, path }) => {
   const meta = checker.getComponentMeta(path);
@@ -128,25 +154,43 @@ const sections = componentFiles.map(({ name, path }) => {
     lines.push(`Slots: ${names}`, '');
   }
 
+  api[name] = {
+    props: props.map((prop) => ({
+      name: prop.name,
+      type: cleanType(prop.type).replace(/ \\\| /g, ' | '),
+      values: literalValues(prop.type),
+      default: prop.default ?? null,
+      required: prop.required,
+      description: cell(prop.description),
+    })),
+    events: meta.events.map((event) => ({
+      name: event.name,
+      payload: cell(event.type),
+    })),
+    slots: meta.slots.map((slot) => slot.name).sort(),
+  };
+
   return lines.join('\n');
 });
 
 const outputPath = resolve(root, 'COMPONENTS.md');
+const apiPath = resolve(root, 'dev/api.json');
 const content = `${PREAMBLE}\n${sections.join('\n')}`;
+const apiContent = `${JSON.stringify(api, null, 2)}\n`;
+
+function isStale(path, expected) {
+  try {
+    return readFileSync(path, 'utf8') !== expected;
+  } catch {
+    return true;
+  }
+}
 
 if (process.argv.includes('--check')) {
-  let onDisk = '';
-
-  try {
-    onDisk = readFileSync(outputPath, 'utf8');
-  } catch {
-    onDisk = '';
-  }
-
-  if (onDisk !== content) {
+  if (isStale(outputPath, content) || isStale(apiPath, apiContent)) {
     process.stderr.write(
       [
-        'COMPONENTS.md is out of date.',
+        'COMPONENTS.md or dev/api.json is out of date.',
         '',
         'A component API changed without the index being regenerated, so any',
         'consumer reading it — including Claude — would be given wrong props.',
@@ -158,12 +202,13 @@ if (process.argv.includes('--check')) {
     process.exit(1);
   }
 
-  process.stdout.write('COMPONENTS.md: up to date\n');
+  process.stdout.write('COMPONENTS.md, dev/api.json: up to date\n');
   process.exit(0);
 }
 
 writeFileSync(outputPath, content, 'utf8');
+writeFileSync(apiPath, apiContent, 'utf8');
 
 process.stdout.write(
-  `COMPONENTS.md: ${componentFiles.length} components documented\n`,
+  `COMPONENTS.md + dev/api.json: ${componentFiles.length} components documented\n`,
 );

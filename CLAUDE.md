@@ -24,8 +24,8 @@ the open questions — and wait. Do not edit files to "get started".
   is how a consuming project's Claude learns the API.
 - **`yarn docs:components`** after any API change. `yarn lint` fails while the
   index is stale; nothing regenerates it for you.
-- **The status table in `DEVELOPMENT.md` §4** is updated when a component lands,
-  and design-system questions go to §5 — never into a code comment.
+- **The status table in `DEVELOPMENT.md` §5** is updated when a component lands,
+  and design-system questions go to §6 — never into a code comment.
 
 ## The layer rule
 
