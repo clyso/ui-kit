@@ -1,11 +1,15 @@
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, ref } from 'vue';
   import ProbeLevel1 from './dev/ProbeLevel1.vue';
   import {
     BUTTON_SIZES,
     BUTTON_VARIANTS,
     CButton,
     CConfigProvider,
+    CField,
+    CFieldRow,
+    CInput,
+    CTextarea,
     DENSITIES,
     THEMES,
     VERSION,
@@ -29,6 +33,14 @@
     set: setDensity,
   });
 
+  const endpoint = ref('s3.eu-central-1.clyso.com');
+  const bucket = ref('');
+  const notes = ref('');
+  const search = ref('');
+  const secret = ref('hunter2');
+  const size = ref('512');
+  const secretVisible = ref(false);
+
   const SEMANTIC = ['primary', 'info', 'success', 'warning', 'error'] as const;
   const SURFACES = ['bg', 'bg-elev', 'bg-deep', 'card-bg'] as const;
   const DENSITY_TOKENS = [
@@ -48,7 +60,9 @@
         <div>
           <h3 class="dev__title">Clyso UI Kit</h3>
 
-          <p class="dev__meta mono-label">v{{ VERSION }} · phase 5 · CButton</p>
+          <p class="dev__meta mono-label">
+            v{{ VERSION }} · phase 7 · input affixes · design system 2026-09
+          </p>
         </div>
 
         <div class="dev__switchers">
@@ -95,6 +109,155 @@
           </button>
         </div>
       </header>
+
+      <section class="dev__section">
+        <p class="mono-label">CField + CInput / CTextarea</p>
+
+        <div class="dev__stack">
+          <CFieldRow>
+            <CField
+              label="Endpoint"
+              hint="Host and port"
+              required
+            >
+              <CInput v-model="endpoint" />
+            </CField>
+
+            <CField
+              label="Bucket"
+              error="Already taken"
+            >
+              <CInput
+                v-model="bucket"
+                placeholder="my-bucket"
+              />
+            </CField>
+          </CFieldRow>
+        </div>
+
+        <div class="dev__stack">
+          <CFieldRow>
+            <CField
+              label="Disabled"
+              hint="Not editable"
+            >
+              <CInput
+                model-value="locked"
+                disabled
+              />
+            </CField>
+
+            <CField label="Password">
+              <CInput type="password" />
+            </CField>
+          </CFieldRow>
+        </div>
+
+        <div class="dev__stack">
+          <CFieldRow>
+            <CField label="Search">
+              <CInput
+                v-model="search"
+                type="search"
+                placeholder="Filter buckets"
+              >
+                <template #prefix>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                  >
+                    <circle
+                      cx="11"
+                      cy="11"
+                      r="7"
+                    />
+
+                    <path d="M20 20l-4.5-4.5" />
+                  </svg>
+                </template>
+              </CInput>
+            </CField>
+
+            <CField
+              label="Secret"
+              hint="Suffix is a real button with a name"
+            >
+              <CInput
+                v-model="secret"
+                :type="secretVisible ? 'text' : 'password'"
+                :suffix-label="secretVisible ? 'Hide secret' : 'Show secret'"
+                @suffix-click="secretVisible = !secretVisible"
+              >
+                <template #suffix>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                  >
+                    <path
+                      d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"
+                    />
+
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="2.5"
+                    />
+                  </svg>
+                </template>
+              </CInput>
+            </CField>
+          </CFieldRow>
+        </div>
+
+        <div class="dev__stack">
+          <CFieldRow>
+            <CField
+              label="Size"
+              hint="Plain suffix — a unit, not a control"
+            >
+              <CInput
+                v-model="size"
+                type="number"
+              >
+                <template #suffix>GB</template>
+              </CInput>
+            </CField>
+
+            <CField label="Both affixes">
+              <CInput
+                model-value="chorus"
+                suffix-label="Clear"
+              >
+                <template #prefix>@</template>
+
+                <template #suffix>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                  >
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </template>
+              </CInput>
+            </CField>
+          </CFieldRow>
+        </div>
+
+        <div class="dev__stack">
+          <CField
+            label="Notes"
+            hint="Replaced by the error when there is one"
+          >
+            <CTextarea
+              v-model="notes"
+              placeholder="Anything the operator should know"
+            />
+          </CField>
+        </div>
+      </section>
 
       <section class="dev__section">
         <p class="mono-label">CButton — variants</p>
@@ -246,7 +409,7 @@
 
         <h3>NeueMachina h3</h3>
 
-        <p>Poppins — body text. Migrate Ceph clusters without downtime.</p>
+        <p>Noto Sans — body text. Migrate Ceph clusters without downtime.</p>
 
         <p class="mono">JetBrains Mono — 142 ops/s · 99.98% · tabular nums</p>
       </section>

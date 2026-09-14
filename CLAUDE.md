@@ -40,6 +40,15 @@ instead.
 `src/tokens/colors_and_type.css` is vendored from the design system. Never edit
 it — `yarn tokens:check` fails if you do. See `src/tokens/VENDORED.md`.
 
+## After every component
+
+Update the **Component inventory** table at the end of `MIGRATION_PLAN.md`: mark the status, and
+record any question the design system needs to answer. That table is how the size of the remaining
+work stays visible; a component that lands without updating it makes the count wrong.
+
+Comments belong to the design system, not to the implementation. "Spinner looks wrong, ask what
+was intended" belongs there; "refactor this later" does not.
+
 ## Two things that fail the build if forgotten
 
 - **JSDoc on every prop.** It is not decoration: `COMPONENTS.md` is generated

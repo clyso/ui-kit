@@ -29,6 +29,13 @@ export default {
         ignore: ['after-comment'],
       },
     ],
+    'selector-pseudo-class-no-unknown': [
+      true,
+      {
+        // Vue SFC selectors, not real CSS.
+        ignorePseudoClasses: ['deep', 'slotted', 'global'],
+      },
+    ],
     'selector-pseudo-element-no-unknown': [
       true,
       {

@@ -75,6 +75,42 @@ widget embedded somewhere you may not touch `<html>`:
 </CConfigProvider>
 ```
 
+## Forms
+
+`CField` owns the label, the hint, the error message and the accessibility
+wiring; the control inside just renders itself.
+
+```vue
+<CField
+  label="Endpoint"
+  hint="Host and port"
+  :error="errors.endpoint"
+  required
+>
+  <CInput v-model="endpoint" />
+</CField>
+```
+
+The field generates an id, points its `<label for>` at the control, sets
+`aria-describedby` to the hint or the error text, and switches the control to
+`aria-invalid` with an error border when `error` is set. Passing `error`
+replaces the hint rather than showing both.
+
+A control can also stand alone, outside a field — pass `label` so it still has
+an accessible name.
+
+### Two Vue apps on one page
+
+Field ids come from Vue's `useId()`, whose counter is **per app instance**. Two
+apps mounted on the same page therefore generate the same ids, and a
+`<label for>` can end up pointing at the wrong input. If you mount more than one
+app — embedding a widget into someone else's page, for instance — give each a
+distinct prefix:
+
+```ts
+app.config.idPrefix = 'chorus';
+```
+
 ## Styling your own markup
 
 Application markup should read the same tokens the components do, so it matches

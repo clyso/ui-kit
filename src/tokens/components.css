@@ -38,6 +38,31 @@
      error colour; the dark theme lightens instead. Worth confirming with the
      design system. */
   --btn-danger-bg-hover: color-mix(in srgb, var(--error) 86%, #000000);
+
+  /* ── Field ── */
+  --fld-label-fg: var(--fg-2);
+  --fld-hint-fg: var(--fg-3);
+  --fld-error-fg: var(--error);
+  --fld-required-fg: var(--error);
+
+  /* ── Input / Textarea ── */
+  --inp-fg: var(--fg-1);
+  --inp-bg: var(--input-bg-subtle);
+  --inp-border: var(--input-border);
+  --inp-border-hover: var(--input-border-hover);
+  --inp-border-focus: var(--primary);
+  --inp-border-error: var(--error);
+  --inp-placeholder-fg: var(--fg-3);
+  --inp-bg-disabled: var(--bg-deep);
+  --inp-fg-disabled: var(--fg-3);
+  /* Light surfaces get no focus tint; dark does — see below. */
+  --inp-bg-focus: var(--inp-bg);
+
+  /* Affix width is fixed, per spec — it does NOT scale with density. Raised as a
+     question: a 28px affix inside a 30px compact field leaves almost no field. */
+  --inp-affix-w: 28px;
+  --inp-affix-fg: var(--fg-3);
+  --inp-affix-fg-hover: var(--fg-1);
 }
 
 :root[data-theme='dark'],
@@ -53,6 +78,14 @@ body.color-scheme-dark,
   --btn-ghost-fg-hover: var(--primary);
 
   --btn-danger-bg-hover: color-mix(in srgb, var(--error) 86%, #ffffff);
+
+  /* On dark, a focused field also lifts its background a touch. Expressed as a
+     mix of the accent rather than a literal rgba, so it follows the theme. */
+  --inp-bg-focus: color-mix(in srgb, var(--primary) 4%, transparent);
+  --inp-placeholder-fg: var(--fg-disabled);
+  --inp-bg-disabled: var(--bg-elev);
+  --inp-fg-disabled: var(--fg-disabled);
+  --inp-affix-fg-hover: var(--primary);
 }
 
 :root[data-theme='hc'],
@@ -80,4 +113,18 @@ body.color-scheme-hc,
   --btn-danger-bg: var(--accent);
   --btn-danger-fg: var(--on-accent);
   --btn-danger-bg-hover: var(--accent);
+
+  --inp-border: #ffffff;
+  --inp-border-hover: var(--accent);
+  --inp-border-focus: var(--accent);
+  --inp-border-error: var(--accent);
+  --inp-placeholder-fg: #ffffff;
+  --inp-bg-disabled: var(--bg);
+  --inp-fg-disabled: #ffffff;
+  --fld-label-fg: #ffffff;
+  --fld-hint-fg: #ffffff;
+  --fld-error-fg: var(--accent);
+  --fld-required-fg: var(--accent);
+  --inp-affix-fg: #ffffff;
+  --inp-affix-fg-hover: var(--accent);
 }

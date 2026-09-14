@@ -58,3 +58,61 @@ Slots: `default`, `icon`
 | `as` | `string` | `"div"` | no | Element to render when `target="self"`. Ignored for `target="root"`, which renders no wrapper at all. |
 
 Slots: `default`
+
+## CField
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `label` | `string` | `undefined` | no | Visible label. Omit it only when the control is labelled some other way, and then say how — a field with no label is a bug, not a style. |
+| `required` | `boolean` | `false` | no | Marks the field required: an asterisk next to the label, and `aria-required` on the control. |
+| `hint` | `string` | `undefined` | no | Helper text under the control. Replaced by `error` when there is one, so the two never compete for the same space. |
+| `error` | `string` | `undefined` | no | Error message. Its presence is what puts the field in an error state: the control gets an error border and `aria-invalid`, and this text is announced through `aria-describedby`. |
+| `id` | `string` | `undefined` | no | Id for the control. Generated when omitted, which is the normal case. |
+
+Slots: `default`, `hint`, `label`
+
+## CFieldRow
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `columns` | `3 \| 2` | `2` | no | Number of columns on a wide enough row. Fields stack into one column when the row itself is narrow, regardless of this value. |
+
+Slots: `default`
+
+## CInput
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `type` | `"number" \| "text" \| "email" \| "password" \| "search" \| "tel" \| "url"` | `"text"` | no | Native input type. Restricted to the text-like ones: everything else has a dedicated component, because a date or a checkbox is not a styled text box. |
+| `placeholder` | `string` | `undefined` | no | Placeholder. Not a substitute for a label — it disappears on typing. |
+| `disabled` | `boolean` | `false` | no |  |
+| `readonly` | `boolean` | `false` | no |  |
+| `invalid` | `boolean` | `false` | no | Marks the input invalid on its own, for use outside a `CField`. Inside one, the field's `error` prop already does this. |
+| `label` | `string` | `undefined` | no | Accessible name for an input used without a `CField`. |
+| `suffixLabel` | `string` | `undefined` | no | Accessible name for the `suffix` slot. Passing it is what makes the suffix interactive: it becomes a real `<button>` and emits `suffix-click`. Without it the suffix is inert — correct for a unit (`GB`, `€`), wrong for a reveal or clear action. There is deliberately no way to get a clickable suffix without a name. |
+| `suffixDisabled` | `boolean` | `false` | no | Disables the suffix button. Ignored when the suffix is inert. |
+| `modelValue` | `string` | `""` | no |  |
+
+| Event | Payload |
+|---|---|
+| `update:modelValue` | `[value: string]` |
+| `suffix-click` | `[event: MouseEvent]` |
+
+Slots: `prefix`, `suffix`
+
+## CTextarea
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `placeholder` | `string` | `undefined` | no |  |
+| `disabled` | `boolean` | `false` | no |  |
+| `readonly` | `boolean` | `false` | no |  |
+| `rows` | `number` | `3` | no | Visible rows before scrolling. Below that the box uses its minimum height, which is set on the density scale rather than by row count. |
+| `resizable` | `boolean` | `true` | no | Whether the user may drag the box taller. Vertical only — horizontal resizing breaks the layout it sits in. |
+| `invalid` | `boolean` | `false` | no | Marks the textarea invalid on its own, for use outside a `CField`. |
+| `label` | `string` | `undefined` | no | Accessible name for a textarea used without a `CField`. |
+| `modelValue` | `string` | `""` | no |  |
+
+| Event | Payload |
+|---|---|
+| `update:modelValue` | `[value: string]` |
