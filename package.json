@@ -4,8 +4,8 @@
   "private": true,
   "license": "Apache-2.0",
   "packageManager": "yarn@4.6.0",
-  "description": "Clyso Vue 3 Component Library. Implements the CLYSO Design System. Uses TypeScript.",
-  "author": "Clyso GmbH",
+  "description": "CLYSO Vue 3 Component Library. Implements the CLYSO Design System. Uses TypeScript.",
+  "author": "CLYSO GmbH",
   "type": "module",
   "module": "./dist/ui-kit.es.js",
   "sideEffects": [

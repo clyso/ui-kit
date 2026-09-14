@@ -11,7 +11,7 @@
       class="topbar__brand"
       href="#/"
     >
-      Clyso UI Kit
+      CLYSO UI Kit
       <span class="topbar__version">{{ VERSION }}</span>
     </a>
 
