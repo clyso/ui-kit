@@ -18,8 +18,8 @@ export default defineConfig(({ command }) => ({
       fileName: (format) => `ui-kit.${format}.js`,
     },
     rollupOptions: {
-      // external modules won't be bundled into the library
-      external: ['vue'],
+      // Dependencies are installed alongside the library, not bundled into it.
+      external: ['vue', /^@floating-ui\//],
       output: {
         exports: 'named',
         globals: {

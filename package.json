@@ -27,6 +27,7 @@
     "build": "rimraf dist && vite build && vue-tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "lint:types": "vue-tsc -p tsconfig.app.json --noEmit",
     "lint:docs": "node scripts/gen-components-doc.mjs --check",
+    "lint:icons": "node scripts/gen-icons.mjs --check",
     "lint:eslint": "eslint --no-fix --max-warnings 0",
     "lint:oxlint": "oxlint . -D correctness",
     "lint:stylelint": "stylelint \"{src,dev}/**/*.{vue,css}\" --allow-empty-input",
@@ -39,6 +40,8 @@
     "fix": "run-s \"fix:*\"",
     "tokens:check": "node scripts/check-tokens.mjs",
     "tokens:hash": "node scripts/check-tokens.mjs --print",
+    "icons:generate": "node scripts/gen-icons.mjs",
+    "test": "vitest run",
     "test:unit": "vitest",
     "docs:components": "node scripts/gen-components-doc.mjs"
   },
@@ -51,6 +54,7 @@
     "@types/node": "^24.10.1",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vitest/eslint-plugin": "^1.6.27",
+    "@vue/compiler-dom": "^3.5.41",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/test-utils": "^2.4.11",
@@ -60,6 +64,7 @@
     "eslint-plugin-oxlint": "^1.80.0",
     "eslint-plugin-vue": "^10.10.0",
     "jsdom": "^30.0.1",
+    "marked": "^15.0.12",
     "npm-run-all2": "^9.0.3",
     "oxlint": "^1.80.0",
     "postcss": "^8.5.6",
@@ -76,6 +81,10 @@
     "vue": "^3.5.41",
     "vue-component-meta": "^3.3.11",
     "vue-eslint-parser": "^10.2.0",
+    "vue-router": "^4.6.4",
     "vue-tsc": "^3.3.11"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0"
   }
 }
