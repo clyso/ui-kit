@@ -9,9 +9,9 @@ truth for these values.
 | -------------- | ---------------------------------------------------------------------------------- |
 | Source         | Claude Design, project `the CLYSO design system` ("My Design System") |
 | Path in source | `colors_and_type.css`                                                              |
-| Copied on      | 2026-09-01, source project switched 2026-09-14 (content identical, hash unchanged) |
-| SHA-256        | `55f4da68f4963baf87f964ec30199baf9fa050c69fa0ff03fc2ca20b20ef493d`                 |
-| Tokens         | 193                                                                                |
+| Copied on      | 2026-11-02                                                                         |
+| SHA-256        | `12e0fb43582fcdf5c4d8b17a101e5d0aebaa73d0f600c8a2c513d83beb12f46e`                 |
+| Tokens         | 209                                                                                |
 
 Excluded from stylelint (`ignoreFiles`) and prettier (`.prettierignore`): our rules must not
 apply to a file we do not own.
@@ -96,12 +96,25 @@ The design system ships TTF and the vendored CSS names `.ttf`, so converting to 
 would mean editing a file we do not own. Raise it upstream instead: woff2 would cut this to
 roughly a third.
 
+## ../icons/icons.svg
+
+The design system's icon sprite of record, `assets/icons.svg`, copied 2026-11-02:
+82 symbols on a 24-unit grid. Copied as is except the leading `<metadata>` block
+(a C2PA content credential, about 8 KB of base64 that no consumer reads), which
+is dropped.
+
+`yarn icons:generate` turns each `<symbol id="ico-…">` into an entry of
+`src/icons/icons.ts`, which `CIcon` draws inline; `yarn lint` fails while that
+file is stale. To update: replace the symbols with the design system's, then
+regenerate. A wrong icon is fixed in the design system, not here.
+
 ## density.css — not vendored
 
 The design system has no standalone file for the `--d-*` tokens: `preview/_density.js` only
-toggles the attribute, and the values live as prose in the handoff document and inline in
-`preview/_lib.css`. `density.css` is this library's transcription of that table, and the one
-token file that is edited by hand.
+toggles the attribute. Since 2026-10-05 the three modes and the `--d-*` values are documented
+in the Density section of `preview/spacing.html` (`density.html` was merged into it), and are
+used inline in `preview/_lib.css`. `density.css` is this library's transcription of that
+table, and the one token file that is edited by hand.
 
 ## components.css — not vendored
 

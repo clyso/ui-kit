@@ -108,6 +108,8 @@
      chips, sparklines, status rows, maps. See preview/lag-primitive.html. */
   --lag-good:      #c2d54f;
   --lag-good-ink:  #4d5814;
+  /* Chart series 1–3 (line chart); --chart-tip-* for the inverted readout. */
+  --chart-s1: #4d5814; --chart-s2: var(--clyso-navy-900); --chart-s3: #0799a6; --chart-tip-s1: #d7ff84; --chart-tip-s2: rgba(255,255,255,0.7); --chart-tip-s3: #4fc0da;
   --lag-good-tint: rgba(194,213,79,0.18);
   --lag-fine:      #5a5e62;
   --lag-fine-ink:  #2a3138;
@@ -120,7 +122,7 @@
   --lag-alarm-tint: rgba(208,47,79,0.15);
   --lag-unknown:   #5a5e62;
 
-  --bg:        #f5f6f7;     /* app background */
+  --bg:        #fbfcfd;     /* app background */
   --bg-elev:   #ffffff;     /* containers / elevated panel — always paired with --shadow-sm/md */
   --bg-deep:   #eceef0;     /* recessed panel · section dividers */
 
@@ -151,6 +153,7 @@
   --input-border-hover:  rgba(7, 11, 24, 0.62);
   --input-bg-subtle:     #ffffff;
   --hover-overlay:       rgba(0, 0, 0, 0.04);
+  --press-overlay:       rgba(0, 0, 0, 0.08);   /* :active — twice the hover */
   --focus-ring:          0 0 0 3px rgba(141, 207, 16, 0.45);   /* the one light green, as a ring */
   --scrollbar-thumb:     rgba(0, 0, 0, 0.16);
   --row-zebra:           rgba(0, 0, 0, 0.02);
@@ -160,6 +163,11 @@
      ALWAYS carries this 2px leading marker as the perceivable cue (WCAG 1.4.11). */
   --row-selected-marker: #424450;
   --track-bg:            rgba(0, 0, 0, 0.16);  /* toggle / slider track on light */
+  /* Slider fill, as a percentage of the track. Instance data, not a colour:
+     the component cannot know it, so whatever sets the value sets this too
+     (inline, or from the same state). Declared here so it has a defined
+     value in every scope and never resolves to an invalid gradient stop. */
+  --slider-pct:          0%;
   --scrim:               rgba(0, 0, 0, 0.45);  /* modal/drawer backdrop */
   --shadow-modal:        0 24px 64px rgba(0, 0, 0, 0.25);
 
@@ -263,6 +271,14 @@
   --ico-md:  16px;        /* default inline icon */
   --ico-lg:  20px;        /* table rows · list items */
   --ico-xl:  24px;        /* standalone · gallery · 1:1 with grid */
+  --ico-2xl: 32px;        /* result icon · small (table, card, panel) */
+  --ico-3xl: 40px;        /* result icon · medium (page section) — matches --spin-lg */
+  --ico-4xl: 48px;        /* result icon · large (whole page) */
+
+  /* ── Spinner sizes (svg.spinner, 44-unit viewBox, stroke scales with the box) ── */
+  --spin-sm: 14px;        /* inside a button — matches --ico-sm */
+  --spin-md: 20px;        /* inline beside a label · table cell */
+  --spin-lg: 40px;        /* block-level: panel, page, empty state */
 
   /* ── Shadows (soft on light, deep on dark) ── */
   --shadow-sm: 0 1px 2px rgba(66, 68, 80, 0.12);
@@ -323,9 +339,11 @@
 
   /* ── Motion ── */
   --ease-precise: cubic-bezier(0.4, 0, 0.2, 1);   /* @kind other */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1); /* @kind other */ /* decelerating; hover/press feedback */
   --dur-fast:   120ms;   /* @kind other */
   --dur-base:   150ms;   /* @kind other */
   --dur-slow:   250ms;   /* @kind other */
+  --dur-sheen:  600ms;   /* @kind other */ /* one-shot sweep across a filled button */
 
   /* ── Code syntax & editor-chrome tokens ───────────────────────────────
    * SINGLE SOURCE OF TRUTH for syntax highlighting across every consumer —
@@ -419,6 +437,7 @@ body.color-scheme-dark,
   /* Lag scale on dark — lime / soft amber / soft red. */
   --lag-good:      #c2d54f;
   --lag-good-ink:  #c2d54f;
+  --chart-s1: #d7ff84; --chart-s2: rgba(255,255,255,0.7); --chart-s3: #4fc0da; --chart-tip-s1: #4d5814; --chart-tip-s2: var(--clyso-navy-900); --chart-tip-s3: #0799a6;
   --lag-good-tint: rgba(194,213,79,0.12);
   --lag-fine:      rgba(255,255,255,0.5);
   --lag-fine-ink:  rgba(255,255,255,0.7);
@@ -463,6 +482,7 @@ body.color-scheme-dark,
   --input-border-hover:  rgba(255, 255, 255, 0.58);
   --input-bg-subtle:     rgba(255, 255, 255, 0.04);
   --hover-overlay:       rgba(255, 255, 255, 0.04);
+  --press-overlay:       rgba(255, 255, 255, 0.10);
   --focus-ring:          0 0 0 3px rgba(215, 255, 132, 0.20);  /* lime tint on dark */
   --scrollbar-thumb:     rgba(255, 255, 255, 0.16);
   --row-zebra:           rgba(255, 255, 255, 0.03);
@@ -545,6 +565,7 @@ body.color-scheme-hc,
   /* Lag scale on HC — collapse to yellow + white, redundancy via shape. */
   --lag-good:      var(--accent);
   --lag-good-ink:  var(--accent);
+  --chart-s1: #ffffff; --chart-s2: #ffd60a; --chart-s3: #ffffff; --chart-tip-s1: #ffffff; --chart-tip-s2: #ffd60a; --chart-tip-s3: #ffffff;
   --lag-good-tint: transparent;
   --lag-fine:      #fff;
   --lag-fine-ink:  #fff;
@@ -584,6 +605,7 @@ body.color-scheme-hc,
   --input-border-hover:  #ffd60a;
   --input-bg-subtle:     #000814;
   --hover-overlay:       transparent;
+  --press-overlay:       transparent;
   --focus-ring:          0 0 0 3px #ffd60a;
   --scrollbar-thumb:     #ffd60a;
   --row-zebra:           transparent;
@@ -768,9 +790,9 @@ a:hover { color: var(--primary-hover); }
                                      dark document inherits the dark green. */
   --clyso-olive-deep:  #424450;
   --clyso-olive-light: #424450;
-  background:        #f5f6f7;
+  background:        #fbfcfd;
   color:             #070b18;
-  --bg:              #f5f6f7;
+  --bg:              #fbfcfd;
   --bg-elev:         #ffffff;
   --bg-deep:         #eceef0;
   --row-selected:    #f4f8f0;
@@ -798,13 +820,14 @@ a:hover { color: var(--primary-hover); }
   --success: #179f57;  --success-ink: #0d6e3b;  --success-tint: rgba(23,159,87,0.12);
   --warning: #f0a01f;  --warning-ink: #8a560a;  --warning-tint: rgba(240,160,31,0.16);
   --error:   #d02f4f;  --error-ink:   #a32340;  --error-tint:   rgba(208,47,79,0.14);
+  --chart-s1: #4d5814; --chart-s2: var(--clyso-navy-900); --chart-s3: #0799a6; --chart-tip-s1: #d7ff84; --chart-tip-s2: rgba(255,255,255,0.7); --chart-tip-s3: #4fc0da;
   --lag-good:  #c2d54f; --lag-good-ink:  #4d5814; --lag-good-tint:  rgba(194,213,79,0.18);
   --lag-fine:  #5a5e62; --lag-fine-ink:  #2a3138; --lag-fine-tint:  rgba(94,98,102,0.10);
   --lag-watch: #c37b0c; --lag-watch-ink: #8a560a; --lag-watch-tint: rgba(195,123,12,0.15);
   --lag-alarm: #d02f4f; --lag-alarm-ink: #a32340; --lag-alarm-tint: rgba(208,47,79,0.15);
   --lag-unknown: #5a5e62;
   --input-border: rgba(7,11,24,0.45); --input-border-hover: rgba(7,11,24,0.62);
-  --input-bg-subtle: #ffffff; --hover-overlay: rgba(0,0,0,0.04);
+  --input-bg-subtle: #ffffff; --hover-overlay: rgba(0,0,0,0.04); --press-overlay: rgba(0,0,0,0.08);
   --focus-ring: 0 0 0 3px rgba(141,207,16,0.45);
   --scrollbar-thumb: rgba(0,0,0,0.16); --row-zebra: rgba(0,0,0,0.02); --track-bg: rgba(0,0,0,0.16);
   --scrim: rgba(0,0,0,0.45); --shadow-modal: 0 24px 64px rgba(0,0,0,0.25);
@@ -865,13 +888,14 @@ a:hover { color: var(--primary-hover); }
   --warning: #f2c97c;  --warning-ink: #f2c97c;  --warning-tint: rgba(242,201,124,0.14);
   --error:   #f0a0a0;  --error-ink:   #f0a0a0;  --error-tint:   rgba(232,127,127,0.16);
   --error-mark: #e87f7f;
+  --chart-s1: #d7ff84; --chart-s2: rgba(255,255,255,0.7); --chart-s3: #4fc0da; --chart-tip-s1: #4d5814; --chart-tip-s2: var(--clyso-navy-900); --chart-tip-s3: #0799a6;
   --lag-good:  #c2d54f; --lag-good-ink:  #c2d54f; --lag-good-tint:  rgba(194,213,79,0.12);
   --lag-fine:  rgba(255,255,255,0.5); --lag-fine-ink: rgba(255,255,255,0.7); --lag-fine-tint: rgba(255,255,255,0.08);
   --lag-watch: #e89a3c; --lag-watch-ink: #e89a3c; --lag-watch-tint: rgba(232,154,60,0.14);
   --lag-alarm: #e87f7f; --lag-alarm-ink: #f0a0a0; --lag-alarm-tint: rgba(232,127,127,0.14);
   --lag-unknown: rgba(255,255,255,0.45);
   --input-border: rgba(255,255,255,0.40); --input-border-hover: rgba(255,255,255,0.58);
-  --input-bg-subtle: rgba(255,255,255,0.04); --hover-overlay: rgba(255,255,255,0.04);
+  --input-bg-subtle: rgba(255,255,255,0.04); --hover-overlay: rgba(255,255,255,0.04); --press-overlay: rgba(255,255,255,0.10);
   --focus-ring: 0 0 0 3px rgba(215,255,132,0.20);
   --scrollbar-thumb: rgba(255,255,255,0.16); --row-zebra: rgba(255,255,255,0.03); --track-bg: rgba(255,255,255,0.12);
   --scrim: rgba(0,0,0,0.45); --shadow-modal: 0 24px 64px rgba(0,0,0,0.6);
@@ -914,13 +938,14 @@ a:hover { color: var(--primary-hover); }
   --success: #ffd60a;  --success-ink: #ffd60a;  --success-tint: transparent;
   --warning: #ffd60a;  --warning-ink: #ffd60a;  --warning-tint: transparent;
   --error:   #ffd60a;  --error-ink:   #ffd60a;  --error-tint:   transparent;
+  --chart-s1: #ffffff; --chart-s2: #ffd60a; --chart-s3: #ffffff; --chart-tip-s1: #ffffff; --chart-tip-s2: #ffd60a; --chart-tip-s3: #ffffff;
   --lag-good:  #ffd60a; --lag-good-ink:  #ffd60a; --lag-good-tint:  transparent;
   --lag-fine:  #ffffff; --lag-fine-ink:  #ffffff; --lag-fine-tint:  transparent;
   --lag-watch: #ffd60a; --lag-watch-ink: #ffd60a; --lag-watch-tint: transparent;
   --lag-alarm: #ffd60a; --lag-alarm-ink: #ffd60a; --lag-alarm-tint: transparent;
   --lag-unknown: #ffffff;
   --input-border: #ffffff; --input-border-hover: #ffd60a;
-  --input-bg-subtle: #000814; --hover-overlay: transparent;
+  --input-bg-subtle: #000814; --hover-overlay: transparent; --press-overlay: transparent;
   --focus-ring: 0 0 0 3px #ffd60a;
   --scrollbar-thumb: #ffd60a; --row-zebra: transparent; --track-bg: #ffffff;
   --scrim: #000814; --shadow-modal: 0 0 0 2px #ffd60a;

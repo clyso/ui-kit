@@ -20,6 +20,7 @@
   --d-cell-px: 12px;
   --d-input-py: 8px;
   --d-input-px: 12px;
+  --d-field-gap: 6px;
   --d-stack: 16px;
   --d-section: 40px;
   --d-text-base: 13px;
@@ -42,6 +43,7 @@
   --d-cell-px: 10px;
   --d-input-py: 5px;
   --d-input-px: 10px;
+  --d-field-gap: 5px;
   --d-stack: 10px;
   --d-section: 28px;
   --d-text-base: 12px;
@@ -64,6 +66,7 @@
   --d-cell-px: 16px;
   --d-input-py: 11px;
   --d-input-px: 14px;
+  --d-field-gap: 8px;
   --d-stack: 24px;
   --d-section: 56px;
   --d-text-base: 14px;

@@ -15,54 +15,391 @@
  */
 
 :root {
-  /* ── Button ── */
-  --btn-border-width: var(--bw-hair);
+  /* ── Button: geometry, the same in every theme ── */
+  --btn-radius: var(--radius-sm);
+  --btn-gap: var(--space-2);
+  --btn-pad-md: 14px;
+  --btn-icon-md: var(--ico-md);
+  /* Inside a table row only. */
+  --btn-h-xs: 26px;
+  --btn-pad-xs: 10px;
+  --btn-gap-xs: 6px;
+  --btn-font-xs: var(--fs-xs);
+  --btn-icon-xs: 13px;
+  --btn-h-sm: 30px;
+  --btn-pad-sm: 12px;
+  --btn-font-sm: var(--fs-xs);
+  --btn-icon-sm: var(--ico-sm);
+  --btn-h-lg: 44px;
+  --btn-pad-lg: 20px;
+  --btn-font-lg: var(--fs-base);
+  --btn-icon-lg: var(--ico-md);
+  /* The 44px touch target: anywhere a finger is the input. */
+  --btn-h-touch: 44px;
+  --btn-pad-touch: 18px;
+  --btn-icon-touch: var(--ico-md);
+  --btn-icon-stroke: 1.75;
+  --btn-disabled-opacity: 0.4;
 
-  --btn-primary-bg: var(--primary);
-  --btn-primary-fg: var(--on-primary);
-  --btn-primary-bg-hover: var(--primary-hover);
-  --btn-primary-weight: 500;
+  /* ── Field and input: geometry ── */
+  --fld-label-size: var(--fs-xs);
+  --fld-hint-size: var(--fs-2xs);
+  --inp-radius: var(--radius-sm);
+  --inp-h-sm: 30px;
+  --inp-px-sm: 10px;
+  --inp-font-sm: var(--fs-xs);
+  --inp-h-lg: 44px;
+  --inp-px-lg: 14px;
+  --inp-font-lg: var(--fs-base);
+  --inp-h-touch: 44px;
+  /* An affix is a full-height target at least this wide; its glyph sits 6 px
+     from the border. */
+  /* Buttons in a field sit close: 20 px each, the glyph 14 px, so two
+     side by side read as one group. A finger gets 36 px (`touch`). */
+  --inp-affix-min: 20px;
+  --inp-affix-min-touch: 36px;
+  --inp-affix-inset: 6px;
+  --inp-affix-icon: var(--ico-sm);
+  --inp-step-w: var(--inp-affix-min);
+
+  /* Checkbox, radio, switch. Sizes follow the density. */
+  --choice-size: var(--d-check-size);
+  --choice-border-width: 1.5px;
+  --choice-radius: 2px;
+  --choice-mark-size: 10px;
+  --choice-dot-size: 8px;
+  --choice-gap: 8px;
+  --choice-row-gap: 18px;
+  --switch-w: var(--d-toggle-w);
+  --switch-h: var(--d-toggle-h);
+  --switch-thumb: var(--d-toggle-thumb);
+  --switch-gap: 10px;
+  --inp-step-w-touch: var(--inp-affix-min-touch);
+  --inp-textarea-min-h: 80px;
+
+  /* ── App layout ── */
+  /* The page's own gutters: 8 between the header and the body, 12 round the
+     menu. There is no gap between menu and page: the page carries its own
+     24 px side margin. */
+  --layout-gap: var(--space-2);
+  --layout-gutter: 12px;
+  --layout-main-pad-x: var(--space-6);
+  --layout-main-pad-x-mobile: var(--space-4);
+  /* Room kept under the page for the phone's floating bottom bar. */
+  --layout-bottombar-room: 84px;
+  /* Above every sticky header a page sets (up to 30), under the drawers. */
+  --layout-z-header: 30;
+  --layout-z-rail: 32;
+  --layout-z-skip: 60;
+
+  /* ── Sidebar: geometry ── */
+  --sidebar-width: 240px;
+  /* 8 + 14 + 20 + 14 + 8 + 2 borders: the icon sits in the middle of the
+     rail and keeps its place when the menu folds. */
+  --sidebar-width-collapsed: 66px;
+  --sidebar-pad: 24px var(--space-2) var(--space-2);
+  --sidebar-radius: var(--radius-md);
+  --sidebar-gap: var(--space-4);
+  --sidebar-item-h: 40px;
+  --sidebar-item-pad: 14px;
+  --sidebar-icon: var(--ico-lg);
+  --sidebar-drawer-width: min(300px, 86vw);
+  --sidebar-drawer-head-h: 56px;
+  --sidebar-motion: 200ms var(--ease-precise);
+  --sidebar-z-scrim: 35;
+  --sidebar-z-drawer: 40;
+
+  /* ── Header ── */
+  /* Chrome, not a surface: no fill and no rule inside the app; the menu card
+     under it does the framing. On a phone the layout sticks it and gives it
+     the page's ground and a hairline. */
+  --header-h: 56px;
+  --header-pad-x: var(--space-6);
+  --header-gap: var(--space-4);
+  --header-start-gap: var(--space-3);
+  --header-end-gap: var(--space-2);
+  --header-mobile-pad: 0 var(--space-3) 0 var(--space-1);
+  --header-mobile-gap: var(--space-2);
+  /* Signed-out pages: taller, nothing beside the brand. */
+  --header-minimal-h: 72px;
+
+  /* ── Brand lockup ── */
+  --logo-clyso-h: 11px;
+  --logo-clyso-only-h: 16px;
+  --logo-product-size: var(--fs-xl);
+
+  /* ── Breadcrumbs and page header ── */
+  --crumbs-gap: var(--space-2);
+  --crumbs-font: var(--fs-sm);
+  --crumbs-line: 18px;
+  --page-title-size: 26px;
+
+  /* ── Footer ── */
+  /* After the page, never fixed; the layout pushes it to the bottom of a
+     short page. */
+  --footer-pad: var(--space-6) 0;
+
+  /* ── Dropdown ── */
+  --dropdown-min-width: 200px;
+  --dropdown-pad: var(--space-1) 0;
+  --dropdown-item-h: 36px;
+  --dropdown-item-gap: 10px;
+  --dropdown-icon: var(--ico-sm);
+  --dropdown-icon-stroke: 1.75;
+  /* Above the menu drawer and the sticky bars. */
+  --dropdown-z: 50;
+
+  /* ── Select ── the list shares the dropdown's frame and row height. */
+  --select-tick: 14px;
+  --select-option-gap: 8px;
+
+  /* ── Bottom bar (phone) ── */
+  --bottom-bar-h: 62px;
+  --bottom-bar-max-width: 340px;
+  --bottom-bar-gap: 12px;
+  --bottom-bar-fade-h: 96px;
+  --bottom-bar-icon: var(--ico-lg);
+
+  /* ── Icon ── */
+  /* The design system's 1.5 stroke on the 24-unit grid. A container that
+     needs another weight sets --icon-stroke (the button sets 1.75), and one
+     that sizes its icons sets --icon-size. */
+  --icon-stroke-default: var(--bw-thin);
+
+  /* ── Spinner ── */
+  --spinner-size-sm: var(--spin-sm);
+  --spinner-size-md: var(--spin-md);
+  --spinner-size-lg: var(--spin-lg);
+  /* In units of the 44-unit viewBox, so the stroke scales with the box. */
+  --spinner-stroke: 4;
+  --spinner-duration: 2s;
+  --spinner-duration-reduced: 3s;
+}
+
+/*
+ * Focus ring and button colours.
+ *
+ * Declared on every theme scope, not only :root: a custom property that reads
+ * a semantic token resolves where it is declared, so a value set on :root
+ * alone would carry the page theme into a .surface-* or .pin-* block of
+ * another theme. The theme blocks after this one restate only what differs.
+ *
+ * A button state the design system leaves out falls back to the resting value
+ * (see CButton), so only the states that change are listed.
+ */
+:root,
+.surface-light,
+.surface-dark,
+.surface-hc,
+.pin-light,
+.pin-dark,
+.pin-hc {
+  /* The ring sits 2px off the control, in the page colour, so it shows even
+     on a button filled with the ring's own colour. Solid accent, as in
+     supercompute-ui: the design system's translucent ring is lost on dark. */
+  --focus-ring-color: var(--primary);
+  --focus-ring-width: 2px;
+  --ring-out:
+    0 0 0 2px var(--bg),
+    0 0 0 calc(2px + var(--focus-ring-width)) var(--focus-ring-color);
+  /* On a control with an error the ring is red, so focus does not hide it. */
+  --ring-out-error:
+    0 0 0 2px var(--bg), 0 0 0 calc(2px + var(--focus-ring-width)) var(--error);
+  /* Inside a frame (a menu row, a table row) the ring is drawn inward, so the
+     frame does not cut it off. */
+  --ring-in: inset 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+
+  --btn-border-width: var(--bw-hair);
+  --btn-danger-marker-display: none;
+
+  --btn-primary-fg: var(--on-accent);
+  --btn-primary-bg: var(--accent);
+  --btn-primary-overlay-hover: rgba(255, 255, 255, 0.14);
+  --btn-primary-overlay-active: rgba(255, 255, 255, 0.07);
 
   --btn-secondary-fg: var(--fg-1);
-  --btn-secondary-fg-hover: var(--primary);
   --btn-secondary-border: var(--input-border);
+  --btn-secondary-fg-hover: var(--primary);
   --btn-secondary-border-hover: var(--primary);
+  --btn-secondary-fg-active: var(--primary);
+  --btn-secondary-bg-active: var(--hover-overlay);
+  --btn-secondary-border-active: var(--primary);
+  --btn-secondary-overlay-active: var(--hover-overlay);
 
-  --btn-ghost-fg: var(--fg-1);
+  --btn-ghost-fg: var(--fg-2);
   --btn-ghost-fg-hover: var(--fg-1);
   --btn-ghost-bg-hover: var(--hover-overlay);
+  --btn-ghost-fg-active: var(--fg-1);
+  --btn-ghost-bg-active: var(--hover-overlay);
+  --btn-ghost-overlay-active: var(--hover-overlay);
 
-  --btn-danger-bg: var(--error);
+  /* Not in the design system yet: a ghost with no ground, from supercompute-ui.
+     Only the ink moves. */
+  /* Muted at rest: on light --fg-2 and --primary are nearly the same ink
+     (#333639, #424450), so a hover from --fg-2 would not show. */
+  --btn-link-fg: var(--fg-3);
+  --btn-link-fg-hover: var(--primary);
+  --btn-link-fg-active: var(--primary-pressed);
+
   --btn-danger-fg: #ffffff;
-  /* The handoff spec does not give a danger hover. Derived by darkening the
-     error colour; the dark theme lightens instead. Worth confirming with the
-     design system. */
-  --btn-danger-bg-hover: color-mix(in srgb, var(--error) 86%, #000000);
+  --btn-danger-bg: var(--error);
+  --btn-danger-overlay-hover: rgba(255, 255, 255, 0.14);
+  --btn-danger-overlay-active: rgba(255, 255, 255, 0.07);
 
-  /* ── Field ── */
+  --btn-danger-outline-fg: var(--error-ink);
+  --btn-danger-outline-border: var(--error);
+  --btn-danger-outline-bg-hover: var(--error-tint);
+  --btn-danger-outline-bg-active: color-mix(
+    in oklab,
+    var(--error) 24%,
+    transparent
+  );
+
+  --sidebar-bg: var(--card-bg);
+  --sidebar-border: var(--bw-hair) solid var(--card-border);
+  --sidebar-title-fg: var(--fg-3);
+  --sidebar-item-fg: var(--fg-2);
+  --sidebar-icon-fg: var(--fg-3);
+  --sidebar-item-fg-hover: var(--fg-1);
+  --sidebar-item-bg-hover: var(--hover-overlay);
+  --sidebar-item-bg-press: var(--press-overlay);
+  --sidebar-item-fg-active: var(--fg-1);
+  --sidebar-item-bg-active: var(--bg-deep);
+  --sidebar-icon-fg-active: var(--primary);
+  --sidebar-item-weight-active: 500;
+  --sidebar-count-fg: var(--fg-3);
+  --sidebar-chip-fg: var(--fg-2);
+  --sidebar-chip-bg: var(--bg-deep);
+  --sidebar-chip-ring: none;
+  --sidebar-shadow-peek: var(--shadow-lg);
+  --sidebar-scrim: var(--scrim);
+
+  --header-sheet-bg: var(--bg-elev);
+  --header-sheet-border: var(--border);
+  --header-sheet-shadow: var(--shadow-md);
+
+  --logo-clyso-fg: var(--fg-3);
+  --logo-clyso-only-fg: var(--clyso-navy-900);
+  --logo-rule: var(--border);
+  --logo-product-fg: var(--fg-1);
+
+  --crumbs-fg: var(--fg-3);
+  --crumbs-sep-fg: var(--fg-3);
+  --crumbs-fg-hover: var(--primary);
+  --crumbs-fg-press: var(--clyso-navy-900);
+  --crumbs-current-fg: var(--fg-1);
+  --crumbs-current-weight: 500;
+  --crumbs-pill-fg: var(--fg-2);
+  --crumbs-pill-bg: var(--bg-deep);
+  --crumbs-pill-border: var(--border);
+
+  /* Skeleton: the shape of content still arriving. The hover overlays are
+     far too faint to stand in for content (4 % white on dark), so it has
+     its own resting tone and a clearly brighter sweep. */
+  --skeleton-bg: rgba(7, 11, 24, 0.09);
+  --skeleton-sweep: rgba(7, 11, 24, 0.03);
+  --skeleton-border: none;
+  --skeleton-radius: var(--radius-sm);
+  --skeleton-gap: var(--space-2);
+  --page-title-fg: var(--fg-1);
+  --page-desc-fg: var(--fg-3);
+
+  --footer-rule: var(--border);
+  --footer-link-fg: var(--fg-2);
+  --footer-link-fg-hover: var(--primary);
+  --footer-meta-fg: var(--fg-3);
+  --footer-mark-fg: var(--fg-2);
+
+  --dropdown-bg: var(--bg-elev);
+  --dropdown-border: var(--bw-hair) solid var(--border);
+  --dropdown-radius: var(--radius-sm);
+  --dropdown-shadow: var(--shadow-md);
+  --dropdown-sep: var(--border);
+  --dropdown-item-fg: var(--fg-1);
+  --dropdown-item-fg-hover: var(--fg-1);
+  --dropdown-item-bg-hover: var(--hover-overlay);
+  --dropdown-item-bg-press: var(--press-overlay);
+  --dropdown-danger-fg: var(--error-ink);
+  --dropdown-disabled-fg: var(--fg-disabled);
+  --dropdown-meta-fg: var(--fg-3);
+  /* The keyboard cursor: a ground and a rule, legible on a selected row. */
+  --select-option-bg-active: var(--hover-overlay);
+  --select-option-fg-active: var(--dropdown-item-fg);
+  --select-option-rule-active: var(--accent);
+  --select-option-fg-selected: var(--primary);
+
   --fld-label-fg: var(--fg-2);
   --fld-hint-fg: var(--fg-3);
   --fld-error-fg: var(--error);
   --fld-required-fg: var(--error);
-
-  /* ── Input / Textarea ── */
   --inp-fg: var(--fg-1);
-  --inp-bg: var(--input-bg-subtle);
+  --inp-bg: var(--bg-elev);
+  --inp-bg-hover: var(--inp-bg);
+  --inp-bg-focus: var(--inp-bg);
+  --inp-border-width: var(--bw-hair);
   --inp-border: var(--input-border);
   --inp-border-hover: var(--input-border-hover);
   --inp-border-focus: var(--primary);
   --inp-border-error: var(--error);
+  --inp-error-border-style: solid;
+  --inp-error-border-width: var(--inp-border-width);
   --inp-placeholder-fg: var(--fg-3);
   --inp-bg-disabled: var(--bg-deep);
   --inp-fg-disabled: var(--fg-3);
-  /* Light surfaces get no focus tint; dark does — see below. */
-  --inp-bg-focus: var(--inp-bg);
-
-  /* Affix width is fixed, per spec — it does NOT scale with density. Raised as a
-     question: a 28px affix inside a 30px compact field leaves almost no field. */
-  --inp-affix-w: 28px;
+  --inp-disabled-border-style: solid;
   --inp-affix-fg: var(--fg-3);
   --inp-affix-fg-hover: var(--fg-1);
+
+  --choice-fg: var(--fg-1);
+  --choice-bg: var(--bg-elev);
+  --choice-border: var(--input-border-hover);
+  --choice-border-hover: var(--primary);
+  --choice-on-bg: var(--primary);
+  --choice-on-border: var(--primary);
+  --choice-mark: #ffffff;
+  --radio-on-bg: var(--choice-bg);
+  --radio-dot: var(--primary);
+  --choice-error: var(--error);
+  --choice-error-mark: #ffffff;
+  --radio-error-on-bg: var(--error);
+  --radio-error-dot: #ffffff;
+  --choice-error-border-style: solid;
+  --choice-error-border-width: var(--choice-border-width);
+  --choice-hover-ring: none;
+  --choice-disabled-fg: var(--fg-disabled);
+  --choice-disabled-border-style: solid;
+  --choice-disabled-on-bg: var(--fg-disabled);
+  --choice-disabled-mark: #ffffff;
+  --radio-disabled-dot: var(--bg);
+  --switch-track: var(--track-bg);
+  --switch-track-ring: none;
+  --switch-on-track: var(--primary);
+  --switch-on-ring: none;
+  --switch-thumb-bg: #ffffff;
+  --switch-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --switch-on-thumb-bg: #ffffff;
+  --switch-error-track: var(--error-tint);
+  --switch-error-ring: inset 0 0 0 1.5px var(--error);
+  --switch-error-on-track: var(--error);
+  --switch-disabled-track: var(--track-bg);
+  --switch-disabled-on-track: var(--fg-disabled);
+  --switch-disabled-thumb-bg: var(--switch-thumb-bg);
+  --switch-disabled-on-thumb-bg: var(--switch-on-thumb-bg);
+  --switch-disabled-outline: none;
+
+  --bottom-bar-bg: color-mix(in srgb, var(--card-bg) 72%, transparent);
+  --bottom-bar-border: var(--bw-hair) solid
+    color-mix(in srgb, var(--border-strong) 70%, transparent);
+  --bottom-bar-shadow: var(--shadow-lg), inset 0 1px 0 var(--border);
+  --bottom-bar-blur: blur(18px) saturate(160%);
+  --bottom-bar-item-fg: var(--fg-2);
+  --bottom-bar-icon-fg: var(--fg-3);
+  --bottom-bar-item-bg-press: var(--press-overlay);
+  --bottom-bar-item-bg-active: color-mix(
+    in srgb,
+    var(--sidebar-item-bg-active) 85%,
+    transparent
+  );
 }
 
 :root[data-theme='dark'],
@@ -70,22 +407,81 @@ body.color-scheme-dark,
 .theme-dark,
 .surface-dark,
 .pin-dark {
-  --btn-primary-weight: 600;
+  --focus-ring-color: var(--clyso-lime);
 
-  /* Dark uses the softer body ink for a secondary button, not the primary ink. */
+  --btn-primary-bg-hover: var(--primary-hover);
+  --btn-primary-overlay-hover: transparent;
+  --btn-primary-overlay-active: rgba(255, 255, 255, 0.1);
+
   --btn-secondary-fg: var(--fg-2);
 
   --btn-ghost-fg-hover: var(--primary);
+  --btn-ghost-fg-active: var(--primary);
 
-  --btn-danger-bg-hover: color-mix(in srgb, var(--error) 86%, #ffffff);
+  --btn-link-fg: var(--fg-2);
 
-  /* On dark, a focused field also lifts its background a touch. Expressed as a
-     mix of the accent rather than a literal rgba, so it follows the theme. */
-  --inp-bg-focus: color-mix(in srgb, var(--primary) 4%, transparent);
+  /* --error is the light semantic value here, so the ink is navy (white is
+     2.05:1) and the overlay darkens. */
+  --btn-danger-fg: var(--clyso-navy-900);
+  --btn-danger-overlay-hover: rgba(0, 8, 20, 0.1);
+  --btn-danger-overlay-active: rgba(0, 8, 20, 0.05);
+
+  --sidebar-item-bg-active: var(--success-tint);
+  --sidebar-chip-bg: var(--hover-overlay);
+
+  --header-sheet-bg: var(--clyso-navy-900);
+  --header-sheet-border: var(--hover-overlay);
+  --header-sheet-shadow: var(--shadow-lg);
+
+  --logo-clyso-only-fg: var(--clyso-lime);
+  --logo-rule: var(--input-border);
+
+  --crumbs-sep-fg: var(--fg-disabled);
+  --crumbs-fg-hover: var(--clyso-lime);
+  --crumbs-fg-press: #ffffff;
+  --crumbs-current-fg: #ffffff;
+  --crumbs-pill-bg: var(--hover-overlay);
+  --skeleton-bg: rgba(255, 255, 255, 0.12);
+  --skeleton-sweep: rgba(255, 255, 255, 0.24);
+  --page-title-fg: #ffffff;
+
+  --footer-rule: var(--line);
+  --footer-link-fg-hover: var(--clyso-lime);
+
+  --dropdown-bg: var(--card-bg);
+  --dropdown-border: var(--bw-hair) solid var(--line);
+  --dropdown-shadow: var(--shadow-lg);
+  --dropdown-sep: var(--line);
+  --dropdown-item-fg: var(--fg-2);
+  --dropdown-item-fg-hover: #ffffff;
+  --dropdown-danger-fg: var(--error);
+  --select-option-fg-active: #ffffff;
+
+  --fld-hint-fg: rgba(255, 255, 255, 0.52);
+  --inp-bg: var(--input-bg-subtle);
+  --inp-bg-hover: var(--hover-overlay);
+  --inp-bg-focus: rgba(215, 255, 132, 0.04);
   --inp-placeholder-fg: var(--fg-disabled);
   --inp-bg-disabled: var(--bg-elev);
   --inp-fg-disabled: var(--fg-disabled);
-  --inp-affix-fg-hover: var(--primary);
+
+  /* On dark an unchecked box is hollow, and the radio stays hollow when
+     chosen: only its ring and dot take the accent. */
+  --choice-bg: transparent;
+  --choice-border: var(--fg-disabled);
+  --choice-border-hover: var(--fg-2);
+  --choice-on-bg: var(--clyso-lime);
+  --choice-on-border: var(--clyso-lime);
+  --choice-mark: var(--clyso-navy-900);
+  --radio-dot: var(--clyso-lime);
+  --choice-error-mark: var(--clyso-navy-900);
+  --radio-error-on-bg: transparent;
+  --radio-error-dot: var(--error);
+  --choice-disabled-mark: var(--clyso-navy-900);
+  --switch-on-track: var(--clyso-lime);
+  --switch-thumb-bg: rgba(255, 255, 255, 0.85);
+  --switch-thumb-shadow: none;
+  --switch-on-thumb-bg: var(--clyso-navy-900);
 }
 
 :root[data-theme='hc'],
@@ -93,38 +489,190 @@ body.color-scheme-hc,
 .theme-hc,
 .surface-hc,
 .pin-hc {
-  /* HC replaces tints and hovers with solid white/accent and thicker borders.
-     Colour is never the only signal: the danger variant also renders a marker
-     glyph (see CButton). */
-  --btn-border-width: var(--bw-base);
+  /* HC tells states apart by border and inversion, never by a tint. */
+  --focus-ring-color: #ffd60a;
+  --focus-ring-width: 3px;
 
+  --btn-border-width: var(--bw-base);
+  /* Every colour is the same yellow here, so a destructive button also
+     carries a cross. */
+  --btn-danger-marker-display: inline-flex;
+
+  --btn-primary-fg: var(--clyso-navy-900);
+  --btn-primary-border: var(--accent);
   --btn-primary-bg-hover: #ffffff;
-  --btn-primary-weight: 700;
+  --btn-primary-border-hover: #ffffff;
+  --btn-primary-overlay-hover: transparent;
+  --btn-primary-fg-active: var(--accent);
+  --btn-primary-bg-active: var(--clyso-navy-900);
+  --btn-primary-border-active: var(--accent);
+  --btn-primary-overlay-active: transparent;
 
   --btn-secondary-fg: #ffffff;
-  --btn-secondary-fg-hover: var(--accent);
   --btn-secondary-border: #ffffff;
+  --btn-secondary-fg-hover: var(--accent);
   --btn-secondary-border-hover: var(--accent);
+  --btn-secondary-fg-active: var(--clyso-navy-900);
+  --btn-secondary-bg-active: var(--accent);
+  --btn-secondary-border-active: var(--accent);
 
   --btn-ghost-fg: #ffffff;
   --btn-ghost-fg-hover: var(--accent);
-  --btn-ghost-bg-hover: transparent;
+  --btn-ghost-outline-hover: var(--bw-base) solid var(--accent);
+  --btn-ghost-fg-active: var(--clyso-navy-900);
+  --btn-ghost-bg-active: var(--accent);
 
+  --btn-link-fg: #ffffff;
+  --btn-link-fg-hover: var(--accent);
+  --btn-link-fg-active: var(--accent);
+
+  --btn-danger-fg: var(--clyso-navy-900);
   --btn-danger-bg: var(--accent);
-  --btn-danger-fg: var(--on-accent);
-  --btn-danger-bg-hover: var(--accent);
+  --btn-danger-border: var(--accent);
+  --btn-danger-bg-hover: #ffffff;
+  --btn-danger-border-hover: #ffffff;
+  --btn-danger-overlay-hover: transparent;
+  --btn-danger-fg-active: var(--accent);
+  --btn-danger-bg-active: var(--clyso-navy-900);
+  --btn-danger-border-active: var(--accent);
+  --btn-danger-overlay-active: transparent;
 
-  --inp-border: #ffffff;
-  --inp-border-hover: var(--accent);
-  --inp-border-focus: var(--accent);
-  --inp-border-error: var(--accent);
-  --inp-placeholder-fg: #ffffff;
-  --inp-bg-disabled: var(--bg);
-  --inp-fg-disabled: #ffffff;
+  --btn-danger-outline-fg: #ffffff;
+  --btn-danger-outline-fg-hover: #000000;
+  --btn-danger-outline-bg-hover: var(--error);
+  --btn-danger-outline-fg-active: var(--error);
+  --btn-danger-outline-bg-active: #000000;
+
+  /* HC: no fills to tell states apart, so hover is an outline and the
+     current page a solid yellow row. */
+  --sidebar-bg: var(--bg);
+  --sidebar-border: var(--bw-base) solid #ffffff;
+  --sidebar-title-fg: #ffffff;
+  --sidebar-item-fg: #ffffff;
+  --sidebar-icon-fg: #ffffff;
+  --sidebar-item-fg-hover: var(--accent);
+  --sidebar-item-bg-hover: transparent;
+  --sidebar-item-outline-hover: var(--bw-base) solid var(--accent);
+  --sidebar-item-bg-press: var(--accent);
+  --sidebar-item-fg-press: var(--clyso-navy-900);
+  --sidebar-item-fg-active: var(--clyso-navy-900);
+  --sidebar-item-bg-active: var(--accent);
+  --sidebar-icon-fg-active: var(--clyso-navy-900);
+  --sidebar-item-weight-active: 700;
+  --sidebar-count-fg: #ffffff;
+  --sidebar-chip-fg: #ffffff;
+  --sidebar-chip-bg: transparent;
+  --sidebar-chip-ring: inset 0 0 0 1px #ffffff;
+  --sidebar-shadow-peek: none;
+
+  --header-sheet-bg: var(--bg);
+  --header-sheet-border: #ffffff;
+  --header-sheet-shadow: none;
+
+  --logo-clyso-fg: #ffffff;
+  --logo-clyso-only-fg: #ffffff;
+  --logo-rule: #ffffff;
+  --logo-product-fg: #ffffff;
+
+  --crumbs-fg: #ffffff;
+  --crumbs-sep-fg: #ffffff;
+  --crumbs-fg-hover: var(--accent);
+  --crumbs-fg-press: var(--clyso-navy-900);
+  --crumbs-bg-press: var(--accent);
+  --crumbs-current-fg: var(--accent);
+  --crumbs-current-weight: 700;
+  --crumbs-pill-fg: #ffffff;
+  --crumbs-pill-bg: transparent;
+  --crumbs-pill-border: #ffffff;
+  /* HC: no tints, so a skeleton is a dashed outline. */
+  --skeleton-bg: transparent;
+  --skeleton-sweep: transparent;
+  --skeleton-border: var(--bw-base) dashed #ffffff;
+  --skeleton-radius: 0;
+  --page-title-fg: var(--accent);
+  --page-desc-fg: #ffffff;
+
+  --footer-rule: #ffffff;
+  --footer-link-fg: #ffffff;
+  --footer-link-fg-hover: var(--accent);
+  --footer-meta-fg: #ffffff;
+  --footer-mark-fg: #ffffff;
+
+  /* HC: a black panel in a white frame; hover a yellow outline, pressed a
+     yellow fill. */
+  --dropdown-bg: var(--bg);
+  --dropdown-border: var(--bw-base) solid #ffffff;
+  --dropdown-radius: 0;
+  --dropdown-shadow: none;
+  --dropdown-sep: #ffffff;
+  --dropdown-item-fg: #ffffff;
+  --dropdown-item-fg-hover: var(--accent);
+  --dropdown-item-bg-hover: transparent;
+  --dropdown-item-outline-hover: var(--bw-base) solid var(--accent);
+  --dropdown-item-fg-press: var(--clyso-navy-900);
+  --dropdown-item-bg-press: var(--accent);
+  --dropdown-danger-fg: var(--accent);
+  --dropdown-disabled-fg: #ffffff;
+  --dropdown-disabled-opacity: 0.5;
+  --dropdown-disabled-decoration: line-through;
+  --dropdown-meta-fg: #ffffff;
+  --select-option-bg-active: transparent;
+  --select-option-fg-active: var(--accent);
+  --select-option-fg-selected: var(--accent);
+
+  /* HC: a 2 px frame; an error is a 4 px double frame, a disabled one dashed,
+     so neither depends on colour. */
   --fld-label-fg: #ffffff;
   --fld-hint-fg: #ffffff;
-  --fld-error-fg: var(--accent);
-  --fld-required-fg: var(--accent);
-  --inp-affix-fg: #ffffff;
+  --inp-bg: var(--input-bg-subtle);
+  --inp-bg-hover: var(--inp-bg);
+  --inp-border-width: var(--bw-base);
+  --inp-error-border-style: double;
+  --inp-error-border-width: 4px;
+  --inp-bg-disabled: transparent;
+  --inp-fg-disabled: var(--fg-disabled);
+  --inp-disabled-border-style: dashed;
+  --inp-affix-fg: var(--fg-1);
   --inp-affix-fg-hover: var(--accent);
+
+  /* HC: the box is a frame, filled yellow when on; hover thickens the
+     frame, an error doubles it, disabled is dashed. */
+  --choice-bg: transparent;
+  --choice-border: var(--border);
+  --choice-border-hover: var(--accent);
+  --choice-hover-ring: inset 0 0 0 var(--bw-base) var(--accent);
+  --choice-on-bg: var(--accent);
+  --choice-on-border: var(--accent);
+  --choice-mark: var(--on-accent);
+  --radio-on-bg: var(--accent);
+  --radio-dot: var(--on-accent);
+  --choice-error-border-style: double;
+  --choice-error-border-width: 3px;
+  --choice-error-mark: var(--on-accent);
+  --choice-disabled-border-style: dashed;
+  --choice-disabled-on-bg: transparent;
+  --choice-disabled-mark: var(--fg-disabled);
+  --radio-disabled-dot: var(--fg-disabled);
+  --switch-track: transparent;
+  --switch-track-ring: inset 0 0 0 var(--bw-base) var(--border);
+  --switch-on-track: var(--accent);
+  --switch-on-ring: inset 0 0 0 var(--bw-base) var(--accent);
+  --switch-thumb-bg: var(--fg-1);
+  --switch-thumb-shadow: none;
+  --switch-on-thumb-bg: var(--on-accent);
+  --switch-disabled-track: transparent;
+  --switch-disabled-on-track: transparent;
+  --switch-disabled-thumb-bg: var(--fg-disabled);
+  --switch-disabled-on-thumb-bg: var(--fg-disabled);
+  --switch-disabled-outline: var(--bw-base) dashed var(--fg-disabled);
+
+  /* HC: a solid black capsule in a white frame, no glass. */
+  --bottom-bar-bg: var(--bg);
+  --bottom-bar-border: var(--bw-base) solid #ffffff;
+  --bottom-bar-shadow: none;
+  --bottom-bar-blur: none;
+  --bottom-bar-item-fg: #ffffff;
+  --bottom-bar-icon-fg: #ffffff;
+  --bottom-bar-item-bg-press: var(--accent);
+  --bottom-bar-item-bg-active: var(--accent);
 }
