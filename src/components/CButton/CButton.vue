@@ -1,61 +1,69 @@
 <script setup lang="ts">
-  import { computed, useSlots } from 'vue';
-  import { useTheme } from '../../composables/useTheme';
+  import { computed, resolveComponent, useSlots } from 'vue';
+  import type { VNode } from 'vue';
+  import { hasContent } from '../../helpers/slots';
+  import type { IconName } from '../../icons/registry';
   import type { ButtonSize, ButtonVariant } from '../../types/button';
+  import type { RouteTo } from '../../types/route';
+  import CIcon from '../CIcon/CIcon.vue';
+  import CSpinner from '../CSpinner/CSpinner.vue';
 
   interface Props {
     /**
-     * Visual role. `secondary` is the default because most buttons on a screen
-     * are not the primary action — the design system allows one primary per
-     * visible region.
+     * Visual role. `secondary` is the default: most buttons on a screen are
+     * not the main action, and there is one `primary` per visible region.
+     * `ghost` is for dense rows and toolbars, `link` for an action that should
+     * read as a link: no ground, only the ink changes. `danger` is the final
+     * "delete it forever" step, at most one in view; `danger-outline` is the
+     * quiet destructive button ("Remove", a row's delete).
      */
     variant?: ButtonVariant;
 
     /**
-     * `md` follows the ambient density. `sm` and `lg` are fixed heights that
-     * deliberately bypass density — use them rarely, when a specific layout
-     * demands it.
+     * `md` follows the ambient density. `xs` (26) is for table rows only, `sm`
+     * (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px
+     * touch target: where a finger is the input, use `touch`.
      */
     size?: ButtonSize;
 
-    /**
-     * Blocks interaction and drops opacity. `click` is not emitted.
-     */
+    /** Blocks interaction and dims the button. `click` is not emitted. */
     disabled?: boolean;
 
     /**
-     * Shows a spinner in place of the label. The button keeps its width, so
-     * layout does not shift. `click` is not emitted and `aria-busy` is set.
+     * Work started by this button is running. The label stays, a spinner
+     * takes the icon's place, `aria-busy` is set and `click` is not emitted.
+     * The button is not dimmed: it is busy, not unavailable.
      */
     loading?: boolean;
 
     /**
-     * Stretches to the full width of its container. For form footers, drawers
-     * and narrow layouts where a button owns its row.
+     * Leading icon by name. For artwork outside the icon set, use the `icon`
+     * slot instead; the slot wins when both are given.
      */
+    icon?: IconName;
+
+    /** Fills the width of its container: form footers, drawers, narrow columns. */
     block?: boolean;
 
     /**
-     * Square button with no label. Requires `label` for assistive technology.
-     */
-    iconOnly?: boolean;
-
-    /**
-     * Accessible name. Required when `iconOnly` — an icon alone tells a screen
-     * reader nothing.
+     * Accessible name, and the tooltip, of a button with no text. Required
+     * then: an icon alone tells a screen reader nothing. A button is icon-only
+     * when its default slot is empty.
      */
     label?: string;
 
-    /**
-     * The native `type` attribute. Means what it means in HTML.
-     */
+    /** The native `type`. Means what it means in HTML. */
     type?: 'button' | 'submit' | 'reset';
 
     /**
-     * Element to render. `a` and `router-link` are the usual alternatives when
-     * the button is really a navigation target.
+     * Navigation drawn as a button: rendered as vue-router's `RouterLink`, so
+     * it opens in a new tab on cmd/middle click and its address can be copied.
+     * Needs the router installed. Disabled, it is a plain disabled button.
      */
-    as?: string;
+    to?: RouteTo;
+
+    /** Like `to`, for an address outside the app: a plain `<a>`. */
+    href?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -63,102 +71,105 @@
     size: 'md',
     disabled: false,
     loading: false,
+    icon: undefined,
     block: false,
-    iconOnly: false,
     label: undefined,
     type: 'button',
-    as: 'button',
+    to: undefined,
+    href: undefined,
   });
 
   const emit = defineEmits<{
-    (e: 'click', event: MouseEvent): void;
+    /** The button was pressed. Not emitted while `disabled` or `loading`. */
+    click: [event: MouseEvent];
+  }>();
+
+  defineSlots<{
+    /** The label. Leave it empty for an icon-only button, and give `label`. */
+    default?: () => VNode[];
+    /** Leading icon. Decorative: hidden from assistive technology. */
+    icon?: () => VNode[];
   }>();
 
   const slots = useSlots();
-  const { theme } = useTheme();
 
-  const isInert = computed(() => props.disabled || props.loading);
+  // Slots are not reactive, so these are read on every render, not cached.
+  const iconOnly = (): boolean => !hasContent(slots.default?.());
+  const hasIconSlot = (): boolean => hasContent(slots.icon?.());
 
-  /**
-   * Only applied when there is no visible label. Setting `aria-label` on a
-   * button that already shows text replaces what a screen reader announces
-   * with something the user cannot see (WCAG 2.5.3, Label in Name).
-   */
-  const ariaLabel = computed(() => (props.iconOnly ? props.label : undefined));
+  const isRouterLink = computed(
+    () => props.to !== undefined && !props.disabled,
+  );
+  const isAnchor = computed(
+    () => !isRouterLink.value && props.href !== undefined && !props.disabled,
+  );
 
-  /**
-   * High contrast collapses every semantic colour to the same yellow, so a
-   * danger button cannot be told apart by colour alone. The design system
-   * requires a non-colour signal; it has to be a real element rather than CSS
-   * `content`, which does not render under forced colours and is not
-   * translated.
-   *
-   * Skipped when the caller supplied an icon: that icon already is the shape
-   * signal, and adding a second glyph next to it just looks broken.
-   */
-  const showsDangerMarker = computed(
-    () => theme.value === 'hc' && props.variant === 'danger' && !slots.icon,
+  const tag = computed(() => {
+    if (isRouterLink.value) {
+      return resolveComponent('RouterLink');
+    }
+
+    return isAnchor.value ? 'a' : 'button';
+  });
+
+  // Only the attributes of the element actually drawn: an `href: undefined`
+  // falling through to RouterLink would overwrite the address it computes.
+  const elementAttrs = computed(() => {
+    if (isRouterLink.value) {
+      return { to: props.to };
+    }
+
+    if (isAnchor.value) {
+      return { href: props.href };
+    }
+
+    return { type: props.type, disabled: props.disabled || undefined };
+  });
+
+  const isDestructive = computed(
+    () => props.variant === 'danger' || props.variant === 'danger-outline',
   );
 
   function onClick(event: MouseEvent): void {
-    if (isInert.value) {
+    if (props.disabled || props.loading) {
+      event.preventDefault();
+
       return;
     }
 
     emit('click', event);
   }
-
-  if (import.meta.env.DEV) {
-    if (props.iconOnly && !props.label) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        '[CButton] iconOnly without a label: the button has no accessible name.',
-      );
-    }
-
-    if (props.label && !props.iconOnly) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        '[CButton] label is only used for iconOnly buttons. On a button with visible text it would override what screen readers announce.',
-      );
-    }
-
-    if (props.iconOnly && !slots.icon) {
-      // eslint-disable-next-line no-console
-      console.warn('[CButton] iconOnly without an icon slot renders nothing.');
-    }
-  }
 </script>
 
 <template>
   <component
-    :is="as"
+    :is="tag"
     class="c-button"
     :class="[
       `c-button--${variant}`,
       `c-button--${size}`,
       {
         'c-button--block': block,
-        'c-button--icon-only': iconOnly,
+        'c-button--icon-only': iconOnly(),
         'c-button--loading': loading,
       },
     ]"
-    :type="as === 'button' ? type : undefined"
-    :disabled="as === 'button' ? disabled || loading : undefined"
-    :aria-disabled="as === 'button' ? undefined : isInert || undefined"
+    v-bind="elementAttrs"
+    :aria-disabled="loading || undefined"
     :aria-busy="loading || undefined"
-    :aria-label="ariaLabel"
+    :aria-label="iconOnly() ? label : undefined"
+    :title="iconOnly() ? label : undefined"
     @click="onClick"
   >
     <span
-      v-if="showsDangerMarker"
-      class="c-button__marker"
-      aria-hidden="true"
-      >&#10005;</span
+      v-if="loading"
+      class="c-button__icon"
     >
+      <CSpinner size="inherit" />
+    </span>
 
     <span
-      v-if="$slots.icon"
+      v-else-if="hasIconSlot()"
       class="c-button__icon"
       aria-hidden="true"
     >
@@ -166,203 +177,268 @@
     </span>
 
     <span
-      v-if="!iconOnly"
-      class="c-button__label"
+      v-else-if="icon"
+      class="c-button__icon"
     >
-      <slot></slot>
+      <CIcon :name="icon" />
     </span>
 
     <span
-      v-if="loading"
-      class="c-button__spinner"
-      aria-hidden="true"
-    ></span>
+      v-else-if="isDestructive"
+      class="c-button__icon c-button__marker"
+    >
+      <CIcon name="x" />
+    </span>
+
+    <slot v-if="!iconOnly()"></slot>
   </component>
 </template>
 
 <style scoped>
   .c-button {
+    --_h: var(--d-input-h);
+    --_pad: var(--btn-pad-md);
+    --_icon: var(--btn-icon-md);
+
     position: relative;
     display: inline-flex;
-    gap: var(--space-2);
+    box-sizing: border-box;
+    flex: none;
+    gap: var(--btn-gap);
     align-items: center;
     justify-content: center;
-    height: var(--d-input-h);
-    padding: 0 14px;
+    height: var(--_h);
+    padding: 0 var(--_pad);
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1;
+    color: var(--_fg);
+    text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    background: transparent;
-    border: var(--btn-border-width) solid transparent;
-    border-radius: var(--radius-sm);
+    background-color: var(--_bg);
+    background-image: none;
+    border: var(--btn-border-width) solid var(--_border);
+    border-radius: var(--btn-radius);
     transition:
-      background-color var(--dur-base) var(--ease-precise),
-      border-color var(--dur-base) var(--ease-precise),
-      color var(--dur-base) var(--ease-precise);
+      background-color var(--dur-slow) var(--ease-out-soft),
+      background-image var(--dur-slow) var(--ease-out-soft),
+      border-color var(--dur-slow) var(--ease-out-soft),
+      color var(--dur-slow) var(--ease-out-soft),
+      box-shadow var(--dur-slow) var(--ease-out-soft);
+  }
+
+  .c-button:hover {
+    color: var(--_fg-hover);
+    background-color: var(--_bg-hover);
+    background-image: linear-gradient(
+      var(--_overlay-hover),
+      var(--_overlay-hover)
+    );
+    border-color: var(--_border-hover);
+    outline: var(--_outline-hover);
+    outline-offset: 1px;
+  }
+
+  .c-button:active {
+    color: var(--_fg-active);
+    background-color: var(--_bg-active);
+    background-image: linear-gradient(
+      var(--_overlay-active),
+      var(--_overlay-active)
+    );
+    border-color: var(--_border-active);
+    outline: none;
   }
 
   .c-button:focus-visible {
     outline: none;
-    box-shadow: var(--focus-ring);
+    box-shadow: var(--ring-out);
+  }
+
+  .c-button:disabled {
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: var(--btn-disabled-opacity);
   }
 
   .c-button:disabled,
-  .c-button[aria-disabled='true'] {
+  .c-button--loading {
     pointer-events: none;
-    cursor: not-allowed;
-    opacity: 0.4;
   }
 
-  /* ── Sizes. sm and lg are fixed on purpose: they bypass density. ── */
-  .c-button--sm {
-    height: 30px;
-    padding: 0 12px;
+  .c-button--loading {
+    cursor: progress;
   }
 
-  .c-button--lg {
-    height: 44px;
-    padding: 0 20px;
-  }
+  /* ── Variants. A state the theme does not restate keeps the resting value. ── */
 
-  .c-button--icon-only {
-    width: var(--d-input-h);
-    padding: 0;
-  }
-
-  .c-button--sm.c-button--icon-only {
-    width: 30px;
-  }
-
-  .c-button--lg.c-button--icon-only {
-    width: 44px;
-  }
-
-  /*
-   * Last, so it wins over the square icon-only widths above: `block` is an
-   * instruction about the row, and a caller who asks an icon button to own its
-   * row means it. Same specificity, so the order is what decides.
-   */
-  .c-button--block,
-  .c-button--block.c-button--icon-only {
-    width: 100%;
-  }
-
-  /* ── Variants. One rule each; the themes supply the values. ── */
   .c-button--primary {
-    font-weight: var(--btn-primary-weight);
-    color: var(--btn-primary-fg);
-    background: var(--btn-primary-bg);
-  }
-
-  .c-button--primary:hover:not(:disabled, [aria-disabled='true']) {
-    background: var(--btn-primary-bg-hover);
+    --_fg: var(--btn-primary-fg);
+    --_bg: var(--btn-primary-bg);
+    --_border: var(--btn-primary-border, transparent);
+    --_fg-hover: var(--btn-primary-fg-hover, var(--_fg));
+    --_bg-hover: var(--btn-primary-bg-hover, var(--_bg));
+    --_border-hover: var(--btn-primary-border-hover, var(--_border));
+    --_overlay-hover: var(--btn-primary-overlay-hover, transparent);
+    --_fg-active: var(--btn-primary-fg-active, var(--_fg));
+    --_bg-active: var(--btn-primary-bg-active, var(--_bg));
+    --_border-active: var(--btn-primary-border-active, var(--_border));
+    --_overlay-active: var(--btn-primary-overlay-active, transparent);
   }
 
   .c-button--secondary {
-    color: var(--btn-secondary-fg);
-    border-color: var(--btn-secondary-border);
-  }
-
-  .c-button--secondary:hover:not(:disabled, [aria-disabled='true']) {
-    color: var(--btn-secondary-fg-hover);
-    border-color: var(--btn-secondary-border-hover);
+    --_fg: var(--btn-secondary-fg);
+    --_bg: transparent;
+    --_border: var(--btn-secondary-border);
+    --_fg-hover: var(--btn-secondary-fg-hover, var(--_fg));
+    --_bg-hover: var(--_bg);
+    --_border-hover: var(--btn-secondary-border-hover, var(--_border));
+    --_overlay-hover: transparent;
+    --_fg-active: var(--btn-secondary-fg-active, var(--_fg));
+    --_bg-active: var(--btn-secondary-bg-active, var(--_bg));
+    --_border-active: var(--btn-secondary-border-active, var(--_border));
+    --_overlay-active: var(--btn-secondary-overlay-active, transparent);
   }
 
   .c-button--ghost {
-    color: var(--btn-ghost-fg);
+    --_fg: var(--btn-ghost-fg);
+    --_bg: transparent;
+    --_border: transparent;
+    --_fg-hover: var(--btn-ghost-fg-hover, var(--_fg));
+    --_bg-hover: var(--btn-ghost-bg-hover, var(--_bg));
+    --_border-hover: transparent;
+    --_overlay-hover: transparent;
+    --_outline-hover: var(--btn-ghost-outline-hover, none);
+    --_fg-active: var(--btn-ghost-fg-active, var(--_fg));
+    --_bg-active: var(--btn-ghost-bg-active, var(--_bg));
+    --_border-active: transparent;
+    --_overlay-active: var(--btn-ghost-overlay-active, transparent);
   }
 
-  .c-button--ghost:hover:not(:disabled, [aria-disabled='true']) {
-    color: var(--btn-ghost-fg-hover);
-    background: var(--btn-ghost-bg-hover);
+  .c-button--link {
+    --_fg: var(--btn-link-fg);
+    --_bg: transparent;
+    --_border: transparent;
+    --_fg-hover: var(--btn-link-fg-hover, var(--_fg));
+    --_bg-hover: transparent;
+    --_border-hover: transparent;
+    --_overlay-hover: transparent;
+    --_fg-active: var(--btn-link-fg-active, var(--_fg));
+    --_bg-active: transparent;
+    --_border-active: transparent;
+    --_overlay-active: transparent;
   }
 
   .c-button--danger {
-    color: var(--btn-danger-fg);
-    background: var(--btn-danger-bg);
+    --_fg: var(--btn-danger-fg);
+    --_bg: var(--btn-danger-bg);
+    --_border: var(--btn-danger-border, transparent);
+    --_fg-hover: var(--btn-danger-fg-hover, var(--_fg));
+    --_bg-hover: var(--btn-danger-bg-hover, var(--_bg));
+    --_border-hover: var(--btn-danger-border-hover, var(--_border));
+    --_overlay-hover: var(--btn-danger-overlay-hover, transparent);
+    --_fg-active: var(--btn-danger-fg-active, var(--_fg));
+    --_bg-active: var(--btn-danger-bg-active, var(--_bg));
+    --_border-active: var(--btn-danger-border-active, var(--_border));
+    --_overlay-active: var(--btn-danger-overlay-active, transparent);
   }
 
-  .c-button--danger:hover:not(:disabled, [aria-disabled='true']) {
-    background: var(--btn-danger-bg-hover);
+  .c-button--danger-outline {
+    --_fg: var(--btn-danger-outline-fg);
+    --_bg: transparent;
+    --_border: var(--btn-danger-outline-border);
+    --_fg-hover: var(--btn-danger-outline-fg-hover, var(--_fg));
+    --_bg-hover: var(--btn-danger-outline-bg-hover, var(--_bg));
+    --_border-hover: var(--_border);
+    --_overlay-hover: transparent;
+    --_fg-active: var(--btn-danger-outline-fg-active, var(--_fg));
+    --_bg-active: var(--btn-danger-outline-bg-active, var(--_bg));
+    --_border-active: var(--_border);
+    --_overlay-active: transparent;
   }
 
-  /* ── Parts ── */
+  /* ── Sizes ── */
+
+  .c-button--xs {
+    --_h: var(--btn-h-xs);
+    --_pad: var(--btn-pad-xs);
+    --_icon: var(--btn-icon-xs);
+
+    gap: var(--btn-gap-xs);
+    font-size: var(--btn-font-xs);
+  }
+
+  .c-button--sm {
+    --_h: var(--btn-h-sm);
+    --_pad: var(--btn-pad-sm);
+    --_icon: var(--btn-icon-sm);
+
+    font-size: var(--btn-font-sm);
+  }
+
+  .c-button--lg {
+    --_h: var(--btn-h-lg);
+    --_pad: var(--btn-pad-lg);
+    --_icon: var(--btn-icon-lg);
+
+    font-size: var(--btn-font-lg);
+  }
+
+  .c-button--touch {
+    --_h: var(--btn-h-touch);
+    --_pad: var(--btn-pad-touch);
+    --_icon: var(--btn-icon-touch);
+
+    height: auto;
+    min-height: var(--_h);
+  }
+
+  .c-button--icon-only {
+    width: var(--_h);
+    min-width: var(--_h);
+    padding: 0;
+  }
+
+  .c-button--block {
+    display: flex;
+    width: 100%;
+  }
+
+  /* ── Icon box: the slot's icon, the spinner or the danger cross ── */
+
   .c-button__icon {
+    --icon-size: var(--_icon);
+    --icon-stroke: var(--btn-icon-stroke);
+
     display: inline-flex;
-    flex-shrink: 0;
+    flex: none;
     align-items: center;
     justify-content: center;
-    width: var(--ico-sm);
-    height: var(--ico-sm);
+    width: var(--_icon);
+    height: var(--_icon);
+    font-size: var(--_icon);
   }
 
-  /*
-   * The slot content is sized here rather than trusted to size itself. Icons
-   * come from the design system's 24-grid sprite and usually carry width="24",
-   * which would otherwise render at 24px inside a 14px slot and push the label
-   * out of the button.
-   */
-  .c-button__icon > :deep(svg) {
+  .c-button__icon :slotted(svg) {
     width: 100%;
     height: 100%;
-    stroke-width: var(--bw-thin);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--btn-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .c-button__marker {
-    font-family: var(--font-mono);
-    font-weight: 700;
+    display: var(--btn-danger-marker-display);
   }
 
-  .c-button--loading .c-button__label,
-  .c-button--loading .c-button__icon,
-  .c-button--loading .c-button__marker {
-    visibility: hidden;
-  }
-
-  .c-button__spinner {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: var(--ico-sm);
-    height: var(--ico-sm);
-    margin: calc(var(--ico-sm) / -2) 0 0 calc(var(--ico-sm) / -2);
-    border: var(--bw-base) solid currentcolor;
-    border-top-color: transparent;
-    border-radius: var(--radius-pill);
-    animation: c-button-spin 0.7s linear infinite;
-  }
-
-  @keyframes c-button-spin {
-    to {
-      transform: rotate(1turn);
-    }
-  }
-
-  /*
-   * The blanket reduced-motion rule in density.css would freeze the spinner
-   * mid-rotation, leaving a broken arc that reads as a rendering glitch rather
-   * than as "busy". Close the ring instead: no motion, still legible.
-   */
-  @media (prefers-reduced-motion: reduce) {
-    .c-button__spinner {
-      border-top-color: currentcolor;
-      opacity: 0.5;
-    }
-  }
-
-  /* Forced colours: drop our own fills and let the system palette through. */
   @media (forced-colors: active) {
-    .c-button {
-      border-color: currentcolor;
-    }
-
-    .c-button--primary,
-    .c-button--danger {
-      color: ButtonText;
-      background: ButtonFace;
+    .c-button:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
     }
   }
 </style>

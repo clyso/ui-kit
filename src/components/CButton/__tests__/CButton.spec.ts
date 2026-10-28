@@ -1,168 +1,254 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resetTheme, setTheme } from '../../../composables/useTheme';
+import { defineComponent, h } from 'vue';
+import { describe, expect, it } from 'vitest';
+import { BUTTON_SIZES, BUTTON_VARIANTS } from '../../../types/button';
 import CButton from '../CButton.vue';
 
-describe('CButton', () => {
-  afterEach(() => {
-    resetTheme();
-  });
+const icon = '<svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>';
 
-  it('renders the default slot and is a secondary button', () => {
+// Stands in for vue-router's RouterLink, which the kit does not depend on.
+const RouterLink = defineComponent({
+  props: { to: { type: [String, Object], required: true } },
+  setup(props, { slots }) {
+    return () =>
+      h(
+        'a',
+        { href: String(props.to), 'data-router-link': '' },
+        slots.default?.(),
+      );
+  },
+});
+
+describe('CButton', () => {
+  it('is a secondary md button of type button', () => {
     const wrapper = mount(CButton, { slots: { default: 'Save' } });
 
+    expect(wrapper.element.tagName).toBe('BUTTON');
     expect(wrapper.text()).toBe('Save');
     expect(wrapper.classes()).toContain('c-button--secondary');
+    expect(wrapper.classes()).toContain('c-button--md');
     expect(wrapper.attributes('type')).toBe('button');
   });
 
+  it.each(BUTTON_VARIANTS)('renders variant %s', (variant) => {
+    const wrapper = mount(CButton, {
+      props: { variant },
+      slots: { default: 'Go' },
+    });
+
+    expect(wrapper.classes()).toContain(`c-button--${variant}`);
+  });
+
+  it.each(BUTTON_SIZES)('renders size %s', (size) => {
+    const wrapper = mount(CButton, {
+      props: { size },
+      slots: { default: 'Go' },
+    });
+
+    expect(wrapper.classes()).toContain(`c-button--${size}`);
+  });
+
   it('emits click', async () => {
-    const wrapper = mount(CButton);
+    const wrapper = mount(CButton, { slots: { default: 'Save' } });
 
     await wrapper.trigger('click');
 
     expect(wrapper.emitted('click')).toHaveLength(1);
   });
 
-  it('does not emit click when disabled', async () => {
-    const wrapper = mount(CButton, { props: { disabled: true } });
+  it('is disabled natively and emits nothing', async () => {
+    const wrapper = mount(CButton, {
+      props: { disabled: true },
+      slots: { default: 'Save' },
+    });
 
     await wrapper.trigger('click');
 
-    expect(wrapper.emitted('click')).toBeUndefined();
     expect(wrapper.attributes('disabled')).toBeDefined();
-  });
-
-  it('does not emit click while loading, and marks itself busy', async () => {
-    const wrapper = mount(CButton, { props: { loading: true } });
-
-    await wrapper.trigger('click');
-
     expect(wrapper.emitted('click')).toBeUndefined();
-    expect(wrapper.attributes('aria-busy')).toBe('true');
-    expect(wrapper.find('.c-button__spinner').exists()).toBe(true);
   });
 
-  it('keeps the label in the DOM while loading so the width does not shift', () => {
+  it('while loading keeps its label, shows a spinner and emits nothing', async () => {
     const wrapper = mount(CButton, {
       props: { loading: true },
-      slots: { default: 'Save' },
+      slots: { default: 'Saving', icon },
     });
 
-    expect(wrapper.find('.c-button__label').exists()).toBe(true);
+    await wrapper.trigger('click');
+
+    expect(wrapper.text()).toBe('Saving');
+    expect(wrapper.find('.c-spinner').exists()).toBe(true);
+    expect(wrapper.find('path[d="M4 12h16"]').exists()).toBe(false);
+    expect(wrapper.attributes('aria-busy')).toBe('true');
+    expect(wrapper.attributes('aria-disabled')).toBe('true');
+    expect(wrapper.attributes('disabled')).toBeUndefined();
+    expect(wrapper.emitted('click')).toBeUndefined();
   });
 
-  it('exposes label as the accessible name', () => {
-    const wrapper = mount(CButton, {
-      props: { iconOnly: true, label: 'Delete' },
-      slots: { icon: '<svg />' },
-    });
-
-    expect(wrapper.attributes('aria-label')).toBe('Delete');
-    expect(wrapper.classes()).toContain('c-button--icon-only');
-  });
-
-  it('does not let label override visible text', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    const wrapper = mount(CButton, {
-      props: { label: 'Something else' },
-      slots: { default: 'Save' },
-    });
-
-    // Overriding the announced name with text the user cannot see is WCAG 2.5.3.
-    expect(wrapper.attributes('aria-label')).toBeUndefined();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('iconOnly'));
-
-    warn.mockRestore();
-  });
-
-  it('marks the icon decorative — the label carries the meaning', () => {
-    const wrapper = mount(CButton, {
-      slots: { icon: '<svg />', default: 'Save' },
-    });
+  it('hides its icon from assistive technology', () => {
+    const wrapper = mount(CButton, { slots: { default: 'Export', icon } });
 
     expect(wrapper.find('.c-button__icon').attributes('aria-hidden')).toBe(
       'true',
     );
   });
 
-  it('stretches when block', () => {
-    const wrapper = mount(CButton, { props: { block: true } });
-
-    expect(wrapper.classes()).toContain('c-button--block');
-  });
-
-  it('warns when iconOnly has no accessible name', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    mount(CButton, { props: { iconOnly: true }, slots: { icon: '<svg />' } });
-
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('accessible name'),
-    );
-
-    warn.mockRestore();
-  });
-
-  it('renders as another element, without native button attributes', () => {
+  it('is icon-only with an empty default slot, named and titled by label', () => {
     const wrapper = mount(CButton, {
-      props: { as: 'a', disabled: true },
-      slots: { default: 'Docs' },
+      props: { label: 'Export' },
+      slots: { icon },
     });
 
-    expect(wrapper.element.tagName).toBe('A');
-    expect(wrapper.attributes('type')).toBeUndefined();
-    expect(wrapper.attributes('disabled')).toBeUndefined();
-    expect(wrapper.attributes('aria-disabled')).toBe('true');
+    expect(wrapper.classes()).toContain('c-button--icon-only');
+    expect(wrapper.attributes('aria-label')).toBe('Export');
+    expect(wrapper.attributes('title')).toBe('Export');
   });
 
-  it('does not emit click on a non-button element when disabled', async () => {
-    const wrapper = mount(CButton, { props: { as: 'a', disabled: true } });
+  it('does not put label on a button that shows text', () => {
+    const wrapper = mount(CButton, {
+      props: { label: 'Export' },
+      slots: { default: 'Export all' },
+    });
 
-    await wrapper.trigger('click');
-
-    expect(wrapper.emitted('click')).toBeUndefined();
+    expect(wrapper.classes()).not.toContain('c-button--icon-only');
+    expect(wrapper.attributes('aria-label')).toBeUndefined();
   });
 
-  it('adds a non-colour marker to a danger button in high contrast', async () => {
-    // High contrast collapses every semantic colour to the same yellow, so
-    // colour alone cannot distinguish a destructive action.
+  it('treats whitespace-only text as no label', () => {
+    const wrapper = mount(CButton, {
+      props: { label: 'Export' },
+      slots: { default: '  ', icon },
+    });
+
+    expect(wrapper.classes()).toContain('c-button--icon-only');
+  });
+
+  it.each(['danger', 'danger-outline'] as const)(
+    '%s carries a hidden cross for HC when it has no icon of its own',
+    (variant) => {
+      const wrapper = mount(CButton, {
+        props: { variant },
+        slots: { default: 'Delete' },
+      });
+
+      const marker = wrapper.find('.c-button__marker');
+
+      expect(marker.exists()).toBe(true);
+      expect(marker.html()).toContain('M6 6l12 12M18 6L6 18');
+      expect(marker.find('svg').attributes('aria-hidden')).toBe('true');
+    },
+  );
+
+  it('draws an icon of the set by name', () => {
+    const wrapper = mount(CButton, {
+      props: { icon: 'refresh' },
+      slots: { default: 'Refresh' },
+    });
+
+    expect(wrapper.find('.c-button__icon .c-icon').exists()).toBe(true);
+    expect(wrapper.find('.c-button__icon svg').attributes('aria-hidden')).toBe(
+      'true',
+    );
+  });
+
+  it('prefers the icon slot over the icon prop', () => {
+    const wrapper = mount(CButton, {
+      props: { icon: 'refresh' },
+      slots: { default: 'Refresh', icon },
+    });
+
+    expect(wrapper.find('path[d="M4 12h16"]').exists()).toBe(true);
+    expect(wrapper.find('.c-icon').exists()).toBe(false);
+  });
+
+  it('replaces the named icon with the spinner while loading', () => {
+    const wrapper = mount(CButton, {
+      props: { icon: 'refresh', loading: true },
+      slots: { default: 'Refresh' },
+    });
+
+    expect(wrapper.find('.c-spinner').exists()).toBe(true);
+    expect(wrapper.find('.c-icon').exists()).toBe(false);
+  });
+
+  it('does not add the cross next to an icon of its own', () => {
     const wrapper = mount(CButton, {
       props: { variant: 'danger' },
+      slots: { default: 'Delete', icon },
+    });
+
+    expect(wrapper.find('.c-button__marker').exists()).toBe(false);
+  });
+
+  it('does not add the cross next to a named icon either', () => {
+    const wrapper = mount(CButton, {
+      props: { variant: 'danger', icon: 'trash' },
       slots: { default: 'Delete' },
     });
 
     expect(wrapper.find('.c-button__marker').exists()).toBe(false);
-
-    setTheme('hc');
-    await wrapper.vm.$nextTick();
-
-    const marker = wrapper.find('.c-button__marker');
-
-    expect(marker.exists()).toBe(true);
-    expect(marker.attributes('aria-hidden')).toBe('true');
   });
 
-  it('does not add a second glyph when the danger button already has an icon', async () => {
+  it('passes type through', () => {
     const wrapper = mount(CButton, {
-      props: { variant: 'danger' },
-      slots: { icon: '<svg />', default: 'Delete' },
+      props: { type: 'submit' },
+      slots: { default: 'Send' },
     });
 
-    setTheme('hc');
-    await wrapper.vm.$nextTick();
-
-    expect(wrapper.find('.c-button__icon').exists()).toBe(true);
-    expect(wrapper.find('.c-button__marker').exists()).toBe(false);
+    expect(wrapper.attributes('type')).toBe('submit');
   });
 
-  it('applies variant and size classes', () => {
+  it('renders a RouterLink with to', () => {
     const wrapper = mount(CButton, {
-      props: { variant: 'danger', size: 'lg' },
+      props: { to: '/clusters' },
+      slots: { default: 'Clusters' },
+      global: { components: { RouterLink } },
     });
 
-    expect(wrapper.classes()).toContain('c-button--danger');
-    expect(wrapper.classes()).toContain('c-button--lg');
+    expect(wrapper.find('a[data-router-link]').attributes('href')).toBe(
+      '/clusters',
+    );
+    expect(wrapper.find('a').attributes('type')).toBeUndefined();
+  });
+
+  it('renders an anchor with href', () => {
+    const wrapper = mount(CButton, {
+      props: { href: 'https://clyso.com' },
+      slots: { default: 'Site' },
+    });
+
+    expect(wrapper.element.tagName).toBe('A');
+    expect(wrapper.attributes('href')).toBe('https://clyso.com');
+  });
+
+  it('a disabled link is a disabled button: there is nowhere to go', () => {
+    const toLink = mount(CButton, {
+      props: { to: '/clusters', disabled: true },
+      slots: { default: 'Clusters' },
+      global: { components: { RouterLink } },
+    });
+    const hrefLink = mount(CButton, {
+      props: { href: 'https://clyso.com', disabled: true },
+      slots: { default: 'Site' },
+    });
+
+    for (const wrapper of [toLink, hrefLink]) {
+      expect(wrapper.element.tagName).toBe('BUTTON');
+      expect(wrapper.attributes('disabled')).toBeDefined();
+      expect(wrapper.attributes('href')).toBeUndefined();
+    }
+  });
+
+  it('does not follow a link while loading', async () => {
+    const wrapper = mount(CButton, {
+      props: { href: 'https://clyso.com', loading: true },
+      slots: { default: 'Site' },
+    });
+    const event = new MouseEvent('click', { cancelable: true });
+
+    wrapper.element.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(wrapper.emitted('click')).toBeUndefined();
   });
 });
