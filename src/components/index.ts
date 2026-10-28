@@ -1,4 +1,5 @@
 export { default as CButton } from './CButton/CButton.vue';
+export { default as CCollapseTransition } from './CCollapseTransition/CCollapseTransition.vue';
 export { default as CConfigProvider } from './CConfigProvider/CConfigProvider.vue';
 export { default as CField } from './CField/CField.vue';
 export { default as CFieldRow } from './CFieldRow/CFieldRow.vue';
