@@ -4,6 +4,7 @@ export { default as CField } from './CField/CField.vue';
 export { default as CFieldRow } from './CFieldRow/CFieldRow.vue';
 export { default as CIcon } from './CIcon/CIcon.vue';
 export { default as CInput } from './CInput/CInput.vue';
+export { default as CLogo } from './CLogo/CLogo.vue';
 export { default as CSkeleton } from './CSkeleton/CSkeleton.vue';
 export { default as CSpinner } from './CSpinner/CSpinner.vue';
 export { default as CTextarea } from './CTextarea/CTextarea.vue';
