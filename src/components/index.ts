@@ -1,3 +1,4 @@
+export { default as CBottomBar } from './CBottomBar/CBottomBar.vue';
 export { default as CButton } from './CButton/CButton.vue';
 export { default as CCollapseTransition } from './CCollapseTransition/CCollapseTransition.vue';
 export { default as CConfigProvider } from './CConfigProvider/CConfigProvider.vue';
