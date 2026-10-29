@@ -1,4 +1,5 @@
 export * from './bottom-bar';
+export * from './breadcrumbs';
 export * from './button';
 export * from './footer';
 export * from './icon';

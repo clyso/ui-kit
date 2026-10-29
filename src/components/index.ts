@@ -1,4 +1,5 @@
 export { default as CBottomBar } from './CBottomBar/CBottomBar.vue';
+export { default as CBreadcrumbs } from './CBreadcrumbs/CBreadcrumbs.vue';
 export { default as CButton } from './CButton/CButton.vue';
 export { default as CCollapseTransition } from './CCollapseTransition/CCollapseTransition.vue';
 export { default as CConfigProvider } from './CConfigProvider/CConfigProvider.vue';
@@ -10,6 +11,7 @@ export { default as CIcon } from './CIcon/CIcon.vue';
 export { default as CInput } from './CInput/CInput.vue';
 export { default as CLayout } from './CLayout/CLayout.vue';
 export { default as CLogo } from './CLogo/CLogo.vue';
+export { default as CPageHeader } from './CPageHeader/CPageHeader.vue';
 export { default as CSidebar } from './CSidebar/CSidebar.vue';
 export { default as CSkeleton } from './CSkeleton/CSkeleton.vue';
 export { default as CSpinner } from './CSpinner/CSpinner.vue';
