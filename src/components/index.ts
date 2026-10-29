@@ -4,6 +4,7 @@ export { default as CCollapseTransition } from './CCollapseTransition/CCollapseT
 export { default as CConfigProvider } from './CConfigProvider/CConfigProvider.vue';
 export { default as CField } from './CField/CField.vue';
 export { default as CFieldRow } from './CFieldRow/CFieldRow.vue';
+export { default as CFooter } from './CFooter/CFooter.vue';
 export { default as CHeader } from './CHeader/CHeader.vue';
 export { default as CIcon } from './CIcon/CIcon.vue';
 export { default as CInput } from './CInput/CInput.vue';
