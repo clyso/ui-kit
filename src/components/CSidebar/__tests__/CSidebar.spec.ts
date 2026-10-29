@@ -1,0 +1,488 @@
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { defineComponent, h, nextTick } from 'vue';
+import { createMemoryHistory, createRouter, type Router } from 'vue-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SidebarGroup } from '../../../types/sidebar';
+import CLayout from '../../CLayout/CLayout.vue';
+import CSidebar from '../CSidebar.vue';
+
+const Empty = defineComponent({ render: () => null });
+
+async function makeRouter(path = '/clusters'): Promise<Router> {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: ['/', '/clusters', '/clusters/:id', '/servers', '/support'].map(
+      (routePath) => ({
+        path: routePath,
+        component: Empty,
+      }),
+    ),
+  });
+
+  await router.push(path);
+  await router.isReady();
+
+  return router;
+}
+
+const groups: SidebarGroup[] = [
+  {
+    key: 'fleet',
+    title: 'Fleet',
+    items: [
+      {
+        key: 'overview',
+        label: 'Overview',
+        icon: 'home',
+        to: '/',
+        match: 'exact',
+      },
+      {
+        key: 'clusters',
+        label: 'Clusters',
+        icon: 'clusters',
+        to: '/clusters',
+        count: 1220,
+      },
+      {
+        key: 'servers',
+        label: 'Servers',
+        icon: 'server',
+        to: '/servers',
+        hidden: true,
+      },
+      {
+        key: 'tasks',
+        label: 'Tasks',
+        icon: 'clock',
+        count: 0,
+        countStyle: 'chip',
+      },
+      {
+        key: 'alerts',
+        label: 'Alerts',
+        icon: 'bell',
+        count: 3,
+        countStyle: 'chip',
+      },
+    ],
+  },
+  {
+    key: 'empty',
+    title: 'Empty',
+    items: [{ key: 'gone', label: 'Gone', hidden: true }],
+  },
+  {
+    key: 'console',
+    title: 'Console',
+    pinned: true,
+    items: [
+      {
+        key: 'docs',
+        label: 'Docs',
+        icon: 'file',
+        href: 'https://docs.clyso.com',
+        external: true,
+      },
+    ],
+  },
+];
+
+function row(wrapper: VueWrapper, label: string) {
+  const found = wrapper
+    .findAll('.c-sidebar-row')
+    .find((node) => node.text().startsWith(label));
+
+  if (!found) {
+    throw new Error(`no row ${label}`);
+  }
+
+  return found;
+}
+
+describe('CSidebar', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    window.innerWidth = 1024;
+    document.body.innerHTML = '';
+  });
+
+  it('is a named navigation landmark with titled lists', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, label: 'Hauptmenü' },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.find('nav').attributes('aria-label')).toBe('Hauptmenü');
+
+    const title = wrapper.find('.c-sidebar__title');
+
+    expect(wrapper.find('ul').attributes('aria-labelledby')).toBe(
+      title.attributes('id'),
+    );
+  });
+
+  it('leaves out hidden rows and groups with nothing to show', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.text()).not.toContain('Servers');
+    expect(wrapper.text()).not.toContain('Empty');
+    expect(wrapper.findAll('.c-sidebar__group')).toHaveLength(2);
+  });
+
+  it('pins a group to the foot', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.findAll('.c-sidebar__group')[1]?.classes()).toContain(
+      'c-sidebar__group--pinned',
+    );
+  });
+
+  it('lights the row of the current route, and a prefix row below it', async () => {
+    const router = await makeRouter('/clusters/7');
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+
+    expect(row(wrapper, 'Clusters').attributes('aria-current')).toBe('page');
+    expect(row(wrapper, 'Clusters').classes()).toContain(
+      'c-sidebar-row--active',
+    );
+    expect(row(wrapper, 'Overview').attributes('aria-current')).toBeUndefined();
+  });
+
+  it('matches an exact row only on its own route', async () => {
+    const router = await makeRouter('/');
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+
+    expect(row(wrapper, 'Overview').attributes('aria-current')).toBe('page');
+    expect(row(wrapper, 'Clusters').attributes('aria-current')).toBeUndefined();
+  });
+
+  it('lets the host decide what is active', async () => {
+    const router = await makeRouter('/clusters');
+    const wrapper = mount(CSidebar, {
+      props: {
+        groups: [
+          {
+            key: 'g',
+            items: [
+              { key: 'a', label: 'A', to: '/clusters', active: false },
+              { key: 'b', label: 'B', active: true },
+            ],
+          },
+        ],
+      },
+      global: { plugins: [router] },
+    });
+
+    expect(row(wrapper, 'A').attributes('aria-current')).toBeUndefined();
+    expect(row(wrapper, 'B').attributes('aria-current')).toBe('page');
+  });
+
+  it('navigates with a to row', async () => {
+    const router = await makeRouter('/');
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+
+    expect(row(wrapper, 'Clusters').attributes('href')).toBe('/clusters');
+
+    await row(wrapper, 'Clusters').trigger('click');
+    await flushPromises();
+
+    expect(router.currentRoute.value.path).toBe('/clusters');
+    expect(row(wrapper, 'Clusters').attributes('aria-current')).toBe('page');
+    expect(row(wrapper, 'Overview').attributes('aria-current')).toBeUndefined();
+    expect(wrapper.emitted('select')?.[0]?.[0]).toMatchObject({
+      key: 'clusters',
+    });
+  });
+
+  it('opens an external row in a new tab', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+    const docs = row(wrapper, 'Docs');
+
+    expect(docs.attributes('href')).toBe('https://docs.clyso.com');
+    expect(docs.attributes('target')).toBe('_blank');
+    expect(docs.attributes('rel')).toBe('noopener noreferrer');
+  });
+
+  it('makes a row with no address a button that only emits select', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+    const alerts = row(wrapper, 'Alerts');
+
+    expect(alerts.element.tagName).toBe('BUTTON');
+
+    await alerts.trigger('click');
+
+    expect(wrapper.emitted('select')?.[0]?.[0]).toMatchObject({
+      key: 'alerts',
+    });
+  });
+
+  it('shows a plain count, and a chip only when it is not zero', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+
+    expect(row(wrapper, 'Clusters').find('.c-sidebar-row__count').text()).toBe(
+      (1220).toLocaleString(),
+    );
+    expect(row(wrapper, 'Tasks').find('.c-sidebar-row__count').exists()).toBe(
+      false,
+    );
+    expect(
+      row(wrapper, 'Alerts').find('.c-sidebar-row__count--chip').text(),
+    ).toBe('3');
+  });
+
+  it('folds and unfolds through v-model:collapsed', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapseLabel: 'Einklappen', expandLabel: 'Ausklappen' },
+      global: { plugins: [router] },
+    });
+    const toggle = wrapper.find('.c-sidebar__toggle');
+
+    expect(toggle.attributes('aria-expanded')).toBe('true');
+    expect(toggle.text()).toBe('Einklappen');
+
+    await toggle.trigger('click');
+    expect(wrapper.emitted('update:collapsed')?.[0]).toEqual([true]);
+
+    await wrapper.setProps({ collapsed: true });
+
+    expect(wrapper.find('nav').classes()).toContain('c-sidebar--folded');
+    expect(toggle.attributes('aria-expanded')).toBe('false');
+    expect(toggle.text()).toBe('Ausklappen');
+    expect(row(wrapper, 'Clusters').attributes('title')).toBe('Clusters');
+  });
+
+  it('opens the rail over the page while the pointer or the focus is in it', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapsed: true },
+      global: { plugins: [router] },
+    });
+    const nav = wrapper.find('nav');
+
+    expect(nav.classes()).toContain('c-sidebar--folded');
+
+    await nav.trigger('mouseenter');
+    expect(nav.classes()).toContain('c-sidebar--overlay');
+    expect(nav.classes()).not.toContain('c-sidebar--folded');
+
+    await nav.trigger('mouseleave');
+    expect(nav.classes()).toContain('c-sidebar--folded');
+
+    await nav.trigger('focusin');
+    expect(nav.classes()).toContain('c-sidebar--overlay');
+
+    await nav.trigger('focusout');
+    expect(nav.classes()).toContain('c-sidebar--folded');
+  });
+
+  it('stays folded after the fold control, though the pointer and focus are on it', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: {
+        groups,
+        'onUpdate:collapsed': (value: boolean) =>
+          wrapper.setProps({ collapsed: value }),
+      },
+      global: { plugins: [router] },
+    });
+    const nav = wrapper.find('nav');
+
+    await nav.trigger('mouseenter');
+    await nav.trigger('focusin');
+    await wrapper.find('.c-sidebar__toggle').trigger('click');
+
+    expect(nav.classes()).toContain('c-sidebar--folded');
+    expect(nav.classes()).not.toContain('c-sidebar--overlay');
+
+    await nav.trigger('mouseleave');
+    expect(nav.classes()).toContain('c-sidebar--folded');
+
+    await nav.trigger('mouseenter');
+    expect(nav.classes()).toContain('c-sidebar--overlay');
+  });
+
+  it('stays open while its head holds it', async () => {
+    const router = await makeRouter();
+    let hold: (held: boolean) => void = () => {};
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapsed: true },
+      slots: {
+        head: (scope: { hold: (held: boolean) => void }) => {
+          hold = scope.hold;
+
+          return h('div', 'scope');
+        },
+      },
+      global: { plugins: [router] },
+    });
+    const nav = wrapper.find('nav');
+
+    hold(true);
+    await nextTick();
+    expect(nav.classes()).toContain('c-sidebar--overlay');
+
+    hold(false);
+    await nextTick();
+    expect(nav.classes()).toContain('c-sidebar--folded');
+  });
+
+  it('leaves the fold control out when the app folds it from elsewhere', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapsible: false, collapsed: true },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.find('.c-sidebar__toggle').exists()).toBe(false);
+    expect(wrapper.find('nav').classes()).toContain('c-sidebar--folded');
+  });
+
+  it('places what the app gives it above and below the groups', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapsed: true },
+      slots: {
+        head: ({ folded, drawer }: { folded: boolean; drawer: boolean }) =>
+          h('div', { class: 'scope' }, `${folded}/${drawer}`),
+        foot: ({ folded }: { folded: boolean }) =>
+          h('div', { class: 'version' }, `v1 ${folded}`),
+      },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.find('.c-sidebar__head .scope').text()).toBe('true/false');
+    expect(wrapper.find('.c-sidebar__extra .version').text()).toBe('v1 true');
+    expect(wrapper.html().indexOf('version')).toBeLessThan(
+      wrapper.html().indexOf('c-sidebar__toggle'),
+    );
+  });
+
+  it('has no head or foot when the app gives none', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.find('.c-sidebar__head').exists()).toBe(false);
+    expect(wrapper.find('.c-sidebar__extra').exists()).toBe(false);
+  });
+
+  describe('on a phone', () => {
+    async function mountInLayout() {
+      vi.useFakeTimers();
+      window.innerWidth = 400;
+      window.dispatchEvent(new Event('resize'));
+      await vi.runAllTimersAsync();
+
+      const router = await makeRouter();
+      const wrapper = mount(CLayout, {
+        attachTo: document.body,
+        slots: {
+          header: () => h('button', { class: 'menu-button' }, 'Menu'),
+          sidebar: () =>
+            h(
+              CSidebar,
+              { groups, closeLabel: 'Menü schließen' },
+              { brand: () => 'CLYSO' },
+            ),
+        },
+        global: { plugins: [router] },
+      });
+
+      await nextTick();
+
+      return wrapper;
+    }
+
+    function layoutContext(wrapper: VueWrapper) {
+      // The layout provides it; reach it through the sidebar's setup state.
+      return (
+        wrapper.findComponent(CSidebar).vm.$ as unknown as {
+          setupState: {
+            layout: {
+              openSidebar: () => void;
+              isSidebarOpen: { value: boolean };
+            };
+          };
+        }
+      ).setupState.layout;
+    }
+
+    it('is a closed, inert drawer with a close button and no fold control', async () => {
+      const wrapper = await mountInLayout();
+      const nav = wrapper.find('nav');
+
+      expect(nav.classes()).toContain('c-sidebar--drawer');
+      expect(nav.attributes('inert')).toBeDefined();
+      expect(wrapper.find('.c-sidebar__close').attributes('aria-label')).toBe(
+        'Menü schließen',
+      );
+      expect(wrapper.find('.c-sidebar__brand').text()).toBe('CLYSO');
+      expect(wrapper.find('.c-sidebar__toggle').exists()).toBe(false);
+    });
+
+    it('opens, takes focus, and closes on Esc, the scrim or a chosen row', async () => {
+      const wrapper = await mountInLayout();
+      const layout = layoutContext(wrapper);
+
+      layout.openSidebar();
+      await vi.runAllTimersAsync();
+      await nextTick();
+
+      const nav = wrapper.find('nav');
+
+      expect(nav.classes()).toContain('c-sidebar--open');
+      expect(nav.attributes('inert')).toBeUndefined();
+      expect(document.activeElement).toBe(
+        wrapper.find('.c-sidebar__close').element,
+      );
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+      expect(layout.isSidebarOpen.value).toBe(false);
+
+      layout.openSidebar();
+      await nextTick();
+      await wrapper.find('.c-sidebar__scrim').trigger('click');
+      expect(layout.isSidebarOpen.value).toBe(false);
+
+      layout.openSidebar();
+      await nextTick();
+      await row(wrapper, 'Alerts').trigger('click');
+      expect(layout.isSidebarOpen.value).toBe(false);
+    });
+  });
+});

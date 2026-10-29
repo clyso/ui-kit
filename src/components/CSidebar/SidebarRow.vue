@@ -1,0 +1,216 @@
+<script setup lang="ts">
+  import { computed, resolveComponent } from 'vue';
+  import { useRouteMatch } from '../../composables/useRouteMatch';
+  import type { SidebarItem } from '../../types/sidebar';
+  import CIcon from '../CIcon/CIcon.vue';
+
+  const props = defineProps<{
+    item: SidebarItem;
+    /** The menu is folded to its rail: the label shows as a tooltip. */
+    folded: boolean;
+  }>();
+
+  const emit = defineEmits<{ select: [item: SidebarItem] }>();
+
+  const routerLink = computed(() =>
+    props.item.to === undefined ? null : resolveComponent('RouterLink'),
+  );
+
+  const showsCount = computed(() => {
+    const { count, countStyle } = props.item;
+
+    return count !== undefined && !(countStyle === 'chip' && count === 0);
+  });
+
+  const matches = useRouteMatch();
+
+  function isActive(targetPath: string): boolean {
+    return props.item.active ?? matches(targetPath, props.item.match);
+  }
+</script>
+
+<template>
+  <component
+    :is="routerLink"
+    v-if="routerLink"
+    v-slot="{ href, navigate, route }"
+    :to="item.to"
+    custom
+  >
+    <a
+      class="c-sidebar-row"
+      :class="{
+        'c-sidebar-row--active': isActive(route.path),
+      }"
+      :href="href"
+      :aria-current="isActive(route.path) ? 'page' : undefined"
+      :title="folded ? item.label : undefined"
+      @click="
+        navigate($event);
+        emit('select', item);
+      "
+    >
+      <CIcon
+        v-if="item.icon"
+        class="c-sidebar-row__icon"
+        :name="item.icon"
+      />
+      <span class="c-sidebar-row__label">{{ item.label }}</span>
+      <span
+        v-if="showsCount"
+        class="c-sidebar-row__count"
+        :class="{ 'c-sidebar-row__count--chip': item.countStyle === 'chip' }"
+        >{{ item.count?.toLocaleString() }}</span
+      >
+    </a>
+  </component>
+
+  <component
+    :is="item.href ? 'a' : 'button'"
+    v-else
+    class="c-sidebar-row"
+    :class="{ 'c-sidebar-row--active': item.active }"
+    :href="item.href"
+    :type="item.href ? undefined : 'button'"
+    :target="item.href && item.external ? '_blank' : undefined"
+    :rel="item.href && item.external ? 'noopener noreferrer' : undefined"
+    :aria-current="item.active ? 'page' : undefined"
+    :title="folded ? item.label : undefined"
+    @click="emit('select', item)"
+  >
+    <CIcon
+      v-if="item.icon"
+      class="c-sidebar-row__icon"
+      :name="item.icon"
+    />
+    <span class="c-sidebar-row__label">{{ item.label }}</span>
+    <span
+      v-if="showsCount"
+      class="c-sidebar-row__count"
+      :class="{ 'c-sidebar-row__count--chip': item.countStyle === 'chip' }"
+      >{{ item.count?.toLocaleString() }}</span
+    >
+  </component>
+</template>
+
+<style scoped>
+  .c-sidebar-row {
+    --icon-size: var(--sidebar-icon);
+
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    gap: var(--space-3);
+    align-items: center;
+    width: 100%;
+    height: var(--sidebar-item-h);
+    padding: 0 var(--sidebar-item-pad);
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    font-weight: 400;
+    color: var(--sidebar-item-fg);
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    transition:
+      background-color 120ms var(--ease-out-soft),
+      color 120ms var(--ease-out-soft);
+  }
+
+  .c-sidebar-row__icon {
+    color: var(--sidebar-icon-fg);
+    transition: color 120ms var(--ease-out-soft);
+  }
+
+  .c-sidebar-row__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .c-sidebar-row__count {
+    flex: none;
+    min-width: 18px;
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    color: var(--sidebar-count-fg);
+    text-align: center;
+  }
+
+  /* Same box as a plain count, so the numbers line up down the menu. */
+  .c-sidebar-row__count--chip {
+    padding: 1px 6px;
+    color: var(--sidebar-chip-fg);
+    background: var(--sidebar-chip-bg);
+    border-radius: 9px;
+    box-shadow: var(--sidebar-chip-ring);
+  }
+
+  .c-sidebar-row:hover {
+    color: var(--sidebar-item-fg-hover);
+    background: var(--sidebar-item-bg-hover);
+    outline: var(--sidebar-item-outline-hover, none);
+    outline-offset: -2px;
+  }
+
+  .c-sidebar-row:hover .c-sidebar-row__icon {
+    color: var(--sidebar-item-fg-hover);
+  }
+
+  .c-sidebar-row:active {
+    color: var(--sidebar-item-fg-press, var(--sidebar-item-fg-hover));
+    background: var(--sidebar-item-bg-press);
+    outline: none;
+  }
+
+  .c-sidebar-row:active .c-sidebar-row__icon {
+    color: var(--sidebar-item-fg-press, var(--sidebar-item-fg-hover));
+  }
+
+  .c-sidebar-row:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-in);
+  }
+
+  /* The current page. Hover and press still answer over it, as an overlay. */
+  .c-sidebar-row--active,
+  .c-sidebar-row--active:hover {
+    font-weight: var(--sidebar-item-weight-active);
+    color: var(--sidebar-item-fg-active);
+    background: var(--sidebar-item-bg-active);
+  }
+
+  .c-sidebar-row--active:hover {
+    background-image: linear-gradient(
+      var(--sidebar-item-bg-hover),
+      var(--sidebar-item-bg-hover)
+    );
+  }
+
+  .c-sidebar-row--active .c-sidebar-row__icon,
+  .c-sidebar-row--active:hover .c-sidebar-row__icon {
+    color: var(--sidebar-icon-fg-active);
+  }
+
+  .c-sidebar-row--active .c-sidebar-row__count {
+    color: inherit;
+  }
+
+  @media (forced-colors: active) {
+    .c-sidebar-row:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    .c-sidebar-row--active {
+      outline: 2px solid CanvasText;
+      outline-offset: -2px;
+    }
+  }
+</style>
