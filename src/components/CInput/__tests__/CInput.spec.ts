@@ -1,131 +1,202 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
+import { describe, expect, it } from 'vitest';
 import CInput from '../CInput.vue';
 
-const label = { label: 'Endpoint' };
-
 describe('CInput', () => {
-  it('is a two-way bound text input', async () => {
-    const wrapper = mount(CInput, { props: label });
+  it('binds its value with v-model', async () => {
+    const wrapper = mount(CInput, {
+      props: {
+        modelValue: 'ceph',
+        'onUpdate:modelValue': (v: string) =>
+          wrapper.setProps({ modelValue: v }),
+      },
+    });
+    const input = wrapper.find('input');
 
-    await wrapper.find('input').setValue('chorus.yaml');
+    expect(input.element.value).toBe('ceph');
 
-    // defineModel emits; props only change if a parent writes them back.
-    expect(wrapper.emitted('update:modelValue')).toEqual([['chorus.yaml']]);
+    await input.setValue('ceph-prod');
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['ceph-prod']);
   });
 
-  it('works standalone with a label', () => {
-    const wrapper = mount(CInput, { props: label });
+  it('passes native attributes to the input itself', () => {
+    const wrapper = mount(CInput, {
+      attrs: {
+        autocomplete: 'username',
+        maxlength: '40',
+        name: 'user',
+        id: 'user',
+      },
+    });
+    const input = wrapper.find('input');
 
-    expect(wrapper.find('input').attributes('aria-label')).toBe('Endpoint');
-    expect(wrapper.find('input').attributes('aria-invalid')).toBeUndefined();
+    expect(input.attributes('autocomplete')).toBe('username');
+    expect(input.attributes('maxlength')).toBe('40');
+    expect(input.attributes('name')).toBe('user');
+    expect(input.attributes('id')).toBe('user');
   });
 
-  it('warns when it has no accessible name at all', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('is named by label outside a field', () => {
+    const wrapper = mount(CInput, { props: { label: 'Filter clusters' } });
 
-    mount(CInput);
-
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('accessible name'),
+    expect(wrapper.find('input').attributes('aria-label')).toBe(
+      'Filter clusters',
     );
-
-    warn.mockRestore();
   });
 
-  it('can be marked invalid on its own, outside a field', () => {
-    const wrapper = mount(CInput, { props: { ...label, invalid: true } });
+  it('is invalid on its own when asked', () => {
+    const wrapper = mount(CInput, { props: { invalid: true } });
 
     expect(wrapper.find('input').attributes('aria-invalid')).toBe('true');
     expect(wrapper.classes()).toContain('c-input--invalid');
   });
 
-  it('passes through the native type', () => {
+  it('clears with a named button shown only while there is a value', async () => {
     const wrapper = mount(CInput, {
-      props: { ...label, type: 'password' },
+      props: {
+        modelValue: '',
+        clearable: true,
+        clearLabel: 'Leeren',
+        'onUpdate:modelValue': (v: string) =>
+          wrapper.setProps({ modelValue: v }),
+      },
+      attachTo: document.body,
     });
+
+    expect(wrapper.find('button').exists()).toBe(false);
+
+    await wrapper.setProps({ modelValue: 'osd' });
+
+    const clear = wrapper.find('button');
+
+    expect(clear.attributes('aria-label')).toBe('Leeren');
+    expect(clear.attributes('type')).toBe('button');
+
+    await clear.trigger('click');
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['']);
+    expect(wrapper.emitted('clear')).toHaveLength(1);
+    expect(document.activeElement).toBe(wrapper.find('input').element);
+    wrapper.unmount();
+  });
+
+  it('offers no clear button when it cannot be edited', () => {
+    for (const props of [{ readonly: true }, { disabled: true }]) {
+      const wrapper = mount(CInput, {
+        props: { modelValue: 'x', clearable: true, ...props },
+      });
+
+      expect(wrapper.find('button').exists()).toBe(false);
+    }
+  });
+
+  it('shows and hides a password with a pressed button', async () => {
+    const wrapper = mount(CInput, {
+      props: { type: 'password', modelValue: 's3cr3t' },
+    });
+    const reveal = wrapper.find('button');
 
     expect(wrapper.find('input').attributes('type')).toBe('password');
+    expect(reveal.attributes('aria-label')).toBe('Show password');
+    expect(reveal.attributes('aria-pressed')).toBe('false');
+
+    await reveal.trigger('click');
+
+    expect(wrapper.find('input').attributes('type')).toBe('text');
+    expect(reveal.attributes('aria-label')).toBe('Hide password');
+    expect(reveal.attributes('aria-pressed')).toBe('true');
   });
 
-  it('puts stray attributes on the field, not on the border wrapper', () => {
+  it('puts an icon, a prefix and a suffix inside the box', () => {
     const wrapper = mount(CInput, {
-      props: label,
-      attrs: { autocomplete: 'off', maxlength: '12' },
+      props: { icon: 'search' },
+      slots: { prefix: 'https://', suffix: 'GB' },
     });
 
-    expect(wrapper.find('input').attributes('autocomplete')).toBe('off');
-    expect(wrapper.attributes('autocomplete')).toBeUndefined();
+    expect(wrapper.find('.c-input__affix--start .c-icon').exists()).toBe(true);
+    expect(wrapper.text()).toContain('https://');
+    expect(wrapper.text()).toContain('GB');
   });
 
-  it('renders no affix when no slot is given', () => {
-    const wrapper = mount(CInput, { props: label });
-
-    expect(wrapper.find('.c-input__affix').exists()).toBe(false);
+  it('shows a spinner while loading', () => {
+    expect(
+      mount(CInput, { props: { loading: true } })
+        .find('.c-spinner')
+        .exists(),
+    ).toBe(true);
   });
 
-  it('keeps the prefix out of the pointer path', () => {
+  it('puts a class on the box and other attributes on the input', () => {
     const wrapper = mount(CInput, {
-      props: label,
-      slots: { prefix: '<svg />' },
-    });
-    const prefix = wrapper.find('.c-input__affix--prefix');
-
-    expect(prefix.exists()).toBe(true);
-    expect(prefix.attributes('aria-hidden')).toBe('true');
-    expect(prefix.element.tagName).toBe('SPAN');
-  });
-
-  it('leaves the suffix inert when no label is given', () => {
-    const wrapper = mount(CInput, { props: label, slots: { suffix: 'GB' } });
-
-    // Correct for a unit: a unit is readable text, not a control.
-    expect(wrapper.find('.c-input__affix--suffix').element.tagName).toBe(
-      'SPAN',
-    );
-    expect(wrapper.find('button').exists()).toBe(false);
-  });
-
-  it('turns the suffix into a real button once a label is given', () => {
-    const wrapper = mount(CInput, {
-      props: { ...label, suffixLabel: 'Show secret' },
-      slots: { suffix: '<svg />' },
-    });
-    const button = wrapper.find('.c-input__affix--suffix');
-
-    expect(button.element.tagName).toBe('BUTTON');
-    expect(button.attributes('type')).toBe('button');
-    expect(button.attributes('aria-label')).toBe('Show secret');
-  });
-
-  it('emits suffix-click', async () => {
-    const wrapper = mount(CInput, {
-      props: { ...label, suffixLabel: 'Clear' },
-      slots: { suffix: '<svg />' },
+      attrs: { class: 'toolbar__filter', name: 'cluster' },
     });
 
-    await wrapper.find('button').trigger('click');
-
-    expect(wrapper.emitted('suffix-click')).toHaveLength(1);
+    expect(wrapper.classes()).toContain('toolbar__filter');
+    expect(wrapper.find('input').classes()).not.toContain('toolbar__filter');
+    expect(wrapper.find('input').attributes('name')).toBe('cluster');
   });
 
-  it('does not emit when the suffix is disabled', async () => {
+  it('puts the suffix before the clear button and actions after it', () => {
     const wrapper = mount(CInput, {
-      props: { ...label, suffixLabel: 'Clear', suffixDisabled: true },
-      slots: { suffix: '<svg />' },
+      props: { modelValue: '512', clearable: true },
+      slots: { suffix: 'GB', actions: '<button>Copy</button>' },
     });
+    const ends = wrapper.findAll('.c-input__affix--end');
 
-    await wrapper.find('button').trigger('click');
-
-    expect(wrapper.emitted('suffix-click')).toBeUndefined();
+    expect(
+      ends.map((end) => end.text() || end.attributes('aria-label')),
+    ).toEqual(['GB', 'Clear', 'Copy']);
   });
 
-  it('disables the suffix button along with the input', () => {
+  it('draws the magnifier on a search field by itself', () => {
+    const wrapper = mount(CInput, { props: { type: 'search' } });
+
+    expect(wrapper.find('input').attributes('type')).toBe('search');
+    expect(wrapper.find('.c-input__affix--start svg').exists()).toBe(true);
+  });
+
+  it('shows the spinner in place of the clear button while loading', () => {
     const wrapper = mount(CInput, {
-      props: { ...label, suffixLabel: 'Clear', disabled: true },
-      slots: { suffix: '<svg />' },
+      props: { modelValue: 'mcb-prod', clearable: true, loading: true },
     });
 
-    expect(wrapper.find('button').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('.c-spinner').exists()).toBe(true);
+    expect(wrapper.find('button[aria-label="Clear"]').exists()).toBe(false);
+  });
+
+  it('is readonly and disabled natively', () => {
+    expect(
+      mount(CInput, { props: { readonly: true } })
+        .find('input')
+        .attributes('readonly'),
+    ).toBeDefined();
+    expect(
+      mount(CInput, { props: { disabled: true } })
+        .find('input')
+        .attributes('disabled'),
+    ).toBeDefined();
+  });
+
+  it('takes the sizes', () => {
+    for (const size of ['sm', 'md', 'lg', 'touch'] as const) {
+      expect(mount(CInput, { props: { size } }).classes()).toContain(
+        `c-input--${size}`,
+      );
+    }
+  });
+
+  it('can be focused and selected from outside', async () => {
+    const wrapper = mount(CInput, {
+      props: { modelValue: 'abc' },
+      attachTo: document.body,
+    });
+
+    (wrapper.vm as unknown as { focus: () => void }).focus();
+    await nextTick();
+
+    expect(document.activeElement).toBe(wrapper.find('input').element);
+    wrapper.unmount();
   });
 });
