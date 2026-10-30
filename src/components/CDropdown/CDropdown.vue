@@ -1,0 +1,661 @@
+<script setup lang="ts">
+  import {
+    Comment,
+    Fragment,
+    Text,
+    cloneVNode,
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    ref,
+    useId,
+    useSlots,
+    watch,
+    type VNode,
+  } from 'vue';
+  import { useFloatingPosition } from '../../composables/useFloatingPosition';
+  import type {
+    DropdownItem,
+    DropdownOption,
+    DropdownPlacement,
+  } from '../../types/dropdown';
+  import DropdownRow from './DropdownRow.vue';
+
+  // Attributes (a class, a test id) go to the menu panel: the trigger is the
+  // app's own element in the default slot.
+  defineOptions({ inheritAttrs: false });
+
+  interface Props {
+    /** The commands: items, groups with a heading, dividers. */
+    options: DropdownOption[];
+
+    /**
+     * The chosen key, for a dropdown that picks one of several (a sort
+     * order, a preset): its items become radio items with a tick on the
+     * chosen one. Bind with `v-model:value`; `null` is nothing chosen.
+     * Leave it out for a dropdown of plain commands.
+     */
+    value?: string | null;
+
+    /**
+     * Open or closed, for an app that holds that state itself (in a store,
+     * or to keep the menu open while something else is open). Bind with
+     * `v-model:show`; left out, the dropdown keeps it.
+     */
+    show?: boolean;
+
+    /**
+     * Under the trigger, against its left (`bottom-start`) or right
+     * (`bottom-end`) edge. It flips above, and shifts along, when there is
+     * no room.
+     */
+    placement?: DropdownPlacement;
+
+    /**
+     * `'trigger'`: as wide as the trigger. A number of pixels or a CSS
+     * length: that width. Left out: at least 200 px, wider for long labels.
+     */
+    width?: 'trigger' | number | string;
+
+    /** The tallest the menu gets before it scrolls, in pixels. */
+    maxHeight?: number;
+
+    /**
+     * Accessible name of the menu. Left out, the trigger's own text or
+     * label names it.
+     */
+    label?: string;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    value: undefined,
+    show: undefined,
+    placement: 'bottom-start',
+    width: undefined,
+    maxHeight: undefined,
+    label: undefined,
+  });
+
+  const emit = defineEmits<{
+    /** An item was chosen. Not emitted for a disabled one. */
+    select: [key: string, item: DropdownItem];
+    'update:value': [key: string];
+    'update:show': [show: boolean];
+  }>();
+
+  defineSlots<{
+    /** The trigger: one element, a button usually. It gets the ARIA and the keys. */
+    default?: () => VNode[];
+    /** Content of an item in place of its label and description. */
+    item?: (props: { option: DropdownItem; checked: boolean }) => unknown;
+    /** Above the items: a heading with an action, a filter field. */
+    header?: (props: { close: () => void }) => unknown;
+    /** Under the items: a note. */
+    footer?: (props: { close: () => void }) => unknown;
+  }>();
+
+  const slots = useSlots();
+  const triggerId = useId();
+  const menuId = useId();
+
+  // ── Open state: the app's when `show` is bound, the dropdown's otherwise ──
+
+  const ownShow = ref(false);
+  const isOpen = computed(() => props.show ?? ownShow.value);
+
+  function setOpen(value: boolean): void {
+    ownShow.value = value;
+    emit('update:show', value);
+  }
+
+  // ── Items ──
+
+  const isRadio = computed(() => props.value !== undefined);
+
+  function isItem(option: DropdownOption): option is DropdownItem {
+    return option.type === undefined || option.type === 'item';
+  }
+
+  /** Every item in reading order, groups opened up. */
+  const items = computed(() =>
+    props.options.flatMap((option) =>
+      option.type === 'group'
+        ? option.children
+        : isItem(option)
+          ? [option]
+          : [],
+    ),
+  );
+
+  const hasTicks = computed(
+    () =>
+      isRadio.value || items.value.some((item) => item.checked !== undefined),
+  );
+
+  function roleOf(item: DropdownItem) {
+    if (item.checked !== undefined) {
+      return 'menuitemcheckbox' as const;
+    }
+
+    return isRadio.value ? ('menuitemradio' as const) : ('menuitem' as const);
+  }
+
+  function isChecked(item: DropdownItem): boolean {
+    return item.checked ?? (isRadio.value && props.value === item.key);
+  }
+
+  // ── Elements ──
+
+  const trigger = ref<HTMLElement | null>(null);
+  const menu = ref<HTMLElement | null>(null);
+
+  function setTrigger(value: unknown): void {
+    if (value instanceof HTMLElement) {
+      trigger.value = value;
+    } else if (value && typeof value === 'object' && '$el' in value) {
+      trigger.value = (value as { $el: HTMLElement }).$el;
+    } else {
+      trigger.value = null;
+    }
+  }
+
+  /** The rows a key can reach: enabled items, in order. */
+  function rows(): HTMLElement[] {
+    const enabled = new Set(
+      items.value.filter((item) => !item.disabled).map((item) => item.key),
+    );
+
+    return [
+      ...(menu.value?.querySelectorAll<HTMLElement>('[data-key]') ?? []),
+    ].filter((row) => enabled.has(row.dataset.key ?? ''));
+  }
+
+  function focusRow(index: number): void {
+    const list = rows();
+
+    if (list.length === 0) {
+      menu.value?.focus();
+
+      return;
+    }
+
+    list[(index + list.length) % list.length]?.focus();
+  }
+
+  function currentIndex(): number {
+    return rows().findIndex((row) => row === document.activeElement);
+  }
+
+  // ── Position ──
+
+  const widthStyle = computed(() => {
+    if (props.width === undefined || props.width === 'trigger') {
+      return undefined;
+    }
+
+    return typeof props.width === 'number' || /^\d+$/.test(props.width)
+      ? `${props.width}px`
+      : props.width;
+  });
+
+  const { update: place } = useFloatingPosition(trigger, menu, isOpen, {
+    placement: () => props.placement,
+    matchWidth: () => props.width === 'trigger',
+    maxHeight: () => props.maxHeight,
+  });
+
+  // ── Opening and closing ──
+
+  let focusOnOpen: 'first' | 'last' | 'menu' = 'menu';
+
+  function open(focus: typeof focusOnOpen): void {
+    focusOnOpen = focus;
+    setOpen(true);
+  }
+
+  /** Closes; `refocus` puts the focus back on the trigger. */
+  function close(refocus = true): void {
+    if (!isOpen.value) {
+      return;
+    }
+
+    setOpen(false);
+
+    if (refocus) {
+      trigger.value?.focus();
+    }
+  }
+
+  function onDocumentPointer(event: PointerEvent): void {
+    const target = event.target as Node;
+
+    if (!menu.value?.contains(target) && !trigger.value?.contains(target)) {
+      close(false);
+    }
+  }
+
+  watch(isOpen, async (opened) => {
+    if (opened) {
+      document.addEventListener('pointerdown', onDocumentPointer, true);
+      await nextTick();
+      await place();
+      menu.value?.setAttribute('data-placed', '');
+
+      if (focusOnOpen === 'first') {
+        focusRow(0);
+      } else if (focusOnOpen === 'last') {
+        focusRow(-1);
+      } else {
+        menu.value?.focus({ preventScroll: true });
+      }
+
+      focusOnOpen = 'menu';
+    } else {
+      document.removeEventListener('pointerdown', onDocumentPointer, true);
+    }
+  });
+
+  onBeforeUnmount(() =>
+    document.removeEventListener('pointerdown', onDocumentPointer, true),
+  );
+
+  // ── Choosing ──
+
+  function activate(
+    item: DropdownItem,
+    _event: Event,
+    navigate?: (e?: Event) => unknown,
+  ): void {
+    if (item.disabled) {
+      return;
+    }
+
+    emit('select', item.key, item);
+
+    // A toggle stays open, so several can be flipped in a row.
+    if (item.checked !== undefined) {
+      return;
+    }
+
+    if (isRadio.value) {
+      emit('update:value', item.key);
+    }
+
+    close(true);
+
+    // The click's default was prevented to keep the menu in charge, and the
+    // router skips a prevented event: navigate without it.
+    if (navigate) {
+      void navigate();
+    }
+  }
+
+  // ── Keys ──
+
+  let typed = '';
+  let typedTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Typing the first letters of an item jumps to it. */
+  function typeahead(char: string): void {
+    clearTimeout(typedTimer);
+    typed += char.toLowerCase();
+    typedTimer = setTimeout(() => (typed = ''), 500);
+
+    const list = rows();
+    const start = Math.max(0, currentIndex() + (typed.length === 1 ? 1 : 0));
+    const ordered = [...list.slice(start), ...list.slice(0, start)];
+    const label = (row: HTMLElement) =>
+      items.value.find((item) => item.key === row.dataset.key)?.label ?? '';
+    const startsWith = (text: string) =>
+      ordered.find((row) => label(row).toLowerCase().startsWith(text));
+
+    // Letters typed quickly spell a label; when they spell none, the last
+    // letter alone starts over.
+    const match = startsWith(typed) ?? startsWith((typed = char.toLowerCase()));
+
+    match?.focus();
+  }
+
+  function onMenuKeydown(event: KeyboardEvent): void {
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        focusRow(currentIndex() + 1);
+        break;
+
+      case 'ArrowUp':
+        event.preventDefault();
+        focusRow(currentIndex() < 0 ? -1 : currentIndex() - 1);
+        break;
+
+      case 'Home':
+        event.preventDefault();
+        focusRow(0);
+        break;
+
+      case 'End':
+        event.preventDefault();
+        focusRow(-1);
+        break;
+
+      case 'Enter':
+
+      case ' ': {
+        const row = document.activeElement as HTMLElement | null;
+
+        if (row?.dataset.key && menu.value?.contains(row)) {
+          event.preventDefault();
+          row.click();
+        }
+
+        break;
+      }
+
+      case 'Escape':
+        event.preventDefault();
+        event.stopPropagation();
+        close(true);
+        break;
+
+      case 'Tab':
+        event.preventDefault();
+        close(true);
+        break;
+
+      default:
+        if (
+          event.key.length === 1 &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.altKey &&
+          (event.target as HTMLElement).dataset.key !== undefined
+        ) {
+          typeahead(event.key);
+        }
+    }
+  }
+
+  // A row under the pointer takes the highlight, so the pointer and the
+  // keys never point at two rows at once.
+  function onPoint(row: HTMLElement): void {
+    if (document.activeElement !== row) {
+      row.focus({ preventScroll: true });
+    }
+  }
+
+  function onMenuPointerLeave(): void {
+    if (menu.value?.contains(document.activeElement)) {
+      menu.value.focus({ preventScroll: true });
+    }
+  }
+
+  // ── The trigger: the slot's own element, given the ARIA and the keys ──
+
+  function hasContent(nodes: VNode[]): VNode | undefined {
+    for (const node of nodes) {
+      if (node.type === Comment) {
+        continue;
+      }
+
+      if (node.type === Fragment) {
+        const inner = hasContent(node.children as VNode[]);
+
+        if (inner) {
+          return inner;
+        }
+
+        continue;
+      }
+
+      if (node.type === Text && String(node.children).trim() === '') {
+        continue;
+      }
+
+      return node;
+    }
+
+    return undefined;
+  }
+
+  function onTriggerClick(event: MouseEvent): void {
+    if (isOpen.value) {
+      close(false);
+    } else {
+      // A click from the keyboard (Enter, Space) has no pointer: start on
+      // the first item, as the keys expect.
+      open(event.detail === 0 ? 'first' : 'menu');
+    }
+  }
+
+  function onTriggerKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      open(event.key === 'ArrowDown' ? 'first' : 'last');
+    }
+  }
+
+  const Trigger = () => {
+    const node = hasContent(slots.default?.() ?? []);
+
+    if (!node) {
+      return null;
+    }
+
+    return cloneVNode(
+      node,
+      {
+        id: triggerId,
+        'aria-haspopup': 'menu',
+        'aria-expanded': String(isOpen.value),
+        'aria-controls': isOpen.value ? menuId : undefined,
+        onClick: onTriggerClick,
+        onKeydown: onTriggerKeydown,
+        ref: setTrigger,
+      },
+      true,
+    );
+  };
+</script>
+
+<template>
+  <Trigger />
+
+  <Teleport to="body">
+    <div
+      v-if="isOpen"
+      v-bind="$attrs"
+      :id="menuId"
+      ref="menu"
+      class="c-dropdown"
+      :class="{ 'c-dropdown--trigger-width': width === 'trigger' }"
+      :style="{ width: widthStyle }"
+      role="menu"
+      :aria-labelledby="label ? undefined : triggerId"
+      :aria-label="label"
+      tabindex="-1"
+      @keydown="onMenuKeydown"
+      @pointerleave="onMenuPointerLeave"
+    >
+      <div
+        v-if="$slots.header"
+        class="c-dropdown__header"
+        role="none"
+      >
+        <slot
+          name="header"
+          :close="close"
+        ></slot>
+      </div>
+
+      <div
+        class="c-dropdown__list"
+        role="none"
+      >
+        <template
+          v-for="(option, index) in options"
+          :key="option.key ?? `divider-${index}`"
+        >
+          <div
+            v-if="option.type === 'divider'"
+            class="c-dropdown__sep"
+            role="separator"
+          ></div>
+
+          <div
+            v-else-if="option.type === 'group'"
+            class="c-dropdown__group"
+            role="group"
+            :aria-labelledby="`${menuId}-${option.key}`"
+          >
+            <div
+              :id="`${menuId}-${option.key}`"
+              class="c-dropdown__head"
+              role="presentation"
+            >
+              {{ option.label }}
+            </div>
+
+            <DropdownRow
+              v-for="child in option.children"
+              :key="child.key"
+              :item="child"
+              :role="roleOf(child)"
+              :checked="isChecked(child)"
+              :tick-column="hasTicks"
+              @activate="activate"
+              @point="onPoint"
+            >
+              <slot
+                name="item"
+                :option="child"
+                :checked="isChecked(child)"
+              >
+                <span class="c-dropdown__label">{{ child.label }}</span>
+                <span
+                  v-if="child.description"
+                  class="c-dropdown__desc"
+                  >{{ child.description }}</span
+                >
+              </slot>
+            </DropdownRow>
+          </div>
+
+          <DropdownRow
+            v-else
+            :item="option"
+            :role="roleOf(option)"
+            :checked="isChecked(option)"
+            :tick-column="hasTicks"
+            @activate="activate"
+            @point="onPoint"
+          >
+            <slot
+              name="item"
+              :option="option"
+              :checked="isChecked(option)"
+            >
+              <span class="c-dropdown__label">{{ option.label }}</span>
+              <span
+                v-if="option.description"
+                class="c-dropdown__desc"
+                >{{ option.description }}</span
+              >
+            </slot>
+          </DropdownRow>
+        </template>
+      </div>
+
+      <div
+        v-if="$slots.footer"
+        class="c-dropdown__footer"
+        role="none"
+      >
+        <slot
+          name="footer"
+          :close="close"
+        ></slot>
+      </div>
+    </div>
+  </Teleport>
+</template>
+
+<style scoped>
+  .c-dropdown {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--dropdown-z);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: var(--dropdown-min-width);
+    max-width: calc(100vw - 16px);
+    padding: var(--dropdown-pad);
+    font-family: var(--font-sans);
+    font-size: var(--d-text-base);
+    line-height: 1.35;
+    background: var(--dropdown-bg);
+    border: var(--dropdown-border);
+    border-radius: var(--dropdown-radius);
+    box-shadow: var(--dropdown-shadow);
+    outline: none;
+  }
+
+  /* Until the first position is computed it would flash at the corner. */
+  .c-dropdown:not([data-placed]) {
+    visibility: hidden;
+  }
+
+  .c-dropdown--trigger-width {
+    min-width: 0;
+  }
+
+  .c-dropdown__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .c-dropdown__header,
+  .c-dropdown__footer {
+    flex: none;
+    padding: var(--space-2) var(--d-cell-px);
+  }
+
+  .c-dropdown__header {
+    border-bottom: var(--bw-hair) solid var(--dropdown-sep);
+  }
+
+  .c-dropdown__footer {
+    font-size: var(--fs-xs);
+    color: var(--dropdown-meta-fg);
+    border-top: var(--bw-hair) solid var(--dropdown-sep);
+  }
+
+  .c-dropdown__sep {
+    height: var(--bw-hair);
+    margin: var(--space-1) 0;
+    background: var(--dropdown-sep);
+  }
+
+  .c-dropdown__head {
+    padding: var(--space-2) var(--d-cell-px) 6px;
+    font-size: var(--fs-tiny);
+    font-weight: 600;
+    letter-spacing: var(--tracking-loose);
+    text-transform: uppercase;
+    color: var(--dropdown-meta-fg);
+  }
+
+  .c-dropdown__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .c-dropdown__desc {
+    font-size: var(--fs-xs);
+    color: var(--dropdown-meta-fg);
+  }
+</style>

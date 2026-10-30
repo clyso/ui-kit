@@ -3,6 +3,7 @@ export { default as CBreadcrumbs } from './CBreadcrumbs/CBreadcrumbs.vue';
 export { default as CButton } from './CButton/CButton.vue';
 export { default as CCollapseTransition } from './CCollapseTransition/CCollapseTransition.vue';
 export { default as CConfigProvider } from './CConfigProvider/CConfigProvider.vue';
+export { default as CDropdown } from './CDropdown/CDropdown.vue';
 export { default as CField } from './CField/CField.vue';
 export { default as CFieldRow } from './CFieldRow/CFieldRow.vue';
 export { default as CFooter } from './CFooter/CFooter.vue';

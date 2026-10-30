@@ -1,6 +1,7 @@
 export * from './bottom-bar';
 export * from './breadcrumbs';
 export * from './button';
+export * from './dropdown';
 export * from './footer';
 export * from './icon';
 export * from './route';

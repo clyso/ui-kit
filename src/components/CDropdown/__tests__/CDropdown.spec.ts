@@ -1,0 +1,374 @@
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { h, nextTick } from 'vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { DropdownOption } from '../../../types/dropdown';
+import CButton from '../../CButton/CButton.vue';
+import CDropdown from '../CDropdown.vue';
+
+const options: DropdownOption[] = [
+  { key: 'edit', label: 'Edit', icon: 'edit', shortcut: '⌘E' },
+  { key: 'duplicate', label: 'Duplicate' },
+  { key: 'archive', label: 'Archive', disabled: true },
+  {
+    type: 'group',
+    key: 'export',
+    label: 'Export',
+    children: [
+      { key: 'csv', label: 'CSV', description: 'One row per object' },
+      { key: 'json', label: 'JSON' },
+    ],
+  },
+  { type: 'divider' },
+  { key: 'delete', label: 'Delete', danger: true },
+];
+
+let wrapper: VueWrapper | undefined;
+
+function mountDropdown(
+  props: Record<string, unknown> = {},
+  slots: Record<string, unknown> = {},
+) {
+  wrapper = mount(CDropdown, {
+    attachTo: document.body,
+    props: { options, ...props },
+    slots: { default: () => h(CButton, null, () => 'Actions'), ...slots },
+  });
+
+  return wrapper;
+}
+
+function trigger(): HTMLElement {
+  return document.querySelector('button')!;
+}
+
+function menu(): HTMLElement | null {
+  return document.querySelector('[role="menu"]');
+}
+
+function rows(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
+}
+
+async function settle(): Promise<void> {
+  await flushPromises();
+  await nextTick();
+  await flushPromises();
+}
+
+async function key(target: Element, name: string): Promise<void> {
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', { key: name, bubbles: true }),
+  );
+  await settle();
+}
+
+async function clickTrigger(fromKeyboard = false): Promise<void> {
+  trigger().dispatchEvent(
+    new MouseEvent('click', { bubbles: true, detail: fromKeyboard ? 0 : 1 }),
+  );
+  await settle();
+}
+
+describe('CDropdown', () => {
+  afterEach(() => {
+    wrapper?.unmount();
+    wrapper = undefined;
+    document.body.innerHTML = '';
+  });
+
+  it('marks the trigger as opening a menu, closed', () => {
+    mountDropdown();
+
+    expect(trigger().getAttribute('aria-haspopup')).toBe('menu');
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(trigger().hasAttribute('aria-controls')).toBe(false);
+    expect(menu()).toBeNull();
+  });
+
+  it('opens a menu named by its trigger, outside the page tree', async () => {
+    mountDropdown();
+    await clickTrigger();
+
+    expect(trigger().getAttribute('aria-expanded')).toBe('true');
+    expect(trigger().getAttribute('aria-controls')).toBe(menu()?.id);
+    expect(menu()?.getAttribute('aria-labelledby')).toBe(trigger().id);
+    expect(menu()?.parentElement).toBe(document.body);
+  });
+
+  it('gives items, groups and dividers their roles', async () => {
+    mountDropdown();
+    await clickTrigger();
+
+    expect(rows().map((row) => row.getAttribute('role'))).toEqual(
+      Array(6).fill('menuitem'),
+    );
+    expect(document.querySelector('[role="separator"]')).not.toBeNull();
+
+    const group = document.querySelector('[role="group"]')!;
+
+    expect(
+      document
+        .getElementById(group.getAttribute('aria-labelledby')!)
+        ?.textContent?.trim(),
+    ).toBe('Export');
+    expect(rows()[2]?.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('starts on the first item when opened from the keyboard', async () => {
+    mountDropdown();
+    await clickTrigger(true);
+
+    expect(document.activeElement).toBe(rows()[0]);
+  });
+
+  it('opens on the first item with ↓ and on the last with ↑', async () => {
+    mountDropdown();
+    await key(trigger(), 'ArrowDown');
+
+    expect(document.activeElement).toBe(rows()[0]);
+
+    await key(menu()!, 'Escape');
+    await key(trigger(), 'ArrowUp');
+
+    expect(document.activeElement?.textContent).toContain('Delete');
+  });
+
+  it('moves with the arrows, around the ends, over disabled items', async () => {
+    mountDropdown();
+    await key(trigger(), 'ArrowDown');
+
+    await key(document.activeElement!, 'ArrowDown');
+    expect(document.activeElement?.textContent).toContain('Duplicate');
+
+    await key(document.activeElement!, 'ArrowDown');
+    expect(document.activeElement?.textContent).toContain('CSV');
+
+    await key(document.activeElement!, 'End');
+    expect(document.activeElement?.textContent).toContain('Delete');
+
+    await key(document.activeElement!, 'ArrowDown');
+    expect(document.activeElement?.textContent).toContain('Edit');
+
+    await key(document.activeElement!, 'ArrowUp');
+    expect(document.activeElement?.textContent).toContain('Delete');
+
+    await key(document.activeElement!, 'Home');
+    expect(document.activeElement?.textContent).toContain('Edit');
+  });
+
+  it('jumps to an item by typing its first letters', async () => {
+    mountDropdown();
+    await key(trigger(), 'ArrowDown');
+
+    await key(document.activeElement!, 'j');
+    expect(document.activeElement?.textContent).toContain('JSON');
+
+    await key(document.activeElement!, 'd');
+    expect(document.activeElement?.textContent).toContain('Delete');
+  });
+
+  it('runs an item with Enter, closes and gives the focus back', async () => {
+    const dropdown = mountDropdown();
+
+    await key(trigger(), 'ArrowDown');
+    await key(document.activeElement!, 'ArrowDown');
+    await key(document.activeElement!, 'Enter');
+
+    expect(dropdown.emitted('select')?.[0]?.[0]).toBe('duplicate');
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(trigger());
+  });
+
+  it('runs an item on a click, and ignores a disabled one', async () => {
+    const dropdown = mountDropdown();
+
+    await clickTrigger();
+    rows()[2]!.click();
+    await settle();
+
+    expect(dropdown.emitted('select')).toBeUndefined();
+    expect(menu()).not.toBeNull();
+
+    rows()[0]!.click();
+    await settle();
+
+    expect(dropdown.emitted('select')?.[0]?.[0]).toBe('edit');
+    expect(menu()).toBeNull();
+  });
+
+  it('closes on Esc and Tab, back on the trigger', async () => {
+    mountDropdown();
+
+    await key(trigger(), 'ArrowDown');
+    await key(document.activeElement!, 'Escape');
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(trigger());
+
+    await key(trigger(), 'ArrowDown');
+    await key(document.activeElement!, 'Tab');
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(trigger());
+  });
+
+  it('closes on a press outside, leaving the focus where it went', async () => {
+    mountDropdown();
+    await clickTrigger();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await settle();
+
+    expect(menu()).toBeNull();
+  });
+
+  it('closes when its trigger is clicked again', async () => {
+    mountDropdown();
+    await clickTrigger();
+    await clickTrigger();
+
+    expect(menu()).toBeNull();
+  });
+
+  it('picks one of several with v-model:value, ticking the chosen one', async () => {
+    const dropdown = mountDropdown({
+      options: [
+        { key: 'name', label: 'Name' },
+        { key: 'size', label: 'Size' },
+      ],
+      value: 'size',
+    });
+
+    await clickTrigger();
+
+    expect(rows().map((row) => row.getAttribute('role'))).toEqual([
+      'menuitemradio',
+      'menuitemradio',
+    ]);
+    expect(rows().map((row) => row.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'true',
+    ]);
+
+    rows()[0]!.click();
+    await settle();
+
+    expect(dropdown.emitted('update:value')?.[0]).toEqual(['name']);
+    expect(menu()).toBeNull();
+  });
+
+  it('keeps open when a toggle item is flipped', async () => {
+    const dropdown = mountDropdown({
+      options: [
+        { key: 'full', label: 'Full document', checked: false },
+        { key: 'copy', label: 'Copy YAML' },
+      ],
+    });
+
+    await clickTrigger();
+
+    expect(rows()[0]?.getAttribute('role')).toBe('menuitemcheckbox');
+    expect(rows()[0]?.getAttribute('aria-checked')).toBe('false');
+
+    rows()[0]!.click();
+    await settle();
+
+    expect(dropdown.emitted('select')?.[0]?.[0]).toBe('full');
+    expect(menu()).not.toBeNull();
+  });
+
+  it('is held open or shut by the app through v-model:show', async () => {
+    const dropdown = mountDropdown({ show: true });
+
+    await settle();
+    expect(menu()).not.toBeNull();
+
+    await dropdown.setProps({ show: false });
+    await settle();
+    expect(menu()).toBeNull();
+
+    await clickTrigger();
+    expect(dropdown.emitted('update:show')?.at(-1)).toEqual([true]);
+  });
+
+  it('follows a link item through the router', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', component: { render: () => null } },
+        {
+          path: '/endpoints/new',
+          name: 'endpoint-new',
+          component: { render: () => null },
+        },
+      ],
+    });
+
+    await router.push('/');
+    await router.isReady();
+
+    wrapper = mount(CDropdown, {
+      attachTo: document.body,
+      props: {
+        options: [
+          { key: 'new', label: 'New endpoint', to: { name: 'endpoint-new' } },
+        ],
+      },
+      slots: { default: () => h(CButton, null, () => 'Add') },
+      global: { plugins: [router] },
+    });
+
+    await clickTrigger();
+
+    const link = rows()[0]!;
+
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/endpoints/new');
+
+    link.click();
+    await settle();
+
+    expect(router.currentRoute.value.path).toBe('/endpoints/new');
+    expect(menu()).toBeNull();
+  });
+
+  it('shows the shortcut, the description and the danger', async () => {
+    mountDropdown();
+    await clickTrigger();
+
+    expect(rows()[0]?.querySelector('kbd')?.textContent).toBe('⌘E');
+    expect(rows()[3]?.textContent).toContain('One row per object');
+    expect(rows()[5]?.classList).toContain('c-dropdown-row--danger');
+  });
+
+  it('takes a header and a footer, which can close it', async () => {
+    mountDropdown(
+      {},
+      {
+        header: ({ close }: { close: () => void }) =>
+          h('button', { class: 'reset', onClick: close }, 'Reset'),
+        footer: () => h('p', 'Only live clusters'),
+      },
+    );
+    await clickTrigger();
+
+    expect(menu()?.textContent).toContain('Only live clusters');
+
+    (document.querySelector('.reset') as HTMLElement).click();
+    await settle();
+
+    expect(menu()).toBeNull();
+  });
+
+  it('lets the app draw an item', async () => {
+    mountDropdown(
+      {},
+      {
+        item: ({ option }: { option: { label: string } }) =>
+          h('b', { class: 'mine' }, option.label),
+      },
+    );
+    await clickTrigger();
+
+    expect(document.querySelectorAll('.mine')).toHaveLength(6);
+  });
+});
