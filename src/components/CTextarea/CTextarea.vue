@@ -1,43 +1,45 @@
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, nextTick, onMounted, ref, watch } from 'vue';
   import { useFieldControl } from '../../composables/useField';
 
+  // Attributes go to the <textarea> itself: `maxlength`, `name`, `autofocus`.
+  defineOptions({ inheritAttrs: false });
+
   interface Props {
-    placeholder?: string;
-
-    disabled?: boolean;
-
-    readonly?: boolean;
-
-    /**
-     * Visible rows before scrolling. Below that the box uses its minimum
-     * height, which is set on the density scale rather than by row count.
-     */
+    /** How many lines it shows empty. */
     rows?: number;
 
     /**
-     * Whether the user may drag the box taller. Vertical only — horizontal
-     * resizing breaks the layout it sits in.
+     * Grow with the text up to this many lines, then scroll. Left out, the
+     * height is fixed at `rows` and the user can drag it taller.
      */
-    resizable?: boolean;
+    maxRows?: number;
 
-    /**
-     * Marks the textarea invalid on its own, for use outside a `CField`.
-     */
+    /** The code face, for pasted config, YAML, CSV or commands; no spell check. */
+    mono?: boolean;
+
+    /** An example value, not an instruction, and never instead of a label. */
+    placeholder?: string;
+
+    /** Shown, focusable and copyable, but not editable. */
+    readonly?: boolean;
+
+    disabled?: boolean;
+
+    /** A red frame and `aria-invalid`, for a control outside a `CField`. */
     invalid?: boolean;
 
-    /**
-     * Accessible name for a textarea used without a `CField`.
-     */
+    /** Accessible name for a control with no visible label. */
     label?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    placeholder: undefined,
-    disabled: false,
-    readonly: false,
     rows: 3,
-    resizable: true,
+    maxRows: undefined,
+    mono: false,
+    placeholder: undefined,
+    readonly: false,
+    disabled: false,
     invalid: false,
     label: undefined,
   });
@@ -47,42 +49,89 @@
   const { fieldId, fieldInvalid, fieldDescribedBy, fieldRequired } =
     useFieldControl();
 
+  const textarea = ref<HTMLTextAreaElement | null>(null);
   const isInvalid = computed(() => props.invalid || fieldInvalid.value);
+  const grows = computed(() => props.maxRows !== undefined);
 
-  if (import.meta.env.DEV) {
-    if (!props.label && !fieldId.value) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        '[CTextarea] used outside CField and without a label: the control has no accessible name.',
-      );
+  // Grows from `rows` to `maxRows` lines: measured from the content, since a
+  // textarea has no height that follows its text on its own.
+  function fit(): void {
+    const element = textarea.value;
+
+    if (!element || !grows.value) {
+      return;
     }
+
+    const style = getComputedStyle(element);
+    const line = parseFloat(style.lineHeight) || 20;
+    const chrome =
+      parseFloat(style.paddingTop) +
+      parseFloat(style.paddingBottom) +
+      parseFloat(style.borderTopWidth) +
+      parseFloat(style.borderBottomWidth);
+    const min = line * props.rows + chrome;
+    const max = line * (props.maxRows ?? props.rows) + chrome;
+
+    // scrollHeight counts the padding but not the border.
+    const border =
+      parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+
+    element.style.height = 'auto';
+
+    const content = element.scrollHeight + border;
+
+    element.style.height = `${Math.min(max, Math.max(min, content))}px`;
+    element.style.overflowY = content > max ? 'auto' : 'hidden';
   }
+
+  function onInput(event: Event): void {
+    model.value = (event.target as HTMLTextAreaElement).value;
+    fit();
+  }
+
+  watch(model, () => nextTick(fit));
+  onMounted(fit);
+
+  defineExpose({
+    /** Puts the caret in the field. */
+    focus: () => textarea.value?.focus(),
+    /** Selects the whole value. */
+    select: () => textarea.value?.select(),
+  });
 </script>
 
 <template>
   <textarea
-    v-model="model"
+    v-bind="$attrs"
+    :id="fieldId ?? ($attrs.id as string | undefined)"
+    ref="textarea"
     class="c-textarea"
     :class="{
+      'c-textarea--mono': mono,
+      'c-textarea--grows': grows,
       'c-textarea--invalid': isInvalid,
-      'c-textarea--fixed': !resizable,
     }"
-    :id="fieldId"
+    :value="model"
     :rows="rows"
     :placeholder="placeholder"
-    :disabled="disabled"
     :readonly="readonly"
-    :aria-label="label"
+    :disabled="disabled"
+    :spellcheck="mono ? false : undefined"
+    :required="fieldRequired || undefined"
     :aria-invalid="isInvalid || undefined"
     :aria-describedby="fieldDescribedBy"
-    :aria-required="fieldRequired || undefined"
+    :aria-label="fieldId ? undefined : label"
+    @input="onInput"
   ></textarea>
 </template>
 
 <style scoped>
   .c-textarea {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
-    min-height: 80px;
+    min-height: var(--inp-textarea-min-h);
+    margin: 0;
     padding: var(--d-input-py) var(--d-input-px);
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
@@ -90,41 +139,74 @@
     color: var(--inp-fg);
     resize: vertical;
     background: var(--inp-bg);
-    background-clip: padding-box;
-    border: var(--bw-hair) solid var(--inp-border);
-    border-radius: var(--radius-sm);
+    border: var(--inp-border-width) solid var(--inp-border);
+    border-radius: var(--inp-radius);
     outline: none;
     transition:
       border-color var(--dur-base) var(--ease-precise),
-      background-color var(--dur-base) var(--ease-precise);
-  }
-
-  .c-textarea--fixed {
-    resize: none;
+      background-color var(--dur-base) var(--ease-precise),
+      box-shadow var(--dur-base) var(--ease-precise);
   }
 
   .c-textarea::placeholder {
     color: var(--inp-placeholder-fg);
+    opacity: 1;
   }
 
-  .c-textarea:hover:not(:disabled, [readonly]) {
+  .c-textarea:hover {
+    background: var(--inp-bg-hover);
     border-color: var(--inp-border-hover);
   }
 
-  .c-textarea:focus-visible {
+  .c-textarea:focus {
     background: var(--inp-bg-focus);
     border-color: var(--inp-border-focus);
-    box-shadow: var(--focus-ring);
+    box-shadow: var(--ring-out);
+  }
+
+  /* Growing with the text, it needs no handle and starts at its rows. */
+  .c-textarea--grows {
+    min-height: 0;
+    overflow-y: hidden;
+    resize: none;
+  }
+
+  .c-textarea--mono {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
   }
 
   .c-textarea--invalid,
-  .c-textarea--invalid:hover {
+  .c-textarea--invalid:hover,
+  .c-textarea--invalid:focus {
     border-color: var(--inp-border-error);
+    border-style: var(--inp-error-border-style);
+    border-width: var(--inp-error-border-width);
   }
 
-  .c-textarea:disabled {
+  .c-textarea--invalid:focus {
+    box-shadow: var(--ring-out-error);
+  }
+
+  .c-textarea:read-only:not(:disabled),
+  .c-textarea:read-only:not(:disabled):hover {
+    background: var(--inp-bg);
+    border-color: var(--inp-border);
+  }
+
+  .c-textarea:disabled,
+  .c-textarea:disabled:hover {
     color: var(--inp-fg-disabled);
     cursor: not-allowed;
     background: var(--inp-bg-disabled);
+    border-color: var(--inp-border);
+    border-style: var(--inp-disabled-border-style);
+    box-shadow: none;
+  }
+
+  @media (forced-colors: active) {
+    .c-textarea:focus {
+      outline: 2px solid Highlight;
+    }
   }
 </style>
