@@ -1,6 +1,7 @@
 import {
   computed,
   inject,
+  onBeforeUnmount,
   provide,
   type ComputedRef,
   type InjectionKey,
@@ -28,6 +29,13 @@ export interface FieldContext {
   describedBy: ComputedRef<string | undefined>;
   /** Whether the field is marked required. */
   isRequired: ComputedRef<boolean>;
+  /** Id of the field's label, for a group to be named by it. */
+  labelId: ComputedRef<string>;
+  /**
+   * Called by a group of controls (radios): the field's label then names
+   * the group instead of pointing at one control with `for`.
+   */
+  setGroup: (isGroup: boolean) => void;
 }
 
 export const FIELD_INJECTION_KEY: InjectionKey<FieldContext> =
@@ -41,18 +49,25 @@ export function provideField(context: FieldContext): void {
  * Read from a control. Returns nulls when the control is used standalone —
  * a control outside a field is a supported case, not an error.
  */
-export function useFieldControl(): {
+export function useFieldControl(options: { group?: boolean } = {}): {
   fieldId: ComputedRef<string | undefined>;
   fieldInvalid: ComputedRef<boolean>;
   fieldDescribedBy: ComputedRef<string | undefined>;
   fieldRequired: ComputedRef<boolean>;
+  fieldLabelId: ComputedRef<string | undefined>;
 } {
   const field = inject(FIELD_INJECTION_KEY, undefined);
+
+  if (field && options.group) {
+    field.setGroup(true);
+    onBeforeUnmount(() => field.setGroup(false));
+  }
 
   return {
     fieldId: computed(() => field?.controlId.value),
     fieldInvalid: computed(() => field?.isInvalid.value ?? false),
     fieldDescribedBy: computed(() => field?.describedBy.value),
     fieldRequired: computed(() => field?.isRequired.value ?? false),
+    fieldLabelId: computed(() => field?.labelId.value),
   };
 }

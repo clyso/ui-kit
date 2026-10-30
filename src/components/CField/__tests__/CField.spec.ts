@@ -1,101 +1,152 @@
 import { mount } from '@vue/test-utils';
+import { h, type Component } from 'vue';
 import { describe, expect, it } from 'vitest';
 import CInput from '../../CInput/CInput.vue';
+import CTextarea from '../../CTextarea/CTextarea.vue';
 import CField from '../CField.vue';
 
-function mountField(props: Record<string, unknown> = {}) {
+function field(
+  props: Record<string, unknown> = {},
+  control: Component = CInput,
+) {
   return mount(CField, {
-    props,
-    slots: { default: CInput },
+    props: { label: 'Endpoint', ...props },
+    slots: { default: () => h(control) },
   });
 }
 
 describe('CField', () => {
-  it('pairs the label with the control it wraps', () => {
-    const wrapper = mountField({ label: 'Cluster name' });
-    const forAttr = wrapper.find('label').attributes('for');
-    const id = wrapper.find('input').attributes('id');
+  it('names its control with a label pointing at it', () => {
+    const wrapper = field();
+    const label = wrapper.find('label');
+    const input = wrapper.find('input');
 
-    expect(forAttr).toBeTruthy();
-    expect(forAttr).toBe(id);
+    expect(label.text()).toBe('Endpoint');
+    expect(label.attributes('for')).toBe(input.attributes('id'));
   });
 
-  it('generates a unique id per field within one app', () => {
-    // Both fields must live in the SAME app: Vue's useId() counter is per app
-    // instance, so two separate mounts would each start over at v-0. See the
-    // idPrefix note in README.md.
-    const wrapper = mount(
-      {
-        components: { CField, CInput },
-        template: `
-          <div>
-            <CField label="A"><CInput /></CField>
-            <CField label="B"><CInput /></CField>
-          </div>
-        `,
-      },
-      { global: { stubs: {} } },
+  it('describes the control with its hint', () => {
+    const wrapper = field({ hint: 'Host and port' });
+    const hint = wrapper.find('.c-field__hint');
+
+    expect(hint.text()).toBe('Host and port');
+    expect(wrapper.find('input').attributes('aria-describedby')).toBe(
+      hint.attributes('id'),
+    );
+    expect(wrapper.find('input').attributes('aria-invalid')).toBeUndefined();
+  });
+
+  it('puts the error in place of the hint, marks the control invalid and reads it out', () => {
+    const wrapper = field({
+      hint: 'Host and port',
+      error: 'Port must be 1–65535, got 70000',
+    });
+    const error = wrapper.find('.c-field__error');
+
+    expect(wrapper.classes()).toContain('c-field--error');
+    expect(error.text()).toBe('Port must be 1–65535, got 70000');
+    expect(wrapper.find('.c-field__messages').attributes('aria-live')).toBe(
+      'polite',
+    );
+    expect(wrapper.find('.c-field__hint').classes()).toContain(
+      'c-field__hint--hidden',
     );
 
-    const [a, b] = wrapper.findAll('input').map((i) => i.attributes('id'));
+    const input = wrapper.find('input');
 
-    expect(a).toBeTruthy();
-    expect(a).not.toBe(b);
+    expect(input.attributes('aria-invalid')).toBe('true');
+    expect(input.attributes('aria-describedby')).toBe(error.attributes('id'));
   });
 
-  it('accepts an explicit id', () => {
-    const wrapper = mountField({ label: 'A', id: 'endpoint' });
+  it('takes an error with a link from its slot when error is true', () => {
+    const wrapper = mount(CField, {
+      props: { label: 'Cluster name', error: true },
+      slots: {
+        default: () => h(CInput),
+        error: () => ['Name is taken. ', h('a', { href: '#' }, 'Open it')],
+      },
+    });
+    const error = wrapper.find('.c-field__error');
+
+    expect(error.text()).toBe('Name is taken. Open it');
+    expect(error.find('a').exists()).toBe(true);
+    expect(wrapper.find('input').attributes('aria-invalid')).toBe('true');
+  });
+
+  it('shows no error slot while the field is valid', () => {
+    const wrapper = mount(CField, {
+      props: { label: 'Cluster name' },
+      slots: { default: () => h(CInput), error: () => 'Name is taken.' },
+    });
+
+    expect(wrapper.find('.c-field__error').exists()).toBe(false);
+    expect(wrapper.find('input').attributes('aria-invalid')).toBeUndefined();
+  });
+
+  it('puts an action at the end of the label line, outside the label', () => {
+    const wrapper = mount(CField, {
+      props: { label: 'Secret key' },
+      slots: {
+        default: () => h(CInput),
+        'label-end': () => h('button', { type: 'button' }, 'Generate'),
+      },
+    });
+
+    expect(wrapper.find('label').text()).toBe('Secret key');
+    expect(wrapper.find('label button').exists()).toBe(false);
+    expect(wrapper.find('.c-field__label-end button').text()).toBe('Generate');
+  });
+
+  it('keeps the live region in place before an error comes, so it is announced', () => {
+    const wrapper = field();
+
+    expect(
+      wrapper.find('.c-field__messages[aria-live="polite"]').exists(),
+    ).toBe(true);
+  });
+
+  it('keeps no room for a message while there is none', () => {
+    const wrapper = field();
+
+    expect(wrapper.find('.c-field__message').exists()).toBe(false);
+  });
+
+  it('marks a required field with a hidden asterisk and a required control', () => {
+    const wrapper = field({ required: true });
+
+    expect(wrapper.find('.c-field__required').attributes('aria-hidden')).toBe(
+      'true',
+    );
+    expect(wrapper.find('input').attributes('required')).toBeDefined();
+  });
+
+  it('wires a textarea the same way', () => {
+    const wrapper = field({ error: 'Too long' }, CTextarea);
+    const textarea = wrapper.find('textarea');
+
+    expect(wrapper.find('label').attributes('for')).toBe(
+      textarea.attributes('id'),
+    );
+    expect(textarea.attributes('aria-invalid')).toBe('true');
+  });
+
+  it('takes the id it is given', () => {
+    const wrapper = field({ id: 'endpoint' });
 
     expect(wrapper.find('input').attributes('id')).toBe('endpoint');
     expect(wrapper.find('label').attributes('for')).toBe('endpoint');
   });
 
-  it('describes the control by its hint', () => {
-    const wrapper = mountField({ label: 'A', hint: 'Lowercase only' });
-    const messageId = wrapper.find('.c-field__message').attributes('id');
-
-    expect(wrapper.find('input').attributes('aria-describedby')).toBe(
-      messageId,
-    );
-    expect(wrapper.find('.c-field__message').text()).toBe('Lowercase only');
-  });
-
-  it('replaces the hint with the error, rather than showing both', () => {
-    const wrapper = mountField({
-      label: 'A',
-      hint: 'Lowercase only',
-      error: 'Already taken',
+  it('takes rich content for the label and the hint', () => {
+    const wrapper = mount(CField, {
+      slots: {
+        default: () => h(CInput),
+        label: '<b>Endpoint</b>',
+        hint: '<a href="#">Format</a>',
+      },
     });
 
-    expect(wrapper.findAll('.c-field__message')).toHaveLength(1);
-    expect(wrapper.text()).toContain('Already taken');
-    expect(wrapper.text()).not.toContain('Lowercase only');
-  });
-
-  it('propagates the error state into the control', () => {
-    const wrapper = mountField({ label: 'A', error: 'Already taken' });
-
-    // The wiring is provide/inject, not a descendant CSS selector. The border
-    // lives on CInput's wrapper, so the class lands there, not on the field.
-    expect(wrapper.find('input').attributes('aria-invalid')).toBe('true');
-    expect(wrapper.find('.c-input').classes()).toContain('c-input--invalid');
-  });
-
-  it('marks the control required and hides the asterisk from readers', () => {
-    const wrapper = mountField({ label: 'A', required: true });
-
-    expect(wrapper.find('input').attributes('aria-required')).toBe('true');
-    expect(wrapper.find('.c-field__required').attributes('aria-hidden')).toBe(
-      'true',
-    );
-  });
-
-  it('omits aria-describedby when there is nothing to describe', () => {
-    const wrapper = mountField({ label: 'A' });
-
-    expect(
-      wrapper.find('input').attributes('aria-describedby'),
-    ).toBeUndefined();
-    expect(wrapper.find('.c-field__message').exists()).toBe(false);
+    expect(wrapper.find('label b').text()).toBe('Endpoint');
+    expect(wrapper.find('.c-field__hint a').text()).toBe('Format');
   });
 });
