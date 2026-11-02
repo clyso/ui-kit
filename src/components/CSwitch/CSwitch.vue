@@ -1,0 +1,198 @@
+<script setup lang="ts">
+  import { computed, useSlots } from 'vue';
+  import { hasContent } from '../../helpers/slots';
+  import { useFieldControl } from '../../composables/useField';
+
+  // Attributes go to the <input>: `name`, `data-testid`, `title`.
+  defineOptions({ inheritAttrs: false });
+
+  interface Props {
+    disabled?: boolean;
+
+    /**
+     * A red track and `aria-invalid`, for a switch outside a `CField`.
+     * Inside one, the field's `error` does this.
+     */
+    invalid?: boolean;
+
+    /** Accessible name for a switch with no text beside it. */
+    label?: string;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    disabled: false,
+    invalid: false,
+    label: undefined,
+  });
+
+  /**
+   * On or off. A switch takes effect at once; a choice applied by a Save
+   * button is a checkbox.
+   */
+  const model = defineModel<boolean>({ default: false });
+
+  defineSlots<{
+    /** The text after the switch. Clicking it flips the switch too. */
+    default?: () => unknown;
+  }>();
+
+  const slots = useSlots();
+  // Slots are not reactive, so this is read on every render.
+  const hasText = (): boolean => hasContent(slots.default?.());
+  const field = useFieldControl();
+  const isInvalid = computed(() => props.invalid || field.fieldInvalid.value);
+
+  function onChange(event: Event): void {
+    model.value = (event.target as HTMLInputElement).checked;
+  }
+</script>
+
+<template>
+  <label
+    class="c-switch"
+    :class="{
+      'c-switch--on': model,
+      'c-switch--disabled': disabled,
+      'c-switch--invalid': isInvalid,
+    }"
+  >
+    <!-- A real checkbox announced as a switch: Space flips it, Enter is
+         left to submit the form. -->
+    <input
+      v-bind="$attrs"
+      :id="field.fieldId.value"
+      class="c-switch__input"
+      type="checkbox"
+      role="switch"
+      :checked="model"
+      :aria-checked="model"
+      :disabled="disabled"
+      :required="field.fieldRequired.value || undefined"
+      :aria-invalid="isInvalid || undefined"
+      :aria-describedby="field.fieldDescribedBy.value"
+      :aria-label="hasText() ? undefined : label"
+      @change="onChange"
+    />
+
+    <span
+      class="c-switch__track"
+      aria-hidden="true"
+    >
+      <span class="c-switch__thumb"></span>
+    </span>
+
+    <span
+      v-if="hasText()"
+      class="c-switch__label"
+    >
+      <slot></slot>
+    </span>
+  </label>
+</template>
+
+<style scoped>
+  .c-switch {
+    --_track: var(--switch-track);
+    --_ring: var(--switch-track-ring);
+    --_thumb: var(--switch-thumb-bg);
+
+    position: relative;
+    display: inline-flex;
+    gap: var(--switch-gap);
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: var(--d-text-base);
+    color: var(--choice-fg);
+    cursor: pointer;
+  }
+
+  .c-switch__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .c-switch__track {
+    position: relative;
+    flex: none;
+    width: var(--switch-w);
+    height: var(--switch-h);
+    background: var(--_track);
+    border-radius: 999px;
+    box-shadow: var(--_ring);
+    transition:
+      background-color var(--dur-base) var(--ease-precise),
+      box-shadow var(--dur-base) var(--ease-precise);
+  }
+
+  .c-switch__thumb {
+    position: absolute;
+    top: calc((var(--switch-h) - var(--switch-thumb)) / 2);
+    left: calc((var(--switch-h) - var(--switch-thumb)) / 2);
+    width: var(--switch-thumb);
+    height: var(--switch-thumb);
+    background: var(--_thumb);
+    border-radius: 50%;
+    box-shadow: var(--switch-thumb-shadow);
+    transition:
+      transform var(--dur-base) var(--ease-precise),
+      background-color var(--dur-base) var(--ease-precise);
+  }
+
+  .c-switch--on .c-switch__track {
+    --_track: var(--switch-on-track);
+    --_ring: var(--switch-on-ring);
+    --_thumb: var(--switch-on-thumb-bg);
+  }
+
+  .c-switch--on .c-switch__thumb {
+    transform: translateX(calc(var(--switch-w) - var(--switch-h)));
+  }
+
+  .c-switch:hover .c-switch__track {
+    box-shadow: var(--_ring), var(--choice-hover-ring);
+  }
+
+  .c-switch__input:focus-visible + .c-switch__track {
+    box-shadow: var(--_ring), var(--ring-out);
+  }
+
+  /* A switch has no border, so in error its track goes red. */
+  .c-switch--invalid .c-switch__track {
+    --_track: var(--switch-error-track);
+    --_ring: var(--switch-error-ring);
+  }
+
+  .c-switch--invalid.c-switch--on .c-switch__track {
+    --_track: var(--switch-error-on-track);
+    --_ring: none;
+  }
+
+  .c-switch--disabled {
+    color: var(--choice-disabled-fg);
+    cursor: not-allowed;
+  }
+
+  .c-switch--disabled .c-switch__track,
+  .c-switch--disabled:hover .c-switch__track {
+    --_track: var(--switch-disabled-track);
+    --_ring: none;
+    --_thumb: var(--switch-disabled-thumb-bg);
+
+    outline: var(--switch-disabled-outline);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  .c-switch--disabled .c-switch__thumb {
+    box-shadow: none;
+  }
+
+  .c-switch--disabled.c-switch--on .c-switch__track {
+    --_track: var(--switch-disabled-on-track);
+    --_thumb: var(--switch-disabled-on-thumb-bg);
+  }
+</style>
