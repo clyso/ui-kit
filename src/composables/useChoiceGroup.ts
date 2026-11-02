@@ -1,0 +1,32 @@
+import { inject, provide, type ComputedRef, type InjectionKey } from 'vue';
+import type { ChoiceValue } from '../types/choice';
+
+/** What a `CCheckboxGroup` or a `CRadioGroup` tells the choices inside it. */
+export interface ChoiceGroupContext {
+  /** The `name` every input of the group shares. */
+  name: ComputedRef<string>;
+  isChecked: (value: ChoiceValue) => boolean;
+  toggle: (value: ChoiceValue, checked: boolean) => void;
+  disabled: ComputedRef<boolean>;
+  invalid: ComputedRef<boolean>;
+}
+
+export const CHECKBOX_GROUP_KEY: InjectionKey<ChoiceGroupContext> = Symbol(
+  'clyso-checkbox-group',
+);
+
+export const RADIO_GROUP_KEY: InjectionKey<ChoiceGroupContext> =
+  Symbol('clyso-radio-group');
+
+export function provideChoiceGroup(
+  key: InjectionKey<ChoiceGroupContext>,
+  context: ChoiceGroupContext,
+): void {
+  provide(key, context);
+}
+
+export function useChoiceGroup(
+  key: InjectionKey<ChoiceGroupContext>,
+): ChoiceGroupContext | undefined {
+  return inject(key, undefined);
+}

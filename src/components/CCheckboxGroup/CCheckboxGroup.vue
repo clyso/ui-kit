@@ -1,0 +1,93 @@
+<script setup lang="ts">
+  import { computed, useId } from 'vue';
+  import { useFieldControl } from '../../composables/useField';
+  import {
+    CHECKBOX_GROUP_KEY,
+    provideChoiceGroup,
+  } from '../../composables/useChoiceGroup';
+  import type { ChoiceValue } from '../../types/choice';
+
+  interface Props {
+    /** Side by side, wrapping, instead of one under another. */
+    row?: boolean;
+
+    /** Every choice in the group is off. */
+    disabled?: boolean;
+
+    /**
+     * Every choice in red and `aria-invalid`, for a group outside a
+     * `CField`. Inside one, the field's `error` does this.
+     */
+    invalid?: boolean;
+
+    /**
+     * Accessible name of a group with no field label above it. Inside a
+     * `CField`, the field's label names the group.
+     */
+    label?: string;
+
+    /** The `name` the inputs share; one is made up when left out. */
+    name?: string;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    row: false,
+    disabled: false,
+    invalid: false,
+    label: undefined,
+    name: undefined,
+  });
+
+  /** The values of the ticked boxes. */
+  const model = defineModel<ChoiceValue[]>({ default: () => [] });
+
+  defineSlots<{
+    /** The choices: `CCheckbox` each. */
+    default?: () => unknown;
+  }>();
+
+  const field = useFieldControl({ group: true });
+  const ownName = useId();
+  const isInvalid = computed(() => props.invalid || field.fieldInvalid.value);
+
+  provideChoiceGroup(CHECKBOX_GROUP_KEY, {
+    name: computed(() => props.name ?? ownName),
+    isChecked: (value) => model.value.includes(value),
+    toggle: (value, checked) => {
+      const others = model.value.filter((each) => each !== value);
+
+      model.value = checked ? [...others, value] : others;
+    },
+    disabled: computed(() => props.disabled),
+    invalid: isInvalid,
+  });
+</script>
+
+<template>
+  <div
+    class="c-choice-group"
+    :class="{ 'c-choice-group--row': row }"
+    role="group"
+    :aria-labelledby="field.fieldLabelId.value"
+    :aria-label="field.fieldLabelId.value ? undefined : label"
+    :aria-describedby="field.fieldDescribedBy.value"
+  >
+    <slot></slot>
+  </div>
+</template>
+
+<style scoped>
+  .c-choice-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--d-field-gap);
+    align-items: flex-start;
+  }
+
+  /* Side by side, choices are siblings, not parts of one field: they keep
+     a wider gap. */
+  .c-choice-group--row {
+    flex-flow: row wrap;
+    gap: var(--d-field-gap) var(--choice-row-gap);
+  }
+</style>
