@@ -9,6 +9,7 @@ export { default as CFooter } from './CFooter/CFooter.vue';
 export { default as CHeader } from './CHeader/CHeader.vue';
 export { default as CIcon } from './CIcon/CIcon.vue';
 export { default as CInput } from './CInput/CInput.vue';
+export { default as CInputNumber } from './CInputNumber/CInputNumber.vue';
 export { default as CLayout } from './CLayout/CLayout.vue';
 export { default as CLogo } from './CLogo/CLogo.vue';
 export { default as CPageHeader } from './CPageHeader/CPageHeader.vue';

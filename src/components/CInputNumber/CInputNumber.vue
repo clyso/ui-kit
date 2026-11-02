@@ -1,0 +1,486 @@
+<script setup lang="ts">
+  import { computed, onBeforeUnmount, ref, watch } from 'vue';
+  import CInput from '../CInput/CInput.vue';
+
+  // Attributes go to the <input>, a class and a style to the box, as CInput
+  // does.
+  defineOptions({ inheritAttrs: false });
+
+  interface Props {
+    /** The smallest value. The minus button stops there. */
+    min?: number;
+
+    /** The largest value. The plus button stops there. */
+    max?: number;
+
+    /**
+     * How much a button press or an arrow key changes the value. Page Up
+     * and Page Down change it by ten steps.
+     */
+    step?: number;
+
+    /**
+     * Decimal places. The value is rounded to them when the field is left,
+     * and shown with them (`1.50`). Left out, it follows `step`, `min` and
+     * `max`.
+     */
+    precision?: number;
+
+    /** An example value, shown while the field is empty. */
+    placeholder?: string;
+
+    /** A button that empties the field, shown while it has a value. */
+    clearable?: boolean;
+
+    /**
+     * `md` follows the density. `sm` (30) in a toolbar or a table row,
+     * `lg` (44) for a prominent field, `touch` where a finger is the input.
+     */
+    size?: 'sm' | 'md' | 'lg' | 'touch';
+
+    /** Shown, focusable and copyable, but not editable. */
+    readonly?: boolean;
+
+    disabled?: boolean;
+
+    /**
+     * A red frame and `aria-invalid`, for a control outside a `CField`.
+     * Inside one, the field's `error` does this.
+     */
+    invalid?: boolean;
+
+    /** Accessible name for a field with no visible label. */
+    label?: string;
+
+    /** Accessible name of the clear button. */
+    clearLabel?: string;
+
+    /** Accessible name of the minus button. */
+    decreaseLabel?: string;
+
+    /** Accessible name of the plus button. */
+    increaseLabel?: string;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    min: undefined,
+    max: undefined,
+    step: 1,
+    precision: undefined,
+    placeholder: undefined,
+    clearable: false,
+    size: 'md',
+    readonly: false,
+    disabled: false,
+    invalid: false,
+    label: undefined,
+    clearLabel: 'Clear',
+    decreaseLabel: 'Decrease',
+    increaseLabel: 'Increase',
+  });
+
+  /** The number, or `null` while the field is empty. */
+  const model = defineModel<number | null>({ default: null });
+
+  const emit = defineEmits<{
+    /** The clear button emptied the field. */
+    clear: [];
+  }>();
+
+  defineSlots<{
+    /** After the number, inside the box: its unit, such as `MB`. */
+    suffix?: () => unknown;
+  }>();
+
+  // A press held this long starts repeating, one step per interval: long
+  // enough that a single click never repeats.
+  const HOLD_DELAY = 800;
+  const HOLD_INTERVAL = 100;
+
+  const field = ref<InstanceType<typeof CInput> | null>(null);
+  const text = ref(format(model.value));
+  const focused = ref(false);
+
+  const isEditable = computed(() => !props.disabled && !props.readonly);
+  const stepSize = computed(() => Math.abs(props.step) || 1);
+
+  function decimals(value: number | undefined): number {
+    return String(value ?? '').split('.')[1]?.length ?? 0;
+  }
+
+  // Rounded to the places of what went in, so 0.2 + 0.1 is 0.3 and not
+  // 0.30000000000000004.
+  function places(value: number): number {
+    return (
+      props.precision ??
+      Math.max(
+        decimals(stepSize.value),
+        decimals(props.min),
+        decimals(props.max),
+        decimals(value),
+      )
+    );
+  }
+
+  function round(value: number, basis = value): number {
+    return Number(value.toFixed(places(basis)));
+  }
+
+  function clamp(value: number): number {
+    const floor = props.min ?? -Infinity;
+    const ceiling = props.max ?? Infinity;
+
+    return Math.min(Math.max(value, floor), ceiling);
+  }
+
+  function format(value: number | null): string {
+    if (value === null) {
+      return '';
+    }
+
+    return props.precision === undefined
+      ? String(value)
+      : value.toFixed(props.precision);
+  }
+
+  /** `null` for an empty field, `undefined` for text that is no number. */
+  function parse(raw: string): number | null | undefined {
+    const trimmed = raw.trim().replace(',', '.');
+
+    if (trimmed === '') {
+      return null;
+    }
+
+    const value = Number(trimmed);
+
+    return Number.isFinite(value) ? value : undefined;
+  }
+
+  function inRange(value: number): boolean {
+    return (
+      (props.min === undefined || value >= props.min) &&
+      (props.max === undefined || value <= props.max)
+    );
+  }
+
+  function set(value: number | null): void {
+    model.value = value;
+    text.value = format(value);
+  }
+
+  // While typing, only a value that is already whole and allowed goes out:
+  // "-", "1." or 7 on the way to 70 with a minimum of 10 wait for the next
+  // keystroke, and are settled when the field is left.
+  function onText(raw: string): void {
+    text.value = raw;
+
+    const value = parse(raw);
+
+    if (value === null) {
+      model.value = null;
+    } else if (
+      value !== undefined &&
+      inRange(value) &&
+      (props.precision === undefined || decimals(value) <= props.precision)
+    ) {
+      model.value = value;
+    }
+  }
+
+  /** Settles what was typed: clamped, rounded, or back to the last value. */
+  function commit(): number | null {
+    const value = parse(text.value);
+
+    if (value === undefined) {
+      set(model.value);
+    } else {
+      set(value === null ? null : round(clamp(value)));
+    }
+
+    return model.value;
+  }
+
+  // An empty field steps to the value nearest zero that is allowed.
+  function start(): number {
+    return round(clamp(0));
+  }
+
+  function stepBy(steps: number): void {
+    const current = commit();
+
+    set(
+      current === null
+        ? start()
+        : round(clamp(current + steps * stepSize.value), current),
+    );
+  }
+
+  const canDecrease = computed(
+    () =>
+      isEditable.value &&
+      (model.value === null ||
+        props.min === undefined ||
+        model.value > props.min),
+  );
+
+  const canIncrease = computed(
+    () =>
+      isEditable.value &&
+      (model.value === null ||
+        props.max === undefined ||
+        model.value < props.max),
+  );
+
+  watch(model, (value) => {
+    if (!focused.value || parse(text.value) !== value) {
+      text.value = format(value);
+    }
+  });
+
+  function onKeydown(event: KeyboardEvent): void {
+    if (!isEditable.value) {
+      return;
+    }
+
+    const moves: Record<string, () => void> = {
+      ArrowUp: () => stepBy(1),
+      ArrowDown: () => stepBy(-1),
+      PageUp: () => stepBy(10),
+      PageDown: () => stepBy(-10),
+      Home: () => props.min !== undefined && set(props.min),
+      End: () => props.max !== undefined && set(props.max),
+      Enter: () => commit(),
+    };
+    const move = moves[event.key];
+
+    if (move) {
+      if (event.key !== 'Enter') {
+        event.preventDefault();
+      }
+
+      move();
+    }
+  }
+
+  function onBlur(): void {
+    focused.value = false;
+    commit();
+  }
+
+  // CInput has emptied the text, and with it the value.
+  function onClear(): void {
+    emit('clear');
+  }
+
+  // A held button repeats. Pointer presses are handled on pointerdown, so
+  // the caret stays in the field; a click without one (a screen reader's)
+  // steps once.
+  let holdTimer: number | undefined;
+  let pressedByPointer = false;
+
+  function stopHold(): void {
+    window.clearTimeout(holdTimer);
+    window.clearInterval(holdTimer);
+    holdTimer = undefined;
+  }
+
+  function press(direction: 1 | -1, event: PointerEvent): void {
+    if (event.button !== 0) {
+      return;
+    }
+
+    event.preventDefault();
+    pressedByPointer = true;
+    stepBy(direction);
+    stopHold();
+    holdTimer = window.setTimeout(() => {
+      holdTimer = window.setInterval(() => {
+        const able = direction > 0 ? canIncrease.value : canDecrease.value;
+
+        if (able) {
+          stepBy(direction);
+        } else {
+          stopHold();
+        }
+      }, HOLD_INTERVAL);
+    }, HOLD_DELAY);
+  }
+
+  function onButtonClick(direction: 1 | -1): void {
+    if (pressedByPointer) {
+      pressedByPointer = false;
+
+      return;
+    }
+
+    stepBy(direction);
+  }
+
+  onBeforeUnmount(stopHold);
+
+  // Whole numbers that cannot go below zero bring up the digits-only pad on
+  // a phone; anything else needs the one with a point and a minus.
+  const inputMode = computed(() => {
+    const whole =
+      props.precision === 0 ||
+      (props.precision === undefined &&
+        Number.isInteger(stepSize.value) &&
+        decimals(props.min) === 0 &&
+        decimals(props.max) === 0);
+
+    return whole && props.min !== undefined && props.min >= 0
+      ? 'numeric'
+      : 'decimal';
+  });
+
+  defineExpose({
+    /** Puts the caret in the field. */
+    focus: () => field.value?.focus(),
+    /** Selects the whole value, to replace it by typing. */
+    select: () => field.value?.select(),
+  });
+</script>
+
+<template>
+  <CInput
+    ref="field"
+    v-bind="$attrs"
+    class="c-input-number"
+    :class="`c-input-number--${size}`"
+    :model-value="text"
+    :size="size"
+    :placeholder="placeholder"
+    :clearable="clearable"
+    :readonly="readonly"
+    :disabled="disabled"
+    :invalid="invalid"
+    :label="label"
+    :clear-label="clearLabel"
+    role="spinbutton"
+    autocomplete="off"
+    :inputmode="inputMode"
+    :aria-valuenow="model ?? undefined"
+    :aria-valuemin="min"
+    :aria-valuemax="max"
+    @update:model-value="onText"
+    @keydown="onKeydown"
+    @focus="focused = true"
+    @blur="onBlur"
+    @clear="onClear"
+  >
+    <template
+      v-if="$slots.suffix"
+      #suffix
+    >
+      <slot name="suffix"></slot>
+    </template>
+
+    <!-- A readonly value cannot change, so it has nothing to step. -->
+    <template
+      v-if="!readonly"
+      #actions
+    >
+      <button
+        type="button"
+        class="c-input-number__step"
+        tabindex="-1"
+        :aria-label="decreaseLabel"
+        :title="`${decreaseLabel} (↓)`"
+        :disabled="!canDecrease"
+        @pointerdown="press(-1, $event)"
+        @pointerup="stopHold"
+        @pointerleave="stopHold"
+        @pointercancel="stopHold"
+        @click="onButtonClick(-1)"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="c-input-number__step"
+        tabindex="-1"
+        :aria-label="increaseLabel"
+        :title="`${increaseLabel} (↑)`"
+        :disabled="!canIncrease"
+        @pointerdown="press(1, $event)"
+        @pointerup="stopHold"
+        @pointerleave="stopHold"
+        @pointercancel="stopHold"
+        @click="onButtonClick(1)"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+    </template>
+  </CInput>
+</template>
+
+<style scoped>
+  /* Tabular digits, so the number does not shift as it changes. */
+  .c-input-number :deep(.c-input__control) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The design system's stepper: minus then plus, nothing drawn around
+     them, each the full height of the box. */
+  .c-input-number :deep(.c-input__actions) {
+    gap: 0;
+    min-width: auto;
+  }
+
+  .c-input-number__step {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    width: var(--inp-step-w);
+    padding: 0;
+    color: var(--inp-affix-fg);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    transition:
+      color var(--dur-fast),
+      transform var(--dur-fast);
+  }
+
+  .c-input-number__step:hover {
+    color: var(--inp-affix-fg-hover);
+  }
+
+  .c-input-number__step:active {
+    color: var(--inp-affix-fg-hover);
+    transform: scale(0.88);
+  }
+
+  .c-input-number__step:disabled {
+    color: var(--fg-disabled);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .c-input-number--touch .c-input-number__step {
+    width: var(--inp-step-w-touch);
+  }
+
+  .c-input-number__step svg {
+    width: var(--inp-affix-icon);
+    height: var(--inp-affix-icon);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+</style>
