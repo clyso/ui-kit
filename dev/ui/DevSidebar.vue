@@ -113,11 +113,12 @@
   .side {
     position: sticky;
     top: 52px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 2px;
     width: 232px;
-    height: calc(100vh - 52px);
+    height: calc(100dvh - 52px);
     padding: var(--space-4);
     overflow-y: auto;
     border-right: var(--bw-hair) solid var(--border);
