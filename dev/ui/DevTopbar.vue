@@ -128,4 +128,28 @@
     outline: none;
     box-shadow: var(--focus-ring);
   }
+
+  /* Phone: the switches wrap under the brand instead of running off screen. */
+  @media (max-width: 767px) {
+    .topbar {
+      position: static;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      height: auto;
+      padding: var(--space-2) var(--space-4);
+    }
+
+    .topbar__version {
+      display: none;
+    }
+
+    .topbar__controls {
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .seg__item {
+      padding: 4px 8px;
+    }
+  }
 </style>

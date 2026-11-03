@@ -52,6 +52,11 @@
     as: 'div',
   });
 
+  defineSlots<{
+    /** The app, or the part of it that takes this theme and density. */
+    default?: () => unknown;
+  }>();
+
   const globalTheme = useGlobalThemeRef();
   const globalDensity = useGlobalDensityRef();
 

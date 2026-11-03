@@ -22,6 +22,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { createChecker } from 'vue-component-meta';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -96,6 +97,173 @@ function cell(text) {
     .trim();
 }
 
+// The library's own types (`BreadcrumbItem`, `SidebarGroup`, `ButtonTo`…),
+// read from the sources with their JSDoc. A prop typed `BreadcrumbItem[]`
+// says nothing until the reader sees what a `BreadcrumbItem` holds, so every
+// type a component's API names is documented with it, and so is every type
+// those name in turn.
+const typeSources = [
+  ...readdirSync(resolve(root, 'src/types'))
+    .filter((file) => file.endsWith('.ts') && file !== 'index.ts')
+    .map((file) => resolve(root, 'src/types', file)),
+  resolve(root, 'src/icons/registry.ts'),
+];
+
+// Named, but not opened up: an icon name is one of the set listed under
+// Icons, not a structure.
+const OPAQUE = new Set(['IconName']);
+
+function oneLine(text) {
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+function docOf(node) {
+  const doc = ts
+    .getJSDocCommentsAndTags(node)
+    .find((entry) => ts.isJSDoc(entry));
+
+  return doc ? oneLine(ts.getTextOfJSDocComment(doc.comment) ?? '') : '';
+}
+
+const TYPES = new Map();
+
+for (const path of typeSources) {
+  const source = ts.createSourceFile(
+    path,
+    readFileSync(path, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+
+  for (const statement of source.statements) {
+    const exported = statement.modifiers?.some(
+      (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
+    );
+
+    if (!exported) {
+      continue;
+    }
+
+    if (ts.isInterfaceDeclaration(statement)) {
+      const fields = statement.members
+        .filter((member) => ts.isPropertySignature(member) && member.type)
+        .map((member) => ({
+          name: member.name.getText(source),
+          type: oneLine(member.type.getText(source)),
+          required: !member.questionToken,
+          description: docOf(member),
+        }));
+
+      if (fields.length) {
+        TYPES.set(statement.name.text, {
+          name: statement.name.text,
+          description: docOf(statement),
+          fields,
+          alias: null,
+        });
+      }
+    }
+
+    if (ts.isTypeAliasDeclaration(statement)) {
+      const alias = oneLine(statement.type.getText(source));
+
+      // `(typeof X)[number]` unions are already spelled out as literals in
+      // the prop tables.
+      if (!alias.startsWith('(typeof')) {
+        TYPES.set(statement.name.text, {
+          name: statement.name.text,
+          description: docOf(statement),
+          fields: null,
+          // An opaque type's definition (`keyof IconRegistry & string`) only
+          // confuses; its description says what it takes.
+          alias: OPAQUE.has(statement.name.text) ? null : alias,
+        });
+      }
+    }
+  }
+}
+
+function namesIn(text) {
+  return [...TYPES.keys()].filter((name) =>
+    new RegExp(`\\b${name}\\b`).test(text),
+  );
+}
+
+/** Every library type a set of type strings names, and those they name. */
+function typesFor(texts) {
+  const found = [];
+  const queue = texts.flatMap(namesIn);
+
+  while (queue.length) {
+    const name = queue.shift();
+
+    if (found.includes(name)) {
+      continue;
+    }
+
+    found.push(name);
+
+    const type = TYPES.get(name);
+
+    if (OPAQUE.has(name)) {
+      continue;
+    }
+
+    const inner = type.fields
+      ? type.fields.map((field) => field.type)
+      : [type.alias];
+
+    queue.push(...inner.flatMap(namesIn));
+  }
+
+  return found.map((name) => TYPES.get(name));
+}
+
+function typeSection(type) {
+  const lines = [`### \`${type.name}\``, ''];
+
+  if (type.description) {
+    lines.push(type.description, '');
+  }
+
+  if (type.alias) {
+    lines.push(`\`${cell(type.alias)}\``, '');
+  } else if (type.fields) {
+    lines.push('| Field | Type | Required | Description |');
+    lines.push('|---|---|---|---|');
+
+    for (const field of type.fields) {
+      lines.push(
+        `| \`${field.name}\` | \`${cell(field.type)}\` | ${
+          field.required ? 'yes' : 'no'
+        } | ${cell(field.description)} |`,
+      );
+    }
+
+    lines.push('');
+  }
+
+  return lines.join('\n');
+}
+
+// JSDoc on every field, as on every prop: a field nobody explained is a
+// field nobody can use.
+const undocumented = [...TYPES.values()].flatMap((type) => [
+  ...(type.description ? [] : [type.name]),
+  ...(type.fields ?? [])
+    .filter((field) => !field.description)
+    .map((field) => `${type.name}.${field.name}`),
+]);
+
+if (undocumented.length) {
+  process.stderr.write(
+    `Types without a JSDoc description: ${undocumented.join(', ')}\n`,
+  );
+  process.exit(1);
+}
+
+const usedTypes = new Set();
+
 const componentFiles = readdirSync(componentsDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => ({
@@ -110,9 +278,59 @@ const checker = createChecker(resolve(root, 'tsconfig.app.json'), {
 });
 
 const api = {};
+const undocumentedParts = [];
+
+// vue-component-meta drops the JSDoc of the `name: [args]` emit shorthand,
+// so it is read from the `defineEmits` block itself. A `v-model` event
+// needs none: it says the same thing every time.
+function eventDocs(path) {
+  const source = readFileSync(path, 'utf8');
+  const block = source.match(/defineEmits<\{([\s\S]*?)\}>\(\)/)?.[1] ?? '';
+  const docs = new Map();
+
+  for (const [, doc, name] of block.matchAll(
+    /\/\*\*([\s\S]*?)\*\/\s*'?([\w:-]+)'?\s*:/g,
+  )) {
+    docs.set(
+      name,
+      doc
+        .split('\n')
+        .map((line) => line.replace(/^\s*\*\s?/, '').trim())
+        .filter(Boolean)
+        .join(' '),
+    );
+  }
+
+  return (event) =>
+    docs.get(event.name) ||
+    (event.name.startsWith('update:')
+      ? `\`v-model:${event.name.slice(7)}\`: the new value.`.replace(
+          'v-model:modelValue',
+          'v-model',
+        )
+      : '');
+}
+
+// What a scoped slot hands its content, or null for a plain one.
+function slotProps(type) {
+  const text = type?.trim() ?? '';
+
+  return ['', '{}', 'any', 'unknown', 'undefined', 'never'].includes(text)
+    ? null
+    : text.replace(/\s+/g, ' ');
+}
 
 const sections = componentFiles.map(({ name, path }) => {
   const meta = checker.getComponentMeta(path);
+  const describeEvent = eventDocs(path);
+
+  meta.events.forEach((event) => {
+    event.description = describeEvent(event);
+
+    if (!event.description) {
+      undocumentedParts.push(`${name} @${event.name}`);
+    }
+  });
   const lines = [`## ${name}`, ''];
 
   // `global: true` is every inherited HTML attribute — hundreds of them, and
@@ -135,23 +353,50 @@ const sections = componentFiles.map(({ name, path }) => {
   }
 
   if (meta.events.length) {
-    lines.push('| Event | Payload |');
-    lines.push('|---|---|');
+    lines.push('| Event | Payload | Description |');
+    lines.push('|---|---|---|');
 
     for (const event of meta.events) {
-      lines.push(`| \`${event.name}\` | \`${cell(event.type)}\` |`);
+      lines.push(
+        `| \`${event.name}\` | \`${cell(event.type)}\` | ${cell(event.description)} |`,
+      );
     }
 
     lines.push('');
   }
 
-  if (meta.slots.length) {
-    const names = meta.slots
-      .map((slot) => `\`${slot.name}\``)
-      .sort()
-      .join(', ');
+  const slots = [...meta.slots].sort((a, b) => a.name.localeCompare(b.name));
 
-    lines.push(`Slots: ${names}`, '');
+  if (slots.length) {
+    lines.push('| Slot | Props | Description |');
+    lines.push('|---|---|---|');
+
+    for (const slot of slots) {
+      lines.push(
+        `| \`${slot.name}\` | ${slotProps(slot.type) ? `\`${cell(slotProps(slot.type))}\`` : '—'} | ${cell(slot.description)} |`,
+      );
+    }
+
+    lines.push('');
+  }
+
+  for (const slot of slots) {
+    if (!slot.description) {
+      undocumentedParts.push(`${name} #${slot.name}`);
+    }
+  }
+
+  const types = typesFor([
+    ...props.map((prop) => prop.type),
+    ...meta.events.map((event) => event.type),
+  ]);
+
+  if (types.length) {
+    lines.push(
+      `Types: ${types.map((type) => `[\`${type.name}\`](#${type.name.toLowerCase()})`).join(', ')}`,
+      '',
+    );
+    types.forEach((type) => usedTypes.add(type.name));
   }
 
   api[name] = {
@@ -166,16 +411,71 @@ const sections = componentFiles.map(({ name, path }) => {
     events: meta.events.map((event) => ({
       name: event.name,
       payload: cell(event.type),
+      description: cell(event.description),
     })),
-    slots: meta.slots.map((slot) => slot.name).sort(),
+    slots: slots.map((slot) => ({
+      name: slot.name,
+      props: slotProps(slot.type),
+      description: cell(slot.description),
+    })),
+    types: types.map((type) => ({
+      ...type,
+      fields: type.fields?.map((field) => ({
+        ...field,
+        description: cell(field.description),
+      })),
+    })),
   };
 
   return lines.join('\n');
 });
 
+if (undocumentedParts.length) {
+  process.stderr.write(
+    `Slots and events without a JSDoc description: ${undocumentedParts.join(', ')}\n`,
+  );
+  process.exit(1);
+}
+
 const outputPath = resolve(root, 'COMPONENTS.md');
 const apiPath = resolve(root, 'dev/api.json');
-const content = `${PREAMBLE}\n${sections.join('\n')}`;
+// The icon names, read from the vendored sprite, so an agent picking an icon
+// for `CIcon name` or `CButton icon` sees the whole set in the same file.
+const iconNames = [
+  ...readFileSync(resolve(root, 'src/icons/icons.svg'), 'utf8').matchAll(
+    /<symbol id="ico-([a-z0-9-]+)"/g,
+  ),
+].map(([, name]) => `\`${name}\``);
+
+const ICONS_SECTION = `## Icons
+
+Names for \`CIcon name\` and \`CButton icon\`. An application adds its own by
+augmenting \`IconRegistry\` and calling \`registerIcons\`:
+
+\`\`\`ts
+declare module '@clyso/ui-kit' {
+  interface IconRegistry {
+    'crush-osd': true;
+  }
+}
+
+registerIcons({ 'crush-osd': '<path d="M6 3h12v18H6z" />' });
+\`\`\`
+
+${iconNames.join(', ')}
+`;
+
+const TYPES_SECTION = `## Types
+
+The library's own types that the components above take. Import them from
+\`@clyso/ui-kit\`.
+
+${[...usedTypes]
+  .sort()
+  .map((name) => typeSection(TYPES.get(name)))
+  .join('\n')}`;
+
+const content = `${PREAMBLE}\n${sections.join('\n')}\n${TYPES_SECTION}\n${ICONS_SECTION}`;
 const apiContent = `${JSON.stringify(api, null, 2)}\n`;
 
 function isStale(path, expected) {

@@ -1,5 +1,30 @@
+import type { Component } from 'vue';
 import { API } from './api';
+import { cCollapseTransitionDemo } from './demos/c-collapse-transition';
+import { cFieldDemo } from './demos/c-field';
+import { cFooterDemo } from './demos/c-footer';
+import { cLayoutDemo } from './demos/c-layout';
+import { cBottomBarDemo } from './demos/c-bottom-bar';
+import { cLogoDemo } from './demos/c-logo';
+import { cBreadcrumbsDemo } from './demos/c-breadcrumbs';
 import { cButtonDemo } from './demos/c-button';
+import { cCheckboxDemo } from './demos/c-checkbox';
+import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
+import { cRadioDemo } from './demos/c-radio';
+import { cRadioGroupDemo } from './demos/c-radio-group';
+import { cSelectDemo } from './demos/c-select';
+import { cSwitchDemo } from './demos/c-switch';
+import { cDropdownDemo } from './demos/c-dropdown';
+import LayoutPreview from './previews/LayoutPreview.vue';
+import { cIconDemo } from './demos/c-icon';
+import { cInputDemo } from './demos/c-input';
+import { cInputNumberDemo } from './demos/c-input-number';
+import { cPageHeaderDemo } from './demos/c-page-header';
+import { cSidebarDemo } from './demos/c-sidebar';
+import { cSkeletonDemo } from './demos/c-skeleton';
+import { cHeaderDemo } from './demos/c-header';
+import { cSpinnerDemo } from './demos/c-spinner';
+import { cTextareaDemo } from './demos/c-textarea';
 import type { ComponentDemo } from './types';
 
 /**
@@ -8,7 +33,40 @@ import type { ComponentDemo } from './types';
  * looked at" is the point of this app.
  */
 export const DEMOS: Record<string, ComponentDemo> = {
+  CLayout: cLayoutDemo,
+  CBottomBar: cBottomBarDemo,
+  CLogo: cLogoDemo,
+  CBreadcrumbs: cBreadcrumbsDemo,
   CButton: cButtonDemo,
+  CCheckbox: cCheckboxDemo,
+  CCheckboxGroup: cCheckboxGroupDemo,
+  CRadio: cRadioDemo,
+  CRadioGroup: cRadioGroupDemo,
+  CSelect: cSelectDemo,
+  CSwitch: cSwitchDemo,
+  CDropdown: cDropdownDemo,
+  CCollapseTransition: cCollapseTransitionDemo,
+  CField: cFieldDemo,
+  CFooter: cFooterDemo,
+  CIcon: cIconDemo,
+  CInput: cInputDemo,
+  CInputNumber: cInputNumberDemo,
+  CPageHeader: cPageHeaderDemo,
+  CSidebar: cSidebarDemo,
+  CSkeleton: cSkeletonDemo,
+  CSpinner: cSpinnerDemo,
+  CTextarea: cTextareaDemo,
+  CHeader: cHeaderDemo,
+};
+
+/** Whole-screen previews, opened with `?preview=<name>`. */
+export const PREVIEWS: Record<string, Component> = {
+  CLayout: LayoutPreview,
+  CBottomBar: LayoutPreview,
+  CFooter: LayoutPreview,
+  CPageHeader: LayoutPreview,
+  CSidebar: LayoutPreview,
+  CHeader: LayoutPreview,
 };
 
 export interface MenuItem {
@@ -16,6 +74,135 @@ export interface MenuItem {
   hasDemo: boolean;
 }
 
-export const MENU: MenuItem[] = Object.keys(API)
-  .sort()
-  .map((name) => ({ name, hasDemo: name in DEMOS }));
+export interface MenuGroup {
+  title: string;
+  items: MenuItem[];
+}
+
+/**
+ * Every component the library will have, grouped by what it is for, as Ant
+ * Design groups them (MUI, naive-ui and Element Plus group much the same
+ * way). Those with a page are done; the rest show greyed out, so the menu
+ * tells how far the library is without opening DEVELOPMENT.md. Names follow
+ * the kit, not the design system (`CSwitch`, not Toggle). A component in the
+ * code but not listed here lands in "Other".
+ */
+const GROUPS: { title: string; names: string[] }[] = [
+  { title: 'General', names: ['CButton', 'CIcon', 'CKbd'] },
+  // The app's frame and every part of it, as Ant Design's Layout holds its
+  // Header, Sider, Content and Footer: they only work together.
+  {
+    title: 'Layout',
+    names: [
+      'CLayout',
+      'CHeader',
+      'CLogo',
+      'CSidebar',
+      'CBottomBar',
+      'CPageHeader',
+      'CFooter',
+    ],
+  },
+  {
+    title: 'Navigation',
+    names: [
+      'CBreadcrumbs',
+      'CDropdown',
+      'CTabs',
+      'CPagination',
+      'CStepper',
+      'CCommandPalette',
+    ],
+  },
+  {
+    title: 'Data Entry',
+    names: [
+      'CField',
+      'CInput',
+      'CInputNumber',
+      'CTextarea',
+      'CSelect',
+      'CCheckbox',
+      'CCheckboxGroup',
+      'CRadio',
+      'CRadioGroup',
+      'CSwitch',
+      'CSegmented',
+      'CSlider',
+      'CTagInput',
+      'CDateTimePicker',
+      'CUpload',
+    ],
+  },
+  {
+    title: 'Data Display',
+    names: [
+      'CTag',
+      'CBadge',
+      'CCard',
+      'CStatCard',
+      'CKeyValueList',
+      'CDataTable',
+      'CTooltip',
+      'CPopover',
+      'CAccordion',
+      'CTree',
+      'CCodeBlock',
+      'CDiffView',
+      'CTerminal',
+      'CLogViewer',
+    ],
+  },
+  {
+    title: 'Charts',
+    names: [
+      'CSparkline',
+      'CLineChart',
+      'CBarChart',
+      'CStackedBar',
+      'CGauge',
+      'CHeatmap',
+    ],
+  },
+  {
+    title: 'Feedback',
+    names: [
+      'CSpinner',
+      'CSkeleton',
+      'CAlert',
+      'CToast',
+      'CProgress',
+      'CResult',
+      'CModal',
+      'CDrawer',
+      'CNotificationCenter',
+    ],
+  },
+  {
+    title: 'Other',
+    names: ['CCollapseTransition', 'CConfigProvider', 'CShortcutOverlay'],
+  },
+];
+
+function item(name: string): MenuItem {
+  return { name, hasDemo: name in DEMOS };
+}
+
+const placed = new Set(GROUPS.flatMap((group) => group.names));
+const unplaced = Object.keys(API)
+  .filter((name) => !placed.has(name))
+  .sort();
+
+export const MENU: MenuGroup[] = GROUPS.map((group) => ({
+  title: group.title,
+  items: [...group.names, ...(group.title === 'Other' ? unplaced : [])].map(
+    item,
+  ),
+})).filter((group) => group.items.length > 0);
+
+/** How many components have a page, of all planned. */
+export const PROGRESS = {
+  done: MENU.flatMap((group) => group.items).filter((entry) => entry.hasDemo)
+    .length,
+  total: MENU.flatMap((group) => group.items).length,
+};

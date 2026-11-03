@@ -32,6 +32,7 @@
     font-size: 0.92em;
     color: var(--fg-1);
     background: var(--bg-deep);
+    overflow-wrap: anywhere;
     border-radius: var(--radius-sm);
   }
 </style>

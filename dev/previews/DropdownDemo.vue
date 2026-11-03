@@ -1,0 +1,102 @@
+<script setup lang="ts">
+  import { ref, watch } from 'vue';
+  import { CButton, CDropdown } from '../../src';
+  import type {
+    ButtonVariant,
+    DropdownItem,
+    DropdownOption,
+    DropdownPlacement,
+    IconName,
+  } from '../../src';
+
+  // An example of CDropdown with a real trigger, holding the state an app
+  // would: the chosen value, and the toggles flipped on select.
+  const props = withDefaults(
+    defineProps<{
+      options: DropdownOption[];
+      value?: string | null;
+      placement?: DropdownPlacement;
+      width?: 'trigger' | number | string;
+      maxHeight?: number;
+      label?: string;
+      trigger?: string;
+      triggerVariant?: ButtonVariant;
+      triggerIcon?: IconName;
+      /** The trigger shows only its icon; `trigger` names it. */
+      iconOnly?: boolean;
+      footer?: string;
+    }>(),
+    {
+      value: undefined,
+      placement: 'bottom-start',
+      width: undefined,
+      maxHeight: undefined,
+      label: undefined,
+      trigger: 'Actions',
+      triggerVariant: 'secondary',
+      triggerIcon: undefined,
+      iconOnly: false,
+      footer: undefined,
+    },
+  );
+
+  // A copy it may change; JSON, since the playground hands in a reactive
+  // proxy that structuredClone refuses.
+  function copy(list: DropdownOption[]): DropdownOption[] {
+    return JSON.parse(JSON.stringify(list)) as DropdownOption[];
+  }
+
+  const options = ref<DropdownOption[]>(copy(props.options));
+  const value = ref(props.value);
+
+  watch(
+    () => props.options,
+    (next) => (options.value = copy(next)),
+  );
+  watch(
+    () => props.value,
+    (next) => (value.value = next),
+  );
+
+  function flip(key: string, item: DropdownItem): void {
+    if (item.checked === undefined) {
+      return;
+    }
+
+    const all = options.value.flatMap((option) =>
+      option.type === 'group' ? option.children : [option],
+    ) as DropdownItem[];
+    const found = all.find((entry) => entry.key === key);
+
+    if (found) {
+      found.checked = !found.checked;
+    }
+  }
+</script>
+
+<template>
+  <CDropdown
+    v-model:value="value"
+    :options="options"
+    :placement="placement"
+    :width="width"
+    :max-height="maxHeight"
+    :label="label"
+    @select="flip"
+  >
+    <CButton
+      :variant="triggerVariant"
+      :icon="triggerIcon"
+      :label="iconOnly ? trigger : undefined"
+    >
+      <template v-if="!iconOnly">{{ trigger }}</template>
+    </CButton>
+
+    <template
+      v-if="footer"
+      #footer
+    >
+      {{ footer }}
+    </template>
+  </CDropdown>
+</template>

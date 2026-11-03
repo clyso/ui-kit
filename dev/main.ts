@@ -1,6 +1,7 @@
-import { createApp } from 'vue';
+import { createApp, h } from 'vue';
 import '../src/styles/index.css';
 import {
+  CConfigProvider,
   DENSITIES,
   THEMES,
   setDensity,
@@ -9,6 +10,8 @@ import {
   type Theme,
 } from '../src';
 import App from './App.vue';
+import { createDemoRouter } from './demo-router';
+import { PREVIEWS } from './registry';
 
 // `?theme=dark&density=compact` — so a screenshot or a shared link opens in the
 // state it is meant to show, instead of whatever the last visit left behind.
@@ -24,4 +27,20 @@ if (DENSITIES.includes(density as Density)) {
   setDensity(density as Density);
 }
 
-createApp(App).mount('#app');
+// `?preview=CLayout` renders that component's whole-screen preview alone,
+// for the frames on its playground page.
+const preview = PREVIEWS[params.get('preview') ?? ''];
+
+if (preview) {
+  // Menus link with `to`, so the preview runs a router of its own, in memory:
+  // the playground's address stays as it is.
+  const router = createDemoRouter(params.get('path') ?? '/clusters');
+
+  createApp({
+    render: () => h(CConfigProvider, null, { default: () => h(preview) }),
+  })
+    .use(router)
+    .mount('#app');
+} else {
+  createApp(App).use(createDemoRouter()).mount('#app');
+}

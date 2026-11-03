@@ -28,25 +28,106 @@ Wrap the application once so theme and density reach every component:
   Components take no `theme` prop.
 - Props are union types. A value not in the union is not a supported state.
 
+## CBottomBar
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `items` | `BottomBarItem[]` | — | yes | The few places a phone user goes most, two to five: the rest of the app is in the menu drawer. Each is a page (`to`) or an action. |
+| `label` | `string` | `"Main places"` | no | Accessible name of the bar. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `select` | `[item: BottomBarItem]` | An item was chosen. A `to` item also navigates. |
+
+Types: [`BottomBarItem`](#bottombaritem), [`IconName`](#iconname), [`RouteTo`](#routeto)
+
+## CBreadcrumbs
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `items` | `BreadcrumbItem[]` | — | yes | The trail, from the top down, each step a `RouterLink` to its page (`to`: a path or a named route). The last step is the current page: it is not a link, whatever it carries. A step with no `to` is plain text, for a level with no page of its own ("S3 Management"). |
+| `label` | `string` | `"Breadcrumb"` | no | Accessible name of the trail. |
+| `loadingLabel` | `string` | `"Loading"` | no | Read out for a step that is still loading. |
+
+Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](#iconname)
+
 ## CButton
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `variant` | `"secondary" \| "primary" \| "ghost" \| "danger"` | `"secondary"` | no | Visual role. `secondary` is the default because most buttons on a screen are not the primary action — the design system allows one primary per visible region. |
-| `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | `md` follows the ambient density. `sm` and `lg` are fixed heights that deliberately bypass density — use them rarely, when a specific layout demands it. |
-| `disabled` | `boolean` | `false` | no | Blocks interaction and drops opacity. `click` is not emitted. |
-| `loading` | `boolean` | `false` | no | Shows a spinner in place of the label. The button keeps its width, so layout does not shift. `click` is not emitted and `aria-busy` is set. |
-| `block` | `boolean` | `false` | no | Stretches to the full width of its container. For form footers, drawers and narrow layouts where a button owns its row. |
-| `iconOnly` | `boolean` | `false` | no | Square button with no label. Requires `label` for assistive technology. |
-| `label` | `string` | `undefined` | no | Accessible name. Required when `iconOnly` — an icon alone tells a screen reader nothing. |
-| `type` | `"button" \| "submit" \| "reset"` | `"button"` | no | The native `type` attribute. Means what it means in HTML. |
-| `as` | `string` | `"button"` | no | Element to render. `a` and `router-link` are the usual alternatives when the button is really a navigation target. |
+| `variant` | `"secondary" \| "primary" \| "ghost" \| "link" \| "danger" \| "danger-outline"` | `"secondary"` | no | Visual role. `secondary` is the default: most buttons on a screen are not the main action, and there is one `primary` per visible region. `ghost` is for dense rows and toolbars, `link` for an action that should read as a link: no ground, only the ink changes. `danger` is the final "delete it forever" step, at most one in view; `danger-outline` is the quiet destructive button ("Remove", a row's delete). |
+| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`. |
+| `disabled` | `boolean` | `false` | no | Blocks interaction and dims the button. `click` is not emitted. |
+| `loading` | `boolean` | `false` | no | Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable. |
+| `icon` | `IconName` | `undefined` | no | Leading icon by name. For artwork outside the icon set, use the `icon` slot instead; the slot wins when both are given. |
+| `block` | `boolean` | `false` | no | Fills the width of its container: form footers, drawers, narrow columns. |
+| `label` | `string` | `undefined` | no | Accessible name, and the tooltip, of a button with no text. Required then: an icon alone tells a screen reader nothing. A button is icon-only when its default slot is empty. |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | no | The native `type`. Means what it means in HTML. |
+| `to` | `RouteTo` | `undefined` | no | Navigation drawn as a button: rendered as vue-router's `RouterLink`, so it opens in a new tab on cmd/middle click and its address can be copied. Needs the router installed. Disabled, it is a plain disabled button. |
+| `href` | `string` | `undefined` | no | Like `to`, for an address outside the app: a plain `<a>`. |
 
-| Event | Payload |
-|---|---|
-| `click` | `[event: MouseEvent]` |
+| Event | Payload | Description |
+|---|---|---|
+| `click` | `[event: MouseEvent]` | The button was pressed. Not emitted while `disabled` or `loading`. |
 
-Slots: `default`, `icon`
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The label. Leave it empty for an icon-only button, and give `label`. |
+| `icon` | — | Leading icon. Decorative: hidden from assistive technology. |
+
+Types: [`IconName`](#iconname), [`RouteTo`](#routeto)
+
+## CCheckbox
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `value` | `ChoiceValue` | `undefined` | no | Inside a `CCheckboxGroup`: what this box adds to the group's list when ticked. |
+| `indeterminate` | `boolean` | `false` | no | "Some of the children are on": a select-all box over a list ticked part way. Drawn filled with a dash. Clicking it ticks it; clear it yourself when the children change. |
+| `disabled` | `boolean` | `false` | no |  |
+| `invalid` | `boolean` | `false` | no | A red box and `aria-invalid`, for a checkbox outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a box with no text beside it: a row's checkbox in a table. |
+| `modelValue` | `boolean` | `false` | no | Ticked or not, outside a group. Inside one, the group holds the list. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: boolean]` | `v-model`: the new value. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The text beside the box. Clicking it ticks the box too. |
+
+Types: [`ChoiceValue`](#choicevalue)
+
+## CCheckboxGroup
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `row` | `boolean` | `false` | no | Side by side, wrapping, instead of one under another. |
+| `disabled` | `boolean` | `false` | no | Every choice in the group is off. |
+| `invalid` | `boolean` | `false` | no | Every choice in red and `aria-invalid`, for a group outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name of a group with no field label above it. Inside a `CField`, the field's label names the group. |
+| `name` | `string` | `undefined` | no | The `name` the inputs share; one is made up when left out. |
+| `modelValue` | `ChoiceValue[]` | `[]` | no | The values of the ticked boxes. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: ChoiceValue[]]` | `v-model`: the new value. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The choices: `CCheckbox` each. |
+
+Types: [`ChoiceValue`](#choicevalue)
+
+## CCollapseTransition
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `show` | `boolean` | `true` | no | Whether the content is there. It slides open from the top and closes the same way; while closed it is not rendered. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | What opens and closes. |
 
 ## CConfigProvider
 
@@ -57,62 +138,550 @@ Slots: `default`, `icon`
 | `target` | `"root" \| "self"` | `"root"` | no | Where the `data-theme` / `data-density` attributes go. `root` — on `<html>`. The normal case: one provider wrapping the app, and teleported content (modals, tooltips, dropdowns) inherits too, because it still lives inside `<html>`. `self` — on this component's own element, and provided to descendants. For a subtree that must differ from the page — a dark panel on a light page — or for a widget embedded in someone else's page where touching `<html>` is not allowed. |
 | `as` | `string` | `"div"` | no | Element to render when `target="self"`. Ignored for `target="root"`, which renders no wrapper at all. |
 
-Slots: `default`
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The app, or the part of it that takes this theme and density. |
+
+## CDropdown
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `options` | `DropdownOption[]` | — | yes | The commands: items, groups with a heading, dividers. |
+| `value` | `string \| null` | `undefined` | no | The chosen key, for a dropdown that picks one of several (a sort order, a preset): its items become radio items with a tick on the chosen one. Bind with `v-model:value`; `null` is nothing chosen. Leave it out for a dropdown of plain commands. |
+| `show` | `boolean` | `undefined` | no | Open or closed, for an app that holds that state itself (in a store, or to keep the menu open while something else is open). Bind with `v-model:show`; left out, the dropdown keeps it. |
+| `placement` | `"bottom-start" \| "bottom-end"` | `"bottom-start"` | no | Under the trigger, against its left (`bottom-start`) or right (`bottom-end`) edge. It flips above, and shifts along, when there is no room. |
+| `width` | `string \| number` | `undefined` | no | `'trigger'`: as wide as the trigger. A number of pixels or a CSS length: that width. Left out: at least 200 px, wider for long labels. |
+| `maxHeight` | `number` | `undefined` | no | The tallest the menu gets before it scrolls, in pixels. |
+| `label` | `string` | `undefined` | no | Accessible name of the menu. Left out, the trigger's own text or label names it. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `select` | `[key: string, item: DropdownItem]` | An item was chosen. Not emitted for a disabled one. |
+| `update:value` | `[key: string]` | `v-model:value`: the new value. |
+| `update:show` | `[show: boolean]` | `v-model:show`: the new value. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The trigger: one element, a button usually. It gets the ARIA and the keys. |
+| `footer` | `{ close: () => void; }` | Under the items: a note. |
+| `header` | `{ close: () => void; }` | Above the items: a heading with an action, a filter field. |
+| `item` | `{ option: DropdownItem; checked: boolean; }` | Content of an item in place of its label and description. |
+
+Types: [`DropdownOption`](#dropdownoption), [`DropdownItem`](#dropdownitem), [`DropdownGroup`](#dropdowngroup), [`DropdownDivider`](#dropdowndivider), [`IconName`](#iconname), [`RouteTo`](#routeto)
 
 ## CField
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `label` | `string` | `undefined` | no | Visible label. Omit it only when the control is labelled some other way, and then say how — a field with no label is a bug, not a style. |
-| `required` | `boolean` | `false` | no | Marks the field required: an asterisk next to the label, and `aria-required` on the control. |
-| `hint` | `string` | `undefined` | no | Helper text under the control. Replaced by `error` when there is one, so the two never compete for the same space. |
-| `error` | `string` | `undefined` | no | Error message. Its presence is what puts the field in an error state: the control gets an error border and `aria-invalid`, and this text is announced through `aria-describedby`. |
-| `id` | `string` | `undefined` | no | Id for the control. Generated when omitted, which is the normal case. |
+| `label` | `string` | `undefined` | no | What the control is for, above it. Its `<label>` names the control. |
+| `hint` | `string` | `undefined` | no | A short line under the control: the format, an example, a limit. The error takes its place while there is one. |
+| `error` | `string \| boolean` | `undefined` | no | What is wrong and how to fix it: "Port must be 1–65535, got 70000". While it is set, the label and the message turn red, the control gets a red frame and `aria-invalid`, and a screen reader is told. Set it on submit, or on blur for a format check; never on every keystroke. `true` marks the field wrong with the message from the `error` slot, for one that holds a link or a button. |
+| `required` | `boolean` | `false` | no | Marks the field as required: an asterisk after the label (hidden from screen readers, which hear the control's own `required` instead). |
+| `id` | `string` | `undefined` | no | Id of the control; one is made up when left out. |
 
-Slots: `default`, `hint`, `label`
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The control: a `CInput`, a `CTextarea`, a `CSelect`. |
+| `error` | — | In place of the `error` text, for a message with a link or a button. |
+| `hint` | — | In place of the `hint` text. |
+| `label` | — | In place of the `label` text, for rich content. |
+| `label-end` | — | At the end of the label's line, outside the label: an action about the field, such as "Generate" or "Forgot password?". |
 
-## CFieldRow
+## CFooter
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `columns` | `3 \| 2` | `2` | no | Number of columns on a wide enough row. Fields stack into one column when the row itself is narrow, regardless of this value. |
+| `links` | `FooterLink[]` | `[]` | no | The links row: About, Imprint, Privacy, Contact. An `href` opens in a new tab, a `to` is a page of the app, and a link with neither is a button that emits `select`. |
+| `linksLabel` | `string` | `"Footer"` | no | Accessible name of the links row. |
+| `markHref` | `string` | `undefined` | no | Where the CLYSO wordmark leads, such as the company's site. |
+| `markLabel` | `string` | `"CLYSO"` | no | Accessible name of the wordmark when it is a link. |
+| `centered` | `boolean` | `false` | no | Everything in one centred column, the wordmark on top: for a page with no menu, such as sign-in. A phone always gets this layout. |
 
-Slots: `default`
+| Event | Payload | Description |
+|---|---|---|
+| `select` | `[link: FooterLink]` | A link with neither `href` nor `to` was chosen. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `mark` | — | In place of the CLYSO wordmark. |
+| `meta` | — | The meta row under the links: the copyright, the address, the build. Each child is one item; the footer draws the rules between them. |
+
+Types: [`FooterLink`](#footerlink), [`RouteTo`](#routeto)
+
+## CHeader
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `minimal` | `boolean` | `false` | no | For signed-out pages (sign-in, first run): taller, with only the brand and what the `end` slot gives it. |
+| `menuLabel` | `string` | `"Open menu"` | no | Accessible name of the phone's menu button. |
+| `moreLabel` | `string` | `"More"` | no | Accessible name of the phone's ⋮ button that opens the `sheet`. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `brand` | — | The brand, at the start: usually a `CLogo`. |
+| `end` | `{ mobile: boolean; }` | Pushed to the end: switches, buttons, the account menu. `mobile` says the bar is on a phone, so the app shows there only what fits. |
+| `sheet` | `{ close: () => void; }` | Phone only: what did not fit in the bar. When given, a ⋮ button at the end opens it as a panel under the bar; `close` shuts it. |
+| `start` | `{ mobile: boolean; }` | After the brand. |
+
+## CIcon
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `name` | `IconName` | — | yes | An icon of the design-system set, or one the application added with `registerIcons`. A misspelled name is a type error. |
+| `size` | `"md" \| "sm" \| "lg" \| "xl" \| "2xl" \| "3xl" \| "4xl" \| "inherit"` | `"md"` | no | `sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows and lists, `xl` 24 standalone, `2xl`–`4xl` (32, 40, 48) for the result icon of a card, a section or a page. `inherit` is 1em: as big as the text it sits in. Inside a button the button sizes it. |
+| `label` | `string` | `undefined` | no | What the icon means, for assistive technology. Give it only when no text beside the icon says it; without it the icon is decorative and hidden from screen readers. |
+
+Types: [`IconName`](#iconname)
 
 ## CInput
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `"number" \| "text" \| "email" \| "password" \| "search" \| "tel" \| "url"` | `"text"` | no | Native input type. Restricted to the text-like ones: everything else has a dedicated component, because a date or a checkbox is not a styled text box. |
-| `placeholder` | `string` | `undefined` | no | Placeholder. Not a substitute for a label — it disappears on typing. |
+| `type` | `"search" \| "text" \| "password"` | `"text"` | no | `password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put "Search" on its Enter key; add `clearable` for a search that filters as you type. Numbers have their own input. |
+| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar or a field in a table row, `lg` (44) for a prominent single field, `touch` (44 or more) where a finger is the input. |
+| `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
+| `icon` | `IconName` | `undefined` | no | An icon at the start. A search field has the magnifier already. |
+| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. |
+| `loading` | `boolean` | `false` | no | Work on the value is running (a check on blur): a spinner at the end, in place of the clear button. It never blocks typing. |
+| `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable: a key, an id. |
 | `disabled` | `boolean` | `false` | no |  |
-| `readonly` | `boolean` | `false` | no |  |
-| `invalid` | `boolean` | `false` | no | Marks the input invalid on its own, for use outside a `CField`. Inside one, the field's `error` prop already does this. |
-| `label` | `string` | `undefined` | no | Accessible name for an input used without a `CField`. |
-| `suffixLabel` | `string` | `undefined` | no | Accessible name for the `suffix` slot. Passing it is what makes the suffix interactive: it becomes a real `<button>` and emits `suffix-click`. Without it the suffix is inert — correct for a unit (`GB`, `€`), wrong for a reveal or clear action. There is deliberately no way to get a clickable suffix without a name. |
-| `suffixDisabled` | `boolean` | `false` | no | Disables the suffix button. Ignored when the suffix is inert. |
+| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a control with no visible label: a filter in a toolbar. Inside a `CField`, its label names the control. |
+| `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
+| `revealLabel` | `string` | `"Show password"` | no | Accessible name of the password's show button. |
+| `hideLabel` | `string` | `"Hide password"` | no | Accessible name of the password's hide button. |
 | `modelValue` | `string` | `""` | no |  |
 
-| Event | Payload |
-|---|---|
-| `update:modelValue` | `[value: string]` |
-| `suffix-click` | `[event: MouseEvent]` |
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: string]` | `v-model`: the new value. |
+| `clear` | `[]` | The clear button emptied the field. |
 
-Slots: `prefix`, `suffix`
+| Slot | Props | Description |
+|---|---|---|
+| `actions` | — | Buttons of your own at the very end, after clear: a copy button, a stepper. They touch the clear button, as the built-in ones do. |
+| `prefix` | — | At the start, inside the box: a short text such as `https://`. |
+| `suffix` | — | At the end, inside the box, right after the value: a unit (`GB`) or a kbd hint (`⌘K`). Inert text; it comes before the clear button. |
+
+Types: [`IconName`](#iconname)
+
+## CInputNumber
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `min` | `number` | `undefined` | no | The smallest value. The minus button stops there. |
+| `max` | `number` | `undefined` | no | The largest value. The plus button stops there. |
+| `step` | `number` | `1` | no | How much a button press or an arrow key changes the value. Page Up and Page Down change it by ten steps. |
+| `precision` | `number` | `undefined` | no | Decimal places. The value is rounded to them when the field is left, and shown with them (`1.50`). Left out, it follows `step`, `min` and `max`. |
+| `placeholder` | `string` | `undefined` | no | An example value, shown while the field is empty. |
+| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. |
+| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) in a toolbar or a table row, `lg` (44) for a prominent field, `touch` where a finger is the input. |
+| `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable. |
+| `disabled` | `boolean` | `false` | no |  |
+| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a field with no visible label. |
+| `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
+| `decreaseLabel` | `string` | `"Decrease"` | no | Accessible name of the minus button. |
+| `increaseLabel` | `string` | `"Increase"` | no | Accessible name of the plus button. |
+| `modelValue` | `number \| null` | `null` | no | The number, or `null` while the field is empty. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: number \| null]` | `v-model`: the new value. |
+| `clear` | `[]` | The clear button emptied the field. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `suffix` | — | After the number, inside the box: its unit, such as `MB`. |
+
+## CLayout
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | Below this window width (768 by default, the design system's) the app takes its phone layout: the header sticks, the menu becomes a drawer and the bottom bar shows. Applies to `useViewport()` across the app too. |
+| `skipLinkLabel` | `string` | `"Skip to content"` | no | Text of the link a keyboard user meets first, which jumps over the top bar and the menu to the page. Translate it with the rest of the app. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `bottombar` | — | Phone only: a bar floating over the bottom of the page, usually a `CBottomBar`. The slot lets no taps through by itself: what goes in it sets `pointer-events: auto` on what should take them. |
+| `default` | — | The page. |
+| `footer` | — | Under the page, pushed to the bottom of the screen on a short page. |
+| `header` | — | The header, full width above everything. |
+| `sidebar` | — | The side menu. Leave it out for an app or a page with no menu. |
+
+## CLogo
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `product` | `string` | `undefined` | no | The product's short name, in capitals as the design system sets it (`CES`), after the CLYSO wordmark and a rule. Leave it out for the wordmark alone, which then stands larger, in the brand colour. |
+| `wordmark` | `boolean` | `true` | no | Show the CLYSO wordmark. Off, the product's name stands alone. Below 360 px it is dropped anyway, to leave the product room. |
+| `to` | `RouteTo` | `undefined` | no | Where the lockup leads, usually the app's home: a `RouterLink`. |
+| `href` | `string` | `undefined` | no | Like `to`, for an address outside the app. |
+| `label` | `string` | `undefined` | no | Accessible name of the link. Defaults to the visible text; say where it goes when that is not obvious ("CLYSO, fleet overview"). |
+
+| Slot | Props | Description |
+|---|---|---|
+| `mark` | — | The product's 24 px mark, before its name. |
+
+Types: [`RouteTo`](#routeto)
+
+## CPageHeader
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `title` | `string` | — | yes | The page's name: the one `<h1>` of the page. |
+| `description` | `string` | `undefined` | no | One line under the title saying what the page is for. |
+| `breadcrumbs` | `BreadcrumbItem[]` | `undefined` | no | The trail above the title. The `breadcrumbs` slot replaces it. |
+| `breadcrumbsLabel` | `string` | `undefined` | no | Accessible name of the trail. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `actions` | — | The page's buttons, on their own row under the title and its description, on the left, never to the right of the title: on a wide screen they would end up far from it, and on a laptop they wrap in odd places. |
+| `breadcrumbs` | — | Above the title, in place of the `breadcrumbs` prop. |
+| `description` | — | Under the description: the page's own descriptions, rich text. |
+| `media` | — | Before the title: an avatar or the object's icon. |
+| `status` | — | After the title, on its line: status tags. |
+
+Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](#iconname)
+
+## CRadio
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `value` | `ChoiceValue` | — | yes | What the group's `v-model` becomes when this radio is chosen. |
+| `disabled` | `boolean` | `false` | no |  |
+| `label` | `string` | `undefined` | no | Accessible name for a radio with no text beside it. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The text beside the circle. Clicking it chooses the radio too. |
+
+Types: [`ChoiceValue`](#choicevalue)
+
+## CRadioGroup
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `row` | `boolean` | `false` | no | Side by side, wrapping, instead of one under another. |
+| `disabled` | `boolean` | `false` | no | Every choice in the group is off. |
+| `invalid` | `boolean` | `false` | no | Every choice in red and `aria-invalid`, for a group outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name of a group with no field label above it. Inside a `CField`, the field's label names the group. |
+| `name` | `string` | `undefined` | no | The `name` the inputs share; one is made up when left out. |
+| `modelValue` | `ChoiceValue \| null` | `null` | no | The value of the chosen radio, or `null` before one is chosen. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: ChoiceValue \| null]` | `v-model`: the new value. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The choices: `CRadio` each. |
+
+Types: [`ChoiceValue`](#choicevalue)
+
+## CSelect
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `options` | `SelectEntry[]` | — | yes | The values to pick from: options, and groups of them under a heading. |
+| `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "All clusters". |
+| `filterable` | `boolean` | `false` | no | Typing in the field narrows the list to the options whose label or description holds the text. For a list longer than a screen. |
+| `clearable` | `boolean` | `false` | no | A button that empties the select to `null`. It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
+| `loading` | `boolean` | `false` | no | The options are on their way: a spinner in the field, a note in the list. |
+| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
+| `disabled` | `boolean` | `false` | no |  |
+| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a select with no visible label: a filter in a toolbar. Inside a `CField`, its label names the select. |
+| `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
+| `modelValue` | `SelectValue \| null` | `null` | no |  |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: SelectValue \| null]` | `v-model`: the new value. |
+| `clear` | `[]` | The clear button emptied the select. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `empty` | `{ query: string; }` | The list has nothing to show; `query` is the filter text. |
+| `loading` | — | Beside the spinner while `loading`. |
+| `option` | `{ option: SelectOption; selected: boolean; }` | Content of a row in place of its label and description: a status dot, an icon. |
+
+Types: [`SelectEntry`](#selectentry), [`SelectValue`](#selectvalue), [`SelectOption`](#selectoption), [`SelectGroup`](#selectgroup)
+
+## CSidebar
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `groups` | `SidebarGroup[]` | — | yes | The menu, as data: groups of rows, each with a label, an icon, a `to` or `href`, and an optional count. Hidden rows are left out, and so is a group with nothing left to show. |
+| `collapsed` | `boolean` | `false` | no | Folded to a rail of icons. Pointing at the rail, or tabbing into it, opens it over the page. Bind it with `v-model:collapsed` and store it yourself if it should survive a reload. |
+| `collapsible` | `boolean` | `true` | no | Show the fold control at the foot. Turn it off for a menu that never folds, or when the app folds it from elsewhere (a button in the top bar bound to the same `collapsed`). |
+| `label` | `string` | `"Main"` | no | Accessible name of the menu. |
+| `collapseLabel` | `string` | `"Collapse"` | no | The fold control's text while the menu is open. |
+| `expandLabel` | `string` | `"Expand"` | no | The fold control's text while the menu is folded. |
+| `closeLabel` | `string` | `"Close menu"` | no | Accessible name of the drawer's close button on a phone. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `select` | `[item: SidebarItem]` | A row was chosen. Rows with neither `to` nor `href` only emit this. |
+| `update:collapsed` | `[collapsed: boolean]` | `v-model:collapsed`: the new value. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `brand` | — | Phone only: the drawer's top row, beside the close button. |
+| `drawer-foot` | — | Phone only: the drawer's foot, where a desktop has the footer. |
+| `foot` | `{ folded: boolean; }` | Under the groups, above the fold control: a version, a user card. |
+| `head` | `{ folded: boolean; drawer: boolean; hold: (held: boolean) => void; }` | Above the groups: a scope or workspace switch, or on a phone a status row under the drawer's brand. `folded` says the menu is a rail (show only a tile), `drawer` that it is the phone drawer. |
+
+Types: [`SidebarGroup`](#sidebargroup), [`SidebarItem`](#sidebaritem), [`IconName`](#iconname), [`RouteTo`](#routeto)
+
+## CSkeleton
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `type` | `"block" \| "text" \| "round"` | `"block"` | no | `text`: lines of text. Each line takes the font size and line height of where the skeleton stands, so put it where the text will be and N lines are exactly as tall as N lines of that text: nothing moves when the text arrives. `block`: bars of a set size, for list rows, values, buttons, cards. `round`: an avatar. |
+| `repeat` | `number` | `1` | no | How many lines, bars or circles: as many as will arrive. |
+| `width` | `SkeletonLength \| SkeletonLength[]` | `undefined` | no | Width, a number of pixels or any CSS length. One value for every line or bar, or a list, one per line, for the ragged edge of a real paragraph (`[ '100%', '92%', '60%' ]`). Fills its place by default; `text` shortens its last line to 60 %. `round` ignores it: `height` is its size. |
+| `height` | `SkeletonLength` | `undefined` | no | `block`: the height of each bar, the height of the row it stands for. `round`: the diameter. `text` ignores it: the line height decides. |
+| `gap` | `SkeletonLength` | `undefined` | no | `block` and `round`: the space between bars, the same as between the rows that will arrive. `text` ignores it: the line height decides. |
+| `radius` | `SkeletonLength` | `undefined` | no | `block`: the corner radius, such as a pill's for a tag. |
+| `label` | `string` | `"Loading"` | no | Read out instead of the shapes, which screen readers skip. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | A shape of your own, when the content is more than lines or bars: lay out `CSkeleton`s inside as the content will be. Only the outer one is read out. |
+
+Types: [`SkeletonLength`](#skeletonlength)
+
+## CSpinner
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `size` | `"md" \| "sm" \| "lg" \| "inherit"` | `"md"` | no | `sm` (14) sits inside a button, `md` (20) beside a label or in a table cell, `lg` (40) stands alone in a panel, a page or an empty state. `inherit` is 1em: the spinner takes the place of an icon of the same font size, so nothing around it moves. |
+| `label` | `string` | `undefined` | no | What is loading, for assistive technology. Give it only when no visible text beside the spinner says so: the spinner then becomes a status. Without it the spinner is decorative and hidden from screen readers. |
+
+## CSwitch
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `disabled` | `boolean` | `false` | no |  |
+| `invalid` | `boolean` | `false` | no | A red track and `aria-invalid`, for a switch outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a switch with no text beside it. |
+| `modelValue` | `boolean` | `false` | no | On or off. A switch takes effect at once; a choice applied by a Save button is a checkbox. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: boolean]` | `v-model`: the new value. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The text after the switch. Clicking it flips the switch too. |
 
 ## CTextarea
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `placeholder` | `string` | `undefined` | no |  |
+| `rows` | `number` | `3` | no | How many lines it shows empty. |
+| `maxRows` | `number` | `undefined` | no | Grow with the text up to this many lines, then scroll. Left out, the height is fixed at `rows` and the user can drag it taller. |
+| `mono` | `boolean` | `false` | no | The code face, for pasted config, YAML, CSV or commands; no spell check. |
+| `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
+| `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable. |
 | `disabled` | `boolean` | `false` | no |  |
-| `readonly` | `boolean` | `false` | no |  |
-| `rows` | `number` | `3` | no | Visible rows before scrolling. Below that the box uses its minimum height, which is set on the density scale rather than by row count. |
-| `resizable` | `boolean` | `true` | no | Whether the user may drag the box taller. Vertical only — horizontal resizing breaks the layout it sits in. |
-| `invalid` | `boolean` | `false` | no | Marks the textarea invalid on its own, for use outside a `CField`. |
-| `label` | `string` | `undefined` | no | Accessible name for a textarea used without a `CField`. |
+| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. |
+| `label` | `string` | `undefined` | no | Accessible name for a control with no visible label. |
 | `modelValue` | `string` | `""` | no |  |
 
-| Event | Payload |
-|---|---|
-| `update:modelValue` | `[value: string]` |
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: string]` | `v-model`: the new value. |
+
+## Types
+
+The library's own types that the components above take. Import them from
+`@clyso/ui-kit`.
+
+### `BottomBarItem`
+
+One place in the phone's bottom bar.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string` | yes | Unique within the bar; `select` carries it. |
+| `label` | `string` | yes | The place's name under the icon, short: one word fits. |
+| `icon` | `IconName` | yes | The place's icon. |
+| `to` | `RouteTo` | no | The page it leads to, a path or a named route: the item is a `RouterLink`. Left out, the item is a button that emits `select`, for a place that is not a page (a pane, a picker). |
+| `active` | `boolean` | no | The reader is at this place: the item is lit. Left out for a `to` item, the current path decides (that page or any below it). |
+| `count` | `number` | no | A number on the icon's corner: what waits there. Hidden at 0. |
+| `countTone` | `'accent' \| 'warning'` | no | The count's colour: `accent` for news (new replies), `warning` for what waits on the reader (approvals). `accent` by default. |
+| `countLabel` | `string` | no | What the count means, read out after the label ("2 new replies"). Left out, the number alone is read. |
+| `hidden` | `boolean` | no | Left out of the bar. |
+
+### `BreadcrumbItem`
+
+One step of the trail. The last one is the current page.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string` | no | Unique within the trail; the label is used when left out. |
+| `label` | `string` | yes | The step's name as shown. Ignored while `loading`. |
+| `to` | `RouteTo` | no | The page of this step: a path or a named route (`{ name: 'cluster', params: { id: 7 } }`). Left out, the step is plain text, for a level with no page of its own ("S3 Management"). |
+| `icon` | `IconName` | no | Before the label. |
+| `pill` | `boolean` | no | Drawn as a pill: the crumb that is the thing the page is about, such as the cluster in scope, so it is found at a glance. |
+| `loading` | `boolean` | no | The label is still loading (an id resolving to a name): a placeholder. |
+
+### `ChoiceValue`
+
+What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.
+
+`string \| number \| boolean`
+
+### `DropdownDivider`
+
+A line between groups of items.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `type` | `'divider'` | yes | Marks a divider. |
+| `key` | `string` | no | Unique within the dropdown, if dividers are reordered. |
+
+### `DropdownGroup`
+
+Items under a heading.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `type` | `'group'` | yes | Marks a group. |
+| `key` | `string` | yes | Unique within the dropdown. |
+| `label` | `string` | yes | The heading, also the group's accessible name. |
+| `children` | `DropdownItem[]` | yes | The group's items. |
+
+### `DropdownItem`
+
+A command in a dropdown.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `type` | `'item'` | no | Left out: every entry without a `type` is an item. |
+| `key` | `string` | yes | Unique within the dropdown; `select` and `v-model:value` carry it. |
+| `label` | `string` | yes | The command's name, as shown and read out. Typing its first letters jumps to it. |
+| `icon` | `IconName` | no | Before the label. |
+| `description` | `string` | no | A second, muted line under the label: what the choice means. |
+| `shortcut` | `string` | no | A keyboard shortcut shown at the end of the row, such as `⌘K`. Shown only: the app binds it. |
+| `disabled` | `boolean` | no | Shown but not chosen; the arrow keys pass over it. |
+| `danger` | `boolean` | no | A destructive command, in red, put last by convention. |
+| `to` | `RouteTo` | no | A page of the app: the item is a `RouterLink` to it. |
+| `checked` | `boolean` | no | A setting the item turns on and off, such as "Show full document": the item is a checkbox, shows a tick while `true`, and the dropdown stays open when it is chosen. The app flips it on `select`. |
+
+### `DropdownOption`
+
+One entry of a dropdown's `options`.
+
+`DropdownItem \| DropdownGroup \| DropdownDivider`
+
+### `FooterLink`
+
+One link of the footer's links row.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string` | no | Unique within the row; the label is used when left out. |
+| `label` | `string` | yes | The link's text, translated by the app. |
+| `href` | `string` | no | An address outside the app (the company's site, the imprint); it opens in a new tab. The address may depend on the language: pass the one for the current locale. |
+| `to` | `RouteTo` | no | A page of the app: a path or a named route. |
+
+### `IconName`
+
+The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.
+
+### `RouteTo`
+
+Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.
+
+`string \| Record<string, unknown>`
+
+### `SelectEntry`
+
+One entry of a select's `options`.
+
+`SelectOption \| SelectGroup`
+
+### `SelectGroup`
+
+Options under a heading.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `type` | `'group'` | yes | Marks a group. |
+| `key` | `string` | yes | Unique within the select. |
+| `label` | `string` | yes | The heading, also the group's accessible name. |
+| `children` | `SelectOption[]` | yes | The group's options. |
+
+### `SelectOption`
+
+One value to pick.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `type` | `'option'` | no | Left out: every entry without a `type` is an option. |
+| `value` | `SelectValue` | yes | What `v-model` carries; unique within the select. |
+| `label` | `string` | yes | The value's name, as shown in the list and in the field. The filter and typing match it. |
+| `description` | `string` | no | Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too. |
+| `disabled` | `boolean` | no | Shown but not picked; the arrow keys pass over it. |
+
+### `SelectValue`
+
+What a `CSelect` option stands for in its `v-model`: an id, a name, a number.
+
+`string \| number`
+
+### `SidebarGroup`
+
+A titled block of rows.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string` | yes | Unique within the menu. |
+| `title` | `string` | no | Leave it out for a group with no heading. |
+| `items` | `SidebarItem[]` | yes | The rows. A group with none left to show is left out. |
+| `hidden` | `boolean` | no | Left out of the menu, rows and all. |
+| `pinned` | `boolean` | no | Pushed to the foot of the menu: pages that belong to no scope. |
+
+### `SidebarItem`
+
+One row of the side menu.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string` | yes | Unique within the menu. |
+| `label` | `string` | yes | The row's name as shown, and as read out. |
+| `icon` | `IconName` | no | Before the label: it is all that shows when the menu is folded. |
+| `to` | `RouteTo` | no | A route: rendered as vue-router's `RouterLink`. |
+| `href` | `string` | no | An address outside the app: a plain `<a>`. |
+| `external` | `boolean` | no | Open `href` in a new tab. |
+| `active` | `boolean` | no | Whether the row is the current page. Leave it out for a `to` row and the router decides, by `match`. |
+| `match` | `'prefix' \| 'exact'` | no | How a `to` row matches the current path: `prefix` (the default) also lights it on every page below it (`/clusters` on `/clusters/7`), `exact` only on its own. Give a root row (`/`) `exact`. |
+| `hidden` | `boolean` | no | Left out of the menu: a page the user's role or the app's flags hide. |
+| `count` | `number` | no | A number at the end of the row. `plain` is a total ("122 clusters"); `chip` counts what waits for you ("2 running tasks"), is filled, and hides itself at 0. |
+| `countStyle` | `'plain' \| 'chip'` | no | `plain` (the default) or `chip`; see `count`. |
+
+### `SkeletonLength`
+
+A length: a number of pixels, or any CSS length (`'60%'`, `'2em'`).
+
+`number \| string`
+
+## Icons
+
+Names for `CIcon name` and `CButton icon`. An application adds its own by
+augmenting `IconRegistry` and calling `registerIcons`:
+
+```ts
+declare module '@clyso/ui-kit' {
+  interface IconRegistry {
+    'crush-osd': true;
+  }
+}
+
+registerIcons({ 'crush-osd': '<path d="M6 3h12v18H6z" />' });
+```
+
+`home`, `clusters`, `buckets`, `policies`, `monitor`, `activity`, `settings`, `users`, `vm`, `vm-set`, `network`, `subnet`, `dns`, `load-balancer`, `disk-hdd`, `disk-ssd`, `add`, `delete`, `edit`, `copy`, `search`, `filter`, `sort`, `export`, `check`, `check-circle`, `x`, `x-circle`, `warning`, `info`, `clock`, `chevron-right`, `chevron-left`, `chevron-down`, `chevron-up`, `arrow-right`, `sidebar`, `sidebar-open`, `menu`, `more-vertical`, `logout`, `chevrons-left`, `chevrons-right`, `bell`, `at`, `play`, `plus`, `trash`, `plug`, `folder`, `file`, `cube`, `arrow-up`, `server`, `database`, `git-branch`, `grid`, `archive`, `sun`, `moon`, `pause`, `volume`, `volume-x`, `maximize`, `minimize`, `captions`, `skip-back`, `skip-forward`, `skip-start`, `skip-end`, `refresh`, `eye`, `headset`, `bot`, `fleet`, `cluster`, `profiles`, `audit`, `tag`, `logs`, `video`, `selector`

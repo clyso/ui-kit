@@ -1,126 +1,140 @@
-import { CButton } from '../../src';
-import type { ComponentDemo } from '../types';
+import { CButton, ICON_NAMES } from '../../src';
+import type { ComponentDemo, DemoExample } from '../types';
+
+const STATES: DemoExample['items'] = [];
+
+for (const variant of [
+  'primary',
+  'secondary',
+  'ghost',
+  'link',
+  'danger',
+  'danger-outline',
+]) {
+  const text = variant.startsWith('danger') ? 'Delete' : 'Add cluster';
+
+  STATES.push(
+    { props: { variant }, children: text, label: `${variant}` },
+    { props: { variant, loading: true }, children: text, label: 'loading' },
+    { props: { variant, disabled: true }, children: text, label: 'disabled' },
+  );
+}
 
 export const cButtonDemo: ComponentDemo = {
   name: 'CButton',
   summary:
-    'One primary per visible region. Sentence-case verbs, never a noun phrase.',
+    'Sentence-case verbs, never a noun phrase. One primary per visible region; most buttons are secondary. The icon leads or is absent, never trails.',
   component: CButton,
   children: 'Add cluster',
+  propOptions: { icon: ICON_NAMES },
   examples: [
     {
       title: 'Variants',
       description:
-        'Primary follows the surface accent; danger also renders a marker glyph in high contrast, where every colour collapses to the same yellow.',
+        '`primary` is the main action of a region. `secondary` is the default. `ghost` sits in dense rows and toolbars. `link` reads as a link: no ground, only the ink changes. `danger` is the final "delete it forever" step, never more than one in view; `danger-outline` is the quiet destructive button, red at rest so a phone, which has no hover, still warns.',
       items: [
         { props: { variant: 'primary' }, children: 'Add cluster' },
         { props: { variant: 'secondary' }, children: 'Cancel' },
         { props: { variant: 'ghost' }, children: 'Details' },
+        { props: { variant: 'link' }, children: 'Show all' },
         { props: { variant: 'danger' }, children: 'Delete' },
+        { props: { variant: 'danger-outline' }, children: 'Remove' },
       ],
+    },
+    {
+      title: 'Every variant in every state',
+      description:
+        'Hover and press change colour only: nothing moves and no shadow appears. Loading keeps the label and puts a spinner where the icon goes; the button is busy, not unavailable, so it is not dimmed. Disabled is dimmed to 40%. In HC every colour is one yellow, so both danger variants also show a cross.',
+      items: STATES,
     },
     {
       title: 'Sizes',
       description:
-        '`md` follows the ambient density — change it in the top bar and only this row stays put. `sm` and `lg` are fixed heights.',
+        '`md` follows the density chosen in the header; the others are fixed. `xs` (26) is for table rows only. `sm` (30) and `md` are for a mouse; where a finger is the input use `touch`, at least 44 high. Icons grow with the button: 13, 14, 16.',
       items: [
-        { props: { size: 'sm' }, children: 'Small' },
-        { props: { size: 'md' }, children: 'Medium' },
-        { props: { size: 'lg' }, children: 'Large' },
+        {
+          props: { size: 'xs', icon: 'refresh' },
+          children: 'Retry',
+          label: 'xs · 26',
+        },
+        {
+          props: { size: 'sm', icon: 'refresh' },
+          children: 'Retry',
+          label: 'sm · 30',
+        },
+        {
+          props: { size: 'md', icon: 'refresh' },
+          children: 'Retry',
+          label: 'md · density',
+        },
+        {
+          props: { size: 'lg', icon: 'refresh' },
+          children: 'Retry',
+          label: 'lg · 44',
+        },
+        {
+          props: { size: 'touch', icon: 'refresh' },
+          children: 'Retry',
+          label: 'touch · 44+',
+        },
       ],
     },
     {
-      title: 'States',
+      title: 'Icon-only',
+      description:
+        'Pass an `icon` by name (or fill the `icon` slot with your own artwork) and leave the default slot empty: the button becomes a square. It has no text to read, so `label` is required: it names the button for a screen reader and shows as its tooltip.',
       items: [
         {
-          props: { variant: 'primary' },
-          children: 'Default',
-          label: 'default',
+          props: { size: 'xs', label: 'Export', icon: 'export' },
+          label: 'xs',
         },
         {
-          props: { variant: 'primary', loading: true },
-          children: 'Saving',
-          label: 'loading',
+          props: { size: 'sm', label: 'Export', icon: 'export' },
+          label: 'sm',
         },
         {
-          props: { variant: 'primary', disabled: true },
-          children: 'Unavailable',
+          props: { size: 'md', label: 'Export', icon: 'export' },
+          label: 'md',
+        },
+        {
+          props: { size: 'lg', label: 'Export', icon: 'export' },
+          label: 'lg',
+        },
+        {
+          props: { variant: 'ghost', label: 'Export', icon: 'export' },
+          label: 'ghost',
+        },
+        {
+          props: { variant: 'primary', label: 'Export', icon: 'export' },
+          label: 'primary',
+        },
+      ],
+    },
+    {
+      title: 'Navigation',
+      description:
+        "A button that goes somewhere is a link underneath: `to` renders vue-router's RouterLink, `href` a plain `<a>`. It opens in a new tab on cmd-click and its address can be copied. Disabled, it becomes a plain disabled button, because there is nowhere to go.",
+      items: [
+        {
+          props: { href: '#/CButton', variant: 'secondary' },
+          children: 'Open cluster',
+          label: 'href',
+        },
+        {
+          props: { href: '#/CButton', variant: 'link' },
+          children: 'View logs',
+          label: 'href · link',
+        },
+        {
+          props: { href: '#/CButton', disabled: true },
+          children: 'Open cluster',
           label: 'disabled',
         },
       ],
     },
     {
-      title: 'With an icon',
-      description:
-        'The icon slot is decorative and hidden from assistive technology. An icon-only button has no visible text, so `label` is what names it.',
-      items: [
-        {
-          props: { variant: 'secondary' },
-          children: 'Export',
-          slots: ['icon'],
-        },
-        {
-          props: { variant: 'secondary', iconOnly: true, label: 'Export' },
-          slots: ['icon'],
-          label: 'iconOnly',
-        },
-        {
-          props: { variant: 'ghost', iconOnly: true, label: 'Export' },
-          slots: ['icon'],
-          label: 'iconOnly · ghost',
-        },
-        {
-          props: {
-            variant: 'primary',
-            iconOnly: true,
-            block: true,
-            label: 'Export',
-          },
-          slots: ['icon'],
-          label: 'iconOnly · block',
-        },
-      ],
-    },
-    {
-      title: 'Icon-only sizes',
-      description:
-        'The square is `--d-input-h` at `md`, so it follows density; `sm` and `lg` stay 30 and 44. In `compact` the ambient height is 30 too, which makes `sm` and `md` the same button.',
-      items: [
-        {
-          props: {
-            variant: 'secondary',
-            iconOnly: true,
-            size: 'sm',
-            label: 'Export',
-          },
-          slots: ['icon'],
-          label: 'sm',
-        },
-        {
-          props: {
-            variant: 'secondary',
-            iconOnly: true,
-            size: 'md',
-            label: 'Export',
-          },
-          slots: ['icon'],
-          label: 'md',
-        },
-        {
-          props: {
-            variant: 'secondary',
-            iconOnly: true,
-            size: 'lg',
-            label: 'Export',
-          },
-          slots: ['icon'],
-          label: 'lg',
-        },
-      ],
-    },
-    {
       title: 'Block',
-      description: 'Owns its row — form footers, drawers, narrow layouts.',
+      description: 'Fills its row: form footers, drawers, narrow columns.',
       items: [{ props: { variant: 'primary', block: true }, children: 'Save' }],
     },
   ],

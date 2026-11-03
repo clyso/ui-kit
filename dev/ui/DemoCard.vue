@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
+  import { CCollapseTransition } from '../../src';
   import CodeSnippet from './CodeSnippet.vue';
   import DevText from './DevText.vue';
 
@@ -10,8 +11,15 @@
       code?: string;
       /** Show the code without waiting for the toggle. */
       openCode?: boolean;
+      /** Line the items up at the top, for items of different heights. */
+      alignTop?: boolean;
     }>(),
-    { description: undefined, code: undefined, openCode: false },
+    {
+      description: undefined,
+      code: undefined,
+      openCode: false,
+      alignTop: false,
+    },
   );
 
   const showCode = ref(props.openCode);
@@ -40,16 +48,20 @@
       <DevText :text="description" />
     </p>
 
-    <div class="card__preview">
+    <div
+      class="card__preview"
+      :class="{ 'card__preview--top': alignTop }"
+    >
       <slot></slot>
     </div>
 
-    <div
-      v-if="code && showCode"
+    <CCollapseTransition
+      v-if="code"
+      :show="showCode"
       class="card__code"
     >
       <CodeSnippet :code="code" />
-    </div>
+    </CCollapseTransition>
 
     <slot name="footer"></slot>
   </section>
@@ -113,6 +125,10 @@
     gap: var(--space-4);
     align-items: flex-end;
     padding: var(--space-5);
+  }
+
+  .card__preview--top {
+    align-items: flex-start;
   }
 
   .card__code {

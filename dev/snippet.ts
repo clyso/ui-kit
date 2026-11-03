@@ -16,7 +16,61 @@ function attribute(prop: PropMeta, value: unknown): string | null {
     return `:${prop.name}="${value}"`;
   }
 
+  if (typeof value === 'object' && value !== null) {
+    return `:${prop.name}="${literal(value, 1)}"`;
+  }
+
   return `${prop.name}="${String(value)}"`;
+}
+
+const INDENT = '  ';
+
+/**
+ * A JavaScript literal as a person would write it inside a template
+ * attribute: single quotes (the attribute is double-quoted), unquoted keys
+ * where they can be, an array of objects one item per line.
+ */
+function literal(value: unknown, depth: number): string {
+  if (typeof value === 'string') {
+    return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      return '[]';
+    }
+
+    const items = value.map((item) => literal(item, depth + 1));
+    const flat = `[${items.join(', ')}]`;
+
+    if (!value.some((item) => typeof item === 'object' && item !== null)) {
+      return flat;
+    }
+
+    const pad = INDENT.repeat(depth + 1);
+
+    return `[\n${items.map((item) => `${pad}${item},`).join('\n')}\n${INDENT.repeat(depth)}]`;
+  }
+
+  if (typeof value === 'object' && value !== null) {
+    const entries = Object.entries(value).filter(([, v]) => v !== undefined);
+
+    if (entries.length === 0) {
+      return '{}';
+    }
+
+    const body = entries
+      .map(([key, v]) => {
+        const name = /^[A-Za-z_$][\w$]*$/.test(key) ? key : `'${key}'`;
+
+        return `${name}: ${literal(v, depth + 1)}`;
+      })
+      .join(', ');
+
+    return `{ ${body} }`;
+  }
+
+  return String(value);
 }
 
 export interface SnippetInput {
@@ -27,6 +81,8 @@ export interface SnippetInput {
   children?: string;
   /** Named slots to show as filled, e.g. `['icon']`. */
   slots?: string[];
+  /** Named slots filled with text. */
+  slotText?: Record<string, string>;
 }
 
 export function buildSnippet({
@@ -35,6 +91,7 @@ export function buildSnippet({
   state,
   children,
   slots = [],
+  slotText = {},
 }: SnippetInput): string {
   const attributes = props
     .filter((prop) => state[prop.name] !== parseDefault(prop.default))
@@ -43,7 +100,10 @@ export function buildSnippet({
 
   const inner = [
     ...slots.map((slot) => `  <template #${slot}><IconStar /></template>`),
-    children ? `  ${children}` : '',
+    ...Object.entries(slotText).map(
+      ([slot, text]) => `  <template #${slot}>${text}</template>`,
+    ),
+    children ? children.replace(/^/gm, '  ') : '',
   ].filter(Boolean);
 
   const open =
@@ -58,4 +118,12 @@ export function buildSnippet({
   }
 
   return `${open}\n${inner.join('\n')}\n</${name}>`;
+}
+
+/** A single-file component as a reader wants it: the script and the markup. */
+export function sourceCode(sfc: string): string {
+  return sfc
+    .replace(/\n*<style[\s\S]*?<\/style>\n*/g, '\n')
+    .replace(/from '(\.\.\/)+src'/g, "from '@clyso/ui-kit'")
+    .trim();
 }

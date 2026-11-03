@@ -1,30 +1,220 @@
 {
+  "CBottomBar": {
+    "props": [
+      {
+        "name": "items",
+        "type": "BottomBarItem[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The few places a phone user goes most, two to five: the rest of the app is in the menu drawer. Each is a page (`to`) or an action."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Main places\"",
+        "required": false,
+        "description": "Accessible name of the bar."
+      }
+    ],
+    "events": [
+      {
+        "name": "select",
+        "payload": "[item: BottomBarItem]",
+        "description": "An item was chosen. A `to` item also navigates."
+      }
+    ],
+    "slots": [],
+    "types": [
+      {
+        "name": "BottomBarItem",
+        "description": "One place in the phone's bottom bar.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "Unique within the bar; `select` carries it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The place's name under the icon, short: one word fits."
+          },
+          {
+            "name": "icon",
+            "type": "IconName",
+            "required": true,
+            "description": "The place's icon."
+          },
+          {
+            "name": "to",
+            "type": "RouteTo",
+            "required": false,
+            "description": "The page it leads to, a path or a named route: the item is a `RouterLink`. Left out, the item is a button that emits `select`, for a place that is not a page (a pane, a picker)."
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "required": false,
+            "description": "The reader is at this place: the item is lit. Left out for a `to` item, the current path decides (that page or any below it)."
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "description": "A number on the icon's corner: what waits there. Hidden at 0."
+          },
+          {
+            "name": "countTone",
+            "type": "'accent' | 'warning'",
+            "required": false,
+            "description": "The count's colour: `accent` for news (new replies), `warning` for what waits on the reader (approvals). `accent` by default."
+          },
+          {
+            "name": "countLabel",
+            "type": "string",
+            "required": false,
+            "description": "What the count means, read out after the label (\"2 new replies\"). Left out, the number alone is read."
+          },
+          {
+            "name": "hidden",
+            "type": "boolean",
+            "required": false,
+            "description": "Left out of the bar."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
+    ]
+  },
+  "CBreadcrumbs": {
+    "props": [
+      {
+        "name": "items",
+        "type": "BreadcrumbItem[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The trail, from the top down, each step a `RouterLink` to its page (`to`: a path or a named route). The last step is the current page: it is not a link, whatever it carries. A step with no `to` is plain text, for a level with no page of its own (\"S3 Management\")."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Breadcrumb\"",
+        "required": false,
+        "description": "Accessible name of the trail."
+      },
+      {
+        "name": "loadingLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Loading\"",
+        "required": false,
+        "description": "Read out for a step that is still loading."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "types": [
+      {
+        "name": "BreadcrumbItem",
+        "description": "One step of the trail. The last one is the current page.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": false,
+            "description": "Unique within the trail; the label is used when left out."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The step's name as shown. Ignored while `loading`."
+          },
+          {
+            "name": "to",
+            "type": "RouteTo",
+            "required": false,
+            "description": "The page of this step: a path or a named route (`{ name: 'cluster', params: { id: 7 } }`). Left out, the step is plain text, for a level with no page of its own (\"S3 Management\")."
+          },
+          {
+            "name": "icon",
+            "type": "IconName",
+            "required": false,
+            "description": "Before the label."
+          },
+          {
+            "name": "pill",
+            "type": "boolean",
+            "required": false,
+            "description": "Drawn as a pill: the crumb that is the thing the page is about, such as the cluster in scope, so it is found at a glance."
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "description": "The label is still loading (an id resolving to a name): a placeholder."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      },
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      }
+    ]
+  },
   "CButton": {
     "props": [
       {
         "name": "variant",
-        "type": "\"secondary\" | \"primary\" | \"ghost\" | \"danger\"",
+        "type": "\"secondary\" | \"primary\" | \"ghost\" | \"link\" | \"danger\" | \"danger-outline\"",
         "values": [
           "secondary",
           "primary",
           "ghost",
-          "danger"
+          "link",
+          "danger",
+          "danger-outline"
         ],
         "default": "\"secondary\"",
         "required": false,
-        "description": "Visual role. `secondary` is the default because most buttons on a screen are not the primary action — the design system allows one primary per visible region."
+        "description": "Visual role. `secondary` is the default: most buttons on a screen are not the main action, and there is one `primary` per visible region. `ghost` is for dense rows and toolbars, `link` for an action that should read as a link: no ground, only the ink changes. `danger` is the final \"delete it forever\" step, at most one in view; `danger-outline` is the quiet destructive button (\"Remove\", a row's delete)."
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\"",
+        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\" | \"touch\"",
         "values": [
           "md",
+          "xs",
           "sm",
-          "lg"
+          "lg",
+          "touch"
         ],
         "default": "\"md\"",
         "required": false,
-        "description": "`md` follows the ambient density. `sm` and `lg` are fixed heights that deliberately bypass density — use them rarely, when a specific layout demands it."
+        "description": "`md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`."
       },
       {
         "name": "disabled",
@@ -32,7 +222,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Blocks interaction and drops opacity. `click` is not emitted."
+        "description": "Blocks interaction and dims the button. `click` is not emitted."
       },
       {
         "name": "loading",
@@ -40,7 +230,15 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Shows a spinner in place of the label. The button keeps its width, so layout does not shift. `click` is not emitted and `aria-busy` is set."
+        "description": "Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable."
+      },
+      {
+        "name": "icon",
+        "type": "IconName",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Leading icon by name. For artwork outside the icon set, use the `icon` slot instead; the slot wins when both are given."
       },
       {
         "name": "block",
@@ -48,15 +246,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Stretches to the full width of its container. For form footers, drawers and narrow layouts where a button owns its row."
-      },
-      {
-        "name": "iconOnly",
-        "type": "boolean",
-        "values": null,
-        "default": "false",
-        "required": false,
-        "description": "Square button with no label. Requires `label` for assistive technology."
+        "description": "Fills the width of its container: form footers, drawers, narrow columns."
       },
       {
         "name": "label",
@@ -64,7 +254,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Accessible name. Required when `iconOnly` — an icon alone tells a screen reader nothing."
+        "description": "Accessible name, and the tooltip, of a button with no text. Required then: an icon alone tells a screen reader nothing. A button is icon-only when its default slot is empty."
       },
       {
         "name": "type",
@@ -76,27 +266,223 @@
         ],
         "default": "\"button\"",
         "required": false,
-        "description": "The native `type` attribute. Means what it means in HTML."
+        "description": "The native `type`. Means what it means in HTML."
       },
       {
-        "name": "as",
+        "name": "to",
+        "type": "RouteTo",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Navigation drawn as a button: rendered as vue-router's `RouterLink`, so it opens in a new tab on cmd/middle click and its address can be copied. Needs the router installed. Disabled, it is a plain disabled button."
+      },
+      {
+        "name": "href",
         "type": "string",
         "values": null,
-        "default": "\"button\"",
+        "default": "undefined",
         "required": false,
-        "description": "Element to render. `a` and `router-link` are the usual alternatives when the button is really a navigation target."
+        "description": "Like `to`, for an address outside the app: a plain `<a>`."
       }
     ],
     "events": [
       {
         "name": "click",
-        "payload": "[event: MouseEvent]"
+        "payload": "[event: MouseEvent]",
+        "description": "The button was pressed. Not emitted while `disabled` or `loading`."
       }
     ],
     "slots": [
-      "default",
-      "icon"
+      {
+        "name": "default",
+        "props": null,
+        "description": "The label. Leave it empty for an icon-only button, and give `label`."
+      },
+      {
+        "name": "icon",
+        "props": null,
+        "description": "Leading icon. Decorative: hidden from assistive technology."
+      }
+    ],
+    "types": [
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
     ]
+  },
+  "CCheckbox": {
+    "props": [
+      {
+        "name": "value",
+        "type": "ChoiceValue",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Inside a `CCheckboxGroup`: what this box adds to the group's list when ticked."
+      },
+      {
+        "name": "indeterminate",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "\"Some of the children are on\": a select-all box over a list ticked part way. Drawn filled with a dash. Clicking it ticks it; clear it yourself when the children change."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A red box and `aria-invalid`, for a checkbox outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a box with no text beside it: a row's checkbox in a table."
+      },
+      {
+        "name": "modelValue",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Ticked or not, outside a group. Inside one, the group holds the list."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: boolean]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The text beside the box. Clicking it ticks the box too."
+      }
+    ],
+    "types": [
+      {
+        "name": "ChoiceValue",
+        "description": "What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.",
+        "alias": "string | number | boolean"
+      }
+    ]
+  },
+  "CCheckboxGroup": {
+    "props": [
+      {
+        "name": "row",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Side by side, wrapping, instead of one under another."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Every choice in the group is off."
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Every choice in red and `aria-invalid`, for a group outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name of a group with no field label above it. Inside a `CField`, the field's label names the group."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The `name` the inputs share; one is made up when left out."
+      },
+      {
+        "name": "modelValue",
+        "type": "ChoiceValue[]",
+        "values": null,
+        "default": "[]",
+        "required": false,
+        "description": "The values of the ticked boxes."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: ChoiceValue[]]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The choices: `CCheckbox` each."
+      }
+    ],
+    "types": [
+      {
+        "name": "ChoiceValue",
+        "description": "What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.",
+        "alias": "string | number | boolean"
+      }
+    ]
+  },
+  "CCollapseTransition": {
+    "props": [
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Whether the content is there. It slides open from the top and closes the same way; while closed it is not rendered."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "What opens and closes."
+      }
+    ],
+    "types": []
   },
   "CConfigProvider": {
     "props": [
@@ -146,7 +532,248 @@
     ],
     "events": [],
     "slots": [
-      "default"
+      {
+        "name": "default",
+        "props": null,
+        "description": "The app, or the part of it that takes this theme and density."
+      }
+    ],
+    "types": []
+  },
+  "CDropdown": {
+    "props": [
+      {
+        "name": "options",
+        "type": "DropdownOption[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The commands: items, groups with a heading, dividers."
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The chosen key, for a dropdown that picks one of several (a sort order, a preset): its items become radio items with a tick on the chosen one. Bind with `v-model:value`; `null` is nothing chosen. Leave it out for a dropdown of plain commands."
+      },
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Open or closed, for an app that holds that state itself (in a store, or to keep the menu open while something else is open). Bind with `v-model:show`; left out, the dropdown keeps it."
+      },
+      {
+        "name": "placement",
+        "type": "\"bottom-start\" | \"bottom-end\"",
+        "values": [
+          "bottom-start",
+          "bottom-end"
+        ],
+        "default": "\"bottom-start\"",
+        "required": false,
+        "description": "Under the trigger, against its left (`bottom-start`) or right (`bottom-end`) edge. It flips above, and shifts along, when there is no room."
+      },
+      {
+        "name": "width",
+        "type": "string | number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "`'trigger'`: as wide as the trigger. A number of pixels or a CSS length: that width. Left out: at least 200 px, wider for long labels."
+      },
+      {
+        "name": "maxHeight",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The tallest the menu gets before it scrolls, in pixels."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name of the menu. Left out, the trigger's own text or label names it."
+      }
+    ],
+    "events": [
+      {
+        "name": "select",
+        "payload": "[key: string, item: DropdownItem]",
+        "description": "An item was chosen. Not emitted for a disabled one."
+      },
+      {
+        "name": "update:value",
+        "payload": "[key: string]",
+        "description": "`v-model:value`: the new value."
+      },
+      {
+        "name": "update:show",
+        "payload": "[show: boolean]",
+        "description": "`v-model:show`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The trigger: one element, a button usually. It gets the ARIA and the keys."
+      },
+      {
+        "name": "footer",
+        "props": "{ close: () => void; }",
+        "description": "Under the items: a note."
+      },
+      {
+        "name": "header",
+        "props": "{ close: () => void; }",
+        "description": "Above the items: a heading with an action, a filter field."
+      },
+      {
+        "name": "item",
+        "props": "{ option: DropdownItem; checked: boolean; }",
+        "description": "Content of an item in place of its label and description."
+      }
+    ],
+    "types": [
+      {
+        "name": "DropdownOption",
+        "description": "One entry of a dropdown's `options`.",
+        "alias": "DropdownItem | DropdownGroup | DropdownDivider"
+      },
+      {
+        "name": "DropdownItem",
+        "description": "A command in a dropdown.",
+        "fields": [
+          {
+            "name": "type",
+            "type": "'item'",
+            "required": false,
+            "description": "Left out: every entry without a `type` is an item."
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "Unique within the dropdown; `select` and `v-model:value` carry it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The command's name, as shown and read out. Typing its first letters jumps to it."
+          },
+          {
+            "name": "icon",
+            "type": "IconName",
+            "required": false,
+            "description": "Before the label."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "description": "A second, muted line under the label: what the choice means."
+          },
+          {
+            "name": "shortcut",
+            "type": "string",
+            "required": false,
+            "description": "A keyboard shortcut shown at the end of the row, such as `⌘K`. Shown only: the app binds it."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": "Shown but not chosen; the arrow keys pass over it."
+          },
+          {
+            "name": "danger",
+            "type": "boolean",
+            "required": false,
+            "description": "A destructive command, in red, put last by convention."
+          },
+          {
+            "name": "to",
+            "type": "RouteTo",
+            "required": false,
+            "description": "A page of the app: the item is a `RouterLink` to it."
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "required": false,
+            "description": "A setting the item turns on and off, such as \"Show full document\": the item is a checkbox, shows a tick while `true`, and the dropdown stays open when it is chosen. The app flips it on `select`."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "DropdownGroup",
+        "description": "Items under a heading.",
+        "fields": [
+          {
+            "name": "type",
+            "type": "'group'",
+            "required": true,
+            "description": "Marks a group."
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "Unique within the dropdown."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The heading, also the group's accessible name."
+          },
+          {
+            "name": "children",
+            "type": "DropdownItem[]",
+            "required": true,
+            "description": "The group's items."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "DropdownDivider",
+        "description": "A line between groups of items.",
+        "fields": [
+          {
+            "name": "type",
+            "type": "'divider'",
+            "required": true,
+            "description": "Marks a divider."
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "required": false,
+            "description": "Unique within the dropdown, if dividers are reordered."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
     ]
   },
   "CField": {
@@ -157,15 +784,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Visible label. Omit it only when the control is labelled some other way, and then say how — a field with no label is a bug, not a style."
-      },
-      {
-        "name": "required",
-        "type": "boolean",
-        "values": null,
-        "default": "false",
-        "required": false,
-        "description": "Marks the field required: an asterisk next to the label, and `aria-required` on the control."
+        "description": "What the control is for, above it. Its `<label>` names the control."
       },
       {
         "name": "hint",
@@ -173,15 +792,23 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Helper text under the control. Replaced by `error` when there is one, so the two never compete for the same space."
+        "description": "A short line under the control: the format, an example, a limit. The error takes its place while there is one."
       },
       {
         "name": "error",
-        "type": "string",
+        "type": "string | boolean",
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Error message. Its presence is what puts the field in an error state: the control gets an error border and `aria-invalid`, and this text is announced through `aria-describedby`."
+        "description": "What is wrong and how to fix it: \"Port must be 1–65535, got 70000\". While it is set, the label and the message turn red, the control gets a red frame and `aria-invalid`, and a screen reader is told. Set it on submit, or on blur for a format check; never on every keystroke. `true` marks the field wrong with the message from the `error` slot, for one that holds a link or a button."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Marks the field as required: an asterisk after the label (hidden from screen readers, which hear the control's own `required` instead)."
       },
       {
         "name": "id",
@@ -189,49 +816,264 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Id for the control. Generated when omitted, which is the normal case."
+        "description": "Id of the control; one is made up when left out."
       }
     ],
     "events": [],
     "slots": [
-      "default",
-      "hint",
-      "label"
-    ]
+      {
+        "name": "default",
+        "props": null,
+        "description": "The control: a `CInput`, a `CTextarea`, a `CSelect`."
+      },
+      {
+        "name": "error",
+        "props": null,
+        "description": "In place of the `error` text, for a message with a link or a button."
+      },
+      {
+        "name": "hint",
+        "props": null,
+        "description": "In place of the `hint` text."
+      },
+      {
+        "name": "label",
+        "props": null,
+        "description": "In place of the `label` text, for rich content."
+      },
+      {
+        "name": "label-end",
+        "props": null,
+        "description": "At the end of the label's line, outside the label: an action about the field, such as \"Generate\" or \"Forgot password?\"."
+      }
+    ],
+    "types": []
   },
-  "CFieldRow": {
+  "CFooter": {
     "props": [
       {
-        "name": "columns",
-        "type": "3 | 2",
+        "name": "links",
+        "type": "FooterLink[]",
         "values": null,
-        "default": "2",
+        "default": "[]",
         "required": false,
-        "description": "Number of columns on a wide enough row. Fields stack into one column when the row itself is narrow, regardless of this value."
+        "description": "The links row: About, Imprint, Privacy, Contact. An `href` opens in a new tab, a `to` is a page of the app, and a link with neither is a button that emits `select`."
+      },
+      {
+        "name": "linksLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Footer\"",
+        "required": false,
+        "description": "Accessible name of the links row."
+      },
+      {
+        "name": "markHref",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Where the CLYSO wordmark leads, such as the company's site."
+      },
+      {
+        "name": "markLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"CLYSO\"",
+        "required": false,
+        "description": "Accessible name of the wordmark when it is a link."
+      },
+      {
+        "name": "centered",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Everything in one centred column, the wordmark on top: for a page with no menu, such as sign-in. A phone always gets this layout."
+      }
+    ],
+    "events": [
+      {
+        "name": "select",
+        "payload": "[link: FooterLink]",
+        "description": "A link with neither `href` nor `to` was chosen."
+      }
+    ],
+    "slots": [
+      {
+        "name": "mark",
+        "props": null,
+        "description": "In place of the CLYSO wordmark."
+      },
+      {
+        "name": "meta",
+        "props": null,
+        "description": "The meta row under the links: the copyright, the address, the build. Each child is one item; the footer draws the rules between them."
+      }
+    ],
+    "types": [
+      {
+        "name": "FooterLink",
+        "description": "One link of the footer's links row.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": false,
+            "description": "Unique within the row; the label is used when left out."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The link's text, translated by the app."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": false,
+            "description": "An address outside the app (the company's site, the imprint); it opens in a new tab. The address may depend on the language: pass the one for the current locale."
+          },
+          {
+            "name": "to",
+            "type": "RouteTo",
+            "required": false,
+            "description": "A page of the app: a path or a named route."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
+    ]
+  },
+  "CHeader": {
+    "props": [
+      {
+        "name": "minimal",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "For signed-out pages (sign-in, first run): taller, with only the brand and what the `end` slot gives it."
+      },
+      {
+        "name": "menuLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Open menu\"",
+        "required": false,
+        "description": "Accessible name of the phone's menu button."
+      },
+      {
+        "name": "moreLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"More\"",
+        "required": false,
+        "description": "Accessible name of the phone's ⋮ button that opens the `sheet`."
       }
     ],
     "events": [],
     "slots": [
-      "default"
+      {
+        "name": "brand",
+        "props": null,
+        "description": "The brand, at the start: usually a `CLogo`."
+      },
+      {
+        "name": "end",
+        "props": "{ mobile: boolean; }",
+        "description": "Pushed to the end: switches, buttons, the account menu. `mobile` says the bar is on a phone, so the app shows there only what fits."
+      },
+      {
+        "name": "sheet",
+        "props": "{ close: () => void; }",
+        "description": "Phone only: what did not fit in the bar. When given, a ⋮ button at the end opens it as a panel under the bar; `close` shuts it."
+      },
+      {
+        "name": "start",
+        "props": "{ mobile: boolean; }",
+        "description": "After the brand."
+      }
+    ],
+    "types": []
+  },
+  "CIcon": {
+    "props": [
+      {
+        "name": "name",
+        "type": "IconName",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "An icon of the design-system set, or one the application added with `registerIcons`. A misspelled name is a type error."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\" | \"4xl\" | \"inherit\"",
+        "values": [
+          "md",
+          "sm",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl",
+          "4xl",
+          "inherit"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows and lists, `xl` 24 standalone, `2xl`–`4xl` (32, 40, 48) for the result icon of a card, a section or a page. `inherit` is 1em: as big as the text it sits in. Inside a button the button sizes it."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What the icon means, for assistive technology. Give it only when no text beside the icon says it; without it the icon is decorative and hidden from screen readers."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "types": [
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      }
     ]
   },
   "CInput": {
     "props": [
       {
         "name": "type",
-        "type": "\"number\" | \"text\" | \"email\" | \"password\" | \"search\" | \"tel\" | \"url\"",
+        "type": "\"search\" | \"text\" | \"password\"",
         "values": [
-          "number",
-          "text",
-          "email",
-          "password",
           "search",
-          "tel",
-          "url"
+          "text",
+          "password"
         ],
         "default": "\"text\"",
         "required": false,
-        "description": "Native input type. Restricted to the text-like ones: everything else has a dedicated component, because a date or a checkbox is not a styled text box."
+        "description": "`password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put \"Search\" on its Enter key; add `clearable` for a search that filters as you type. Numbers have their own input."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "values": [
+          "md",
+          "sm",
+          "lg",
+          "touch"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`md` follows the density. `sm` (30) for a filter in a toolbar or a field in a table row, `lg` (44) for a prominent single field, `touch` (44 or more) where a finger is the input."
       },
       {
         "name": "placeholder",
@@ -239,18 +1081,42 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Placeholder. Not a substitute for a label — it disappears on typing."
+        "description": "An example value, not an instruction, and never instead of a label."
       },
       {
-        "name": "disabled",
+        "name": "icon",
+        "type": "IconName",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "An icon at the start. A search field has the magnifier already."
+      },
+      {
+        "name": "clearable",
         "type": "boolean",
         "values": null,
         "default": "false",
         "required": false,
-        "description": ""
+        "description": "A button that empties the field, shown while it has a value."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Work on the value is running (a check on blur): a spinner at the end, in place of the clear button. It never blocks typing."
       },
       {
         "name": "readonly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Shown, focusable and copyable, but not editable: a key, an id."
+      },
+      {
+        "name": "disabled",
         "type": "boolean",
         "values": null,
         "default": "false",
@@ -263,7 +1129,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Marks the input invalid on its own, for use outside a `CField`. Inside one, the field's `error` prop already does this."
+        "description": "A red frame and `aria-invalid`, for a control outside a `CField`. Inside one, the field's `error` does this."
       },
       {
         "name": "label",
@@ -271,23 +1137,31 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Accessible name for an input used without a `CField`."
+        "description": "Accessible name for a control with no visible label: a filter in a toolbar. Inside a `CField`, its label names the control."
       },
       {
-        "name": "suffixLabel",
+        "name": "clearLabel",
         "type": "string",
         "values": null,
-        "default": "undefined",
+        "default": "\"Clear\"",
         "required": false,
-        "description": "Accessible name for the `suffix` slot. Passing it is what makes the suffix interactive: it becomes a real `<button>` and emits `suffix-click`. Without it the suffix is inert — correct for a unit (`GB`, `€`), wrong for a reveal or clear action. There is deliberately no way to get a clickable suffix without a name."
+        "description": "Accessible name of the clear button."
       },
       {
-        "name": "suffixDisabled",
-        "type": "boolean",
+        "name": "revealLabel",
+        "type": "string",
         "values": null,
-        "default": "false",
+        "default": "\"Show password\"",
         "required": false,
-        "description": "Disables the suffix button. Ignored when the suffix is inert."
+        "description": "Accessible name of the password's show button."
+      },
+      {
+        "name": "hideLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Hide password\"",
+        "required": false,
+        "description": "Accessible name of the password's hide button."
       },
       {
         "name": "modelValue",
@@ -301,27 +1175,110 @@
     "events": [
       {
         "name": "update:modelValue",
-        "payload": "[value: string]"
+        "payload": "[value: string]",
+        "description": "`v-model`: the new value."
       },
       {
-        "name": "suffix-click",
-        "payload": "[event: MouseEvent]"
+        "name": "clear",
+        "payload": "[]",
+        "description": "The clear button emptied the field."
       }
     ],
     "slots": [
-      "prefix",
-      "suffix"
+      {
+        "name": "actions",
+        "props": null,
+        "description": "Buttons of your own at the very end, after clear: a copy button, a stepper. They touch the clear button, as the built-in ones do."
+      },
+      {
+        "name": "prefix",
+        "props": null,
+        "description": "At the start, inside the box: a short text such as `https://`."
+      },
+      {
+        "name": "suffix",
+        "props": null,
+        "description": "At the end, inside the box, right after the value: a unit (`GB`) or a kbd hint (`⌘K`). Inert text; it comes before the clear button."
+      }
+    ],
+    "types": [
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      }
     ]
   },
-  "CTextarea": {
+  "CInputNumber": {
     "props": [
+      {
+        "name": "min",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The smallest value. The minus button stops there."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The largest value. The plus button stops there."
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "values": null,
+        "default": "1",
+        "required": false,
+        "description": "How much a button press or an arrow key changes the value. Page Up and Page Down change it by ten steps."
+      },
+      {
+        "name": "precision",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Decimal places. The value is rounded to them when the field is left, and shown with them (`1.50`). Left out, it follows `step`, `min` and `max`."
+      },
       {
         "name": "placeholder",
         "type": "string",
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": ""
+        "description": "An example value, shown while the field is empty."
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A button that empties the field, shown while it has a value."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "values": [
+          "md",
+          "sm",
+          "lg",
+          "touch"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`md` follows the density. `sm` (30) in a toolbar or a table row, `lg` (44) for a prominent field, `touch` where a finger is the input."
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Shown, focusable and copyable, but not editable."
       },
       {
         "name": "disabled",
@@ -332,28 +1289,1047 @@
         "description": ""
       },
       {
-        "name": "readonly",
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A red frame and `aria-invalid`, for a control outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a field with no visible label."
+      },
+      {
+        "name": "clearLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Clear\"",
+        "required": false,
+        "description": "Accessible name of the clear button."
+      },
+      {
+        "name": "decreaseLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Decrease\"",
+        "required": false,
+        "description": "Accessible name of the minus button."
+      },
+      {
+        "name": "increaseLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Increase\"",
+        "required": false,
+        "description": "Accessible name of the plus button."
+      },
+      {
+        "name": "modelValue",
+        "type": "number | null",
+        "values": null,
+        "default": "null",
+        "required": false,
+        "description": "The number, or `null` while the field is empty."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: number \\| null]",
+        "description": "`v-model`: the new value."
+      },
+      {
+        "name": "clear",
+        "payload": "[]",
+        "description": "The clear button emptied the field."
+      }
+    ],
+    "slots": [
+      {
+        "name": "suffix",
+        "props": null,
+        "description": "After the number, inside the box: its unit, such as `MB`."
+      }
+    ],
+    "types": []
+  },
+  "CLayout": {
+    "props": [
+      {
+        "name": "breakpoint",
+        "type": "number",
+        "values": null,
+        "default": "DEFAULT_MOBILE_BREAKPOINT",
+        "required": false,
+        "description": "Below this window width (768 by default, the design system's) the app takes its phone layout: the header sticks, the menu becomes a drawer and the bottom bar shows. Applies to `useViewport()` across the app too."
+      },
+      {
+        "name": "skipLinkLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Skip to content\"",
+        "required": false,
+        "description": "Text of the link a keyboard user meets first, which jumps over the top bar and the menu to the page. Translate it with the rest of the app."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "bottombar",
+        "props": null,
+        "description": "Phone only: a bar floating over the bottom of the page, usually a `CBottomBar`. The slot lets no taps through by itself: what goes in it sets `pointer-events: auto` on what should take them."
+      },
+      {
+        "name": "default",
+        "props": null,
+        "description": "The page."
+      },
+      {
+        "name": "footer",
+        "props": null,
+        "description": "Under the page, pushed to the bottom of the screen on a short page."
+      },
+      {
+        "name": "header",
+        "props": null,
+        "description": "The header, full width above everything."
+      },
+      {
+        "name": "sidebar",
+        "props": null,
+        "description": "The side menu. Leave it out for an app or a page with no menu."
+      }
+    ],
+    "types": []
+  },
+  "CLogo": {
+    "props": [
+      {
+        "name": "product",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The product's short name, in capitals as the design system sets it (`CES`), after the CLYSO wordmark and a rule. Leave it out for the wordmark alone, which then stands larger, in the brand colour."
+      },
+      {
+        "name": "wordmark",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Show the CLYSO wordmark. Off, the product's name stands alone. Below 360 px it is dropped anyway, to leave the product room."
+      },
+      {
+        "name": "to",
+        "type": "RouteTo",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Where the lockup leads, usually the app's home: a `RouterLink`."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Like `to`, for an address outside the app."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name of the link. Defaults to the visible text; say where it goes when that is not obvious (\"CLYSO, fleet overview\")."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "mark",
+        "props": null,
+        "description": "The product's 24 px mark, before its name."
+      }
+    ],
+    "types": [
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
+    ]
+  },
+  "CPageHeader": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The page's name: the one `<h1>` of the page."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One line under the title saying what the page is for."
+      },
+      {
+        "name": "breadcrumbs",
+        "type": "BreadcrumbItem[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The trail above the title. The `breadcrumbs` slot replaces it."
+      },
+      {
+        "name": "breadcrumbsLabel",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name of the trail."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "actions",
+        "props": null,
+        "description": "The page's buttons, on their own row under the title and its description, on the left, never to the right of the title: on a wide screen they would end up far from it, and on a laptop they wrap in odd places."
+      },
+      {
+        "name": "breadcrumbs",
+        "props": null,
+        "description": "Above the title, in place of the `breadcrumbs` prop."
+      },
+      {
+        "name": "description",
+        "props": null,
+        "description": "Under the description: the page's own descriptions, rich text."
+      },
+      {
+        "name": "media",
+        "props": null,
+        "description": "Before the title: an avatar or the object's icon."
+      },
+      {
+        "name": "status",
+        "props": null,
+        "description": "After the title, on its line: status tags."
+      }
+    ],
+    "types": [
+      {
+        "name": "BreadcrumbItem",
+        "description": "One step of the trail. The last one is the current page.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": false,
+            "description": "Unique within the trail; the label is used when left out."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The step's name as shown. Ignored while `loading`."
+          },
+          {
+            "name": "to",
+            "type": "RouteTo",
+            "required": false,
+            "description": "The page of this step: a path or a named route (`{ name: 'cluster', params: { id: 7 } }`). Left out, the step is plain text, for a level with no page of its own (\"S3 Management\")."
+          },
+          {
+            "name": "icon",
+            "type": "IconName",
+            "required": false,
+            "description": "Before the label."
+          },
+          {
+            "name": "pill",
+            "type": "boolean",
+            "required": false,
+            "description": "Drawn as a pill: the crumb that is the thing the page is about, such as the cluster in scope, so it is found at a glance."
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "description": "The label is still loading (an id resolving to a name): a placeholder."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      },
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      }
+    ]
+  },
+  "CRadio": {
+    "props": [
+      {
+        "name": "value",
+        "type": "ChoiceValue",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "What the group's `v-model` becomes when this radio is chosen."
+      },
+      {
+        "name": "disabled",
         "type": "boolean",
         "values": null,
         "default": "false",
         "required": false,
         "description": ""
       },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a radio with no text beside it."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The text beside the circle. Clicking it chooses the radio too."
+      }
+    ],
+    "types": [
+      {
+        "name": "ChoiceValue",
+        "description": "What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.",
+        "alias": "string | number | boolean"
+      }
+    ]
+  },
+  "CRadioGroup": {
+    "props": [
+      {
+        "name": "row",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Side by side, wrapping, instead of one under another."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Every choice in the group is off."
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Every choice in red and `aria-invalid`, for a group outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name of a group with no field label above it. Inside a `CField`, the field's label names the group."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The `name` the inputs share; one is made up when left out."
+      },
+      {
+        "name": "modelValue",
+        "type": "ChoiceValue | null",
+        "values": null,
+        "default": "null",
+        "required": false,
+        "description": "The value of the chosen radio, or `null` before one is chosen."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: ChoiceValue \\| null]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The choices: `CRadio` each."
+      }
+    ],
+    "types": [
+      {
+        "name": "ChoiceValue",
+        "description": "What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.",
+        "alias": "string | number | boolean"
+      }
+    ]
+  },
+  "CSelect": {
+    "props": [
+      {
+        "name": "options",
+        "type": "SelectEntry[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The values to pick from: options, and groups of them under a heading."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Shown while nothing is picked: what picking means, such as \"All clusters\"."
+      },
+      {
+        "name": "filterable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Typing in the field narrows the list to the options whose label or description holds the text. For a list longer than a screen."
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A button that empties the select to `null`. It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The options are on their way: a spinner in the field, a note in the list."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "values": [
+          "md",
+          "sm",
+          "lg",
+          "touch"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a select with no visible label: a filter in a toolbar. Inside a `CField`, its label names the select."
+      },
+      {
+        "name": "clearLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Clear\"",
+        "required": false,
+        "description": "Accessible name of the clear button."
+      },
+      {
+        "name": "modelValue",
+        "type": "SelectValue | null",
+        "values": null,
+        "default": "null",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: SelectValue \\| null]",
+        "description": "`v-model`: the new value."
+      },
+      {
+        "name": "clear",
+        "payload": "[]",
+        "description": "The clear button emptied the select."
+      }
+    ],
+    "slots": [
+      {
+        "name": "empty",
+        "props": "{ query: string; }",
+        "description": "The list has nothing to show; `query` is the filter text."
+      },
+      {
+        "name": "loading",
+        "props": null,
+        "description": "Beside the spinner while `loading`."
+      },
+      {
+        "name": "option",
+        "props": "{ option: SelectOption; selected: boolean; }",
+        "description": "Content of a row in place of its label and description: a status dot, an icon."
+      }
+    ],
+    "types": [
+      {
+        "name": "SelectEntry",
+        "description": "One entry of a select's `options`.",
+        "alias": "SelectOption | SelectGroup"
+      },
+      {
+        "name": "SelectValue",
+        "description": "What a `CSelect` option stands for in its `v-model`: an id, a name, a number.",
+        "alias": "string | number"
+      },
+      {
+        "name": "SelectOption",
+        "description": "One value to pick.",
+        "fields": [
+          {
+            "name": "type",
+            "type": "'option'",
+            "required": false,
+            "description": "Left out: every entry without a `type` is an option."
+          },
+          {
+            "name": "value",
+            "type": "SelectValue",
+            "required": true,
+            "description": "What `v-model` carries; unique within the select."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The value's name, as shown in the list and in the field. The filter and typing match it."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "description": "Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": "Shown but not picked; the arrow keys pass over it."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "SelectGroup",
+        "description": "Options under a heading.",
+        "fields": [
+          {
+            "name": "type",
+            "type": "'group'",
+            "required": true,
+            "description": "Marks a group."
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "Unique within the select."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The heading, also the group's accessible name."
+          },
+          {
+            "name": "children",
+            "type": "SelectOption[]",
+            "required": true,
+            "description": "The group's options."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
+  "CSidebar": {
+    "props": [
+      {
+        "name": "groups",
+        "type": "SidebarGroup[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The menu, as data: groups of rows, each with a label, an icon, a `to` or `href`, and an optional count. Hidden rows are left out, and so is a group with nothing left to show."
+      },
+      {
+        "name": "collapsed",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Folded to a rail of icons. Pointing at the rail, or tabbing into it, opens it over the page. Bind it with `v-model:collapsed` and store it yourself if it should survive a reload."
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Show the fold control at the foot. Turn it off for a menu that never folds, or when the app folds it from elsewhere (a button in the top bar bound to the same `collapsed`)."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Main\"",
+        "required": false,
+        "description": "Accessible name of the menu."
+      },
+      {
+        "name": "collapseLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Collapse\"",
+        "required": false,
+        "description": "The fold control's text while the menu is open."
+      },
+      {
+        "name": "expandLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Expand\"",
+        "required": false,
+        "description": "The fold control's text while the menu is folded."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Close menu\"",
+        "required": false,
+        "description": "Accessible name of the drawer's close button on a phone."
+      }
+    ],
+    "events": [
+      {
+        "name": "select",
+        "payload": "[item: SidebarItem]",
+        "description": "A row was chosen. Rows with neither `to` nor `href` only emit this."
+      },
+      {
+        "name": "update:collapsed",
+        "payload": "[collapsed: boolean]",
+        "description": "`v-model:collapsed`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "brand",
+        "props": null,
+        "description": "Phone only: the drawer's top row, beside the close button."
+      },
+      {
+        "name": "drawer-foot",
+        "props": null,
+        "description": "Phone only: the drawer's foot, where a desktop has the footer."
+      },
+      {
+        "name": "foot",
+        "props": "{ folded: boolean; }",
+        "description": "Under the groups, above the fold control: a version, a user card."
+      },
+      {
+        "name": "head",
+        "props": "{ folded: boolean; drawer: boolean; hold: (held: boolean) => void; }",
+        "description": "Above the groups: a scope or workspace switch, or on a phone a status row under the drawer's brand. `folded` says the menu is a rail (show only a tile), `drawer` that it is the phone drawer."
+      }
+    ],
+    "types": [
+      {
+        "name": "SidebarGroup",
+        "description": "A titled block of rows.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "Unique within the menu."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "description": "Leave it out for a group with no heading."
+          },
+          {
+            "name": "items",
+            "type": "SidebarItem[]",
+            "required": true,
+            "description": "The rows. A group with none left to show is left out."
+          },
+          {
+            "name": "hidden",
+            "type": "boolean",
+            "required": false,
+            "description": "Left out of the menu, rows and all."
+          },
+          {
+            "name": "pinned",
+            "type": "boolean",
+            "required": false,
+            "description": "Pushed to the foot of the menu: pages that belong to no scope."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "SidebarItem",
+        "description": "One row of the side menu.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "Unique within the menu."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The row's name as shown, and as read out."
+          },
+          {
+            "name": "icon",
+            "type": "IconName",
+            "required": false,
+            "description": "Before the label: it is all that shows when the menu is folded."
+          },
+          {
+            "name": "to",
+            "type": "RouteTo",
+            "required": false,
+            "description": "A route: rendered as vue-router's `RouterLink`."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": false,
+            "description": "An address outside the app: a plain `<a>`."
+          },
+          {
+            "name": "external",
+            "type": "boolean",
+            "required": false,
+            "description": "Open `href` in a new tab."
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "required": false,
+            "description": "Whether the row is the current page. Leave it out for a `to` row and the router decides, by `match`."
+          },
+          {
+            "name": "match",
+            "type": "'prefix' | 'exact'",
+            "required": false,
+            "description": "How a `to` row matches the current path: `prefix` (the default) also lights it on every page below it (`/clusters` on `/clusters/7`), `exact` only on its own. Give a root row (`/`) `exact`."
+          },
+          {
+            "name": "hidden",
+            "type": "boolean",
+            "required": false,
+            "description": "Left out of the menu: a page the user's role or the app's flags hide."
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "description": "A number at the end of the row. `plain` is a total (\"122 clusters\"); `chip` counts what waits for you (\"2 running tasks\"), is filled, and hides itself at 0."
+          },
+          {
+            "name": "countStyle",
+            "type": "'plain' | 'chip'",
+            "required": false,
+            "description": "`plain` (the default) or `chip`; see `count`."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
+    ]
+  },
+  "CSkeleton": {
+    "props": [
+      {
+        "name": "type",
+        "type": "\"block\" | \"text\" | \"round\"",
+        "values": [
+          "block",
+          "text",
+          "round"
+        ],
+        "default": "\"block\"",
+        "required": false,
+        "description": "`text`: lines of text. Each line takes the font size and line height of where the skeleton stands, so put it where the text will be and N lines are exactly as tall as N lines of that text: nothing moves when the text arrives. `block`: bars of a set size, for list rows, values, buttons, cards. `round`: an avatar."
+      },
+      {
+        "name": "repeat",
+        "type": "number",
+        "values": null,
+        "default": "1",
+        "required": false,
+        "description": "How many lines, bars or circles: as many as will arrive."
+      },
+      {
+        "name": "width",
+        "type": "SkeletonLength | SkeletonLength[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Width, a number of pixels or any CSS length. One value for every line or bar, or a list, one per line, for the ragged edge of a real paragraph (`[ '100%', '92%', '60%' ]`). Fills its place by default; `text` shortens its last line to 60 %. `round` ignores it: `height` is its size."
+      },
+      {
+        "name": "height",
+        "type": "SkeletonLength",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "`block`: the height of each bar, the height of the row it stands for. `round`: the diameter. `text` ignores it: the line height decides."
+      },
+      {
+        "name": "gap",
+        "type": "SkeletonLength",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "`block` and `round`: the space between bars, the same as between the rows that will arrive. `text` ignores it: the line height decides."
+      },
+      {
+        "name": "radius",
+        "type": "SkeletonLength",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "`block`: the corner radius, such as a pill's for a tag."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Loading\"",
+        "required": false,
+        "description": "Read out instead of the shapes, which screen readers skip."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "A shape of your own, when the content is more than lines or bars: lay out `CSkeleton`s inside as the content will be. Only the outer one is read out."
+      }
+    ],
+    "types": [
+      {
+        "name": "SkeletonLength",
+        "description": "A length: a number of pixels, or any CSS length (`'60%'`, `'2em'`).",
+        "alias": "number | string"
+      }
+    ]
+  },
+  "CSpinner": {
+    "props": [
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\" | \"inherit\"",
+        "values": [
+          "md",
+          "sm",
+          "lg",
+          "inherit"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`sm` (14) sits inside a button, `md` (20) beside a label or in a table cell, `lg` (40) stands alone in a panel, a page or an empty state. `inherit` is 1em: the spinner takes the place of an icon of the same font size, so nothing around it moves."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What is loading, for assistive technology. Give it only when no visible text beside the spinner says so: the spinner then becomes a status. Without it the spinner is decorative and hidden from screen readers."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "types": []
+  },
+  "CSwitch": {
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A red track and `aria-invalid`, for a switch outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a switch with no text beside it."
+      },
+      {
+        "name": "modelValue",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "On or off. A switch takes effect at once; a choice applied by a Save button is a checkbox."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: boolean]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The text after the switch. Clicking it flips the switch too."
+      }
+    ],
+    "types": []
+  },
+  "CTextarea": {
+    "props": [
       {
         "name": "rows",
         "type": "number",
         "values": null,
         "default": "3",
         "required": false,
-        "description": "Visible rows before scrolling. Below that the box uses its minimum height, which is set on the density scale rather than by row count."
+        "description": "How many lines it shows empty."
       },
       {
-        "name": "resizable",
+        "name": "maxRows",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Grow with the text up to this many lines, then scroll. Left out, the height is fixed at `rows` and the user can drag it taller."
+      },
+      {
+        "name": "mono",
         "type": "boolean",
         "values": null,
-        "default": "true",
+        "default": "false",
         "required": false,
-        "description": "Whether the user may drag the box taller. Vertical only — horizontal resizing breaks the layout it sits in."
+        "description": "The code face, for pasted config, YAML, CSV or commands; no spell check."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "An example value, not an instruction, and never instead of a label."
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Shown, focusable and copyable, but not editable."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": ""
       },
       {
         "name": "invalid",
@@ -361,7 +2337,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Marks the textarea invalid on its own, for use outside a `CField`."
+        "description": "A red frame and `aria-invalid`, for a control outside a `CField`."
       },
       {
         "name": "label",
@@ -369,7 +2345,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Accessible name for a textarea used without a `CField`."
+        "description": "Accessible name for a control with no visible label."
       },
       {
         "name": "modelValue",
@@ -383,9 +2359,11 @@
     "events": [
       {
         "name": "update:modelValue",
-        "payload": "[value: string]"
+        "payload": "[value: string]",
+        "description": "`v-model`: the new value."
       }
     ],
-    "slots": []
+    "slots": [],
+    "types": []
   }
 }

@@ -1,8 +1,21 @@
 <script setup lang="ts">
+  import { computed } from 'vue';
+  import {
+    CField,
+    CInput,
+    CInputNumber,
+    CSelect,
+    CSwitch,
+    type SelectOption,
+  } from '../../src';
   import { controlKind, type PropMeta } from '../api';
   import DevText from './DevText.vue';
 
-  defineProps<{ props: PropMeta[] }>();
+  const properties = defineProps<{ props: PropMeta[] }>();
+
+  const editable = computed(() =>
+    properties.props.filter((prop) => controlKind(prop) !== 'none'),
+  );
 
   const state = defineModel<Record<string, unknown>>({ required: true });
 
@@ -10,147 +23,105 @@
     state.value = { ...state.value, [name]: value };
   }
 
-  function onText(name: string, event: Event): void {
-    set(name, (event.target as HTMLInputElement).value);
+  function optionsOf(prop: PropMeta): SelectOption[] {
+    return (prop.values ?? []).map((value) => ({ value, label: value }));
   }
 
-  function onNumber(name: string, event: Event): void {
-    const raw = (event.target as HTMLInputElement).value;
-
-    set(name, raw === '' ? undefined : Number(raw));
+  function numberOf(value: unknown): number | null {
+    return typeof value === 'number' ? value : null;
   }
 </script>
 
 <template>
   <div class="panel">
-    <label
-      v-for="prop in props"
+    <CField
+      v-for="prop in editable"
+      :id="`prop-${prop.name}`"
       :key="prop.name"
       class="panel__field"
-      :title="prop.description"
     >
-      <span class="panel__label">
+      <template #label>
         {{ prop.name }}
         <span class="panel__type">{{ prop.type }}</span>
-      </span>
+      </template>
 
-      <select
-        v-if="controlKind(prop) === 'select'"
-        class="panel__control"
-        :value="state[prop.name]"
-        @change="set(prop.name, ($event.target as HTMLSelectElement).value)"
-      >
-        <option
-          v-for="value in prop.values ?? []"
-          :key="value"
-          :value="value"
-        >
-          {{ value }}
-        </option>
-      </select>
-
-      <input
-        v-else-if="controlKind(prop) === 'switch'"
-        type="checkbox"
-        class="panel__switch"
-        :checked="Boolean(state[prop.name])"
-        @change="set(prop.name, ($event.target as HTMLInputElement).checked)"
-      />
-
-      <input
-        v-else-if="controlKind(prop) === 'number'"
-        type="number"
-        class="panel__control"
-        :value="state[prop.name] ?? ''"
-        @input="onNumber(prop.name, $event)"
-      />
-
-      <input
-        v-else
-        type="text"
-        class="panel__control"
-        :value="state[prop.name] ?? ''"
-        @input="onText(prop.name, $event)"
-      />
-
-      <span
+      <template
         v-if="prop.description"
-        class="panel__hint"
+        #hint
       >
-        <DevText :text="prop.description" />
-      </span>
-    </label>
+        <span
+          class="panel__hint"
+          :title="prop.description"
+        >
+          <DevText :text="prop.description" />
+        </span>
+      </template>
+
+      <CSelect
+        v-if="controlKind(prop) === 'select'"
+        size="sm"
+        :options="optionsOf(prop)"
+        :model-value="(state[prop.name] as string | undefined) ?? null"
+        @update:model-value="set(prop.name, $event ?? undefined)"
+      />
+
+      <CSwitch
+        v-else-if="controlKind(prop) === 'switch'"
+        class="panel__switch"
+        :model-value="Boolean(state[prop.name])"
+        @update:model-value="set(prop.name, $event)"
+      />
+
+      <CInputNumber
+        v-else-if="controlKind(prop) === 'number'"
+        size="sm"
+        :model-value="numberOf(state[prop.name])"
+        @update:model-value="set(prop.name, $event ?? undefined)"
+      />
+
+      <CInput
+        v-else
+        size="sm"
+        :model-value="String(state[prop.name] ?? '')"
+        @update:model-value="set(prop.name, $event)"
+      />
+    </CField>
   </div>
 </template>
 
 <style scoped>
   /*
-   * Deliberately native controls. The playground is where the library's own
-   * components are judged, so its chrome must not be built from the thing
-   * under test — a broken CInput would take the panel down with it.
+   * Each prop is a CField: its name and type are the label, its description
+   * the hint. The playground is built from the library it shows.
    */
   .panel {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
     gap: var(--space-4);
   }
 
-  .panel__field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
+  .panel__switch {
+    align-self: flex-start;
+    min-height: var(--inp-h-sm);
   }
 
-  .panel__label {
-    display: flex;
-    gap: var(--space-2);
-    align-items: baseline;
-    font-family: var(--font-sans);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--fg-1);
-  }
-
-  .panel__type {
+  /* A long type is cut to the line; the hint below has it whole. */
+  .panel__field :deep(.c-field__label) {
     overflow: hidden;
-    font-family: var(--font-mono);
-    font-size: var(--fs-tiny);
-    font-weight: 400;
-    color: var(--fg-3);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .panel__control {
-    height: 30px;
-    padding: 0 8px;
-    font-family: var(--font-sans);
-    font-size: var(--fs-sm);
-    color: var(--fg-1);
-    background: var(--input-bg-subtle);
-    border: var(--bw-hair) solid var(--input-border);
-    border-radius: var(--radius-sm);
-  }
-
-  .panel__control:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-
-  .panel__switch {
-    width: 16px;
-    height: 16px;
-    margin: 6px 0;
-    accent-color: var(--primary);
+  .panel__type {
+    margin-left: var(--space-1);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: var(--fg-3);
   }
 
   .panel__hint {
     display: -webkit-box;
     overflow: hidden;
-    font-size: var(--fs-2xs);
-    line-height: 1.4;
-    color: var(--fg-3);
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
   }

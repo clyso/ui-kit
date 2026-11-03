@@ -1,0 +1,144 @@
+import DropdownDemo from '../previews/DropdownDemo.vue';
+import type { ComponentDemo } from '../types';
+
+export const cDropdownDemo: ComponentDemo = {
+  name: 'CDropdown',
+  summary:
+    "A list of commands opened from a button: a row's actions, the account menu, a sort order. The trigger is any element in the default slot; the dropdown gives it the ARIA and the keys. ↑ ↓ move, Home and End jump, typing a label's first letters finds it, Enter or Space runs it, Esc and Tab close and give the focus back to the trigger.",
+  component: DropdownDemo,
+  playgroundProps: {
+    options: [
+      { key: 'migrate', label: 'Run migration', icon: 'play', shortcut: '⌘R' },
+      { key: 'test', label: 'Test connection', icon: 'plug' },
+      { type: 'divider' },
+      { key: 'delete', label: 'Delete cluster', icon: 'trash', danger: true },
+    ],
+  },
+  examples: [
+    {
+      title: 'Commands',
+      description:
+        'Related items together, a leading icon where it helps, a shortcut at the end (shown only: the app binds it), a divider before the destructive item, which goes last and in red. A disabled item is shown and passed over by the keys.',
+      items: [
+        {
+          // The trigger, shown in the code; the example draws its own.
+          children: '<CButton>Actions</CButton>',
+          props: {
+            label: 'Cluster actions',
+            options: [
+              {
+                key: 'migrate',
+                label: 'Run migration',
+                icon: 'play',
+                shortcut: '⌘R',
+              },
+              { key: 'test', label: 'Test connection', icon: 'plug' },
+              { key: 'bucket', label: 'Add bucket', icon: 'plus' },
+              { type: 'divider' },
+              { key: 'edit', label: 'Edit settings', icon: 'edit' },
+              {
+                key: 'export',
+                label: 'Export config',
+                icon: 'export',
+                disabled: true,
+              },
+              { type: 'divider' },
+              {
+                key: 'delete',
+                label: 'Delete cluster',
+                icon: 'trash',
+                danger: true,
+              },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      title: "A row's overflow",
+      description:
+        'A ghost icon button, named for the row it acts on. `placement="bottom-end"` lines the menu up with the button\'s right edge, at the end of a row.',
+      items: [
+        {
+          // The trigger, shown in the code; the example draws its own.
+          children:
+            '<CButton variant="ghost" icon="more-vertical" label="More actions for johndoe" />',
+          props: {
+            trigger: 'More actions for johndoe',
+            triggerVariant: 'ghost',
+            triggerIcon: 'more-vertical',
+            iconOnly: true,
+            placement: 'bottom-end',
+            options: [
+              { key: 'keys', label: 'Rotate keys' },
+              { key: 'quota', label: 'Edit quota' },
+              { type: 'divider' },
+              { key: 'remove', label: 'Remove user', danger: true },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      title: 'One of several',
+      description:
+        'With `v-model:value` the items are radio items and the chosen one is ticked; picking another sets it and closes. A second line under the label (`description`) says what a choice means.',
+      items: [
+        {
+          // The trigger, shown in the code; the example draws its own.
+          children: '<CButton>Preset: Small objects</CButton>',
+          props: {
+            trigger: 'Preset: Small objects',
+            value: 'small',
+            width: 280,
+            options: [
+              {
+                key: 'small',
+                label: 'Small objects',
+                description: '4 KiB, 64 threads',
+              },
+              {
+                key: 'large',
+                label: 'Large objects',
+                description: '4 MiB, 16 threads',
+              },
+              {
+                key: 'mixed',
+                label: 'Mixed',
+                description: '70 % small, 30 % large',
+              },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      title: 'Groups and toggles',
+      description:
+        'A group has a heading that also names it for a screen reader. An item with `checked` is a toggle: it shows a tick while on and the menu stays open, so several can be flipped. A note can go under the items (`footer` slot).',
+      items: [
+        {
+          // The trigger, shown in the code; the example draws its own.
+          children: '<CButton>View</CButton>',
+          props: {
+            trigger: 'View',
+            footer: 'Saved for this browser',
+            options: [
+              {
+                type: 'group',
+                key: 'show',
+                label: 'Show',
+                children: [
+                  { key: 'full', label: 'Full document', checked: false },
+                  { key: 'defaults', label: 'Default values', checked: true },
+                ],
+              },
+              { type: 'divider' },
+              { key: 'copy', label: 'Copy YAML', icon: 'copy', shortcut: '⌘C' },
+            ],
+          },
+        },
+      ],
+    },
+  ],
+};

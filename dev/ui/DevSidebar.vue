@@ -1,57 +1,111 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { MENU } from '../registry';
+  import { CInput } from '../../src';
+  import { GUIDES, GUIDE_PREFIX } from '../guides';
+  import { MENU, PROGRESS } from '../registry';
   import { navigate, route } from '../router';
 
   const filter = ref('');
 
-  const items = computed(() =>
-    MENU.filter((item) =>
-      item.name.toLowerCase().includes(filter.value.toLowerCase()),
-    ),
+  // Every planned component, done or not: a component with no page yet is
+  // greyed out in its group, so the menu shows how far the library is.
+  const groups = computed(() =>
+    MENU.map((group) => ({
+      ...group,
+      done: group.items.filter((item) => item.hasDemo).length,
+      items: group.items.filter((item) =>
+        item.name.toLowerCase().includes(filter.value.toLowerCase()),
+      ),
+    })).filter((group) => group.items.length > 0),
   );
-
-  const ready = computed(() => items.value.filter((item) => item.hasDemo));
-  const pending = computed(() => items.value.filter((item) => !item.hasDemo));
 </script>
 
 <template>
   <nav class="side">
-    <input
+    <CInput
       v-model="filter"
-      type="search"
       class="side__filter"
-      placeholder="Filter components"
-      aria-label="Filter components"
+      type="search"
+      size="sm"
+      clearable
+      placeholder="Button"
+      label="Filter components"
     />
 
-    <p class="side__group">Playground</p>
+    <template v-if="!filter">
+      <p class="side__group">Guides</p>
 
-    <button
-      v-for="item in ready"
-      :key="item.name"
-      type="button"
-      class="side__item"
-      :class="{ 'side__item--active': route === item.name }"
-      @click="navigate(item.name)"
-    >
-      {{ item.name }}
-    </button>
+      <button
+        v-for="item in GUIDES"
+        :key="item.slug"
+        type="button"
+        class="side__item"
+        :class="{ 'side__item--active': route === GUIDE_PREFIX + item.slug }"
+        @click="navigate(GUIDE_PREFIX + item.slug)"
+      >
+        {{ item.title }}
+      </button>
+    </template>
 
     <p
-      v-if="pending.length"
-      class="side__group"
+      v-if="!filter"
+      class="side__progress"
     >
-      No demo yet
+      <span class="side__progress-bar"
+        ><span
+          class="side__progress-fill"
+          :style="{ width: `${(PROGRESS.done / PROGRESS.total) * 100}%` }"
+        ></span
+      ></span>
+      {{ PROGRESS.done }} of {{ PROGRESS.total }} components done
     </p>
 
-    <span
-      v-for="item in pending"
-      :key="item.name"
-      class="side__item side__item--muted"
+    <template
+      v-for="group in groups"
+      :key="group.title"
     >
-      {{ item.name }}
-    </span>
+      <p class="side__group">
+        {{ group.title }}
+        <span class="side__count"
+          >{{ group.done }}/{{
+            MENU.find((entry) => entry.title === group.title)?.items.length
+          }}</span
+        >
+      </p>
+
+      <template
+        v-for="item in group.items"
+        :key="item.name"
+      >
+        <button
+          v-if="item.hasDemo"
+          type="button"
+          class="side__item"
+          :class="{ 'side__item--active': route === item.name }"
+          @click="navigate(item.name)"
+        >
+          <span
+            class="side__mark side__mark--done"
+            aria-hidden="true"
+          ></span>
+          {{ item.name }}
+        </button>
+
+        <span
+          v-else
+          class="side__item side__item--muted"
+          title="Not built yet"
+          aria-disabled="true"
+        >
+          <span
+            class="side__mark"
+            aria-hidden="true"
+          ></span>
+          {{ item.name }}
+          <span class="side__sr">, not built yet</span>
+        </span>
+      </template>
+    </template>
   </nav>
 </template>
 
@@ -70,20 +124,7 @@
   }
 
   .side__filter {
-    height: 30px;
     margin-bottom: var(--space-3);
-    padding: 0 8px;
-    font-family: var(--font-sans);
-    font-size: var(--fs-sm);
-    color: var(--fg-1);
-    background: var(--input-bg-subtle);
-    border: var(--bw-hair) solid var(--input-border);
-    border-radius: var(--radius-sm);
-  }
-
-  .side__filter:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
   }
 
   .side__group {
@@ -96,7 +137,9 @@
   }
 
   .side__item {
-    display: block;
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
     padding: 5px 8px;
     font-family: var(--font-sans);
     font-size: var(--fs-sm);
@@ -128,5 +171,83 @@
   .side__item--muted:hover {
     color: var(--fg-disabled);
     background: transparent;
+  }
+
+  /* Phone: a block of wrapping names above the page, not a column beside it. */
+  @media (max-width: 767px) {
+    .side {
+      position: static;
+      flex-flow: row wrap;
+      gap: 2px var(--space-1);
+      width: auto;
+      height: auto;
+      padding: var(--space-3) var(--space-4);
+      overflow: visible;
+      border-right: none;
+      border-bottom: var(--bw-hair) solid var(--border);
+    }
+
+    .side__filter,
+    .side__group {
+      flex: 1 0 100%;
+    }
+
+    .side__group {
+      margin: var(--space-2) 0 0;
+    }
+  }
+
+  .side__progress {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: var(--space-2) 0 0;
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
+  }
+
+  .side__progress-bar {
+    display: block;
+    height: 4px;
+    overflow: hidden;
+    background: var(--bg-deep);
+    border-radius: var(--radius-pill);
+  }
+
+  .side__progress-fill {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+  }
+
+  .side__count {
+    float: right;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--fg-3);
+  }
+
+  /* Done: a filled dot. Not built yet: an empty ring, greyed out. */
+  .side__mark {
+    flex: none;
+    box-sizing: border-box;
+    width: 7px;
+    height: 7px;
+    border: var(--bw-hair) solid var(--fg-disabled);
+    border-radius: 50%;
+  }
+
+  .side__mark--done {
+    background: var(--success);
+    border-color: var(--success);
+  }
+
+  .side__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>

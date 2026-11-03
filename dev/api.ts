@@ -18,15 +18,41 @@ export interface PropMeta {
 export interface EventMeta {
   name: string;
   payload: string;
+  description: string;
+}
+
+export interface SlotMeta {
+  name: string;
+  /** What a scoped slot hands its content, or null for a plain one. */
+  props: string | null;
+  description: string;
+}
+
+export interface TypeFieldMeta {
+  name: string;
+  type: string;
+  required: boolean;
+  description: string;
+}
+
+/** A library type the component's API names, with what it holds. */
+export interface TypeMeta {
+  name: string;
+  description: string;
+  /** An interface's fields, or null for a type alias. */
+  fields: TypeFieldMeta[] | null;
+  /** A type alias's definition, or null for an interface. */
+  alias: string | null;
 }
 
 export interface ComponentApi {
   props: PropMeta[];
   events: EventMeta[];
-  slots: string[];
+  slots: SlotMeta[];
+  types: TypeMeta[];
 }
 
-export const API = raw as Record<string, ComponentApi>;
+export const API = raw as unknown as Record<string, ComponentApi>;
 
 /** `"secondary"` -> `secondary`, `false` -> false, `undefined` -> undefined. */
 export function parseDefault(value: string | null): unknown {
@@ -51,14 +77,25 @@ export function defaultState(name: string): Record<string, unknown> {
   return state;
 }
 
-export type ControlKind = 'select' | 'switch' | 'number' | 'text';
+export type ControlKind = 'select' | 'switch' | 'number' | 'text' | 'none';
 
 export function controlKind(prop: PropMeta): ControlKind {
   if (prop.values) {
     return 'select';
   }
 
-  if (prop.type.includes('boolean')) {
+  // A list or an object has no field to type it in; the examples show it.
+  const members = prop.type.split('|').map((part) => part.trim());
+  const isStructure = (part: string) =>
+    part.endsWith('[]') || part.startsWith('{') || part.startsWith('Record<');
+
+  if (members.every(isStructure)) {
+    return 'none';
+  }
+
+  // `string | boolean` (a field's error) is typed: the text is the value
+  // worth trying, `true` alone needs the slot.
+  if (prop.type.includes('boolean') && !members.includes('string')) {
     return 'switch';
   }
 
