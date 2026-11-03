@@ -1,0 +1,89 @@
+# Getting started
+
+`@clyso/ui-kit` is the Vue 3 component library of the CLYSO design system. It
+has one peer dependency, Vue 3.5 or newer, and no UI framework underneath.
+
+## Install
+
+```bash
+yarn add @clyso/ui-kit
+```
+
+## Set up
+
+Import the stylesheet once, at the application entry point. It carries the
+fonts, the palette for all three themes, the density scale and the
+component-level tokens.
+
+```ts
+// main.ts
+import { createApp } from 'vue';
+import '@clyso/ui-kit/styles';
+import App from './App.vue';
+
+createApp(App).mount('#app');
+```
+
+Wrap the application in `CConfigProvider`. It sets `data-theme` and
+`data-density` on `<html>`, which is how every component, including the ones
+rendered outside your component tree such as modals and tooltips, picks up the
+theme.
+
+```vue
+<script setup lang="ts">
+  import { CConfigProvider } from '@clyso/ui-kit';
+</script>
+
+<template>
+  <CConfigProvider>
+    <RouterView />
+  </CConfigProvider>
+</template>
+```
+
+With no props it restores the visitor's stored choice, or follows the system:
+more contrast means `hc`, dark mode means `dark`, otherwise `light`.
+
+## Use a component
+
+Every component is a named export. Import only what a file uses:
+
+```vue
+<script setup lang="ts">
+  import { CButton } from '@clyso/ui-kit';
+</script>
+
+<template>
+  <CButton
+    variant="primary"
+    icon="add"
+    @click="addCluster"
+  >
+    Add cluster
+  </CButton>
+</template>
+```
+
+Buttons that navigate take `to` (vue-router's `RouterLink`, so the router has
+to be installed) or `href`.
+
+## Where to look things up
+
+- **The playground** (`yarn dev` in this repository) shows every component in
+  every state, with the code for each example. Switch theme and density in its
+  header.
+- **`COMPONENTS.md`** lists every component with its props, events and slots,
+  and every icon name. It is generated from the sources, so it is never out of
+  date. Point your editor's assistant at it.
+- **The other guides**: [Themes and density](theming.md) and [Icons](icons.md).
+
+## Two Vue apps on one page
+
+Ids come from Vue's `useId()`, whose counter is per app. Two apps mounted on the
+same page generate the same ids, and a `<label for>` can end up pointing at the
+wrong input. If you mount more than one app, embedding a widget into someone
+else's page for instance, give each a distinct prefix:
+
+```ts
+app.config.idPrefix = 'chorus';
+```

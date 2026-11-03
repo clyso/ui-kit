@@ -6,12 +6,10 @@ you are most likely to get wrong.
 
 ## Where you are
 
-`v2/` is its own project — own `package.json`, own `node_modules`, own lockfile.
-Run every command from here, never from the repository root, which holds v1.
-
-v1 (root `src/`) wraps Naive UI and is being replaced. Do not copy patterns from
-it: its `CButton` passes 30 Naive UI props straight through, and undoing exactly
-that is why v2 exists.
+This repository is v2 of `@clyso/ui-kit`. v1 lives in `clyso/clyso-ui-kit`,
+wraps Naive UI and is being replaced. Do not copy patterns from it: its
+`CButton` passes 30 Naive UI props straight through, and undoing exactly that
+is why v2 exists.
 
 ## Before writing code
 
@@ -35,10 +33,17 @@ the density scale (`--d-*`). Never semantic tokens, never primitives. Writing
 
 `src/tokens/colors_and_type.css` is vendored — never edit it.
 
+## Things that open in place
+
+Anything that opens and closes in the flow of the page — a field's message, a
+"Show details" block, a panel under a toggle, the playground's code and props,
+the phone header's sheet — appears through `CCollapseTransition`, never a bare
+`v-if`: the height slides, so what is below moves instead of jumping. Floating
+things (a dropdown, a tooltip, a modal) are not in the flow and use their own
+motion.
+
 ## Commits
 
-`chore(v2):` or `docs(v2):` — never `feat` and never `fix`. Both trigger the
-root semantic-release, which would publish a new **v1** from v2 work.
 Conventional Commits, `git commit -s`.
 
 Everything written into this repository is English, whatever the language of the

@@ -5,24 +5,32 @@ The one document for working on this library.
 | File | What it is |
 |---|---|
 | `DEVELOPMENT.md` | this — pipeline, rules, status |
-| `README.md` | for the consumer of the package: install, theming, density |
+| `README.md` | the front page: what the package is, links to the guides |
+| `docs/*.md` | guides for the consumer, on what spans the whole kit: getting started, themes and density, icons. How one component behaves goes on its own playground page, not here. Also shown in the playground under Guides; a new guide is added to `ORDER` in `dev/guides.ts` |
 | `COMPONENTS.md` | generated from JSDoc by `yarn docs:components`. Never edited by hand |
 | `CLAUDE.md` | rules for the agent, loaded automatically |
 | `src/tokens/VENDORED.md` | how the vendored token files are updated |
-| `dev/` | the playground: `yarn dev`, one page per component with editable props |
+| `dev/` | the playground: `yarn dev`, one page per component, every page the same: Playground (editable props; a frame for a whole-screen component), examples, API |
 
 Design system: Claude Design project `the CLYSO design system`
-("My Design System"). It is the source of truth for every value. Specs are the
-`preview/*.html` pages; real values are in `preview/_lib.css`.
-
-Run every command from `v2/`, never from the repository root (that is v1).
+("My Design System"). It is the source of truth for every value. Start at
+`preview/library.html`, the index. Specs are the component pages in its
+Components group; real values are in `preview/_lib.css` and
+`colors_and_type.css`. Every design-system change since the fork (base v0.4.3)
+is logged in `preview/divergence.html`. Read that log to see what changed since
+the last vendoring.
 
 ---
 
 ## 1. Pipeline for one component
 
-1. **Spec.** Read the component in the design system: its `preview/*.html`
-   block, and `preview/_lib.css` for the values. Prose is not a spec.
+1. **Spec.** Read the component in the design system: its section on the
+   component page (the `cmp-head` description and the `cmp-cases` list are the
+   behaviour spec), `preview/_lib.css` for the values, and its rows in
+   `preview/divergence.html` for recent decisions. Each component lives on
+   exactly one page; other pages only reuse it. Check what it is composed of
+   (a select uses the input's box, the command palette is input + menu) and
+   build those parts first.
 2. **Tokens.** Anything that differs per theme goes to `src/tokens/components.css`
    as `--<abbr>-*`, derived from semantic tokens. The component itself never
    names a theme.
@@ -42,8 +50,8 @@ Run every command from `v2/`, never from the repository root (that is v1).
    either is stale, and nothing regenerates them for you.
 8. **Status.** Mark the row in §5. Put any question the design system has to
    answer in §6 — not in a code comment.
-9. **Verify.** `yarn lint && yarn lint:types && yarn test:unit --run && yarn build && yarn tokens:check`
-10. **Commit.** `git commit -s -m "chore(v2): add CX"`. Never `feat` — see §3.
+9. **Verify.** `yarn lint && yarn lint:types && yarn test && yarn build && yarn tokens:check`
+10. **Commit.** `git commit -s -m "feat: add CX"`.
 
 ## 2. Definition of done
 
@@ -113,11 +121,7 @@ spinner is a guess). Take the values from it, not the API.
   value is fixed in the design system, not here.
 - **English only** — code, comments, docs, dev-page labels, script output,
   commit messages. The language of the conversation does not change this.
-- **`chore(v2):` or `docs(v2):` for commits — never `feat`, never `fix`.** Both
-  of those trigger semantic-release at the repository root, which would publish
-  a new **v1** from v2 work; `feat` a minor, `fix` a patch. Until `.releaserc`
-  gains a rule ignoring the `v2` scope, the type is the only guard. Conventional
-  Commits, `Signed-off-by` (`git commit -s`).
+- **Conventional Commits, `Signed-off-by`** (`git commit -s`).
 
 ## 7. Pitfalls
 
@@ -125,7 +129,7 @@ Facts that cost time once and are not visible in the code.
 
 - **A container query never matches the element that declares
   `container-type`.** It resolves against the nearest *ancestor* container.
-  `CFieldRow` sets both on itself, so its columns never apply — the container
+  An element that sets both on itself never gets its columns — the container
   has to move to a wrapper. Verified in Chrome.
 - **`useId()` counts per app instance.** Two apps on one page produce colliding
   ids and a `<label for>` pointing at the wrong input. Consumers set
@@ -157,8 +161,7 @@ Facts that cost time once and are not visible in the code.
 - **Vite 8 wants `import.meta.dirname`**, not `__dirname`.
 - **`stylelint-config-recommended-vue@2` pulls the SCSS config** as a peer —
   plain `stylelint-config-recommended` plus `postcss-html` via `overrides`.
-- **`v2/` is its own Yarn project** — own lockfile, own Yarn binary. Renaming
-  the package needs `yarn install`, or every script fails with
+- **Renaming the package** needs `yarn install`, or every script fails with
   `Package for @clyso/ui-kit@workspace:. not found`.
 - **Vue puts the scope attribute on a child component's root element**, so
   `:deep()` is unnecessary to reach it.
