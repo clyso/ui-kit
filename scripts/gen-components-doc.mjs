@@ -311,6 +311,23 @@ function eventDocs(path) {
       : '');
 }
 
+// A generic component's props typed by its parameter read as the parameter's
+// constraint: `T` alone tells a reader nothing.
+function genericBounds(path) {
+  const generic = readFileSync(path, 'utf8').match(
+    /<script[^>]*\sgeneric="([^"]+)"/,
+  )?.[1];
+  const bounds = new Map();
+
+  for (const [, param, bound] of (generic ?? '').matchAll(
+    /(\w+)\s+extends\s+([^,=]+)/g,
+  )) {
+    bounds.set(param, bound.trim());
+  }
+
+  return bounds;
+}
+
 // What a scoped slot hands its content, or null for a plain one.
 function slotProps(type) {
   const text = type?.trim() ?? '';
@@ -323,6 +340,15 @@ function slotProps(type) {
 const sections = componentFiles.map(({ name, path }) => {
   const meta = checker.getComponentMeta(path);
   const describeEvent = eventDocs(path);
+  const bounds = genericBounds(path);
+
+  meta.props.forEach((prop) => {
+    const bare = prop.type.replace(/\s*\|\s*undefined$/, '').trim();
+
+    if (bounds.has(bare)) {
+      prop.type = bounds.get(bare);
+    }
+  });
 
   meta.events.forEach((event) => {
     event.description = describeEvent(event);

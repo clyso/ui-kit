@@ -1,14 +1,14 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
   import { CButton, CField, CSelect, type SelectValue } from '../../../src';
-  import { REGIONS } from '../regions';
+  import { CITIES } from '../select-data';
 
-  const region = ref<SelectValue | null>(null);
+  const city = ref<SelectValue | null>(null);
   const tried = ref(false);
 
   const error = computed(() =>
-    tried.value && region.value === null
-      ? 'Pick a region before continuing.'
+    tried.value && city.value === null
+      ? 'Choose where the data lives.'
       : undefined,
   );
 </script>
@@ -19,15 +19,15 @@
     @submit.prevent="tried = true"
   >
     <CField
-      label="Primary region"
-      hint="Where the bucket’s primary copy lives."
+      label="Data location"
+      hint="The bucket’s data stays in this city."
       :error="error"
       required
     >
       <CSelect
-        v-model="region"
-        :options="REGIONS"
-        placeholder="Select a region"
+        v-model="city"
+        :options="CITIES"
+        placeholder="Choose a city"
       />
     </CField>
 

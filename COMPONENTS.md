@@ -386,24 +386,29 @@ Types: [`ChoiceValue`](#choicevalue)
 | `options` | `SelectEntry[]` | — | yes | The values to pick from: options, and groups of them under a heading. |
 | `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "All clusters". |
 | `filterable` | `boolean` | `false` | no | Typing in the field narrows the list to the options whose label or description holds the text. For a list longer than a screen. |
-| `clearable` | `boolean` | `false` | no | A button that empties the select to `null`. It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
+| `allowCreate` | `boolean` | `false` | no | A value not in the list can be typed and picked: the typed text heads the list as a row of its own. For a name the options may not know yet, such as an alert rule that has not fired. |
+| `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array, the picked ones are tokens in the field, and the list stays open while you pick. The field takes typing to narrow the list, as `filterable` does. |
+| `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count, and the field keeps to one line. For a filter in a toolbar. |
+| `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
 | `loading` | `boolean` | `false` | no | The options are on their way: a spinner in the field, a note in the list. |
 | `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
 | `disabled` | `boolean` | `false` | no |  |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this. |
 | `label` | `string` | `undefined` | no | Accessible name for a select with no visible label: a filter in a toolbar. Inside a `CField`, its label names the select. |
 | `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
-| `modelValue` | `SelectValue \| null` | `null` | no |  |
+| `removeLabel` | `string` | `"Remove"` | no | Accessible name of a token's remove button, before the token's label. |
+| `modelValue` | `SelectValue \| SelectValue[] \| null` | — | no | The picked value or `null`; with `multiple`, an array of them. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[value: SelectValue \| null]` | `v-model`: the new value. |
 | `clear` | `[]` | The clear button emptied the select. |
+| `update:modelValue` | `[value: T \| undefined]` | `v-model`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `empty` | `{ query: string; }` | The list has nothing to show; `query` is the filter text. |
 | `loading` | — | Beside the spinner while `loading`. |
+| `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
 | `option` | `{ option: SelectOption; selected: boolean; }` | Content of a row in place of its label and description: a status dot, an icon. |
 
 Types: [`SelectEntry`](#selectentry), [`SelectValue`](#selectvalue), [`SelectOption`](#selectoption), [`SelectGroup`](#selectgroup)

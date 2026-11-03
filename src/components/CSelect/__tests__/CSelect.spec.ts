@@ -103,6 +103,25 @@ describe('CSelect', () => {
     expect(activeLabel()).toContain('us-east-1');
   });
 
+  it('walks options handed down as a plain constant', async () => {
+    // A parent's render passes the array as is, not wrapped by test-utils.
+    wrapper = mount(
+      {
+        render: () =>
+          h(CSelect, {
+            options: REGIONS,
+            label: 'Region',
+            modelValue: 'eu-central-1',
+          }),
+      },
+      { attachTo: document.body },
+    );
+
+    await key('ArrowDown');
+    await key('ArrowDown');
+    expect(activeLabel()).toContain('eu-west-2');
+  });
+
   it('closes on Esc without picking', async () => {
     mountSelect();
 
@@ -227,5 +246,150 @@ describe('CSelect', () => {
     );
     expect(control().attributes('aria-invalid')).toBe('true');
     expect(control().attributes('aria-describedby')).toBeTruthy();
+  });
+
+  describe('multiple', () => {
+    const CLUSTERS: SelectEntry[] = [
+      { value: 'dr', label: 'mcb-dr-us-east' },
+      { value: 'archive', label: 'mcb-archive-eu-north' },
+      { value: 'prod', label: 'mcb-prod-eu-central' },
+    ];
+
+    function mountMulti(props: Record<string, unknown> = {}) {
+      return mountSelect({ options: CLUSTERS, multiple: true, ...props });
+    }
+
+    function tokens(): string[] {
+      return wrapper!.findAll('.c-select__token-text').map((t) => t.text());
+    }
+
+    function last() {
+      return wrapper!.emitted('update:modelValue')!.at(-1);
+    }
+
+    it('shows the values as tokens', () => {
+      mountMulti({ modelValue: ['dr', 'archive'] });
+      expect(tokens()).toEqual(['mcb-dr-us-east', 'mcb-archive-eu-north']);
+    });
+
+    it('toggles with Enter and stays open', async () => {
+      mountMulti({ modelValue: ['dr'] });
+
+      await key('ArrowDown');
+      await key('ArrowDown');
+      await key('Enter');
+      expect(last()).toEqual([['dr', 'archive']]);
+      expect(list()).not.toBeNull();
+      expect(list()!.getAttribute('aria-multiselectable')).toBe('true');
+    });
+
+    it('toggles with Space before anything is typed', async () => {
+      mountMulti({ modelValue: ['dr'] });
+
+      await key('ArrowDown');
+      await key(' ');
+      expect(last()).toEqual([[]]);
+    });
+
+    it('takes the last token with Backspace on an empty filter', async () => {
+      mountMulti({ modelValue: ['dr', 'archive'] });
+
+      await key('Backspace');
+      expect(last()).toEqual([['dr']]);
+    });
+
+    it('walks into the tokens with ← and takes the one there', async () => {
+      mountMulti({ modelValue: ['dr', 'archive', 'prod'] });
+
+      await key('ArrowLeft');
+      await key('ArrowLeft');
+      expect(
+        wrapper!.get('.c-select__token--cursor .c-select__token-text').text(),
+      ).toBe('mcb-archive-eu-north');
+
+      await key('Delete');
+      expect(last()).toEqual([['dr', 'prod']]);
+    });
+
+    it('removes a token by its button', async () => {
+      mountMulti({ modelValue: ['dr', 'archive'] });
+
+      await wrapper!
+        .get('button[aria-label="Remove mcb-dr-us-east"]')
+        .trigger('click');
+      expect(last()).toEqual([['archive']]);
+    });
+
+    it('clears to an empty array', async () => {
+      mountMulti({ modelValue: ['dr'], clearable: true });
+
+      await wrapper!.get('button[aria-label="Clear"]').trigger('click');
+      expect(last()).toEqual([[]]);
+    });
+
+    it('counts the tokens past maxTagCount', () => {
+      mountMulti({ modelValue: ['dr', 'archive', 'prod'], maxTagCount: 1 });
+
+      expect(tokens()).toEqual(['mcb-dr-us-east']);
+      expect(wrapper!.get('.c-select__more').text()).toBe('+2 more');
+    });
+
+    it('keeps the tokens but drops their buttons when disabled', () => {
+      mountMulti({ modelValue: ['dr'], disabled: true });
+
+      expect(tokens()).toEqual(['mcb-dr-us-east']);
+      expect(wrapper!.find('.c-select__token button').exists()).toBe(false);
+    });
+  });
+
+  describe('allowCreate', () => {
+    async function type(text: string) {
+      const input = wrapper!.get<HTMLInputElement>('input');
+
+      input.element.value = text;
+      await input.trigger('input');
+    }
+
+    it('offers the typed text as a row and picks it', async () => {
+      mountSelect({ allowCreate: true });
+
+      await type('ap-east-1');
+      expect(activeLabel()).toBe('ap-east-1');
+
+      await key('Enter');
+      expect(wrapper!.emitted('update:modelValue')).toEqual([['ap-east-1']]);
+    });
+
+    it('shows a value the list does not hold as itself', () => {
+      mountSelect({ allowCreate: true, modelValue: 'ap-east-1' });
+      expect(wrapper!.get('input').element.value).toBe('ap-east-1');
+    });
+
+    it('keeps the cursor on a match, the typed row a step up', async () => {
+      mountSelect({ allowCreate: true });
+
+      await type('eu');
+      expect(activeLabel()).toContain('eu-central-1');
+
+      await key('ArrowUp');
+      expect(activeLabel()).toBe('eu');
+    });
+
+    it('offers no row for text an option already is', async () => {
+      mountSelect({ allowCreate: true });
+
+      await type('eu-west-2');
+      expect(list()!.querySelectorAll('[role="option"]')).toHaveLength(1);
+    });
+
+    it('adds the typed text as a token with multiple', async () => {
+      mountSelect({ allowCreate: true, multiple: true, modelValue: [] });
+
+      await type('ap-east-1');
+      await key('Enter');
+      expect(wrapper!.emitted('update:modelValue')!.at(-1)).toEqual([
+        ['ap-east-1'],
+      ]);
+    });
   });
 });

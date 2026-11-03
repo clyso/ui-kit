@@ -152,6 +152,9 @@
   /* ── Select ── the list shares the dropdown's frame and row height. */
   --select-tick: 14px;
   --select-option-gap: 8px;
+  --select-token-h: 18px;
+  --select-token-gap: 4px;
+  --select-token-icon: 10px;
 
   /* ── Bottom bar (phone) ── */
   --bottom-bar-h: 62px;
@@ -327,6 +330,9 @@
   --select-option-fg-active: var(--dropdown-item-fg);
   --select-option-rule-active: var(--accent);
   --select-option-fg-selected: var(--primary);
+  --select-token-bg: var(--row-zebra);
+  --select-token-fg: var(--fg-1);
+  --select-token-shadow: none;
 
   --fld-label-fg: var(--fg-2);
   --fld-hint-fg: var(--fg-3);
@@ -456,6 +462,7 @@ body.color-scheme-dark,
   --dropdown-item-fg-hover: #ffffff;
   --dropdown-danger-fg: var(--error);
   --select-option-fg-active: #ffffff;
+  --select-token-bg: var(--hover-overlay);
 
   --fld-hint-fg: rgba(255, 255, 255, 0.52);
   --inp-bg: var(--input-bg-subtle);
@@ -619,6 +626,8 @@ body.color-scheme-hc,
   --select-option-bg-active: transparent;
   --select-option-fg-active: var(--accent);
   --select-option-fg-selected: var(--accent);
+  --select-token-bg: transparent;
+  --select-token-shadow: inset 0 0 0 var(--bw-hair) var(--border);
 
   /* HC: a 2 px frame; an error is a 4 px double frame, a disabled one dashed,
      so neither depends on colour. */

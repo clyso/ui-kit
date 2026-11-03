@@ -3,20 +3,16 @@
   import { CSelect, type SelectValue } from '../../../src';
 
   const clusters = [
-    { value: 'mcb-prod-eu-central', label: 'mcb-prod-eu-central', state: 'ok' },
-    { value: 'mcb-dr-us-east', label: 'mcb-dr-us-east', state: 'warn' },
-    {
-      value: 'mcb-archive-eu-north',
-      label: 'mcb-archive-eu-north',
-      state: 'ok',
-    },
-    { value: 'mcb-edge-ap-south', label: 'mcb-edge-ap-south', state: 'err' },
+    { value: 'production', label: 'Production', state: 'ok' },
+    { value: 'staging', label: 'Staging', state: 'warn' },
+    { value: 'backup', label: 'Backup', state: 'ok' },
+    { value: 'analytics', label: 'Analytics', state: 'err' },
   ];
 
   const stateOf = (value: SelectValue) =>
     clusters.find((cluster) => cluster.value === value)?.state;
 
-  const cluster = ref<SelectValue | null>('mcb-prod-eu-central');
+  const cluster = ref<SelectValue | null>('production');
 </script>
 
 <template>

@@ -3,63 +3,60 @@ import ClusterSelect from './live/ClusterSelect.vue';
 import clusterSelectSource from './live/ClusterSelect.vue?raw';
 import RegionField from './live/RegionField.vue';
 import regionFieldSource from './live/RegionField.vue?raw';
-import { REGIONS } from './regions';
+import { CITIES, PEOPLE } from './select-data';
 import type { ComponentDemo } from '../types';
 
 const BOX = 'display: block; width: 260px';
+const WIDE = 'display: block; width: 320px';
 
 export const cSelectDemo: ComponentDemo = {
   name: 'CSelect',
   summary:
-    'One value from a list the app supplies. Not the native select, which cannot style its list or filter it: the field is the input’s box, token for token, and the list hangs under it. A tick and weight mark the picked row; a rule at its left marks the keyboard cursor. With the focus in the field, ↓ or ↑ opens the list, the arrows walk it, Enter picks, Esc closes, and typing a label’s first letters goes to it. A few options that need comparing are radios.',
+    'One value, or several, from a list the app supplies. Not the native select, which cannot style its list or filter it: the field is the input’s box, token for token, and the list hangs under it. A tick and weight mark the picked row; a rule at its left marks the keyboard cursor. With the focus in the field, ↓ or ↑ opens the list, the arrows walk it, Enter picks, Esc closes, and typing a label’s first letters goes to it. A few options that need comparing are radios.',
   component: CSelect,
   playgroundStyle: 'width: 280px',
   playgroundProps: {
-    options: REGIONS,
-    modelValue: 'eu-central-1',
-    placeholder: 'Select a region',
-    label: 'Region',
+    options: CITIES,
+    modelValue: 'frankfurt',
+    placeholder: 'Choose a city',
+    label: 'Data location',
   },
   examples: [
     {
       title: 'States',
       description:
-        'Empty, picked, `invalid` for a select outside a field, and `disabled`.',
+        'Empty, picked, `invalid` for a select outside a field, and `disabled`. The grey text at a row’s end is its `description`; São Paulo is `disabled`.',
       items: [
         {
           props: {
-            options: REGIONS,
-            placeholder: 'Select a region',
-            label: 'Region',
+            options: CITIES,
+            placeholder: 'Choose a city',
+            label: 'City',
           },
           label: 'empty',
           context: { style: BOX },
         },
         {
-          props: {
-            options: REGIONS,
-            modelValue: 'eu-central-1',
-            label: 'Region',
-          },
+          props: { options: CITIES, modelValue: 'frankfurt', label: 'City' },
           label: 'picked',
           context: { style: BOX },
         },
         {
           props: {
-            options: REGIONS,
-            placeholder: 'Select a region',
+            options: CITIES,
+            placeholder: 'Choose a city',
             invalid: true,
-            label: 'Region',
+            label: 'City',
           },
           label: 'invalid',
           context: { style: BOX },
         },
         {
           props: {
-            options: REGIONS,
-            modelValue: 'eu-central-1',
+            options: CITIES,
+            modelValue: 'frankfurt',
             disabled: true,
-            label: 'Region',
+            label: 'City',
           },
           label: 'disabled',
           context: { style: BOX },
@@ -69,30 +66,95 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Clear and filter',
       description:
-        '`clearable`: point at the field, or tab into it, and the chevron gives its place to a clear button; on a touch screen the button stays. `filterable`: the field itself takes the typing, so the list has no second search box. Type `lon` to find London; Esc gives the picked value back.',
+        '`clearable`: point at the field, or tab into it, and the chevron gives its place to a clear button; on a touch screen the button stays. `filterable`: the field itself takes the typing, so the list has no second search box. Type `swe` to find Stockholm by its country; Esc gives the picked value back.',
       items: [
         {
           props: {
-            options: REGIONS,
-            modelValue: 'eu-central-1',
+            options: CITIES,
+            modelValue: 'frankfurt',
             clearable: true,
-            placeholder: 'Every region',
-            label: 'Region',
+            placeholder: 'Any city',
+            label: 'City',
           },
           label: 'clearable',
           context: { style: BOX },
         },
         {
           props: {
-            options: REGIONS,
-            modelValue: 'eu-central-1',
+            options: CITIES,
+            modelValue: 'frankfurt',
             filterable: true,
             clearable: true,
-            placeholder: 'Every region',
-            label: 'Region',
+            placeholder: 'Any city',
+            label: 'City',
           },
           label: 'filterable, clearable',
           context: { style: BOX },
+        },
+      ],
+    },
+    {
+      title: 'Several values',
+      description:
+        '`multiple`: `v-model` is an array and each pick is a token in the field, which grows to hold them. The list stays open while you pick; Enter, or Space before you type, toggles the row. Type to narrow the list. Backspace on an empty filter takes the last token; ← walks back into the tokens, where Backspace or Delete takes the one under the cursor. The clear button takes them all. `maxTagCount` keeps a toolbar filter to one line.',
+      alignTop: true,
+      items: [
+        {
+          props: {
+            options: PEOPLE,
+            modelValue: ['anna', 'david'],
+            multiple: true,
+            clearable: true,
+            placeholder: 'Add a reviewer',
+            label: 'Reviewers',
+          },
+          label: 'multiple, clearable',
+          context: { style: WIDE },
+        },
+        {
+          props: {
+            options: PEOPLE,
+            modelValue: ['anna', 'ben', 'chloe', 'elena'],
+            multiple: true,
+            maxTagCount: 1,
+            clearable: true,
+            size: 'sm',
+            placeholder: 'Anyone',
+            label: 'Assignee',
+          },
+          label: 'maxTagCount 1, sm',
+          context: { style: 'display: block; width: 240px' },
+        },
+      ],
+    },
+    {
+      title: 'A value not in the list',
+      description:
+        '`allowCreate`: what is typed heads the list as a row with a plus, for a value the list may not hold, such as the address of someone outside the team. A match keeps the cursor, so Enter after `an` picks Anna; ↑ reaches the typed row. With `multiple` the typed value becomes a token.',
+      alignTop: true,
+      items: [
+        {
+          props: {
+            options: PEOPLE,
+            allowCreate: true,
+            clearable: true,
+            placeholder: 'A teammate, or an email',
+            label: 'Owner',
+          },
+          label: 'allowCreate',
+          context: { style: WIDE },
+        },
+        {
+          props: {
+            options: PEOPLE,
+            modelValue: ['anna', 'ops@example.com'],
+            allowCreate: true,
+            multiple: true,
+            placeholder: 'Teammates, or emails',
+            label: 'Send the report to',
+          },
+          label: 'allowCreate, multiple',
+          context: { style: WIDE },
         },
       ],
     },
@@ -105,10 +167,10 @@ export const cSelectDemo: ComponentDemo = {
           props: {
             options: [],
             loading: true,
-            placeholder: 'Select a region',
-            label: 'Region',
+            placeholder: 'Choose a city',
+            label: 'City',
           },
-          slotText: { loading: 'Loading regions…' },
+          slotText: { loading: 'Loading cities…' },
           label: 'loading, #loading',
           context: { style: BOX },
         },
@@ -121,29 +183,25 @@ export const cSelectDemo: ComponentDemo = {
       items: [
         {
           props: {
-            options: REGIONS,
-            modelValue: 'eu-central-1',
+            options: CITIES,
+            modelValue: 'frankfurt',
             size: 'sm',
-            label: 'Region',
+            label: 'City',
           },
           label: 'sm · 30',
           context: { style: 'display: block; width: 180px' },
         },
         {
-          props: {
-            options: REGIONS,
-            modelValue: 'eu-central-1',
-            label: 'Region',
-          },
+          props: { options: CITIES, modelValue: 'frankfurt', label: 'City' },
           label: 'md · 36',
           context: { style: 'display: block; width: 200px' },
         },
         {
           props: {
-            options: REGIONS,
-            modelValue: 'eu-central-1',
+            options: CITIES,
+            modelValue: 'frankfurt',
             size: 'lg',
-            label: 'Region',
+            label: 'City',
           },
           label: 'lg · 44',
           context: { style: 'display: block; width: 220px' },
@@ -153,14 +211,14 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'In a field',
       description:
-        'The field’s label names the select and its hint describes it. Press Create bucket with no region: the error takes the hint’s place.',
+        'The field’s label names the select and its hint describes it. Press Create bucket with no city: the error takes the hint’s place.',
       items: [],
       live: { component: RegionField, source: regionFieldSource },
     },
     {
       title: 'A row of your own',
       description:
-        'The `option` slot draws a row: here a cluster’s state before its name. The field shows the label.',
+        'The `option` slot draws a row: here a cluster’s health before its name. The field shows the label.',
       items: [],
       live: { component: ClusterSelect, source: clusterSelectSource },
     },

@@ -1728,12 +1728,36 @@
         "description": "Typing in the field narrows the list to the options whose label or description holds the text. For a list longer than a screen."
       },
       {
+        "name": "allowCreate",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A value not in the list can be typed and picked: the typed text heads the list as a row of its own. For a name the options may not know yet, such as an alert rule that has not fired."
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Several values: `v-model` is an array, the picked ones are tokens in the field, and the list stays open while you pick. The field takes typing to narrow the list, as `filterable` does."
+      },
+      {
+        "name": "maxTagCount",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "With `multiple`, the most tokens shown; the rest is a count, and the field keeps to one line. For a filter in a toolbar."
+      },
+      {
         "name": "clearable",
         "type": "boolean",
         "values": null,
         "default": "false",
         "required": false,
-        "description": "A button that empties the select to `null`. It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen."
+        "description": "A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen."
       },
       {
         "name": "loading",
@@ -1789,24 +1813,32 @@
         "description": "Accessible name of the clear button."
       },
       {
-        "name": "modelValue",
-        "type": "SelectValue | null",
+        "name": "removeLabel",
+        "type": "string",
         "values": null,
-        "default": "null",
+        "default": "\"Remove\"",
         "required": false,
-        "description": ""
+        "description": "Accessible name of a token's remove button, before the token's label."
+      },
+      {
+        "name": "modelValue",
+        "type": "SelectValue | SelectValue[] | null",
+        "values": null,
+        "default": null,
+        "required": false,
+        "description": "The picked value or `null`; with `multiple`, an array of them."
       }
     ],
     "events": [
       {
-        "name": "update:modelValue",
-        "payload": "[value: SelectValue \\| null]",
-        "description": "`v-model`: the new value."
-      },
-      {
         "name": "clear",
         "payload": "[]",
         "description": "The clear button emptied the select."
+      },
+      {
+        "name": "update:modelValue",
+        "payload": "[value: T \\| undefined]",
+        "description": "`v-model`: the new value."
       }
     ],
     "slots": [
@@ -1819,6 +1851,11 @@
         "name": "loading",
         "props": null,
         "description": "Beside the spinner while `loading`."
+      },
+      {
+        "name": "more",
+        "props": "{ count: number; }",
+        "description": "The count of tokens `maxTagCount` hides."
       },
       {
         "name": "option",

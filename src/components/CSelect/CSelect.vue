@@ -1,5 +1,5 @@
-<script setup lang="ts">
-  import { computed, nextTick, ref, useId, watch } from 'vue';
+<script setup lang="ts" generic="T extends SelectValue | SelectValue[] | null">
+  import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import type {
@@ -29,7 +29,27 @@
     filterable?: boolean;
 
     /**
-     * A button that empties the select to `null`. It takes the chevron's
+     * A value not in the list can be typed and picked: the typed text heads
+     * the list as a row of its own. For a name the options may not know yet,
+     * such as an alert rule that has not fired.
+     */
+    allowCreate?: boolean;
+
+    /**
+     * Several values: `v-model` is an array, the picked ones are tokens in
+     * the field, and the list stays open while you pick. The field takes
+     * typing to narrow the list, as `filterable` does.
+     */
+    multiple?: boolean;
+
+    /**
+     * With `multiple`, the most tokens shown; the rest is a count, and the
+     * field keeps to one line. For a filter in a toolbar.
+     */
+    maxTagCount?: number;
+
+    /**
+     * A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's
      * place while the pointer is over the field or the focus is in it, and
      * stays on a touch screen.
      */
@@ -61,11 +81,17 @@
 
     /** Accessible name of the clear button. */
     clearLabel?: string;
+
+    /** Accessible name of a token's remove button, before the token's label. */
+    removeLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     placeholder: undefined,
     filterable: false,
+    allowCreate: false,
+    multiple: false,
+    maxTagCount: undefined,
     clearable: false,
     loading: false,
     size: 'md',
@@ -73,9 +99,11 @@
     invalid: false,
     label: undefined,
     clearLabel: 'Clear',
+    removeLabel: 'Remove',
   });
 
-  const model = defineModel<SelectValue | null>({ default: null });
+  /** The picked value or `null`; with `multiple`, an array of them. */
+  const model = defineModel<T>();
 
   const emit = defineEmits<{
     /** The clear button emptied the select. */
@@ -89,6 +117,8 @@
     empty?: (props: { query: string }) => unknown;
     /** Beside the spinner while `loading`. */
     loading?: () => unknown;
+    /** The count of tokens `maxTagCount` hides. */
+    more?: (props: { count: number }) => unknown;
   }>();
 
   const {
@@ -110,7 +140,10 @@
 
   const isOpen = ref(false);
   const query = ref('');
-  const active = ref<SelectOption | null>(null);
+  // Shallow: the cursor is compared by identity with the options as given.
+  const active = shallowRef<SelectOption | null>(null);
+  // With `multiple`, the token ← and → walk to, to remove one from the middle.
+  const tokenCursor = ref<number | null>(null);
 
   const isInvalid = computed(() => props.invalid || fieldInvalid.value);
 
@@ -126,10 +159,53 @@
     ),
   );
 
-  const selected = computed(
-    () =>
-      allOptions.value.find((option) => option.value === model.value) ?? null,
+  const values = computed<SelectValue[]>(() => {
+    const value = model.value as SelectValue | SelectValue[] | null | undefined;
+
+    if (Array.isArray(value)) {
+      return value;
+    }
+
+    return value === null || value === undefined ? [] : [value];
+  });
+
+  function isSelected(option: SelectOption): boolean {
+    return values.value.includes(option.value);
+  }
+
+  /** A picked value's option; a value the list does not hold reads as itself. */
+  function optionOf(value: SelectValue): SelectOption {
+    return (
+      allOptions.value.find((option) => option.value === value) ?? {
+        value,
+        label: String(value),
+      }
+    );
+  }
+
+  /** The single select's pick. */
+  const selected = computed(() => {
+    const value = values.value[0];
+
+    return props.multiple || value === undefined ? null : optionOf(value);
+  });
+
+  /** The tokens, in the order they were picked. */
+  const tokens = computed(() => values.value.map(optionOf));
+
+  const shownTokens = computed(() =>
+    props.maxTagCount === undefined
+      ? tokens.value
+      : tokens.value.slice(0, Math.max(0, props.maxTagCount)),
   );
+
+  const hiddenCount = computed(
+    () => tokens.value.length - shownTokens.value.length,
+  );
+
+  function setModel(value: SelectValue | SelectValue[] | null): void {
+    model.value = value as T;
+  }
 
   function matches(option: SelectOption): boolean {
     const text = query.value.trim().toLowerCase();
@@ -154,35 +230,67 @@
     }),
   );
 
+  /** With `allowCreate`, the typed text as a row, unless an option already is it. */
+  const created = computed<SelectOption | null>(() => {
+    const text = query.value.trim();
+    const known = allOptions.value.some(
+      (option) => option.label === text || String(option.value) === text,
+    );
+
+    return props.allowCreate && text !== '' && !known
+      ? { value: text, label: text }
+      : null;
+  });
+
   /** The rows the keys walk, in order. */
-  const reachable = computed(() =>
-    shown.value
+  const reachable = computed(() => [
+    ...(created.value ? [created.value] : []),
+    ...shown.value
       .flatMap((entry) => (isGroup(entry) ? entry.children : [entry]))
       .filter((option) => !option.disabled),
-  );
+  ]);
 
   function optionId(option: SelectOption): string {
-    return `${listId}-${allOptions.value.indexOf(option)}`;
+    return option === created.value
+      ? `${listId}-new`
+      : `${listId}-${allOptions.value.indexOf(option)}`;
   }
 
   // ── What the field shows ──
 
-  const typesInField = computed(() => props.filterable && isOpen.value);
+  /** The field is a text input: the filter, after the tokens with `multiple`. */
+  const typesText = computed(
+    () => props.filterable || props.multiple || props.allowCreate,
+  );
+
+  const typesInField = computed(() => typesText.value && isOpen.value);
 
   const shownText = computed(() =>
-    typesInField.value ? query.value : (selected.value?.label ?? ''),
+    typesInField.value || props.multiple
+      ? query.value
+      : (selected.value?.label ?? ''),
   );
 
   // While typing, the picked value stays readable as the placeholder:
   // Esc brings it back.
-  const shownPlaceholder = computed(() =>
-    typesInField.value && selected.value
+  const shownPlaceholder = computed(() => {
+    if (props.multiple) {
+      return tokens.value.length > 0 ? undefined : props.placeholder;
+    }
+
+    return typesInField.value && selected.value
       ? selected.value.label
-      : props.placeholder,
+      : props.placeholder;
+  });
+
+  // The filter after the tokens is as wide as its text, so it wraps to a new
+  // line only when what is typed no longer fits beside them.
+  const filterWidth = computed(
+    () => `${(shownText.value || shownPlaceholder.value || '').length + 1}ch`,
   );
 
   const showsClear = computed(
-    () => props.clearable && !props.disabled && selected.value !== null,
+    () => props.clearable && !props.disabled && values.value.length > 0,
   );
 
   // ── The list's place ──
@@ -222,9 +330,7 @@
         ? (options.at(-1) ?? null)
         : start === 'first'
           ? (options[0] ?? null)
-          : (options.find((option) => option === selected.value) ??
-            options[0] ??
-            null);
+          : (options.find(isSelected) ?? options[0] ?? null);
 
     void nextTick(() => {
       list.value?.setAttribute('data-placed', '');
@@ -236,20 +342,39 @@
     isOpen.value = false;
     query.value = '';
     active.value = null;
+    tokenCursor.value = null;
   }
 
+  /** Picks an option; with `multiple`, toggles it and keeps the list open. */
   function pick(option: SelectOption): void {
     if (option.disabled) {
       return;
     }
 
-    model.value = option.value;
-    close();
+    if (props.multiple) {
+      setModel(
+        isSelected(option)
+          ? values.value.filter((value) => value !== option.value)
+          : [...values.value, option.value],
+      );
+      query.value = '';
+      active.value = option;
+    } else {
+      setModel(option.value);
+      close();
+    }
+
+    control.value?.focus();
+  }
+
+  function remove(value: SelectValue): void {
+    setModel(values.value.filter((item) => item !== value));
     control.value?.focus();
   }
 
   function clear(): void {
-    model.value = null;
+    setModel(props.multiple ? [] : null);
+    tokenCursor.value = null;
     emit('clear');
     control.value?.focus();
   }
@@ -293,8 +418,91 @@
       active.value;
   }
 
+  /**
+   * With `multiple`: Backspace on an empty filter takes the last token; ←
+   * walks back into the tokens, where Backspace or Delete takes the one
+   * under the cursor. True when the key was used.
+   */
+  function onTokenKey(event: KeyboardEvent): boolean {
+    const count = tokens.value.length;
+    const cursor = tokenCursor.value;
+
+    if (cursor !== null) {
+      const token = tokens.value[cursor];
+
+      switch (event.key) {
+        case 'ArrowLeft':
+          tokenCursor.value = Math.max(0, cursor - 1);
+          break;
+
+        case 'ArrowRight':
+          tokenCursor.value = cursor + 1 < count ? cursor + 1 : null;
+          break;
+
+        case 'Backspace':
+
+        case 'Delete':
+          if (token) {
+            remove(token.value);
+          }
+
+          tokenCursor.value =
+            count - 1 === 0
+              ? null
+              : event.key === 'Backspace'
+                ? Math.max(0, cursor - 1)
+                : Math.min(cursor, count - 2);
+          break;
+
+        default:
+          tokenCursor.value = null;
+
+          return false;
+      }
+
+      event.preventDefault();
+
+      return true;
+    }
+
+    const input = event.target as HTMLInputElement;
+    const atStart =
+      query.value === '' &&
+      input.selectionStart === 0 &&
+      input.selectionEnd === 0;
+
+    if (!atStart || count === 0) {
+      return false;
+    }
+
+    if (event.key === 'Backspace') {
+      event.preventDefault();
+
+      const last = tokens.value[count - 1];
+
+      if (last) {
+        remove(last.value);
+      }
+
+      return true;
+    }
+
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      tokenCursor.value = count - 1;
+
+      return true;
+    }
+
+    return false;
+  }
+
   function onKeydown(event: KeyboardEvent): void {
     if (props.disabled) {
+      return;
+    }
+
+    if (props.multiple && onTokenKey(event)) {
       return;
     }
 
@@ -337,7 +545,7 @@
 
       case 'End':
         // In a filter they move the caret.
-        if (isOpen.value && !props.filterable) {
+        if (isOpen.value && !typesText.value) {
           event.preventDefault();
           move(event.key === 'Home' ? -Infinity : Infinity);
         }
@@ -353,7 +561,7 @@
           } else {
             close();
           }
-        } else if (!props.filterable) {
+        } else if (!typesText.value) {
           event.preventDefault();
           open();
         }
@@ -361,7 +569,12 @@
         break;
 
       case ' ':
-        if (props.filterable) {
+        // In a filter a space is text, unless nothing is typed yet and the
+        // list is open with several to pick: then it toggles the row.
+        if (
+          typesText.value &&
+          !(props.multiple && isOpen.value && query.value === '')
+        ) {
           break;
         }
 
@@ -390,7 +603,7 @@
 
       default:
         if (
-          !props.filterable &&
+          !typesText.value &&
           event.key.length === 1 &&
           !event.ctrlKey &&
           !event.metaKey &&
@@ -405,7 +618,13 @@
   function onFilterInput(event: Event): void {
     open('first');
     query.value = (event.target as HTMLInputElement).value;
-    active.value = reachable.value[0] ?? null;
+
+    // A match wins over the typed text: Enter after `eu` picks eu-central-1,
+    // and ↑ reaches the row that makes `eu` a value of its own.
+    const options = reachable.value;
+
+    active.value =
+      options.find((option) => option !== created.value) ?? options[0] ?? null;
   }
 
   // ── Pointer ──
@@ -423,7 +642,7 @@
       return;
     }
 
-    if (target !== control.value || !props.filterable) {
+    if (target !== control.value || !typesText.value) {
       event.preventDefault();
     }
 
@@ -441,6 +660,7 @@
 
     if (!next || !box.value?.contains(next)) {
       close();
+      tokenCursor.value = null;
     }
   }
 
@@ -462,13 +682,74 @@
         'c-select--invalid': isInvalid,
         'c-select--disabled': disabled,
         'c-select--clearable': showsClear,
+        'c-select--multiple': multiple,
+        'c-select--one-line': multiple && maxTagCount !== undefined,
       },
     ]"
     @pointerdown="onBoxPointerDown"
     @focusout="onFocusOut"
   >
+    <div
+      v-if="multiple"
+      class="c-select__tokens"
+    >
+      <span
+        v-for="(token, index) in shownTokens"
+        :key="token.value"
+        class="c-select__token"
+        :class="{ 'c-select__token--cursor': index === tokenCursor }"
+      >
+        <span class="c-select__token-text">{{ token.label }}</span>
+        <button
+          v-if="!disabled"
+          type="button"
+          class="c-select__token-remove"
+          tabindex="-1"
+          :aria-label="`${removeLabel} ${token.label}`"
+          @click="remove(token.value)"
+        >
+          <CIcon name="x" />
+        </button>
+      </span>
+
+      <span
+        v-if="hiddenCount > 0"
+        class="c-select__more"
+      >
+        <slot
+          name="more"
+          :count="hiddenCount"
+          >+{{ hiddenCount }} more</slot
+        >
+      </span>
+
+      <input
+        :id="fieldId"
+        ref="control"
+        class="c-select__control c-select__filter"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-haspopup="listbox"
+        :aria-expanded="isOpen"
+        :aria-controls="isOpen ? listId : undefined"
+        :aria-activedescendant="active ? optionId(active) : undefined"
+        :aria-invalid="isInvalid || undefined"
+        :aria-required="fieldRequired || undefined"
+        :aria-describedby="fieldDescribedBy"
+        :aria-label="fieldId ? undefined : label"
+        :value="shownText"
+        :placeholder="shownPlaceholder"
+        :disabled="disabled"
+        :style="{ width: filterWidth }"
+        @input="onFilterInput"
+        @keydown="onKeydown"
+      />
+    </div>
+
     <input
-      v-if="filterable"
+      v-else-if="typesText"
       :id="fieldId"
       ref="control"
       class="c-select__control c-select__filter"
@@ -560,6 +841,7 @@
       class="c-select__list"
       role="listbox"
       :aria-busy="loading || undefined"
+      :aria-multiselectable="multiple || undefined"
       :aria-labelledby="fieldId ? fieldLabelId : undefined"
       :aria-label="fieldId ? undefined : label"
       @pointerdown.prevent
@@ -573,7 +855,7 @@
       </div>
 
       <div
-        v-else-if="shown.length === 0"
+        v-else-if="shown.length === 0 && !created"
         class="c-select__note"
       >
         <slot
@@ -586,9 +868,28 @@
         </slot>
       </div>
 
+      <div
+        v-if="!loading && created"
+        :id="optionId(created)"
+        class="c-select__option"
+        :class="{
+          'c-select__option--active': created === active,
+          'c-select__option--selected': isSelected(created),
+        }"
+        role="option"
+        :aria-selected="isSelected(created)"
+        @pointermove="active = created"
+        @click="pick(created)"
+      >
+        <CIcon
+          class="c-select__plus"
+          name="plus"
+        />
+        <span class="c-select__label">{{ created.label }}</span>
+      </div>
+
       <template
-        v-for="entry in shown"
-        v-else
+        v-for="entry in loading ? [] : shown"
         :key="isGroup(entry) ? `group-${entry.key}` : entry.value"
       >
         <div
@@ -611,11 +912,11 @@
             class="c-select__option"
             :class="{
               'c-select__option--active': option === active,
-              'c-select__option--selected': option === selected,
+              'c-select__option--selected': isSelected(option),
               'c-select__option--disabled': option.disabled,
             }"
             role="option"
-            :aria-selected="option === selected"
+            :aria-selected="isSelected(option)"
             :aria-disabled="option.disabled || undefined"
             @pointermove="option.disabled || (active = option)"
             @click="pick(option)"
@@ -627,7 +928,7 @@
             <slot
               name="option"
               :option="option"
-              :selected="option === selected"
+              :selected="isSelected(option)"
             >
               <span class="c-select__label">{{ option.label }}</span>
               <span
@@ -645,11 +946,11 @@
           class="c-select__option"
           :class="{
             'c-select__option--active': entry === active,
-            'c-select__option--selected': entry === selected,
+            'c-select__option--selected': isSelected(entry),
             'c-select__option--disabled': entry.disabled,
           }"
           role="option"
-          :aria-selected="entry === selected"
+          :aria-selected="isSelected(entry)"
           :aria-disabled="entry.disabled || undefined"
           @pointermove="entry.disabled || (active = entry)"
           @click="pick(entry)"
@@ -661,7 +962,7 @@
           <slot
             name="option"
             :option="entry"
-            :selected="entry === selected"
+            :selected="isSelected(entry)"
           >
             <span class="c-select__label">{{ entry.label }}</span>
             <span
@@ -769,6 +1070,99 @@
     background: transparent;
     border: none;
     outline: none;
+  }
+
+  /* Several values: the tokens and the filter wrap, and the box grows. */
+  .c-select--multiple {
+    height: auto;
+    min-height: var(--_h);
+  }
+
+  .c-select__tokens {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: var(--select-token-gap);
+    align-items: center;
+    align-self: stretch;
+    min-width: 0;
+    padding: var(--select-token-gap) 0;
+  }
+
+  .c-select--one-line .c-select__tokens {
+    flex-wrap: nowrap;
+  }
+
+  .c-select__tokens .c-select__filter {
+    flex: 1 0 auto;
+    max-width: 100%;
+    align-self: center;
+    min-height: var(--select-token-h);
+  }
+
+  .c-select__token {
+    --icon-size: var(--select-token-icon);
+
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: none;
+    gap: var(--space-1);
+    align-items: center;
+    max-width: 100%;
+    height: var(--select-token-h);
+    padding: 0 6px;
+    font-size: var(--d-tag-fs);
+    line-height: 1;
+    color: var(--select-token-fg);
+    cursor: default;
+    background: var(--select-token-bg);
+    border-radius: 2px;
+    box-shadow: var(--select-token-shadow);
+  }
+
+  .c-select--one-line .c-select__token {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .c-select__token-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The token ← and → reached: an outline, which reads on every surface. */
+  .c-select__token--cursor {
+    box-shadow: var(--ring-in);
+  }
+
+  .c-select__token-remove {
+    display: grid;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: none;
+    opacity: 0.7;
+    transition:
+      opacity 120ms,
+      transform 120ms;
+  }
+
+  .c-select__token-remove:hover {
+    opacity: 1;
+  }
+
+  .c-select__token-remove:active {
+    transform: scale(0.88);
+  }
+
+  .c-select__more {
+    flex: none;
+    font-size: var(--d-tag-fs);
+    color: var(--inp-placeholder-fg);
   }
 
   .c-select__value {
@@ -962,6 +1356,11 @@
 
   .c-select__option--selected .c-select__tick {
     visibility: visible;
+  }
+
+  .c-select__plus {
+    flex: none;
+    color: var(--dropdown-meta-fg);
   }
 
   .c-select__label {
