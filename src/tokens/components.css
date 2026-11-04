@@ -149,6 +149,15 @@
   /* Above the menu drawer and the sticky bars. */
   --dropdown-z: 50;
 
+  /* ── Segmented ── the input's heights, measured on the bar. */
+  --seg-px: 12px;
+  --seg-px-sm: 9px;
+  --seg-px-lg: 16px;
+  --seg-px-touch: 18px;
+  --seg-px-icon: 9px;
+  --seg-px-icon-sm: 7px;
+  --seg-gap: 6px;
+  --seg-icon: 14px;
   /* ── Select ── the list shares the dropdown's frame and row height. */
   --select-tick: 14px;
   --select-option-gap: 8px;
@@ -325,6 +334,18 @@
   --dropdown-danger-fg: var(--error-ink);
   --dropdown-disabled-fg: var(--fg-disabled);
   --dropdown-meta-fg: var(--fg-3);
+  /* The chosen segment is filled solid in the primary, as a pressed key:
+     it reads at a glance on every surface. */
+  --seg-border: var(--bw-hair) solid var(--input-border);
+  --seg-radius: var(--radius-md);
+  --seg-fg: var(--fg-2);
+  --seg-fg-hover: var(--fg-1);
+  --seg-bg-hover: var(--hover-overlay);
+  --seg-bg-press: var(--press-overlay);
+  --seg-on-bg: var(--primary);
+  --seg-on-fg: var(--on-primary);
+  --seg-on-weight: 500;
+  --seg-disabled-opacity: 0.55;
   /* The keyboard cursor: a ground and a rule, legible on a selected row. */
   --select-option-bg-active: var(--hover-overlay);
   --select-option-fg-active: var(--dropdown-item-fg);
@@ -462,6 +483,8 @@ body.color-scheme-dark,
   --dropdown-item-fg-hover: #ffffff;
   --dropdown-danger-fg: var(--error);
   --select-option-fg-active: #ffffff;
+  --seg-on-bg: var(--primary);
+  --seg-on-fg: var(--on-primary);
   --select-token-bg: var(--hover-overlay);
 
   --fld-hint-fg: rgba(255, 255, 255, 0.52);
@@ -627,6 +650,20 @@ body.color-scheme-hc,
   --select-option-fg-active: var(--accent);
   --select-option-fg-selected: var(--accent);
   --select-token-bg: transparent;
+  /* HC: a white frame; hover a yellow outline, chosen a yellow block,
+     disabled a dash, since grey reads as white here. */
+  --seg-border: var(--bw-base) solid #ffffff;
+  --seg-radius: 0;
+  --seg-fg: #ffffff;
+  --seg-fg-hover: var(--accent);
+  --seg-bg-hover: transparent;
+  --seg-outline-hover: var(--bw-base) solid var(--accent);
+  --seg-on-bg: var(--accent);
+  --seg-on-fg: var(--on-accent);
+  --seg-on-weight: 600;
+  --seg-disabled-outline: var(--bw-base) dashed var(--fg-disabled);
+  --seg-on-disabled-outline: var(--bw-base) dashed var(--on-accent);
+  --seg-disabled-opacity: 1;
   --select-token-shadow: inset 0 0 0 var(--bw-hair) var(--border);
 
   /* HC: a 2 px frame; an error is a 4 px double frame, a disabled one dashed,

@@ -12,6 +12,7 @@ import { cCheckboxDemo } from './demos/c-checkbox';
 import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
 import { cRadioDemo } from './demos/c-radio';
 import { cRadioGroupDemo } from './demos/c-radio-group';
+import { cSegmentedDemo } from './demos/c-segmented';
 import { cSelectDemo } from './demos/c-select';
 import { cSwitchDemo } from './demos/c-switch';
 import { cDropdownDemo } from './demos/c-dropdown';
@@ -42,6 +43,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CCheckboxGroup: cCheckboxGroupDemo,
   CRadio: cRadioDemo,
   CRadioGroup: cRadioGroupDemo,
+  CSegmented: cSegmentedDemo,
   CSelect: cSelectDemo,
   CSwitch: cSwitchDemo,
   CDropdown: cDropdownDemo,

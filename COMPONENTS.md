@@ -379,6 +379,24 @@ Types: [`ChoiceValue`](#choicevalue)
 
 Types: [`ChoiceValue`](#choicevalue)
 
+## CSegmented
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `options` | `SegmentedOption<T>[]` | — | yes | The choices: two to four, short. |
+| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) beside a small field or in a toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a finger is the input. |
+| `block` | `boolean` | `false` | no | As wide as its container, the choices sharing it equally. |
+| `disabled` | `boolean` | `false` | no | Every choice is off. |
+| `label` | `string` | `undefined` | no | Accessible name of a control with no field label above it: a view switch in a toolbar. Inside a `CField`, its label names the control. |
+| `name` | `string` | `undefined` | no | The `name` the radios share; one is made up when left out. |
+| `modelValue` | `string \| number` | — | yes | The chosen option's `value`. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: T]` | `v-model`: the new value. |
+
+Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
+
 ## CSelect
 
 | Prop | Type | Default | Required | Description |
@@ -602,6 +620,18 @@ The name of an icon, such as `'refresh'`: one of the design system's set (every 
 Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.
 
 `string \| Record<string, unknown>`
+
+### `SegmentedOption`
+
+One choice of a segmented control.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `value` | `T` | yes | What `v-model` carries; unique within the control. |
+| `label` | `string` | yes | The choice's name, shown, and read out when only the icon is. |
+| `icon` | `IconName` | no | Before the label. |
+| `iconOnly` | `boolean` | no | Only the icon is shown; the label is its tooltip and accessible name. |
+| `disabled` | `boolean` | no | Shown but not chosen. |
 
 ### `SelectEntry`
 

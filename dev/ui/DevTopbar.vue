@@ -1,8 +1,25 @@
 <script setup lang="ts">
-  import { DENSITIES, THEMES, VERSION, useDensity, useTheme } from '../../src';
+  import {
+    CSegmented,
+    DENSITIES,
+    THEMES,
+    VERSION,
+    useDensity,
+    useTheme,
+  } from '../../src';
 
   const { theme, setTheme } = useTheme();
   const { density, setDensity } = useDensity();
+
+  const THEME_LABELS = { light: 'Light', dark: 'Dark', hc: 'High contrast' };
+  const themeOptions = THEMES.map((value) => ({
+    value,
+    label: THEME_LABELS[value] ?? value,
+  }));
+  const densityOptions = DENSITIES.map((value) => ({
+    value,
+    label: value[0]!.toUpperCase() + value.slice(1),
+  }));
 </script>
 
 <template>
@@ -16,39 +33,21 @@
     </a>
 
     <div class="topbar__controls">
-      <div
-        class="seg"
-        role="group"
-        aria-label="Theme"
-      >
-        <button
-          v-for="item in THEMES"
-          :key="item"
-          type="button"
-          class="seg__item"
-          :aria-pressed="theme === item"
-          @click="setTheme(item)"
-        >
-          {{ item }}
-        </button>
-      </div>
+      <CSegmented
+        size="sm"
+        label="Theme"
+        :options="themeOptions"
+        :model-value="theme"
+        @update:model-value="setTheme"
+      />
 
-      <div
-        class="seg"
-        role="group"
-        aria-label="Density"
-      >
-        <button
-          v-for="item in DENSITIES"
-          :key="item"
-          type="button"
-          class="seg__item"
-          :aria-pressed="density === item"
-          @click="setDensity(item)"
-        >
-          {{ item }}
-        </button>
-      </div>
+      <CSegmented
+        size="sm"
+        label="Density"
+        :options="densityOptions"
+        :model-value="density"
+        @update:model-value="setDensity"
+      />
     </div>
   </header>
 </template>
@@ -62,6 +61,7 @@
     gap: var(--space-6);
     align-items: center;
     justify-content: space-between;
+    box-sizing: border-box;
     height: 52px;
     padding: 0 var(--space-6);
     background: var(--card-bg);
@@ -93,42 +93,6 @@
     align-items: center;
   }
 
-  .seg {
-    display: inline-flex;
-    padding: 2px;
-    background: var(--bg-deep);
-    border: var(--bw-hair) solid var(--border);
-    border-radius: var(--radius-pill);
-  }
-
-  .seg__item {
-    padding: 4px 10px;
-    font-family: var(--font-sans);
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--fg-3);
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    border-radius: var(--radius-pill);
-  }
-
-  .seg__item:hover {
-    color: var(--fg-1);
-  }
-
-  .seg__item[aria-pressed='true'] {
-    color: var(--on-primary);
-    background: var(--primary);
-  }
-
-  .seg__item:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-
   /* Phone: the switches wrap under the brand instead of running off screen. */
   @media (max-width: 767px) {
     .topbar {
@@ -146,10 +110,6 @@
     .topbar__controls {
       flex-wrap: wrap;
       gap: var(--space-2);
-    }
-
-    .seg__item {
-      padding: 4px 8px;
     }
   }
 </style>

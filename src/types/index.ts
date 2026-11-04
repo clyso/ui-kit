@@ -6,6 +6,7 @@ export * from './dropdown';
 export * from './footer';
 export * from './icon';
 export * from './route';
+export * from './segmented';
 export * from './select';
 export * from './sidebar';
 export * from './skeleton';

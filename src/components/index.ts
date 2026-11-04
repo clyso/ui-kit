@@ -17,6 +17,7 @@ export { default as CLogo } from './CLogo/CLogo.vue';
 export { default as CPageHeader } from './CPageHeader/CPageHeader.vue';
 export { default as CRadio } from './CRadio/CRadio.vue';
 export { default as CRadioGroup } from './CRadioGroup/CRadioGroup.vue';
+export { default as CSegmented } from './CSegmented/CSegmented.vue';
 export { default as CSelect } from './CSelect/CSelect.vue';
 export { default as CSidebar } from './CSidebar/CSidebar.vue';
 export { default as CSkeleton } from './CSkeleton/CSkeleton.vue';

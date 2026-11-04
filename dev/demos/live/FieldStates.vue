@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CButton, CField, CInput } from '../../../src';
+  import { CField, CInput, CRadio, CRadioGroup } from '../../../src';
 
   const STATES = [
     { key: 'hint', label: 'Hint', hint: true, error: undefined },
@@ -35,22 +35,19 @@
 
 <template>
   <div class="field-states">
-    <div
-      class="field-states__switch"
-      role="group"
-      aria-label="Message"
+    <CRadioGroup
+      v-model="current"
+      row
+      label="Message"
     >
-      <CButton
+      <CRadio
         v-for="each in STATES"
         :key="each.key"
-        size="sm"
-        :variant="each.key === current ? 'primary' : 'secondary'"
-        :aria-pressed="each.key === current"
-        @click="current = each.key"
+        :value="each.key"
       >
         {{ each.label }}
-      </CButton>
-    </div>
+      </CRadio>
+    </CRadioGroup>
 
     <div class="field-states__form">
       <CField
@@ -74,12 +71,6 @@
     flex-direction: column;
     gap: var(--space-5);
     width: 100%;
-  }
-
-  .field-states__switch {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
   }
 
   .field-states__form {
