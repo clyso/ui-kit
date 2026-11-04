@@ -483,7 +483,7 @@
   .page__controls {
     background: var(--bg-deep);
     border-top: var(--bw-hair) solid var(--border);
-    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    border-radius: 0 0 var(--card-radius) var(--card-radius);
   }
 
   .page__controls-toggle {

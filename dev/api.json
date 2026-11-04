@@ -377,6 +377,77 @@
       }
     ]
   },
+  "CCard": {
+    "props": [
+      {
+        "name": "variant",
+        "type": "\"strip\" | \"plain\"",
+        "values": [
+          "strip",
+          "plain"
+        ],
+        "default": "\"strip\"",
+        "required": false,
+        "description": "`strip`, the console's card: a 44 px strip on top with the name in small capitals, a fact beside it and tools at its end, so a page of a dozen cards has no shouting heads and neighbours line up. `plain`, for docs and marketing: padded, the title in the display font, a tag or a button at its end."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The card's name: what it holds (\"Recent\", \"Inventory\") or the thing it is."
+      },
+      {
+        "name": "meta",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A quiet fact beside the title, in normal letters: a count, \"last 24 h\"."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One or two lines saying what the card is about. The payload goes in the content."
+      },
+      {
+        "name": "flush",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The content runs to the card's edges, with no padding: a table."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The payload: a table, a list, a chart, a row of facts."
+      },
+      {
+        "name": "description",
+        "props": null,
+        "description": "The description with markup of its own: a name in code, a link."
+      },
+      {
+        "name": "extra",
+        "props": null,
+        "description": "At the end of the head: buttons in a strip, one tag or button in a plain card."
+      },
+      {
+        "name": "title",
+        "props": null,
+        "description": "The title with markup of its own, in place of `title`: an `<h2>` where the card is a section of the page."
+      }
+    ],
+    "types": []
+  },
   "CCheckbox": {
     "props": [
       {

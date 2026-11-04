@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CCollapseTransition } from '../../src';
+  import { CButton, CCard, CCollapseTransition } from '../../src';
   import CodeSnippet from './CodeSnippet.vue';
   import DevText from './DevText.vue';
 
@@ -26,27 +26,34 @@
 </script>
 
 <template>
-  <section class="card">
-    <header class="card__head">
+  <CCard
+    class="card"
+    variant="plain"
+  >
+    <template #title>
       <h3 class="card__title">{{ title }}</h3>
+    </template>
 
-      <button
-        v-if="code"
-        type="button"
-        class="card__toggle"
+    <template
+      v-if="code"
+      #extra
+    >
+      <CButton
+        variant="secondary"
+        size="xs"
         :aria-expanded="showCode"
         @click="showCode = !showCode"
       >
         {{ showCode ? 'Hide code' : 'Code' }}
-      </button>
-    </header>
+      </CButton>
+    </template>
 
-    <p
+    <template
       v-if="description"
-      class="card__desc"
+      #description
     >
       <DevText :text="description" />
-    </p>
+    </template>
 
     <div
       class="card__preview"
@@ -63,60 +70,19 @@
       <CodeSnippet :code="code" />
     </CCollapseTransition>
 
-    <slot name="footer"></slot>
-  </section>
+    <div
+      v-if="$slots.footer"
+      class="card__footer"
+    >
+      <slot name="footer"></slot>
+    </div>
+  </CCard>
 </template>
 
 <style scoped>
-  .card {
-    background: var(--card-bg);
-    border: var(--bw-hair) solid var(--border);
-    border-radius: var(--radius-md);
-  }
-
-  .card__head {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-3) var(--space-5);
-    border-bottom: var(--bw-hair) solid var(--border);
-  }
-
   .card__title {
     margin: 0;
-    font-family: var(--font-sans);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    letter-spacing: 0;
-    color: var(--fg-1);
-  }
-
-  .card__toggle {
-    padding: 4px 8px;
-    font-family: var(--font-sans);
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--fg-3);
-    cursor: pointer;
-    background: transparent;
-    border: var(--bw-hair) solid var(--border);
-    border-radius: var(--radius-sm);
-  }
-
-  .card__toggle:hover {
-    color: var(--primary);
-    border-color: var(--primary);
-  }
-
-  .card__desc {
-    margin: 0;
-    padding: var(--space-4) var(--space-5) 0;
-    font-size: var(--fs-sm);
-    line-height: 1.55;
-    color: var(--fg-2);
+    font: inherit;
   }
 
   .card__preview {
@@ -124,7 +90,6 @@
     flex-wrap: wrap;
     gap: var(--space-4);
     align-items: flex-end;
-    padding: var(--space-5);
   }
 
   .card__preview--top {
@@ -132,6 +97,11 @@
   }
 
   .card__code {
-    padding: 0 var(--space-5) var(--space-5);
+    padding-top: var(--space-5);
+  }
+
+  /* The playground's controls run to the card's edges at its foot. */
+  .card__footer {
+    margin: var(--space-5) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
   }
 </style>

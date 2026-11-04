@@ -91,6 +91,23 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 
 Types: [`IconName`](#iconname), [`RouteTo`](#routeto)
 
+## CCard
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `variant` | `"strip" \| "plain"` | `"strip"` | no | `strip`, the console's card: a 44 px strip on top with the name in small capitals, a fact beside it and tools at its end, so a page of a dozen cards has no shouting heads and neighbours line up. `plain`, for docs and marketing: padded, the title in the display font, a tag or a button at its end. |
+| `title` | `string` | `undefined` | no | The card's name: what it holds ("Recent", "Inventory") or the thing it is. |
+| `meta` | `string` | `undefined` | no | A quiet fact beside the title, in normal letters: a count, "last 24 h". |
+| `description` | `string` | `undefined` | no | One or two lines saying what the card is about. The payload goes in the content. |
+| `flush` | `boolean` | `false` | no | The content runs to the card's edges, with no padding: a table. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The payload: a table, a list, a chart, a row of facts. |
+| `description` | — | The description with markup of its own: a name in code, a link. |
+| `extra` | — | At the end of the head: buttons in a strip, one tag or button in a plain card. |
+| `title` | — | The title with markup of its own, in place of `title`: an `<h2>` where the card is a section of the page. |
+
 ## CCheckbox
 
 | Prop | Type | Default | Required | Description |

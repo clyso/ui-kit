@@ -9,6 +9,7 @@ import { cBottomBarDemo } from './demos/c-bottom-bar';
 import { cLogoDemo } from './demos/c-logo';
 import { cBreadcrumbsDemo } from './demos/c-breadcrumbs';
 import { cButtonDemo } from './demos/c-button';
+import { cCardDemo } from './demos/c-card';
 import { cCheckboxDemo } from './demos/c-checkbox';
 import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
 import { cRadioDemo } from './demos/c-radio';
@@ -49,6 +50,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSelect: cSelectDemo,
   CSwitch: cSwitchDemo,
   CTag: cTagDemo,
+  CCard: cCardDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,

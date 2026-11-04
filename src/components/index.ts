@@ -2,6 +2,7 @@ export { default as CBadge } from './CBadge/CBadge.vue';
 export { default as CBottomBar } from './CBottomBar/CBottomBar.vue';
 export { default as CBreadcrumbs } from './CBreadcrumbs/CBreadcrumbs.vue';
 export { default as CButton } from './CButton/CButton.vue';
+export { default as CCard } from './CCard/CCard.vue';
 export { default as CCheckbox } from './CCheckbox/CCheckbox.vue';
 export { default as CCheckboxGroup } from './CCheckboxGroup/CCheckboxGroup.vue';
 export { default as CCollapseTransition } from './CCollapseTransition/CCollapseTransition.vue';
