@@ -4,6 +4,7 @@ import { cCollapseTransitionDemo } from './demos/c-collapse-transition';
 import { cFieldDemo } from './demos/c-field';
 import { cFooterDemo } from './demos/c-footer';
 import { cLayoutDemo } from './demos/c-layout';
+import { cBadgeDemo } from './demos/c-badge';
 import { cBottomBarDemo } from './demos/c-bottom-bar';
 import { cLogoDemo } from './demos/c-logo';
 import { cBreadcrumbsDemo } from './demos/c-breadcrumbs';
@@ -48,6 +49,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSelect: cSelectDemo,
   CSwitch: cSwitchDemo,
   CTag: cTagDemo,
+  CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
   CField: cFieldDemo,

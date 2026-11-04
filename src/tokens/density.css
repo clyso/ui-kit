@@ -27,6 +27,7 @@
   --d-text-meta: 11px;
   --d-tag-fs: 10px;
   --d-tag-py: 3px;
+  --d-badge-size: 18px;
   --d-text-stat: 32px;
   --d-radius: 3px;
   --d-pill-py: 3px;
@@ -52,6 +53,7 @@
   --d-text-meta: 10px;
   --d-tag-fs: 9px;
   --d-tag-py: 2px;
+  --d-badge-size: 16px;
   --d-text-stat: 26px;
   --d-radius: 2px;
   --d-pill-py: 2px;
@@ -77,6 +79,7 @@
   --d-text-meta: 12px;
   --d-tag-fs: 11px;
   --d-tag-py: 4px;
+  --d-badge-size: 20px;
   --d-text-stat: 40px;
   --d-radius: 4px;
   --d-pill-py: 4px;

@@ -28,6 +28,20 @@ Wrap the application once so theme and density reach every component:
   Components take no `theme` prop.
 - Props are union types. A value not in the union is not a supported state.
 
+## CBadge
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `value` | `number` | `undefined` | no | The count. Left out, or 0 without `showZero`, no badge shows. |
+| `max` | `number` | `99` | no | Past it the badge reads `99+`: a bigger number is noise. |
+| `dot` | `boolean` | `false` | no | A dot with no number: something changed here. |
+| `type` | `"error" \| "success" \| "info" \| "warning" \| "neutral" \| "brand"` | `"error"` | no | `error` by default: the usual reason to badge something is that it needs attention. `neutral` for a count with no urgency, such as items selected. |
+| `showZero` | `boolean` | `false` | no | Shows the badge at 0, for a count whose zero is news. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | What the badge is pinned to: a button, an icon button, a menu item. It needs a visible border or fill. Left empty, the badge stands in the line as it is: a count beside a name, a dot beside a host. |
+
 ## CBottomBar
 
 | Prop | Type | Default | Required | Description |
@@ -503,7 +517,7 @@ Types: [`SkeletonLength`](#skeletonlength)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `"warning" \| "info" \| "error" \| "neutral" \| "success" \| "brand"` | `"neutral"` | no | What the tag says about its thing. `neutral` for a state with no urgency (paused, draft); `brand` marks what is Clyso's own and is never a status. |
+| `type` | `"error" \| "success" \| "info" \| "warning" \| "neutral" \| "brand"` | `"neutral"` | no | What the tag says about its thing. `neutral` for a state with no urgency (paused, draft); `brand` marks what is Clyso's own and is never a status. |
 | `dot` | `boolean` | `false` | no | A status dot before the text. The dot and the word carry the state; the colour reinforces it. |
 | `icon` | `IconName` | `undefined` | no | An icon before the text, in place of the dot. |
 | `live` | `boolean` | `false` | no | The dot pulses slowly: something really connected and live. |

@@ -165,6 +165,9 @@
   --tag-gap: 5px;
   --tag-dot: 5px;
   --tag-tracking: 0.02em;
+
+  /* ── Badge ── a dot standing in the line, beside a host or a check. */
+  --badge-dot-inline: 8px;
   /* ── Select ── the list shares the dropdown's frame and row height. */
   --select-tick: 14px;
   --select-option-gap: 8px;
@@ -491,6 +494,14 @@ body.color-scheme-dark,
   --dropdown-danger-fg: var(--error);
   --select-option-fg-active: #ffffff;
   --tag-brand-fg: var(--primary);
+  /* Badges fill with the light semantic value and navy ink on dark. */
+  --badge-success-bg: var(--success);
+  --badge-warning-bg: var(--warning);
+  --badge-error-bg: var(--error);
+  --badge-info-bg: var(--info);
+  --badge-neutral-bg: rgba(255, 255, 255, 0.85);
+  --badge-fg: var(--clyso-navy-900);
+  --badge-ring: var(--bg);
   --seg-on-bg: var(--primary);
   --seg-on-fg: var(--on-primary);
   --select-token-bg: var(--hover-overlay);
@@ -700,6 +711,16 @@ body.color-scheme-hc,
   --tag-brand-bg: transparent;
   --tag-brand-fg: var(--accent);
   --tag-brand-border: var(--accent);
+  /* HC badges: one yellow fill for every type. */
+  --badge-success-bg: var(--accent);
+  --badge-warning-bg: var(--accent);
+  --badge-error-bg: var(--accent);
+  --badge-info-bg: var(--accent);
+  --badge-neutral-bg: var(--accent);
+  --badge-brand-bg: var(--accent);
+  --badge-fg: var(--clyso-navy-900);
+  --badge-brand-fg: var(--clyso-navy-900);
+  --badge-ring: var(--clyso-navy-900);
   --select-token-shadow: inset 0 0 0 var(--bw-hair) var(--border);
 
   /* HC: a 2 px frame; an error is a 4 px double frame, a disabled one dashed,

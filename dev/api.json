@@ -1,4 +1,64 @@
 {
+  "CBadge": {
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The count. Left out, or 0 without `showZero`, no badge shows."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "values": null,
+        "default": "99",
+        "required": false,
+        "description": "Past it the badge reads `99+`: a bigger number is noise."
+      },
+      {
+        "name": "dot",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A dot with no number: something changed here."
+      },
+      {
+        "name": "type",
+        "type": "\"error\" | \"success\" | \"info\" | \"warning\" | \"neutral\" | \"brand\"",
+        "values": [
+          "error",
+          "success",
+          "info",
+          "warning",
+          "neutral",
+          "brand"
+        ],
+        "default": "\"error\"",
+        "required": false,
+        "description": "`error` by default: the usual reason to badge something is that it needs attention. `neutral` for a count with no urgency, such as items selected."
+      },
+      {
+        "name": "showZero",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Shows the badge at 0, for a count whose zero is news."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "What the badge is pinned to: a button, an icon button, a menu item. It needs a visible border or fill. Left empty, the badge stands in the line as it is: a count beside a name, a dot beside a host."
+      }
+    ],
+    "types": []
+  },
   "CBottomBar": {
     "props": [
       {
@@ -2439,13 +2499,13 @@
     "props": [
       {
         "name": "type",
-        "type": "\"warning\" | \"info\" | \"error\" | \"neutral\" | \"success\" | \"brand\"",
+        "type": "\"error\" | \"success\" | \"info\" | \"warning\" | \"neutral\" | \"brand\"",
         "values": [
-          "warning",
-          "info",
           "error",
-          "neutral",
           "success",
+          "info",
+          "warning",
+          "neutral",
           "brand"
         ],
         "default": "\"neutral\"",
