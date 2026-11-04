@@ -11,4 +11,5 @@ export * from './select';
 export * from './sidebar';
 export * from './skeleton';
 export * from './spinner';
+export * from './tag';
 export * from './theme';

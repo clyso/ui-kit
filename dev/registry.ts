@@ -25,6 +25,7 @@ import { cSidebarDemo } from './demos/c-sidebar';
 import { cSkeletonDemo } from './demos/c-skeleton';
 import { cHeaderDemo } from './demos/c-header';
 import { cSpinnerDemo } from './demos/c-spinner';
+import { cTagDemo } from './demos/c-tag';
 import { cTextareaDemo } from './demos/c-textarea';
 import type { ComponentDemo } from './types';
 
@@ -46,6 +47,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSegmented: cSegmentedDemo,
   CSelect: cSelectDemo,
   CSwitch: cSwitchDemo,
+  CTag: cTagDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
   CField: cFieldDemo,

@@ -2435,6 +2435,64 @@
     ],
     "types": []
   },
+  "CTag": {
+    "props": [
+      {
+        "name": "type",
+        "type": "\"warning\" | \"info\" | \"error\" | \"neutral\" | \"success\" | \"brand\"",
+        "values": [
+          "warning",
+          "info",
+          "error",
+          "neutral",
+          "success",
+          "brand"
+        ],
+        "default": "\"neutral\"",
+        "required": false,
+        "description": "What the tag says about its thing. `neutral` for a state with no urgency (paused, draft); `brand` marks what is Clyso's own and is never a status."
+      },
+      {
+        "name": "dot",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A status dot before the text. The dot and the word carry the state; the colour reinforces it."
+      },
+      {
+        "name": "icon",
+        "type": "IconName",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "An icon before the text, in place of the dot."
+      },
+      {
+        "name": "live",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The dot pulses slowly: something really connected and live."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The label: one or two words."
+      }
+    ],
+    "types": [
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      }
+    ]
+  },
   "CTextarea": {
     "props": [
       {

@@ -158,6 +158,13 @@
   --seg-px-icon-sm: 7px;
   --seg-gap: 6px;
   --seg-icon: 14px;
+
+  /* ── Tag ── a pill of small capitals; colours come from the palette in
+     the component, so they follow every theme scope. */
+  --tag-px: 8px;
+  --tag-gap: 5px;
+  --tag-dot: 5px;
+  --tag-tracking: 0.02em;
   /* ── Select ── the list shares the dropdown's frame and row height. */
   --select-tick: 14px;
   --select-option-gap: 8px;
@@ -483,6 +490,7 @@ body.color-scheme-dark,
   --dropdown-item-fg-hover: #ffffff;
   --dropdown-danger-fg: var(--error);
   --select-option-fg-active: #ffffff;
+  --tag-brand-fg: var(--primary);
   --seg-on-bg: var(--primary);
   --seg-on-fg: var(--on-primary);
   --select-token-bg: var(--hover-overlay);
@@ -664,6 +672,34 @@ body.color-scheme-hc,
   --seg-disabled-outline: var(--bw-base) dashed var(--fg-disabled);
   --seg-on-disabled-outline: var(--bw-base) dashed var(--on-accent);
   --seg-disabled-opacity: 1;
+  /* HC tags: a white outline; yellow only for warning and error, error
+     filled; neutral dashed. Colour is not a signal here, the dot and the
+     word are. */
+  --tag-border-width: var(--bw-base);
+  --tag-success-bg: transparent;
+  --tag-success-fg: #ffffff;
+  --tag-success-dot: #ffffff;
+  --tag-success-border: #ffffff;
+  --tag-info-bg: transparent;
+  --tag-info-fg: #ffffff;
+  --tag-info-dot: #ffffff;
+  --tag-info-border: #ffffff;
+  --tag-neutral-bg: transparent;
+  --tag-neutral-fg: #ffffff;
+  --tag-neutral-dot: #ffffff;
+  --tag-neutral-border: #ffffff;
+  --tag-neutral-border-style: dashed;
+  --tag-warning-bg: transparent;
+  --tag-warning-fg: var(--accent);
+  --tag-warning-dot: var(--accent);
+  --tag-warning-border: var(--accent);
+  --tag-error-bg: var(--accent);
+  --tag-error-fg: var(--clyso-navy-900);
+  --tag-error-dot: var(--clyso-navy-900);
+  --tag-error-border: var(--accent);
+  --tag-brand-bg: transparent;
+  --tag-brand-fg: var(--accent);
+  --tag-brand-border: var(--accent);
   --select-token-shadow: inset 0 0 0 var(--bw-hair) var(--border);
 
   /* HC: a 2 px frame; an error is a 4 px double frame, a disabled one dashed,
