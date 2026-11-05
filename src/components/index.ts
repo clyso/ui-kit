@@ -1,3 +1,4 @@
+export { default as CAlert } from './CAlert/CAlert.vue';
 export { default as CBadge } from './CBadge/CBadge.vue';
 export { default as CBottomBar } from './CBottomBar/CBottomBar.vue';
 export { default as CBreadcrumbs } from './CBreadcrumbs/CBreadcrumbs.vue';

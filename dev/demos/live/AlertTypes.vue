@@ -1,0 +1,52 @@
+<script setup lang="ts">
+  import { CAlert } from '../../../src';
+</script>
+
+<template>
+  <div class="alert-stack">
+    <CAlert
+      type="neutral"
+      title="Replication paused by Anna Becker"
+    >
+      It resumes when she turns it back on.
+    </CAlert>
+
+    <CAlert
+      type="info"
+      title="Read-only mode"
+    >
+      You are looking at a snapshot from 14:02. Live updates resume when you
+      reconnect.
+    </CAlert>
+
+    <CAlert
+      type="success"
+      title="Migration complete"
+    >
+      <b>Photos</b> moved to Stockholm in 14 minutes: 412 GB, no errors.
+    </CAlert>
+
+    <CAlert
+      type="warning"
+      title="Disk space is running low"
+    >
+      <b>Production</b> is 86% full and will fill up in about 9 days.
+    </CAlert>
+
+    <CAlert
+      type="error"
+      title="Upgrade failed on Staging"
+    >
+      Step 3 of 6 timed out after 10 minutes. The cluster runs the old version
+      and nothing was lost.
+    </CAlert>
+  </div>
+</template>
+
+<style scoped>
+  .alert-stack {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+  }
+</style>

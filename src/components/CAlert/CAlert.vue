@@ -1,0 +1,244 @@
+<script setup lang="ts">
+  import { computed, ref, useSlots } from 'vue';
+  import { hasContent } from '../../helpers/slots';
+  import type { IconName } from '../../icons/registry';
+  import type { AlertType } from '../../types/alert';
+  import CButton from '../CButton/CButton.vue';
+  import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
+  import CIcon from '../CIcon/CIcon.vue';
+
+  interface Props {
+    /**
+     * `neutral` states a fact that is no problem: something paused on
+     * purpose. `info` is context the user may ignore, `success` a result
+     * they waited for, `warning` something degraded or that can't run here,
+     * `error` something that failed. Plain information is grey text, not an
+     * alert: when every hint is a box, the boxes stop being read.
+     */
+    type?: AlertType;
+
+    /** What happened, in one line. Often the whole alert. */
+    title?: string;
+
+    /** The type's icon before the text. Off where the alert is a frame for content of its own. */
+    showIcon?: boolean;
+
+    /** A close button: the alert folds away and `close` is emitted. */
+    closable?: boolean;
+
+    /** Accessible name of the close button. */
+    closeLabel?: string;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    type: 'info',
+    title: undefined,
+    showIcon: true,
+    closable: false,
+    closeLabel: 'Dismiss',
+  });
+
+  const emit = defineEmits<{
+    /** The close button was pressed; the alert has started to fold away. */
+    close: [];
+  }>();
+
+  defineSlots<{
+    /** Why, and what happens next: a sentence or two, or a list. */
+    default?: () => unknown;
+    /** The title with markup of its own: a name in bold, a link. */
+    title?: () => unknown;
+    /** Small buttons under the text: what to do about it. */
+    actions?: () => unknown;
+  }>();
+
+  const ICONS: Record<AlertType, IconName> = {
+    neutral: 'info',
+    info: 'info',
+    success: 'check-circle',
+    warning: 'warning',
+    error: 'x-circle',
+  };
+
+  const slots = useSlots();
+
+  // Slots are not reactive: asked on every render.
+  const has = (name: 'default' | 'title' | 'actions') =>
+    hasContent(slots[name]?.());
+
+  const shown = ref(true);
+
+  // A failure or a risk is announced as it appears; the rest waits its turn.
+  const role = computed(() =>
+    props.type === 'error' || props.type === 'warning' ? 'alert' : 'status',
+  );
+
+  function close(): void {
+    shown.value = false;
+    emit('close');
+  }
+</script>
+
+<template>
+  <CCollapseTransition :show="shown">
+    <div
+      class="c-alert"
+      :class="`c-alert--${type}`"
+      :role="role"
+    >
+      <CIcon
+        v-if="showIcon"
+        class="c-alert__icon"
+        :name="ICONS[type]"
+      />
+
+      <div class="c-alert__body">
+        <div
+          v-if="title || has('title')"
+          class="c-alert__title"
+        >
+          <slot name="title">{{ title }}</slot>
+        </div>
+
+        <div
+          v-if="has('default')"
+          class="c-alert__text"
+        >
+          <slot></slot>
+        </div>
+
+        <div
+          v-if="has('actions')"
+          class="c-alert__actions"
+        >
+          <slot name="actions"></slot>
+        </div>
+      </div>
+
+      <CButton
+        v-if="closable"
+        class="c-alert__close"
+        variant="ghost"
+        size="sm"
+        icon="x"
+        :label="closeLabel"
+        @click="close"
+      />
+    </div>
+  </CCollapseTransition>
+</template>
+
+<style scoped>
+  /* The stripe is a straight line drawn inside the box: as a border it
+     would bend round the corners. */
+  .c-alert {
+    --icon-size: 18px;
+    --icon-stroke: 1.5;
+
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    gap: 12px;
+    align-items: flex-start;
+    min-width: 0;
+    padding: var(--d-cell-py) var(--d-cell-px) var(--d-cell-py) 17px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: var(--d-text-base);
+    line-height: 1.5;
+    color: var(--_fg, var(--fg-1));
+    background: var(--_bg);
+    border: var(--_border, none);
+    border-left-width: var(--alert-border-left-width, 0);
+    border-radius: var(--alert-radius);
+  }
+
+  .c-alert::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--alert-stripe-width);
+    content: '';
+    background: var(--_stripe);
+  }
+
+  .c-alert__icon {
+    flex: none;
+    margin-top: 1px;
+    color: var(--_icon);
+  }
+
+  .c-alert__body {
+    flex: 1;
+    min-width: 0;
+    text-wrap: pretty;
+  }
+
+  .c-alert__title {
+    font-weight: 600;
+    color: var(--_title, inherit);
+  }
+
+  .c-alert__title + .c-alert__text {
+    margin-top: 2px;
+  }
+
+  .c-alert__text :deep(:is(p, ul, ol)) {
+    margin: 0;
+  }
+
+  .c-alert__text :deep(:is(ul, ol)) {
+    padding-left: 18px;
+  }
+
+  .c-alert__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .c-alert__close {
+    flex: none;
+    margin: -4px -6px -4px auto;
+  }
+
+  .c-alert--neutral {
+    --_bg: var(--alert-neutral-bg, var(--bg-deep));
+    --_stripe: var(--fg-3);
+    --_icon: var(--fg-2);
+    --_border: var(--alert-neutral-border);
+    --_title: var(--alert-neutral-title);
+  }
+
+  .c-alert--info {
+    --_bg: var(--alert-info-bg, var(--info-tint));
+    --_stripe: var(--info);
+    --_icon: var(--info);
+    --_border: var(--alert-info-border);
+    --_title: var(--alert-info-title);
+  }
+
+  .c-alert--success {
+    --_bg: var(--alert-success-bg, var(--success-tint));
+    --_stripe: var(--success);
+    --_icon: var(--success);
+    --_border: var(--alert-success-border);
+    --_title: var(--alert-success-title);
+  }
+
+  .c-alert--warning {
+    --_bg: var(--alert-warning-bg, var(--warning-tint));
+    --_stripe: var(--warning);
+    --_icon: var(--warning-ink);
+    --_border: var(--alert-warning-border);
+    --_title: var(--alert-warning-title);
+  }
+
+  .c-alert--error {
+    --_bg: var(--alert-error-bg, var(--error-tint));
+    --_stripe: var(--error);
+    --_icon: var(--error-ink);
+    --_border: var(--alert-error-border);
+    --_title: var(--alert-error-title);
+  }
+</style>

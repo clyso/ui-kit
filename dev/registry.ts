@@ -9,6 +9,7 @@ import { cBottomBarDemo } from './demos/c-bottom-bar';
 import { cLogoDemo } from './demos/c-logo';
 import { cBreadcrumbsDemo } from './demos/c-breadcrumbs';
 import { cButtonDemo } from './demos/c-button';
+import { cAlertDemo } from './demos/c-alert';
 import { cCardDemo } from './demos/c-card';
 import { cCheckboxDemo } from './demos/c-checkbox';
 import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
@@ -51,6 +52,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSwitch: cSwitchDemo,
   CTag: cTagDemo,
   CCard: cCardDemo,
+  CAlert: cAlertDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
@@ -191,6 +193,9 @@ const GROUPS: { title: string; names: string[] }[] = [
     names: ['CCollapseTransition', 'CConfigProvider', 'CShortcutOverlay'],
   },
 ];
+
+/** Built but not yet looked over by the owner: a yellow dot in the menu. */
+const TO_REVIEW = new Set(['CTag', 'CCard', 'CAlert']);
 
 function item(name: string): MenuItem {
   return { name, hasDemo: name in DEMOS };

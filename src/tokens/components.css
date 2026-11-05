@@ -173,6 +173,12 @@
 
   /* ── Badge ── a dot standing in the line, beside a host or a check. */
   --badge-dot-inline: 8px;
+
+  /* ── Alert ── a tint and a straight stripe on the left; colours come from
+     the palette in the component. */
+  --alert-radius: var(--radius-md);
+  --alert-stripe-width: 3px;
+
   /* ── Select ── the list shares the dropdown's frame and row height. */
   --select-tick: 14px;
   --select-option-gap: 8px;
@@ -731,6 +737,18 @@ body.color-scheme-hc,
   --badge-fg: var(--clyso-navy-900);
   --badge-brand-fg: var(--clyso-navy-900);
   --badge-ring: var(--clyso-navy-900);
+  /* HC alerts: a frame in place of the tint and the stripe, heavy on the
+     left. Warning is yellow, an error a yellow double frame, as a field's. */
+  --alert-radius: 0;
+  --alert-stripe-width: 0;
+  --alert-border-left-width: var(--bw-heavy);
+  --alert-neutral-border: var(--bw-base) dashed #ffffff;
+  --alert-info-border: var(--bw-base) solid #ffffff;
+  --alert-success-border: var(--bw-base) solid #ffffff;
+  --alert-warning-border: var(--bw-base) solid var(--accent);
+  --alert-warning-title: var(--accent);
+  --alert-error-border: var(--bw-heavy) double var(--accent);
+  --alert-error-title: var(--accent);
   --select-token-shadow: inset 0 0 0 var(--bw-hair) var(--border);
 
   /* HC: a 2 px frame; an error is a 4 px double frame, a disabled one dashed,

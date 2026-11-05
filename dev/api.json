@@ -1,4 +1,79 @@
 {
+  "CAlert": {
+    "props": [
+      {
+        "name": "type",
+        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\"",
+        "values": [
+          "info",
+          "neutral",
+          "success",
+          "warning",
+          "error"
+        ],
+        "default": "\"info\"",
+        "required": false,
+        "description": "`neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What happened, in one line. Often the whole alert."
+      },
+      {
+        "name": "showIcon",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The type's icon before the text. Off where the alert is a frame for content of its own."
+      },
+      {
+        "name": "closable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A close button: the alert folds away and `close` is emitted."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Dismiss\"",
+        "required": false,
+        "description": "Accessible name of the close button."
+      }
+    ],
+    "events": [
+      {
+        "name": "close",
+        "payload": "[]",
+        "description": "The close button was pressed; the alert has started to fold away."
+      }
+    ],
+    "slots": [
+      {
+        "name": "actions",
+        "props": null,
+        "description": "Small buttons under the text: what to do about it."
+      },
+      {
+        "name": "default",
+        "props": null,
+        "description": "Why, and what happens next: a sentence or two, or a list."
+      },
+      {
+        "name": "title",
+        "props": null,
+        "description": "The title with markup of its own: a name in bold, a link."
+      }
+    ],
+    "types": []
+  },
   "CBadge": {
     "props": [
       {
@@ -27,13 +102,13 @@
       },
       {
         "name": "type",
-        "type": "\"error\" | \"success\" | \"info\" | \"warning\" | \"neutral\" | \"brand\"",
+        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\" | \"brand\"",
         "values": [
-          "error",
-          "success",
           "info",
-          "warning",
           "neutral",
+          "success",
+          "warning",
+          "error",
           "brand"
         ],
         "default": "\"error\"",
@@ -2570,13 +2645,13 @@
     "props": [
       {
         "name": "type",
-        "type": "\"error\" | \"success\" | \"info\" | \"warning\" | \"neutral\" | \"brand\"",
+        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\" | \"brand\"",
         "values": [
-          "error",
-          "success",
           "info",
-          "warning",
           "neutral",
+          "success",
+          "warning",
+          "error",
           "brand"
         ],
         "default": "\"neutral\"",

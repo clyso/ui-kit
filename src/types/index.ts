@@ -1,3 +1,4 @@
+export * from './alert';
 export * from './bottom-bar';
 export * from './breadcrumbs';
 export * from './button';

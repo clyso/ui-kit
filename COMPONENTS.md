@@ -28,6 +28,26 @@ Wrap the application once so theme and density reach every component:
   Components take no `theme` prop.
 - Props are union types. A value not in the union is not a supported state.
 
+## CAlert
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `type` | `"info" \| "neutral" \| "success" \| "warning" \| "error"` | `"info"` | no | `neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read. |
+| `title` | `string` | `undefined` | no | What happened, in one line. Often the whole alert. |
+| `showIcon` | `boolean` | `true` | no | The type's icon before the text. Off where the alert is a frame for content of its own. |
+| `closable` | `boolean` | `false` | no | A close button: the alert folds away and `close` is emitted. |
+| `closeLabel` | `string` | `"Dismiss"` | no | Accessible name of the close button. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `close` | `[]` | The close button was pressed; the alert has started to fold away. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `actions` | — | Small buttons under the text: what to do about it. |
+| `default` | — | Why, and what happens next: a sentence or two, or a list. |
+| `title` | — | The title with markup of its own: a name in bold, a link. |
+
 ## CBadge
 
 | Prop | Type | Default | Required | Description |
@@ -35,7 +55,7 @@ Wrap the application once so theme and density reach every component:
 | `value` | `number` | `undefined` | no | The count. Left out, or 0 without `showZero`, no badge shows. |
 | `max` | `number` | `99` | no | Past it the badge reads `99+`: a bigger number is noise. |
 | `dot` | `boolean` | `false` | no | A dot with no number: something changed here. |
-| `type` | `"error" \| "success" \| "info" \| "warning" \| "neutral" \| "brand"` | `"error"` | no | `error` by default: the usual reason to badge something is that it needs attention. `neutral` for a count with no urgency, such as items selected. |
+| `type` | `"info" \| "neutral" \| "success" \| "warning" \| "error" \| "brand"` | `"error"` | no | `error` by default: the usual reason to badge something is that it needs attention. `neutral` for a count with no urgency, such as items selected. |
 | `showZero` | `boolean` | `false` | no | Shows the badge at 0, for a count whose zero is news. |
 
 | Slot | Props | Description |
@@ -534,7 +554,7 @@ Types: [`SkeletonLength`](#skeletonlength)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `"error" \| "success" \| "info" \| "warning" \| "neutral" \| "brand"` | `"neutral"` | no | What the tag says about its thing. `neutral` for a state with no urgency (paused, draft); `brand` marks what is Clyso's own and is never a status. |
+| `type` | `"info" \| "neutral" \| "success" \| "warning" \| "error" \| "brand"` | `"neutral"` | no | What the tag says about its thing. `neutral` for a state with no urgency (paused, draft); `brand` marks what is Clyso's own and is never a status. |
 | `dot` | `boolean` | `false` | no | A status dot before the text. The dot and the word carry the state; the colour reinforces it. |
 | `icon` | `IconName` | `undefined` | no | An icon before the text, in place of the dot. |
 | `live` | `boolean` | `false` | no | The dot pulses slowly: something really connected and live. |
