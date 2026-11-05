@@ -82,13 +82,20 @@
           type="button"
           class="side__item"
           :class="{ 'side__item--active': route === item.name }"
+          :title="item.toReview ? 'Not reviewed yet' : undefined"
           @click="navigate(item.name)"
         >
           <span
             class="side__mark side__mark--done"
+            :class="{ 'side__mark--review': item.toReview }"
             aria-hidden="true"
           ></span>
           {{ item.name }}
+          <span
+            v-if="item.toReview"
+            class="side__sr"
+            >, not reviewed yet</span
+          >
         </button>
 
         <span
@@ -241,6 +248,11 @@
   .side__mark--done {
     background: var(--success);
     border-color: var(--success);
+  }
+
+  .side__mark--review {
+    background: var(--warning);
+    border-color: var(--warning);
   }
 
   .side__sr {

@@ -82,6 +82,8 @@ export const PREVIEWS: Record<string, Component> = {
 export interface MenuItem {
   name: string;
   hasDemo: boolean;
+  /** Built, but the owner has not looked it over yet. */
+  toReview: boolean;
 }
 
 export interface MenuGroup {
@@ -198,7 +200,7 @@ const GROUPS: { title: string; names: string[] }[] = [
 const TO_REVIEW = new Set(['CTag', 'CCard', 'CAlert']);
 
 function item(name: string): MenuItem {
-  return { name, hasDemo: name in DEMOS };
+  return { name, hasDemo: name in DEMOS, toReview: TO_REVIEW.has(name) };
 }
 
 const placed = new Set(GROUPS.flatMap((group) => group.names));
