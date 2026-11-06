@@ -154,6 +154,10 @@
   --tooltip-arrow-inset: -4px;
 
   /* ── Modal ── 24 px inside, 32 px from the window's top and bottom. */
+  --modal-pad: 24px;
+  --modal-edge: 32px;
+  --modal-radius: var(--radius-md);
+  --modal-blur: 4px;
 
   /* ── Command palette ── high on the screen, 560 wide. */
 
@@ -365,6 +369,9 @@
   --tooltip-shadow: var(--shadow-sm);
 
   /* Modal: the page behind under a light scrim, blurred. */
+  --modal-scrim: rgba(7, 11, 24, 0.24);
+  --modal-frame: none;
+  --modal-shadow: var(--shadow-modal);
 
   /* Data table: a hairline frame; the header pressed in, a little darker
      than the rows. */
@@ -515,6 +522,13 @@
   --dropdown-disabled-opacity: initial;
   --dropdown-item-fg-press: initial;
   --dropdown-item-outline-hover: initial;
+  --modal-blur: 4px;
+  --modal-eyebrow-fg: initial;
+  --modal-icon-frame: initial;
+  --modal-radius: var(--radius-md);
+  --modal-strong-fg: initial;
+  --modal-text-fg: initial;
+  --modal-title-fg: initial;
   --seg-disabled-outline: initial;
   --seg-on-disabled-outline: initial;
   --seg-outline-hover: initial;
@@ -569,6 +583,10 @@ body.color-scheme-dark,
   --tooltip-fg: var(--clyso-navy-900);
   --tooltip-shadow: var(--shadow-md);
 
+  --modal-scrim: rgba(0, 0, 0, 0.4);
+  --modal-frame: var(--bw-hair) solid var(--card-border);
+  --modal-title-fg: #ffffff;
+  --modal-strong-fg: #ffffff;
 
 
 
@@ -861,6 +879,16 @@ body.color-scheme-hc,
   --tooltip-radius: 0;
   --tooltip-arrow-inset: -6px;
   /* HC modal: a solid backdrop, a black panel in a white frame, square. */
+  --modal-scrim: var(--bg);
+  --modal-blur: 0;
+  --modal-frame: var(--bw-base) solid #ffffff;
+  --modal-radius: 0;
+  --modal-shadow: none;
+  --modal-eyebrow-fg: #ffffff;
+  --modal-title-fg: var(--accent);
+  --modal-text-fg: #ffffff;
+  --modal-strong-fg: var(--accent);
+  --modal-icon-frame: var(--bw-base) solid var(--error);
   /* HC result: white text, a yellow title, the dark picture in greys. */
   /* HC table: a white frame and white rules, yellow for the sorted column
      and the hover. */

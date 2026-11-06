@@ -7,6 +7,7 @@ import { cLayoutDemo } from './demos/c-layout';
 import { cBadgeDemo } from './demos/c-badge';
 import { cBottomBarDemo } from './demos/c-bottom-bar';
 import { cLogoDemo } from './demos/c-logo';
+import { cModalDemo } from './demos/c-modal';
 import { cBreadcrumbsDemo } from './demos/c-breadcrumbs';
 import { cButtonDemo } from './demos/c-button';
 import { cAlertDemo } from './demos/c-alert';
@@ -55,6 +56,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CCard: cCardDemo,
   CAlert: cAlertDemo,
   CTooltip: cTooltipDemo,
+  CModal: cModalDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
@@ -206,6 +208,7 @@ const TO_REVIEW = new Set([
   'CCard',
   'CAlert',
   'CTooltip',
+  'CModal',
 ]);
 
 function item(name: string): MenuItem {
