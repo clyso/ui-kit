@@ -79,7 +79,8 @@
     animation: c-spinner-arc var(--spinner-duration) linear infinite;
   }
 
-  /* The arc grows to the full circle and back while it turns. */
+  /* The arc shrinks and grows back while it turns. Its shortest is a tenth
+     of the circle, never nothing: an offset of the whole dasharray hides it. */
   @keyframes c-spinner-arc {
     0% {
       transform: rotate(0deg);
@@ -88,7 +89,7 @@
 
     50% {
       transform: rotate(720deg);
-      stroke-dashoffset: 125.6;
+      stroke-dashoffset: 113;
     }
 
     100% {

@@ -1,23 +1,26 @@
-import { mount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import { describe, expect, it, vi } from 'vitest';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '../../../types/button';
 import CButton from '../CButton.vue';
 
 const icon = '<svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>';
 
-// Stands in for vue-router's RouterLink, which the kit does not depend on.
-const RouterLink = defineComponent({
-  props: { to: { type: [String, Object], required: true } },
-  setup(props, { slots }) {
-    return () =>
-      h(
-        'a',
-        { href: String(props.to), 'data-router-link': '' },
-        slots.default?.(),
-      );
-  },
-});
+async function makeRouter() {
+  const page = { render: () => null };
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: page },
+      { path: '/clusters', component: page },
+    ],
+  });
+
+  await router.push('/');
+  await router.isReady();
+
+  return router;
+}
 
 describe('CButton', () => {
   it('is a secondary md button of type button', () => {
@@ -198,17 +201,56 @@ describe('CButton', () => {
     expect(wrapper.attributes('type')).toBe('submit');
   });
 
-  it('renders a RouterLink with to', () => {
+  it('renders a RouterLink with to', async () => {
+    const router = await makeRouter();
     const wrapper = mount(CButton, {
       props: { to: '/clusters' },
       slots: { default: 'Clusters' },
-      global: { components: { RouterLink } },
+      global: { plugins: [router] },
     });
 
-    expect(wrapper.find('a[data-router-link]').attributes('href')).toBe(
-      '/clusters',
-    );
-    expect(wrapper.find('a').attributes('type')).toBeUndefined();
+    expect(wrapper.element.tagName).toBe('A');
+    expect(wrapper.attributes('href')).toBe('/clusters');
+    expect(wrapper.attributes('type')).toBeUndefined();
+
+    await wrapper.trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/clusters');
+  });
+
+  it('does not navigate to a route while loading', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CButton, {
+      props: { to: '/clusters', loading: true },
+      slots: { default: 'Clusters' },
+      global: { plugins: [router] },
+    });
+
+    await wrapper.trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/');
+  });
+
+  it('draws to as a plain link when no router is installed', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(CButton, {
+      props: { to: '/clusters' },
+      slots: { default: 'Clusters' },
+    });
+
+    expect(wrapper.element.tagName).toBe('A');
+    expect(wrapper.attributes('href')).toBe('/clusters');
+    expect(warn.mock.calls.flat().join(' ')).toContain('vue-router');
+    warn.mockRestore();
+  });
+
+  it('warns of an icon-only button without a label', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    mount(CButton, { props: { icon: 'x' } });
+
+    expect(warn.mock.calls.flat().join(' ')).toContain('`label`');
+    warn.mockRestore();
   });
 
   it('renders an anchor with href', () => {
@@ -221,11 +263,11 @@ describe('CButton', () => {
     expect(wrapper.attributes('href')).toBe('https://clyso.com');
   });
 
-  it('a disabled link is a disabled button: there is nowhere to go', () => {
+  it('a disabled link is a disabled button: there is nowhere to go', async () => {
     const toLink = mount(CButton, {
       props: { to: '/clusters', disabled: true },
       slots: { default: 'Clusters' },
-      global: { components: { RouterLink } },
+      global: { plugins: [await makeRouter()] },
     });
     const hrefLink = mount(CButton, {
       props: { href: 'https://clyso.com', disabled: true },

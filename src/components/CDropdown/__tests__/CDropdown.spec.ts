@@ -1,9 +1,10 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { h, nextTick } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DropdownOption } from '../../../types/dropdown';
 import CButton from '../../CButton/CButton.vue';
+import CTooltip from '../../CTooltip/CTooltip.vue';
 import CDropdown from '../CDropdown.vue';
 
 const options: DropdownOption[] = [
@@ -329,6 +330,159 @@ describe('CDropdown', () => {
 
     expect(router.currentRoute.value.path).toBe('/endpoints/new');
     expect(menu()).toBeNull();
+  });
+
+  it('leaves a modifier click on a link item to the browser', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', component: { render: () => null } },
+        { path: '/endpoints', component: { render: () => null } },
+      ],
+    });
+
+    await router.push('/');
+    await router.isReady();
+
+    wrapper = mount(CDropdown, {
+      attachTo: document.body,
+      props: { options: [{ key: 'all', label: 'All', to: '/endpoints' }] },
+      slots: { default: () => h(CButton, null, () => 'Go') },
+      global: { plugins: [router] },
+    });
+
+    await clickTrigger();
+
+    let prevented: boolean | undefined;
+
+    // Records what the menu left of the click, then keeps jsdom from
+    // following the link.
+    const record = (event: Event) => {
+      prevented = event.defaultPrevented;
+      event.preventDefault();
+    };
+
+    document.addEventListener('click', record);
+    rows()[0]!.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true,
+      }),
+    );
+    document.removeEventListener('click', record);
+    await settle();
+
+    expect(prevented).toBe(false);
+    expect(router.currentRoute.value.path).toBe('/');
+
+    await new Promise((resolve) => setTimeout(resolve));
+    await settle();
+
+    expect(menu()).toBeNull();
+  });
+
+  it('follows a plain-link item itself when no router is installed', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const assign = vi.fn();
+
+    vi.spyOn(window, 'location', 'get').mockReturnValue({
+      ...window.location,
+      assign,
+    });
+    mountDropdown({ options: [{ key: 'home', label: 'Home', to: '/home' }] });
+    await clickTrigger();
+
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+    rows()[0]!.dispatchEvent(click);
+    await settle();
+
+    expect(click.defaultPrevented).toBe(true);
+    expect(assign).toHaveBeenCalledWith('/home');
+    vi.restoreAllMocks();
+    warn.mockRestore();
+  });
+
+  it('opens from a trigger wrapped in a tooltip and refocuses it on close', async () => {
+    mountDropdown(
+      {},
+      {
+        default: () =>
+          h(CTooltip, { content: 'Actions' }, () =>
+            h('button', { id: 'actions' }, 'Actions'),
+          ),
+      },
+    );
+    await clickTrigger();
+
+    expect(menu()).not.toBeNull();
+
+    await key(menu()!, 'Escape');
+
+    expect(menu()).toBeNull();
+    expect(document.activeElement?.id).toBe('actions');
+  });
+
+  it('draws a link item as a plain link when no router is installed', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    mountDropdown({ options: [{ key: 'home', label: 'Home', to: '/home' }] });
+    await clickTrigger();
+
+    expect(rows()[0]?.tagName).toBe('A');
+    expect(rows()[0]?.getAttribute('href')).toBe('/home');
+    expect(warn.mock.calls.flat().join(' ')).toContain('vue-router');
+    warn.mockRestore();
+  });
+
+  it('keeps the id the app gave its trigger', async () => {
+    mountDropdown(
+      {},
+      { default: () => h('button', { id: 'actions' }, 'Actions') },
+    );
+    await clickTrigger();
+
+    expect(trigger().id).toBe('actions');
+    expect(menu()?.getAttribute('aria-labelledby')).toBe('actions');
+  });
+
+  it('keeps Tab from an enclosing popover', async () => {
+    mountDropdown();
+    await clickTrigger(true);
+
+    const outside = vi.fn();
+
+    document.body.addEventListener('keydown', outside);
+    await key(document.activeElement!, 'Tab');
+    document.body.removeEventListener('keydown', outside);
+
+    expect(outside).not.toHaveBeenCalled();
+    expect(menu()).toBeNull();
+  });
+
+  it('leaves Home, End and Tab to a field in the header', async () => {
+    mountDropdown({}, { header: () => h('input', { id: 'filter' }) });
+    await clickTrigger();
+
+    const field = document.getElementById('filter')!;
+
+    field.focus();
+
+    for (const name of ['Home', 'End', 'Tab']) {
+      const event = new KeyboardEvent('keydown', {
+        key: name,
+        bubbles: true,
+        cancelable: true,
+      });
+
+      field.dispatchEvent(event);
+      await settle();
+      expect(event.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(field);
+    }
+
+    expect(menu()).not.toBeNull();
   });
 
   it('shows the shortcut, the description and the danger', async () => {

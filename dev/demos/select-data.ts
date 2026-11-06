@@ -36,3 +36,33 @@ export const PEOPLE: SelectEntry[] = [
   { value: 'david', label: 'David Kim', description: 'Security' },
   { value: 'elena', label: 'Elena Rossi', description: 'Support' },
 ];
+
+/** Clusters to switch between: the recent ones first, a city for each. */
+export const CLUSTERS: SelectEntry[] = [
+  {
+    type: 'group',
+    key: 'recent',
+    label: 'Recent',
+    children: [
+      { value: 'production', label: 'Production', description: 'Frankfurt' },
+      { value: 'staging', label: 'Staging', description: 'Frankfurt' },
+    ],
+  },
+  {
+    type: 'group',
+    key: 'all',
+    label: 'All clusters',
+    children: [
+      { value: 'analytics', label: 'Analytics', description: 'Stockholm' },
+      { value: 'archive', label: 'Archive', description: 'London' },
+      { value: 'backup', label: 'Backup', description: 'Stockholm' },
+      { value: 'media', label: 'Media', description: 'New York' },
+      {
+        value: 'lab',
+        label: 'Lab',
+        description: 'Offline',
+        disabled: true,
+      },
+    ],
+  },
+];

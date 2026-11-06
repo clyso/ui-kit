@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed, resolveComponent } from 'vue';
+  import { computed, resolveComponent, warn } from 'vue';
+  import type { FunctionalComponent } from 'vue';
   import type { DropdownItem } from '../../types/dropdown';
   import CIcon from '../CIcon/CIcon.vue';
 
@@ -23,15 +24,76 @@
 
   defineSlots<{ default?: () => unknown }>();
 
-  const routerLink = computed(() =>
-    props.item.to !== undefined && !props.item.disabled
-      ? resolveComponent('RouterLink')
-      : null,
-  );
+  // Takes RouterLink's place when no router is installed: the same slot,
+  // with the address as it is given and the browser to follow it.
+  const PlainLink: FunctionalComponent<{ to: unknown }> = (
+    linkProps,
+    { slots },
+  ) => {
+    const href = typeof linkProps.to === 'string' ? linkProps.to : undefined;
+
+    return slots.default?.({
+      href,
+      navigate: (event?: Event) => {
+        event?.preventDefault();
+
+        if (href !== undefined) {
+          window.location.assign(href);
+        }
+      },
+    });
+  };
+
+  PlainLink.props = ['to', 'custom'];
+
+  const routerLink = computed(() => {
+    if (props.item.to === undefined || props.item.disabled) {
+      return null;
+    }
+
+    const resolved = resolveComponent('RouterLink');
+
+    if (typeof resolved !== 'string') {
+      return resolved;
+    }
+
+    warn(
+      `CDropdown: item "${props.item.key}" has \`to\` but vue-router is not installed; drawn as a plain link.`,
+    );
+
+    return PlainLink;
+  });
 
   const ariaChecked = computed(() =>
     props.role === 'menuitem' ? undefined : props.checked,
   );
+
+  function opensElsewhere(event: MouseEvent): boolean {
+    return (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    );
+  }
+
+  function onLinkClick(
+    event: MouseEvent,
+    navigate: (e?: Event) => unknown,
+  ): void {
+    if (opensElsewhere(event)) {
+      emit('activate', props.item, event);
+    } else {
+      emit('activate', props.item, event, navigate);
+    }
+  }
+
+  function onLinkAuxClick(event: MouseEvent): void {
+    if (event.button === 1) {
+      emit('activate', props.item, event);
+    }
+  }
 
   function onPointerMove(event: PointerEvent): void {
     if (!props.item.disabled) {
@@ -56,7 +118,8 @@
       :aria-checked="ariaChecked"
       tabindex="-1"
       :data-key="item.key"
-      @click.prevent="emit('activate', item, $event, navigate)"
+      @click="onLinkClick($event, navigate)"
+      @auxclick="onLinkAuxClick"
       @pointermove="onPointerMove"
     >
       <span

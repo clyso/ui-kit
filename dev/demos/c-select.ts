@@ -96,7 +96,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Several values',
       description:
-        '`multiple`: `v-model` is an array and each pick is a token in the field, which grows to hold them. The list stays open while you pick; Enter, or Space before you type, toggles the row. Type to narrow the list. Backspace on an empty filter takes the last token; ← walks back into the tokens, where Backspace or Delete takes the one under the cursor. The clear button takes them all. `maxTagCount` keeps a toolbar filter to one line.',
+        '`multiple`: `v-model` is an array and each pick is a token in the field, which grows to hold them. The list stays open while you pick; Enter, or Space before you type, toggles the row. Type to narrow the list. Backspace on an empty filter takes the last token; ← walks back into the tokens, where Backspace or Delete takes the one under the cursor. The clear button takes them all. `maxTagCount` keeps a toolbar filter to one line; hovering the `+N more` count names the rest.',
       alignTop: true,
       items: [
         {

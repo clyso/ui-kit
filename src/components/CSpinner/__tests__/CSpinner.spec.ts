@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { SPINNER_SIZES } from '../../../types/spinner';
 import CSpinner from '../CSpinner.vue';
+import source from '../CSpinner.vue?raw';
 
 describe('CSpinner', () => {
   it('is decorative without a label', () => {
@@ -38,5 +39,18 @@ describe('CSpinner', () => {
     expect(wrapper.attributes('viewBox')).toBe('0 0 44 44');
     expect(wrapper.attributes('focusable')).toBe('false');
     expect(wrapper.findAll('circle')).toHaveLength(1);
+  });
+
+  it('never shrinks the arc to nothing', () => {
+    const dasharray = Number(/stroke-dasharray: ([\d.]+)/.exec(source)?.[1]);
+    const offsets = [...source.matchAll(/stroke-dashoffset: ([\d.]+)/g)].map(
+      (match) => Number(match[1]),
+    );
+
+    expect(offsets.length).toBeGreaterThan(0);
+
+    for (const offset of offsets) {
+      expect(offset).toBeLessThan(dasharray);
+    }
   });
 });

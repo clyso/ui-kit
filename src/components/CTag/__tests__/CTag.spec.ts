@@ -46,4 +46,14 @@ describe('CTag', () => {
     expect(wrapper.attributes('tabindex')).toBeUndefined();
     expect(wrapper.attributes('role')).toBeUndefined();
   });
+
+  it('puts the text in a label that can cut it short, the dot outside', () => {
+    const wrapper = mount(CTag, {
+      props: { dot: true },
+      slots: { default: 'Rebalancing' },
+    });
+
+    expect(wrapper.get('.c-tag__label').text()).toBe('Rebalancing');
+    expect(wrapper.find('.c-tag__label .c-tag__dot').exists()).toBe(false);
+  });
 });

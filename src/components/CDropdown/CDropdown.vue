@@ -1,8 +1,5 @@
 <script setup lang="ts">
   import {
-    Comment,
-    Fragment,
-    Text,
     cloneVNode,
     computed,
     nextTick,
@@ -14,6 +11,8 @@
     type VNode,
   } from 'vue';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
+  import { useOverlayTarget } from '../../composables/useOverlayLayer';
+  import { firstNode } from '../../helpers/slots';
   import type {
     DropdownItem,
     DropdownOption,
@@ -95,6 +94,7 @@
   }>();
 
   const slots = useSlots();
+  const overlayTarget = useOverlayTarget();
   const triggerId = useId();
   const menuId = useId();
 
@@ -153,7 +153,15 @@
     if (value instanceof HTMLElement) {
       trigger.value = value;
     } else if (value && typeof value === 'object' && '$el' in value) {
-      trigger.value = (value as { $el: HTMLElement }).$el;
+      // A component drawn as a fragment (a tooltip round the button) has a
+      // text anchor for `$el`: its element follows it.
+      const el = (value as { $el: Node }).$el;
+
+      trigger.value =
+        el instanceof HTMLElement
+          ? el
+          : ((el as CharacterData | null)
+              ?.nextElementSibling as HTMLElement | null);
     } else {
       trigger.value = null;
     }
@@ -263,7 +271,7 @@
 
   function activate(
     item: DropdownItem,
-    _event: Event,
+    event: Event,
     navigate?: (e?: Event) => unknown,
   ): void {
     if (item.disabled) {
@@ -271,6 +279,14 @@
     }
 
     emit('select', item.key, item);
+
+    // A link opened in a new tab or window: the browser follows it from the
+    // row, which must still be in the page when the click's default runs.
+    if (item.to !== undefined && !navigate) {
+      setTimeout(() => close(true));
+
+      return;
+    }
 
     // A toggle stays open, so several can be flipped in a row.
     if (item.checked !== undefined) {
@@ -282,12 +298,7 @@
     }
 
     close(true);
-
-    // The click's default was prevented to keep the menu in charge, and the
-    // router skips a prevented event: navigate without it.
-    if (navigate) {
-      void navigate();
-    }
+    void navigate?.(event);
   }
 
   // ── Keys ──
@@ -316,7 +327,25 @@
     match?.focus();
   }
 
+  /** A field in the header, such as a filter: its caret keys stay its own. */
+  function inHeaderField(target: EventTarget | null): boolean {
+    return (
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement) &&
+      !target.closest('[data-key]')
+    );
+  }
+
   function onMenuKeydown(event: KeyboardEvent): void {
+    if (
+      ['Home', 'End', 'Tab'].includes(event.key) &&
+      inHeaderField(event.target)
+    ) {
+      return;
+    }
+
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
@@ -357,8 +386,10 @@
         close(true);
         break;
 
+      // The menu may sit in a popover's panel, whose own Tab must not close it.
       case 'Tab':
         event.preventDefault();
+        event.stopPropagation();
         close(true);
         break;
 
@@ -391,32 +422,6 @@
 
   // ── The trigger: the slot's own element, given the ARIA and the keys ──
 
-  function hasContent(nodes: VNode[]): VNode | undefined {
-    for (const node of nodes) {
-      if (node.type === Comment) {
-        continue;
-      }
-
-      if (node.type === Fragment) {
-        const inner = hasContent(node.children as VNode[]);
-
-        if (inner) {
-          return inner;
-        }
-
-        continue;
-      }
-
-      if (node.type === Text && String(node.children).trim() === '') {
-        continue;
-      }
-
-      return node;
-    }
-
-    return undefined;
-  }
-
   function onTriggerClick(event: MouseEvent): void {
     if (isOpen.value) {
       close(false);
@@ -434,8 +439,14 @@
     }
   }
 
+  function triggerIdOf(): string {
+    const own = firstNode(slots.default?.())?.props?.id as string | undefined;
+
+    return own ?? triggerId;
+  }
+
   const Trigger = () => {
-    const node = hasContent(slots.default?.() ?? []);
+    const node = firstNode(slots.default?.());
 
     if (!node) {
       return null;
@@ -444,7 +455,7 @@
     return cloneVNode(
       node,
       {
-        id: triggerId,
+        id: triggerIdOf(),
         'aria-haspopup': 'menu',
         'aria-expanded': String(isOpen.value),
         'aria-controls': isOpen.value ? menuId : undefined,
@@ -460,7 +471,10 @@
 <template>
   <Trigger />
 
-  <Teleport to="body">
+  <Teleport
+    :to="overlayTarget"
+    defer
+  >
     <div
       v-if="isOpen"
       v-bind="$attrs"
@@ -470,7 +484,7 @@
       :class="{ 'c-dropdown--trigger-width': width === 'trigger' }"
       :style="{ width: widthStyle }"
       role="menu"
-      :aria-labelledby="label ? undefined : triggerId"
+      :aria-labelledby="label ? undefined : triggerIdOf()"
       :aria-label="label"
       tabindex="-1"
       @keydown="onMenuKeydown"

@@ -51,7 +51,7 @@
   const shows = computed(
     () =>
       props.dot ||
-      (props.value !== undefined && (props.value !== 0 || props.showZero)),
+      (Number.isFinite(props.value) && (props.value !== 0 || props.showZero)),
   );
 
   const text = computed(() =>

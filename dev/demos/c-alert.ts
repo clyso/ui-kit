@@ -26,7 +26,7 @@ export const cAlertDemo: ComponentDemo = {
     {
       title: 'Actions, and closing',
       description:
-        'Small buttons in `#actions`, under the text. `closable` adds a close button: the alert folds away and emits `close`.',
+        'Small buttons in `#actions`, under the text. `closable` adds a close button: the alert folds away and emits `close`. `v-model:show` brings it back when there is news.',
       items: [],
       live: { component: AlertActions, source: alertActionsSource },
     },

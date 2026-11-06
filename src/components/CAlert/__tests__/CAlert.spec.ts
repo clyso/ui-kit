@@ -65,4 +65,33 @@ describe('CAlert', () => {
 
     expect(wrapper.find('.c-alert__close').exists()).toBe(false);
   });
+
+  it('comes back when show is set again', async () => {
+    const wrapper = mount(CAlert, {
+      props: { title: 'Saved', closable: true, show: true },
+      global: { stubs: { transition: false } },
+    });
+
+    await wrapper.get('.c-alert__close').trigger('click');
+    expect(wrapper.emitted('update:show')).toEqual([[false]]);
+
+    await wrapper.setProps({ show: false });
+    expect(wrapper.find('.c-alert').exists()).toBe(false);
+
+    await wrapper.setProps({ show: true, title: 'New error' });
+    expect(wrapper.get('.c-alert__title').text()).toBe('New error');
+  });
+
+  it('puts attributes on the alert, a class on the block that folds', () => {
+    const wrapper = mount(CAlert, {
+      props: { title: 'Saved' },
+      attrs: { id: 'saved', 'data-testid': 'saved', class: 'spaced' },
+    });
+    const alert = wrapper.get('.c-alert');
+
+    expect(alert.attributes('id')).toBe('saved');
+    expect(alert.attributes('data-testid')).toBe('saved');
+    expect(wrapper.get('.c-collapse-transition').classes()).toContain('spaced');
+    expect(alert.classes()).not.toContain('spaced');
+  });
 });

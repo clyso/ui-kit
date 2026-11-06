@@ -1,7 +1,8 @@
 <script setup lang="ts" generic="T extends SelectValue | SelectValue[] | null">
-  import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue';
+  import { computed, nextTick, ref, useId, warn, watch } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
+  import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import type {
     SelectEntry,
     SelectGroup,
@@ -10,97 +11,101 @@
   } from '../../types/select';
   import CIcon from '../CIcon/CIcon.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
+  import CTooltip from '../CTooltip/CTooltip.vue';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places and a test clicks; the list is teleported to the body.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
-    /** The values to pick from: options, and groups of them under a heading. */
-    options: SelectEntry[];
+  const props = withDefaults(
+    defineProps<{
+      /** The values to pick from: options, and groups of them under a heading. */
+      options: SelectEntry[];
 
-    /** Shown while nothing is picked: what picking means, such as "All clusters". */
-    placeholder?: string;
+      /** Shown while nothing is picked: what picking means, such as "All clusters". */
+      placeholder?: string;
 
-    /**
-     * Typing in the field narrows the list to the options whose label or
-     * description holds the text. For a list longer than a screen.
-     */
-    filterable?: boolean;
+      /**
+       * Typing in the field narrows the list to the options whose label or
+       * description holds the text. For a list longer than a screen.
+       */
+      filterable?: boolean;
 
-    /**
-     * A value not in the list can be typed and picked: the typed text heads
-     * the list as a row of its own. For a name the options may not know yet,
-     * such as an alert rule that has not fired.
-     */
-    allowCreate?: boolean;
+      /**
+       * A value not in the list can be typed and picked: the typed text heads
+       * the list as a row of its own. For a name the options may not know yet,
+       * such as an alert rule that has not fired.
+       */
+      allowCreate?: boolean;
 
-    /**
-     * Several values: `v-model` is an array, the picked ones are tokens in
-     * the field, and the list stays open while you pick. The field takes
-     * typing to narrow the list, as `filterable` does.
-     */
-    multiple?: boolean;
+      /**
+       * Several values: `v-model` is an array, the picked ones are tokens in
+       * the field, and the list stays open while you pick. The field takes
+       * typing to narrow the list, as `filterable` does.
+       */
+      multiple?: boolean;
 
-    /**
-     * With `multiple`, the most tokens shown; the rest is a count, and the
-     * field keeps to one line. For a filter in a toolbar.
-     */
-    maxTagCount?: number;
+      /**
+       * With `multiple`, the most tokens shown; the rest is a count whose
+       * tooltip names them, and the field keeps to one line. For a filter in
+       * a toolbar.
+       */
+      maxTagCount?: number;
 
-    /**
-     * A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's
-     * place while the pointer is over the field or the focus is in it, and
-     * stays on a touch screen.
-     */
-    clearable?: boolean;
+      /**
+       * A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's
+       * place while the pointer is over the field or the focus is in it, and
+       * stays on a touch screen.
+       */
+      clearable?: boolean;
 
-    /** The options are on their way: a spinner in the field, a note in the list. */
-    loading?: boolean;
+      /** The options are on their way: a spinner in the field, a note in the list. */
+      loading?: boolean;
 
-    /**
-     * `md` follows the density. `sm` (30) for a filter in a toolbar,
-     * `lg` (44) for a prominent single field, `touch` (44) where a finger
-     * is the input.
-     */
-    size?: 'sm' | 'md' | 'lg' | 'touch';
+      /**
+       * `md` follows the density. `sm` (30) for a filter in a toolbar,
+       * `lg` (44) for a prominent single field, `touch` (44) where a finger
+       * is the input.
+       */
+      size?: 'sm' | 'md' | 'lg' | 'touch';
 
-    disabled?: boolean;
+      /** Cannot be opened or changed; the value stays readable. */
+      disabled?: boolean;
 
-    /**
-     * A red frame and `aria-invalid`, for a select outside a `CField`.
-     * Inside one, the field's `error` does this.
-     */
-    invalid?: boolean;
+      /**
+       * A red frame and `aria-invalid`, for a select outside a `CField`.
+       * Inside one, the field's `error` does this.
+       */
+      invalid?: boolean;
 
-    /**
-     * Accessible name for a select with no visible label: a filter in a
-     * toolbar. Inside a `CField`, its label names the select.
-     */
-    label?: string;
+      /**
+       * Accessible name for a select with no visible label: a filter in a
+       * toolbar. Inside a `CField`, its label names the select.
+       */
+      label?: string;
 
-    /** Accessible name of the clear button. */
-    clearLabel?: string;
+      /** Accessible name of the clear button. */
+      clearLabel?: string;
 
-    /** Accessible name of a token's remove button, before the token's label. */
-    removeLabel?: string;
-  }
-
-  const props = withDefaults(defineProps<Props>(), {
-    placeholder: undefined,
-    filterable: false,
-    allowCreate: false,
-    multiple: false,
-    maxTagCount: undefined,
-    clearable: false,
-    loading: false,
-    size: 'md',
-    disabled: false,
-    invalid: false,
-    label: undefined,
-    clearLabel: 'Clear',
-    removeLabel: 'Remove',
-  });
+      /** Accessible name of a token's remove button, before the token's label. */
+      removeLabel?: string;
+    }>(),
+    {
+      placeholder: undefined,
+      filterable: false,
+      allowCreate: false,
+      multiple: false,
+      maxTagCount: undefined,
+      clearable: false,
+      loading: false,
+      size: 'md',
+      disabled: false,
+      invalid: false,
+      label: undefined,
+      clearLabel: 'Clear',
+      removeLabel: 'Remove',
+    },
+  );
 
   /** The picked value or `null`; with `multiple`, an array of them. */
   const model = defineModel<T>();
@@ -127,11 +132,13 @@
     fieldDescribedBy,
     fieldRequired,
     fieldLabelId,
+    fieldLabelled,
   } = useFieldControl();
 
   // Seven rows and a half: the cut row says the list goes on.
   const LIST_MAX_HEIGHT = 264;
 
+  const overlayTarget = useOverlayTarget();
   const listId = useId();
 
   const box = ref<HTMLElement | null>(null);
@@ -140,8 +147,8 @@
 
   const isOpen = ref(false);
   const query = ref('');
-  // Shallow: the cursor is compared by identity with the options as given.
-  const active = shallowRef<SelectOption | null>(null);
+  // By value: a refetch that brings new objects keeps the row lit.
+  const activeValue = ref<SelectValue | null>(null);
   // With `multiple`, the token ← and → walk to, to remove one from the middle.
   const tokenCursor = ref<number | null>(null);
 
@@ -203,6 +210,38 @@
     () => tokens.value.length - shownTokens.value.length,
   );
 
+  watch(shownTokens, (shown) => {
+    if (tokenCursor.value !== null && tokenCursor.value >= shown.length) {
+      tokenCursor.value = shown.length > 0 ? shown.length - 1 : null;
+    }
+  });
+
+  const hiddenLabels = computed(() =>
+    tokens.value
+      .slice(shownTokens.value.length)
+      .map((token) => token.label)
+      .join(', '),
+  );
+
+  watch(
+    allOptions,
+    (options) => {
+      const seen = new Set<SelectValue>();
+      const repeated = options.filter(
+        ({ value }) => seen.has(value) || !seen.add(value),
+      );
+
+      if (repeated.length > 0) {
+        warn(
+          `CSelect: option values must be unique; repeated: ${repeated
+            .map(({ value }) => JSON.stringify(value))
+            .join(', ')}`,
+        );
+      }
+    },
+    { immediate: true },
+  );
+
   function setModel(value: SelectValue | SelectValue[] | null): void {
     model.value = value as T;
   }
@@ -242,18 +281,42 @@
       : null;
   });
 
-  /** The rows the keys walk, in order. */
-  const reachable = computed(() => [
-    ...(created.value ? [created.value] : []),
-    ...shown.value
-      .flatMap((entry) => (isGroup(entry) ? entry.children : [entry]))
-      .filter((option) => !option.disabled),
-  ]);
+  /** The rows the keys walk, in order; none while the options are loading. */
+  const reachable = computed(() =>
+    props.loading
+      ? []
+      : [
+          ...(created.value ? [created.value] : []),
+          ...shown.value
+            .flatMap((entry) => (isGroup(entry) ? entry.children : [entry]))
+            .filter((option) => !option.disabled),
+        ],
+  );
+
+  /** The lit row: the one holding its value, else the first, once the rows change. */
+  const active = computed<SelectOption | null>({
+    get: () => {
+      if (activeValue.value === null) {
+        return null;
+      }
+
+      const rows = reachable.value;
+
+      return (
+        rows.find((option) => option.value === activeValue.value) ??
+        rows[0] ??
+        null
+      );
+    },
+    set: (option) => {
+      activeValue.value = option?.value ?? null;
+    },
+  });
 
   function optionId(option: SelectOption): string {
     return option === created.value
       ? `${listId}-new`
-      : `${listId}-${allOptions.value.indexOf(option)}`;
+      : `${listId}-${typeof option.value}-${encodeURIComponent(option.value)}`;
   }
 
   // ── What the field shows ──
@@ -341,7 +404,7 @@
   function close(): void {
     isOpen.value = false;
     query.value = '';
-    active.value = null;
+    activeValue.value = null;
     tokenCursor.value = null;
   }
 
@@ -425,10 +488,11 @@
    */
   function onTokenKey(event: KeyboardEvent): boolean {
     const count = tokens.value.length;
+    const shownCount = shownTokens.value.length;
     const cursor = tokenCursor.value;
 
     if (cursor !== null) {
-      const token = tokens.value[cursor];
+      const token = shownTokens.value[cursor];
 
       switch (event.key) {
         case 'ArrowLeft':
@@ -436,23 +500,26 @@
           break;
 
         case 'ArrowRight':
-          tokenCursor.value = cursor + 1 < count ? cursor + 1 : null;
+          tokenCursor.value = cursor + 1 < shownCount ? cursor + 1 : null;
           break;
 
         case 'Backspace':
 
-        case 'Delete':
+        case 'Delete': {
           if (token) {
             remove(token.value);
           }
 
+          const shownAfter = Math.min(shownCount, count - 1);
+
           tokenCursor.value =
-            count - 1 === 0
+            shownAfter === 0
               ? null
               : event.key === 'Backspace'
                 ? Math.max(0, cursor - 1)
-                : Math.min(cursor, count - 2);
+                : Math.min(cursor, shownAfter - 1);
           break;
+        }
 
         default:
           tokenCursor.value = null;
@@ -487,9 +554,9 @@
       return true;
     }
 
-    if (event.key === 'ArrowLeft') {
+    if (event.key === 'ArrowLeft' && shownCount > 0) {
       event.preventDefault();
-      tokenCursor.value = count - 1;
+      tokenCursor.value = shownCount - 1;
 
       return true;
     }
@@ -498,7 +565,8 @@
   }
 
   function onKeydown(event: KeyboardEvent): void {
-    if (props.disabled) {
+    // Enter and the arrows belong to an IME while a word is composed.
+    if (props.disabled || event.isComposing || event.keyCode === 229) {
       return;
     }
 
@@ -558,7 +626,7 @@
 
           if (active.value) {
             pick(active.value);
-          } else {
+          } else if (!props.loading) {
             close();
           }
         } else if (!typesText.value) {
@@ -597,8 +665,13 @@
 
         break;
 
+      // The list may sit in a popover's panel, whose own Tab must not close it.
       case 'Tab':
-        close();
+        if (isOpen.value) {
+          event.stopPropagation();
+          close();
+        }
+
         break;
 
       default:
@@ -616,8 +689,15 @@
   }
 
   function onFilterInput(event: Event): void {
+    // Closed, the field shows the pick: what is typed starts a new query
+    // rather than editing its label.
+    const replacesPick = !isOpen.value && !props.multiple && selected.value;
+
     open('first');
-    query.value = (event.target as HTMLInputElement).value;
+    query.value =
+      replacesPick && event instanceof InputEvent
+        ? (event.data ?? '')
+        : (event.target as HTMLInputElement).value;
 
     // A match wins over the typed text: Enter after `eu` picks eu-central-1,
     // and ↑ reaches the row that makes `eu` a value of its own.
@@ -712,16 +792,19 @@
         </button>
       </span>
 
-      <span
+      <CTooltip
         v-if="hiddenCount > 0"
-        class="c-select__more"
+        :content="hiddenLabels"
+        :keyboard="false"
       >
-        <slot
-          name="more"
-          :count="hiddenCount"
-          >+{{ hiddenCount }} more</slot
-        >
-      </span>
+        <span class="c-select__more">
+          <slot
+            name="more"
+            :count="hiddenCount"
+            >+{{ hiddenCount }} more</slot
+          >
+        </span>
+      </CTooltip>
 
       <input
         :id="fieldId"
@@ -738,7 +821,7 @@
         :aria-invalid="isInvalid || undefined"
         :aria-required="fieldRequired || undefined"
         :aria-describedby="fieldDescribedBy"
-        :aria-label="fieldId ? undefined : label"
+        :aria-label="fieldLabelled ? undefined : label"
         :value="shownText"
         :placeholder="shownPlaceholder"
         :disabled="disabled"
@@ -764,7 +847,7 @@
       :aria-invalid="isInvalid || undefined"
       :aria-required="fieldRequired || undefined"
       :aria-describedby="fieldDescribedBy"
-      :aria-label="fieldId ? undefined : label"
+      :aria-label="fieldLabelled ? undefined : label"
       :value="shownText"
       :placeholder="shownPlaceholder"
       :disabled="disabled"
@@ -788,7 +871,7 @@
       :aria-disabled="disabled || undefined"
       :aria-describedby="fieldDescribedBy"
       :aria-labelledby="fieldId ? fieldLabelId : undefined"
-      :aria-label="fieldId ? undefined : label"
+      :aria-label="fieldLabelled ? undefined : label"
       @keydown="onKeydown"
     >
       <span
@@ -833,7 +916,10 @@
     </template>
   </div>
 
-  <Teleport to="body">
+  <Teleport
+    :to="overlayTarget"
+    defer
+  >
     <div
       v-if="isOpen"
       :id="listId"
@@ -843,7 +929,7 @@
       :aria-busy="loading || undefined"
       :aria-multiselectable="multiple || undefined"
       :aria-labelledby="fieldId ? fieldLabelId : undefined"
-      :aria-label="fieldId ? undefined : label"
+      :aria-label="fieldLabelled ? undefined : label"
       @pointerdown.prevent
     >
       <div
@@ -1093,11 +1179,18 @@
     flex-wrap: nowrap;
   }
 
+  /* As tall as a token, so the box keeps the input's height in every theme. */
   .c-select__tokens .c-select__filter {
     flex: 1 0 auto;
     max-width: 100%;
+    height: var(--select-token-h);
     align-self: center;
-    min-height: var(--select-token-h);
+  }
+
+  /* On one line a long query scrolls inside the filter. */
+  .c-select--one-line .c-select__tokens .c-select__filter {
+    flex: 1 1 0;
+    min-width: 4ch;
   }
 
   .c-select__token {

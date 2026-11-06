@@ -66,4 +66,13 @@ describe('CBadge', () => {
   it('is pinned when it wraps something', () => {
     expect(mountBadge({ value: 3 }).classes()).not.toContain('c-badge--inline');
   });
+
+  it('shows nothing for a value that is not a finite number', () => {
+    expect(mountBadge({ value: NaN }).find('.c-badge__mark').exists()).toBe(
+      false,
+    );
+    expect(
+      mountBadge({ value: Infinity }).find('.c-badge__mark').exists(),
+    ).toBe(false);
+  });
 });

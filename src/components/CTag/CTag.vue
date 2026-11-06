@@ -51,7 +51,7 @@
       :class="{ 'c-tag__dot--live': live }"
       aria-hidden="true"
     ></span>
-    <slot></slot>
+    <span class="c-tag__label"><slot></slot></span>
   </span>
 </template>
 
@@ -136,6 +136,12 @@
     flex: none;
   }
 
+  .c-tag__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .c-tag__dot {
     flex: none;
     width: var(--tag-dot);
@@ -159,6 +165,13 @@
     50% {
       opacity: 1;
       box-shadow: 0 0 0 3px color-mix(in oklab, var(--_dot) 35%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-tag__dot--live {
+      animation: none;
+      opacity: 1;
     }
   }
 </style>

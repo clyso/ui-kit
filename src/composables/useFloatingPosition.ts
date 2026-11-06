@@ -1,4 +1,5 @@
 import {
+  arrow as arrowMiddleware,
   autoUpdate,
   computePosition,
   flip,
@@ -20,6 +21,8 @@ export interface FloatingOptions {
   minAnchorWidth?: () => boolean;
   /** The tallest it may get; it also never gets taller than the room left. */
   maxHeight?: () => number | undefined;
+  /** An arrow inside the floating element, kept pointing at the anchor's middle. */
+  arrow?: Ref<HTMLElement | null>;
 }
 
 // Room kept between the floating element and the window's edge.
@@ -39,6 +42,7 @@ export function useFloatingPosition(
   options: FloatingOptions,
 ) {
   const placement = ref<Placement>(options.placement());
+  const arrowOffset = ref<{ x?: number; y?: number }>({});
   let stop: (() => void) | undefined;
 
   async function update(): Promise<void> {
@@ -77,10 +81,14 @@ export function useFloatingPosition(
             }
           },
         }),
+        ...(options.arrow?.value
+          ? [arrowMiddleware({ element: options.arrow.value, padding: EDGE })]
+          : []),
       ],
     });
 
     placement.value = result.placement;
+    arrowOffset.value = result.middlewareData.arrow ?? {};
     Object.assign(element.style, {
       left: `${result.x}px`,
       top: `${result.y}px`,
@@ -116,5 +124,5 @@ export function useFloatingPosition(
 
   onBeforeUnmount(() => stop?.());
 
-  return { placement, update };
+  return { placement, arrowOffset, update };
 }

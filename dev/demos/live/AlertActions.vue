@@ -2,7 +2,7 @@
   import { ref } from 'vue';
   import { CAlert, CButton } from '../../../src';
 
-  const shownAt = ref(0);
+  const invited = ref(true);
 </script>
 
 <template>
@@ -23,7 +23,7 @@
     </CAlert>
 
     <CAlert
-      :key="shownAt"
+      v-model:show="invited"
       type="success"
       title="Your invitation was sent to Maria Lopez"
       closable
@@ -35,7 +35,7 @@
       <CButton
         size="sm"
         variant="link"
-        @click="shownAt++"
+        @click="invited = true"
         >Show it again</CButton
       >
     </div>

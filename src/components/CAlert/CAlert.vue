@@ -1,11 +1,15 @@
 <script setup lang="ts">
-  import { computed, ref, useSlots } from 'vue';
+  import { computed, useAttrs, useSlots } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import type { IconName } from '../../icons/registry';
   import type { AlertType } from '../../types/alert';
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CIcon from '../CIcon/CIcon.vue';
+
+  // The alert takes the attributes (an id, a test id, aria-*); a class and
+  // a style go to the block that folds, so a margin folds with it.
+  defineOptions({ inheritAttrs: false });
 
   interface Props {
     /**
@@ -23,7 +27,10 @@
     /** The type's icon before the text. Off where the alert is a frame for content of its own. */
     showIcon?: boolean;
 
-    /** A close button: the alert folds away and `close` is emitted. */
+    /**
+     * A close button: the alert folds away and `close` is emitted. Bind
+     * `v-model:show` to bring it back when there is news.
+     */
     closable?: boolean;
 
     /** Accessible name of the close button. */
@@ -66,7 +73,19 @@
   const has = (name: 'default' | 'title' | 'actions') =>
     hasContent(slots[name]?.());
 
-  const shown = ref(true);
+  /** Shown or folded away. The close button sets it to `false`. */
+  const shown = defineModel<boolean>('show', { default: true });
+
+  const attrs = useAttrs();
+
+  // Attributes are not reactive to `computed`: read on every render.
+  const outerAttrs = () => ({ class: attrs.class, style: attrs.style });
+
+  function innerAttrs(): Record<string, unknown> {
+    const { class: _class, style: _style, ...rest } = attrs;
+
+    return rest;
+  }
 
   // A failure or a risk is announced as it appears; the rest waits its turn.
   const role = computed(() =>
@@ -80,8 +99,12 @@
 </script>
 
 <template>
-  <CCollapseTransition :show="shown">
+  <CCollapseTransition
+    :show="shown"
+    v-bind="outerAttrs()"
+  >
     <div
+      v-bind="innerAttrs()"
       class="c-alert"
       :class="`c-alert--${type}`"
       :role="role"

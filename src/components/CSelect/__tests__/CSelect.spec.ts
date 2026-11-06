@@ -1,5 +1,5 @@
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { h, nextTick } from 'vue';
 import type { SelectEntry } from '../../../types/select';
 import CField from '../../CField/CField.vue';
@@ -248,6 +248,92 @@ describe('CSelect', () => {
     expect(control().attributes('aria-describedby')).toBeTruthy();
   });
 
+  describe('after a change under it', () => {
+    const PLAIN: SelectEntry[] = [
+      { value: 'alpha', label: 'Alpha' },
+      { value: 'beta', label: 'Beta' },
+      { value: 'delta', label: 'Delta' },
+    ];
+
+    it('types a new query over the pick, not after its label', async () => {
+      mountSelect({ options: PLAIN, filterable: true, modelValue: 'beta' });
+
+      const input = control().element as HTMLInputElement;
+
+      input.value = 'Betade';
+      input.dispatchEvent(new InputEvent('input', { data: 'de' }));
+      await nextTick();
+
+      expect(input.value).toBe('de');
+      expect(activeLabel()).toBe('Delta');
+    });
+
+    it('keeps the lit row by value when the options are refetched', async () => {
+      mountSelect({ options: PLAIN });
+
+      await key('ArrowDown');
+      await key('ArrowDown');
+      await wrapper!.setProps({
+        options: PLAIN.map((entry) => ({ ...entry })),
+      });
+      expect(activeLabel()).toBe('Beta');
+
+      await wrapper!.setProps({
+        options: [
+          { value: 'x', label: 'Xray' },
+          { value: 'y', label: 'Yankee' },
+        ],
+      });
+      expect(activeLabel()).toBe('Xray');
+
+      await key('Enter');
+      expect(wrapper!.emitted('update:modelValue')).toEqual([['x']]);
+    });
+
+    it('reaches and picks nothing while loading', async () => {
+      mountSelect({ options: PLAIN });
+
+      await key('ArrowDown');
+      await wrapper!.setProps({ loading: true });
+      expect(control().attributes('aria-activedescendant')).toBeUndefined();
+
+      await key('ArrowDown');
+      await key('Enter');
+      expect(wrapper!.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('keeps Tab from an enclosing popover while the list is open', async () => {
+      mountSelect({ options: PLAIN });
+
+      const outside = vi.fn();
+
+      await key('ArrowDown');
+      document.body.addEventListener('keydown', outside);
+      control().element.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }),
+      );
+      await nextTick();
+      document.body.removeEventListener('keydown', outside);
+
+      expect(outside).not.toHaveBeenCalled();
+      expect(list()).toBeNull();
+    });
+
+    it('warns of repeated option values', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      mountSelect({
+        options: [
+          { value: 'a', label: 'One' },
+          { value: 'a', label: 'Two' },
+        ],
+      });
+
+      expect(warn.mock.calls.flat().join(' ')).toContain('"a"');
+      warn.mockRestore();
+    });
+  });
+
   describe('multiple', () => {
     const CLUSTERS: SelectEntry[] = [
       { value: 'dr', label: 'mcb-dr-us-east' },
@@ -289,6 +375,18 @@ describe('CSelect', () => {
       await key('ArrowDown');
       await key(' ');
       expect(last()).toEqual([[]]);
+    });
+
+    it('walks only the tokens shown beside the count', async () => {
+      mountMulti({ modelValue: ['dr', 'archive', 'prod'], maxTagCount: 2 });
+
+      await key('ArrowLeft');
+      expect(wrapper!.find('.c-select__token--cursor').text()).toBe(
+        'mcb-archive-eu-north',
+      );
+
+      await key('Delete');
+      expect(last()).toEqual([['dr', 'prod']]);
     });
 
     it('takes the last token with Backspace on an empty filter', async () => {

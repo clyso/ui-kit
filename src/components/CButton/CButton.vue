@@ -1,12 +1,16 @@
 <script setup lang="ts">
-  import { computed, resolveComponent, useSlots } from 'vue';
-  import type { VNode } from 'vue';
-  import { hasContent } from '../../helpers/slots';
+  import { computed, resolveComponent, useAttrs, useSlots, warn } from 'vue';
+  import type { FunctionalComponent, VNode } from 'vue';
+  import { firstNode, hasContent } from '../../helpers/slots';
   import type { IconName } from '../../icons/registry';
   import type { ButtonSize, ButtonVariant } from '../../types/button';
   import type { RouteTo } from '../../types/route';
   import CIcon from '../CIcon/CIcon.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
+
+  // Attributes go to the button or link itself, not to the RouterLink
+  // around it.
+  defineOptions({ inheritAttrs: false });
 
   interface Props {
     /**
@@ -92,6 +96,7 @@
   }>();
 
   const slots = useSlots();
+  const attrs = useAttrs();
 
   // Slots are not reactive, so these are read on every render, not cached.
   const iconOnly = (): boolean => !hasContent(slots.default?.());
@@ -104,33 +109,55 @@
     () => !isRouterLink.value && props.href !== undefined && !props.disabled,
   );
 
-  const tag = computed(() => {
-    if (isRouterLink.value) {
-      return resolveComponent('RouterLink');
+  const tag = computed(() =>
+    isRouterLink.value || isAnchor.value ? 'a' : 'button',
+  );
+
+  // Takes RouterLink's place where it does not wrap the element: the slot
+  // gets no address from it and nothing to navigate with.
+  const NoRouterLink: FunctionalComponent = (_, { slots: linkSlots }) =>
+    firstNode(linkSlots.default?.({}));
+
+  const routerLink = computed(() => {
+    if (!isRouterLink.value) {
+      return null;
     }
 
-    return isAnchor.value ? 'a' : 'button';
+    const resolved = resolveComponent('RouterLink');
+
+    if (typeof resolved === 'string') {
+      warn('CButton: `to` needs vue-router installed; drawn as a plain link.');
+
+      return null;
+    }
+
+    return resolved;
   });
 
-  // Only the attributes of the element actually drawn: an `href: undefined`
-  // falling through to RouterLink would overwrite the address it computes.
-  const elementAttrs = computed(() => {
-    if (isRouterLink.value) {
-      return { to: props.to };
-    }
-
+  const plainHref = computed(() => {
     if (isAnchor.value) {
-      return { href: props.href };
+      return props.href;
     }
 
-    return { type: props.type, disabled: props.disabled || undefined };
+    return isRouterLink.value && typeof props.to === 'string'
+      ? props.to
+      : undefined;
   });
+
+  const buttonAttrs = computed(() =>
+    tag.value === 'button'
+      ? { type: props.type, disabled: props.disabled || undefined }
+      : {},
+  );
 
   const isDestructive = computed(
     () => props.variant === 'danger' || props.variant === 'danger-outline',
   );
 
-  function onClick(event: MouseEvent): void {
+  function onClick(
+    event: MouseEvent,
+    navigate?: (event: MouseEvent) => unknown,
+  ): void {
     if (props.disabled || props.loading) {
       event.preventDefault();
 
@@ -138,59 +165,86 @@
     }
 
     emit('click', event);
+    void navigate?.(event);
+  }
+
+  let warnedUnnamed = false;
+
+  /** The accessible name an icon-only button takes from `label`. */
+  function iconOnlyName(): string | undefined {
+    if (!iconOnly()) {
+      return undefined;
+    }
+
+    if (!props.label && !attrs['aria-label'] && !warnedUnnamed) {
+      warnedUnnamed = true;
+      warn(
+        'CButton: an icon-only button needs `label`: the icon alone names nothing.',
+      );
+    }
+
+    return props.label;
   }
 </script>
 
 <template>
   <component
-    :is="tag"
-    class="c-button"
-    :class="[
-      `c-button--${variant}`,
-      `c-button--${size}`,
-      {
-        'c-button--block': block,
-        'c-button--icon-only': iconOnly(),
-        'c-button--loading': loading,
-      },
-    ]"
-    v-bind="elementAttrs"
-    :aria-disabled="loading || undefined"
-    :aria-busy="loading || undefined"
-    :aria-label="iconOnly() ? label : undefined"
-    :title="iconOnly() ? label : undefined"
-    @click="onClick"
+    :is="routerLink ?? NoRouterLink"
+    v-slot="{ href, navigate, isExactActive }"
+    v-bind="routerLink ? { to, custom: true } : {}"
   >
-    <span
-      v-if="loading"
-      class="c-button__icon"
+    <component
+      :is="tag"
+      v-bind="{ ...$attrs, ...buttonAttrs }"
+      class="c-button"
+      :class="[
+        `c-button--${variant}`,
+        `c-button--${size}`,
+        {
+          'c-button--block': block,
+          'c-button--icon-only': iconOnly(),
+          'c-button--loading': loading,
+        },
+      ]"
+      :href="href ?? plainHref"
+      :aria-current="isExactActive ? 'page' : $attrs['aria-current']"
+      :aria-disabled="loading || $attrs['aria-disabled']"
+      :aria-busy="loading || $attrs['aria-busy']"
+      :aria-label="iconOnlyName() ?? $attrs['aria-label']"
+      :title="iconOnlyName() ?? $attrs['title']"
+      @click="onClick($event, navigate)"
     >
-      <CSpinner size="inherit" />
-    </span>
+      <span
+        v-if="loading"
+        class="c-button__icon"
+      >
+        <CSpinner size="inherit" />
+      </span>
 
-    <span
-      v-else-if="hasIconSlot()"
-      class="c-button__icon"
-      aria-hidden="true"
-    >
-      <slot name="icon"></slot>
-    </span>
+      <span
+        v-else-if="hasIconSlot()"
+        class="c-button__icon"
+        aria-hidden="true"
+      >
+        <slot name="icon"></slot>
+      </span>
 
-    <span
-      v-else-if="icon"
-      class="c-button__icon"
-    >
-      <CIcon :name="icon" />
-    </span>
+      <span
+        v-else-if="icon"
+        class="c-button__icon"
+      >
+        <CIcon :name="icon" />
+      </span>
 
-    <span
-      v-else-if="isDestructive"
-      class="c-button__icon c-button__marker"
-    >
-      <CIcon name="x" />
-    </span>
+      <span
+        v-else-if="isDestructive"
+        class="c-button__icon c-button__marker"
+      >
+        <CIcon name="x" />
+      </span>
 
-    <slot v-if="!iconOnly()"></slot>
+      <slot v-if="!iconOnly()"></slot>
+    </component>
   </component>
 </template>
 

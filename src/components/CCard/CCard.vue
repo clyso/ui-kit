@@ -158,8 +158,12 @@
     border-bottom: var(--card-frame);
   }
 
+  /* A long name gives way to the tools at the end, never the other way. */
   .c-card--strip > .c-card__head > .c-card__title {
-    flex: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 10px;
     font-weight: 700;
     line-height: 1.2;
