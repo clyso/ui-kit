@@ -1,43 +1,44 @@
 <script setup lang="ts" generic="T extends string | number">
-  import { computed, useId } from 'vue';
+  import { computed, nextTick, ref, useId } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import type { SegmentedOption } from '../../types/segmented';
   import CIcon from '../CIcon/CIcon.vue';
 
-  interface Props {
-    /** The choices: two to four, short. */
-    options: SegmentedOption<T>[];
+  const props = withDefaults(
+    defineProps<{
+      /** The choices: two to four, short. */
+      options: SegmentedOption<T>[];
 
-    /**
-     * `md` follows the density. `sm` (30) beside a small field or in a
-     * toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a
-     * finger is the input.
-     */
-    size?: 'sm' | 'md' | 'lg' | 'touch';
+      /**
+       * `md` follows the density. `sm` (30) beside a small field or in a
+       * toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a
+       * finger is the input.
+       */
+      size?: 'sm' | 'md' | 'lg' | 'touch';
 
-    /** As wide as its container, the choices sharing it equally. */
-    block?: boolean;
+      /** As wide as its container, the choices sharing it equally. */
+      block?: boolean;
 
-    /** Every choice is off. */
-    disabled?: boolean;
+      /** Every choice is off. */
+      disabled?: boolean;
 
-    /**
-     * Accessible name of a control with no field label above it: a view
-     * switch in a toolbar. Inside a `CField`, its label names the control.
-     */
-    label?: string;
+      /**
+       * Accessible name of a control with no field label above it: a view
+       * switch in a toolbar. Inside a `CField`, its label names the control.
+       */
+      label?: string;
 
-    /** The `name` the radios share; one is made up when left out. */
-    name?: string;
-  }
-
-  const props = withDefaults(defineProps<Props>(), {
-    size: 'md',
-    block: false,
-    disabled: false,
-    label: undefined,
-    name: undefined,
-  });
+      /** The `name` the radios share; one is made up when left out. */
+      name?: string;
+    }>(),
+    {
+      size: 'md',
+      block: false,
+      disabled: false,
+      label: undefined,
+      name: undefined,
+    },
+  );
 
   /** The chosen option's `value`. */
   const model = defineModel<T>({ required: true });
@@ -47,20 +48,41 @@
   // arrow keys move the choice; this component is only the skin.
   const ownName = useId();
   const groupName = computed(() => props.name ?? ownName);
+  const root = ref<HTMLElement | null>(null);
+
+  // The browser has already moved the check; a parent that refuses the new
+  // value leaves every binding as it was, so Vue would not put it back.
+  function choose(value: T): void {
+    model.value = value;
+    void nextTick(() => {
+      root.value
+        ?.querySelectorAll<HTMLInputElement>('.c-segmented__input')
+        .forEach((input, index) => {
+          input.checked = props.options[index]?.value === model.value;
+        });
+    });
+  }
 </script>
 
 <template>
   <div
+    ref="root"
     class="c-segmented"
     :class="[
       `c-segmented--${size}`,
-      { 'c-segmented--block': block, 'c-segmented--disabled': disabled },
+      {
+        'c-segmented--block': block,
+        'c-segmented--disabled': disabled,
+        'c-segmented--invalid': field.fieldInvalid.value,
+      },
     ]"
     role="radiogroup"
     :aria-labelledby="field.fieldLabelId.value"
-    :aria-label="field.fieldLabelId.value ? undefined : label"
+    :aria-label="field.fieldLabelled.value ? undefined : label"
     :aria-describedby="field.fieldDescribedBy.value"
     :aria-disabled="disabled || undefined"
+    :aria-invalid="field.fieldInvalid.value || undefined"
+    :aria-required="field.fieldRequired.value || undefined"
   >
     <label
       v-for="option in options"
@@ -78,11 +100,14 @@
         :value="option.value"
         :checked="model === option.value"
         :disabled="disabled || option.disabled"
-        @change="model = option.value"
+        @change="choose(option.value)"
       />
       <span
         class="c-segmented__face"
-        :class="{ 'c-segmented__face--icon': option.iconOnly }"
+        :class="{
+          'c-segmented__face--on': model === option.value,
+          'c-segmented__face--icon': option.iconOnly,
+        }"
       >
         <CIcon
           v-if="option.icon"
@@ -157,6 +182,10 @@
     opacity: var(--seg-disabled-opacity);
   }
 
+  .c-segmented--invalid {
+    border-color: var(--error);
+  }
+
   .c-segmented__item {
     position: relative;
     display: inline-flex;
@@ -201,8 +230,8 @@
   }
 
   .c-segmented__item:hover
-    > .c-segmented__input:not(:checked, :disabled)
-    + .c-segmented__face {
+    > .c-segmented__input:not(:disabled)
+    + .c-segmented__face:not(.c-segmented__face--on) {
     color: var(--seg-fg-hover);
     background: var(--seg-bg-hover);
     outline: var(--seg-outline-hover, none);
@@ -210,12 +239,14 @@
   }
 
   .c-segmented__item:active
-    > .c-segmented__input:not(:checked, :disabled)
-    + .c-segmented__face {
+    > .c-segmented__input:not(:disabled)
+    + .c-segmented__face:not(.c-segmented__face--on) {
     background: var(--seg-bg-press);
   }
 
-  .c-segmented__input:checked + .c-segmented__face {
+  /* Drawn from the model, not `:checked`: the native check can run ahead of
+     a value the parent has not taken yet. */
+  .c-segmented__face--on {
     font-weight: var(--seg-on-weight);
     color: var(--seg-on-fg);
     background: var(--seg-on-bg);
@@ -228,7 +259,7 @@
   }
 
   /* A setting that is on stays on when it cannot change. */
-  .c-segmented__input:checked:disabled + .c-segmented__face {
+  .c-segmented__input:disabled + .c-segmented__face--on {
     color: var(--seg-on-fg);
     outline: var(--seg-on-disabled-outline, none);
   }
@@ -243,7 +274,7 @@
   }
 
   @media (forced-colors: active) {
-    .c-segmented__input:checked + .c-segmented__face {
+    .c-segmented__face--on {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }

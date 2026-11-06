@@ -149,4 +149,25 @@ describe('CField', () => {
     expect(wrapper.find('label b').text()).toBe('Endpoint');
     expect(wrapper.find('.c-field__hint a').text()).toBe('Format');
   });
+  it('leaves a control its own name while it shows no label', () => {
+    const wrapper = mount(CField, {
+      props: { hint: 'Host and port' },
+      slots: { default: () => h(CInput, { label: 'Endpoint' }) },
+    });
+
+    expect(wrapper.find('input').attributes('aria-label')).toBe('Endpoint');
+  });
+
+  it('gives its id to the first control and another to the next', () => {
+    const wrapper = mount(CField, {
+      props: { label: 'Range' },
+      slots: { default: () => [h(CInput), h(CTextarea)] },
+    });
+    const firstId = wrapper.find('input').attributes('id');
+    const secondId = wrapper.find('textarea').attributes('id');
+
+    expect(wrapper.find('label').attributes('for')).toBe(firstId);
+    expect(secondId).toBeTruthy();
+    expect(secondId).not.toBe(firstId);
+  });
 });

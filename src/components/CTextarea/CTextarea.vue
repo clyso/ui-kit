@@ -1,6 +1,13 @@
 <script setup lang="ts">
-  import { computed, nextTick, onMounted, ref, watch } from 'vue';
-  import { useFieldControl } from '../../composables/useField';
+  import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+  } from 'vue';
+  import { joinIds, useFieldControl } from '../../composables/useField';
 
   // Attributes go to the <textarea> itself: `maxlength`, `name`, `autofocus`.
   defineOptions({ inheritAttrs: false });
@@ -46,8 +53,13 @@
 
   const model = defineModel<string>({ default: '' });
 
-  const { fieldId, fieldInvalid, fieldDescribedBy, fieldRequired } =
-    useFieldControl();
+  const {
+    fieldId,
+    fieldInvalid,
+    fieldDescribedBy,
+    fieldRequired,
+    fieldLabelled,
+  } = useFieldControl();
 
   const textarea = ref<HTMLTextAreaElement | null>(null);
   const isInvalid = computed(() => props.invalid || fieldInvalid.value);
@@ -81,16 +93,73 @@
     const content = element.scrollHeight + border;
 
     element.style.height = `${Math.min(max, Math.max(min, content))}px`;
-    element.style.overflowY = content > max ? 'auto' : 'hidden';
+    element.style.overflowY =
+      content > element.clientHeight + border ? 'auto' : 'hidden';
   }
 
+  // As native `v-model` does, the value goes out once a word is composed
+  // (an IME), not with every keystroke that builds it.
+  let composing = false;
+
+  // A refused or changed value is put back: Vue does not touch a field
+  // whose binding did not change.
   function onInput(event: Event): void {
-    model.value = (event.target as HTMLTextAreaElement).value;
+    const element = event.target as HTMLTextAreaElement;
+
+    if (!composing) {
+      model.value = element.value;
+      void nextTick(() => {
+        const value = model.value ?? '';
+
+        if (element.value !== String(value)) {
+          element.value = String(value);
+          fit();
+        }
+      });
+    }
+
     fit();
   }
 
+  function onCompositionStart(): void {
+    composing = true;
+  }
+
+  function onCompositionEnd(event: CompositionEvent): void {
+    composing = false;
+    onInput(event);
+  }
+
   watch(model, () => nextTick(fit));
-  onMounted(fit);
+  watch(
+    () => [isInvalid.value, props.disabled],
+    () => nextTick(fit),
+  );
+
+  // Re-measured when the box changes size: shown after being mounted
+  // hidden, a wider border in error, a narrower column.
+  let resizeObserver: ResizeObserver | undefined;
+  let fittedWidth = -1;
+
+  onMounted(() => {
+    fit();
+
+    if (!textarea.value || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    resizeObserver = new ResizeObserver(([entry]) => {
+      const width = entry?.contentRect.width ?? 0;
+
+      if (width !== fittedWidth) {
+        fittedWidth = width;
+        fit();
+      }
+    });
+    resizeObserver.observe(textarea.value);
+  });
+
+  onBeforeUnmount(() => resizeObserver?.disconnect());
 
   defineExpose({
     /** Puts the caret in the field. */
@@ -117,11 +186,16 @@
     :readonly="readonly"
     :disabled="disabled"
     :spellcheck="mono ? false : undefined"
-    :required="fieldRequired || undefined"
+    :required="fieldRequired || ($attrs.required as boolean | undefined)"
     :aria-invalid="isInvalid || undefined"
-    :aria-describedby="fieldDescribedBy"
-    :aria-label="fieldId ? undefined : label"
+    :aria-describedby="joinIds(fieldDescribedBy, $attrs['aria-describedby'])"
+    :aria-label="
+      (fieldLabelled ? undefined : label) ??
+      ($attrs['aria-label'] as string | undefined)
+    "
     @input="onInput"
+    @compositionstart="onCompositionStart"
+    @compositionend="onCompositionEnd"
   ></textarea>
 </template>
 

@@ -1,4 +1,10 @@
-import { inject, provide, type ComputedRef, type InjectionKey } from 'vue';
+import {
+  inject,
+  provide,
+  type ComputedRef,
+  type InjectionKey,
+  type Ref,
+} from 'vue';
 import type { ChoiceValue } from '../types/choice';
 
 /** What a `CCheckboxGroup` or a `CRadioGroup` tells the choices inside it. */
@@ -9,6 +15,12 @@ export interface ChoiceGroupContext {
   toggle: (value: ChoiceValue, checked: boolean) => void;
   disabled: ComputedRef<boolean>;
   invalid: ComputedRef<boolean>;
+  /**
+   * Counts the radios chosen. The browser unchecks the old radio itself, and
+   * a parent may refuse the new value: each radio then puts its input back
+   * from the model.
+   */
+  revision?: Ref<number>;
 }
 
 export const CHECKBOX_GROUP_KEY: InjectionKey<ChoiceGroupContext> = Symbol(

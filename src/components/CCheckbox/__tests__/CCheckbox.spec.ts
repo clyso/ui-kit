@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { h } from 'vue';
+import { h, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import CField from '../../CField/CField.vue';
 import CCheckbox from '../CCheckbox.vue';
@@ -58,5 +58,40 @@ describe('CCheckbox', () => {
     expect(input.attributes('aria-describedby')).toBe(
       wrapper.find('.c-field__error').attributes('id'),
     );
+  });
+  it('stays drawn as the model when the parent refuses the change', async () => {
+    const wrapper = mount(CCheckbox, {
+      props: { modelValue: false, 'onUpdate:modelValue': () => undefined },
+    });
+    const input = wrapper.find('input');
+
+    input.element.checked = true;
+    await input.trigger('change');
+    await nextTick();
+
+    expect(input.element.checked).toBe(false);
+    expect(wrapper.classes()).not.toContain('c-checkbox--checked');
+  });
+
+  it('keeps its own attributes and puts a class and a style on the label', () => {
+    const wrapper = mount(CCheckbox, {
+      attrs: {
+        class: 'wide',
+        style: 'margin: 4px',
+        id: 'audit',
+        required: true,
+        'aria-label': 'Audit',
+        'aria-describedby': 'audit-note',
+      },
+    });
+    const input = wrapper.find('input');
+
+    expect(wrapper.classes()).toContain('wide');
+    expect(wrapper.attributes('style')).toContain('margin');
+    expect(input.classes()).not.toContain('wide');
+    expect(input.attributes('id')).toBe('audit');
+    expect(input.attributes('required')).toBeDefined();
+    expect(input.attributes('aria-label')).toBe('Audit');
+    expect(input.attributes('aria-describedby')).toBe('audit-note');
   });
 });

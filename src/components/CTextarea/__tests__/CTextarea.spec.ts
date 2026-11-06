@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
 import CTextarea from '../CTextarea.vue';
 
 describe('CTextarea', () => {
@@ -53,5 +54,74 @@ describe('CTextarea', () => {
     expect(
       mount(CTextarea, { props: { invalid: true } }).attributes('aria-invalid'),
     ).toBe('true');
+  });
+  it('keeps its own attributes outside a field', () => {
+    const textarea = mount(CTextarea, {
+      attrs: {
+        id: 'notes',
+        required: true,
+        'aria-label': 'Notes',
+        'aria-describedby': 'notes-note',
+      },
+    }).find('textarea');
+
+    expect(textarea.attributes('id')).toBe('notes');
+    expect(textarea.attributes('required')).toBeDefined();
+    expect(textarea.attributes('aria-label')).toBe('Notes');
+    expect(textarea.attributes('aria-describedby')).toBe('notes-note');
+  });
+
+  it('sends the value once a composition ends', async () => {
+    const wrapper = mount(CTextarea);
+    const textarea = wrapper.find('textarea');
+
+    await textarea.trigger('compositionstart');
+    textarea.element.value = 'に';
+    await textarea.trigger('input');
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+    textarea.element.value = '日本';
+    await textarea.trigger('compositionend');
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['日本']]);
+  });
+
+  it('fits again when its box is resized, and scrolls past the most', () => {
+    let resized: (() => void) | undefined;
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: (entries: unknown[]) => void) {
+          resized = () => callback([{ contentRect: { width: 320 } }]);
+        }
+
+        observe(): void {}
+
+        disconnect(): void {}
+      },
+    );
+
+    const textarea = mount(CTextarea, { props: { maxRows: 4 } }).find(
+      'textarea',
+    ).element;
+
+    Object.defineProperty(textarea, 'scrollHeight', { value: 500 });
+    resized?.();
+
+    expect(textarea.style.overflowY).toBe('auto');
+    vi.unstubAllGlobals();
+  });
+
+  it('fits again when it turns invalid', async () => {
+    const wrapper = mount(CTextarea, { props: { maxRows: 4 } });
+    const textarea = wrapper.find('textarea').element;
+
+    textarea.style.height = '';
+    await wrapper.setProps({ invalid: true });
+    await nextTick();
+
+    expect(textarea.style.height).not.toBe('');
   });
 });

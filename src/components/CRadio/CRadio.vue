@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useSlots } from 'vue';
+  import { computed, ref, useSlots, watch, type StyleValue } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import {
     RADIO_GROUP_KEY,
@@ -7,7 +7,8 @@
   } from '../../composables/useChoiceGroup';
   import type { ChoiceValue } from '../../types/choice';
 
-  // Attributes go to the <input>: `data-testid`, `title`.
+  // Attributes go to the <input>: `data-testid`, `title`. A class and a
+  // style go to the label, which is what a layout places.
   defineOptions({ inheritAttrs: false });
 
   interface Props {
@@ -39,6 +40,27 @@
   const isDisabled = computed(() => props.disabled || !!group?.disabled.value);
   const isInvalid = computed(() => !!group?.invalid.value);
 
+  const input = ref<HTMLInputElement | null>(null);
+
+  // The browser has already moved the check between the radios; a parent
+  // that refuses the new value leaves every binding as it was, so Vue would
+  // not put it back.
+  watch(
+    () => group?.revision?.value,
+    () => {
+      if (input.value) {
+        input.value.checked = checked.value;
+      }
+    },
+    { flush: 'post' },
+  );
+
+  function inputAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
+    const { class: _class, style: _style, ...rest } = attrs;
+
+    return rest;
+  }
+
   function onChange(event: Event): void {
     group?.toggle(props.value, (event.target as HTMLInputElement).checked);
   }
@@ -47,21 +69,29 @@
 <template>
   <label
     class="c-radio"
-    :class="{
-      'c-radio--checked': checked,
-      'c-radio--disabled': isDisabled,
-      'c-radio--invalid': isInvalid,
-    }"
+    :style="$attrs.style as StyleValue"
+    :class="[
+      $attrs.class,
+      {
+        'c-radio--checked': checked,
+        'c-radio--disabled': isDisabled,
+        'c-radio--invalid': isInvalid,
+      },
+    ]"
   >
     <input
-      v-bind="$attrs"
+      v-bind="inputAttrs($attrs)"
+      ref="input"
       class="c-radio__input"
       type="radio"
       :name="group?.name.value"
       :value="value"
       :checked="checked"
       :disabled="isDisabled"
-      :aria-label="hasText() ? undefined : label"
+      :aria-label="
+        (hasText() ? undefined : label) ??
+        ($attrs['aria-label'] as string | undefined)
+      "
       @change="onChange"
     />
 
@@ -144,7 +174,8 @@
     --_dot: var(--radio-dot);
   }
 
-  .c-radio__input:focus-visible + .c-radio__box {
+  /* Wins over the hover ring of an empty circle. */
+  .c-radio .c-radio__input:focus-visible + .c-radio__box {
     box-shadow: var(--ring-out);
   }
 

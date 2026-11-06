@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useId } from 'vue';
+  import { computed, ref, useId } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import {
     RADIO_GROUP_KEY,
@@ -49,6 +49,7 @@
   const field = useFieldControl({ group: true });
   const ownName = useId();
   const isInvalid = computed(() => props.invalid || field.fieldInvalid.value);
+  const revision = ref(0);
 
   // The radios are native and share a name, so the browser makes the group
   // one Tab stop and the arrow keys move the choice.
@@ -58,10 +59,12 @@
     toggle: (value, checked) => {
       if (checked) {
         model.value = value;
+        revision.value += 1;
       }
     },
     disabled: computed(() => props.disabled),
     invalid: isInvalid,
+    revision,
   });
 </script>
 
@@ -71,7 +74,7 @@
     :class="{ 'c-choice-group--row': row }"
     role="radiogroup"
     :aria-labelledby="field.fieldLabelId.value"
-    :aria-label="field.fieldLabelId.value ? undefined : label"
+    :aria-label="field.fieldLabelled.value ? undefined : label"
     :aria-describedby="field.fieldDescribedBy.value"
     :aria-invalid="isInvalid || undefined"
     :aria-required="field.fieldRequired.value || undefined"

@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import CInputNumber from '../CInputNumber.vue';
 
@@ -165,5 +166,56 @@ describe('CInputNumber', () => {
     expect(number({ step: 0.5 }).find('input').attributes('inputmode')).toBe(
       'decimal',
     );
+  });
+  it('leaves Home and End to the caret without bounds', () => {
+    const input = number({ modelValue: 5 }).find('input').element;
+    const home = new KeyboardEvent('keydown', {
+      key: 'Home',
+      cancelable: true,
+    });
+    const end = new KeyboardEvent('keydown', { key: 'End', cancelable: true });
+
+    input.dispatchEvent(home);
+    input.dispatchEvent(end);
+
+    expect(home.defaultPrevented).toBe(false);
+    expect(end.defaultPrevented).toBe(false);
+  });
+
+  it('does not swallow the next click after a press dragged off', async () => {
+    const wrapper = number({ modelValue: 5 });
+    const plus = wrapper.findAll('.c-input-number__step')[1];
+
+    plus.element.dispatchEvent(
+      new MouseEvent('pointerdown', { button: 0, buttons: 1 }),
+    );
+    await nextTick();
+    plus.element.dispatchEvent(new MouseEvent('pointerleave', { buttons: 1 }));
+    await plus.trigger('click');
+
+    expect(emitted(wrapper)).toEqual([6, 7]);
+    wrapper.unmount();
+  });
+
+  it('takes plain decimals only', async () => {
+    const wrapper = number();
+    const input = wrapper.find('input');
+
+    await input.setValue('0x10');
+    await input.setValue('1e3');
+    await input.setValue('1.2.3');
+    expect(emitted(wrapper)).toEqual([]);
+
+    await input.setValue('1,5');
+    expect(emitted(wrapper)).toEqual([1.5]);
+  });
+
+  it('lets its own autocomplete win', () => {
+    expect(number().find('input').attributes('autocomplete')).toBe('off');
+    expect(
+      mount(CInputNumber, { attrs: { autocomplete: 'one-time-code' } })
+        .find('input')
+        .attributes('autocomplete'),
+    ).toBe('one-time-code');
   });
 });

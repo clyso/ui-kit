@@ -3,6 +3,7 @@ import {
   inject,
   onBeforeUnmount,
   provide,
+  useId,
   type ComputedRef,
   type InjectionKey,
 } from 'vue';
@@ -29,8 +30,18 @@ export interface FieldContext {
   describedBy: ComputedRef<string | undefined>;
   /** Whether the field is marked required. */
   isRequired: ComputedRef<boolean>;
-  /** Id of the field's label, for a group to be named by it. */
-  labelId: ComputedRef<string>;
+  /**
+   * Id of the field's label, for a group to be named by it. `undefined`
+   * while the field shows no label.
+   */
+  labelId: ComputedRef<string | undefined>;
+  /**
+   * Called by a control as it is set up. The first one takes the field's
+   * id, so `<label for>` points at it; later ones make their own.
+   */
+  claimControlId: () => boolean;
+  /** Called by the control holding the field's id as it goes. */
+  releaseControlId: () => void;
   /**
    * Called by a group of controls (radios): the field's label then names
    * the group instead of pointing at one control with `for`.
@@ -49,25 +60,55 @@ export function provideField(context: FieldContext): void {
  * Read from a control. Returns nulls when the control is used standalone —
  * a control outside a field is a supported case, not an error.
  */
-export function useFieldControl(options: { group?: boolean } = {}): {
+export function useFieldControl(
+  options: { group?: boolean; claimId?: boolean } = {},
+): {
   fieldId: ComputedRef<string | undefined>;
   fieldInvalid: ComputedRef<boolean>;
   fieldDescribedBy: ComputedRef<string | undefined>;
   fieldRequired: ComputedRef<boolean>;
   fieldLabelId: ComputedRef<string | undefined>;
+  /** The field's label names this control, so its own `label` gives way. */
+  fieldLabelled: ComputedRef<boolean>;
 } {
   const field = inject(FIELD_INJECTION_KEY, undefined);
+  const ownId = useId();
 
   if (field && options.group) {
     field.setGroup(true);
     onBeforeUnmount(() => field.setGroup(false));
   }
 
+  const claimsId =
+    !!field && (options.claimId ?? !options.group) && field.claimControlId();
+
+  if (field && claimsId) {
+    onBeforeUnmount(() => field.releaseControlId());
+  }
+
   return {
-    fieldId: computed(() => field?.controlId.value),
+    fieldId: computed(() => {
+      if (!field) {
+        return undefined;
+      }
+
+      return claimsId ? field.controlId.value : ownId;
+    }),
     fieldInvalid: computed(() => field?.isInvalid.value ?? false),
     fieldDescribedBy: computed(() => field?.describedBy.value),
     fieldRequired: computed(() => field?.isRequired.value ?? false),
     fieldLabelId: computed(() => field?.labelId.value),
+    fieldLabelled: computed(
+      () => (claimsId || !!options.group) && !!field?.labelId.value,
+    ),
   };
+}
+
+/** Space-separated ids for `aria-describedby`, or `undefined` for none. */
+export function joinIds(...ids: unknown[]): string | undefined {
+  const joined = ids
+    .filter((id): id is string => typeof id === 'string' && id !== '')
+    .join(' ');
+
+  return joined || undefined;
 }

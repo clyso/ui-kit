@@ -100,4 +100,32 @@ describe('CSegmented', () => {
 
     expect(wrapper.find(`#${labelId}`).text()).toContain('Notifications');
   });
+  it('stays on the model when the parent refuses the change', async () => {
+    const wrapper = mountBar({ 'onUpdate:modelValue': () => undefined });
+    const inputs = wrapper.findAll('input');
+
+    inputs[0].element.checked = true;
+    await inputs[0].trigger('change');
+    await nextTick();
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['1h']]);
+    expect(inputs[0].element.checked).toBe(false);
+    expect(inputs[1].element.checked).toBe(true);
+    expect(
+      wrapper.findAll('.c-segmented__face--on').map((face) => face.text()),
+    ).toEqual(['24 h']);
+  });
+
+  it('keeps its own name in a field with no label', () => {
+    const group = mount(CField, {
+      props: { hint: 'How far back' },
+      slots: {
+        default: () =>
+          h(CSegmented, { options: RANGES, modelValue: '1h', label: 'Range' }),
+      },
+    }).find('[role="radiogroup"]');
+
+    expect(group.attributes('aria-label')).toBe('Range');
+    expect(group.attributes('aria-labelledby')).toBeUndefined();
+  });
 });

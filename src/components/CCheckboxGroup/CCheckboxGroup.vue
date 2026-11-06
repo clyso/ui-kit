@@ -52,9 +52,9 @@
 
   provideChoiceGroup(CHECKBOX_GROUP_KEY, {
     name: computed(() => props.name ?? ownName),
-    isChecked: (value) => model.value.includes(value),
+    isChecked: (value) => (model.value ?? []).includes(value),
     toggle: (value, checked) => {
-      const others = model.value.filter((each) => each !== value);
+      const others = (model.value ?? []).filter((each) => each !== value);
 
       model.value = checked ? [...others, value] : others;
     },
@@ -69,7 +69,7 @@
     :class="{ 'c-choice-group--row': row }"
     role="group"
     :aria-labelledby="field.fieldLabelId.value"
-    :aria-label="field.fieldLabelId.value ? undefined : label"
+    :aria-label="field.fieldLabelled.value ? undefined : label"
     :aria-describedby="field.fieldDescribedBy.value"
   >
     <slot></slot>

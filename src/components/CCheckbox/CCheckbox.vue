@@ -1,14 +1,15 @@
 <script setup lang="ts">
-  import { computed, useSlots } from 'vue';
+  import { computed, nextTick, useSlots, type StyleValue } from 'vue';
   import { hasContent } from '../../helpers/slots';
-  import { useFieldControl } from '../../composables/useField';
+  import { joinIds, useFieldControl } from '../../composables/useField';
   import {
     CHECKBOX_GROUP_KEY,
     useChoiceGroup,
   } from '../../composables/useChoiceGroup';
   import type { ChoiceValue } from '../../types/choice';
 
-  // Attributes go to the <input>: `name`, `data-testid`, `title`.
+  // Attributes go to the <input>: `name`, `data-testid`, `title`. A class
+  // and a style go to the label, which is what a layout places.
   defineOptions({ inheritAttrs: false });
 
   interface Props {
@@ -62,7 +63,7 @@
   const group = useChoiceGroup(CHECKBOX_GROUP_KEY);
   // A box in a group is one of several: the field's id would repeat, so
   // only a lone box takes it.
-  const field = useFieldControl();
+  const field = useFieldControl({ claimId: !group });
 
   const checked = computed(() =>
     group && props.value !== undefined
@@ -74,30 +75,51 @@
     () => props.invalid || !!group?.invalid.value || field.fieldInvalid.value,
   );
 
+  function inputAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
+    const { class: _class, style: _style, ...rest } = attrs;
+
+    return rest;
+  }
+
+  // A parent that does not take the new value leaves the model as it was,
+  // and Vue does not touch an input whose binding did not change.
   function onChange(event: Event): void {
-    const value = (event.target as HTMLInputElement).checked;
+    const input = event.target as HTMLInputElement;
 
     if (group && props.value !== undefined) {
-      group.toggle(props.value, value);
+      group.toggle(props.value, input.checked);
     } else {
-      model.value = value;
+      model.value = input.checked;
     }
+
+    // A click also clears the native dash: put both back as the props say.
+    void nextTick(() => {
+      input.checked = checked.value;
+      input.indeterminate = props.indeterminate;
+    });
   }
 </script>
 
 <template>
   <label
     class="c-checkbox"
-    :class="{
-      'c-checkbox--checked': checked,
-      'c-checkbox--indeterminate': indeterminate,
-      'c-checkbox--disabled': isDisabled,
-      'c-checkbox--invalid': isInvalid,
-    }"
+    :style="$attrs.style as StyleValue"
+    :class="[
+      $attrs.class,
+      {
+        'c-checkbox--checked': checked,
+        'c-checkbox--indeterminate': indeterminate,
+        'c-checkbox--disabled': isDisabled,
+        'c-checkbox--invalid': isInvalid,
+      },
+    ]"
   >
     <input
-      v-bind="$attrs"
-      :id="group ? ($attrs.id as string | undefined) : field.fieldId.value"
+      v-bind="inputAttrs($attrs)"
+      :id="
+        (group ? undefined : field.fieldId.value) ??
+        ($attrs.id as string | undefined)
+      "
       class="c-checkbox__input"
       type="checkbox"
       :name="group?.name.value"
@@ -105,10 +127,21 @@
       :checked="checked"
       :indeterminate="indeterminate"
       :disabled="isDisabled"
-      :required="(!group && field.fieldRequired.value) || undefined"
+      :required="
+        (!group && field.fieldRequired.value) ||
+        ($attrs.required as boolean | undefined)
+      "
       :aria-invalid="isInvalid || undefined"
-      :aria-describedby="group ? undefined : field.fieldDescribedBy.value"
-      :aria-label="hasText() ? undefined : label"
+      :aria-describedby="
+        joinIds(
+          group ? undefined : field.fieldDescribedBy.value,
+          $attrs['aria-describedby'],
+        )
+      "
+      :aria-label="
+        (hasText() ? undefined : label) ??
+        ($attrs['aria-label'] as string | undefined)
+      "
       @change="onChange"
     />
 
@@ -207,7 +240,8 @@
     --_mark: var(--choice-mark);
   }
 
-  .c-checkbox__input:focus-visible + .c-checkbox__box {
+  /* Wins over the hover ring of an empty box. */
+  .c-checkbox .c-checkbox__input:focus-visible + .c-checkbox__box {
     box-shadow: var(--ring-out);
   }
 

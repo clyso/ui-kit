@@ -77,4 +77,13 @@ describe('CCheckboxGroup', () => {
     );
     expect(wrapper.findAll('input[id]')).toHaveLength(0);
   });
+  it('takes a null v-model as nothing ticked', async () => {
+    const wrapper = group(null as unknown as string[]);
+
+    await wrapper.findAll('input')[0].setValue(true);
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([
+      ['mcb-prod'],
+    ]);
+  });
 });

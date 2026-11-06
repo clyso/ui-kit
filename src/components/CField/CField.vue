@@ -1,5 +1,13 @@
 <script setup lang="ts">
-  import { computed, ref, useId, useSlots, watch, nextTick } from 'vue';
+  import {
+    computed,
+    nextTick,
+    onBeforeUpdate,
+    ref,
+    useId,
+    useSlots,
+    watch,
+  } from 'vue';
   import { provideField } from '../../composables/useField';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
 
@@ -63,13 +71,27 @@
   const hintId = computed(() => `${controlId.value}-hint`);
   const errorId = computed(() => `${controlId.value}-error`);
   const labelId = computed(() => `${controlId.value}-label`);
+  // Slots are not reactive: which ones are given is copied into refs on
+  // every update, so the ids handed to the control follow a slot that
+  // comes or goes.
+  const labelSlot = ref(slots.label !== undefined);
+  const hintSlot = ref(slots.hint !== undefined);
+
+  onBeforeUpdate(() => {
+    labelSlot.value = slots.label !== undefined;
+    hintSlot.value = slots.hint !== undefined;
+  });
+
+  const hasLabel = (): boolean => !!props.label || labelSlot.value;
+  let controlIdTaken = false;
   // A group (radios) has no single control for a <label for> to point at:
   // the label then names the group, which points back at it.
   const isGroup = ref(false);
 
   const isInvalid = computed(() => !!props.error);
-  const hasHint = computed(() => !!props.hint || slots.hint !== undefined);
-  const hasMessage = computed(() => hasHint.value || isInvalid.value);
+  const hasHint = (): boolean =>
+    !!props.hint || slots.hint !== undefined || hintSlot.value;
+  const hasMessage = (): boolean => hasHint() || isInvalid.value;
 
   provideField({
     controlId,
@@ -81,10 +103,22 @@
         return errorId.value;
       }
 
-      return hasHint.value ? hintId.value : undefined;
+      return hasHint() ? hintId.value : undefined;
     }),
     isRequired: computed(() => props.required),
-    labelId,
+    labelId: computed(() => (hasLabel() ? labelId.value : undefined)),
+    claimControlId: () => {
+      if (controlIdTaken) {
+        return false;
+      }
+
+      controlIdTaken = true;
+
+      return true;
+    },
+    releaseControlId: () => {
+      controlIdTaken = false;
+    },
     setGroup: (value) => {
       isGroup.value = value;
     },
@@ -101,7 +135,7 @@
     async () => {
       const element = message.value;
 
-      if (!element || !hasMessage.value) {
+      if (!element || !hasMessage()) {
         return;
       }
 
@@ -171,7 +205,7 @@
       class="c-field__messages"
       aria-live="polite"
     >
-      <CCollapseTransition :show="hasMessage">
+      <CCollapseTransition :show="hasMessage()">
         <div
           ref="message"
           class="c-field__message"
@@ -179,7 +213,7 @@
           @transitionend.self="onMessageTransitionEnd"
         >
           <span
-            v-if="hasHint"
+            v-if="hasHint()"
             :id="hintId"
             class="c-field__hint"
             :class="{ 'c-field__hint--hidden': isInvalid }"

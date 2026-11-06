@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { h } from 'vue';
+import { h, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import CField from '../../CField/CField.vue';
 import CRadio from '../../CRadio/CRadio.vue';
@@ -79,5 +79,45 @@ describe('CRadioGroup', () => {
     expect(radiogroup.attributes('aria-invalid')).toBe('true');
     expect(radiogroup.attributes('aria-required')).toBe('true');
     expect(wrapper.find('.c-radio--invalid').exists()).toBe(true);
+  });
+  it('keeps the model chosen when the parent refuses the change', async () => {
+    const wrapper = mount(CRadioGroup, {
+      props: { modelValue: 'async', 'onUpdate:modelValue': () => undefined },
+      slots: {
+        default: () => [
+          h(CRadio, { value: 'async' }, () => 'Async'),
+          h(CRadio, { value: 'sync' }, () => 'Sync'),
+        ],
+      },
+      attachTo: document.body,
+    });
+    const [async, sync] = wrapper
+      .findAll('input')
+      .map((input) => input.element as HTMLInputElement);
+
+    sync.checked = true;
+    sync.dispatchEvent(new Event('change'));
+    await nextTick();
+    await nextTick();
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['sync']]);
+    expect(async.checked).toBe(true);
+    expect(sync.checked).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('keeps its own name in a field with no label', () => {
+    const group = mount(CField, {
+      props: { hint: 'How writes are acknowledged' },
+      slots: {
+        default: () =>
+          h(CRadioGroup, { modelValue: null, label: 'Mode' }, () => [
+            h(CRadio, { value: 'async' }, () => 'Async'),
+          ]),
+      },
+    }).find('[role="radiogroup"]');
+
+    expect(group.attributes('aria-label')).toBe('Mode');
+    expect(group.attributes('aria-labelledby')).toBeUndefined();
   });
 });

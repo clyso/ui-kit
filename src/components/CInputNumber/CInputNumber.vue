@@ -104,8 +104,16 @@
   const isEditable = computed(() => !props.disabled && !props.readonly);
   const stepSize = computed(() => Math.abs(props.step) || 1);
 
+  // Counted from the exponent too: String(1e-7) is "1e-7", with no point.
   function decimals(value: number | undefined): number {
-    return String(value ?? '').split('.')[1]?.length ?? 0;
+    if (value === undefined || !Number.isFinite(value)) {
+      return 0;
+    }
+
+    const [mantissa = '', exponent = '0'] = String(value).split('e');
+    const fraction = mantissa.split('.')[1]?.length ?? 0;
+
+    return Math.min(100, Math.max(0, fraction - Number(exponent)));
   }
 
   // Rounded to the places of what went in, so 0.2 + 0.1 is 0.3 and not
@@ -138,20 +146,29 @@
       return '';
     }
 
+    // Never in exponent form ("1e+21"), which the field would refuse if typed.
     return props.precision === undefined
-      ? String(value)
+      ? value.toLocaleString('en', {
+          useGrouping: false,
+          maximumFractionDigits: 20,
+        })
       : value.toFixed(props.precision);
   }
 
   /** `null` for an empty field, `undefined` for text that is no number. */
   function parse(raw: string): number | null | undefined {
-    const trimmed = raw.trim().replace(',', '.');
+    const trimmed = raw.trim();
 
     if (trimmed === '') {
       return null;
     }
 
-    const value = Number(trimmed);
+    // Plain decimals only: `Number` would also take "0x10" and "1e3".
+    if (!/^-?\d*([.,]\d*)?$/.test(trimmed)) {
+      return undefined;
+    }
+
+    const value = Number(trimmed.replace(',', '.'));
 
     return Number.isFinite(value) ? value : undefined;
   }
@@ -242,13 +259,15 @@
       return;
     }
 
-    const moves: Record<string, () => void> = {
+    const { min, max } = props;
+    // Without a bound, Home and End move the caret, as in any field.
+    const moves: Record<string, (() => void) | undefined> = {
       ArrowUp: () => stepBy(1),
       ArrowDown: () => stepBy(-1),
       PageUp: () => stepBy(10),
       PageDown: () => stepBy(-10),
-      Home: () => props.min !== undefined && set(props.min),
-      End: () => props.max !== undefined && set(props.max),
+      Home: min === undefined ? undefined : () => set(min),
+      End: max === undefined ? undefined : () => set(max),
       Enter: () => commit(),
     };
     const move = moves[event.key];
@@ -284,15 +303,38 @@
     holdTimer = undefined;
   }
 
+  // A press dragged off the button, or cut short, gets no click to clear the
+  // flag. A release on the button does: the click comes right after it, and
+  // a touch fires pointerleave between the two.
+  function cancelPress(): void {
+    stopHold();
+    pressedByPointer = false;
+  }
+
+  function onPointerLeave(event: PointerEvent): void {
+    if (event.buttons === 0) {
+      stopHold();
+    } else {
+      cancelPress();
+    }
+  }
+
+  function releasePress(): void {
+    stopHold();
+    window.setTimeout(() => {
+      pressedByPointer = false;
+    });
+  }
+
   function press(direction: 1 | -1, event: PointerEvent): void {
     if (event.button !== 0) {
       return;
     }
 
     event.preventDefault();
+    stopHold();
     pressedByPointer = true;
     stepBy(direction);
-    stopHold();
     holdTimer = window.setTimeout(() => {
       holdTimer = window.setInterval(() => {
         const able = direction > 0 ? canIncrease.value : canDecrease.value;
@@ -300,7 +342,7 @@
         if (able) {
           stepBy(direction);
         } else {
-          stopHold();
+          cancelPress();
         }
       }, HOLD_INTERVAL);
     }, HOLD_DELAY);
@@ -344,6 +386,7 @@
 <template>
   <CInput
     ref="field"
+    autocomplete="off"
     v-bind="$attrs"
     class="c-input-number"
     :class="`c-input-number--${size}`"
@@ -357,7 +400,6 @@
     :label="label"
     :clear-label="clearLabel"
     role="spinbutton"
-    autocomplete="off"
     :inputmode="inputMode"
     :aria-valuenow="model ?? undefined"
     :aria-valuemin="min"
@@ -388,9 +430,9 @@
         :title="`${decreaseLabel} (↓)`"
         :disabled="!canDecrease"
         @pointerdown="press(-1, $event)"
-        @pointerup="stopHold"
-        @pointerleave="stopHold"
-        @pointercancel="stopHold"
+        @pointerup="releasePress"
+        @pointerleave="onPointerLeave"
+        @pointercancel="cancelPress"
         @click="onButtonClick(-1)"
       >
         <svg
@@ -409,9 +451,9 @@
         :title="`${increaseLabel} (↑)`"
         :disabled="!canIncrease"
         @pointerdown="press(1, $event)"
-        @pointerup="stopHold"
-        @pointerleave="stopHold"
-        @pointercancel="stopHold"
+        @pointerup="releasePress"
+        @pointerleave="onPointerLeave"
+        @pointercancel="cancelPress"
         @click="onButtonClick(1)"
       >
         <svg

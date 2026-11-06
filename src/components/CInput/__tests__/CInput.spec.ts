@@ -199,4 +199,43 @@ describe('CInput', () => {
     expect(document.activeElement).toBe(wrapper.find('input').element);
     wrapper.unmount();
   });
+  it('shows no clear button for a null value', () => {
+    const wrapper = mount(CInput, {
+      props: { modelValue: null as unknown as string, clearable: true },
+    });
+
+    expect(wrapper.find('button').exists()).toBe(false);
+  });
+
+  it('keeps its own attributes outside a field', () => {
+    const input = mount(CInput, {
+      attrs: {
+        id: 'endpoint',
+        required: true,
+        'aria-label': 'Endpoint',
+        'aria-describedby': 'endpoint-note',
+      },
+    }).find('input');
+
+    expect(input.attributes('id')).toBe('endpoint');
+    expect(input.attributes('required')).toBeDefined();
+    expect(input.attributes('aria-label')).toBe('Endpoint');
+    expect(input.attributes('aria-describedby')).toBe('endpoint-note');
+  });
+
+  it('sends the value once a composition ends', async () => {
+    const wrapper = mount(CInput);
+    const input = wrapper.find('input');
+
+    await input.trigger('compositionstart');
+    input.element.value = 'に';
+    await input.trigger('input');
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+    input.element.value = '日本';
+    await input.trigger('compositionend');
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['日本']]);
+  });
 });

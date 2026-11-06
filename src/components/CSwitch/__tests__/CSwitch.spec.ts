@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { h } from 'vue';
+import { h, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import CField from '../../CField/CField.vue';
 import CSwitch from '../CSwitch.vue';
@@ -48,5 +48,53 @@ describe('CSwitch', () => {
         .find('input')
         .attributes('disabled'),
     ).toBeDefined();
+  });
+  it('stays drawn as the model when the parent refuses the change', async () => {
+    const input = mount(CSwitch, {
+      props: { modelValue: false, 'onUpdate:modelValue': () => undefined },
+    }).find('input');
+
+    input.element.checked = true;
+    await input.trigger('change');
+    await nextTick();
+
+    expect(input.element.checked).toBe(false);
+  });
+
+  it('keeps its own attributes and puts a class and a style on the label', () => {
+    const wrapper = mount(CSwitch, {
+      attrs: {
+        class: 'wide',
+        style: 'margin: 4px',
+        id: 'tls',
+        required: true,
+        'aria-label': 'TLS',
+        'aria-describedby': 'tls-note',
+      },
+    });
+    const input = wrapper.find('input');
+
+    expect(wrapper.classes()).toContain('wide');
+    expect(wrapper.attributes('style')).toContain('margin');
+    expect(input.classes()).not.toContain('wide');
+    expect(input.attributes('style')).toBeUndefined();
+    expect(input.attributes('id')).toBe('tls');
+    expect(input.attributes('required')).toBeDefined();
+    expect(input.attributes('aria-label')).toBe('TLS');
+    expect(input.attributes('aria-describedby')).toBe('tls-note');
+  });
+
+  it('gives a second switch in one field an id of its own', () => {
+    const wrapper = mount(CField, {
+      props: { label: 'Options' },
+      slots: { default: () => [h(CSwitch), h(CSwitch)] },
+    });
+    const [first, second] = wrapper.findAll('input');
+
+    expect(wrapper.find('label').attributes('for')).toBe(
+      first.attributes('id'),
+    );
+    expect(second.attributes('id')).toBeTruthy();
+    expect(second.attributes('id')).not.toBe(first.attributes('id'));
   });
 });

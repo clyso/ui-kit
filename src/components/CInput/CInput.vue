@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { computed, ref, type StyleValue } from 'vue';
-  import { useFieldControl } from '../../composables/useField';
+  import { computed, nextTick, ref, type StyleValue } from 'vue';
+  import { joinIds, useFieldControl } from '../../composables/useField';
   import type { IconName } from '../../icons/registry';
   import CIcon from '../CIcon/CIcon.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
@@ -106,8 +106,13 @@
     actions?: () => unknown;
   }>();
 
-  const { fieldId, fieldInvalid, fieldDescribedBy, fieldRequired } =
-    useFieldControl();
+  const {
+    fieldId,
+    fieldInvalid,
+    fieldDescribedBy,
+    fieldRequired,
+    fieldLabelled,
+  } = useFieldControl();
 
   const input = ref<HTMLInputElement | null>(null);
   const revealed = ref(false);
@@ -120,6 +125,7 @@
     () =>
       props.clearable &&
       isEditable.value &&
+      typeof model.value === 'string' &&
       model.value !== '' &&
       !props.loading,
   );
@@ -148,8 +154,37 @@
     input.value?.focus();
   }
 
+  // As native `v-model` does, the value goes out once a word is composed
+  // (an IME), not with every keystroke that builds it.
+  let composing = false;
+
+  // An app that refuses or changes the value (digits only) gets the field
+  // put back to its model: Vue does not touch an input whose binding did
+  // not change.
   function onInput(event: Event): void {
-    model.value = (event.target as HTMLInputElement).value;
+    if (composing) {
+      return;
+    }
+
+    const element = event.target as HTMLInputElement;
+
+    model.value = element.value;
+    void nextTick(() => {
+      const value = model.value ?? '';
+
+      if (element.value !== String(value)) {
+        element.value = String(value);
+      }
+    });
+  }
+
+  function onCompositionStart(): void {
+    composing = true;
+  }
+
+  function onCompositionEnd(event: CompositionEvent): void {
+    composing = false;
+    onInput(event);
   }
 
   // A press on the box (its padding, an inert affix) puts the caret in the
@@ -211,11 +246,16 @@
       :placeholder="placeholder"
       :disabled="disabled"
       :readonly="readonly"
-      :required="fieldRequired || undefined"
+      :required="fieldRequired || ($attrs.required as boolean | undefined)"
       :aria-invalid="isInvalid || undefined"
-      :aria-describedby="fieldDescribedBy"
-      :aria-label="fieldId ? undefined : label"
+      :aria-describedby="joinIds(fieldDescribedBy, $attrs['aria-describedby'])"
+      :aria-label="
+        (fieldLabelled ? undefined : label) ??
+        ($attrs['aria-label'] as string | undefined)
+      "
       @input="onInput"
+      @compositionstart="onCompositionStart"
+      @compositionend="onCompositionEnd"
     />
 
     <span

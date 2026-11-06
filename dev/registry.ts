@@ -122,7 +122,7 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CDropdown',
       'CTabs',
       'CPagination',
-      'CStepper',
+      'CSteps',
       'CCommandPalette',
     ],
   },
@@ -153,10 +153,12 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CBadge',
       'CCard',
       'CStatCard',
-      'CKeyValueList',
+      'CDescriptionList',
       'CDataTable',
+      'CColumnPicker',
       'CTooltip',
       'CPopover',
+      'CSearchList',
       'CAccordion',
       'CTree',
       'CCodeBlock',
@@ -197,15 +199,22 @@ const GROUPS: { title: string; names: string[] }[] = [
 ];
 
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
-const TO_REVIEW = new Set(['CTag', 'CCard', 'CAlert']);
+const TO_REVIEW = new Set([
+  'CTag',
+  'CCard',
+  'CAlert',
+]);
 
 function item(name: string): MenuItem {
   return { name, hasDemo: name in DEMOS, toReview: TO_REVIEW.has(name) };
 }
 
 const placed = new Set(GROUPS.flatMap((group) => group.names));
+// A part lives on its parent's page, not in the menu.
+const parts = new Set(Object.values(DEMOS).flatMap((demo) => demo.parts ?? []));
+
 const unplaced = Object.keys(API)
-  .filter((name) => !placed.has(name))
+  .filter((name) => !placed.has(name) && !parts.has(name))
   .sort();
 
 export const MENU: MenuGroup[] = GROUPS.map((group) => ({

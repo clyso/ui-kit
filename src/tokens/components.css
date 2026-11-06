@@ -149,6 +149,12 @@
   /* Above the menu drawer and the sticky bars. */
   --dropdown-z: 50;
 
+  /* ── Modal ── 24 px inside, 32 px from the window's top and bottom. */
+
+  /* ── Command palette ── high on the screen, 560 wide. */
+
+  /* ── Code block ── the accent rail is the brand cue. */
+
   /* ── Segmented ── the input's heights, measured on the bar. */
   --seg-px: 12px;
   --seg-px-sm: 9px;
@@ -347,6 +353,13 @@
   --dropdown-border: var(--bw-hair) solid var(--border);
   --dropdown-radius: var(--radius-sm);
   --dropdown-shadow: var(--shadow-md);
+
+  /* Tooltip: inverted to the opposite surface, navy on light. */
+
+  /* Modal: the page behind under a light scrim, blurred. */
+
+  /* Data table: a hairline frame; the header pressed in, a little darker
+     than the rows. */
   --dropdown-sep: var(--border);
   --dropdown-item-fg: var(--fg-1);
   --dropdown-item-fg-hover: var(--fg-1);
@@ -450,6 +463,80 @@
     var(--sidebar-item-bg-active) 85%,
     transparent
   );
+
+  /* What the dark and HC blocks set and the light theme leaves to a
+     fallback, put back here: a light surface inside a dark or HC page
+     would otherwise inherit them. `initial` reads as "not set", so the
+     component's own fallback applies. */
+  --alert-border-left-width: initial;
+  --alert-error-border: initial;
+  --alert-error-title: initial;
+  --alert-info-border: initial;
+  --alert-neutral-border: initial;
+  --alert-radius: var(--radius-md);
+  --alert-stripe-width: 3px;
+  --alert-success-border: initial;
+  --alert-warning-border: initial;
+  --alert-warning-title: initial;
+  --badge-brand-bg: initial;
+  --badge-brand-fg: initial;
+  --badge-error-bg: initial;
+  --badge-fg: initial;
+  --badge-info-bg: initial;
+  --badge-neutral-bg: initial;
+  --badge-ring: initial;
+  --badge-success-bg: initial;
+  --badge-warning-bg: initial;
+  --btn-danger-bg-active: initial;
+  --btn-danger-bg-hover: initial;
+  --btn-danger-border: initial;
+  --btn-danger-border-active: initial;
+  --btn-danger-border-hover: initial;
+  --btn-danger-fg-active: initial;
+  --btn-danger-outline-fg-active: initial;
+  --btn-danger-outline-fg-hover: initial;
+  --btn-ghost-outline-hover: initial;
+  --btn-primary-bg-active: initial;
+  --btn-primary-bg-hover: initial;
+  --btn-primary-border: initial;
+  --btn-primary-border-active: initial;
+  --btn-primary-border-hover: initial;
+  --btn-primary-fg-active: initial;
+  --crumbs-bg-press: initial;
+  --dropdown-disabled-decoration: initial;
+  --dropdown-disabled-opacity: initial;
+  --dropdown-item-fg-press: initial;
+  --dropdown-item-outline-hover: initial;
+  --seg-disabled-outline: initial;
+  --seg-on-disabled-outline: initial;
+  --seg-outline-hover: initial;
+  --sidebar-item-fg-press: initial;
+  --sidebar-item-outline-hover: initial;
+  --tag-border-width: initial;
+  --tag-brand-bg: initial;
+  --tag-brand-border: initial;
+  --tag-brand-fg: initial;
+  --tag-error-bg: initial;
+  --tag-error-border: initial;
+  --tag-error-dot: initial;
+  --tag-error-fg: initial;
+  --tag-info-bg: initial;
+  --tag-info-border: initial;
+  --tag-info-dot: initial;
+  --tag-info-fg: initial;
+  --tag-neutral-bg: initial;
+  --tag-neutral-border: initial;
+  --tag-neutral-border-style: initial;
+  --tag-neutral-dot: initial;
+  --tag-neutral-fg: initial;
+  --tag-success-bg: initial;
+  --tag-success-border: initial;
+  --tag-success-dot: initial;
+  --tag-success-fg: initial;
+  --tag-warning-bg: initial;
+  --tag-warning-border: initial;
+  --tag-warning-dot: initial;
+  --tag-warning-fg: initial;
 }
 
 :root[data-theme='dark'],
@@ -467,6 +554,10 @@ body.color-scheme-dark,
 
   --btn-ghost-fg-hover: var(--primary);
   --btn-ghost-fg-active: var(--primary);
+
+
+
+
 
   --btn-link-fg: var(--fg-2);
 
@@ -749,6 +840,11 @@ body.color-scheme-hc,
   --alert-warning-title: var(--accent);
   --alert-error-border: var(--bw-heavy) double var(--accent);
   --alert-error-title: var(--accent);
+  /* HC tooltip: black in a white frame, the arrow framed with it. */
+  /* HC modal: a solid backdrop, a black panel in a white frame, square. */
+  /* HC result: white text, a yellow title, the dark picture in greys. */
+  /* HC table: a white frame and white rules, yellow for the sorted column
+     and the hover. */
   --select-token-shadow: inset 0 0 0 var(--bw-hair) var(--border);
 
   /* HC: a 2 px frame; an error is a 4 px double frame, a disabled one dashed,

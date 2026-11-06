@@ -1,9 +1,10 @@
 <script setup lang="ts">
-  import { computed, useSlots } from 'vue';
+  import { computed, nextTick, useSlots, type StyleValue } from 'vue';
   import { hasContent } from '../../helpers/slots';
-  import { useFieldControl } from '../../composables/useField';
+  import { joinIds, useFieldControl } from '../../composables/useField';
 
-  // Attributes go to the <input>: `name`, `data-testid`, `title`.
+  // Attributes go to the <input>: `name`, `data-testid`, `title`. A class
+  // and a style go to the label, which is what a layout places.
   defineOptions({ inheritAttrs: false });
 
   interface Props {
@@ -42,35 +43,59 @@
   const field = useFieldControl();
   const isInvalid = computed(() => props.invalid || field.fieldInvalid.value);
 
+  function inputAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
+    const { class: _class, style: _style, ...rest } = attrs;
+
+    return rest;
+  }
+
+  // A parent that does not take the new value leaves the model as it was,
+  // and Vue does not touch an input whose binding did not change.
   function onChange(event: Event): void {
-    model.value = (event.target as HTMLInputElement).checked;
+    const input = event.target as HTMLInputElement;
+
+    model.value = input.checked;
+    void nextTick(() => {
+      input.checked = model.value;
+    });
   }
 </script>
 
 <template>
   <label
     class="c-switch"
-    :class="{
-      'c-switch--on': model,
-      'c-switch--disabled': disabled,
-      'c-switch--invalid': isInvalid,
-    }"
+    :style="$attrs.style as StyleValue"
+    :class="[
+      $attrs.class,
+      {
+        'c-switch--on': model,
+        'c-switch--disabled': disabled,
+        'c-switch--invalid': isInvalid,
+      },
+    ]"
   >
     <!-- A real checkbox announced as a switch: Space flips it, Enter is
          left to submit the form. -->
     <input
-      v-bind="$attrs"
-      :id="field.fieldId.value"
+      v-bind="inputAttrs($attrs)"
+      :id="field.fieldId.value ?? ($attrs.id as string | undefined)"
       class="c-switch__input"
       type="checkbox"
       role="switch"
       :checked="model"
       :aria-checked="model"
       :disabled="disabled"
-      :required="field.fieldRequired.value || undefined"
+      :required="
+        field.fieldRequired.value || ($attrs.required as boolean | undefined)
+      "
       :aria-invalid="isInvalid || undefined"
-      :aria-describedby="field.fieldDescribedBy.value"
-      :aria-label="hasText() ? undefined : label"
+      :aria-describedby="
+        joinIds(field.fieldDescribedBy.value, $attrs['aria-describedby'])
+      "
+      :aria-label="
+        (hasText() ? undefined : label) ??
+        ($attrs['aria-label'] as string | undefined)
+      "
       @change="onChange"
     />
 
