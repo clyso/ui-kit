@@ -1,26 +1,34 @@
 <script setup lang="ts">
-  import { computed, provide, watch, watchEffect, type Ref } from 'vue';
+  import {
+    computed,
+    inject,
+    onBeforeUnmount,
+    provide,
+    watchEffect,
+    type Ref,
+  } from 'vue';
   import type { Density, Theme } from '../../types/theme';
   import {
     THEME_INJECTION_KEY,
-    setTheme,
     useGlobalThemeRef,
   } from '../../composables/useTheme';
   import {
     DENSITY_INJECTION_KEY,
-    setDensity,
     useGlobalDensityRef,
   } from '../../composables/useDensity';
 
   interface Props {
     /**
      * Colour theme. Leave unset to follow the page-wide value, which starts
-     * from the stored choice or, absent one, from the system preference.
+     * from the stored choice or, absent one, from the system preference;
+     * a scoped provider left unset keeps the theme it sits in. Set, it is
+     * applied but not stored as the user's choice.
      */
     theme?: Theme;
 
     /**
-     * Data density. Leave unset to follow the page-wide value.
+     * Data density. Leave unset to follow the page-wide value, or for a
+     * scoped provider the density it sits in.
      */
     density?: Density;
 
@@ -59,49 +67,79 @@
 
   const globalTheme = useGlobalThemeRef();
   const globalDensity = useGlobalDensityRef();
+  const parentTheme = inject(THEME_INJECTION_KEY, globalTheme);
+  const parentDensity = inject(DENSITY_INJECTION_KEY, globalDensity);
 
   const isScoped = computed(() => props.target === 'self');
 
+  // A scoped provider without a prop keeps what it sits in; a root provider
+  // without one follows the page-wide value. A prop on a root provider
+  // controls the page without becoming the stored choice.
   const effectiveTheme = computed<Theme>(
-    () => props.theme ?? globalTheme.value,
+    () => props.theme ?? (isScoped.value ? parentTheme : globalTheme).value,
   );
   const effectiveDensity = computed<Density>(
-    () => props.density ?? globalDensity.value,
+    () =>
+      props.density ?? (isScoped.value ? parentDensity : globalDensity).value,
   );
 
-  // A root provider with an explicit prop is controlled: the prop is the page
-  // state, so push it into the global refs. A scoped provider must not — it
-  // would drag the whole page along with the subtree.
-  watch(
-    () => props.theme,
-    (theme) => {
-      if (theme && !isScoped.value) {
-        setTheme(theme);
-      }
-    },
-    { immediate: true },
-  );
+  // The class carries the palette, and the component tokens derived from it,
+  // into a subtree: `data-theme` alone is matched only on `:root`. On
+  // `<html>` it also outranks the stylesheet's `prefers-contrast` block,
+  // which would otherwise override an explicit light or dark choice.
+  const themeClass = computed(() => `surface-${effectiveTheme.value}`);
 
-  watch(
-    () => props.density,
-    (density) => {
-      if (density && !isScoped.value) {
-        setDensity(density);
-      }
-    },
-    { immediate: true },
-  );
-
-  watchEffect(() => {
-    if (isScoped.value || typeof document === 'undefined') {
-      return;
-    }
-
+  if (typeof document !== 'undefined') {
     const root = document.documentElement;
+    const before = {
+      theme: root.dataset.theme,
+      density: root.dataset.density,
+      classes: new Set(root.classList),
+    };
+    let appliedClass: string | undefined;
 
-    root.dataset.theme = effectiveTheme.value;
-    root.dataset.density = effectiveDensity.value;
-  });
+    const restoreAttribute = (
+      name: 'theme' | 'density',
+      value: string | undefined,
+    ) => {
+      if (value === undefined) {
+        delete root.dataset[name];
+      } else {
+        root.dataset[name] = value;
+      }
+    };
+
+    const removeAppliedClass = () => {
+      if (appliedClass && !before.classes.has(appliedClass)) {
+        root.classList.remove(appliedClass);
+      }
+    };
+
+    watchEffect(() => {
+      if (isScoped.value) {
+        return;
+      }
+
+      root.dataset.theme = effectiveTheme.value;
+      root.dataset.density = effectiveDensity.value;
+
+      if (appliedClass !== themeClass.value) {
+        removeAppliedClass();
+        appliedClass = themeClass.value;
+        root.classList.add(appliedClass);
+      }
+    });
+
+    onBeforeUnmount(() => {
+      if (isScoped.value) {
+        return;
+      }
+
+      restoreAttribute('theme', before.theme);
+      restoreAttribute('density', before.density);
+      removeAppliedClass();
+    });
+  }
 
   // Descendants read these instead of the global refs. Provided in both modes
   // so `useTheme()` inside a root provider is consistent with one inside a
@@ -114,6 +152,8 @@
   <component
     :is="as"
     v-if="isScoped"
+    class="c-config-provider"
+    :class="themeClass"
     :data-theme="effectiveTheme"
     :data-density="effectiveDensity"
   >
@@ -122,3 +162,12 @@
 
   <slot v-else></slot>
 </template>
+
+<style scoped>
+  /* The subtree's own ground and ink, or a dark subtree on a light page
+     keeps the page's ink on the page's ground. */
+  .c-config-provider {
+    color: var(--fg-1);
+    background-color: var(--bg);
+  }
+</style>

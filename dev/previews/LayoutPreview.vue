@@ -46,7 +46,7 @@
   // when there is none: it opens the cluster picker), the tickets with their
   // unread replies, the AI pane with the approvals that wait.
   const BOTTOM_ITEMS: BottomBarItem[] = [
-    { key: 'fleet', label: 'Fleet', icon: 'fleet', to: '/', active: false },
+    { key: 'fleet', label: 'Fleet', icon: 'fleet', to: '/', match: 'exact' },
     {
       key: 'cluster',
       label: 'Cluster',

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { onBeforeUnmount, watch } from 'vue';
+
   // Attributes (a class, a margin) go to the block that opens, so its own
   // spacing folds with it.
   defineOptions({ inheritAttrs: false });
@@ -11,7 +13,7 @@
     show?: boolean;
   }
 
-  withDefaults(defineProps<Props>(), {
+  const props = withDefaults(defineProps<Props>(), {
     show: true,
   });
 
@@ -21,8 +23,83 @@
   }>();
 
   // CSS cannot transition from `auto`, so the block's own height is measured
-  // and used as a `max-height` for the length of the transition. A cap, not
-  // a height: content that changes meanwhile is not cut to a stale number.
+  // and used as a `max-height` for the length of the transition. While it
+  // opens, content that grows raises the cap, so nothing is cut off.
+  let entering: HTMLElement | null = null;
+  let leaving: HTMLElement | null = null;
+  let growth: ResizeObserver | null = null;
+  let heightAtCancel: number | undefined;
+
+  const IN_FLIGHT = [
+    'paddingTop',
+    'paddingBottom',
+    'marginTop',
+    'marginBottom',
+    'opacity',
+  ] as const;
+
+  type InFlight = Record<(typeof IN_FLIGHT)[number] | 'maxHeight', string>;
+
+  let leftAt: InFlight | undefined;
+
+  function verticalPadding(box: HTMLElement): number {
+    const style = getComputedStyle(box);
+
+    return parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) || 0;
+  }
+
+  // The padding is in flight while the block opens: the content's height is
+  // what is left of the box's once the padding of the moment is taken off.
+  function followGrowth(box: HTMLElement, openPadding: number): void {
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    growth = new ResizeObserver(() => {
+      const grown = box.scrollHeight - verticalPadding(box) + openPadding;
+
+      if (grown > parseFloat(box.style.maxHeight)) {
+        box.style.maxHeight = `${grown}px`;
+      }
+    });
+
+    for (const child of box.children) {
+      growth.observe(child);
+    }
+  }
+
+  function stopFollowing(): void {
+    growth?.disconnect();
+    growth = null;
+    entering = null;
+  }
+
+  // Vue drops the enter classes before it reports the cancel, which ends the
+  // transition at its target; the height on screen is read before that.
+  // Reopened while it closes, Vue removes the closing block and opens a
+  // new one from nothing: where the closing one got to is read first, so
+  // the new one opens from there.
+  watch(
+    () => props.show,
+    (show) => {
+      heightAtCancel = !show && entering ? entering.offsetHeight : undefined;
+      leftAt = show && leaving ? whereItIs(leaving) : undefined;
+    },
+  );
+
+  function whereItIs(box: HTMLElement): InFlight {
+    const style = getComputedStyle(box);
+
+    return {
+      maxHeight: `${box.offsetHeight}px`,
+      paddingTop: style.paddingTop,
+      paddingBottom: style.paddingBottom,
+      marginTop: style.marginTop,
+      marginBottom: style.marginBottom,
+      opacity: style.opacity,
+    };
+  }
+
   function onEnter(element: Element): void {
     const box = element as HTMLElement;
 
@@ -32,37 +109,78 @@
     box.classList.remove('c-collapse-enter-from');
 
     const height = box.offsetHeight;
+    const openPadding = verticalPadding(box);
+    const from = leftAt;
 
-    box.classList.add('c-collapse-enter-from');
+    leftAt = undefined;
 
-    box.style.maxHeight = '0';
+    const own = IN_FLIGHT.map((name) => box.style[name]);
+
+    if (from) {
+      Object.assign(box.style, from);
+    } else {
+      box.classList.add('c-collapse-enter-from');
+      box.style.maxHeight = '0';
+    }
+
     void box.offsetHeight;
     box.style.transition = '';
     box.style.maxHeight = `${height}px`;
+
+    IN_FLIGHT.forEach((name, index) => {
+      box.style[name] = own[index] ?? '';
+    });
+
+    entering = box;
+    followGrowth(box, openPadding);
+  }
+
+  function onAfterEnter(element: Element): void {
+    stopFollowing();
+    release(element);
+  }
+
+  // Closing from where the opening got to, not from the full height.
+  function onEnterCancelled(element: Element): void {
+    const box = element as HTMLElement;
+
+    stopFollowing();
+    box.style.maxHeight = `${heightAtCancel ?? box.offsetHeight}px`;
+    heightAtCancel = undefined;
   }
 
   function onBeforeLeave(element: Element): void {
     const box = element as HTMLElement;
 
-    box.style.maxHeight = `${box.offsetHeight}px`;
+    if (!box.style.maxHeight) {
+      box.style.maxHeight = `${box.offsetHeight}px`;
+    }
+
     void box.offsetHeight;
   }
 
   function onLeave(element: Element): void {
-    (element as HTMLElement).style.maxHeight = '0';
+    leaving = element as HTMLElement;
+    leaving.style.maxHeight = '0';
   }
 
   function release(element: Element): void {
+    if (leaving === element) {
+      leaving = null;
+    }
+
     (element as HTMLElement).style.maxHeight = '';
   }
+
+  onBeforeUnmount(stopFollowing);
 </script>
 
 <template>
   <Transition
     name="c-collapse"
     @enter="onEnter"
-    @after-enter="release"
-    @enter-cancelled="release"
+    @after-enter="onAfterEnter"
+    @enter-cancelled="onEnterCancelled"
     @before-leave="onBeforeLeave"
     @leave="onLeave"
     @after-leave="release"

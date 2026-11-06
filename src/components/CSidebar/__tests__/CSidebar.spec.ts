@@ -307,6 +307,30 @@ describe('CSidebar', () => {
     expect(nav.classes()).toContain('c-sidebar--folded');
   });
 
+  it('stays open while the pointer or the focus is still in it after the other leaves', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapsed: true },
+      global: { plugins: [router] },
+    });
+    const nav = wrapper.find('nav');
+
+    await nav.trigger('mouseenter');
+    await nav.trigger('focusin');
+    await nav.trigger('mouseleave');
+    expect(nav.classes()).toContain('c-sidebar--overlay');
+
+    await nav.trigger('mouseenter');
+    await nav.trigger('focusout', {
+      relatedTarget: row(wrapper, 'Tasks').element,
+    });
+    await nav.trigger('focusout');
+    expect(nav.classes()).toContain('c-sidebar--overlay');
+
+    await nav.trigger('mouseleave');
+    expect(nav.classes()).toContain('c-sidebar--folded');
+  });
+
   it('stays folded after the fold control, though the pointer and focus are on it', async () => {
     const router = await makeRouter();
     const wrapper = mount(CSidebar, {
@@ -434,6 +458,7 @@ describe('CSidebar', () => {
           setupState: {
             layout: {
               openSidebar: () => void;
+              closeSidebar: () => void;
               isSidebarOpen: { value: boolean };
             };
           };
@@ -470,6 +495,19 @@ describe('CSidebar', () => {
         wrapper.find('.c-sidebar__close').element,
       );
 
+      const handled = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        cancelable: true,
+      });
+
+      handled.preventDefault();
+      document.dispatchEvent(handled);
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', isComposing: true }),
+      );
+      await nextTick();
+      expect(layout.isSidebarOpen.value).toBe(true);
+
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       await nextTick();
       expect(layout.isSidebarOpen.value).toBe(false);
@@ -484,5 +522,70 @@ describe('CSidebar', () => {
       await row(wrapper, 'Alerts').trigger('click');
       expect(layout.isSidebarOpen.value).toBe(false);
     });
+
+    it('is a modal dialog while open: Tab stays inside and the page holds still', async () => {
+      const wrapper = await mountInLayout();
+      const layout = layoutContext(wrapper);
+      const nav = wrapper.find('nav');
+
+      layout.openSidebar();
+      await nextTick();
+
+      expect(nav.attributes('role')).toBe('dialog');
+      expect(nav.attributes('aria-modal')).toBe('true');
+      expect(document.documentElement.style.overflow).toBe('hidden');
+
+      const close = wrapper.find('.c-sidebar__close').element as HTMLElement;
+      const focusable =
+        nav.element.querySelectorAll<HTMLElement>('a[href], button');
+      const last = focusable[focusable.length - 1];
+
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true }),
+      );
+      expect(document.activeElement).toBe(last);
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+      expect(document.activeElement).toBe(close);
+
+      layout.closeSidebar();
+      await nextTick();
+
+      expect(nav.attributes('role')).toBeUndefined();
+      expect(document.documentElement.style.overflow).toBe('');
+    });
+
+    it('lets go of the keyboard and keeps the focus in the menu when the window grows past a phone', async () => {
+      const wrapper = await mountInLayout();
+      const layout = layoutContext(wrapper);
+      const remove = vi.spyOn(document, 'removeEventListener');
+
+      layout.openSidebar();
+      await nextTick();
+
+      window.innerWidth = 1280;
+      window.dispatchEvent(new Event('resize'));
+      await vi.runAllTimersAsync();
+      await nextTick();
+
+      expect(remove.mock.calls.some(([type]) => type === 'keydown')).toBe(true);
+      expect(wrapper.find('nav').element.contains(document.activeElement)).toBe(
+        true,
+      );
+      remove.mockRestore();
+    });
+  });
+});
+
+describe('CSidebar without a router', () => {
+  it('draws a `to` row as a plain link to its path', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(CSidebar, { props: { groups } });
+    const overview = row(wrapper, 'Overview');
+
+    expect(overview.element.tagName).toBe('A');
+    expect(overview.attributes('href')).toBe('/');
+    expect(warn.mock.calls.flat().join(' ')).toContain('vue-router');
+    warn.mockRestore();
   });
 });

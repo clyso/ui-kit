@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed, resolveComponent } from 'vue';
+  import { computed, resolveComponent, warn } from 'vue';
+  import type { FunctionalComponent } from 'vue';
   import { useRouteMatch } from '../../composables/useRouteMatch';
   import type { BottomBarItem } from '../../types/bottom-bar';
   import CIcon from '../CIcon/CIcon.vue';
@@ -28,14 +29,38 @@
 
   const visible = computed(() => props.items.filter((item) => !item.hidden));
 
-  const routerLink = computed(() =>
-    visible.value.some((item) => item.to !== undefined)
-      ? resolveComponent('RouterLink')
-      : null,
-  );
+  // Takes RouterLink's place when no router is installed: the same slot,
+  // with the address as it is given and the browser to follow it.
+  const PlainLink: FunctionalComponent<{ to: unknown }> = (
+    linkProps,
+    { slots },
+  ) =>
+    slots.default?.({
+      href: typeof linkProps.to === 'string' ? linkProps.to : undefined,
+      navigate: () => undefined,
+      route: { path: '' },
+    });
+
+  PlainLink.props = ['to', 'custom'];
+
+  const routerLink = computed(() => {
+    if (!visible.value.some((item) => item.to !== undefined)) {
+      return null;
+    }
+
+    const resolved = resolveComponent('RouterLink');
+
+    if (typeof resolved !== 'string') {
+      return resolved;
+    }
+
+    warn('CBottomBar: `to` needs vue-router installed; drawn as a plain link.');
+
+    return PlainLink;
+  });
 
   function isActive(item: BottomBarItem, path?: string): boolean {
-    return item.active ?? (path !== undefined && matches(path));
+    return item.active ?? (path !== undefined && matches(path, item.match));
   }
 
   function showsCount(item: BottomBarItem): boolean {

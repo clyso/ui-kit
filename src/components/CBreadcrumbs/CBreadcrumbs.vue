@@ -1,5 +1,8 @@
 <script setup lang="ts">
-  import { computed, resolveComponent } from 'vue';
+  import { computed, resolveComponent, warn } from 'vue';
+  import type { FunctionalComponent } from 'vue';
+  import { useLayout } from '../../composables/useLayout';
+  import { useViewport } from '../../composables/useViewport';
   import type { BreadcrumbItem } from '../../types/breadcrumbs';
   import CIcon from '../CIcon/CIcon.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
@@ -25,13 +28,45 @@
     loadingLabel: 'Loading',
   });
 
+  const layout = useLayout();
+  const viewport = useViewport();
+
+  const isMobile = computed(
+    () => layout?.isMobile.value ?? viewport.isMobile.value,
+  );
+
   // Resolved only when a step routes, so a trail of plain steps needs no
   // router installed.
-  const routerLink = computed(() =>
-    props.items.some((item) => item.to !== undefined)
-      ? resolveComponent('RouterLink')
-      : null,
-  );
+  // Takes RouterLink's place when no router is installed: the same slot,
+  // with the address as it is given and the browser to follow it.
+  const PlainLink: FunctionalComponent<{ to: unknown }> = (
+    linkProps,
+    { slots },
+  ) =>
+    slots.default?.({
+      href: typeof linkProps.to === 'string' ? linkProps.to : undefined,
+      navigate: () => undefined,
+    });
+
+  PlainLink.props = ['to', 'custom'];
+
+  const routerLink = computed(() => {
+    if (!props.items.some((item) => item.to !== undefined)) {
+      return null;
+    }
+
+    const resolved = resolveComponent('RouterLink');
+
+    if (typeof resolved !== 'string') {
+      return resolved;
+    }
+
+    warn(
+      'CBreadcrumbs: `to` needs vue-router installed; drawn as a plain link.',
+    );
+
+    return PlainLink;
+  });
 
   function isCurrent(index: number): boolean {
     return index === props.items.length - 1;
@@ -40,23 +75,12 @@
   function isLink(item: BreadcrumbItem, index: number): boolean {
     return !isCurrent(index) && !item.loading && item.to !== undefined;
   }
-
-  function tagOf(item: BreadcrumbItem, index: number) {
-    return isLink(item, index) && routerLink.value ? routerLink.value : 'span';
-  }
-
-  function attrsOf(item: BreadcrumbItem, index: number) {
-    if (isCurrent(index)) {
-      return { 'aria-current': 'page' };
-    }
-
-    return isLink(item, index) ? { to: item.to } : {};
-  }
 </script>
 
 <template>
   <nav
     class="c-breadcrumbs"
+    :class="{ 'c-breadcrumbs--mobile': isMobile }"
     :aria-label="label"
     :aria-busy="items.some((item) => item.loading) || undefined"
   >
@@ -67,22 +91,37 @@
         class="c-breadcrumbs__item"
         :class="{ 'c-breadcrumbs__item--current': isCurrent(index) }"
       >
-        <span
-          v-if="index > 0"
-          class="c-breadcrumbs__sep"
-          aria-hidden="true"
-          >/</span
-        >
-
         <component
-          :is="tagOf(item, index)"
-          v-bind="attrsOf(item, index)"
+          :is="routerLink"
+          v-if="isLink(item, index) && routerLink"
+          v-slot="{ href, navigate }"
+          :to="item.to"
+          custom
+        >
+          <a
+            class="c-breadcrumbs__crumb c-breadcrumbs__crumb--link"
+            :class="{ 'c-breadcrumbs__crumb--pill': item.pill }"
+            :href="href"
+            @click="navigate"
+          >
+            <CIcon
+              v-if="item.icon"
+              class="c-breadcrumbs__icon"
+              :name="item.icon"
+              size="inherit"
+            />
+            <span class="c-breadcrumbs__label">{{ item.label }}</span>
+          </a>
+        </component>
+
+        <span
+          v-else
           class="c-breadcrumbs__crumb"
           :class="{
-            'c-breadcrumbs__crumb--link': isLink(item, index),
             'c-breadcrumbs__crumb--pill': item.pill,
             'c-breadcrumbs__crumb--current': isCurrent(index),
           }"
+          :aria-current="isCurrent(index) ? 'page' : undefined"
         >
           <CSkeleton
             v-if="item.loading"
@@ -100,13 +139,26 @@
             />
             <span class="c-breadcrumbs__label">{{ item.label }}</span>
           </template>
-        </component>
+        </span>
+
+        <!-- After the step, not before the next: a wrapped line starts
+             with a step. -->
+        <span
+          v-if="!isCurrent(index)"
+          class="c-breadcrumbs__sep"
+          aria-hidden="true"
+          >/</span
+        >
       </li>
     </ol>
   </nav>
 </template>
 
 <style scoped>
+  .c-breadcrumbs {
+    min-width: 0;
+  }
+
   .c-breadcrumbs__list {
     display: flex;
     gap: var(--crumbs-gap);
@@ -120,20 +172,24 @@
     list-style: none;
   }
 
+  /* On a narrow column the steps share the room, none past its own width:
+     a short step stays whole, long ones end in an ellipsis, and the current
+     page keeps twice a step's share. */
   .c-breadcrumbs__item {
     display: flex;
-    flex: none;
+    flex: 1 1 0;
     gap: var(--crumbs-gap);
     align-items: center;
     min-width: 0;
+    max-width: max-content;
   }
 
-  /* The current page gives way first on a narrow column. */
   .c-breadcrumbs__item--current {
-    flex: 0 1 auto;
+    flex-grow: 2;
   }
 
   .c-breadcrumbs__sep {
+    flex: none;
     color: var(--crumbs-sep-fg);
   }
 
@@ -195,10 +251,13 @@
     --icon-size: 13px;
   }
 
-  @media (max-width: 767px) {
-    .c-breadcrumbs__list {
-      flex-wrap: wrap;
-      row-gap: 6px;
-    }
+  .c-breadcrumbs--mobile .c-breadcrumbs__list {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  /* Sized by their content, or they would all fit on one line. */
+  .c-breadcrumbs--mobile .c-breadcrumbs__item {
+    flex: 0 1 auto;
   }
 </style>

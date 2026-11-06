@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, resolveComponent } from 'vue';
+  import { computed, resolveComponent, warn } from 'vue';
   import type { RouteTo } from '../../types/route';
   import ClysoWordmark from './ClysoWordmark.vue';
 
@@ -43,12 +43,28 @@
     mark?: () => unknown;
   }>();
 
-  const tag = computed(() => {
-    if (props.to !== undefined) {
-      return resolveComponent('RouterLink');
+  const routerLink = computed(() => {
+    if (props.to === undefined) {
+      return null;
     }
 
-    return props.href ? 'a' : 'span';
+    const resolved = resolveComponent('RouterLink');
+
+    if (typeof resolved !== 'string') {
+      return resolved;
+    }
+
+    warn('CLogo: `to` needs vue-router installed; drawn as a plain link.');
+
+    return null;
+  });
+
+  const tag = computed(() => {
+    if (routerLink.value) {
+      return routerLink.value;
+    }
+
+    return props.to !== undefined || props.href ? 'a' : 'span';
   });
 
   const isLink = computed(() => props.to !== undefined || !!props.href);
@@ -56,8 +72,12 @@
   // Only the drawn element's own attribute: an `href: undefined` falling
   // through to RouterLink would overwrite the address it computes.
   const linkAttrs = computed(() => {
-    if (props.to !== undefined) {
+    if (routerLink.value) {
       return { to: props.to };
+    }
+
+    if (typeof props.to === 'string') {
+      return { href: props.to };
     }
 
     return props.href ? { href: props.href } : {};

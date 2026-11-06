@@ -154,3 +154,18 @@ describe('CFooter', () => {
     expect(wrapper.find('footer').classes()).toContain('c-footer--stacked');
   });
 });
+
+describe('CFooter without a router', () => {
+  it('draws a `to` link as a plain link to its path', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(CFooter, {
+      props: { links: [{ label: 'Status', to: '/status' }] },
+    });
+    const link = wrapper.find('.c-footer__link');
+
+    expect(link.element.tagName).toBe('A');
+    expect(link.attributes('href')).toBe('/status');
+    expect(warn.mock.calls.flat().join(' ')).toContain('vue-router');
+    warn.mockRestore();
+  });
+});

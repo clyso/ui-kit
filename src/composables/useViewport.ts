@@ -4,6 +4,7 @@ import {
   onScopeDispose,
   readonly,
   ref,
+  shallowReactive,
   type ComputedRef,
   type DeepReadonly,
   type Ref,
@@ -17,7 +18,13 @@ import {
 export const DEFAULT_MOBILE_BREAKPOINT = 768;
 
 const width = ref(typeof window === 'undefined' ? 0 : window.innerWidth);
-const breakpoint = ref(DEFAULT_MOBILE_BREAKPOINT);
+const pageBreakpoint = ref(DEFAULT_MOBILE_BREAKPOINT);
+// One per mounted CLayout, the latest last: an outgoing page's layout
+// unmounts after the incoming one has mounted, and must not undo it.
+const layoutBreakpoints = shallowReactive<ComputedRef<number>[]>([]);
+const breakpoint = computed(
+  () => layoutBreakpoints.at(-1)?.value ?? pageBreakpoint.value,
+);
 
 let listeners = 0;
 let frame = 0;
@@ -58,9 +65,25 @@ function listen(): void {
   }
 }
 
-/** Moves the phone breakpoint for every `useViewport` in the app. */
+/**
+ * Moves the phone breakpoint for every `useViewport` in the app. A mounted
+ * `CLayout`'s `breakpoint` takes precedence.
+ */
 export function setMobileBreakpoint(value: number): void {
-  breakpoint.value = value;
+  pageBreakpoint.value = value;
+}
+
+/** For CLayout: its `breakpoint` applies app-wide until it unmounts. */
+export function claimMobileBreakpoint(value: ComputedRef<number>): () => void {
+  layoutBreakpoints.push(value);
+
+  return () => {
+    const index = layoutBreakpoints.indexOf(value);
+
+    if (index !== -1) {
+      layoutBreakpoints.splice(index, 1);
+    }
+  };
 }
 
 export interface Viewport {

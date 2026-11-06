@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+  import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
   import { useLayout } from '../../composables/useLayout';
+  import { useScrollLock } from '../../composables/useScrollLock';
   import type { SidebarGroup, SidebarItem } from '../../types/sidebar';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
@@ -93,10 +94,14 @@
   // in it, or while something in its head holds it open. State, not CSS
   // `:focus-within`: a click on the fold control leaves the focus on it, and
   // the menu would open again the moment the pointer left.
-  const hovered = ref(false);
+  const menu = ref<HTMLElement | null>(null);
+  const pointerInside = ref(false);
+  const focusInside = ref(false);
   const held = ref(false);
   const isOverlay = computed(
-    () => isCollapsed.value && (hovered.value || held.value),
+    () =>
+      isCollapsed.value &&
+      (pointerInside.value || focusInside.value || held.value),
   );
   const isFolded = computed(() => isCollapsed.value && !isOverlay.value);
 
@@ -117,8 +122,15 @@
   // After the fold control is clicked the pointer is still over the rail,
   // which would open it straight back. It opens on the next visit instead.
   function toggleCollapsed(): void {
-    hovered.value = false;
+    pointerInside.value = false;
+    focusInside.value = false;
     emit('update:collapsed', !props.collapsed);
+  }
+
+  function onFocusout(event: FocusEvent): void {
+    if (!menu.value?.contains(event.relatedTarget as Node | null)) {
+      focusInside.value = false;
+    }
   }
 
   function onSelect(item: SidebarItem): void {
@@ -129,33 +141,95 @@
     }
   }
 
-  // The drawer takes focus when it opens and gives it back when it closes;
-  // Esc closes it.
+  // The drawer is a modal dialog while open: it takes focus, keeps Tab
+  // inside, holds the page still under it, and gives focus back when it
+  // closes, whether by Esc, a choice, or the window growing past a phone.
   const closeButton = ref<InstanceType<typeof CButton> | null>(null);
+  const scroll = useScrollLock();
+  const isDrawerOpen = computed(() => isDrawer.value && isOpen.value);
   let returnFocusTo: HTMLElement | null = null;
 
-  function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      layout?.closeSidebar();
+  const FOCUSABLE =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function isShown(element: HTMLElement): boolean {
+    return element.isConnected && (element.checkVisibility?.() ?? true);
+  }
+
+  function focusableInMenu(): HTMLElement[] {
+    return [
+      ...(menu.value?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []),
+    ].filter(isShown);
+  }
+
+  // A list opened from the drawer's head is teleported out of it: Tab
+  // there is left to the list.
+  function keepTabInside(event: KeyboardEvent): void {
+    const focusable = focusableInMenu();
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    const active = document.activeElement;
+    const lost = active === null || active === document.body;
+
+    if (!first || !last) {
+      event.preventDefault();
+    } else if (event.shiftKey && (active === first || lost)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || lost)) {
+      event.preventDefault();
+      first.focus();
     }
   }
 
-  watch(isOpen, async (open) => {
-    if (!isDrawer.value) {
+  function onKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing) {
       return;
     }
 
-    if (open) {
-      returnFocusTo = document.activeElement as HTMLElement | null;
-      document.addEventListener('keydown', onKeydown);
-      await nextTick();
-      (closeButton.value?.$el as HTMLElement | undefined)?.focus();
-    } else {
-      document.removeEventListener('keydown', onKeydown);
-      returnFocusTo?.focus();
-      returnFocusTo = null;
+    if (event.key === 'Escape') {
+      layout?.closeSidebar();
+    } else if (event.key === 'Tab') {
+      keepTabInside(event);
     }
-  });
+  }
+
+  // The button that opened the drawer is gone when the window has grown
+  // past a phone; the focus then stays in the menu, now a sidebar.
+  function giveFocusBack(): void {
+    if (
+      returnFocusTo &&
+      returnFocusTo !== document.body &&
+      isShown(returnFocusTo)
+    ) {
+      returnFocusTo.focus();
+    } else if (
+      !isDrawer.value &&
+      !menu.value?.contains(document.activeElement)
+    ) {
+      focusableInMenu()[0]?.focus();
+    }
+
+    returnFocusTo = null;
+  }
+
+  // After the render, so the focus goes to what is on screen by then.
+  watch(
+    isDrawerOpen,
+    (open) => {
+      if (open) {
+        returnFocusTo = document.activeElement as HTMLElement | null;
+        document.addEventListener('keydown', onKeydown);
+        scroll.lock();
+        (closeButton.value?.$el as HTMLElement | undefined)?.focus();
+      } else {
+        document.removeEventListener('keydown', onKeydown);
+        scroll.unlock();
+        giveFocusBack();
+      }
+    },
+    { flush: 'post' },
+  );
 
   onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
 </script>
@@ -170,19 +244,22 @@
 
   <nav
     v-bind="$attrs"
+    ref="menu"
     class="c-sidebar"
     :class="{
       'c-sidebar--folded': isFolded,
       'c-sidebar--overlay': isOverlay,
       'c-sidebar--drawer': isDrawer,
-      'c-sidebar--open': isDrawer && isOpen,
+      'c-sidebar--open': isDrawerOpen,
     }"
+    :role="isDrawerOpen ? 'dialog' : undefined"
+    :aria-modal="isDrawerOpen ? 'true' : undefined"
     :aria-label="label"
     :inert="isDrawer && !isOpen ? true : undefined"
-    @mouseenter="hovered = true"
-    @mouseleave="hovered = false"
-    @focusin="hovered = true"
-    @focusout="hovered = false"
+    @mouseenter="pointerInside = true"
+    @mouseleave="pointerInside = false"
+    @focusin="focusInside = true"
+    @focusout="onFocusout"
   >
     <div
       v-if="isDrawer"

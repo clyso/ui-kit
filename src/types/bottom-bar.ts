@@ -17,9 +17,15 @@ export interface BottomBarItem {
   to?: RouteTo;
   /**
    * The reader is at this place: the item is lit. Left out for a `to`
-   * item, the current path decides (that page or any below it).
+   * item, the current path decides, by `match`.
    */
   active?: boolean;
+  /**
+   * How a `to` item matches the current path: `prefix` (the default) also
+   * lights it on every page below it (`/clusters` on `/clusters/7`),
+   * `exact` only on its own. Give a home item (`/`) `exact`.
+   */
+  match?: 'prefix' | 'exact';
   /** A number on the icon's corner: what waits there. Hidden at 0. */
   count?: number;
   /**

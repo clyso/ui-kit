@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed, resolveComponent } from 'vue';
+  import { computed, resolveComponent, warn } from 'vue';
+  import type { FunctionalComponent } from 'vue';
   import { useRouteMatch } from '../../composables/useRouteMatch';
   import type { SidebarItem } from '../../types/sidebar';
   import CIcon from '../CIcon/CIcon.vue';
@@ -12,9 +13,37 @@
 
   const emit = defineEmits<{ select: [item: SidebarItem] }>();
 
-  const routerLink = computed(() =>
-    props.item.to === undefined ? null : resolveComponent('RouterLink'),
-  );
+  // Takes RouterLink's place when no router is installed: the same slot,
+  // with the address as it is given and the browser to follow it.
+  const PlainLink: FunctionalComponent<{ to: unknown }> = (
+    linkProps,
+    { slots },
+  ) =>
+    slots.default?.({
+      href: typeof linkProps.to === 'string' ? linkProps.to : undefined,
+      navigate: () => undefined,
+      route: { path: '' },
+    });
+
+  PlainLink.props = ['to', 'custom'];
+
+  const routerLink = computed(() => {
+    if (props.item.to === undefined) {
+      return null;
+    }
+
+    const resolved = resolveComponent('RouterLink');
+
+    if (typeof resolved !== 'string') {
+      return resolved;
+    }
+
+    warn(
+      `CSidebar: item "${props.item.key}" has \`to\` but vue-router is not installed; drawn as a plain link.`,
+    );
+
+    return PlainLink;
+  });
 
   const showsCount = computed(() => {
     const { count, countStyle } = props.item;

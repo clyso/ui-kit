@@ -40,6 +40,17 @@ describe('CPageHeader', () => {
     );
   });
 
+  it('takes block content in its description', () => {
+    const wrapper = mount(CPageHeader, {
+      props: { title: 'Users' },
+      slots: { description: '<p class="para">First.</p><p>Second.</p>' },
+    });
+    const desc = wrapper.find('.c-page-header__desc');
+
+    expect(desc.element.tagName).toBe('DIV');
+    expect(desc.find('.para').exists()).toBe(true);
+  });
+
   it('places media and status on the title line, and the actions on a row below', () => {
     const wrapper = mount(CPageHeader, {
       props: { title: 'ceph-prod-1', description: 'Production cluster.' },

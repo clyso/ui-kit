@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import CLogo from '../CLogo.vue';
 
 const RouterLink = defineComponent({
@@ -69,5 +69,17 @@ describe('CLogo', () => {
     });
 
     expect(wrapper.find('.c-logo__mark .mark').exists()).toBe(true);
+  });
+});
+
+describe('CLogo without a router', () => {
+  it('draws `to` as a plain link to its path', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(CLogo, { props: { to: '/' } });
+
+    expect(wrapper.element.tagName).toBe('A');
+    expect(wrapper.attributes('href')).toBe('/');
+    expect(warn.mock.calls.flat().join(' ')).toContain('vue-router');
+    warn.mockRestore();
   });
 });

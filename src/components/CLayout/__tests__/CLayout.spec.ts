@@ -96,6 +96,18 @@ describe('CLayout', () => {
     expect(wrapper.classes()).toContain('c-layout--mobile');
   });
 
+  it('keeps the breakpoint of a layout still mounted when another goes', async () => {
+    vi.useFakeTimers();
+    await resizeTo(1000);
+    const outgoing = mount(CLayout, { slots });
+    const incoming = mount(CLayout, { props: { breakpoint: 1024 }, slots });
+
+    outgoing.unmount();
+    await nextTick();
+
+    expect(incoming.classes()).toContain('c-layout--mobile');
+  });
+
   it('lets what is inside open and close the menu', async () => {
     vi.useFakeTimers();
     await resizeTo(400);

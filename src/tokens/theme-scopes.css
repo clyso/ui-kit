@@ -1,0 +1,25 @@
+/*
+ * What each vendored theme block leaves out and another theme sets, put back
+ * on the theme classes CConfigProvider writes. A light subtree in a dark
+ * page, or a dark one in an HC page, would otherwise inherit these from the
+ * page; and on `<html>` the `prefers-contrast: more` block would set them
+ * under an explicit light or dark choice. The values are the light theme's
+ * from `:root` in colors_and_type.css, which the dark theme shares.
+ */
+
+.surface-light {
+  --error-mark: initial;
+  --shadow-glow: 0 0 0 3px rgba(215, 255, 132, 0.18);
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: var(--border);
+  --glass-shadow: 0 4px 12px rgba(16, 27, 41, 0.08);
+}
+
+.surface-dark {
+  --shadow-sm: 0 1px 2px rgba(66, 68, 80, 0.12);
+  --shadow-glow: 0 0 0 3px rgba(215, 255, 132, 0.18);
+}
+
+.surface-hc {
+  --error-mark: initial;
+}

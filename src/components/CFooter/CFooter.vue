@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, resolveComponent } from 'vue';
+  import { computed, resolveComponent, warn } from 'vue';
   import { useLayout } from '../../composables/useLayout';
   import { useViewport } from '../../composables/useViewport';
   import type { FooterLink } from '../../types/footer';
@@ -59,19 +59,29 @@
     () => props.centered || (layout?.isMobile.value ?? viewport.isMobile.value),
   );
 
-  const routerLink = computed(() =>
-    props.links.some((link) => link.to !== undefined && !link.href)
-      ? resolveComponent('RouterLink')
-      : null,
-  );
+  const routerLink = computed(() => {
+    if (!props.links.some((link) => link.to !== undefined && !link.href)) {
+      return null;
+    }
+
+    const resolved = resolveComponent('RouterLink');
+
+    if (typeof resolved !== 'string') {
+      return resolved;
+    }
+
+    warn('CFooter: `to` needs vue-router installed; drawn as a plain link.');
+
+    return null;
+  });
 
   function tagOf(link: FooterLink) {
     if (link.href) {
       return 'a';
     }
 
-    if (link.to !== undefined && routerLink.value) {
-      return routerLink.value;
+    if (link.to !== undefined) {
+      return routerLink.value ?? 'a';
     }
 
     return 'button';
@@ -86,6 +96,10 @@
 
     if (link.to !== undefined && routerLink.value) {
       return { to: link.to };
+    }
+
+    if (link.to !== undefined) {
+      return typeof link.to === 'string' ? { href: link.to } : {};
     }
 
     return { type: 'button' };

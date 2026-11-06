@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CLayout from '../../CLayout/CLayout.vue';
+import CPopover from '../../CPopover/CPopover.vue';
 import CHeader from '../CHeader.vue';
 
 async function resizeTo(width: number): Promise<void> {
@@ -124,6 +125,74 @@ describe('CHeader', () => {
     await more?.trigger('click');
     await wrapper.find('.lang').trigger('click');
     expect(wrapper.find('.c-header__sheet').exists()).toBe(false);
+  });
+
+  it('keeps the sheet open on a press in a panel opened from it', async () => {
+    vi.useFakeTimers();
+    await resizeTo(400);
+    const wrapper = inLayout(
+      {},
+      {
+        sheet: () =>
+          h(
+            CPopover,
+            {},
+            {
+              default: () => h('button', { class: 'filters' }, 'Filters'),
+              content: () => h('button', { class: 'inside' }, 'Inside'),
+            },
+          ),
+      },
+    );
+
+    await wrapper.findAll('.c-header__end button').at(-1)?.trigger('click');
+    await wrapper.find('.filters').trigger('click');
+    await vi.runAllTimersAsync();
+
+    const inside = document.querySelector('.inside')!;
+
+    expect(inside.closest('.c-header__sheet')).not.toBeNull();
+
+    inside.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await nextTick();
+    expect(wrapper.find('.c-header__sheet').exists()).toBe(true);
+  });
+
+  it('leaves an Esc already handled, or typed into an input method, alone', async () => {
+    vi.useFakeTimers();
+    await resizeTo(400);
+    const wrapper = inLayout({}, { sheet: () => 'DE' });
+
+    await wrapper.findAll('.c-header__end button').at(-1)?.trigger('click');
+
+    const handled = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      cancelable: true,
+    });
+
+    handled.preventDefault();
+    document.dispatchEvent(handled);
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', isComposing: true }),
+    );
+    await nextTick();
+    expect(wrapper.find('.c-header__sheet').exists()).toBe(true);
+  });
+
+  it('stops listening to the document when it goes with the sheet open', async () => {
+    vi.useFakeTimers();
+    await resizeTo(400);
+    const wrapper = inLayout({}, { sheet: () => 'DE' });
+    const remove = vi.spyOn(document, 'removeEventListener');
+
+    await wrapper.findAll('.c-header__end button').at(-1)?.trigger('click');
+    wrapper.unmount();
+
+    const removed = remove.mock.calls.map(([type]) => type);
+
+    expect(removed).toContain('keydown');
+    expect(removed).toContain('pointerdown');
+    remove.mockRestore();
   });
 
   it('shows no ⋮ on a desktop', async () => {

@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { BottomBarItem } from '../../../types/bottom-bar';
 import CBottomBar from '../CBottomBar.vue';
 
@@ -90,6 +90,23 @@ describe('CBottomBar', () => {
     expect(support.classes()).toContain('c-bottom-bar__item--active');
   });
 
+  it('lights an exact home item only on its own page', async () => {
+    const home: BottomBarItem[] = [
+      { key: 'fleet', label: 'Fleet', icon: 'fleet', to: '/', match: 'exact' },
+    ];
+    const elsewhere = mount(CBottomBar, {
+      props: { items: home },
+      global: { plugins: [await makeRouter('/support')] },
+    });
+    const there = mount(CBottomBar, {
+      props: { items: home },
+      global: { plugins: [await makeRouter('/')] },
+    });
+
+    expect(item(elsewhere, 'Fleet').attributes('aria-current')).toBeUndefined();
+    expect(item(there, 'Fleet').attributes('aria-current')).toBe('page');
+  });
+
   it('lets the app decide what is lit', async () => {
     const wrapper = mount(CBottomBar, {
       props: { items },
@@ -168,5 +185,29 @@ describe('CBottomBar', () => {
     });
 
     expect(wrapper.find('button').text()).toContain('AI');
+  });
+});
+
+describe('CBottomBar without a router', () => {
+  it('draws a `to` item as a plain link to its path', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(CBottomBar, { props: { items } });
+
+    expect(item(wrapper, 'Support').element.tagName).toBe('A');
+    expect(item(wrapper, 'Support').attributes('href')).toBe('/support');
+    expect(warn.mock.calls.flat().join(' ')).toContain('vue-router');
+
+    const support = item(wrapper, 'Support');
+
+    // jsdom cannot follow the link; the bar's own click is what is tested.
+    support.element.addEventListener('click', (event) =>
+      event.preventDefault(),
+    );
+    await support.trigger('click');
+
+    expect(wrapper.emitted('select')?.[0]?.[0]).toMatchObject({
+      key: 'support',
+    });
+    warn.mockRestore();
   });
 });

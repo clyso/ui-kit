@@ -70,12 +70,12 @@
       </div>
     </div>
 
-    <p
+    <div
       v-if="description || $slots.description"
       class="c-page-header__desc"
     >
       <slot name="description">{{ description }}</slot>
-    </p>
+    </div>
 
     <div
       v-if="$slots.actions"

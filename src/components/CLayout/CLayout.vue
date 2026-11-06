@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import {
+    computed,
     onBeforeUnmount,
     onBeforeUpdate,
     onMounted,
@@ -9,12 +10,11 @@
     useId,
     useSlots,
     watch,
-    watchEffect,
   } from 'vue';
   import { LAYOUT_INJECTION_KEY } from '../../composables/useLayout';
   import {
     DEFAULT_MOBILE_BREAKPOINT,
-    setMobileBreakpoint,
+    claimMobileBreakpoint,
     useViewport,
   } from '../../composables/useViewport';
 
@@ -59,7 +59,9 @@
   const slots = useSlots();
   const mainId = useId();
 
-  watchEffect(() => setMobileBreakpoint(props.breakpoint));
+  const releaseBreakpoint = claimMobileBreakpoint(
+    computed(() => props.breakpoint),
+  );
 
   const { isMobile } = useViewport();
 
@@ -128,7 +130,7 @@
   });
 
   onBeforeUnmount(() => {
-    setMobileBreakpoint(DEFAULT_MOBILE_BREAKPOINT);
+    releaseBreakpoint();
     observer?.disconnect();
     window.removeEventListener('scroll', onScroll);
     window.cancelAnimationFrame(frame);

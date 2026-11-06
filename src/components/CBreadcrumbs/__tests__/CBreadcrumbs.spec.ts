@@ -1,7 +1,9 @@
 import { mount } from '@vue/test-utils';
+import { h } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { BreadcrumbItem } from '../../../types/breadcrumbs';
+import CLayout from '../../CLayout/CLayout.vue';
 import CBreadcrumbs from '../CBreadcrumbs.vue';
 
 const Empty = { render: () => null };
@@ -87,6 +89,36 @@ describe('CBreadcrumbs', () => {
     expect(last?.attributes('href')).toBeUndefined();
   });
 
+  it('marks only the last step current when an earlier one links to the route', async () => {
+    const router = await makeRouter();
+
+    await router.push('/clusters/7');
+    const wrapper = mount(CBreadcrumbs, {
+      props: { items: trail },
+      global: { plugins: [router] },
+    });
+    const current = wrapper.findAll('[aria-current]');
+
+    expect(current).toHaveLength(1);
+    expect(current[0]?.text()).toBe('Overview');
+  });
+
+  it('puts each separator after its step, so a wrapped line starts with a step', async () => {
+    const wrapper = mount(CBreadcrumbs, {
+      props: { items: trail },
+      global: { plugins: [await makeRouter()] },
+    });
+    const items = wrapper.findAll('.c-breadcrumbs__item');
+
+    expect(
+      items.every(
+        (item) =>
+          !item.element.firstElementChild?.matches('.c-breadcrumbs__sep'),
+      ),
+    ).toBe(true);
+    expect(items.at(-1)?.find('.c-breadcrumbs__sep').exists()).toBe(false);
+  });
+
   it('hides the separators from screen readers', async () => {
     const wrapper = mount(CBreadcrumbs, {
       props: { items: trail },
@@ -148,5 +180,35 @@ describe('CBreadcrumbs', () => {
 
     expect(wrapper.find('a').exists()).toBe(false);
     expect(wrapper.text()).toContain('S3 Management');
+  });
+});
+
+describe('CBreadcrumbs without a router', () => {
+  it('draws a routed step as a plain link to its path', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(CBreadcrumbs, {
+      props: {
+        items: [{ label: 'Clusters', to: '/clusters' }, { label: 'Overview' }],
+      },
+    });
+
+    expect(wrapper.find('a').attributes('href')).toBe('/clusters');
+    expect(warn.mock.calls.flat().join(' ')).toContain('vue-router');
+    warn.mockRestore();
+  });
+});
+
+describe('CBreadcrumbs on a phone', () => {
+  it("wraps its steps below the layout's own breakpoint", () => {
+    const wrapper = mount(CLayout, {
+      props: { breakpoint: 4000 },
+      slots: {
+        default: () => h(CBreadcrumbs, { items: [{ label: 'Fleet' }] }),
+      },
+    });
+
+    expect(wrapper.find('.c-breadcrumbs').classes()).toContain(
+      'c-breadcrumbs--mobile',
+    );
   });
 });

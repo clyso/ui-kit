@@ -4,6 +4,7 @@
   import { useViewport } from '../../composables/useViewport';
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
+  import OverlayLayer from '../CPopover/OverlayLayer';
 
   interface Props {
     /**
@@ -61,6 +62,10 @@
   }
 
   function onDocumentKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing) {
+      return;
+    }
+
     if (event.key === 'Escape') {
       closeSheet();
     }
@@ -72,13 +77,17 @@
     }
   }
 
+  function stopListening(): void {
+    document.removeEventListener('keydown', onDocumentKeydown);
+    document.removeEventListener('pointerdown', onDocumentPointer);
+  }
+
   watch(sheetOpen, (open) => {
     if (open) {
       document.addEventListener('keydown', onDocumentKeydown);
       document.addEventListener('pointerdown', onDocumentPointer);
     } else {
-      document.removeEventListener('keydown', onDocumentKeydown);
-      document.removeEventListener('pointerdown', onDocumentPointer);
+      stopListening();
     }
   });
 
@@ -88,7 +97,7 @@
     }
   });
 
-  onBeforeUnmount(closeSheet);
+  onBeforeUnmount(stopListening);
 </script>
 
 <template>
@@ -151,10 +160,14 @@
       :show="sheetOpen"
       class="c-header__sheet"
     >
-      <slot
-        name="sheet"
-        :close="closeSheet"
-      ></slot>
+      <!-- A popover or a list opened in the sheet opens into it, so a press
+           in its panel is not one outside that closes the sheet. -->
+      <OverlayLayer :id="sheetId">
+        <slot
+          name="sheet"
+          :close="closeSheet"
+        ></slot>
+      </OverlayLayer>
     </CCollapseTransition>
   </div>
 </template>
