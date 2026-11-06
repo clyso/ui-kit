@@ -1,0 +1,164 @@
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import CTooltip from '../CTooltip.vue';
+
+function tip(): HTMLElement | null {
+  return document.body.querySelector('[role="tooltip"]');
+}
+
+enableAutoUnmount(afterEach);
+
+describe('CTooltip', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows after the pointer rests on the trigger', async () => {
+    const wrapper = mount(CTooltip, {
+      props: { content: '931,322,574,966,784 bytes' },
+      slots: { default: '<span>847 TiB</span>' },
+      attachTo: document.body,
+    });
+
+    await wrapper.get('span, button').trigger('mouseenter');
+    expect(tip()).toBeNull();
+
+    await vi.advanceTimersByTimeAsync(400);
+    expect(tip()?.textContent).toContain('931,322,574,966,784 bytes');
+
+    await wrapper.get('span, button').trigger('mouseleave');
+    await vi.advanceTimersByTimeAsync(120);
+    expect(tip()).toBeNull();
+  });
+
+  it('describes a focusable trigger while open', async () => {
+    const wrapper = mount(CTooltip, {
+      props: { content: 'Copy access key', delay: 0 },
+      slots: { default: '<button>Copy</button>' },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get('span, button');
+
+    expect(trigger.attributes('tabindex')).toBeUndefined();
+
+    await trigger.trigger('mouseenter');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(wrapper.get('button').attributes('aria-describedby')).toBe(
+      tip()?.id,
+    );
+  });
+
+  it('gives a trigger that takes no focus a tab stop, and no wrapper', async () => {
+    const text = mount(CTooltip, {
+      props: { content: '2026-09-23 14:02:18 UTC' },
+      slots: { default: '<span>2 min ago</span>' },
+    });
+    const disabledButton = mount(CTooltip, {
+      props: { content: 'Needs an SSD index' },
+      slots: { default: '<span><button disabled>Reshard</button></span>' },
+    });
+    const noKeyboard = mount(CTooltip, {
+      props: { content: 'Oslo, Rome', keyboard: false },
+      slots: { default: '<span>+2 more</span>' },
+    });
+
+    expect(text.html().startsWith('<span')).toBe(true);
+    expect(text.findAll('span')).toHaveLength(1);
+    expect(text.get('span').attributes('tabindex')).toBe('0');
+    expect(disabledButton.get('span').attributes('tabindex')).toBe('0');
+    expect(noKeyboard.get('span').attributes('tabindex')).toBeUndefined();
+  });
+
+  it('closes on Escape', async () => {
+    const wrapper = mount(CTooltip, {
+      props: { content: 'Frankfurt', delay: 0 },
+      slots: { default: '<span>Region</span>' },
+      attachTo: document.body,
+    });
+
+    await wrapper.get('span, button').trigger('mouseenter');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(tip()).not.toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await wrapper.vm.$nextTick();
+    expect(tip()).toBeNull();
+  });
+
+  it('shows nothing when disabled or empty', async () => {
+    const disabled = mount(CTooltip, {
+      props: { content: 'Reason', disabled: true, delay: 0 },
+      slots: { default: '<span>Split</span>' },
+      attachTo: document.body,
+    });
+    const empty = mount(CTooltip, {
+      props: { delay: 0 },
+      slots: { default: '<span>Split</span>' },
+      attachTo: document.body,
+    });
+
+    await disabled.get('span').trigger('mouseenter');
+    await empty.get('span').trigger('mouseenter');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(tip()).toBeNull();
+  });
+
+  it('adds itself to what already describes the trigger, and leaves it', async () => {
+    const wrapper = mount(CTooltip, {
+      props: { content: 'Letters and digits', delay: 0 },
+      slots: { default: '<input aria-describedby="error" />' },
+      attachTo: document.body,
+    });
+    const input = wrapper.get('input');
+
+    await input.trigger('mouseenter');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(input.attributes('aria-describedby')).toBe(`error ${tip()?.id}`);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await wrapper.vm.$nextTick();
+    expect(input.attributes('aria-describedby')).toBe('error');
+  });
+
+  it('adds no stop to a box with its own input inside', async () => {
+    const wrapper = mount(CTooltip, {
+      props: { content: 'Search by name' },
+      slots: { default: '<div class="box"><input /></div>' },
+    });
+
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.get('.box').attributes('tabindex')).toBeUndefined();
+  });
+
+  it('lets Esc through to an open list of its trigger', async () => {
+    const wrapper = mount(CTooltip, {
+      props: { content: 'Region', delay: 0 },
+      slots: { default: '<button aria-expanded="true">Region</button>' },
+      attachTo: document.body,
+    });
+    const button = wrapper.get('button');
+
+    (button.element as HTMLElement).focus();
+    await button.trigger('mouseenter');
+    await vi.advanceTimersByTimeAsync(0);
+
+    const esc = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    button.element.dispatchEvent(esc);
+    await wrapper.vm.$nextTick();
+
+    expect(esc.defaultPrevented).toBe(false);
+    expect(tip()).toBeNull();
+  });
+});

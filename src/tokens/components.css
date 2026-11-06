@@ -148,6 +148,10 @@
   --dropdown-icon-stroke: 1.75;
   /* Above the menu drawer and the sticky bars. */
   --dropdown-z: 50;
+  --tooltip-z: 60;
+  --tooltip-max-width: 320px;
+  --tooltip-radius: var(--radius-sm);
+  --tooltip-arrow-inset: -4px;
 
   /* ── Modal ── 24 px inside, 32 px from the window's top and bottom. */
 
@@ -355,6 +359,10 @@
   --dropdown-shadow: var(--shadow-md);
 
   /* Tooltip: inverted to the opposite surface, navy on light. */
+  --tooltip-bg: var(--clyso-navy-900);
+  --tooltip-fg: #ffffff;
+  --tooltip-frame: none;
+  --tooltip-shadow: var(--shadow-sm);
 
   /* Modal: the page behind under a light scrim, blurred. */
 
@@ -537,6 +545,8 @@
   --tag-warning-border: initial;
   --tag-warning-dot: initial;
   --tag-warning-fg: initial;
+  --tooltip-arrow-inset: -4px;
+  --tooltip-radius: var(--radius-sm);
 }
 
 :root[data-theme='dark'],
@@ -555,6 +565,9 @@ body.color-scheme-dark,
   --btn-ghost-fg-hover: var(--primary);
   --btn-ghost-fg-active: var(--primary);
 
+  --tooltip-bg: var(--clyso-bone);
+  --tooltip-fg: var(--clyso-navy-900);
+  --tooltip-shadow: var(--shadow-md);
 
 
 
@@ -841,6 +854,12 @@ body.color-scheme-hc,
   --alert-error-border: var(--bw-heavy) double var(--accent);
   --alert-error-title: var(--accent);
   /* HC tooltip: black in a white frame, the arrow framed with it. */
+  --tooltip-bg: var(--bg);
+  --tooltip-fg: #ffffff;
+  --tooltip-frame: var(--bw-base) solid #ffffff;
+  --tooltip-shadow: none;
+  --tooltip-radius: 0;
+  --tooltip-arrow-inset: -6px;
   /* HC modal: a solid backdrop, a black panel in a white frame, square. */
   /* HC result: white text, a yellow title, the dark picture in greys. */
   /* HC table: a white frame and white rules, yellow for the sorted column

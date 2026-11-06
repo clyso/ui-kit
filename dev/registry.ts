@@ -29,6 +29,7 @@ import { cSkeletonDemo } from './demos/c-skeleton';
 import { cHeaderDemo } from './demos/c-header';
 import { cSpinnerDemo } from './demos/c-spinner';
 import { cTagDemo } from './demos/c-tag';
+import { cTooltipDemo } from './demos/c-tooltip';
 import { cTextareaDemo } from './demos/c-textarea';
 import type { ComponentDemo } from './types';
 
@@ -53,6 +54,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CTag: cTagDemo,
   CCard: cCardDemo,
   CAlert: cAlertDemo,
+  CTooltip: cTooltipDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
@@ -203,6 +205,7 @@ const TO_REVIEW = new Set([
   'CTag',
   'CCard',
   'CAlert',
+  'CTooltip',
 ]);
 
 function item(name: string): MenuItem {
