@@ -14,6 +14,7 @@ import { cBreadcrumbsDemo } from './demos/c-breadcrumbs';
 import { cButtonDemo } from './demos/c-button';
 import { cAlertDemo } from './demos/c-alert';
 import { cCardDemo } from './demos/c-card';
+import { cCommandPaletteDemo } from './demos/c-command-palette';
 import { cCheckboxDemo } from './demos/c-checkbox';
 import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
 import { cRadioDemo } from './demos/c-radio';
@@ -61,6 +62,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CModal: cModalDemo,
   CPopover: cPopoverDemo,
   CSearchList: cSearchListDemo,
+  CCommandPalette: cCommandPaletteDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
@@ -215,6 +217,7 @@ const TO_REVIEW = new Set([
   'CModal',
   'CPopover',
   'CSearchList',
+  'CCommandPalette',
 ]);
 
 function item(name: string): MenuItem {

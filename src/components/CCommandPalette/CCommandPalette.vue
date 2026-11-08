@@ -1,0 +1,304 @@
+<script setup lang="ts">
+  import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+  import { provideOverlayLayer } from '../../composables/useOverlayLayer';
+  import { useScrollLock } from '../../composables/useScrollLock';
+  import type {
+    SelectEntry,
+    SelectOption,
+    SelectValue,
+  } from '../../types/select';
+  import CSearchList from '../CSearchList/CSearchList.vue';
+
+  interface Props {
+    /** What can be found: a select's options, groups and all ("Recent", "All clusters"). */
+    options: SelectEntry[];
+
+    /** The search field's placeholder; it also names the field and the dialog. */
+    placeholder?: string;
+
+    /** Whether a row matches what was typed. Left out, the label and the description are searched. */
+    filter?: (option: SelectOption, query: string) => boolean;
+
+    /**
+     * ⌘K or Ctrl+K opens and closes it from anywhere on the page. Off
+     * where the app binds its own key.
+     */
+    hotkey?: boolean;
+
+    /** How many rows match, of all, at the field's end. On by default: the palette is for long lists. */
+    showCount?: boolean;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    placeholder: 'Search',
+    filter: undefined,
+    hotkey: true,
+    showCount: true,
+  });
+
+  /** Open or closed. */
+  const show = defineModel<boolean>('show', { default: false });
+
+  /** The value that carries a tick: where the user is now. */
+  const model = defineModel<SelectValue | null>({ default: null });
+
+  /** What is typed; it starts empty each time the palette opens. */
+  const query = defineModel<string>('query', { default: '' });
+
+  const emit = defineEmits<{
+    /** A row was chosen; the palette has closed. */
+    select: [value: SelectValue, option: SelectOption];
+  }>();
+
+  defineSlots<{
+    /** A row's content in place of its label and description. */
+    option?: (props: {
+      option: SelectOption;
+      selected: boolean;
+      active: boolean;
+    }) => unknown;
+    /** Shown when nothing matches. */
+    empty?: (props: { query: string }) => unknown;
+  }>();
+
+  const dialog = ref<HTMLDialogElement | null>(null);
+  const dialogId = useId();
+
+  provideOverlayLayer(dialogId);
+  const scroll = useScrollLock();
+
+  watch(
+    show,
+    async (isOpen) => {
+      if (isOpen) {
+        query.value = '';
+        await nextTick();
+        dialog.value?.showModal();
+        scroll.lock();
+      } else {
+        dialog.value?.close();
+        scroll.unlock();
+      }
+    },
+    { immediate: true },
+  );
+
+  function onSelect(value: SelectValue, option: SelectOption): void {
+    show.value = false;
+    emit('select', value, option);
+  }
+
+  // Esc is the palette's to handle, so the browser never closes the dialog
+  // behind the model's back.
+  function onDialogKeydown(event: KeyboardEvent): void {
+    if (
+      event.key === 'Escape' &&
+      !event.defaultPrevented &&
+      !event.isComposing
+    ) {
+      event.preventDefault();
+      show.value = false;
+    }
+  }
+
+  function onCancel(event: Event): void {
+    event.preventDefault();
+    show.value = false;
+  }
+
+  function onNativeClose(): void {
+    if (show.value) {
+      show.value = false;
+    }
+  }
+
+  // Only a click that starts and ends outside the panel closes it.
+  let pressedOutside = false;
+
+  function onPointerdown(event: PointerEvent): void {
+    pressedOutside = event.target === dialog.value;
+  }
+
+  function onClick(event: MouseEvent): void {
+    if (event.target === dialog.value && pressedOutside) {
+      show.value = false;
+    }
+
+    pressedOutside = false;
+  }
+
+  function onKeydown(event: KeyboardEvent): void {
+    if (
+      props.hotkey &&
+      (event.metaKey || event.ctrlKey) &&
+      event.key.toLowerCase() === 'k'
+    ) {
+      event.preventDefault();
+      show.value = !show.value;
+    }
+  }
+
+  onMounted(() => window.addEventListener('keydown', onKeydown));
+  onBeforeUnmount(() => {
+    window.removeEventListener('keydown', onKeydown);
+    dialog.value?.close();
+  });
+</script>
+
+<template>
+  <Teleport to="body">
+    <dialog
+      v-if="show"
+      :id="dialogId"
+      ref="dialog"
+      class="c-command-palette"
+      :aria-label="placeholder"
+      @keydown="onDialogKeydown"
+      @cancel="onCancel"
+      @close="onNativeClose"
+      @pointerdown="onPointerdown"
+      @click="onClick"
+    >
+      <div class="c-command-palette__panel">
+        <CSearchList
+          v-model="model"
+          v-model:query="query"
+          :options="options"
+          :placeholder="placeholder"
+          :filter="filter"
+          :show-count="showCount"
+          :max-height="360"
+          autofocus
+          @select="onSelect"
+        >
+          <template
+            v-if="$slots.option"
+            #option="row"
+          >
+            <slot
+              name="option"
+              v-bind="row"
+            ></slot>
+          </template>
+          <template
+            v-if="$slots.empty"
+            #empty="state"
+          >
+            <slot
+              name="empty"
+              v-bind="state"
+            ></slot>
+          </template>
+        </CSearchList>
+
+        <div
+          class="c-command-palette__foot"
+          aria-hidden="true"
+        >
+          <span><kbd>↑ ↓</kbd>move</span>
+          <span><kbd>↵</kbd>open</span>
+          <span><kbd>Esc</kbd>close</span>
+        </div>
+      </div>
+    </dialog>
+  </Teleport>
+</template>
+
+<style scoped>
+  /* Held high rather than centred: the list grows down from where the eye
+     already is. */
+  .c-command-palette {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: var(--palette-top) var(--space-4) var(--space-4);
+    margin: 0;
+    /* Clipped, not hidden: the browser scrolls a hidden box to show what
+       opening focuses, which cancels the panel's rise. */
+    overflow: clip;
+    color: var(--fg-1);
+    background: transparent;
+    border: none;
+  }
+
+  .c-command-palette[open] {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .c-command-palette::backdrop {
+    background: var(--modal-scrim, rgba(7, 11, 24, 0.24));
+    backdrop-filter: blur(var(--modal-blur, 4px));
+  }
+
+  .c-command-palette__panel {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(var(--palette-width), 100%);
+    max-height: 100%;
+    overflow: hidden;
+    background: var(--palette-bg, var(--card-bg));
+    border: var(--palette-frame);
+    border-radius: var(--palette-radius);
+    box-shadow: var(--modal-shadow);
+    animation: c-palette-in var(--dur-base) var(--ease-precise);
+  }
+
+  .c-command-palette__panel > :first-child {
+    min-height: 0;
+  }
+
+  .c-command-palette__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    padding: var(--space-2) var(--d-input-px);
+    font-family: var(--font-sans);
+    font-size: var(--fs-xs);
+    color: var(--palette-foot-fg, var(--fg-3));
+    border-top: var(--bw-hair) solid var(--dropdown-sep);
+  }
+
+  .c-command-palette__foot > span {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .c-command-palette__foot kbd {
+    font-family: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--palette-kbd-fg, var(--fg-2));
+  }
+
+  /* No keyboard to hint at on a phone. */
+  @media (hover: none) and (pointer: coarse) {
+    .c-command-palette__foot {
+      display: none;
+    }
+  }
+
+  @keyframes c-palette-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-command-palette__panel {
+      animation: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .c-command-palette::backdrop {
+      backdrop-filter: none;
+    }
+  }
+</style>

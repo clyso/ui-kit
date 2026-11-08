@@ -7,6 +7,7 @@ export { default as CCard } from './CCard/CCard.vue';
 export { default as CCheckbox } from './CCheckbox/CCheckbox.vue';
 export { default as CCheckboxGroup } from './CCheckboxGroup/CCheckboxGroup.vue';
 export { default as CCollapseTransition } from './CCollapseTransition/CCollapseTransition.vue';
+export { default as CCommandPalette } from './CCommandPalette/CCommandPalette.vue';
 export { default as CConfigProvider } from './CConfigProvider/CConfigProvider.vue';
 export { default as CDropdown } from './CDropdown/CDropdown.vue';
 export { default as CField } from './CField/CField.vue';

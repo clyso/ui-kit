@@ -161,6 +161,9 @@
   --modal-blur: 4px;
 
   /* ── Command palette ── high on the screen, 560 wide. */
+  --palette-top: 12vh;
+  --palette-width: 560px;
+  --palette-radius: 6px;
 
   /* ── Code block ── the accent rail is the brand cue. */
 
@@ -373,6 +376,7 @@
   --modal-scrim: rgba(7, 11, 24, 0.24);
   --modal-frame: none;
   --modal-shadow: var(--shadow-modal);
+  --palette-frame: var(--bw-hair) solid var(--border);
 
   /* Data table: a hairline frame; the header pressed in, a little darker
      than the rows. */
@@ -530,6 +534,10 @@
   --modal-strong-fg: initial;
   --modal-text-fg: initial;
   --modal-title-fg: initial;
+  --palette-bg: initial;
+  --palette-foot-fg: initial;
+  --palette-kbd-fg: initial;
+  --palette-radius: 6px;
   --seg-disabled-outline: initial;
   --seg-on-disabled-outline: initial;
   --seg-outline-hover: initial;
@@ -588,6 +596,8 @@ body.color-scheme-dark,
   --modal-frame: var(--bw-hair) solid var(--card-border);
   --modal-title-fg: #ffffff;
   --modal-strong-fg: #ffffff;
+  --palette-bg: var(--clyso-navy-800);
+  --palette-frame: var(--bw-hair) solid var(--line);
 
 
 
@@ -890,6 +900,10 @@ body.color-scheme-hc,
   --modal-text-fg: #ffffff;
   --modal-strong-fg: var(--accent);
   --modal-icon-frame: var(--bw-base) solid var(--error);
+  --palette-frame: var(--bw-base) solid #ffffff;
+  --palette-radius: 0;
+  --palette-foot-fg: #ffffff;
+  --palette-kbd-fg: var(--accent);
   /* HC result: white text, a yellow title, the dark picture in greys. */
   /* HC table: a white frame and white rules, yellow for the sorted column
      and the hover. */
