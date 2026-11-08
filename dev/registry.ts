@@ -8,6 +8,8 @@ import { cBadgeDemo } from './demos/c-badge';
 import { cBottomBarDemo } from './demos/c-bottom-bar';
 import { cLogoDemo } from './demos/c-logo';
 import { cModalDemo } from './demos/c-modal';
+import { cPopoverDemo } from './demos/c-popover';
+import { cSearchListDemo } from './demos/c-search-list';
 import { cBreadcrumbsDemo } from './demos/c-breadcrumbs';
 import { cButtonDemo } from './demos/c-button';
 import { cAlertDemo } from './demos/c-alert';
@@ -57,6 +59,8 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CAlert: cAlertDemo,
   CTooltip: cTooltipDemo,
   CModal: cModalDemo,
+  CPopover: cPopoverDemo,
+  CSearchList: cSearchListDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
@@ -209,6 +213,8 @@ const TO_REVIEW = new Set([
   'CAlert',
   'CTooltip',
   'CModal',
+  'CPopover',
+  'CSearchList',
 ]);
 
 function item(name: string): MenuItem {

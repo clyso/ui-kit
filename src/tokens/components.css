@@ -149,6 +149,7 @@
   /* Above the menu drawer and the sticky bars. */
   --dropdown-z: 50;
   --tooltip-z: 60;
+  --popover-pad: 12px;
   --tooltip-max-width: 320px;
   --tooltip-radius: var(--radius-sm);
   --tooltip-arrow-inset: -4px;
