@@ -1,0 +1,1404 @@
+<script setup lang="ts" generic="Row extends object">
+  import {
+    computed,
+    getCurrentInstance,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    useId,
+    useSlots,
+    warn,
+    watch,
+  } from 'vue';
+  import type { RouteTo } from '../../types/route';
+  import type { SortOrder, TableColumn, TableSort } from '../../types/table';
+  import CButton from '../CButton/CButton.vue';
+  import CCheckbox from '../CCheckbox/CCheckbox.vue';
+  import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
+  import CIcon from '../CIcon/CIcon.vue';
+  import CResult from '../CResult/CResult.vue';
+  import CSkeleton from '../CSkeleton/CSkeleton.vue';
+
+  const props = withDefaults(
+    defineProps<{
+      /** What the table shows and how; cells and headings with markup go in `#cell-<key>` and `#head-<key>`. */
+      columns: TableColumn<Row>[];
+
+      /** The rows, in the order given; a sortable column orders them when clicked. */
+      rows: Row[];
+
+      /** A row's unique id: a field of the row, or a function of it. */
+      rowKey: keyof Row | ((row: Row) => string | number);
+
+      /**
+       * Where a row leads: the row opens it on a click or Enter, and in a
+       * new tab on a middle or ⌘/Ctrl click. A row with nowhere to go is
+       * not clickable.
+       */
+      rowTo?: (row: Row) => RouteTo | undefined;
+
+      /** Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page. */
+      clickable?: boolean;
+
+      /**
+       * Waiting for rows. With none yet, skeleton rows stand under the
+       * header; with rows, they stay and are marked busy.
+       */
+      loading?: boolean;
+
+      /** How many skeleton rows a first load shows. */
+      skeletonRows?: number;
+
+      /**
+       * More rows wait past the last one: scrolled near the end, the table
+       * emits `load-more`. Sort on the server (`manual-sort`), or a sort
+       * orders only the rows read so far.
+       */
+      hasMore?: boolean;
+
+      /** The next rows are on their way: skeleton rows stand under the last one. */
+      loadingMore?: boolean;
+
+      // String before Boolean, or Vue casts an empty string to `true`.
+      /**
+       * The rows could not be read: the table says so in its frame and
+       * offers to retry (`retry`). The text is the cause, shown under the
+       * title. An empty text is no error.
+       */
+      error?: string | boolean;
+
+      /**
+       * The rows are narrowed by a search or filters, so an empty table
+       * says nothing matches, not that nothing exists.
+       */
+      filtered?: boolean;
+
+      /**
+       * The tallest the table gets before it scrolls on its own, its
+       * header staying in place. Left out, the page scrolls.
+       */
+      maxHeight?: number | string;
+
+      /**
+       * Sorting is the app's: the table only reports the column and the
+       * order through `v-model:sort`, for rows sorted on the server.
+       */
+      manualSort?: boolean;
+
+      /** Accessible name of the table: what its rows are. */
+      label?: string;
+
+      /**
+       * A row's name for a screen reader, in its checkbox and its expand
+       * button ("Select Photos"). Left out, the row's key.
+       */
+      rowLabel?: (row: Row) => string;
+
+      /** A checkbox on every row and one in the header for all of them; the keys in `v-model:selected`. */
+      selectable?: boolean;
+
+      /** Whether a row can be selected; one that cannot shows a disabled checkbox. */
+      rowSelectable?: (row: Row) => boolean;
+
+      /**
+       * With an `#expanded` slot, a column of chevrons on the left opens and
+       * closes rows. Off when only a control of the row's own opens it
+       * (an Edit button among the actions, through `toggleExpanded`).
+       */
+      expandColumn?: boolean;
+
+      /** Whether a row has anything to open; one that has not gets no chevron. */
+      rowExpandable?: (row: Row) => boolean;
+
+      /** One row open at a time: opening one closes the other. */
+      single?: boolean;
+
+      /**
+       * How tall the rows are, for this table only: `compact` for a log
+       * or an audit, `comfortable` for a short list read at leisure. Left
+       * out, the page's density.
+       */
+      density?: 'compact' | 'cozy' | 'comfortable';
+
+      /** The header checkbox's name for a screen reader. */
+      selectAllLabel?: string;
+
+      /** A row checkbox's name for a screen reader, from the row's name (`row-label`). */
+      selectRowLabel?: (name: string) => string;
+
+      /** A closed row's chevron, for a screen reader, from the row's name. */
+      openRowLabel?: (name: string) => string;
+
+      /** An open row's chevron, for a screen reader, from the row's name. */
+      closeRowLabel?: (name: string) => string;
+
+      /** The chevron column's heading, read by a screen reader only. */
+      expandColumnLabel?: string;
+
+      /** The title of the error state; `error`'s text goes under it. */
+      errorTitle?: string;
+
+      /** The error state's retry button. */
+      retryLabel?: string;
+
+      /** The title of the empty state, when no `#empty` slot is given. */
+      emptyTitle?: string;
+
+      /** The title shown when `filtered` hides every row, when no `#no-results` slot is given. */
+      noResultsTitle?: string;
+
+      /** The line under `noResultsTitle`. */
+      noResultsDescription?: string;
+    }>(),
+    {
+      rowTo: undefined,
+      clickable: false,
+      loading: false,
+      skeletonRows: 5,
+      hasMore: false,
+      loadingMore: false,
+      error: false,
+      filtered: false,
+      maxHeight: undefined,
+      manualSort: false,
+      label: undefined,
+      rowLabel: undefined,
+      selectable: false,
+      rowSelectable: undefined,
+      expandColumn: true,
+      rowExpandable: undefined,
+      single: false,
+      density: undefined,
+      selectAllLabel: 'Select all rows',
+      selectRowLabel: (name: string) => `Select ${name}`,
+      openRowLabel: (name: string) => `Open ${name}`,
+      closeRowLabel: (name: string) => `Close ${name}`,
+      expandColumnLabel: 'Open',
+      errorTitle: 'Couldn’t load the rows',
+      retryLabel: 'Retry',
+      emptyTitle: 'Nothing here yet',
+      noResultsTitle: 'Nothing matches the filters',
+      noResultsDescription: 'Change the search or the filters to see more.',
+    },
+  );
+
+  /**
+   * The column it is sorted by and which way, or `null`. A click on a
+   * sortable heading goes none → ascending → descending → none.
+   */
+  const sort = defineModel<TableSort | null>('sort', { default: null });
+
+  /** The keys of the open rows. */
+  const expanded = defineModel<(string | number)[]>('expanded', {
+    default: () => [],
+  });
+
+  /**
+   * The keys of the selected rows. The header checkbox selects the rows
+   * shown, never more: with a second page, "all" is the app's to offer.
+   */
+  const selected = defineModel<(string | number)[]>('selected', {
+    default: () => [],
+  });
+
+  const emit = defineEmits<{
+    /** A clickable row was clicked, not on a control inside it. */
+    'row-click': [row: Row, event: MouseEvent | KeyboardEvent];
+    /** The retry in the error state was pressed. */
+    retry: [];
+    /** The end of the rows is near and `has-more` is on: read the next ones. */
+    'load-more': [];
+  }>();
+
+  defineSlots<
+    {
+      /** Shown when there are no rows and nothing narrows them: what is missing and how to add the first one. */
+      empty?: () => unknown;
+      /** Shown when `filtered` hides every row: repeat the filters, offer to clear them. */
+      'no-results'?: () => unknown;
+      /** What a row opens to, under it, as wide as the table's frame. */
+      expanded?: (props: { row: Row; collapse: () => void }) => unknown;
+      /** Shown on `error`: what failed and why. */
+      error?: (props: {
+        message: string | undefined;
+        retry: () => void;
+      }) => unknown;
+    } & {
+      /**
+       * A cell of the column with this key. `toggleExpanded` opens the row
+       * from a control in it: an Edit button among the actions.
+       */
+      [name: `cell-${string}`]: (props: {
+        row: Row;
+        value: unknown;
+        index: number;
+        expanded: boolean;
+        toggleExpanded: () => void;
+        selected: boolean;
+      }) => unknown;
+    } & {
+      /** The heading of the column with this key. */
+      [name: `head-${string}`]: (props: {
+        column: TableColumn<Row>;
+      }) => unknown;
+    }
+  >();
+
+  const slots = useSlots();
+  const instance = getCurrentInstance();
+  const tableId = useId();
+
+  const shownColumns = computed(() =>
+    props.columns.filter((column) => !column.hidden),
+  );
+
+  // ── Open rows ──
+
+  // Slots are not reactive: asked on every render.
+  const hasExpanded = (): boolean => !!slots.expanded;
+  const showExpandColumn = (): boolean => hasExpanded() && props.expandColumn;
+
+  function nameOf(row: Row): string {
+    return props.rowLabel?.(row) ?? String(keyOf(row));
+  }
+
+  function isExpandable(row: Row): boolean {
+    return hasExpanded() && (props.rowExpandable?.(row) ?? true);
+  }
+
+  function isExpanded(row: Row): boolean {
+    return expanded.value.includes(keyOf(row));
+  }
+
+  function toggleExpanded(row: Row): void {
+    const key = keyOf(row);
+
+    if (isExpanded(row)) {
+      expanded.value = expanded.value.filter((each) => each !== key);
+    } else if (isExpandable(row)) {
+      expanded.value = props.single ? [key] : [...expanded.value, key];
+    }
+  }
+
+  // ── Selection ──
+
+  function isSelectable(row: Row): boolean {
+    return props.selectable && (props.rowSelectable?.(row) ?? true);
+  }
+
+  function isSelected(row: Row): boolean {
+    return selected.value.includes(keyOf(row));
+  }
+
+  function setSelected(row: Row, on: boolean): void {
+    const key = keyOf(row);
+    const rest = selected.value.filter((each) => each !== key);
+
+    selected.value = on ? [...rest, key] : rest;
+  }
+
+  const selectableRows = computed(() => props.rows.filter(isSelectable));
+
+  const allSelected = computed(
+    () =>
+      selectableRows.value.length > 0 &&
+      selectableRows.value.every((row) => isSelected(row)),
+  );
+
+  const someSelected = computed(
+    () =>
+      !allSelected.value && selectableRows.value.some((row) => isSelected(row)),
+  );
+
+  function setAllSelected(on: boolean): void {
+    const shown = new Set(selectableRows.value.map(keyOf));
+    const rest = selected.value.filter((key) => !shown.has(key));
+
+    selected.value = on ? [...rest, ...shown] : rest;
+  }
+
+  // The checkbox and the chevron columns come first; a sticky column
+  // after them is pinned past their width.
+  const LEAD_WIDTH = 40;
+
+  const leadWidth = (): number =>
+    (props.selectable ? LEAD_WIDTH : 0) + (showExpandColumn() ? LEAD_WIDTH : 0);
+
+  const hasStickyStart = computed(() =>
+    shownColumns.value.some((column) => column.sticky === 'start'),
+  );
+
+  const columnCount = (): number =>
+    shownColumns.value.length +
+    (props.selectable ? 1 : 0) +
+    (showExpandColumn() ? 1 : 0);
+
+  // Pinned columns of one side would stack on one spot.
+  watch(
+    shownColumns,
+    (columns) =>
+      (['start', 'end'] as const)
+        .filter(
+          (side) =>
+            columns.filter((column) => column.sticky === side).length > 1,
+        )
+        .forEach((side) =>
+          warn(`CDataTable: only one column can be sticky at the ${side}.`),
+        ),
+    { immediate: true },
+  );
+
+  // A slot named for a column that does not exist is a typo the template
+  // compiler cannot catch.
+  watch(
+    () => [props.columns, Object.keys(slots)] as const,
+    ([columns, names]) => {
+      const keys = new Set(columns.map((column) => column.key));
+
+      names
+        .filter((name) => /^(cell|head)-/.test(name))
+        .filter((name) => !keys.has(name.replace(/^(cell|head)-/, '')))
+        .forEach((name) =>
+          warn(`CDataTable: slot "#${name}" has no column with that key.`),
+        );
+    },
+    { immediate: true },
+  );
+
+  // A key may hold spaces, which an id list in aria-controls splits on.
+  function detailIdOf(row: Row): string {
+    return `${tableId}-${encodeURIComponent(String(keyOf(row)))}`;
+  }
+
+  function keyOf(row: Row): string | number {
+    return typeof props.rowKey === 'function'
+      ? props.rowKey(row)
+      : (row[props.rowKey] as string | number);
+  }
+
+  function valueOf(row: Row, key: string): unknown {
+    return (row as Record<string, unknown>)[key];
+  }
+
+  function textOf(row: Row, column: TableColumn<Row>): string {
+    const value = valueOf(row, column.key);
+
+    if (column.format) {
+      return column.format(value, row);
+    }
+
+    return value === undefined || value === null ? '' : String(value);
+  }
+
+  function length(value: number | string | undefined): string | undefined {
+    return typeof value === 'number' ? `${value}px` : value;
+  }
+
+  // ── Sorting ──
+
+  const collator = new Intl.Collator(undefined, { numeric: true });
+
+  // A date sorts by its time, not by its text ("Mon Jan 05…").
+  const plain = (value: unknown): unknown =>
+    value instanceof Date ? value.getTime() : value;
+
+  const isEmpty = (value: unknown): boolean =>
+    value === undefined ||
+    value === null ||
+    value === '' ||
+    Number.isNaN(plain(value));
+
+  function compareValues(x: unknown, y: unknown): number {
+    const a = plain(x);
+    const b = plain(y);
+
+    if (typeof a === 'number' && typeof b === 'number') {
+      return a - b;
+    }
+
+    return collator.compare(String(x), String(y));
+  }
+
+  const sortedRows = computed(() => {
+    const current = sort.value;
+    const column = current
+      ? props.columns.find((each) => each.key === current.key)
+      : undefined;
+
+    if (!current || !column?.sortable || props.manualSort) {
+      return props.rows;
+    }
+
+    const direction = current.order === 'asc' ? 1 : -1;
+    const { sortable } = column;
+
+    if (typeof sortable === 'function') {
+      return [...props.rows].sort((a, b) => sortable(a, b) * direction);
+    }
+
+    // Empty values go last whichever way the column is sorted.
+    return [...props.rows].sort((a, b) => {
+      const x = valueOf(a, column.key);
+      const y = valueOf(b, column.key);
+
+      if (isEmpty(x) || isEmpty(y)) {
+        return Number(isEmpty(x)) - Number(isEmpty(y));
+      }
+
+      return compareValues(x, y) * direction;
+    });
+  });
+
+  function orderOf(column: TableColumn<Row>): SortOrder | undefined {
+    return sort.value?.key === column.key ? sort.value.order : undefined;
+  }
+
+  function toggleSort(column: TableColumn<Row>): void {
+    const order = orderOf(column);
+
+    sort.value =
+      order === undefined
+        ? { key: column.key, order: 'asc' }
+        : order === 'asc'
+          ? { key: column.key, order: 'desc' }
+          : null;
+  }
+
+  function ariaSort(column: TableColumn<Row>) {
+    const order = orderOf(column);
+
+    if (!column.sortable) {
+      return undefined;
+    }
+
+    return order === 'asc'
+      ? 'ascending'
+      : order === 'desc'
+        ? 'descending'
+        : 'none';
+  }
+
+  // ── Rows that open something ──
+
+  // The app's router if it has one; the kit does not depend on vue-router.
+  const router = computed(
+    () =>
+      instance?.appContext.config.globalProperties.$router as
+        | {
+            push: (to: RouteTo) => unknown;
+            resolve: (to: RouteTo) => { href: string };
+          }
+        | undefined,
+  );
+
+  function isClickable(row: Row): boolean {
+    return props.clickable || props.rowTo?.(row) !== undefined;
+  }
+
+  // A control inside the row keeps its click; so does the actions cell
+  // around its buttons, and a text selection made with the mouse.
+  const CONTROL =
+    'a, button, input, select, textarea, label, summary, [role="button"], [role="checkbox"], [role="switch"], [role="menuitem"], [contenteditable=""], [contenteditable="true"]';
+
+  function isOwnClick(event: Event): boolean {
+    const target = event.target as Element;
+    const row = event.currentTarget as Element;
+    const control = target.closest(CONTROL);
+
+    if (control && row.contains(control)) {
+      return false;
+    }
+
+    if (target.closest('[data-dead-zone]')) {
+      return false;
+    }
+
+    // A drag that selected text in the row is not a click.
+    const selection = window.getSelection();
+
+    return !(
+      selection?.toString() &&
+      selection.anchorNode &&
+      row.contains(selection.anchorNode)
+    );
+  }
+
+  function hrefOf(to: RouteTo): string {
+    return router.value
+      ? router.value.resolve(to).href
+      : typeof to === 'string'
+        ? to
+        : '';
+  }
+
+  function open(row: Row, event: MouseEvent | KeyboardEvent): void {
+    const to = props.rowTo?.(row);
+
+    if (to === undefined) {
+      emit('row-click', row, event);
+
+      return;
+    }
+
+    const inNewTab =
+      ('button' in event && event.button === 1) ||
+      event.metaKey ||
+      event.ctrlKey;
+
+    if (inNewTab) {
+      const href = hrefOf(to);
+
+      if (href) {
+        window.open(href, '_blank', 'noopener');
+      }
+    } else if (router.value) {
+      void router.value.push(to);
+    } else if (typeof to === 'string') {
+      window.location.assign(to);
+    }
+  }
+
+  function onRowClick(row: Row, event: MouseEvent): void {
+    if (isClickable(row) && isOwnClick(event)) {
+      open(row, event);
+    }
+  }
+
+  // The middle button opens in a new tab, as on a link.
+  function onRowAuxClick(row: Row, event: MouseEvent): void {
+    if (
+      event.button === 1 &&
+      props.rowTo &&
+      isClickable(row) &&
+      isOwnClick(event)
+    ) {
+      event.preventDefault();
+      open(row, event);
+    }
+  }
+
+  function onRowKeydown(row: Row, event: KeyboardEvent): void {
+    if (
+      event.target === event.currentTarget &&
+      (event.key === 'Enter' || event.key === ' ') &&
+      isClickable(row)
+    ) {
+      event.preventDefault();
+      open(row, event);
+    }
+  }
+
+  // ── States ──
+
+  const state = computed<'rows' | 'loading' | 'error' | 'no-results' | 'empty'>(
+    () => {
+      if (props.error !== false && props.error !== '') {
+        return 'error';
+      }
+
+      if (props.rows.length > 0) {
+        return 'rows';
+      }
+
+      if (props.loading) {
+        return 'loading';
+      }
+
+      return props.filtered ? 'no-results' : 'empty';
+    },
+  );
+
+  const errorMessage = computed(() =>
+    typeof props.error === 'string' && props.error !== ''
+      ? props.error
+      : undefined,
+  );
+
+  function retry(): void {
+    emit('retry');
+  }
+
+  // ── Sideways scroll ──
+
+  const scroller = ref<HTMLElement | null>(null);
+  const moreStart = ref(false);
+  const moreEnd = ref(false);
+  // The visible width, so a result in an empty table stays in view while
+  // its columns are wider than the frame.
+  const viewWidth = ref(0);
+
+  function measureScroll(): void {
+    const box = scroller.value;
+
+    if (!box) {
+      return;
+    }
+
+    moreStart.value = box.scrollLeft > 1;
+    moreEnd.value = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
+    viewWidth.value = box.clientWidth;
+  }
+
+  let resizeObserver: ResizeObserver | undefined;
+
+  onMounted(() => {
+    measureScroll();
+
+    if (typeof ResizeObserver !== 'undefined' && scroller.value) {
+      resizeObserver = new ResizeObserver(measureScroll);
+      resizeObserver.observe(scroller.value);
+      resizeObserver.observe(scroller.value.firstElementChild as Element);
+    }
+  });
+
+  onBeforeUnmount(() => resizeObserver?.disconnect());
+
+  // ── More rows ──
+
+  // A skeleton under the header on a first load, under the last row while
+  // the next ones come.
+  const MORE_SKELETON_ROWS = 3;
+
+  const skeletonCount = computed(() =>
+    state.value === 'loading'
+      ? props.skeletonRows
+      : state.value === 'rows' && props.loadingMore
+        ? MORE_SKELETON_ROWS
+        : 0,
+  );
+
+  const sentinel = ref<HTMLElement | null>(null);
+
+  const wantsMore = computed(
+    () =>
+      state.value === 'rows' &&
+      props.hasMore &&
+      !props.loadingMore &&
+      !props.loading,
+  );
+
+  let moreObserver: IntersectionObserver | undefined;
+
+  function onSentinel(entries: IntersectionObserverEntry[]): void {
+    if (entries.some((entry) => entry.isIntersecting) && wantsMore.value) {
+      emit('load-more');
+    }
+  }
+
+  // Observed anew each time it is wanted: a fresh observer reports at once,
+  // so a page of rows too short to scroll still asks for the next one.
+  function observeSentinel(): void {
+    moreObserver?.disconnect();
+    moreObserver = undefined;
+
+    if (
+      !sentinel.value ||
+      !wantsMore.value ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      return;
+    }
+
+    moreObserver = new IntersectionObserver(onSentinel, {
+      // Its own scroll when it has a height; the page's otherwise.
+      root: props.maxHeight === undefined ? null : scroller.value,
+      rootMargin: '0px 0px 240px 0px',
+    });
+    moreObserver.observe(sentinel.value);
+  }
+
+  watch(
+    [sentinel, wantsMore, () => props.maxHeight, () => props.rows.length],
+    observeSentinel,
+    {
+      flush: 'post',
+    },
+  );
+
+  onBeforeUnmount(() => moreObserver?.disconnect());
+
+  const minTableWidth = computed(() => {
+    const widths = shownColumns.value.map(
+      (column) => length(column.minWidth ?? column.width) ?? '6rem',
+    );
+
+    return `calc(${widths.join(' + ')})`;
+  });
+</script>
+
+<template>
+  <div
+    class="c-data-table"
+    :data-density="density"
+    :class="{
+      'c-data-table--more-start': moreStart,
+      'c-data-table--more-end': moreEnd,
+      'c-data-table--scrolls': maxHeight !== undefined,
+    }"
+  >
+    <div
+      ref="scroller"
+      class="c-data-table__scroll"
+      :style="{ maxHeight: length(maxHeight) }"
+      @scroll.passive="measureScroll"
+    >
+      <table
+        class="c-data-table__table"
+        :style="{ minWidth: minTableWidth, '--_lead': `${leadWidth()}px` }"
+        :aria-label="label"
+        :aria-busy="loading || loadingMore || undefined"
+      >
+        <thead>
+          <tr>
+            <th
+              v-if="selectable"
+              scope="col"
+              class="c-data-table__head c-data-table__lead c-data-table__lead--select"
+              :class="{ 'c-data-table__lead--sticky': hasStickyStart }"
+            >
+              <CCheckbox
+                :model-value="allSelected"
+                :indeterminate="someSelected"
+                :disabled="selectableRows.length === 0"
+                :label="selectAllLabel"
+                @update:model-value="setAllSelected"
+              />
+            </th>
+            <th
+              v-if="showExpandColumn()"
+              scope="col"
+              class="c-data-table__head c-data-table__lead c-data-table__lead--expand"
+              :class="{
+                'c-data-table__lead--sticky': hasStickyStart,
+                'c-data-table__lead--second': selectable,
+              }"
+            >
+              <span class="c-data-table__hidden">{{ expandColumnLabel }}</span>
+            </th>
+            <th
+              v-for="column in shownColumns"
+              :key="column.key"
+              scope="col"
+              class="c-data-table__head"
+              :class="[
+                `c-data-table__cell--${column.align ?? (column.kind === 'actions' ? 'right' : 'left')}`,
+                column.kind && `c-data-table__cell--${column.kind}`,
+                column.sticky && `c-data-table__cell--sticky-${column.sticky}`,
+                { 'c-data-table__head--sorted': orderOf(column) },
+              ]"
+              :style="{
+                width: length(column.width),
+                minWidth: length(column.minWidth),
+              }"
+              :aria-sort="ariaSort(column)"
+            >
+              <button
+                v-if="column.sortable"
+                type="button"
+                class="c-data-table__sort"
+                @click="toggleSort(column)"
+              >
+                <slot
+                  :name="`head-${column.key}`"
+                  :column="column"
+                  >{{ column.label }}</slot
+                >
+                <CIcon
+                  class="c-data-table__sort-icon"
+                  :class="{
+                    'c-data-table__sort-icon--desc': orderOf(column) === 'desc',
+                  }"
+                  name="chevron-up"
+                />
+              </button>
+              <slot
+                v-else
+                :name="`head-${column.key}`"
+                :column="column"
+                >{{ column.label }}</slot
+              >
+            </th>
+          </tr>
+        </thead>
+
+        <tbody v-if="state === 'rows'">
+          <template
+            v-for="(row, index) in sortedRows"
+            :key="keyOf(row)"
+          >
+            <tr
+              class="c-data-table__row"
+              :class="{
+                'c-data-table__row--clickable': isClickable(row),
+                'c-data-table__row--selected': isSelected(row),
+                'c-data-table__row--open': isExpanded(row),
+              }"
+              :tabindex="isClickable(row) ? 0 : undefined"
+              :aria-selected="selectable ? isSelected(row) : undefined"
+              @click="onRowClick(row, $event)"
+              @auxclick="onRowAuxClick(row, $event)"
+              @keydown="onRowKeydown(row, $event)"
+            >
+              <td
+                v-if="selectable"
+                class="c-data-table__cell c-data-table__lead c-data-table__lead--select"
+                :class="{ 'c-data-table__lead--sticky': hasStickyStart }"
+                data-dead-zone
+              >
+                <CCheckbox
+                  :model-value="isSelected(row)"
+                  :disabled="!isSelectable(row)"
+                  :label="selectRowLabel(nameOf(row))"
+                  @update:model-value="setSelected(row, $event)"
+                />
+              </td>
+              <td
+                v-if="showExpandColumn()"
+                class="c-data-table__cell c-data-table__lead c-data-table__lead--expand"
+                :class="{
+                  'c-data-table__lead--sticky': hasStickyStart,
+                  'c-data-table__lead--second': selectable,
+                }"
+                data-dead-zone
+              >
+                <CButton
+                  v-if="isExpandable(row)"
+                  class="c-data-table__expand"
+                  variant="ghost"
+                  size="xs"
+                  icon="chevron-right"
+                  :label="
+                    isExpanded(row)
+                      ? closeRowLabel(nameOf(row))
+                      : openRowLabel(nameOf(row))
+                  "
+                  :aria-expanded="isExpanded(row)"
+                  :aria-controls="detailIdOf(row)"
+                  @click="toggleExpanded(row)"
+                />
+              </td>
+              <td
+                v-for="column in shownColumns"
+                :key="column.key"
+                class="c-data-table__cell"
+                :class="[
+                  `c-data-table__cell--${column.align ?? (column.kind === 'actions' ? 'right' : 'left')}`,
+                  column.kind && `c-data-table__cell--${column.kind}`,
+                  column.sticky &&
+                    `c-data-table__cell--sticky-${column.sticky}`,
+                ]"
+                :data-dead-zone="column.kind === 'actions' || undefined"
+              >
+                <div
+                  v-if="column.kind === 'actions'"
+                  class="c-data-table__actions"
+                >
+                  <slot
+                    :name="`cell-${column.key}`"
+                    :row="row"
+                    :value="valueOf(row, column.key)"
+                    :index="index"
+                    :expanded="isExpanded(row)"
+                    :toggle-expanded="() => toggleExpanded(row)"
+                    :selected="isSelected(row)"
+                  ></slot>
+                </div>
+                <slot
+                  v-else
+                  :name="`cell-${column.key}`"
+                  :row="row"
+                  :value="valueOf(row, column.key)"
+                  :index="index"
+                  :expanded="isExpanded(row)"
+                  :toggle-expanded="() => toggleExpanded(row)"
+                  :selected="isSelected(row)"
+                  >{{ textOf(row, column) }}</slot
+                >
+              </td>
+            </tr>
+            <tr
+              v-if="isExpandable(row)"
+              class="c-data-table__detail"
+              :class="{ 'c-data-table__detail--open': isExpanded(row) }"
+            >
+              <td
+                :id="detailIdOf(row)"
+                class="c-data-table__detail-cell"
+                :colspan="columnCount()"
+              >
+                <CCollapseTransition :show="isExpanded(row)">
+                  <div
+                    class="c-data-table__detail-in"
+                    :style="{ width: viewWidth ? `${viewWidth}px` : undefined }"
+                  >
+                    <slot
+                      name="expanded"
+                      :row="row"
+                      :collapse="() => toggleExpanded(row)"
+                    ></slot>
+                  </div>
+                </CCollapseTransition>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+
+        <tbody
+          v-if="skeletonCount"
+          aria-hidden="true"
+        >
+          <tr
+            v-for="index in skeletonCount"
+            :key="index"
+            class="c-data-table__row"
+          >
+            <td
+              v-if="selectable"
+              class="c-data-table__cell c-data-table__lead"
+              :class="{ 'c-data-table__lead--sticky': hasStickyStart }"
+            ></td>
+            <td
+              v-if="showExpandColumn()"
+              class="c-data-table__cell c-data-table__lead"
+              :class="{
+                'c-data-table__lead--sticky': hasStickyStart,
+                'c-data-table__lead--second': selectable,
+              }"
+            ></td>
+            <td
+              v-for="column in shownColumns"
+              :key="column.key"
+              class="c-data-table__cell"
+              :class="[
+                `c-data-table__cell--${column.align ?? (column.kind === 'actions' ? 'right' : 'left')}`,
+                column.sticky && `c-data-table__cell--sticky-${column.sticky}`,
+              ]"
+            >
+              <CSkeleton
+                type="text"
+                :width="
+                  column.kind === 'actions'
+                    ? '3.5rem'
+                    : `${50 + ((index * 17 + column.key.length * 7) % 40)}%`
+                "
+              />
+            </td>
+          </tr>
+        </tbody>
+
+        <tbody v-if="state !== 'rows' && state !== 'loading'">
+          <tr>
+            <td
+              class="c-data-table__state"
+              :colspan="columnCount()"
+            >
+              <!-- The result stays in view while the columns scroll sideways. -->
+              <div
+                class="c-data-table__state-in"
+                :style="{ width: viewWidth ? `${viewWidth}px` : undefined }"
+              >
+                <template v-if="state === 'error'">
+                  <slot
+                    name="error"
+                    :message="errorMessage"
+                    :retry="retry"
+                  >
+                    <CResult
+                      size="sm"
+                      type="error"
+                      :title="errorTitle"
+                      :description="errorMessage"
+                    >
+                      <template #actions>
+                        <CButton
+                          size="sm"
+                          icon="refresh"
+                          @click="retry"
+                          >{{ retryLabel }}</CButton
+                        >
+                      </template>
+                    </CResult>
+                  </slot>
+                </template>
+                <template v-else-if="state === 'no-results'">
+                  <slot name="no-results">
+                    <CResult
+                      size="sm"
+                      icon="filter"
+                      :title="noResultsTitle"
+                      :description="noResultsDescription"
+                    />
+                  </slot>
+                </template>
+                <template v-else>
+                  <slot name="empty">
+                    <CResult
+                      size="sm"
+                      :title="emptyTitle"
+                    />
+                  </slot>
+                </template>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div
+        v-if="wantsMore"
+        ref="sentinel"
+        class="c-data-table__sentinel"
+        aria-hidden="true"
+      ></div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+  /* The frame holds the header, the rows and every state, so the header
+     never moves. Density comes from the page, or from `data-density` on
+     the table itself. */
+  .c-data-table {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: var(--d-text-base);
+    color: var(--table-fg, var(--fg-2));
+    background: var(--table-bg, var(--card-bg));
+    border: var(--table-frame);
+    border-radius: var(--table-radius);
+  }
+
+  .c-data-table__scroll {
+    overflow: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .c-data-table__table {
+    width: 100%;
+    border-spacing: 0;
+    border-collapse: separate;
+  }
+
+  /* The header a little darker than the rows, as if pressed in: lighter,
+     it read as one more row of data. */
+  .c-data-table__head {
+    padding: var(--d-cell-py) var(--d-cell-px);
+    font-size: var(--d-text-meta);
+    font-weight: 700;
+    letter-spacing: var(--tracking-loose);
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: bottom;
+    color: var(--table-head-fg, var(--fg-3));
+    background: var(--table-head-bg);
+    border-bottom: var(--bw-hair) solid var(--table-line, var(--border));
+  }
+
+  .c-data-table--scrolls .c-data-table__head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--table-head-solid-bg);
+  }
+
+  .c-data-table__head--sorted {
+    color: var(--table-sorted-fg, var(--primary));
+  }
+
+  /* The whole heading is the button: a control that shows up on hover
+     can't be found, so the arrow is always drawn, dim at rest. */
+  .c-data-table__sort {
+    --icon-size: 11px;
+    --icon-stroke: 2;
+
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .c-data-table__sort:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-out);
+  }
+
+  .c-data-table__sort-icon {
+    flex: none;
+    opacity: 0.4;
+    transition:
+      opacity 120ms,
+      transform 120ms var(--ease-precise);
+  }
+
+  .c-data-table__sort:hover .c-data-table__sort-icon {
+    opacity: 0.8;
+  }
+
+  .c-data-table__head--sorted .c-data-table__sort-icon {
+    opacity: 1;
+  }
+
+  .c-data-table__sort-icon--desc {
+    transform: rotate(180deg);
+  }
+
+  .c-data-table__cell {
+    padding: var(--d-cell-py) var(--d-cell-px);
+    vertical-align: middle;
+    border-top: var(--bw-hair) solid var(--table-line, var(--line));
+  }
+
+  tbody:first-of-type > .c-data-table__row:first-child > .c-data-table__cell {
+    border-top: 0;
+  }
+
+  .c-data-table__cell :deep(b),
+  .c-data-table__cell :deep(strong) {
+    color: var(--fg-1);
+  }
+
+  .c-data-table__cell--left {
+    text-align: left;
+  }
+
+  .c-data-table__cell--right {
+    text-align: right;
+  }
+
+  .c-data-table__cell--center {
+    text-align: center;
+  }
+
+  /* Numbers and ids in the code font: sans digits are not one width, so
+     a column of them does not line up. Ids grey, so the names and the
+     numbers, which are what people look for, stand out. */
+  .c-data-table__cell.c-data-table__cell--number,
+  .c-data-table__cell.c-data-table__cell--id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c-data-table__cell.c-data-table__cell--number {
+    color: var(--fg-1);
+  }
+
+  .c-data-table__cell.c-data-table__cell--id {
+    color: var(--table-id-fg, var(--fg-3));
+  }
+
+  .c-data-table__cell--actions {
+    width: 1%;
+    white-space: nowrap;
+    cursor: default;
+  }
+
+  .c-data-table__actions {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+    vertical-align: middle;
+  }
+
+  /* Only a row that opens something lights up. */
+  .c-data-table__row--clickable {
+    cursor: pointer;
+  }
+
+  .c-data-table__row--clickable:hover > .c-data-table__cell {
+    background: var(--table-row-hover);
+  }
+
+  .c-data-table__row--clickable:focus-visible {
+    outline: none;
+  }
+
+  .c-data-table__row--clickable:focus-visible > .c-data-table__cell {
+    box-shadow: var(--ring-in);
+  }
+
+  .c-data-table__row--clickable > .c-data-table__cell--actions:hover {
+    cursor: default;
+  }
+
+  /* Sticky columns carry their own ground: a transparent one would show
+     the cells sliding under it. The seam shows only while something is
+     under it. */
+  .c-data-table__cell--sticky-start,
+  .c-data-table__cell--sticky-end {
+    position: sticky;
+    z-index: 2;
+    background: var(--table-bg, var(--card-bg));
+  }
+
+  .c-data-table__head.c-data-table__cell--sticky-start,
+  .c-data-table__head.c-data-table__cell--sticky-end {
+    z-index: 4;
+    background: var(--table-head-solid-bg);
+  }
+
+  .c-data-table__cell--sticky-start {
+    left: var(--_lead, 0);
+  }
+
+  /* The checkbox and chevron columns: narrow, and pinned with a sticky
+     name column so the name does not slide over them. */
+  .c-data-table__lead {
+    box-sizing: border-box;
+    width: 40px;
+    min-width: 40px;
+    padding-right: 0;
+    text-align: left;
+  }
+
+  .c-data-table__lead--sticky {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--table-bg, var(--card-bg));
+  }
+
+  .c-data-table__head.c-data-table__lead--sticky {
+    z-index: 4;
+    background: var(--table-head-solid-bg);
+  }
+
+  .c-data-table__lead--second.c-data-table__lead--sticky {
+    left: 40px;
+  }
+
+  .c-data-table__lead--expand {
+    padding-left: calc(var(--d-cell-px) - 6px);
+  }
+
+  .c-data-table__expand :deep(.c-icon) {
+    transition: transform var(--dur-base) var(--ease-precise);
+  }
+
+  .c-data-table__expand[aria-expanded='true'] :deep(.c-icon) {
+    transform: rotate(90deg);
+  }
+
+  .c-data-table__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .c-data-table__row--selected > .c-data-table__cell {
+    background: var(--table-selected-bg);
+  }
+
+  .c-data-table__row--selected > .c-data-table__lead--sticky,
+  .c-data-table__row--selected > .c-data-table__cell--sticky-start,
+  .c-data-table__row--selected > .c-data-table__cell--sticky-end {
+    background: var(--table-selected-solid-bg);
+  }
+
+  /* The open row's detail: a slightly sunk ground under the row, no rule
+     between them, so the two read as one. Closed, it takes no room. */
+  .c-data-table__detail-cell {
+    padding: 0;
+    border-top: 0;
+  }
+
+  .c-data-table__detail--open > .c-data-table__detail-cell {
+    background: var(--table-detail-bg);
+  }
+
+  .c-data-table__detail-in {
+    position: sticky;
+    left: 0;
+    box-sizing: border-box;
+    padding: 14px var(--d-cell-px) 16px;
+  }
+
+  .c-data-table__detail + .c-data-table__row > .c-data-table__cell {
+    border-top: var(--bw-hair) solid var(--table-line, var(--line));
+  }
+
+  .c-data-table__cell--sticky-end {
+    right: 0;
+  }
+
+  .c-data-table--more-start .c-data-table__cell--sticky-start {
+    box-shadow: var(--table-seam-start);
+  }
+
+  .c-data-table--more-end .c-data-table__cell--sticky-end {
+    box-shadow: var(--table-seam-end);
+  }
+
+  .c-data-table__row--clickable:hover > .c-data-table__lead--sticky,
+  .c-data-table__row--clickable:hover > .c-data-table__cell--sticky-start,
+  .c-data-table__row--clickable:hover > .c-data-table__cell--sticky-end {
+    background: color-mix(
+      in oklab,
+      var(--table-row-hover-solid, var(--fg-1)) 4%,
+      var(--table-bg, var(--card-bg))
+    );
+  }
+
+  .c-data-table__state {
+    padding: 0;
+  }
+
+  /* Pinned to the left edge so a table scrolled sideways still sees it. */
+  .c-data-table__sentinel {
+    position: sticky;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin-top: -1px;
+  }
+
+  .c-data-table__state-in {
+    position: sticky;
+    left: 0;
+  }
+
+  /* More columns past the edge: a fade says so where no sticky column
+     draws a seam. */
+  .c-data-table::before,
+  .c-data-table::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 5;
+    width: 24px;
+    pointer-events: none;
+    content: '';
+    opacity: 0;
+    transition: opacity var(--dur-fast);
+  }
+
+  .c-data-table::before {
+    left: 0;
+    background: linear-gradient(to right, var(--table-fade), transparent);
+  }
+
+  .c-data-table::after {
+    right: 0;
+    background: linear-gradient(to left, var(--table-fade), transparent);
+  }
+
+  .c-data-table--more-start:not(
+      :has(.c-data-table__cell--sticky-start)
+    )::before,
+  .c-data-table--more-end:not(:has(.c-data-table__cell--sticky-end))::after {
+    opacity: 1;
+  }
+</style>

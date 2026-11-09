@@ -383,6 +383,21 @@
 
   /* Data table: a hairline frame; the header pressed in, a little darker
      than the rows. */
+  --table-frame: var(--bw-hair) solid var(--border);
+  --table-radius: var(--radius-md);
+  --table-head-bg: color-mix(in oklab, var(--fg-1) 5%, transparent);
+  --table-head-solid-bg: color-mix(in oklab, var(--fg-1) 5%, var(--card-bg));
+  --table-row-hover: var(--row-zebra);
+  --table-seam-start: 1px 0 0 var(--line), 8px 0 10px -8px rgba(0, 0, 0, 0.16);
+  --table-seam-end: -1px 0 0 var(--line), -8px 0 10px -8px rgba(0, 0, 0, 0.16);
+  --table-fade: rgba(0, 0, 0, 0.08);
+  --table-selected-bg: color-mix(in oklab, var(--primary) 7%, transparent);
+  --table-selected-solid-bg: color-mix(
+    in oklab,
+    var(--primary) 7%,
+    var(--card-bg)
+  );
+  --table-detail-bg: var(--row-zebra);
   --dropdown-sep: var(--border);
   --dropdown-item-fg: var(--fg-1);
   --dropdown-item-fg-hover: var(--fg-1);
@@ -583,6 +598,11 @@
   --result-strong-fg: initial;
   --result-text-fg: initial;
   --result-title-fg: initial;
+  --table-fg: initial;
+  --table-head-fg: initial;
+  --table-id-fg: initial;
+  --table-line: initial;
+  --table-sorted-fg: initial;
 }
 
 :root[data-theme='dark'],
@@ -612,6 +632,20 @@ body.color-scheme-dark,
   --palette-bg: var(--clyso-navy-800);
   --palette-frame: var(--bw-hair) solid var(--line);
 
+  --table-frame: var(--bw-hair) solid rgba(255, 255, 255, 0.1);
+  --table-head-bg: rgba(0, 0, 0, 0.22);
+  --table-head-solid-bg: color-mix(in oklab, var(--card-bg) 82%, #000000);
+  --table-row-hover: var(--hover-overlay);
+  --table-seam-start: 1px 0 0 var(--line), 8px 0 10px -8px rgba(0, 0, 0, 0.5);
+  --table-seam-end: -1px 0 0 var(--line), -8px 0 10px -8px rgba(0, 0, 0, 0.5);
+  --table-fade: rgba(0, 0, 0, 0.35);
+  --table-selected-bg: color-mix(in oklab, var(--clyso-lime) 9%, transparent);
+  --table-selected-solid-bg: color-mix(
+    in oklab,
+    var(--clyso-lime) 9%,
+    var(--card-bg)
+  );
+  --table-detail-bg: rgba(0, 0, 0, 0.2);
 
   --result-illo-light: none;
   --result-illo-dark: block;
@@ -931,6 +965,22 @@ body.color-scheme-hc,
   --result-illo-filter: grayscale(1) contrast(1.4);
   /* HC table: a white frame and white rules, yellow for the sorted column
      and the hover. */
+  --table-frame: var(--bw-base) solid #ffffff;
+  --table-radius: 0;
+  --table-head-bg: transparent;
+  --table-head-solid-bg: var(--bg);
+  --table-head-fg: #ffffff;
+  --table-fg: #ffffff;
+  --table-id-fg: #ffffff;
+  --table-line: #ffffff;
+  --table-row-hover: rgba(255, 214, 10, 0.1);
+  --table-sorted-fg: var(--accent);
+  --table-seam-start: 1px 0 0 #ffffff;
+  --table-seam-end: -1px 0 0 #ffffff;
+  --table-fade: transparent;
+  --table-selected-bg: rgba(255, 214, 10, 0.12);
+  --table-selected-solid-bg: color-mix(in oklab, #ffd60a 12%, var(--bg));
+  --table-detail-bg: transparent;
   --codeblock-radius: 0;
   --select-token-shadow: inset 0 0 0 var(--bw-hair) var(--border);
 

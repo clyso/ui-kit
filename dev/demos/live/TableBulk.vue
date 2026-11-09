@@ -1,0 +1,127 @@
+<script setup lang="ts">
+  import { computed, ref } from 'vue';
+  import { CButton, CDataTable, CTag, type TableColumn } from '../../../src';
+  import { BUCKETS, STATUS_TAGS, formatSize, type Bucket } from '../table-data';
+
+  const rows = ref<Bucket[]>([...BUCKETS]);
+  const selected = ref<(string | number)[]>([]);
+
+  const picked = computed(() =>
+    rows.value.filter((row) => selected.value.includes(row.id)),
+  );
+
+  // Each action names how many rows it would touch: only the ones it can.
+  const pausable = computed(() =>
+    picked.value.filter((row) => row.status !== 'offline'),
+  );
+
+  function pause(): void {
+    const keys = new Set(pausable.value.map((row) => row.id));
+
+    rows.value = rows.value.map((row) =>
+      keys.has(row.id) ? { ...row, status: 'offline' } : row,
+    );
+    selected.value = [];
+  }
+
+  function remove(): void {
+    rows.value = rows.value.filter((row) => !selected.value.includes(row.id));
+    selected.value = [];
+  }
+
+  const columns: TableColumn<Bucket>[] = [
+    { key: 'name', label: 'Bucket' },
+    { key: 'status', label: 'Status' },
+    { key: 'owner', label: 'Owner' },
+    {
+      key: 'sizeGb',
+      label: 'Size',
+      kind: 'number',
+      align: 'right',
+      format: formatSize,
+    },
+  ];
+</script>
+
+<template>
+  <div class="table-bulk">
+    <!-- Actions on the selected rows on the left, disabled while none is
+         selected, so nothing moves when one is. The list's own on the right. -->
+    <div class="table-bulk__bar">
+      <CButton
+        size="sm"
+        icon="pause"
+        :disabled="pausable.length === 0"
+        @click="pause"
+      >
+        Pause{{ pausable.length ? ` ${pausable.length}` : '' }}
+      </CButton>
+      <CButton
+        size="sm"
+        variant="danger-outline"
+        icon="trash"
+        :disabled="picked.length === 0"
+        @click="remove"
+      >
+        Delete{{ picked.length ? ` ${picked.length}` : '' }}
+      </CButton>
+      <CButton
+        v-if="picked.length"
+        size="sm"
+        variant="ghost"
+        @click="selected = []"
+      >
+        Clear selection
+      </CButton>
+
+      <CButton
+        class="table-bulk__add"
+        size="sm"
+        variant="primary"
+        icon="plus"
+      >
+        Add bucket
+      </CButton>
+    </div>
+
+    <CDataTable
+      v-model:selected="selected"
+      :columns="columns"
+      :rows="rows"
+      row-key="id"
+      :row-label="(row) => row.name"
+      label="Buckets"
+      selectable
+    >
+      <template #cell-name="{ row }">
+        <b>{{ row.name }}</b>
+      </template>
+      <template #cell-status="{ row }">
+        <CTag
+          :type="STATUS_TAGS[row.status].type"
+          dot
+          >{{ STATUS_TAGS[row.status].label }}</CTag
+        >
+      </template>
+    </CDataTable>
+  </div>
+</template>
+
+<style scoped>
+  .table-bulk {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+  }
+
+  .table-bulk__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .table-bulk__add {
+    margin-left: auto;
+  }
+</style>
