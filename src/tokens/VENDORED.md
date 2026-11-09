@@ -16,6 +16,10 @@ truth for these values.
 Excluded from stylelint (`ignoreFiles`) and prettier (`.prettierignore`): our rules must not
 apply to a file we do not own.
 
+Its TTF `@font-face` blocks are dropped on the way into the page and into `dist`
+(`scripts/drop-ttf-faces.mjs`), never edited out of this file: the kit ships Noto as the woff2
+subsets in `fonts.css`, and no TTF.
+
 ### Updating
 
 1. Fetch the current `colors_and_type.css` from the design system.

@@ -4,14 +4,16 @@
 //
 //   dist/styles/index.css  ->  @import '../tokens/colors_and_type.css'
 //   dist/tokens/*.css      ->  url('./fonts/…')
-import { cp, mkdir } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dropTtfFaces } from './drop-ttf-faces.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const TARGETS = [
   ['src/tokens/colors_and_type.css', 'dist/tokens/colors_and_type.css'],
+  ['src/tokens/theme-scopes.css', 'dist/tokens/theme-scopes.css'],
   ['src/tokens/density.css', 'dist/tokens/density.css'],
   ['src/tokens/components.css', 'dist/tokens/components.css'],
   ['src/tokens/fonts.css', 'dist/tokens/fonts.css'],
@@ -25,5 +27,10 @@ for (const [from, to] of TARGETS) {
   await mkdir(dirname(dest), { recursive: true });
   await cp(resolve(root, from), dest, { recursive: true });
 }
+
+// The vendored tokens without the TTF faces the kit does not ship.
+const tokens = resolve(root, 'dist/tokens/colors_and_type.css');
+
+await writeFile(tokens, dropTtfFaces(await readFile(tokens, 'utf8')));
 
 process.stdout.write(`assets: ${TARGETS.length} targets copied\n`);

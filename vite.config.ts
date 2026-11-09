@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue';
 import vueDevTools from 'vite-plugin-vue-devtools';
 import path from 'node:path';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
+import { dropTtfFacesPlugin } from './scripts/drop-ttf-faces.mjs';
 
 export default defineConfig(({ command }) => ({
   esbuild: {
@@ -39,5 +40,8 @@ export default defineConfig(({ command }) => ({
   ],
   css: {
     devSourcemap: true,
+    postcss: {
+      plugins: [dropTtfFacesPlugin()],
+    },
   },
 }));
