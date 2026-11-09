@@ -10,6 +10,7 @@ export { default as CCodeBlock } from './CCodeBlock/CCodeBlock.vue';
 export { default as CCollapseTransition } from './CCollapseTransition/CCollapseTransition.vue';
 export { default as CCommandPalette } from './CCommandPalette/CCommandPalette.vue';
 export { default as CConfigProvider } from './CConfigProvider/CConfigProvider.vue';
+export { default as CColumnPicker } from './CColumnPicker/CColumnPicker.vue';
 export { default as CDataTable } from './CDataTable/CDataTable.vue';
 export { default as CDropdown } from './CDropdown/CDropdown.vue';
 export { default as CField } from './CField/CField.vue';

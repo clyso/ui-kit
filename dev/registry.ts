@@ -18,6 +18,7 @@ import { cCardDemo } from './demos/c-card';
 import { cCodeBlockDemo } from './demos/c-code-block';
 import { cCommandPaletteDemo } from './demos/c-command-palette';
 import { cDataTableDemo } from './demos/c-data-table';
+import { cColumnPickerDemo } from './demos/c-column-picker';
 import { cCheckboxDemo } from './demos/c-checkbox';
 import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
 import { cRadioDemo } from './demos/c-radio';
@@ -69,6 +70,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CCodeBlock: cCodeBlockDemo,
   CResult: cResultDemo,
   CDataTable: cDataTableDemo,
+  CColumnPicker: cColumnPickerDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
@@ -227,6 +229,7 @@ const TO_REVIEW = new Set([
   'CCodeBlock',
   'CResult',
   'CDataTable',
+  'CColumnPicker',
 ]);
 
 function item(name: string): MenuItem {
