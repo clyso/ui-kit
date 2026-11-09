@@ -384,6 +384,16 @@
   /* Data table: a hairline frame; the header pressed in, a little darker
      than the rows. */
   --table-frame: var(--bw-hair) solid var(--border);
+  --pagination-fg: var(--fg-2);
+  --pagination-fg-hover: var(--fg-1);
+  --pagination-bg-hover: rgba(7, 11, 24, 0.06);
+  --pagination-border-hover: initial;
+  --pagination-current-fg: var(--primary);
+  --pagination-current-bg: initial;
+  --pagination-current-border: var(--primary);
+  --pagination-current-weight: 600;
+  --pagination-gap-fg: var(--fg-3);
+  --pagination-radius: var(--radius-sm);
   --table-radius: var(--radius-md);
   --table-head-bg: color-mix(in oklab, var(--fg-1) 5%, transparent);
   --table-head-solid-bg: color-mix(in oklab, var(--fg-1) 5%, var(--card-bg));
@@ -633,6 +643,10 @@ body.color-scheme-dark,
   --palette-frame: var(--bw-hair) solid var(--line);
 
   --table-frame: var(--bw-hair) solid rgba(255, 255, 255, 0.1);
+  --pagination-fg-hover: #ffffff;
+  --pagination-bg-hover: var(--hover-overlay);
+  --pagination-current-fg: var(--clyso-lime);
+  --pagination-current-border: var(--clyso-lime);
   --table-head-bg: rgba(0, 0, 0, 0.22);
   --table-head-solid-bg: color-mix(in oklab, var(--card-bg) 82%, #000000);
   --table-row-hover: var(--hover-overlay);
@@ -966,6 +980,16 @@ body.color-scheme-hc,
   /* HC table: a white frame and white rules, yellow for the sorted column
      and the hover. */
   --table-frame: var(--bw-base) solid #ffffff;
+  --pagination-fg: #ffffff;
+  --pagination-fg-hover: var(--accent);
+  --pagination-bg-hover: transparent;
+  --pagination-border-hover: var(--accent);
+  --pagination-current-fg: var(--on-accent);
+  --pagination-current-bg: var(--accent);
+  --pagination-current-border: var(--accent);
+  --pagination-current-weight: 700;
+  --pagination-gap-fg: #ffffff;
+  --pagination-radius: 0;
   --table-radius: 0;
   --table-head-bg: transparent;
   --table-head-solid-bg: var(--bg);
