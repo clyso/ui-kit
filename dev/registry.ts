@@ -9,6 +9,7 @@ import { cBottomBarDemo } from './demos/c-bottom-bar';
 import { cLogoDemo } from './demos/c-logo';
 import { cModalDemo } from './demos/c-modal';
 import { cPopoverDemo } from './demos/c-popover';
+import { cResultDemo } from './demos/c-result';
 import { cSearchListDemo } from './demos/c-search-list';
 import { cBreadcrumbsDemo } from './demos/c-breadcrumbs';
 import { cButtonDemo } from './demos/c-button';
@@ -65,6 +66,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSearchList: cSearchListDemo,
   CCommandPalette: cCommandPaletteDemo,
   CCodeBlock: cCodeBlockDemo,
+  CResult: cResultDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
@@ -221,6 +223,7 @@ const TO_REVIEW = new Set([
   'CSearchList',
   'CCommandPalette',
   'CCodeBlock',
+  'CResult',
 ]);
 
 function item(name: string): MenuItem {

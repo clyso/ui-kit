@@ -24,6 +24,7 @@ export { default as CPageHeader } from './CPageHeader/CPageHeader.vue';
 export { default as CPopover } from './CPopover/CPopover.vue';
 export { default as CRadio } from './CRadio/CRadio.vue';
 export { default as CRadioGroup } from './CRadioGroup/CRadioGroup.vue';
+export { default as CResult } from './CResult/CResult.vue';
 export { default as CSearchList } from './CSearchList/CSearchList.vue';
 export { default as CSegmented } from './CSegmented/CSegmented.vue';
 export { default as CSelect } from './CSelect/CSelect.vue';

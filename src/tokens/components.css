@@ -574,6 +574,15 @@
   --tag-warning-fg: initial;
   --tooltip-arrow-inset: -4px;
   --tooltip-radius: var(--radius-sm);
+  --result-icon-fg: initial;
+  --result-illo-dark: none;
+  --result-illo-filter: none;
+  --result-illo-light: block;
+  --result-meta-bg: initial;
+  --result-meta-frame: initial;
+  --result-strong-fg: initial;
+  --result-text-fg: initial;
+  --result-title-fg: initial;
 }
 
 :root[data-theme='dark'],
@@ -604,6 +613,8 @@ body.color-scheme-dark,
   --palette-frame: var(--bw-hair) solid var(--line);
 
 
+  --result-illo-light: none;
+  --result-illo-dark: block;
 
   --btn-link-fg: var(--fg-2);
 
@@ -909,6 +920,15 @@ body.color-scheme-hc,
   --palette-foot-fg: #ffffff;
   --palette-kbd-fg: var(--accent);
   /* HC result: white text, a yellow title, the dark picture in greys. */
+  --result-icon-fg: #ffffff;
+  --result-title-fg: var(--accent);
+  --result-text-fg: #ffffff;
+  --result-strong-fg: var(--accent);
+  --result-meta-bg: transparent;
+  --result-meta-frame: var(--bw-hair) solid #ffffff;
+  --result-illo-light: none;
+  --result-illo-dark: block;
+  --result-illo-filter: grayscale(1) contrast(1.4);
   /* HC table: a white frame and white rules, yellow for the sorted column
      and the hover. */
   --codeblock-radius: 0;
