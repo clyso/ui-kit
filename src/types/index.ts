@@ -3,6 +3,7 @@ export * from './bottom-bar';
 export * from './breadcrumbs';
 export * from './button';
 export * from './choice';
+export * from './code';
 export * from './dropdown';
 export * from './footer';
 export * from './icon';
