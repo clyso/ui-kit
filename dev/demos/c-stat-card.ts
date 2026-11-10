@@ -1,0 +1,39 @@
+import { CStatCard } from '../../src';
+import StatRow from './live/StatRow.vue';
+import statRowSource from './live/StatRow.vue?raw';
+import StatStates from './live/StatStates.vue';
+import statStatesSource from './live/StatStates.vue?raw';
+import type { ComponentDemo } from '../types';
+
+export const cStatCardDemo: ComponentDemo = {
+  name: 'CStatCard',
+  summary:
+    'One number that matters, in a card: what it is, the number, how it moved. The number is set as Ant’s `Statistic`, naive-ui’s `NStatistic` and Element’s `el-statistic` set theirs — `label`, `value`, `precision`, `unit` after it, `loading` — in the design system’s card. One number a card: a second number is a second card.',
+  component: CStatCard,
+  playgroundProps: {
+    label: 'Replication lag',
+    value: 2.4,
+    unit: 's',
+    delta: '0.6 s',
+    trend: 'down',
+    sentiment: 'good',
+    footnote: 'vs 1 h ago',
+  },
+  playgroundStyle: 'width: 280px',
+  examples: [
+    {
+      title: 'A row of numbers',
+      description:
+        'Cards capped at 300 px, left aligned. A number is grouped and rounded to `precision`; it never truncates — it scales with the card and shrinks before it breaks. `trend` draws the arrow, `sentiment` colours it: lag falling is down and good, failures rising up and bad. `type` colours the rail and a faint wash, only when the number is a state worth looking at. With `to` the card is a link: it lifts on hover and its corner arrow fills.',
+      items: [],
+      live: { component: StatRow, source: statRowSource },
+    },
+    {
+      title: 'Loading, no reading, an old reading, small',
+      description:
+        '`loading`: a skeleton in the number’s place. No `value`: a dash, and the reason in `footnote` — a metric with no reading is not a metric reading zero. `stale` keeps the last good number, dimmed, with its age. `size="sm"` for a dense grid; `lg` for the one number a page is about.',
+      items: [],
+      live: { component: StatStates, source: statStatesSource },
+    },
+  ],
+};

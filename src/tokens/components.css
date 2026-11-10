@@ -432,6 +432,42 @@
   --toast-info: initial;
   --toast-error: initial;
   --toast-timer-opacity: initial;
+  --stat-bg: linear-gradient(180deg, #ffffff, #fcfcfd);
+  --stat-frame: var(--bw-hair) solid var(--border);
+  --stat-radius: var(--radius-md);
+  --stat-shadow:
+    0 1px 2px rgba(7, 11, 24, 0.06), 0 8px 20px -14px rgba(7, 11, 24, 0.3);
+  --stat-shadow-hover: var(--shadow-md);
+  --stat-shadow-press: inset 0 1px 3px rgba(7, 11, 24, 0.16);
+  --stat-frame-hover: var(--input-border-hover);
+  --stat-sheen: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.9) 20%,
+    rgba(255, 255, 255, 0.9) 80%,
+    transparent
+  );
+  --stat-rail: linear-gradient(
+    180deg,
+    var(--border),
+    color-mix(in oklab, var(--border) 30%, transparent)
+  );
+  --stat-go-frame: var(--bw-hair) solid var(--border);
+  --stat-go-fg-hover: #ffffff;
+  --stat-go-bg-hover: var(--primary);
+  --stat-rail-tone: initial;
+  --stat-rail-error-w: initial;
+  --stat-rail-hover: initial;
+  --stat-wash: initial;
+  --stat-lift: initial;
+  --stat-label-fg: initial;
+  --stat-value-fg: initial;
+  --stat-text-fg: initial;
+  --stat-good-fg: initial;
+  --stat-bad-fg: initial;
+  --stat-stale-fg: initial;
+  --stat-go-fg: initial;
+  --stat-go-radius: initial;
   --table-radius: var(--radius-md);
   --table-head-bg: color-mix(in oklab, var(--fg-1) 5%, transparent);
   --table-head-solid-bg: color-mix(in oklab, var(--fg-1) 5%, var(--card-bg));
@@ -701,6 +737,22 @@ body.color-scheme-dark,
   --toast-shadow: var(--shadow-modal);
   --toast-title-fg: #ffffff;
   --toast-error: var(--error);
+  --stat-bg: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--card-bg) 92%, #ffffff),
+    var(--card-bg)
+  );
+  --stat-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 24px -16px rgba(0, 0, 0, 0.8);
+  --stat-sheen: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0.1) 80%,
+    transparent
+  );
+  --stat-go-fg-hover: var(--clyso-navy-900);
+  --stat-go-bg-hover: var(--clyso-lime);
   --table-head-bg: rgba(0, 0, 0, 0.22);
   --table-head-solid-bg: color-mix(in oklab, var(--card-bg) 82%, #000000);
   --table-row-hover: var(--hover-overlay);
@@ -1081,6 +1133,31 @@ body.color-scheme-hc,
   --toast-info: var(--info, #ffffff);
   --toast-error: var(--error);
   --toast-timer-opacity: 1;
+  --stat-bg: transparent;
+  --stat-frame: var(--bw-base) solid #ffffff;
+  --stat-radius: 0;
+  --stat-shadow: none;
+  --stat-shadow-hover: none;
+  --stat-shadow-press: none;
+  --stat-frame-hover: var(--accent);
+  --stat-sheen: none;
+  --stat-rail: #ffffff;
+  --stat-rail-tone: var(--accent);
+  --stat-rail-error-w: 6px;
+  --stat-rail-hover: var(--accent);
+  --stat-wash: none;
+  --stat-lift: none;
+  --stat-label-fg: #ffffff;
+  --stat-value-fg: #ffffff;
+  --stat-text-fg: #ffffff;
+  --stat-good-fg: #ffffff;
+  --stat-bad-fg: #ffffff;
+  --stat-stale-fg: #ffffff;
+  --stat-go-frame: var(--bw-base) solid var(--accent);
+  --stat-go-fg: var(--accent);
+  --stat-go-radius: 0;
+  --stat-go-fg-hover: var(--on-accent);
+  --stat-go-bg-hover: var(--accent);
   --table-radius: 0;
   --table-head-bg: transparent;
   --table-head-solid-bg: var(--bg);
