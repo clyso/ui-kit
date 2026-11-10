@@ -419,6 +419,9 @@
   --drawer-text-fg: initial;
   --drawer-body-fg: initial;
   --drawer-edge-hover: var(--primary);
+  --desc-label-fg: initial;
+  --desc-value-fg: initial;
+  --desc-title-fg: initial;
   --table-radius: var(--radius-md);
   --table-head-bg: color-mix(in oklab, var(--fg-1) 5%, transparent);
   --table-head-solid-bg: color-mix(in oklab, var(--fg-1) 5%, var(--card-bg));
@@ -1051,6 +1054,9 @@ body.color-scheme-hc,
   --drawer-text-fg: #ffffff;
   --drawer-body-fg: #ffffff;
   --drawer-edge-hover: var(--accent);
+  --desc-label-fg: #ffffff;
+  --desc-value-fg: #ffffff;
+  --desc-title-fg: #ffffff;
   --table-radius: 0;
   --table-head-bg: transparent;
   --table-head-solid-bg: var(--bg);

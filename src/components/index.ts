@@ -12,6 +12,8 @@ export { default as CCommandPalette } from './CCommandPalette/CCommandPalette.vu
 export { default as CConfigProvider } from './CConfigProvider/CConfigProvider.vue';
 export { default as CColumnPicker } from './CColumnPicker/CColumnPicker.vue';
 export { default as CDataTable } from './CDataTable/CDataTable.vue';
+export { default as CDescriptionItem } from './CDescriptionItem/CDescriptionItem.vue';
+export { default as CDescriptionList } from './CDescriptionList/CDescriptionList.vue';
 export { default as CDrawer } from './CDrawer/CDrawer.vue';
 export { default as CDropdown } from './CDropdown/CDropdown.vue';
 export { default as CField } from './CField/CField.vue';
