@@ -41,4 +41,5 @@ export { default as CSwitch } from './CSwitch/CSwitch.vue';
 export { default as CTabs } from './CTabs/CTabs.vue';
 export { default as CTag } from './CTag/CTag.vue';
 export { default as CTextarea } from './CTextarea/CTextarea.vue';
+export { default as CToast } from './CToast/CToast.vue';
 export { default as CTooltip } from './CTooltip/CTooltip.vue';

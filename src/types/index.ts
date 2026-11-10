@@ -15,5 +15,6 @@ export * from './skeleton';
 export * from './spinner';
 export * from './table';
 export * from './tabs';
+export * from './toast';
 export * from './tag';
 export * from './theme';

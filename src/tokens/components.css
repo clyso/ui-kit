@@ -114,6 +114,7 @@
      under it does the framing. On a phone the layout sticks it and gives it
      the page's ground and a hairline. */
   --header-h: 56px;
+  --toast-top: calc(var(--header-h) + 12px);
   --header-pad-x: var(--space-6);
   --header-gap: var(--space-4);
   --header-start-gap: var(--space-3);
@@ -422,6 +423,15 @@
   --desc-label-fg: initial;
   --desc-value-fg: initial;
   --desc-title-fg: initial;
+  --toast-bg: #ffffff;
+  --toast-frame: var(--bw-hair) solid var(--border);
+  --toast-shadow: var(--shadow-lg);
+  --toast-radius: var(--d-radius, 4px);
+  --toast-title-fg: initial;
+  --toast-text-fg: initial;
+  --toast-info: initial;
+  --toast-error: initial;
+  --toast-timer-opacity: initial;
   --table-radius: var(--radius-md);
   --table-head-bg: color-mix(in oklab, var(--fg-1) 5%, transparent);
   --table-head-solid-bg: color-mix(in oklab, var(--fg-1) 5%, var(--card-bg));
@@ -686,6 +696,11 @@ body.color-scheme-dark,
   --drawer-line: var(--card-border);
   --drawer-title-fg: #ffffff;
   --drawer-edge-hover: var(--clyso-lime);
+  --toast-bg: var(--card-bg);
+  --toast-frame: var(--bw-hair) solid var(--card-border);
+  --toast-shadow: var(--shadow-modal);
+  --toast-title-fg: #ffffff;
+  --toast-error: var(--error);
   --table-head-bg: rgba(0, 0, 0, 0.22);
   --table-head-solid-bg: color-mix(in oklab, var(--card-bg) 82%, #000000);
   --table-row-hover: var(--hover-overlay);
@@ -1057,6 +1072,15 @@ body.color-scheme-hc,
   --desc-label-fg: #ffffff;
   --desc-value-fg: #ffffff;
   --desc-title-fg: #ffffff;
+  --toast-bg: var(--bg);
+  --toast-frame: var(--bw-base) solid #ffffff;
+  --toast-shadow: none;
+  --toast-radius: 0;
+  --toast-title-fg: #ffffff;
+  --toast-text-fg: #ffffff;
+  --toast-info: var(--info, #ffffff);
+  --toast-error: var(--error);
+  --toast-timer-opacity: 1;
   --table-radius: 0;
   --table-head-bg: transparent;
   --table-head-solid-bg: var(--bg);
