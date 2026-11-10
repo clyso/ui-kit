@@ -1,4 +1,94 @@
 {
+  "CAccordion": {
+    "props": [
+      {
+        "name": "single",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "One section open at a time: opening one closes the other."
+      },
+      {
+        "name": "modelValue",
+        "type": "AccordionName[]",
+        "values": null,
+        "default": "[]",
+        "required": false,
+        "description": "The `name`s of the open sections."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: AccordionName[]]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The sections: `CAccordionItem`s."
+      }
+    ],
+    "types": []
+  },
+  "CAccordionItem": {
+    "props": [
+      {
+        "name": "name",
+        "type": "AccordionName",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "Unique in the accordion; `v-model` carries it."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The section's heading. Markup goes in `#title`."
+      },
+      {
+        "name": "extra",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "At the header's end: a count or a state (\"3 fields\", \"on\"). Markup goes in `#extra`."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Shown but not opened or closed."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "What the section holds."
+      },
+      {
+        "name": "extra",
+        "props": null,
+        "description": "The header's end with markup: a tag, a count."
+      },
+      {
+        "name": "title",
+        "props": null,
+        "description": "The heading with markup of its own."
+      }
+    ],
+    "types": []
+  },
   "CAlert": {
     "props": [
       {
@@ -37,7 +127,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "A close button: the alert folds away and `close` is emitted."
+        "description": "A close button: the alert folds away and `close` is emitted. Bind `v-model:show` to bring it back when there is news."
       },
       {
         "name": "closeLabel",
@@ -46,9 +136,22 @@
         "default": "\"Dismiss\"",
         "required": false,
         "description": "Accessible name of the close button."
+      },
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Shown or folded away. The close button sets it to `false`."
       }
     ],
     "events": [
+      {
+        "name": "update:show",
+        "payload": "[value: boolean]",
+        "description": "`v-model:show`: the new value."
+      },
       {
         "name": "close",
         "payload": "[]",
@@ -194,7 +297,13 @@
             "name": "active",
             "type": "boolean",
             "required": false,
-            "description": "The reader is at this place: the item is lit. Left out for a `to` item, the current path decides (that page or any below it)."
+            "description": "The reader is at this place: the item is lit. Left out for a `to` item, the current path decides, by `match`."
+          },
+          {
+            "name": "match",
+            "type": "'prefix' | 'exact'",
+            "required": false,
+            "description": "How a `to` item matches the current path: `prefix` (the default) also lights it on every page below it (`/clusters` on `/clusters/7`), `exact` only on its own. Give a home item (`/`) `exact`."
           },
           {
             "name": "count",
@@ -669,6 +778,92 @@
       }
     ]
   },
+  "CCodeBlock": {
+    "props": [
+      {
+        "name": "code",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The code, as it is copied."
+      },
+      {
+        "name": "language",
+        "type": "\"vue\" | \"text\" | \"shell\" | \"json\" | \"yaml\" | \"ini\" | \"typescript\" | \"html\"",
+        "values": [
+          "vue",
+          "text",
+          "shell",
+          "json",
+          "yaml",
+          "ini",
+          "typescript",
+          "html"
+        ],
+        "default": "\"text\"",
+        "required": false,
+        "description": "How it is coloured. `text` (the default) leaves it plain: a command's output, a key. `vue` is markup whose bindings read as TypeScript."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A strip above the code naming it (\"Install the agent\", a file name), with the copy button at its end. Left out, the button floats in the corner."
+      },
+      {
+        "name": "copyable",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "A copy button. Off for code that is shown, not run."
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Long lines break instead of scrolling sideways: a key, a token."
+      },
+      {
+        "name": "plain",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "No accent rail on the left: a block inside a card or an alert that already has one."
+      },
+      {
+        "name": "copyLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Copy\"",
+        "required": false,
+        "description": "The copy button's label."
+      },
+      {
+        "name": "copiedLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Copied\"",
+        "required": false,
+        "description": "What the copy button says once the code is on the clipboard."
+      }
+    ],
+    "events": [
+      {
+        "name": "copy",
+        "payload": "[code: string]",
+        "description": "The code was put on the clipboard."
+      }
+    ],
+    "slots": [],
+    "types": []
+  },
   "CCollapseTransition": {
     "props": [
       {
@@ -690,6 +885,293 @@
     ],
     "types": []
   },
+  "CColumnPicker": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Columns\"",
+        "required": false,
+        "description": "The button's text, and the menu's heading."
+      },
+      {
+        "name": "resetLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Reset\"",
+        "required": false,
+        "description": "The button that shows every column hidden by the user again, as the app first set them."
+      },
+      {
+        "name": "columns",
+        "type": "TableColumn<Row>[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The table's columns: the picker flips their `hidden`. Pass the same array to the table. A column with no label (the actions) is not listed, and the first listed one that shows, the rows' name, cannot be hidden."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:columns",
+        "payload": "[value: TableColumn<Row>[]]",
+        "description": "`v-model:columns`: the new value."
+      }
+    ],
+    "slots": [],
+    "types": [
+      {
+        "name": "TableColumn",
+        "description": "One column of a `CDataTable`.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "The heading."
+          },
+          {
+            "name": "width",
+            "type": "number | string",
+            "required": false,
+            "description": "A fixed width: pixels or a CSS length."
+          },
+          {
+            "name": "minWidth",
+            "type": "number | string",
+            "required": false,
+            "description": "The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable."
+          },
+          {
+            "name": "align",
+            "type": "'left' | 'right' | 'center'",
+            "required": false,
+            "description": "Left unless the column is compared by magnitude (a size, a cost): a console table is read as labelled columns, and one right-aligned column in the middle breaks the scan."
+          },
+          {
+            "name": "kind",
+            "type": "'text' | 'number' | 'id' | 'actions'",
+            "required": false,
+            "description": "`number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row."
+          },
+          {
+            "name": "sortable",
+            "type": "boolean | ((a: Row, b: Row) => number)",
+            "required": false,
+            "description": "Sortable by a click on its heading; a function compares two rows its own way."
+          },
+          {
+            "name": "sticky",
+            "type": "'start' | 'end'",
+            "required": false,
+            "description": "Stays in place while the table scrolls sideways: `start` for the name, `end` for the actions. One column a side."
+          },
+          {
+            "name": "hidden",
+            "type": "boolean",
+            "required": false,
+            "description": "Not shown: a column picker turns it off."
+          },
+          {
+            "name": "format",
+            "type": "(value: unknown, row: Row) => string",
+            "required": false,
+            "description": "The cell's text from the value, when no `#cell-<key>` slot is given."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
+  "CCommandPalette": {
+    "props": [
+      {
+        "name": "options",
+        "type": "SelectEntry[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "What can be found: a select's options, groups and all (\"Recent\", \"All clusters\")."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "values": null,
+        "default": "\"Search\"",
+        "required": false,
+        "description": "The search field's placeholder; it also names the field and the dialog."
+      },
+      {
+        "name": "filter",
+        "type": "((option: SelectOption, query: string) => boolean)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Whether a row matches what was typed. Left out, the label and the description are searched."
+      },
+      {
+        "name": "hotkey",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "⌘K or Ctrl+K opens and closes it from anywhere on the page. Off where the app binds its own key."
+      },
+      {
+        "name": "showCount",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "How many rows match, of all, at the field's end. On by default: the palette is for long lists."
+      },
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Open or closed."
+      },
+      {
+        "name": "modelValue",
+        "type": "SelectValue | null",
+        "values": null,
+        "default": "null",
+        "required": false,
+        "description": "The value that carries a tick: where the user is now."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "values": null,
+        "default": "\"\"",
+        "required": false,
+        "description": "What is typed; it starts empty each time the palette opens."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: SelectValue | null]",
+        "description": "`v-model`: the new value."
+      },
+      {
+        "name": "update:show",
+        "payload": "[value: boolean]",
+        "description": "`v-model:show`: the new value."
+      },
+      {
+        "name": "select",
+        "payload": "[value: SelectValue, option: SelectOption]",
+        "description": "A row was chosen; the palette has closed."
+      },
+      {
+        "name": "update:query",
+        "payload": "[value: string]",
+        "description": "`v-model:query`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "empty",
+        "props": "{ query: string; }",
+        "description": "Shown when nothing matches."
+      },
+      {
+        "name": "option",
+        "props": "{ option: SelectOption; selected: boolean; active: boolean; }",
+        "description": "A row's content in place of its label and description."
+      }
+    ],
+    "types": [
+      {
+        "name": "SelectEntry",
+        "description": "One entry of a select's `options`.",
+        "alias": "SelectOption | SelectGroup"
+      },
+      {
+        "name": "SelectOption",
+        "description": "One value to pick.",
+        "fields": [
+          {
+            "name": "type",
+            "type": "'option'",
+            "required": false,
+            "description": "Left out: every entry without a `type` is an option."
+          },
+          {
+            "name": "value",
+            "type": "SelectValue",
+            "required": true,
+            "description": "What `v-model` carries; unique within the select."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The value's name, as shown in the list and in the field. The filter and typing match it."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "description": "Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": "Shown but not picked; the arrow keys pass over it."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "SelectValue",
+        "description": "What a `CSelect` option stands for in its `v-model`: an id, a name, a number.",
+        "alias": "string | number"
+      },
+      {
+        "name": "SelectGroup",
+        "description": "Options under a heading.",
+        "fields": [
+          {
+            "name": "type",
+            "type": "'group'",
+            "required": true,
+            "description": "Marks a group."
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "Unique within the select."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The heading, also the group's accessible name."
+          },
+          {
+            "name": "children",
+            "type": "SelectOption[]",
+            "required": true,
+            "description": "The group's options."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
   "CConfigProvider": {
     "props": [
       {
@@ -702,7 +1184,7 @@
         ],
         "default": "undefined",
         "required": false,
-        "description": "Colour theme. Leave unset to follow the page-wide value, which starts from the stored choice or, absent one, from the system preference."
+        "description": "Colour theme. Leave unset to follow the page-wide value, which starts from the stored choice or, absent one, from the system preference; a scoped provider left unset keeps the theme it sits in. Set, it is applied but not stored as the user's choice."
       },
       {
         "name": "density",
@@ -714,7 +1196,7 @@
         ],
         "default": "undefined",
         "required": false,
-        "description": "Data density. Leave unset to follow the page-wide value."
+        "description": "Data density. Leave unset to follow the page-wide value, or for a scoped provider the density it sits in."
       },
       {
         "name": "target",
@@ -742,6 +1224,681 @@
         "name": "default",
         "props": null,
         "description": "The app, or the part of it that takes this theme and density."
+      }
+    ],
+    "types": []
+  },
+  "CDataTable": {
+    "props": [
+      {
+        "name": "columns",
+        "type": "TableColumn<Row>[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "What the table shows and how; cells and headings with markup go in `#cell-<key>` and `#head-<key>`."
+      },
+      {
+        "name": "rows",
+        "type": "Row[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The rows, in the order given; a sortable column orders them when clicked."
+      },
+      {
+        "name": "rowKey",
+        "type": "keyof Row | ((row: Row) => string | number)",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "A row's unique id: a field of the row, or a function of it."
+      },
+      {
+        "name": "rowTo",
+        "type": "((row: Row) => RouteTo | undefined)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Where a row leads: the row opens it on a click or Enter, and in a new tab on a middle or ⌘/Ctrl click. A row with nowhere to go is not clickable."
+      },
+      {
+        "name": "clickable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Waiting for rows. With none yet, skeleton rows stand under the header; with rows, they stay and are marked busy."
+      },
+      {
+        "name": "skeletonRows",
+        "type": "number",
+        "values": null,
+        "default": "5",
+        "required": false,
+        "description": "How many skeleton rows a first load shows."
+      },
+      {
+        "name": "hasMore",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "More rows wait past the last one: scrolled near the end, the table emits `load-more`. Sort on the server (`manual-sort`), or a sort orders only the rows read so far."
+      },
+      {
+        "name": "loadingMore",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The next rows are on their way: skeleton rows stand under the last one."
+      },
+      {
+        "name": "error",
+        "type": "string | boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The rows could not be read: the table says so in its frame and offers to retry (`retry`). The text is the cause, shown under the title. An empty text is no error."
+      },
+      {
+        "name": "filtered",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The rows are narrowed by a search or filters, so an empty table says nothing matches, not that nothing exists."
+      },
+      {
+        "name": "maxHeight",
+        "type": "string | number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The tallest the table gets before it scrolls on its own, its header staying in place. Left out, the page scrolls."
+      },
+      {
+        "name": "manualSort",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Sorting is the app's: the table only reports the column and the order through `v-model:sort`, for rows sorted on the server."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name of the table: what its rows are."
+      },
+      {
+        "name": "rowLabel",
+        "type": "((row: Row) => string)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A row's name for a screen reader, in its checkbox and its expand button (\"Select Photos\"). Left out, the row's key."
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A checkbox on every row and one in the header for all of them; the keys in `v-model:selected`."
+      },
+      {
+        "name": "rowSelectable",
+        "type": "((row: Row) => boolean)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Whether a row can be selected; one that cannot shows a disabled checkbox."
+      },
+      {
+        "name": "expandColumn",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "With an `#expanded` slot, a column of chevrons on the left opens and closes rows. Off when only a control of the row's own opens it (an Edit button among the actions, through `toggleExpanded`)."
+      },
+      {
+        "name": "rowExpandable",
+        "type": "((row: Row) => boolean)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Whether a row has anything to open; one that has not gets no chevron."
+      },
+      {
+        "name": "single",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "One row open at a time: opening one closes the other."
+      },
+      {
+        "name": "density",
+        "type": "\"compact\" | \"cozy\" | \"comfortable\"",
+        "values": [
+          "compact",
+          "cozy",
+          "comfortable"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "How tall the rows are, for this table only: `compact` for a log or an audit, `comfortable` for a short list read at leisure. Left out, the page's density."
+      },
+      {
+        "name": "selectAllLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Select all rows\"",
+        "required": false,
+        "description": "The header checkbox's name for a screen reader."
+      },
+      {
+        "name": "selectRowLabel",
+        "type": "((name: string) => string)",
+        "values": null,
+        "default": "`Select ${name}`",
+        "required": false,
+        "description": "A row checkbox's name for a screen reader, from the row's name (`row-label`)."
+      },
+      {
+        "name": "openRowLabel",
+        "type": "((name: string) => string)",
+        "values": null,
+        "default": "`Open ${name}`",
+        "required": false,
+        "description": "A closed row's chevron, for a screen reader, from the row's name."
+      },
+      {
+        "name": "closeRowLabel",
+        "type": "((name: string) => string)",
+        "values": null,
+        "default": "`Close ${name}`",
+        "required": false,
+        "description": "An open row's chevron, for a screen reader, from the row's name."
+      },
+      {
+        "name": "expandColumnLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Open\"",
+        "required": false,
+        "description": "The chevron column's heading, read by a screen reader only."
+      },
+      {
+        "name": "errorTitle",
+        "type": "string",
+        "values": null,
+        "default": "\"Couldn’t load the rows\"",
+        "required": false,
+        "description": "The title of the error state; `error`'s text goes under it."
+      },
+      {
+        "name": "retryLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Retry\"",
+        "required": false,
+        "description": "The error state's retry button."
+      },
+      {
+        "name": "emptyTitle",
+        "type": "string",
+        "values": null,
+        "default": "\"Nothing here yet\"",
+        "required": false,
+        "description": "The title of the empty state, when no `#empty` slot is given."
+      },
+      {
+        "name": "noResultsTitle",
+        "type": "string",
+        "values": null,
+        "default": "\"Nothing matches the filters\"",
+        "required": false,
+        "description": "The title shown when `filtered` hides every row, when no `#no-results` slot is given."
+      },
+      {
+        "name": "noResultsDescription",
+        "type": "string",
+        "values": null,
+        "default": "\"Change the search or the filters to see more.\"",
+        "required": false,
+        "description": "The line under `noResultsTitle`."
+      },
+      {
+        "name": "sort",
+        "type": "TableSort | null",
+        "values": null,
+        "default": "null",
+        "required": false,
+        "description": "The column it is sorted by and which way, or `null`. A click on a sortable heading goes none → ascending → descending → none."
+      },
+      {
+        "name": "expanded",
+        "type": "(string | number)[]",
+        "values": null,
+        "default": "[]",
+        "required": false,
+        "description": "The keys of the open rows."
+      },
+      {
+        "name": "selected",
+        "type": "(string | number)[]",
+        "values": null,
+        "default": "[]",
+        "required": false,
+        "description": "The keys of the selected rows. The header checkbox selects the rows shown, never more: with a second page, \"all\" is the app's to offer."
+      }
+    ],
+    "events": [
+      {
+        "name": "row-click",
+        "payload": "[row: Row, event: MouseEvent | KeyboardEvent]",
+        "description": "A clickable row was clicked, not on a control inside it."
+      },
+      {
+        "name": "retry",
+        "payload": "[]",
+        "description": "The retry in the error state was pressed."
+      },
+      {
+        "name": "load-more",
+        "payload": "[]",
+        "description": "The end of the rows is near and `has-more` is on: read the next ones."
+      },
+      {
+        "name": "update:sort",
+        "payload": "[value: TableSort | null]",
+        "description": "`v-model:sort`: the new value."
+      },
+      {
+        "name": "update:expanded",
+        "payload": "[value: (string | number)[]]",
+        "description": "`v-model:expanded`: the new value."
+      },
+      {
+        "name": "update:selected",
+        "payload": "[value: (string | number)[]]",
+        "description": "`v-model:selected`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "cell-<key>",
+        "props": "(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any",
+        "description": "A cell of the column with this key. `toggleExpanded` opens the row from a control in it: an Edit button among the actions."
+      },
+      {
+        "name": "empty",
+        "props": null,
+        "description": "Shown when there are no rows and nothing narrows them: what is missing and how to add the first one."
+      },
+      {
+        "name": "error",
+        "props": "{ message: string | undefined; retry: () => void; }",
+        "description": "Shown on `error`: what failed and why."
+      },
+      {
+        "name": "expanded",
+        "props": "{ row: Row; collapse: () => void; }",
+        "description": "What a row opens to, under it, as wide as the table's frame."
+      },
+      {
+        "name": "head-<key>",
+        "props": "(props: { column: TableColumn<Row>; }) => any",
+        "description": "The heading of the column with this key."
+      },
+      {
+        "name": "no-results",
+        "props": null,
+        "description": "Shown when `filtered` hides every row: repeat the filters, offer to clear them."
+      }
+    ],
+    "types": [
+      {
+        "name": "TableColumn",
+        "description": "One column of a `CDataTable`.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "The heading."
+          },
+          {
+            "name": "width",
+            "type": "number | string",
+            "required": false,
+            "description": "A fixed width: pixels or a CSS length."
+          },
+          {
+            "name": "minWidth",
+            "type": "number | string",
+            "required": false,
+            "description": "The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable."
+          },
+          {
+            "name": "align",
+            "type": "'left' | 'right' | 'center'",
+            "required": false,
+            "description": "Left unless the column is compared by magnitude (a size, a cost): a console table is read as labelled columns, and one right-aligned column in the middle breaks the scan."
+          },
+          {
+            "name": "kind",
+            "type": "'text' | 'number' | 'id' | 'actions'",
+            "required": false,
+            "description": "`number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row."
+          },
+          {
+            "name": "sortable",
+            "type": "boolean | ((a: Row, b: Row) => number)",
+            "required": false,
+            "description": "Sortable by a click on its heading; a function compares two rows its own way."
+          },
+          {
+            "name": "sticky",
+            "type": "'start' | 'end'",
+            "required": false,
+            "description": "Stays in place while the table scrolls sideways: `start` for the name, `end` for the actions. One column a side."
+          },
+          {
+            "name": "hidden",
+            "type": "boolean",
+            "required": false,
+            "description": "Not shown: a column picker turns it off."
+          },
+          {
+            "name": "format",
+            "type": "(value: unknown, row: Row) => string",
+            "required": false,
+            "description": "The cell's text from the value, when no `#cell-<key>` slot is given."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      },
+      {
+        "name": "TableSort",
+        "description": "The column a table is sorted by, and which way.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "The `key` of the sorted column."
+          },
+          {
+            "name": "order",
+            "type": "SortOrder",
+            "required": true,
+            "description": "Which way it is sorted."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "SortOrder",
+        "description": "Which way a column is sorted: `asc` puts the smallest, or A, first.",
+        "alias": "'asc' | 'desc'"
+      }
+    ]
+  },
+  "CDescriptionItem": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What the value is: \"Owner\". Markup goes in `#label`."
+      },
+      {
+        "name": "span",
+        "type": "number | \"all\"",
+        "values": null,
+        "default": "1",
+        "required": false,
+        "description": "How many of the list's columns it takes: a long description takes them all."
+      },
+      {
+        "name": "kind",
+        "type": "\"id\"",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "`id`: an identifier, in the code font and broken anywhere. Prose stays in the text font: a pane set all in mono reads as a dump."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The value. Left empty, a dash: a blank reads as a rendering bug."
+      },
+      {
+        "name": "label",
+        "props": null,
+        "description": "The label with markup of its own."
+      }
+    ],
+    "types": []
+  },
+  "CDescriptionList": {
+    "props": [
+      {
+        "name": "column",
+        "type": "number",
+        "values": null,
+        "default": "1",
+        "required": false,
+        "description": "How many pairs stand in a row. Fewer when the list is narrow, so the same list fits a drawer and a wide page: a pair with its label to the left needs about 320 px, one with its label on top 170 px."
+      },
+      {
+        "name": "labelPlacement",
+        "type": "\"left\" | \"top\"",
+        "values": [
+          "left",
+          "top"
+        ],
+        "default": "\"left\"",
+        "required": false,
+        "description": "`left`: each label in a column of its own, the values sharing one left edge beside them. `top`: the label over its value. A list too narrow for labels on the left (under 400 px) puts them on top."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\"",
+        "values": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "The space between pairs: `sm` in a side panel, `lg` on a page with room."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A heading over the list: the section it is (\"Details\")."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The values are on their way: a skeleton for each, the labels shown."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The pairs: `CDescriptionItem`s."
+      },
+      {
+        "name": "extra",
+        "props": null,
+        "description": "At the heading's end: an action on the section (\"Edit\")."
+      },
+      {
+        "name": "title",
+        "props": null,
+        "description": "The heading with markup of its own."
+      }
+    ],
+    "types": []
+  },
+  "CDrawer": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The resource it shows: \"ceph-prod-1\"."
+      },
+      {
+        "name": "eyebrow",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A small line in capitals above the title: what kind of thing it is (\"Cluster\"), when the same drawer opens for clusters and servers."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One line of context under the title: \"Cluster · Frankfurt\". Markup goes in `#description`."
+      },
+      {
+        "name": "persistent",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Esc, a click outside and the close button do nothing: while its action runs."
+      },
+      {
+        "name": "closable",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The close button in the corner."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Close\"",
+        "required": false,
+        "description": "Accessible name of the close button."
+      },
+      {
+        "name": "resizeLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Resize\"",
+        "required": false,
+        "description": "Accessible name of the edge that resizes it."
+      },
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Open or closed. Esc, a click outside and the close button set it to `false`."
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "values": null,
+        "default": "480",
+        "required": false,
+        "description": "Its width in pixels; dragging the left edge changes it, from 400 to 800 and never past 60% of the window. Bind it to keep a user's width between visits."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:show",
+        "payload": "[value: boolean]",
+        "description": "`v-model:show`: the new value."
+      },
+      {
+        "name": "update:width",
+        "payload": "[value: number]",
+        "description": "`v-model:width`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The body: sections with a title each, 28 px apart. It scrolls; the head and the foot stay."
+      },
+      {
+        "name": "description",
+        "props": null,
+        "description": "The line under the title, with markup."
+      },
+      {
+        "name": "footer",
+        "props": null,
+        "description": "The actions at the foot, each as wide as the drawer, one under the other: the main one first. A read-only drawer has none."
+      },
+      {
+        "name": "note",
+        "props": null,
+        "description": "Under the actions: what the main one will do (\"Restarts every manager once\")."
+      },
+      {
+        "name": "tabs",
+        "props": null,
+        "description": "Tabs under the head, over the body."
+      },
+      {
+        "name": "title",
+        "props": null,
+        "description": "The title with markup of its own: the name and a status tag beside it."
       }
     ],
     "types": []
@@ -810,6 +1967,11 @@
     ],
     "events": [
       {
+        "name": "update:show",
+        "payload": "[show: boolean]",
+        "description": "`v-model:show`: the new value."
+      },
+      {
         "name": "select",
         "payload": "[key: string, item: DropdownItem]",
         "description": "An item was chosen. Not emitted for a disabled one."
@@ -818,11 +1980,6 @@
         "name": "update:value",
         "payload": "[key: string]",
         "description": "`v-model:value`: the new value."
-      },
-      {
-        "name": "update:show",
-        "payload": "[show: boolean]",
-        "description": "`v-model:show`: the new value."
       }
     ],
     "slots": [
@@ -1546,7 +2703,7 @@
     "events": [
       {
         "name": "update:modelValue",
-        "payload": "[value: number \\| null]",
+        "payload": "[value: number | null]",
         "description": "`v-model`: the new value."
       },
       {
@@ -1672,6 +2829,107 @@
       }
     ]
   },
+  "CModal": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What the user is asked, as a question or a command: \"Pause replication?\"."
+      },
+      {
+        "name": "eyebrow",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A small line in capitals above the title: the thing the dialog is about (\"Production · new server\")."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One line under the title. The rest goes in the body."
+      },
+      {
+        "name": "danger",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "An action that cannot be undone, such as a delete: a warning sign before the title, and the dialog is announced as an alert. The button that does it is the `danger` one."
+      },
+      {
+        "name": "persistent",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Esc, a click outside and the close button do nothing: while the dialog's action runs, so the result is not lost."
+      },
+      {
+        "name": "closable",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The close button in the corner."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Close\"",
+        "required": false,
+        "description": "Accessible name of the close button."
+      },
+      {
+        "name": "width",
+        "type": "string | number",
+        "values": null,
+        "default": "480",
+        "required": false,
+        "description": "The panel's width; it never gets wider than the window less 16 px a side."
+      },
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Open or closed. Esc, a click outside and the close button set it to `false`."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:show",
+        "payload": "[value: boolean]",
+        "description": "`v-model:show`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The message: a sentence or two, the values a form chose. Markup of its own."
+      },
+      {
+        "name": "footer",
+        "props": null,
+        "description": "The actions, at the end: the secondary one, then the main one last."
+      },
+      {
+        "name": "title",
+        "props": null,
+        "description": "The title with markup of its own."
+      }
+    ],
+    "types": []
+  },
   "CPageHeader": {
     "props": [
       {
@@ -1791,6 +3049,249 @@
       }
     ]
   },
+  "CPagination": {
+    "props": [
+      {
+        "name": "total",
+        "type": "number",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "How many rows there are in all, across the pages."
+      },
+      {
+        "name": "pageSizes",
+        "type": "number[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The page sizes to choose from (\"10 / page\"), in a select at the end. Left out, there is no select and `v-model:page-size` stays as set."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Pages\"",
+        "required": false,
+        "description": "Accessible name of the navigation: what is paged."
+      },
+      {
+        "name": "previousLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Previous page\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Next page\"",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "pageSizeLabel",
+        "type": "((size: number) => string)",
+        "values": null,
+        "default": "`${size} / page`",
+        "required": false,
+        "description": "A page size as the select shows it."
+      },
+      {
+        "name": "pageSizeSelectLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Rows per page\"",
+        "required": false,
+        "description": "Accessible name of the page size select."
+      },
+      {
+        "name": "page",
+        "type": "number",
+        "values": null,
+        "default": "1",
+        "required": false,
+        "description": "The page shown, from 1. When rows go and it is past the last page, it moves to the last one."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "values": null,
+        "default": "10",
+        "required": false,
+        "description": "How many rows a page holds. A new size keeps the first row of the page in view, on whichever page it now falls."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:page",
+        "payload": "[value: number]",
+        "description": "`v-model:page`: the new value."
+      },
+      {
+        "name": "update:pageSize",
+        "payload": "[value: number]",
+        "description": "`v-model:pageSize`: the new value."
+      }
+    ],
+    "slots": [],
+    "types": []
+  },
+  "CPopover": {
+    "props": [
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Open or closed, for an app that holds that state itself. Bind with `v-model:show`; left out, the popover keeps it."
+      },
+      {
+        "name": "placement",
+        "type": "\"bottom-start\" | \"bottom-end\"",
+        "values": [
+          "bottom-start",
+          "bottom-end"
+        ],
+        "default": "\"bottom-start\"",
+        "required": false,
+        "description": "Under the trigger, against its left (`bottom-start`) or right (`bottom-end`) edge. It flips above, and shifts along, when there is no room."
+      },
+      {
+        "name": "trigger",
+        "type": "\"click\" | \"hover\"",
+        "values": [
+          "click",
+          "hover"
+        ],
+        "default": "\"click\"",
+        "required": false,
+        "description": "`click` toggles it; `hover` opens it while the pointer rests on the trigger or the panel, for a look that asks nothing (who else is on the page). A hover popover opens on a click too, for the keyboard."
+      },
+      {
+        "name": "flush",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The content runs to the panel's edges, with no padding: a list, a search."
+      },
+      {
+        "name": "width",
+        "type": "string | number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The panel's width: pixels or a CSS length. Left out, it fits the content."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name of the panel. Left out, the trigger names it."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:show",
+        "payload": "[show: boolean]",
+        "description": "`v-model:show`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "content",
+        "props": "{ close: () => void; }",
+        "description": "What opens: anything, built from the kit's components."
+      },
+      {
+        "name": "default",
+        "props": null,
+        "description": "The trigger: one element, a button usually. It gets the ARIA."
+      }
+    ],
+    "types": []
+  },
+  "CProgress": {
+    "props": [
+      {
+        "name": "percentage",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How far along, 0 to 100. Left out, the total is not known: a sliver runs along the track, and a screen reader hears \"busy\", not zero."
+      },
+      {
+        "name": "type",
+        "type": "\"neutral\" | \"success\" | \"warning\" | \"error\"",
+        "values": [
+          "neutral",
+          "success",
+          "warning",
+          "error"
+        ],
+        "default": "\"neutral\"",
+        "required": false,
+        "description": "The outcome once the work ends; the bar takes its colour."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"xs\" | \"lg\"",
+        "values": [
+          "md",
+          "xs",
+          "lg"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`xs` (2 px) on the edge of a row, a card or a toast; `lg` (8 px) for a page's main operation."
+      },
+      {
+        "name": "processing",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Still moving at this value: a sheen runs over the filled part, so a stalled bar looks stalled."
+      },
+      {
+        "name": "flush",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Square ends, for a bar laid on an edge."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What is in progress, over the bar on the left; also the bar's accessible name."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "info",
+        "props": null,
+        "description": "Over the bar on the right: the raw numbers (\"412 / 847 GiB · 48%\"). A bar alone says only \"some\"."
+      },
+      {
+        "name": "note",
+        "props": null,
+        "description": "Under the bar: what is left (\"~ 8 min remaining\")."
+      }
+    ],
+    "types": []
+  },
   "CRadio": {
     "props": [
       {
@@ -1888,7 +3389,7 @@
     "events": [
       {
         "name": "update:modelValue",
-        "payload": "[value: ChoiceValue \\| null]",
+        "payload": "[value: ChoiceValue | null]",
         "description": "`v-model`: the new value."
       }
     ],
@@ -1904,6 +3405,281 @@
         "name": "ChoiceValue",
         "description": "What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.",
         "alias": "string | number | boolean"
+      }
+    ]
+  },
+  "CResult": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What happened, in a few words: \"No buckets match these filters\"."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The cause the user can act on, and the next step. The body slot takes markup."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\"",
+        "values": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`sm` inside a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font."
+      },
+      {
+        "name": "type",
+        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\"",
+        "values": [
+          "info",
+          "neutral",
+          "success",
+          "warning",
+          "error"
+        ],
+        "default": "\"neutral\"",
+        "required": false,
+        "description": "Colours the icon. `neutral` for empty and no results, `error` for something that failed, `info`, `warning` and `success` for the rest."
+      },
+      {
+        "name": "icon",
+        "type": "IconName",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The icon over the title. Left out, the type's own: none for `neutral`."
+      },
+      {
+        "name": "illustration",
+        "type": "\"error\" | \"empty\"",
+        "values": [
+          "error",
+          "empty"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "A picture in place of the icon, for a `lg` result only: the first screen of a new user (`empty`), a page that failed (`error`)."
+      },
+      {
+        "name": "meta",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A line to quote to support: a request ID. Every error carries one."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "actions",
+        "props": null,
+        "description": "The next step: one button, or two. `size=\"sm\"` buttons in a `sm` result."
+      },
+      {
+        "name": "default",
+        "props": null,
+        "description": "The description with markup of its own: the filters in bold."
+      },
+      {
+        "name": "title",
+        "props": null,
+        "description": "The title with markup of its own."
+      }
+    ],
+    "types": [
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      }
+    ]
+  },
+  "CSearchList": {
+    "props": [
+      {
+        "name": "options",
+        "type": "SelectEntry[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The rows, as a select's options: `value`, `label`, `description`, `disabled`; groups with a heading."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "values": null,
+        "default": "\"Search\"",
+        "required": false,
+        "description": "The search field's placeholder; it also names the field."
+      },
+      {
+        "name": "filter",
+        "type": "((option: SelectOption, query: string) => boolean)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Whether a row matches what was typed. Left out, the label and the description are searched, ignoring case. Return `true` always for a list the app narrows itself, through `v-model:query`."
+      },
+      {
+        "name": "maxHeight",
+        "type": "number",
+        "values": null,
+        "default": "320",
+        "required": false,
+        "description": "The tallest the rows get before they scroll, in pixels."
+      },
+      {
+        "name": "autofocus",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Puts the caret in the search field when the list appears: in a popover or a dialog."
+      },
+      {
+        "name": "showCount",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "How many rows match, of all, at the field's end (\"2/122\"): for a long list."
+      },
+      {
+        "name": "modelValue",
+        "type": "SelectValue | null",
+        "values": null,
+        "default": "null",
+        "required": false,
+        "description": "The value that carries a tick: where the user is now."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "values": null,
+        "default": "\"\"",
+        "required": false,
+        "description": "What is typed. Bind it to search on the server."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: SelectValue | null]",
+        "description": "`v-model`: the new value."
+      },
+      {
+        "name": "select",
+        "payload": "[value: SelectValue, option: SelectOption]",
+        "description": "A row was chosen, by click or Enter. Not emitted for a disabled one."
+      },
+      {
+        "name": "update:query",
+        "payload": "[value: string]",
+        "description": "`v-model:query`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "empty",
+        "props": "{ query: string; }",
+        "description": "Shown when nothing matches."
+      },
+      {
+        "name": "option",
+        "props": "{ option: SelectOption; selected: boolean; active: boolean; }",
+        "description": "A row's content in place of its label and description."
+      }
+    ],
+    "types": [
+      {
+        "name": "SelectEntry",
+        "description": "One entry of a select's `options`.",
+        "alias": "SelectOption | SelectGroup"
+      },
+      {
+        "name": "SelectOption",
+        "description": "One value to pick.",
+        "fields": [
+          {
+            "name": "type",
+            "type": "'option'",
+            "required": false,
+            "description": "Left out: every entry without a `type` is an option."
+          },
+          {
+            "name": "value",
+            "type": "SelectValue",
+            "required": true,
+            "description": "What `v-model` carries; unique within the select."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The value's name, as shown in the list and in the field. The filter and typing match it."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "description": "Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": "Shown but not picked; the arrow keys pass over it."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "SelectValue",
+        "description": "What a `CSelect` option stands for in its `v-model`: an id, a name, a number.",
+        "alias": "string | number"
+      },
+      {
+        "name": "SelectGroup",
+        "description": "Options under a heading.",
+        "fields": [
+          {
+            "name": "type",
+            "type": "'group'",
+            "required": true,
+            "description": "Marks a group."
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "Unique within the select."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The heading, also the group's accessible name."
+          },
+          {
+            "name": "children",
+            "type": "SelectOption[]",
+            "required": true,
+            "description": "The group's options."
+          }
+        ],
+        "alias": null
       }
     ]
   },
@@ -2072,7 +3848,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "With `multiple`, the most tokens shown; the rest is a count, and the field keeps to one line. For a filter in a toolbar."
+        "description": "With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. For a filter in a toolbar."
       },
       {
         "name": "clearable",
@@ -2109,7 +3885,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": ""
+        "description": "Cannot be opened or changed; the value stays readable."
       },
       {
         "name": "invalid",
@@ -2160,7 +3936,7 @@
       },
       {
         "name": "update:modelValue",
-        "payload": "[value: T \\| undefined]",
+        "payload": "[value: T | undefined]",
         "description": "`v-model`: the new value."
       }
     ],
@@ -2562,6 +4338,59 @@
       }
     ]
   },
+  "CSparkline": {
+    "props": [
+      {
+        "name": "data",
+        "type": "(number | null)[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The readings, oldest first, evenly spaced. A `null` is a missing reading: the line breaks there instead of inventing a value."
+      },
+      {
+        "name": "type",
+        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\"",
+        "values": [
+          "info",
+          "neutral",
+          "success",
+          "warning",
+          "error"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "What the trend means — not which way it goes: rising lag is `error`. Left out, a sparkline in a `CStatCard` follows the card's type, and one elsewhere is `neutral`."
+      },
+      {
+        "name": "area",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A faint fill under the line: only for the one headline number of a card."
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The bottom of the scale. Left out, the lowest reading."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The top of the scale (1 for a fraction). Left out, the highest reading."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "types": []
+  },
   "CSpinner": {
     "props": [
       {
@@ -2589,6 +4418,268 @@
     "events": [],
     "slots": [],
     "types": []
+  },
+  "CStatCard": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What the number is, in one line: \"Replication lag\"."
+      },
+      {
+        "name": "value",
+        "type": "string | number | null",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The number. A number is grouped (\"1,204,331\") and rounded to `precision`; a string is shown as given. Left out, a dash: a metric with no reading is not a metric reading zero — say why in `footnote`."
+      },
+      {
+        "name": "precision",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Digits after the point for a number value."
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "After the number, on its baseline: \"s\", \"TB\", \"%\"."
+      },
+      {
+        "name": "type",
+        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\"",
+        "values": [
+          "info",
+          "neutral",
+          "success",
+          "warning",
+          "error"
+        ],
+        "default": "\"neutral\"",
+        "required": false,
+        "description": "What the number says about the thing measured: the rail and a faint wash take its colour. Only for a state worth looking at."
+      },
+      {
+        "name": "delta",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The change since the last reading: \"0.6 s\", \"12%\"."
+      },
+      {
+        "name": "trend",
+        "type": "\"flat\" | \"up\" | \"down\"",
+        "values": [
+          "flat",
+          "up",
+          "down"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "Which way it moved: draws the arrow before `delta`."
+      },
+      {
+        "name": "sentiment",
+        "type": "\"good\" | \"bad\"",
+        "values": [
+          "good",
+          "bad"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "Whether the move is good news: colours the delta. Separate from the direction — lag falling is down and good, errors rising up and bad."
+      },
+      {
+        "name": "footnote",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A line under it: what the delta compares to (\"vs 1 h ago\"), how it is made up."
+      },
+      {
+        "name": "stale",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The value is old: its age (\"12 min old\"). The last good value stays, marked, rather than an hour-old number shown as current."
+      },
+      {
+        "name": "to",
+        "type": "RouteTo",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The card leads to a page about the number: it lifts on hover and carries an arrow."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\"",
+        "values": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`sm` in a dense grid, `lg` for the one number a page is about."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The number is on its way: a skeleton in its place."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "chart",
+        "props": null,
+        "description": "A trend line under the value: a `CSparkline`, which takes the card's colour. Not on a `sm` card."
+      },
+      {
+        "name": "footer",
+        "props": null,
+        "description": "The foot with markup of its own, in place of `footnote`."
+      },
+      {
+        "name": "label",
+        "props": null,
+        "description": "The label with markup of its own."
+      }
+    ],
+    "types": [
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
+    ]
+  },
+  "CSteps": {
+    "props": [
+      {
+        "name": "steps",
+        "type": "StepItem[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The steps, in order."
+      },
+      {
+        "name": "status",
+        "type": "\"error\" | \"process\"",
+        "values": [
+          "error",
+          "process"
+        ],
+        "default": "\"process\"",
+        "required": false,
+        "description": "How the current step stands: `error` when it failed and holds the flow (a check that did not pass)."
+      },
+      {
+        "name": "vertical",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Steps under each other: for a long or detailed flow, on any screen. A row too narrow for its steps (under about 120 px each) stacks them anyway."
+      },
+      {
+        "name": "clickable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Steps are buttons that go to themselves: back to one already done. Mark the ones not reached yet `disabled`."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name of the list: the flow it walks through."
+      },
+      {
+        "name": "doneLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"completed\"",
+        "required": false,
+        "description": "Read after a done step's title."
+      },
+      {
+        "name": "errorLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"failed\"",
+        "required": false,
+        "description": "Read after the current step's title when it failed."
+      },
+      {
+        "name": "current",
+        "type": "number",
+        "values": null,
+        "default": "0",
+        "required": false,
+        "description": "The current step, from 0. The ones before it are done."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:current",
+        "payload": "[value: number]",
+        "description": "`v-model:current`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "description",
+        "props": "{ step: StepItem; index: number; state: \"done\" | \"current\" | \"upcoming\"; }",
+        "description": "Under a step's title in place of its description: a summary of what was chosen."
+      }
+    ],
+    "types": [
+      {
+        "name": "StepItem",
+        "description": "One step of `CSteps`.",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "What the step is: \"Map targets\"."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "description": "A line under it: what it asks, or what was chosen there."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": "Not reachable yet: a clickable stepper does not go there."
+          }
+        ],
+        "alias": null
+      }
+    ]
   },
   "CSwitch": {
     "props": [
@@ -2640,6 +4731,87 @@
       }
     ],
     "types": []
+  },
+  "CTabs": {
+    "props": [
+      {
+        "name": "tabs",
+        "type": "TabItem[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The tabs, in order."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name of the row of tabs: what they switch."
+      },
+      {
+        "name": "modelValue",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The key of the open tab."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: string]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": "{ active: string; }",
+        "description": "The open tab's content, under the tabs. It fades out and the next one in on a switch. Left out, the tabs are only the row, and the app draws the content itself."
+      }
+    ],
+    "types": [
+      {
+        "name": "TabItem",
+        "description": "One tab of `CTabs`.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": "Unique among the tabs; `v-model` carries it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The tab's name, as shown and read out."
+          },
+          {
+            "name": "count",
+            "type": "number | null",
+            "required": false,
+            "description": "A number beside the label: how many rows the tab holds. `null` keeps its room with no number, so the label does not move while it loads."
+          },
+          {
+            "name": "alert",
+            "type": "boolean",
+            "required": false,
+            "description": "The count is something waiting on the reader (alerts to look at): an amber badge instead of a grey number. Shown only above zero."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": "Shown but not chosen; the arrow keys pass over it."
+          }
+        ],
+        "alias": null
+      }
+    ]
   },
   "CTag": {
     "props": [
@@ -2782,6 +4954,187 @@
       }
     ],
     "slots": [],
+    "types": []
+  },
+  "CToast": {
+    "props": [
+      {
+        "name": "type",
+        "type": "\"info\" | \"success\" | \"warning\" | \"error\"",
+        "values": [
+          "info",
+          "success",
+          "warning",
+          "error"
+        ],
+        "default": "\"info\"",
+        "required": false,
+        "description": "What happened to the action."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "What happened, in a few words."
+      },
+      {
+        "name": "description",
+        "type": "string | (() => VNodeChild)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The detail. A render function for markup."
+      },
+      {
+        "name": "meta",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A small line under it: \"just now\", a request ID."
+      },
+      {
+        "name": "actions",
+        "type": "ToastAction[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "At most two; the last is the main one. A toast with actions stays."
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How long it stays, in ms; `0` stays until closed. Left out: 8 s, and an error, a toast with actions and a working one stay."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Work under way: a spinner in place of the icon, no timer."
+      },
+      {
+        "name": "progress",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How far the work has got, 0 to 100: a bar along the foot, no timer."
+      },
+      {
+        "name": "closable",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Dismiss\"",
+        "required": false,
+        "description": "Accessible name of the close button."
+      }
+    ],
+    "events": [
+      {
+        "name": "close",
+        "payload": "[]",
+        "description": "Its time ran out, or it was dismissed, or an action was pressed."
+      }
+    ],
+    "slots": [],
+    "types": [
+      {
+        "name": "ToastAction",
+        "description": "A button on a toast. Pressing it closes the toast.",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The button's text: \"Retry\"."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "required": false,
+            "description": "What it does; the toast closes after it. Left out, it only closes the toast."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
+  "CTooltip": {
+    "props": [
+      {
+        "name": "content",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The text: one short line, plain. Never the only place for something the user needs."
+      },
+      {
+        "name": "placement",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+        "values": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "default": "\"top\"",
+        "required": false,
+        "description": "Above by default; it flips to the other side when there is no room."
+      },
+      {
+        "name": "delay",
+        "type": "number",
+        "values": null,
+        "default": "400",
+        "required": false,
+        "description": "Milliseconds the pointer rests on the trigger before the tooltip shows. Keyboard focus shows it at once."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "No tooltip: a button's reason to be disabled, while it is enabled."
+      },
+      {
+        "name": "keyboard",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Off, a trigger that takes no focus gets no tab stop: where the keyboard has another way to the same thing, such as a select's hidden values, which are ticked in its list."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "content",
+        "props": null,
+        "description": "The content with markup of its own: a value in bold, a short list."
+      },
+      {
+        "name": "default",
+        "props": null,
+        "description": "The trigger: one element. One that takes no focus (text) gets a tab stop, so the keyboard reaches the tooltip too. A disabled button takes no pointer either: wrap it in a `<span>`, which then gets the tab stop."
+      }
+    ],
     "types": []
   }
 }

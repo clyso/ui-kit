@@ -127,6 +127,9 @@ spinner is a guess). Take the values from it, not the API.
 
 Facts that cost time once and are not visible in the code.
 
+- **A floating part teleports with `useOverlayTarget()`, never to `body` directly.** A `CModal` (and the palette) is a `showModal()` dialog in the top layer with the page inert: a list or a tooltip sent to the body is drawn under it and cannot be clicked. The dialogs and `CPopover` provide their own element as the target, so a select's list opened in a popover is inside its panel and picking from it does not count as a click outside. Use `<Teleport :to="overlayTarget" defer>`.
+- **A dialog handles Esc on `keydown`, not only on `cancel`.** Chrome lets a page refuse the `cancel` once; a second Esc closes the dialog anyway. Prevent the keydown, and follow the native `close` event.
+- `yarn lint` does not emit declarations; `yarn build` does, and fails with TS4025 ("`__VLS_export` … private name `Props`") on a generic component with a named `Props` interface, or on a component with a plain `<script>` beside `<script setup>`. Give a generic component its props inline (`defineProps<{ … }>()`), and keep module-level state in a `.ts` file next to the component. Run `yarn build` before reporting a component done.
 - **A container query never matches the element that declares
   `container-type`.** It resolves against the nearest *ancestor* container.
   An element that sets both on itself never gets its columns — the container
@@ -141,11 +144,14 @@ Facts that cost time once and are not visible in the code.
 - **The blanket `prefers-reduced-motion` rule in `density.css` freezes
   animations mid-frame.** Anything animated needs a deliberate static state —
   `CButton` closes its spinner ring instead of leaving a broken arc.
-- **Fonts are overridden, not vendored.** The design system ships seven Noto
-  TTFs (4.2 MB); `src/tokens/fonts.css` re-declares them as woff2 subsets and
-  must stay imported *after* `colors_and_type.css`, with weight ranges that
-  mirror the vendored ones exactly. A narrower range falls through to a TTF that
-  is not shipped.
+- **Fonts are woff2, never TTF.** The design system ships seven Noto TTFs
+  (4.2 MB) that the kit does not; `src/tokens/fonts.css` declares the same faces
+  as woff2 subsets and must stay imported *after* `colors_and_type.css`, with
+  weight ranges that mirror the vendored ones. The vendored TTF `@font-face`
+  blocks are dropped on the way in (`scripts/drop-ttf-faces.mjs`: a PostCSS
+  plugin for the dev server and the build, and `copy-assets` for `dist`); the
+  vendored file itself stays verbatim. Left in, a character outside the woff2
+  subsets (`↵`, `⌘`) asked for a TTF the server does not have.
 - **That Noto set has no Light or Medium upright**: `300` resolves to Regular,
   `500` to SemiBold.
 - **TypeScript is capped at 6.0.3.** `typescript-eslint` requires `<6.1`, and
