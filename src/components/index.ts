@@ -38,6 +38,7 @@ export { default as CSelect } from './CSelect/CSelect.vue';
 export { default as CSidebar } from './CSidebar/CSidebar.vue';
 export { default as CSkeleton } from './CSkeleton/CSkeleton.vue';
 export { default as CSpinner } from './CSpinner/CSpinner.vue';
+export { default as CSparkline } from './CSparkline/CSparkline.vue';
 export { default as CStatCard } from './CStatCard/CStatCard.vue';
 export { default as CSwitch } from './CSwitch/CSwitch.vue';
 export { default as CTabs } from './CTabs/CTabs.vue';

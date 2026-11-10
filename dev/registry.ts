@@ -26,6 +26,7 @@ import { cDescriptionListDemo } from './demos/c-description-list';
 import { cToastDemo } from './demos/c-toast';
 import { cStatCardDemo } from './demos/c-stat-card';
 import { cProgressDemo } from './demos/c-progress';
+import { cSparklineDemo } from './demos/c-sparkline';
 import { cCheckboxDemo } from './demos/c-checkbox';
 import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
 import { cRadioDemo } from './demos/c-radio';
@@ -85,6 +86,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CToast: cToastDemo,
   CStatCard: cStatCardDemo,
   CProgress: cProgressDemo,
+  CSparkline: cSparklineDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
@@ -251,6 +253,7 @@ const TO_REVIEW = new Set([
   'CToast',
   'CStatCard',
   'CProgress',
+  'CSparkline',
 ]);
 
 function item(name: string): MenuItem {
