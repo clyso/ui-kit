@@ -1,0 +1,279 @@
+<script setup lang="ts">
+  import { computed, nextTick, ref, useId, watch } from 'vue';
+  import type { TabItem } from '../../types/tabs';
+  import CBadge from '../CBadge/CBadge.vue';
+
+  interface Props {
+    /** The tabs, in order. */
+    tabs: TabItem[];
+
+    /** Accessible name of the row of tabs: what they switch. */
+    label?: string;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    label: undefined,
+  });
+
+  /** The key of the open tab. */
+  const active = defineModel<string>({ required: true });
+
+  defineSlots<{
+    /**
+     * The open tab's content, under the tabs. It fades out and the next
+     * one in on a switch. Left out, the tabs are only the row, and the
+     * app draws the content itself.
+     */
+    default?: (props: { active: string }) => unknown;
+  }>();
+
+  const baseId = useId();
+  const tabId = (key: string) => `${baseId}-tab-${encodeURIComponent(key)}`;
+  const panelId = `${baseId}-panel`;
+
+  const list = ref<HTMLElement | null>(null);
+
+  const enabled = computed(() => props.tabs.filter((tab) => !tab.disabled));
+
+  // The one tab in the Tab order: the open one, or the first that can be.
+  const focusKey = computed(() =>
+    enabled.value.some((tab) => tab.key === active.value)
+      ? active.value
+      : enabled.value[0]?.key,
+  );
+
+  function choose(tab: TabItem): void {
+    if (!tab.disabled) {
+      active.value = tab.key;
+    }
+  }
+
+  function focusTab(key: string): void {
+    list.value
+      ?.querySelector<HTMLElement>(`#${CSS.escape(tabId(key))}`)
+      ?.focus();
+  }
+
+  // Arrows move and open, as WAI-ARIA's tabs with automatic activation:
+  // what is focused is what is shown.
+  function onKeydown(event: KeyboardEvent): void {
+    const keys = enabled.value.map((tab) => tab.key);
+    const at = keys.indexOf(focusKey.value ?? '');
+    let next: string | undefined;
+
+    switch (event.key) {
+      case 'ArrowRight':
+        next = keys[(at + 1) % keys.length];
+        break;
+
+      case 'ArrowLeft':
+        next = keys[(at - 1 + keys.length) % keys.length];
+        break;
+
+      case 'Home':
+        next = keys[0];
+        break;
+
+      case 'End':
+        next = keys.at(-1);
+        break;
+
+      default:
+        return;
+    }
+
+    event.preventDefault();
+
+    if (next !== undefined) {
+      active.value = next;
+      void nextTick(() => focusTab(next));
+    }
+  }
+
+  // A row wider than its box scrolls sideways; the open tab is kept in view.
+  watch(
+    active,
+    async (key) => {
+      await nextTick();
+      list.value
+        ?.querySelector<HTMLElement>(`#${CSS.escape(tabId(key))}`)
+        ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    },
+    { flush: 'post' },
+  );
+</script>
+
+<template>
+  <div class="c-tabs">
+    <div
+      ref="list"
+      class="c-tabs__list"
+      role="tablist"
+      :aria-label="label"
+      @keydown="onKeydown"
+    >
+      <button
+        v-for="tab in tabs"
+        :id="tabId(tab.key)"
+        :key="tab.key"
+        type="button"
+        role="tab"
+        class="c-tabs__tab"
+        :class="{ 'c-tabs__tab--active': tab.key === active }"
+        :aria-selected="tab.key === active"
+        :aria-controls="$slots.default ? panelId : undefined"
+        :aria-disabled="tab.disabled || undefined"
+        :tabindex="tab.key === focusKey ? 0 : -1"
+        @click="choose(tab)"
+      >
+        {{ tab.label }}
+        <CBadge
+          v-if="tab.alert && tab.count"
+          class="c-tabs__badge"
+          type="warning"
+          :value="tab.count"
+        />
+        <span
+          v-else-if="tab.count !== undefined"
+          class="c-tabs__count"
+          >{{ tab.count?.toLocaleString('en') ?? '' }}</span
+        >
+      </button>
+    </div>
+
+    <Transition
+      v-if="$slots.default"
+      name="c-tabs-fade"
+      mode="out-in"
+    >
+      <div
+        :id="panelId"
+        :key="active"
+        class="c-tabs__panel"
+        role="tabpanel"
+        :aria-labelledby="tabId(active)"
+        tabindex="0"
+      >
+        <slot :active="active"></slot>
+      </div>
+    </Transition>
+  </div>
+</template>
+
+<style scoped>
+  .c-tabs {
+    min-width: 0;
+  }
+
+  /* An underline row: the open tab's rule sits on the row's own. */
+  /* The row's rule is drawn inside it, under the tabs: a border with the
+     tabs overlapping it by a pixel made the row scroll a pixel up and down. */
+  .c-tabs__list {
+    display: flex;
+    gap: 2px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    box-shadow: inset 0 calc(-1 * var(--bw-hair)) 0 var(--tabs-line);
+  }
+
+  .c-tabs__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .c-tabs__tab {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    box-sizing: border-box;
+    height: 40px;
+    padding: 0 var(--space-3);
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+    color: var(--tabs-fg);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--tabs-radius) var(--tabs-radius) 0 0;
+    transition:
+      background-color 120ms var(--ease-out-soft, ease-out),
+      color 120ms,
+      border-color 120ms;
+  }
+
+  .c-tabs__tab:hover {
+    color: var(--tabs-fg-hover);
+    background: var(--tabs-bg-hover);
+    outline: var(--tabs-outline-hover, none);
+    outline-offset: -2px;
+  }
+
+  .c-tabs__tab:active {
+    color: var(--tabs-fg-press, var(--tabs-fg-hover));
+    background: var(--tabs-bg-press);
+    outline: none;
+  }
+
+  .c-tabs__tab:focus-visible {
+    z-index: 1;
+    outline: none;
+    box-shadow: var(--ring-in);
+  }
+
+  .c-tabs__tab--active {
+    font-weight: var(--tabs-active-weight);
+    color: var(--tabs-active-fg);
+    border-bottom: var(--tabs-active-rule);
+  }
+
+  .c-tabs__tab[aria-disabled='true'] {
+    color: var(--fg-disabled);
+    text-decoration: var(--tabs-disabled-decoration, none);
+    pointer-events: none;
+    opacity: var(--tabs-disabled-opacity, 1);
+  }
+
+  .c-tabs__count {
+    min-width: 1ch;
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--tabs-count-fg);
+  }
+
+  .c-tabs__tab:hover .c-tabs__count,
+  .c-tabs__tab--active .c-tabs__count {
+    color: var(--tabs-count-fg-on, var(--tabs-count-fg));
+  }
+
+  .c-tabs__tab[aria-disabled='true'] .c-tabs__count {
+    color: inherit;
+  }
+
+  .c-tabs__panel {
+    outline: none;
+  }
+
+  .c-tabs__panel:focus-visible {
+    box-shadow: var(--ring-out);
+  }
+
+  .c-tabs-fade-enter-active,
+  .c-tabs-fade-leave-active {
+    transition: opacity var(--dur-fast) var(--ease-precise);
+  }
+
+  .c-tabs-fade-enter-from,
+  .c-tabs-fade-leave-to {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-tabs-fade-enter-active,
+    .c-tabs-fade-leave-active {
+      transition: none;
+    }
+  }
+</style>
