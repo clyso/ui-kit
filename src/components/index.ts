@@ -1,3 +1,5 @@
+export { default as CAccordion } from './CAccordion/CAccordion.vue';
+export { default as CAccordionItem } from './CAccordionItem/CAccordionItem.vue';
 export { default as CAlert } from './CAlert/CAlert.vue';
 export { default as CBadge } from './CBadge/CBadge.vue';
 export { default as CBottomBar } from './CBottomBar/CBottomBar.vue';
