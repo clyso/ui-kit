@@ -71,7 +71,11 @@ export function defaultState(name: string): Record<string, unknown> {
   const state: Record<string, unknown> = {};
 
   for (const prop of API[name]?.props ?? []) {
-    state[prop.name] = parseDefault(prop.default);
+    // A function's default is its source text, not a value to pass: left
+    // out, the component's own applies.
+    if (!prop.type.includes('=>')) {
+      state[prop.name] = parseDefault(prop.default);
+    }
   }
 
   return state;

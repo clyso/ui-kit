@@ -134,16 +134,23 @@
     };
   }
 
-  const playgroundBindings = computed(() =>
-    hasModelValue(props.name)
-      ? {
-          ...state.value,
-          'onUpdate:modelValue': (value: unknown) => {
-            state.value = { ...state.value, modelValue: value };
+  // Every `v-model` the component has (`modelValue`, `show`) writes back to
+  // the playground's state, so the panel follows a modal closed with Esc.
+  const playgroundBindings = computed(() => {
+    const listeners = Object.fromEntries(
+      (api.value?.events ?? [])
+        .map((event) => event.name.match(/^update:(\w+)$/)?.[1])
+        .filter((prop): prop is string => prop !== undefined)
+        .map((prop) => [
+          `onUpdate:${prop}`,
+          (value: unknown) => {
+            state.value = { ...state.value, [prop]: value };
           },
-        }
-      : state.value,
-  );
+        ]),
+    );
+
+    return { ...state.value, ...listeners };
+  });
 
   function controlBindings(
     item: DemoItem | undefined,
@@ -454,6 +461,18 @@
       <h2 class="page__api-title">API</h2>
       <ApiTable :api="api" />
     </section>
+
+    <section
+      v-for="part in demo?.parts ?? []"
+      :key="part"
+      class="page__api"
+    >
+      <h2 class="page__api-title">{{ part }}</h2>
+      <ApiTable
+        v-if="API[part]"
+        :api="API[part]!"
+      />
+    </section>
   </article>
 </template>
 
@@ -568,6 +587,8 @@
     flex-direction: column;
     gap: 6px;
     align-items: flex-start;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .page__frame-wrap {
@@ -587,6 +608,14 @@
     display: inline-flex;
     gap: var(--space-2);
     align-items: center;
+    max-width: 100%;
+  }
+
+  /* A block given a width by its example (a code block) fills it and no
+     more, so a long line scrolls inside it on a phone. */
+  .page__context > :only-child {
+    flex: 1;
+    min-width: 0;
   }
 
   .page__item--block {

@@ -90,6 +90,11 @@ function literalValues(type) {
   return parts.map((part) => part.slice(1, -1));
 }
 
+// The playground's data is not markdown: one line, pipes as they are.
+function plain(text) {
+  return (text ?? '').replace(/\s*\n\s*/g, ' ').trim();
+}
+
 function cell(text) {
   return (text ?? '')
     .replace(/\s*\n\s*/g, ' ')
@@ -283,6 +288,22 @@ const undocumentedParts = [];
 // vue-component-meta drops the JSDoc of the `name: [args]` emit shorthand,
 // so it is read from the `defineEmits` block itself. A `v-model` event
 // needs none: it says the same thing every time.
+// Slots named by a pattern (`#cell-<key>` of a table) are an index
+// signature in defineSlots, which the component metadata leaves out:
+// read them from the source, with their JSDoc.
+function patternSlots(path) {
+  const source = readFileSync(path, 'utf8');
+  const found = source.matchAll(
+    /\/\*\*\s*((?:(?!\*\/)[\s\S])*?)\s*\*\/\s*\[name: `([\w-]+)\$\{string\}`\]:\s*\(props: (\{[\s\S]*?\})\)\s*=>/g,
+  );
+
+  return [...found].map(([, doc, prefix, props]) => ({
+    name: `${prefix}<key>`,
+    description: doc.replace(/^\s*\*\s?/gm, '').trim(),
+    type: `(props: ${props.replace(/\s+/g, ' ')}) => any`,
+  }));
+}
+
 function eventDocs(path) {
   const source = readFileSync(path, 'utf8');
   const block = source.match(/defineEmits<\{([\s\S]*?)\}>\(\)/)?.[1] ?? '';
@@ -391,7 +412,9 @@ const sections = componentFiles.map(({ name, path }) => {
     lines.push('');
   }
 
-  const slots = [...meta.slots].sort((a, b) => a.name.localeCompare(b.name));
+  const slots = [...meta.slots, ...patternSlots(path)].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
 
   if (slots.length) {
     lines.push('| Slot | Props | Description |');
@@ -432,23 +455,23 @@ const sections = componentFiles.map(({ name, path }) => {
       values: literalValues(prop.type),
       default: prop.default ?? null,
       required: prop.required,
-      description: cell(prop.description),
+      description: plain(prop.description),
     })),
     events: meta.events.map((event) => ({
       name: event.name,
-      payload: cell(event.type),
-      description: cell(event.description),
+      payload: plain(event.type),
+      description: plain(event.description),
     })),
     slots: slots.map((slot) => ({
       name: slot.name,
       props: slotProps(slot.type),
-      description: cell(slot.description),
+      description: plain(slot.description),
     })),
     types: types.map((type) => ({
       ...type,
       fields: type.fields?.map((field) => ({
         ...field,
-        description: cell(field.description),
+        description: plain(field.description),
       })),
     })),
   };

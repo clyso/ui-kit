@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CCard, CCollapseTransition } from '../../src';
-  import CodeSnippet from './CodeSnippet.vue';
+  import { CButton, CCard, CCodeBlock, CCollapseTransition } from '../../src';
   import DevText from './DevText.vue';
 
   const props = withDefaults(
@@ -67,7 +66,10 @@
       :show="showCode"
       class="card__code"
     >
-      <CodeSnippet :code="code" />
+      <CCodeBlock
+        :code="code"
+        language="vue"
+      />
     </CCollapseTransition>
 
     <div

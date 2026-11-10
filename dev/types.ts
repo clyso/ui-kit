@@ -90,6 +90,11 @@ export interface ComponentDemo {
   slotCode?: string;
   /** False for a component that only makes sense as a whole screen. */
   playground?: boolean;
+  /**
+   * Parts used only inside this one (`CAccordionItem` in `CAccordion`):
+   * their API is listed on this page, and they get no page of their own.
+   */
+  parts?: string[];
   /** Whole-screen previews, each loaded in a frame of its own width. */
   frames?: DemoFrame[];
   /** A select for a prop whose type is not a union of literals. */

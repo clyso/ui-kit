@@ -1,82 +1,109 @@
 <script setup lang="ts">
-  import type { ComponentApi } from '../api';
+  import { CDataTable, type TableColumn } from '../../src';
+  import type {
+    ComponentApi,
+    EventMeta,
+    PropMeta,
+    SlotMeta,
+    TypeFieldMeta,
+  } from '../api';
   import DevText from './DevText.vue';
 
   defineProps<{ api: ComponentApi }>();
+
+  // The kit's own table, like every part of the playground. Code columns
+  // wrap: a long union must not push the page sideways.
+  const NAME = { minWidth: '9rem', width: '18%' };
+  const CODE = { minWidth: '11rem', width: '30%' };
+
+  const propColumns: TableColumn<PropMeta>[] = [
+    { key: 'name', label: 'Prop', ...NAME },
+    { key: 'type', label: 'Type', ...CODE },
+    { key: 'default', label: 'Default', minWidth: '6rem', width: '12%' },
+    { key: 'description', label: 'Description', minWidth: '14rem' },
+  ];
+
+  const eventColumns: TableColumn<EventMeta>[] = [
+    { key: 'name', label: 'Event', ...NAME },
+    { key: 'payload', label: 'Payload', ...CODE },
+    { key: 'description', label: 'Description', minWidth: '14rem' },
+  ];
+
+  const slotColumns: TableColumn<SlotMeta>[] = [
+    { key: 'name', label: 'Slot', ...NAME },
+    { key: 'props', label: 'Props', ...CODE },
+    { key: 'description', label: 'Description', minWidth: '14rem' },
+  ];
+
+  const fieldColumns: TableColumn<TypeFieldMeta>[] = [
+    { key: 'name', label: 'Field', ...NAME },
+    { key: 'type', label: 'Type', ...CODE },
+    { key: 'required', label: 'Required', minWidth: '6rem', width: '10%' },
+    { key: 'description', label: 'Description', minWidth: '14rem' },
+  ];
 </script>
 
 <template>
   <div class="api">
-    <table
+    <CDataTable
       v-if="api.props.length"
-      class="api__table"
+      :columns="propColumns"
+      :rows="api.props"
+      row-key="name"
+      label="Props"
+      density="compact"
     >
-      <thead>
-        <tr>
-          <th>Prop</th>
-          <th>Type</th>
-          <th>Default</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="prop in api.props"
-          :key="prop.name"
-        >
-          <td class="api__mono">{{ prop.name }}</td>
-          <td class="api__mono api__muted">{{ prop.type }}</td>
-          <td class="api__mono api__muted">{{ prop.default ?? '—' }}</td>
-          <td><DevText :text="prop.description" /></td>
-        </tr>
-      </tbody>
-    </table>
+      <template #cell-name="{ row }">
+        <code class="api__code api__code--name">{{ row.name }}</code>
+      </template>
+      <template #cell-type="{ row }">
+        <code class="api__code">{{ row.type }}</code>
+      </template>
+      <template #cell-default="{ row }">
+        <code class="api__code">{{ row.default ?? '—' }}</code>
+      </template>
+      <template #cell-description="{ row }">
+        <DevText :text="row.description" />
+      </template>
+    </CDataTable>
 
-    <table
+    <CDataTable
       v-if="api.events.length"
-      class="api__table"
+      :columns="eventColumns"
+      :rows="api.events"
+      row-key="name"
+      label="Events"
+      density="compact"
     >
-      <thead>
-        <tr>
-          <th>Event</th>
-          <th>Payload</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="event in api.events"
-          :key="event.name"
-        >
-          <td class="api__mono">{{ event.name }}</td>
-          <td class="api__mono api__muted">{{ event.payload }}</td>
-          <td><DevText :text="event.description" /></td>
-        </tr>
-      </tbody>
-    </table>
+      <template #cell-name="{ row }">
+        <code class="api__code api__code--name">{{ row.name }}</code>
+      </template>
+      <template #cell-payload="{ row }">
+        <code class="api__code">{{ row.payload }}</code>
+      </template>
+      <template #cell-description="{ row }">
+        <DevText :text="row.description" />
+      </template>
+    </CDataTable>
 
-    <table
+    <CDataTable
       v-if="api.slots.length"
-      class="api__table"
+      :columns="slotColumns"
+      :rows="api.slots"
+      row-key="name"
+      label="Slots"
+      density="compact"
     >
-      <thead>
-        <tr>
-          <th>Slot</th>
-          <th>Props</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="slot in api.slots"
-          :key="slot.name"
-        >
-          <td class="api__mono">{{ slot.name }}</td>
-          <td class="api__mono api__muted">{{ slot.props ?? '—' }}</td>
-          <td><DevText :text="slot.description" /></td>
-        </tr>
-      </tbody>
-    </table>
+      <template #cell-name="{ row }">
+        <code class="api__code api__code--name">{{ row.name }}</code>
+      </template>
+      <template #cell-props="{ row }">
+        <code class="api__code">{{ row.props ?? '—' }}</code>
+      </template>
+      <template #cell-description="{ row }">
+        <DevText :text="row.description" />
+      </template>
+    </CDataTable>
 
     <section
       v-for="type in api.types"
@@ -101,30 +128,27 @@
         >{{ type.alias }}</code
       >
 
-      <table
+      <CDataTable
         v-else-if="type.fields"
-        class="api__table"
+        :columns="fieldColumns"
+        :rows="type.fields"
+        row-key="name"
+        :label="type.name"
+        density="compact"
       >
-        <thead>
-          <tr>
-            <th>Field</th>
-            <th>Type</th>
-            <th>Required</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="field in type.fields"
-            :key="field.name"
-          >
-            <td class="api__mono">{{ field.name }}</td>
-            <td class="api__mono api__muted">{{ field.type }}</td>
-            <td class="api__muted">{{ field.required ? 'yes' : 'no' }}</td>
-            <td><DevText :text="field.description" /></td>
-          </tr>
-        </tbody>
-      </table>
+        <template #cell-name="{ row }">
+          <code class="api__code api__code--name">{{ row.name }}</code>
+        </template>
+        <template #cell-type="{ row }">
+          <code class="api__code">{{ row.type }}</code>
+        </template>
+        <template #cell-required="{ row }">
+          {{ row.required ? 'yes' : 'no' }}
+        </template>
+        <template #cell-description="{ row }">
+          <DevText :text="row.description" />
+        </template>
+      </CDataTable>
     </section>
   </div>
 </template>
@@ -136,67 +160,16 @@
     gap: var(--space-5);
   }
 
-  .api__table {
-    width: 100%;
-    font-size: var(--fs-sm);
-    border-collapse: collapse;
-  }
-
-  .api__table th {
-    padding: var(--d-cell-py) var(--d-cell-px);
-    font-family: var(--font-sans);
-    font-size: var(--d-text-meta);
-    font-weight: 700;
-    letter-spacing: var(--tracking-loose);
-    text-align: left;
-    text-transform: uppercase;
-    color: var(--fg-3);
-    background: var(--row-zebra);
-    border-bottom: var(--bw-hair) solid var(--border);
-  }
-
-  .api__table td {
-    padding: var(--d-cell-py) var(--d-cell-px);
-    overflow-wrap: anywhere;
-    line-height: 1.5;
-    color: var(--fg-2);
-    vertical-align: top;
-    border-top: var(--bw-hair) solid var(--line);
-  }
-
-  .api__mono {
+  /* Code in the table wraps anywhere: a long type stays in its column. */
+  .api__code {
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
-    white-space: nowrap;
-  }
-
-  .api__muted {
+    overflow-wrap: anywhere;
     color: var(--fg-3);
   }
 
-  /* Phone: four columns do not fit, so each prop becomes a stacked block. */
-  @media (max-width: 767px) {
-    .api__table,
-    .api__table tbody,
-    .api__table tr,
-    .api__table td {
-      display: block;
-    }
-
-    .api__table thead {
-      display: none;
-    }
-
-    .api__table tr {
-      padding: var(--space-3) 0;
-      border-bottom: var(--bw-hair) solid var(--border);
-    }
-
-    .api__table td {
-      padding: 2px 0;
-      white-space: normal;
-      border: none;
-    }
+  .api__code--name {
+    color: var(--fg-1);
   }
 
   .api__type {
