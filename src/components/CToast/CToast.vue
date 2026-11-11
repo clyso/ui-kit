@@ -42,6 +42,7 @@
     /** How far the work has got, 0 to 100: a bar along the foot, no timer. */
     progress?: number;
 
+    /** Shows a × that closes the toast; off for one that closes itself when the work ends. */
     closable?: boolean;
 
     /** Accessible name of the close button. */
@@ -161,7 +162,10 @@
 <template>
   <div
     class="c-toast"
-    :class="[`c-toast--${type}`]"
+    :class="[
+      `c-toast--${type}`,
+      { 'c-toast--line': !description && !meta && !actions?.length },
+    ]"
     :role="type === 'error' ? 'alert' : undefined"
     @pointerenter="hovered = true"
     @pointerleave="hovered = false"
@@ -256,8 +260,10 @@
     box-sizing: border-box;
     width: 100%;
     max-width: 400px;
-    padding: var(--d-cell-py, 12px) 8px var(--d-cell-py, 12px)
-      var(--d-cell-px, 14px);
+    /* A message, not a row: its room does not follow the density, and one
+       line still makes a toast, not a strip. */
+    min-height: 56px;
+    padding: 14px 8px 14px 14px;
     overflow: hidden;
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
@@ -329,6 +335,20 @@
   .c-toast__close {
     flex: none;
     margin-top: -4px;
+  }
+
+  /* A title alone sits in the middle of the toast, its icon and × beside it. */
+  .c-toast--line {
+    align-items: center;
+  }
+
+  .c-toast--line .c-toast__title {
+    margin-bottom: 0;
+  }
+
+  .c-toast--line .c-toast__icon,
+  .c-toast--line .c-toast__close {
+    margin-top: 0;
   }
 
   /* Along the bottom edge: the work's progress, or the time left in the

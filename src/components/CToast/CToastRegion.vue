@@ -1,11 +1,49 @@
 <script setup lang="ts">
+  import { onBeforeUnmount, onMounted, ref } from 'vue';
   import { removeToast, toasts } from '../../composables/toastStore';
   import CToast from './CToast.vue';
+
+  // The stack hangs 12 px under the page's header while the header is in
+  // view, and 12 px under the window's top once it has scrolled away: a
+  // fixed offset left a gap where the header used to be.
+  const GAP = 12;
+  const top = ref<number | null>(null);
+  let frame = 0;
+
+  function place(): void {
+    frame = 0;
+
+    const header = document.querySelector('.c-layout__header');
+
+    top.value = header
+      ? Math.max(0, header.getBoundingClientRect().bottom) + GAP
+      : null;
+  }
+
+  function schedule(): void {
+    frame ||= requestAnimationFrame(place);
+  }
+
+  onMounted(() => {
+    place();
+    window.addEventListener('scroll', schedule, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener('resize', schedule, { passive: true });
+  });
+
+  onBeforeUnmount(() => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener('scroll', schedule, { capture: true });
+    window.removeEventListener('resize', schedule);
+  });
 </script>
 
 <template>
   <div
     class="c-toast-region"
+    :style="top === null ? undefined : { top: `${top}px` }"
     aria-live="polite"
     aria-relevant="additions"
   >
@@ -23,7 +61,8 @@
 </template>
 
 <style scoped>
-  /* Top right under the header, never over it; full width on a phone. */
+  /* Top right under the header, never over it; full width on a phone.
+     Without a CLayout header, `--toast-top` places it. */
   .c-toast-region {
     position: fixed;
     inset: var(--toast-top) 12px auto auto;

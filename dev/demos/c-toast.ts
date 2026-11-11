@@ -64,5 +64,22 @@ export const cToastDemo: ComponentDemo = {
         },
       ],
     },
+    {
+      title: 'One line',
+      description:
+        'A title alone still makes a toast: it keeps a minimum height of 56 px, the line, the icon and the × in its middle. The room in a toast does not follow the density, since it is a message, not a row.',
+      items: [
+        {
+          props: { type: 'success', title: 'Settings saved', duration: 0 },
+        },
+        {
+          props: {
+            type: 'info',
+            title: 'Copied to the clipboard',
+            duration: 0,
+          },
+        },
+      ],
+    },
   ],
 };
