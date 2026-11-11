@@ -69,6 +69,11 @@ export interface ComponentDemo {
    */
   playgroundStyle?: string;
   /**
+   * Props the playground's code writes as a name rather than their value,
+   * for data too long to read there: `{ rows: 'buckets' }`.
+   */
+  playgroundNames?: Record<string, string>;
+  /**
    * The control a wrapper is shown around, in its default slot: the input
    * inside a field.
    */

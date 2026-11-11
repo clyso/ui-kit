@@ -42,5 +42,18 @@ if (preview) {
     .use(router)
     .mount('#app');
 } else {
+  // Applied once: the user's own pick, stored, wins on the next reload.
+  if (theme || density) {
+    params.delete('theme');
+    params.delete('density');
+    const query = params.toString();
+
+    history.replaceState(
+      history.state,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
+    );
+  }
+
   createApp(App).use(createDemoRouter()).mount('#app');
 }

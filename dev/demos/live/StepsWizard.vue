@@ -12,7 +12,7 @@
         title: 'Connect source',
         description: 'Frankfurt, its endpoint and key',
       },
-      { title: 'Scan buckets', description: '1,847 buckets · 412 K objects' },
+      { title: 'Scan buckets', description: '1,847 buckets · 412 K objects' },
       { title: 'Map targets', description: 'A target for each bucket' },
       { title: 'Review', description: 'Check the plan before it runs' },
       { title: 'Start migration', description: 'Runs in the background' },
@@ -21,6 +21,11 @@
   function next(): void {
     current.value = Math.min(current.value + 1, 4);
     reached.value = Math.max(reached.value, current.value);
+    failed.value = false;
+  }
+
+  function back(): void {
+    current.value -= 1;
     failed.value = false;
   }
 </script>
@@ -38,7 +43,7 @@
     <div class="steps-wizard__actions">
       <CButton
         :disabled="current === 0"
-        @click="current -= 1"
+        @click="back"
         >Back</CButton
       >
       <CButton @click="failed = !failed">{{

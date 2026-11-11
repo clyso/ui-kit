@@ -22,7 +22,7 @@
       >Search clusters</CButton
     >
     <span class="palette-demo__note">
-      or press ⌘K (Ctrl+K). You are in <b>{{ name }}</b
+      You are in <b>{{ name }}</b
       >.
     </span>
   </div>
@@ -32,6 +32,7 @@
     v-model="cluster"
     :options="CLUSTERS"
     placeholder="Search clusters or cities"
+    :hotkey="false"
   />
 </template>
 

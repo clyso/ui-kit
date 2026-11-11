@@ -1,15 +1,17 @@
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue';
   import {
-    CCollapseTransition,
+    CAccordion,
+    CAccordionItem,
+    CAnchor,
     CField,
-    CIcon,
     CInput,
     CSwitch,
     useDensity,
     useTheme,
   } from '../../src';
-  import { API, defaultState, parseDefault } from '../api';
+  import { API, defaultState, isDefault } from '../api';
+  import { displayName, slugOf } from '../names';
   import { DEMOS } from '../registry';
   import { buildSnippet, sourceCode } from '../snippet';
   import type { DemoItem } from '../types';
@@ -22,6 +24,34 @@
   const props = defineProps<{ name: string }>();
 
   const demo = computed(() => DEMOS[props.name]);
+
+  // The page's sections, for the list beside it.
+  const sections = computed(() => {
+    const page = demo.value;
+
+    if (!page) {
+      return [];
+    }
+
+    return [
+      ...(page.playground !== false
+        ? [{ id: 'playground', title: 'Playground' }]
+        : []),
+      ...(page.frames ?? []).map((frame) => ({
+        id: slugOf(frame.title),
+        title: frame.title,
+      })),
+      ...page.examples.map((example) => ({
+        id: slugOf(example.title),
+        title: example.title,
+      })),
+      { id: 'api', title: 'API' },
+      ...(page.parts ?? []).map((part) => ({
+        id: slugOf(part),
+        title: displayName(part),
+      })),
+    ];
+  });
   const api = computed(() => API[props.name]);
 
   function initialState(name: string): Record<string, unknown> {
@@ -40,11 +70,11 @@
         ([name, value]) =>
           value !== undefined &&
           value !== '' &&
-          value !==
-            parseDefault(
-              api.value?.props.find((prop) => prop.name === name)?.default ??
-                null,
-            ),
+          !isDefault(
+            value,
+            api.value?.props.find((prop) => prop.name === name)?.default ??
+              null,
+          ),
       ),
     );
     const params = new URLSearchParams(playgroundFrame.value?.query ?? '');
@@ -204,6 +234,7 @@
       children:
         controlCode() ?? demo.value?.slotCode ?? playgroundChildren.value,
       slots: playgroundSlots.value,
+      names: demo.value?.playgroundNames,
     }),
   );
 
@@ -236,251 +267,330 @@
     v-if="demo && api"
     class="page"
   >
-    <header class="page__head">
-      <h1 class="page__title">{{ demo.name }}</h1>
-      <p class="page__summary">
-        <DevText :text="demo.summary" />
-      </p>
-    </header>
+    <div class="page__body">
+      <header class="page__head">
+        <h1 class="page__title">{{ displayName(demo.name) }}</h1>
+        <code class="page__code-name">{{ demo.name }}</code>
+        <p class="page__summary">
+          <DevText :text="demo.summary" />
+        </p>
+      </header>
 
-    <DemoCard
-      v-if="demo.playground !== false"
-      title="Playground"
-      :code="snippet"
-      open-code
-    >
-      <div
-        v-if="playgroundFrame"
-        class="page__frame-wrap"
+      <DemoCard
+        v-if="demo.playground !== false"
+        id="playground"
+        tabindex="-1"
+        title="Playground"
+        :code="snippet"
+        open-code
       >
-        <iframe
-          class="page__frame"
-          title="Playground"
-          :src="frameSrc(playgroundQuery)"
-          :style="{
-            width: playgroundFrame.width
-              ? `${playgroundFrame.width}px`
-              : '100%',
-            height: `${playgroundFrame.height}px`,
-          }"
-        ></iframe>
-      </div>
-
-      <div
-        v-else
-        class="page__playground"
-        :style="demo.playgroundStyle"
-      >
-        <component
-          :is="demo.scene"
-          v-if="demo.scene"
-          v-bind="playgroundBindings"
-          :text="playgroundChildren"
-        />
-        <component
-          :is="demo.component"
-          v-else
-          v-bind="playgroundBindings"
-        >
-          <template
-            v-if="playgroundSlots.includes('icon')"
-            #icon
-          >
-            <IconStar />
-          </template>
-
-          <component
-            :is="demo.control.component"
-            v-if="demo.control"
-            v-bind="controlBindings(undefined, 'playground')"
-          />
-          <template v-else>{{ playgroundChildren }}</template>
-        </component>
-      </div>
-
-      <template #footer>
         <div
-          class="page__controls"
-          :class="{ 'page__controls--open': showControls }"
+          v-if="playgroundFrame"
+          class="page__frame-wrap"
         >
-          <button
-            type="button"
-            class="page__controls-toggle"
-            aria-controls="playground-controls"
-            :aria-expanded="showControls"
-            @click="toggleControls"
-          >
-            <CIcon
-              class="page__controls-chevron"
-              name="chevron-right"
-            />
-            Props
-            <span class="page__controls-count">{{ panelProps.length }}</span>
-          </button>
-
-          <CCollapseTransition :show="showControls">
-            <div
-              id="playground-controls"
-              class="page__panel"
-            >
-              <div class="page__slots">
-                <CField
-                  v-if="hasSlot('default') && demo.children !== undefined"
-                  class="page__slot"
-                >
-                  <template #label>
-                    default <span class="page__slot-kind">slot</span>
-                  </template>
-
-                  <CInput
-                    v-model="children"
-                    size="sm"
-                  />
-                </CField>
-
-                <CField
-                  v-if="hasSlot('icon')"
-                  class="page__slot"
-                >
-                  <template #label>
-                    icon <span class="page__slot-kind">slot</span>
-                  </template>
-
-                  <CSwitch
-                    v-model="withIcon"
-                    class="page__slot-switch"
-                  />
-                </CField>
-              </div>
-
-              <PropsPanel
-                v-model="state"
-                :props="panelProps"
-              />
-            </div>
-          </CCollapseTransition>
+          <iframe
+            class="page__frame"
+            title="Playground"
+            :src="frameSrc(playgroundQuery)"
+            :style="{
+              width: playgroundFrame.width
+                ? `${playgroundFrame.width}px`
+                : '100%',
+              height: `${playgroundFrame.height}px`,
+            }"
+          ></iframe>
         </div>
-      </template>
-    </DemoCard>
 
-    <DemoCard
-      v-for="frame in demo.frames ?? []"
-      :key="frame.title"
-      :title="frame.title"
-      :description="frame.description"
-    >
-      <div class="page__frame-wrap">
-        <iframe
-          :key="`${theme}-${density}`"
-          class="page__frame"
-          :title="frame.title"
-          :src="frameSrc(frame.query)"
-          :style="{
-            width: frame.width ? `${frame.width}px` : '100%',
-            height: `${frame.height}px`,
-          }"
-        ></iframe>
-      </div>
-    </DemoCard>
-
-    <DemoCard
-      v-for="example in demo.examples"
-      :key="example.title"
-      :title="example.title"
-      :description="example.description"
-      :code="
-        example.live
-          ? sourceCode(example.live.source)
-          : exampleCode(example.items)
-      "
-      :align-top="example.alignTop"
-    >
-      <component
-        :is="example.live.component"
-        v-if="example.live"
-      />
-
-      <div
-        v-for="(item, index) in example.items"
-        :key="index"
-        class="page__item"
-        :class="{ 'page__item--block': item.props?.block }"
-      >
-        <span
-          class="page__context"
-          :style="item.context?.style"
+        <div
+          v-else
+          class="page__playground"
+          :style="demo.playgroundStyle"
         >
+          <component
+            :is="demo.scene"
+            v-if="demo.scene"
+            v-bind="playgroundBindings"
+            :text="playgroundChildren"
+          />
           <component
             :is="demo.component"
-            v-bind="withModel(item.props, `${example.title}-${index}`, name)"
+            v-else
+            v-bind="playgroundBindings"
           >
             <template
-              v-if="item.slots?.includes('icon')"
+              v-if="playgroundSlots.includes('icon')"
               #icon
             >
               <IconStar />
             </template>
 
-            <template
-              v-for="(text, slot) in item.slotText"
-              :key="slot"
-              #[slot]
-              >{{ text }}</template
-            >
-
-            <template
-              v-for="(content, slot) in item.slotContent"
-              :key="slot"
-              #[slot]
-            >
-              <component :is="content.render" />
-            </template>
-
             <component
               :is="demo.control.component"
               v-if="demo.control"
-              v-bind="
-                controlBindings(item, `${example.title}-${index}-control`)
-              "
+              v-bind="controlBindings(undefined, 'playground')"
             />
-            <template v-else>{{ item.children }}</template>
+            <template v-else>{{ playgroundChildren }}</template>
           </component>
+        </div>
 
-          <template v-if="item.context?.text">{{ item.context.text }}</template>
-        </span>
+        <template #footer>
+          <div
+            class="page__controls"
+            :class="{ 'page__controls--open': showControls }"
+          >
+            <CAccordion
+              class="page__controls-accordion"
+              :model-value="showControls ? ['props'] : []"
+              @update:model-value="toggleControls"
+            >
+              <CAccordionItem
+                name="props"
+                title="Props"
+                :extra="String(panelProps.length)"
+              >
+                <div
+                  id="playground-controls"
+                  class="page__panel"
+                >
+                  <div class="page__slots">
+                    <CField
+                      v-if="hasSlot('default') && demo.children !== undefined"
+                      class="page__slot"
+                    >
+                      <template #label>
+                        default <span class="page__slot-kind">slot</span>
+                      </template>
 
-        <span
-          v-if="item.label"
-          class="page__item-label"
-          >{{ item.label }}</span
+                      <CInput
+                        v-model="children"
+                        size="sm"
+                      />
+                    </CField>
+
+                    <CField
+                      v-if="hasSlot('icon')"
+                      class="page__slot"
+                    >
+                      <template #label>
+                        icon <span class="page__slot-kind">slot</span>
+                      </template>
+
+                      <CSwitch
+                        v-model="withIcon"
+                        class="page__slot-switch"
+                      />
+                    </CField>
+                  </div>
+
+                  <PropsPanel
+                    v-model="state"
+                    :props="panelProps"
+                  />
+                </div>
+              </CAccordionItem>
+            </CAccordion>
+          </div>
+        </template>
+      </DemoCard>
+
+      <DemoCard
+        v-for="frame in demo.frames ?? []"
+        :id="slugOf(frame.title)"
+        :key="frame.title"
+        tabindex="-1"
+        :title="frame.title"
+        :description="frame.description"
+      >
+        <div class="page__frame-wrap">
+          <iframe
+            :key="`${theme}-${density}`"
+            class="page__frame"
+            :title="frame.title"
+            :src="frameSrc(frame.query)"
+            :style="{
+              width: frame.width ? `${frame.width}px` : '100%',
+              height: `${frame.height}px`,
+            }"
+          ></iframe>
+        </div>
+      </DemoCard>
+
+      <DemoCard
+        v-for="example in demo.examples"
+        :id="slugOf(example.title)"
+        :key="example.title"
+        tabindex="-1"
+        :title="example.title"
+        :description="example.description"
+        :code="
+          example.live
+            ? sourceCode(example.live.source)
+            : exampleCode(example.items)
+        "
+        :align-top="example.alignTop"
+      >
+        <component
+          :is="example.live.component"
+          v-if="example.live"
+        />
+
+        <div
+          v-for="(item, index) in example.items"
+          :key="index"
+          class="page__item"
+          :class="{ 'page__item--block': item.props?.block }"
         >
-      </div>
-    </DemoCard>
+          <span
+            class="page__context"
+            :style="item.context?.style"
+          >
+            <component
+              :is="demo.component"
+              v-bind="withModel(item.props, `${example.title}-${index}`, name)"
+            >
+              <template
+                v-if="item.slots?.includes('icon')"
+                #icon
+              >
+                <IconStar />
+              </template>
 
-    <section class="page__api">
-      <h2 class="page__api-title">API</h2>
-      <ApiTable :api="api" />
-    </section>
+              <template
+                v-for="(text, slot) in item.slotText"
+                :key="slot"
+                #[slot]
+                >{{ text }}</template
+              >
 
-    <section
-      v-for="part in demo?.parts ?? []"
-      :key="part"
-      class="page__api"
-    >
-      <h2 class="page__api-title">{{ part }}</h2>
-      <ApiTable
-        v-if="API[part]"
-        :api="API[part]!"
+              <template
+                v-for="(content, slot) in item.slotContent"
+                :key="slot"
+                #[slot]
+              >
+                <component :is="content.render" />
+              </template>
+
+              <component
+                :is="demo.control.component"
+                v-if="demo.control"
+                v-bind="
+                  controlBindings(item, `${example.title}-${index}-control`)
+                "
+              />
+              <template v-else>{{ item.children }}</template>
+            </component>
+
+            <template v-if="item.context?.text">{{
+              item.context.text
+            }}</template>
+          </span>
+
+          <span
+            v-if="item.label"
+            class="page__item-label"
+            >{{ item.label }}</span
+          >
+        </div>
+      </DemoCard>
+
+      <section class="page__api">
+        <h2
+          id="api"
+          class="page__api-title"
+          tabindex="-1"
+        >
+          API
+        </h2>
+        <ApiTable :api="api" />
+      </section>
+
+      <section
+        v-for="part in demo?.parts ?? []"
+        :key="part"
+        class="page__api"
+      >
+        <h2
+          :id="slugOf(part)"
+          class="page__api-title"
+          tabindex="-1"
+        >
+          {{ displayName(part) }}
+          <code class="page__code-name">{{ part }}</code>
+        </h2>
+        <ApiTable
+          v-if="API[part]"
+          :api="API[part]!"
+        />
+      </section>
+    </div>
+
+    <aside class="page__aside">
+      <CAnchor
+        :items="sections"
+        :offset="24"
+        :hash="false"
       />
-    </section>
+    </aside>
   </article>
 </template>
 
 <style scoped>
+  /* The page and, beside it, the list of its sections. */
   .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 184px;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .page__body {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .page__body :is([id]) {
+    scroll-margin-top: var(--space-6);
+    outline: none;
+  }
+
+  .page__aside {
+    position: sticky;
+    top: var(--space-6);
+    max-height: calc(100vh - var(--space-8));
+    overflow-y: auto;
+  }
+
+  .page__code-name {
+    display: block;
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    color: var(--fg-3);
+  }
+
+  .page__api-title .page__code-name {
+    display: inline;
+    margin-left: var(--space-2);
+  }
+
+  /* On a phone the header stays: a section lands under it. */
+  @media (max-width: 767px) {
+    .page__body :is([id]) {
+      scroll-margin-top: calc(var(--header-h) + var(--space-4));
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .page__aside {
+      display: none;
+    }
   }
 
   .page__title {
@@ -505,47 +615,15 @@
     border-radius: 0 0 var(--card-radius) var(--card-radius);
   }
 
-  .page__controls-toggle {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    width: 100%;
-    padding: var(--space-3) var(--space-5);
-    font-family: var(--font-sans);
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--fg-2);
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    border-radius: inherit;
+  /* The card's foot: no frame of its own, the panel as wide as the card. */
+  .page__controls-accordion {
+    --accordion-frame: none;
+    --accordion-bg: transparent;
+    --accordion-radius: 0;
   }
 
-  .page__controls-toggle:hover {
-    color: var(--fg-1);
-  }
-
-  .page__controls-toggle:focus-visible {
-    outline: none;
-    box-shadow: var(--ring-in);
-  }
-
-  .page__controls-chevron {
-    --icon-size: 14px;
-
-    transition: transform var(--dur-base) var(--ease-out-soft);
-  }
-
-  .page__controls--open .page__controls-chevron {
-    transform: rotate(90deg);
-  }
-
-  .page__controls-count {
-    font-family: var(--font-mono);
-    font-weight: 400;
-    color: var(--fg-3);
+  .page__controls-accordion :deep(.c-accordion-item__body) {
+    padding: 0;
   }
 
   .page__panel {

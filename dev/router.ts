@@ -9,7 +9,14 @@ function readHash(): string {
 export const route = ref(readHash());
 
 window.addEventListener('hashchange', () => {
-  route.value = readHash();
+  const next = readHash();
+
+  // Another page opens at its top, not at the scroll the last one left.
+  if (next !== route.value) {
+    window.scrollTo(0, 0);
+  }
+
+  route.value = next;
 });
 
 export function navigate(name: string): void {

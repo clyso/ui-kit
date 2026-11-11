@@ -67,6 +67,10 @@ export function parseDefault(value: string | null): unknown {
   }
 }
 
+export function isDefault(value: unknown, declared: string | null): boolean {
+  return JSON.stringify(value) === JSON.stringify(parseDefault(declared));
+}
+
 export function defaultState(name: string): Record<string, unknown> {
   const state: Record<string, unknown> = {};
 
@@ -83,6 +87,8 @@ export function defaultState(name: string): Record<string, unknown> {
 
 export type ControlKind = 'select' | 'switch' | 'number' | 'text' | 'none';
 
+const OBJECT_TYPES = new Set(['TableSort']);
+
 export function controlKind(prop: PropMeta): ControlKind {
   if (prop.values) {
     return 'select';
@@ -90,10 +96,21 @@ export function controlKind(prop: PropMeta): ControlKind {
 
   // A list or an object has no field to type it in; the examples show it.
   const members = prop.type.split('|').map((part) => part.trim());
+  // Named types that are objects; `null` beside one adds nothing to type.
   const isStructure = (part: string) =>
-    part.endsWith('[]') || part.startsWith('{') || part.startsWith('Record<');
+    part === 'null' ||
+    OBJECT_TYPES.has(part) ||
+    part.endsWith('[]') ||
+    part.startsWith('{') ||
+    part.startsWith('Record<') ||
+    part.startsWith('Partial<');
 
-  if (members.every(isStructure)) {
+  // A function (a check, a message) cannot be typed in a field either.
+  if (
+    members.every(isStructure) ||
+    prop.type.includes('=>') ||
+    prop.type.trim().endsWith('[]')
+  ) {
     return 'none';
   }
 

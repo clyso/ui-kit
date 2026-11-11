@@ -1,7 +1,7 @@
 // Turns the current control state back into the markup a consumer would write.
 // Only values that differ from the default appear, so the snippet reads like
 // something a person would type rather than a dump of every prop.
-import { parseDefault, type PropMeta } from './api';
+import { isDefault, type PropMeta } from './api';
 
 function attribute(prop: PropMeta, value: unknown): string | null {
   if (value === undefined || value === '') {
@@ -83,6 +83,8 @@ export interface SnippetInput {
   slots?: string[];
   /** Named slots filled with text. */
   slotText?: Record<string, string>;
+  /** Props written as a name, not their value: `:rows="buckets"`. */
+  names?: Record<string, string>;
 }
 
 export function buildSnippet({
@@ -92,10 +94,15 @@ export function buildSnippet({
   children,
   slots = [],
   slotText = {},
+  names = {},
 }: SnippetInput): string {
   const attributes = props
-    .filter((prop) => state[prop.name] !== parseDefault(prop.default))
-    .map((prop) => attribute(prop, state[prop.name]))
+    .filter((prop) => !isDefault(state[prop.name], prop.default))
+    .map((prop) =>
+      prop.name in names
+        ? `:${prop.name}="${names[prop.name]}"`
+        : attribute(prop, state[prop.name]),
+    )
     .filter((attr): attr is string => attr !== null);
 
   const inner = [
