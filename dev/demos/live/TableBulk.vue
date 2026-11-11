@@ -1,6 +1,12 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CButton, CDataTable, CTag, type TableColumn } from '../../../src';
+  import {
+    CBadge,
+    CButton,
+    CDataTable,
+    CTag,
+    type TableColumn,
+  } from '../../../src';
   import { BUCKETS, STATUS_TAGS, formatSize, type Bucket } from '../table-data';
 
   const rows = ref<Bucket[]>([...BUCKETS]);
@@ -48,23 +54,36 @@
     <!-- Actions on the selected rows on the left, disabled while none is
          selected, so nothing moves when one is. The list's own on the right. -->
     <div class="table-bulk__bar">
-      <CButton
-        size="sm"
-        icon="pause"
-        :disabled="pausable.length === 0"
-        @click="pause"
+      <!-- The count an action would touch, on its corner: none while 0. -->
+      <CBadge
+        :value="pausable.length"
+        type="neutral"
       >
-        Pause{{ pausable.length ? ` ${pausable.length}` : '' }}
-      </CButton>
-      <CButton
-        size="sm"
-        variant="danger-outline"
-        icon="trash"
-        :disabled="picked.length === 0"
-        @click="remove"
+        <CButton
+          size="sm"
+          icon="pause"
+          :disabled="pausable.length === 0"
+          :aria-label="pausable.length ? `Pause ${pausable.length}` : undefined"
+          @click="pause"
+        >
+          Pause
+        </CButton>
+      </CBadge>
+      <CBadge
+        :value="picked.length"
+        type="neutral"
       >
-        Delete{{ picked.length ? ` ${picked.length}` : '' }}
-      </CButton>
+        <CButton
+          size="sm"
+          variant="danger-outline"
+          icon="trash"
+          :disabled="picked.length === 0"
+          :aria-label="picked.length ? `Delete ${picked.length}` : undefined"
+          @click="remove"
+        >
+          Delete
+        </CButton>
+      </CBadge>
       <CButton
         v-if="picked.length"
         size="sm"
@@ -114,11 +133,13 @@
     width: 100%;
   }
 
+  /* Room above and between for the counts on the buttons' corners. */
   .table-bulk__bar {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: var(--space-3);
     align-items: center;
+    padding-top: var(--space-2);
   }
 
   .table-bulk__add {

@@ -120,6 +120,14 @@
        */
       density?: 'compact' | 'cozy' | 'comfortable';
 
+      /**
+       * How big the empty, nothing-matching and failed results are. `auto`
+       * follows the table's width: `sm` in a narrow table (a card, a drawer),
+       * `md` in a wider one. `lg` for a table that is the whole page: its
+       * empty and failed results get the illustrations.
+       */
+      resultSize?: 'auto' | 'sm' | 'md' | 'lg';
+
       /** The header checkbox's name for a screen reader. */
       selectAllLabel?: string;
 
@@ -169,6 +177,7 @@
       rowExpandable: undefined,
       single: false,
       density: undefined,
+      resultSize: 'auto',
       selectAllLabel: 'Select all rows',
       selectRowLabel: (name: string) => `Select ${name}`,
       openRowLabel: (name: string) => `Open ${name}`,
@@ -212,16 +221,21 @@
 
   defineSlots<
     {
-      /** Shown when there are no rows and nothing narrows them: what is missing and how to add the first one. */
-      empty?: () => unknown;
+      /**
+       * Shown when there are no rows and nothing narrows them: what is
+       * missing and how to add the first one. `size` is the result's size
+       * the table would use (`result-size`), for a `CResult` of your own.
+       */
+      empty?: (props: { size: 'sm' | 'md' | 'lg' }) => unknown;
       /** Shown when `filtered` hides every row: repeat the filters, offer to clear them. */
-      'no-results'?: () => unknown;
+      'no-results'?: (props: { size: 'sm' | 'md' | 'lg' }) => unknown;
       /** What a row opens to, under it, as wide as the table's frame. */
       expanded?: (props: { row: Row; collapse: () => void }) => unknown;
       /** Shown on `error`: what failed and why. */
       error?: (props: {
         message: string | undefined;
         retry: () => void;
+        size: 'sm' | 'md' | 'lg';
       }) => unknown;
     } & {
       /**
@@ -627,6 +641,19 @@
   // its columns are wider than the frame.
   const viewWidth = ref(0);
 
+  // A result as big as the room the table gives it.
+  const NARROW = 480;
+  const shownResultSize = computed(() =>
+    props.resultSize === 'auto'
+      ? viewWidth.value > 0 && viewWidth.value < NARROW
+        ? 'sm'
+        : 'md'
+      : props.resultSize,
+  );
+  const resultButtonSize = computed(() =>
+    shownResultSize.value === 'sm' ? 'sm' : 'md',
+  );
+
   function measureScroll(): void {
     const box = scroller.value;
 
@@ -1002,16 +1029,20 @@
                     name="error"
                     :message="errorMessage"
                     :retry="retry"
+                    :size="shownResultSize"
                   >
                     <CResult
-                      size="sm"
+                      :size="shownResultSize"
                       type="error"
+                      :illustration="
+                        shownResultSize === 'lg' ? 'error' : undefined
+                      "
                       :title="errorTitle"
                       :description="errorMessage"
                     >
                       <template #actions>
                         <CButton
-                          size="sm"
+                          :size="resultButtonSize"
                           icon="refresh"
                           @click="retry"
                           >{{ retryLabel }}</CButton
@@ -1021,9 +1052,12 @@
                   </slot>
                 </template>
                 <template v-else-if="state === 'no-results'">
-                  <slot name="no-results">
+                  <slot
+                    name="no-results"
+                    :size="shownResultSize"
+                  >
                     <CResult
-                      size="sm"
+                      :size="shownResultSize"
                       icon="filter"
                       :title="noResultsTitle"
                       :description="noResultsDescription"
@@ -1031,9 +1065,15 @@
                   </slot>
                 </template>
                 <template v-else>
-                  <slot name="empty">
+                  <slot
+                    name="empty"
+                    :size="shownResultSize"
+                  >
                     <CResult
-                      size="sm"
+                      :size="shownResultSize"
+                      :illustration="
+                        shownResultSize === 'lg' ? 'empty' : undefined
+                      "
                       :title="emptyTitle"
                     />
                   </slot>
@@ -1112,9 +1152,10 @@
     --icon-size: 11px;
     --icon-stroke: 2;
 
-    display: inline-flex;
+    display: flex;
     gap: 5px;
     align-items: center;
+    width: 100%;
     padding: 0;
     margin: 0;
     font: inherit;
@@ -1125,6 +1166,14 @@
     background: none;
     border: none;
     border-radius: var(--radius-sm);
+  }
+
+  .c-data-table__cell--right .c-data-table__sort {
+    justify-content: flex-end;
+  }
+
+  .c-data-table__cell--center .c-data-table__sort {
+    justify-content: center;
   }
 
   .c-data-table__sort:focus-visible {

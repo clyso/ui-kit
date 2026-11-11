@@ -56,16 +56,16 @@
       :error="shown === 'error' ? 'Production did not answer in 30 s.' : false"
       @retry="shown = 'loading'"
     >
-      <template #empty>
+      <template #empty="{ size }">
         <CResult
-          size="sm"
+          :size="size"
           icon="buckets"
           title="No buckets yet"
           description="A bucket holds the files of one app or team."
         >
           <template #actions>
             <CButton
-              size="sm"
+              :size="size === 'sm' ? 'sm' : 'md'"
               variant="primary"
               icon="add"
               >Add bucket</CButton
