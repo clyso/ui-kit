@@ -5,6 +5,7 @@ export * from './breadcrumbs';
 export * from './button';
 export * from './choice';
 export * from './code';
+export * from './date-time';
 export * from './dropdown';
 export * from './footer';
 export * from './icon';

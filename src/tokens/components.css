@@ -570,6 +570,29 @@
   --select-token-bg: var(--row-zebra);
   --select-token-fg: var(--fg-1);
   --select-token-shadow: none;
+  /* Date and time picker: today a ring, the picked day a fill, the
+     keyboard cursor a ring in the accent that shows on the fill too. */
+  --picker-cell-radius: var(--radius-sm);
+  --picker-cell-bg-hover: var(--dropdown-item-bg-hover);
+  --picker-cell-fg-hover: var(--fg-1);
+  --picker-cell-outline-hover: none;
+  --picker-selected-bg: var(--primary);
+  --picker-selected-fg: var(--on-primary);
+  --picker-today-ring: var(--bw-base) var(--input-border-hover);
+  --picker-cursor-ring: var(--bw-base) var(--accent);
+  --picker-out-fg: var(--fg-3);
+  --picker-out-opacity: 1;
+  --picker-disabled-fg: var(--fg-disabled);
+  --picker-week-fg: var(--fg-3);
+  --picker-sep: var(--dropdown-sep);
+  /* A range: the days between its ends tinted as a selected row. */
+  --picker-range-bg: var(--row-selected);
+  --picker-range-fg: var(--fg-1);
+  --picker-range-mark: 0 0 0 transparent;
+  --picker-preview-line: var(--input-border-hover);
+  --picker-range-sep: var(--fg-3);
+  /* The mask's rest of the pattern: a guide, fainter than a placeholder. */
+  --picker-mask-fg: var(--fg-disabled);
 
   --fld-label-fg: var(--fg-2);
   --fld-hint-fg: var(--fg-3);
@@ -1366,4 +1389,20 @@ body.color-scheme-hc,
   --bottom-bar-icon-fg: #ffffff;
   --bottom-bar-item-bg-press: var(--accent);
   --bottom-bar-item-bg-active: var(--accent);
+  --picker-cell-radius: 0;
+  --picker-cell-bg-hover: transparent;
+  --picker-cell-fg-hover: var(--accent);
+  --picker-cell-outline-hover: var(--bw-base) solid var(--accent);
+  --picker-today-ring: var(--bw-base) #ffffff;
+  --picker-cursor-ring: var(--bw-accent) var(--accent);
+  --picker-out-fg: #ffffff;
+  --picker-out-opacity: 0.55;
+  --picker-week-fg: var(--accent);
+  --picker-sep: #ffffff;
+  --picker-range-bg: transparent;
+  --picker-range-fg: var(--accent);
+  --picker-range-mark: inset 0 -2px 0 var(--accent);
+  --picker-preview-line: #ffffff;
+  --picker-range-sep: #ffffff;
+  --picker-mask-fg: rgba(255, 255, 255, 0.45);
 }

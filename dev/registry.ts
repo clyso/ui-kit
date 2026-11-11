@@ -38,6 +38,7 @@ import { cRadioDemo } from './demos/c-radio';
 import { cRadioGroupDemo } from './demos/c-radio-group';
 import { cSegmentedDemo } from './demos/c-segmented';
 import { cSelectDemo } from './demos/c-select';
+import { cDateTimePickerDemo } from './demos/c-date-time-picker';
 import { cTagInputDemo } from './demos/c-tag-input';
 import { cSwitchDemo } from './demos/c-switch';
 import { cDropdownDemo } from './demos/c-dropdown';
@@ -73,6 +74,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSegmented: cSegmentedDemo,
   CSelect: cSelectDemo,
   CTagInput: cTagInputDemo,
+  CDateTimePicker: cDateTimePickerDemo,
   CSwitch: cSwitchDemo,
   CTag: cTagDemo,
   CCard: cCardDemo,
@@ -249,6 +251,7 @@ const GROUPS: { title: string; names: string[] }[] = [
 
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
 const TO_REVIEW = new Set([
+  'CDateTimePicker',
   'CTagInput',
   'CTag',
   'CCard',

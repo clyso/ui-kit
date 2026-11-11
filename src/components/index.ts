@@ -15,6 +15,7 @@ export { default as CColumnPicker } from './CColumnPicker/CColumnPicker.vue';
 export { default as CCommandPalette } from './CCommandPalette/CCommandPalette.vue';
 export { default as CConfigProvider } from './CConfigProvider/CConfigProvider.vue';
 export { default as CDataTable } from './CDataTable/CDataTable.vue';
+export { default as CDateTimePicker } from './CDateTimePicker/CDateTimePicker.vue';
 export { default as CDensityPicker } from './CDensityPicker/CDensityPicker.vue';
 export { default as CDescriptionItem } from './CDescriptionItem/CDescriptionItem.vue';
 export { default as CDescriptionList } from './CDescriptionList/CDescriptionList.vue';
