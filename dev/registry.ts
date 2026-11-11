@@ -31,6 +31,7 @@ import { cAccordionDemo } from './demos/c-accordion';
 import { cStepsDemo } from './demos/c-steps';
 import { cThemePickerDemo } from './demos/c-theme-picker';
 import { cDensityPickerDemo } from './demos/c-density-picker';
+import { cAnchorDemo } from './demos/c-anchor';
 import { cCheckboxDemo } from './demos/c-checkbox';
 import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
 import { cRadioDemo } from './demos/c-radio';
@@ -95,6 +96,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSteps: cStepsDemo,
   CThemePicker: cThemePickerDemo,
   CDensityPicker: cDensityPickerDemo,
+  CAnchor: cAnchorDemo,
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
@@ -162,6 +164,7 @@ const GROUPS: { title: string; names: string[] }[] = [
   {
     title: 'Navigation',
     names: [
+      'CAnchor',
       'CBreadcrumbs',
       'CDropdown',
       'CTabs',
@@ -268,6 +271,7 @@ const TO_REVIEW = new Set([
   'CSteps',
   'CThemePicker',
   'CDensityPicker',
+  'CAnchor',
 ]);
 
 function item(name: string): MenuItem {

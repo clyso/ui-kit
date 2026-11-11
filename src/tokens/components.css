@@ -517,6 +517,13 @@
   --steps-current-title-fg: initial;
   --steps-current-weight: initial;
   --steps-text-fg: initial;
+  --anchor-rail: var(--bw-hair) solid var(--border);
+  --anchor-rail-w: 2px;
+  --anchor-fg: var(--fg-3);
+  --anchor-fg-hover: var(--fg-1);
+  --anchor-active: var(--primary);
+  --anchor-active-fg: var(--fg-1);
+  --anchor-active-weight: initial;
   --table-radius: var(--radius-md);
   --table-head-bg: color-mix(in oklab, var(--fg-1) 5%, transparent);
   --table-head-solid-bg: color-mix(in oklab, var(--fg-1) 5%, var(--card-bg));
@@ -819,6 +826,8 @@ body.color-scheme-dark,
   --steps-current-fg: var(--clyso-lime);
   --steps-hover-fg: var(--clyso-lime);
   --steps-title-on-fg: #ffffff;
+  --anchor-active: var(--clyso-lime);
+  --anchor-active-fg: #ffffff;
   --table-head-bg: rgba(0, 0, 0, 0.22);
   --table-head-solid-bg: color-mix(in oklab, var(--card-bg) 82%, #000000);
   --table-row-hover: var(--hover-overlay);
@@ -1268,6 +1277,13 @@ body.color-scheme-hc,
   --steps-current-title-fg: var(--accent);
   --steps-current-weight: 700;
   --steps-text-fg: #ffffff;
+  --anchor-rail: var(--bw-base) solid #ffffff;
+  --anchor-rail-w: 3px;
+  --anchor-fg: #ffffff;
+  --anchor-fg-hover: var(--accent);
+  --anchor-active: var(--accent);
+  --anchor-active-fg: var(--accent);
+  --anchor-active-weight: 700;
   --stat-go-fg-hover: var(--on-accent);
   --stat-go-bg-hover: var(--accent);
   --table-radius: 0;
