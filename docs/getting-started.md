@@ -75,7 +75,10 @@ to be installed) or `href`.
 - **`COMPONENTS.md`** lists every component with its props, events and slots,
   and every icon name. It is generated from the sources, so it is never out of
   date. Point your editor's assistant at it.
-- **The other guides**: [Themes and density](theming.md) and [Icons](icons.md).
+- **The other guides**: [The app shell](app-shell.md) (the frame every
+  console is built in), [Building a page](pages.md) (recipes for list, detail,
+  form and dashboard pages), [Themes and density](theming.md) and
+  [Icons](icons.md).
 
 ## Two Vue apps on one page
 

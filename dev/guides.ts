@@ -2,7 +2,7 @@ import { marked } from 'marked';
 
 // The guides are the markdown files in docs/, so the repository and the
 // playground show the same text. Order is the reading order.
-const ORDER = ['getting-started', 'theming', 'icons'];
+const ORDER = ['getting-started', 'app-shell', 'pages', 'theming', 'icons'];
 
 const files = import.meta.glob<string>('../docs/*.md', {
   query: '?raw',
