@@ -593,6 +593,10 @@
   --picker-range-sep: var(--fg-3);
   /* The mask's rest of the pattern: a guide, fainter than a placeholder. */
   --picker-mask-fg: var(--fg-disabled);
+  /* Scrollbars: thin, the thumb in the strong border, darker under the pointer. */
+  --scrollbar-fg: var(--border-strong);
+  --scrollbar-fg-hover: var(--fg-3);
+  --scrollbar-radius: 5px;
 
   --fld-label-fg: var(--fg-2);
   --fld-hint-fg: var(--fg-3);
@@ -1405,4 +1409,7 @@ body.color-scheme-hc,
   --picker-preview-line: #ffffff;
   --picker-range-sep: #ffffff;
   --picker-mask-fg: rgba(255, 255, 255, 0.45);
+  --scrollbar-fg: var(--accent);
+  --scrollbar-fg-hover: var(--accent);
+  --scrollbar-radius: 0;
 }

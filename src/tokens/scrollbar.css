@@ -1,0 +1,56 @@
+/*
+ * One scrollbar for every scroll area in an app, in every browser and OS, as
+ * the design system draws it: thin, a transparent track, the thumb in
+ * --scrollbar-fg and darker under the pointer; never the OS default, which
+ * on Windows is 17 px wide with arrow buttons. HC: a square yellow thumb.
+ *
+ * Firefox takes scrollbar-width and scrollbar-color. Chromium and Safari
+ * take ::-webkit-scrollbar, and a Chromium that knows both ignores the
+ * webkit rules once scrollbar-color is set, so there it is left at auto.
+ *
+ * A box that must hide its bar (a row of tabs) sets scrollbar-width: none
+ * and ::-webkit-scrollbar { display: none } on itself.
+ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-fg) transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+
+/* A 10 px gutter with the 6 px thumb in its middle: 2 px clear of the
+   box's edge on each side, and of its ends, so the bar never sticks to the
+   border. The clear part is a transparent border the background skips. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-track {
+  margin: 2px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-fg) padding-box;
+  border: 2px solid transparent;
+  border-radius: var(--scrollbar-radius);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-fg-hover) padding-box;
+  border: 2px solid transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}

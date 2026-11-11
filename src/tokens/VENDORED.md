@@ -120,6 +120,10 @@ in the Density section of `preview/spacing.html` (`density.html` was merged into
 used inline in `preview/_lib.css`. `density.css` is this library's transcription of that
 table, and the one token file that is edited by hand.
 
+## scrollbar.css — not vendored
+
+The design system's one scrollbar rule (its `_lib.css` SCROLLBAR block), as kit CSS: thin, a transparent track, the thumb in `--scrollbar-fg` from components.css, square and yellow in HC. Global on purpose: every scroll area of the app gets it, not only the kit's.
+
 ## components.css — not vendored
 
 Our own layer. Component tokens (`--btn-*`, `--inp-*`, `--fld-*`) derived from the semantic

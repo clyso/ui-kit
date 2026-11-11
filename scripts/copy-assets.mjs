@@ -16,6 +16,7 @@ const TARGETS = [
   ['src/tokens/theme-scopes.css', 'dist/tokens/theme-scopes.css'],
   ['src/tokens/density.css', 'dist/tokens/density.css'],
   ['src/tokens/components.css', 'dist/tokens/components.css'],
+  ['src/tokens/scrollbar.css', 'dist/tokens/scrollbar.css'],
   ['src/tokens/fonts.css', 'dist/tokens/fonts.css'],
   ['src/tokens/fonts', 'dist/tokens/fonts'],
   ['src/styles/index.css', 'dist/styles/index.css'],
