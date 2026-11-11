@@ -38,6 +38,7 @@ import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
 import { cRadioDemo } from './demos/c-radio';
 import { cRadioGroupDemo } from './demos/c-radio-group';
 import { cSegmentedDemo } from './demos/c-segmented';
+import { cSliderDemo } from './demos/c-slider';
 import { cSelectDemo } from './demos/c-select';
 import { cDateTimePickerDemo } from './demos/c-date-time-picker';
 import { cTagInputDemo } from './demos/c-tag-input';
@@ -73,6 +74,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CRadio: cRadioDemo,
   CRadioGroup: cRadioGroupDemo,
   CSegmented: cSegmentedDemo,
+  CSlider: cSliderDemo,
   CSelect: cSelectDemo,
   CTagInput: cTagInputDemo,
   CDateTimePicker: cDateTimePickerDemo,
@@ -254,6 +256,7 @@ const GROUPS: { title: string; names: string[] }[] = [
 
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
 const TO_REVIEW = new Set([
+  'CSlider',
   'CConfigProvider',
   'CDateTimePicker',
   'CTagInput',

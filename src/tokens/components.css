@@ -230,6 +230,16 @@
   --spinner-stroke: 4;
   --spinner-duration: 2s;
   --spinner-duration-reduced: 3s;
+
+  /* ── Slider ── */
+  --slider-thumb: 14px;
+  --slider-thumb-touch: 20px;
+  --slider-band-touch: 44px;
+  --slider-tick-w: 1px;
+  --slider-tick-h: 4px;
+  --slider-hover-halo: 4px;
+  /* The exact field beside a slider: room for a 4-digit value and − +. */
+  --slider-end-w: 128px;
 }
 
 /*
@@ -484,6 +494,28 @@
   --progress-label-fg: initial;
   --progress-note-fg: initial;
   --progress-sheen-opacity: initial;
+  --slider-rail-h: 4px;
+  --slider-rail-radius: 2px;
+  --slider-rail-bg: var(--track-bg);
+  --slider-rail-ring: none;
+  --slider-fill: var(--clyso-olive);
+  --slider-thumb-bg: var(--clyso-olive);
+  --slider-thumb-radius: 50%;
+  --slider-thumb-ring: 0 0 0 0 transparent;
+  /* Hover and focus are one halo at two strengths: a border on a 14 px
+     thumb reads as a change of size, not of state. */
+  --slider-hover-ring: 0 0 0 var(--slider-hover-halo)
+    color-mix(in oklab, var(--clyso-olive) 24%, transparent);
+  --slider-error: var(--error);
+  --slider-invalid-fill: var(--slider-error);
+  --slider-invalid-thumb-bg: var(--slider-error);
+  --slider-invalid-thumb-ring: var(--slider-thumb-ring);
+  --slider-disabled-fill: var(--fg-disabled);
+  --slider-disabled-thumb-bg: var(--fg-disabled);
+  --slider-disabled-thumb-ring: 0 0 0 0 transparent;
+  --slider-disabled-rail-ring: none;
+  --slider-tick: var(--border);
+  --slider-scale-fg: var(--fg-3);
   --spark-neutral: var(--fg-2);
   --spark-good: var(--lag-good-ink);
   --spark-good-fill: var(--clyso-olive);
@@ -1278,6 +1310,31 @@ body.color-scheme-hc,
   --progress-label-fg: #ffffff;
   --progress-note-fg: #ffffff;
   --progress-sheen-opacity: 0;
+  /* A square thumb on a ruled track; no halo (there is no tint to mix one
+     from), so hover adds a yellow ring outside the thumb's own. */
+  --slider-rail-h: 6px;
+  --slider-rail-radius: 0;
+  --slider-rail-bg: transparent;
+  --slider-rail-ring: inset 0 0 0 var(--bw-base) #ffffff;
+  --slider-fill: var(--accent);
+  --slider-thumb-bg: var(--accent);
+  --slider-thumb-radius: 0;
+  --slider-thumb-ring: 0 0 0 var(--bw-base) var(--bg);
+  --slider-hover-ring:
+    0 0 0 var(--bw-base) var(--bg), 0 0 0 var(--slider-hover-halo) var(--accent);
+  --slider-disabled-fill: transparent;
+  /* --error is the accent's yellow here: an invalid thumb is hollow in a
+     double frame instead, as HC marks an error on a field. */
+  --slider-invalid-fill: var(--accent);
+  --slider-invalid-thumb-bg: var(--bg);
+  --slider-invalid-thumb-ring:
+    0 0 0 var(--bw-base) var(--error), 0 0 0 calc(var(--bw-base) * 2) var(--bg),
+    0 0 0 calc(var(--bw-base) * 3) var(--error);
+  --slider-disabled-thumb-bg: var(--bg);
+  --slider-disabled-thumb-ring: 0 0 0 var(--bw-base) var(--fg-disabled);
+  --slider-disabled-rail-ring: inset 0 0 0 var(--bw-base) var(--fg-disabled);
+  --slider-tick: #ffffff;
+  --slider-scale-fg: #ffffff;
   --spark-neutral: #ffffff;
   --spark-good: #ffffff;
   --spark-info: #ffffff;

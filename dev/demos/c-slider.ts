@@ -1,0 +1,49 @@
+import { CSlider } from '../../src';
+import SliderBasic from './live/SliderBasic.vue';
+import sliderBasicSource from './live/SliderBasic.vue?raw';
+import SliderExact from './live/SliderExact.vue';
+import sliderExactSource from './live/SliderExact.vue?raw';
+import SliderStates from './live/SliderStates.vue';
+import sliderStatesSource from './live/SliderStates.vue?raw';
+import SliderSteps from './live/SliderSteps.vue';
+import sliderStepsSource from './live/SliderSteps.vue?raw';
+import type { ComponentDemo } from '../types';
+
+export const cSliderDemo: ComponentDemo = {
+  name: 'CSlider',
+  summary:
+    'A value picked roughly, in one gesture: a level, a share, a band. One thumb, or two with `range`. Each thumb is its own tab stop: arrows step, Shift or Page Up / Down by ten, Home and End to the ends; a press on the track moves the nearer thumb. Anything known exactly (a port, a byte count) is a `CInputNumber`.',
+  component: CSlider,
+  playgroundProps: { modelValue: 40, label: 'Share' },
+  playgroundStyle: 'width: min(420px, 100%)',
+  examples: [
+    {
+      title: 'One value and a band',
+      description:
+        'The field label reads the value, so the operator sees the result of the gesture. A range reads "from–to" in that one label.',
+      live: { component: SliderBasic, source: sliderBasicSource },
+      items: [],
+    },
+    {
+      title: 'Ticks and marks',
+      description:
+        '`ticks` draws a tick at every step, for a slider of a few steps. `marks` puts labels at the values that matter in place of the two ends; `format` reads the values the same way to a screen reader.',
+      live: { component: SliderSteps, source: sliderStepsSource },
+      items: [],
+    },
+    {
+      title: 'With an exact field',
+      description:
+        "Where both roughly and exactly matter, the `#end` slot puts a `CInputNumber` on the track's line, bound to the same value.",
+      live: { component: SliderExact, source: sliderExactSource },
+      items: [],
+    },
+    {
+      title: 'States',
+      description:
+        'Error reddens the fill, as the switch reddens its track: the slider has no border to colour. Drag below 13 to clear it. Disabled keeps its value legible. `touch` is a 20 px thumb in a 44 px band, and any coarse pointer gets it on its own.',
+      live: { component: SliderStates, source: sliderStatesSource },
+      items: [],
+    },
+  ],
+};
