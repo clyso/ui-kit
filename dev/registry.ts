@@ -1,6 +1,7 @@
 import type { Component } from 'vue';
 import { API } from './api';
 import { cCollapseTransitionDemo } from './demos/c-collapse-transition';
+import { cConfigProviderDemo } from './demos/c-config-provider';
 import { cFieldDemo } from './demos/c-field';
 import { cFooterDemo } from './demos/c-footer';
 import { cLayoutDemo } from './demos/c-layout';
@@ -104,6 +105,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CBadge: cBadgeDemo,
   CDropdown: cDropdownDemo,
   CCollapseTransition: cCollapseTransitionDemo,
+  CConfigProvider: cConfigProviderDemo,
   CField: cFieldDemo,
   CFooter: cFooterDemo,
   CIcon: cIconDemo,
@@ -148,6 +150,7 @@ export interface MenuGroup {
  * code but not listed here lands in "Other".
  */
 const GROUPS: { title: string; names: string[] }[] = [
+  { title: 'Config', names: ['CConfigProvider'] },
   { title: 'General', names: ['CButton', 'CIcon', 'CKbd'] },
   // The app's frame and every part of it, as Ant Design's Layout holds its
   // Header, Sider, Content and Footer: they only work together.
@@ -245,12 +248,13 @@ const GROUPS: { title: string; names: string[] }[] = [
   },
   {
     title: 'Other',
-    names: ['CCollapseTransition', 'CConfigProvider', 'CShortcutOverlay'],
+    names: ['CCollapseTransition', 'CShortcutOverlay'],
   },
 ];
 
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
 const TO_REVIEW = new Set([
+  'CConfigProvider',
   'CDateTimePicker',
   'CTagInput',
   'CTag',

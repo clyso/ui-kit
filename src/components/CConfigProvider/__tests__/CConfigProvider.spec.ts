@@ -1,9 +1,10 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { useDensity } from '../../../composables/useDensity';
 import { useTheme } from '../../../composables/useTheme';
 import { THEME_STORAGE_KEY } from '../../../types/theme';
+import CModal from '../../CModal/CModal.vue';
 import CConfigProvider from '../CConfigProvider.vue';
 
 const Probe = defineComponent({
@@ -14,6 +15,18 @@ const Probe = defineComponent({
     return () =>
       h('span', { class: 'probe' }, `${theme.value} ${density.value}`);
   },
+});
+
+// jsdom has the element but not its modal behaviour.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal(
+    this: HTMLDialogElement,
+  ) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.removeAttribute('open');
+  };
 });
 
 describe('CConfigProvider', () => {
@@ -65,5 +78,52 @@ describe('CConfigProvider', () => {
     expect(root.dataset.theme).toBe('dark');
     expect(root.dataset.density).toBeUndefined();
     expect(root.classList.contains('surface-light')).toBe(false);
+  });
+
+  it('opens what floats out of a scoped subtree inside it', async () => {
+    const wrapper = mount(CConfigProvider, {
+      props: { target: 'self', theme: 'dark' },
+      slots: {
+        default: () =>
+          h(CModal, { show: true, title: 'Remove bucket' }, () => 'Sure?'),
+      },
+      attachTo: document.body,
+    });
+
+    await flushPromises();
+
+    const layer = wrapper.find('.c-config-provider__layer');
+
+    expect(layer.find('dialog').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('paints a ground only for a theme of its own', () => {
+    const themed = mount(CConfigProvider, {
+      props: { target: 'self', theme: 'dark' },
+    });
+    const dense = mount(CConfigProvider, {
+      props: { target: 'self', density: 'compact' },
+    });
+
+    expect(themed.classes()).toContain('c-config-provider--themed');
+    expect(dense.classes()).not.toContain('c-config-provider--themed');
+  });
+
+  it('gives the page back its theme when it moves to its own element', async () => {
+    document.documentElement.dataset.theme = 'light';
+
+    const wrapper = mount(CConfigProvider, {
+      props: { theme: 'dark' },
+    });
+
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    await wrapper.setProps({ target: 'self' });
+
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(document.documentElement.classList.contains('surface-dark')).toBe(
+      false,
+    );
   });
 });

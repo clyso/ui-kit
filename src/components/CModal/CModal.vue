@@ -1,6 +1,9 @@
 <script setup lang="ts">
   import { nextTick, onBeforeUnmount, ref, useId, useSlots, watch } from 'vue';
-  import { provideOverlayLayer } from '../../composables/useOverlayLayer';
+  import {
+    provideOverlayLayer,
+    useOverlayTarget,
+  } from '../../composables/useOverlayLayer';
   import { useScrollLock } from '../../composables/useScrollLock';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
@@ -77,6 +80,10 @@
 
   // The dialog is in the browser's top layer and the page under it is
   // inert: lists and tooltips opened inside go into the dialog.
+  // Where it opens from: the body, or the element of a scoped theme or of
+  // the overlay around it, whose theme it takes.
+  const overlayTarget = useOverlayTarget();
+
   provideOverlayLayer(dialogId);
   const descriptionId = useId();
 
@@ -188,7 +195,10 @@
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport
+    :to="overlayTarget"
+    defer
+  >
     <dialog
       v-if="rendered"
       :id="dialogId"

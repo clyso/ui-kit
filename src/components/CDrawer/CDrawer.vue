@@ -8,7 +8,10 @@
     useSlots,
     watch,
   } from 'vue';
-  import { provideOverlayLayer } from '../../composables/useOverlayLayer';
+  import {
+    provideOverlayLayer,
+    useOverlayTarget,
+  } from '../../composables/useOverlayLayer';
   import { useScrollLock } from '../../composables/useScrollLock';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
@@ -92,6 +95,10 @@
 
   // In the browser's top layer, with the page inert: lists and tooltips
   // opened inside go into the drawer.
+  // Where it opens from: the body, or the element of a scoped theme or of
+  // the overlay around it, whose theme it takes.
+  const overlayTarget = useOverlayTarget();
+
   provideOverlayLayer(dialogId);
 
   const scroll = useScrollLock();
@@ -280,7 +287,10 @@
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport
+    :to="overlayTarget"
+    defer
+  >
     <dialog
       v-if="rendered"
       :id="dialogId"

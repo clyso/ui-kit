@@ -4,9 +4,12 @@
     inject,
     onBeforeUnmount,
     provide,
+    useId,
+    watch,
     watchEffect,
     type Ref,
   } from 'vue';
+  import { provideOverlayLayer } from '../../composables/useOverlayLayer';
   import type { Density, Theme } from '../../types/theme';
   import {
     THEME_INJECTION_KEY,
@@ -115,6 +118,17 @@
       }
     };
 
+    // A provider switched from the page to its own element gives the page
+    // back what it set there.
+    watch(isScoped, (scoped) => {
+      if (scoped) {
+        restoreAttribute('theme', before.theme);
+        restoreAttribute('density', before.density);
+        removeAppliedClass();
+        appliedClass = undefined;
+      }
+    });
+
     watchEffect(() => {
       if (isScoped.value) {
         return;
@@ -146,6 +160,16 @@
   // scoped provider.
   provide(THEME_INJECTION_KEY, effectiveTheme as Ref<Theme>);
   provide(DENSITY_INJECTION_KEY, effectiveDensity as Ref<Density>);
+
+  // A scoped theme reaches what floats out of it — a select's list, a
+  // tooltip, a modal — only if they open inside its element: they are
+  // teleported to a layer at its end instead of to the body. Set as the
+  // provider is created; `target` changing later does not move it.
+  const layerId = useId();
+
+  if (props.target === 'self') {
+    provideOverlayLayer(layerId);
+  }
 </script>
 
 <template>
@@ -153,11 +177,15 @@
     :is="as"
     v-if="isScoped"
     class="c-config-provider"
-    :class="themeClass"
+    :class="[themeClass, { 'c-config-provider--themed': theme !== undefined }]"
     :data-theme="effectiveTheme"
     :data-density="effectiveDensity"
   >
     <slot></slot>
+    <div
+      :id="layerId"
+      class="c-config-provider__layer"
+    ></div>
   </component>
 
   <slot v-else></slot>
@@ -166,8 +194,16 @@
 <style scoped>
   /* The subtree's own ground and ink, or a dark subtree on a light page
      keeps the page's ink on the page's ground. */
-  .c-config-provider {
+  /* A subtree in a theme of its own gets that theme's ground and ink, or a
+     dark subtree on a light page keeps the page's ink on the page's ground.
+     One that only sets a density keeps the ground it sits on. */
+  .c-config-provider--themed {
     color: var(--fg-1);
     background-color: var(--bg);
+  }
+
+  /* Where what floats out of the subtree opens: no box of its own. */
+  .c-config-provider__layer {
+    display: contents;
   }
 </style>
