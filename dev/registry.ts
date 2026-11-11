@@ -38,6 +38,7 @@ import { cRadioDemo } from './demos/c-radio';
 import { cRadioGroupDemo } from './demos/c-radio-group';
 import { cSegmentedDemo } from './demos/c-segmented';
 import { cSelectDemo } from './demos/c-select';
+import { cTagInputDemo } from './demos/c-tag-input';
 import { cSwitchDemo } from './demos/c-switch';
 import { cDropdownDemo } from './demos/c-dropdown';
 import LayoutPreview from './previews/LayoutPreview.vue';
@@ -71,6 +72,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CRadioGroup: cRadioGroupDemo,
   CSegmented: cSegmentedDemo,
   CSelect: cSelectDemo,
+  CTagInput: cTagInputDemo,
   CSwitch: cSwitchDemo,
   CTag: cTagDemo,
   CCard: cCardDemo,
@@ -247,6 +249,7 @@ const GROUPS: { title: string; names: string[] }[] = [
 
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
 const TO_REVIEW = new Set([
+  'CTagInput',
   'CTag',
   'CCard',
   'CAlert',

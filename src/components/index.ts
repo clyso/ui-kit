@@ -48,6 +48,7 @@ export { default as CSteps } from './CSteps/CSteps.vue';
 export { default as CSwitch } from './CSwitch/CSwitch.vue';
 export { default as CTabs } from './CTabs/CTabs.vue';
 export { default as CTag } from './CTag/CTag.vue';
+export { default as CTagInput } from './CTagInput/CTagInput.vue';
 export { default as CTextarea } from './CTextarea/CTextarea.vue';
 export { default as CThemePicker } from './CThemePicker/CThemePicker.vue';
 export { default as CToast } from './CToast/CToast.vue';
