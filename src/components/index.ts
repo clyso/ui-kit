@@ -32,6 +32,7 @@ export { default as CLogo } from './CLogo/CLogo.vue';
 export { default as CModal } from './CModal/CModal.vue';
 export { default as CPageHeader } from './CPageHeader/CPageHeader.vue';
 export { default as CPagination } from './CPagination/CPagination.vue';
+export { default as CPopconfirm } from './CPopconfirm/CPopconfirm.vue';
 export { default as CPopover } from './CPopover/CPopover.vue';
 export { default as CProgress } from './CProgress/CProgress.vue';
 export { default as CRadio } from './CRadio/CRadio.vue';

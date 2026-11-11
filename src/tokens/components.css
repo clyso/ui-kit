@@ -156,6 +156,16 @@
   /* Left to its content, a panel stops here; `width` sets its own. */
   --popover-max-w: 480px;
   --popover-arrow-size: 8px;
+
+  /* ── Popconfirm ── */
+  --popconfirm-max-w: 300px;
+  --popconfirm-gap: 8px;
+  --popconfirm-icon: 16px;
+  /* The icon sits on the title's first line, not above it. */
+  --popconfirm-icon-nudge: 2px;
+  --popconfirm-line-gap: 4px;
+  --popconfirm-actions-gap: 12px;
+  --popconfirm-button-gap: 8px;
   --tooltip-max-width: 320px;
   --tooltip-radius: var(--radius-sm);
   --tooltip-arrow-inset: -4px;
@@ -503,6 +513,10 @@
   --popover-arrow-shadow: rgba(0, 0, 0, 0.14);
   --popover-rule: var(--bw-hair) solid var(--border);
   --popover-title-fg: var(--fg-1);
+  --popconfirm-icon-fg: var(--warning);
+  --popconfirm-danger-icon-fg: var(--error);
+  --popconfirm-title-fg: var(--fg-1);
+  --popconfirm-text-fg: var(--fg-2);
   --slider-rail-h: 4px;
   --slider-rail-radius: 2px;
   --slider-rail-bg: var(--track-bg);
@@ -1325,6 +1339,10 @@ body.color-scheme-hc,
   --popover-arrow-shadow: transparent;
   --popover-rule: var(--bw-base) solid #ffffff;
   --popover-title-fg: #ffffff;
+  --popconfirm-icon-fg: var(--accent);
+  --popconfirm-danger-icon-fg: var(--accent);
+  --popconfirm-title-fg: #ffffff;
+  --popconfirm-text-fg: #ffffff;
   /* A square thumb on a ruled track; no halo (there is no tint to mix one
      from), so hover adds a yellow ring outside the thumb's own. */
   --slider-rail-h: 6px;

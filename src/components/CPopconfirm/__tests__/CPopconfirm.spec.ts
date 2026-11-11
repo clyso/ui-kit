@@ -1,0 +1,144 @@
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { h, nextTick } from 'vue';
+import CPopconfirm from '../CPopconfirm.vue';
+
+enableAutoUnmount(afterEach);
+
+function panel(): HTMLElement | null {
+  return document.body.querySelector('[role="dialog"]');
+}
+
+function button(text: string): HTMLButtonElement {
+  return [...(panel()?.querySelectorAll('button') ?? [])].find(
+    (b) => b.textContent?.trim() === text,
+  ) as HTMLButtonElement;
+}
+
+async function settle() {
+  await nextTick();
+  await nextTick();
+  await new Promise((resolve) => setTimeout(resolve));
+}
+
+function mountConfirm(
+  props: Record<string, unknown> = {},
+  trigger = '<button>Delete</button>',
+) {
+  return mount(CPopconfirm, {
+    props: { title: 'Delete ca.pem?', confirmText: 'Delete', ...props },
+    slots: { default: trigger },
+    attachTo: document.body,
+  });
+}
+
+describe('CPopconfirm', () => {
+  it('asks the question at the trigger', async () => {
+    const wrapper = mountConfirm({ description: 'Gateways stop trusting it.' });
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+
+    expect(panel()?.getAttribute('aria-label')).toBe('Delete ca.pem?');
+    expect(panel()?.textContent).toContain('Gateways stop trusting it.');
+    expect(
+      document.getElementById(panel()!.getAttribute('aria-describedby')!)
+        ?.textContent,
+    ).toContain('Gateways stop trusting it.');
+  });
+
+  it('confirms and closes, or cancels', async () => {
+    const onConfirm = vi.fn();
+    const wrapper = mountConfirm({ onConfirm });
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+    button('Delete').click();
+    await settle();
+
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(panel()).toBeNull();
+    expect(wrapper.emitted('cancel')).toBeUndefined();
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+    button('Cancel').click();
+    await settle();
+
+    expect(panel()).toBeNull();
+    expect(wrapper.emitted('cancel')).toHaveLength(1);
+  });
+
+  it('waits for a confirm that returns a promise, and stays on failure', async () => {
+    let fail: (reason: Error) => void = () => undefined;
+    const onConfirm = () =>
+      new Promise((_, reject) => {
+        fail = reject;
+      });
+    const wrapper = mountConfirm({ onConfirm });
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+    button('Delete').click();
+    await settle();
+
+    expect(button('Delete').getAttribute('aria-busy')).toBe('true');
+    expect(button('Cancel').disabled).toBe(true);
+
+    fail(new Error('Server said no'));
+    await settle();
+
+    expect(panel()).not.toBeNull();
+    expect(button('Delete').getAttribute('aria-busy')).not.toBe('true');
+  });
+
+  it('puts the focus on Cancel for a danger question', async () => {
+    const wrapper = mountConfirm({ type: 'danger' });
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Cancel');
+  });
+
+  it('lets the trigger act on its own while disabled', async () => {
+    const onClick = vi.fn();
+    const wrapper = mount(CPopconfirm, {
+      props: { title: 'Delete?', disabled: true },
+      slots: { default: () => h('button', { onClick }, 'Delete') },
+      attachTo: document.body,
+    });
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(panel()).toBeNull();
+    expect(wrapper.get('button').attributes('aria-haspopup')).toBeUndefined();
+  });
+
+  it('gives the focus back after a confirm, even after a touch outside while it ran', async () => {
+    let done: () => void = () => undefined;
+    const wrapper = mountConfirm({
+      onConfirm: () =>
+        new Promise<void>((resolve) => {
+          done = resolve;
+        }),
+    });
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+    button('Delete').focus();
+    button('Delete').click();
+    await settle();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await settle();
+    expect(panel()).not.toBeNull();
+
+    done();
+    await settle();
+
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(wrapper.get('button').element);
+  });
+});
