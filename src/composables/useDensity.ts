@@ -1,9 +1,10 @@
 import {
+  type DeepReadonly,
+  hasInjectionContext,
   inject,
+  type InjectionKey,
   readonly,
   ref,
-  type DeepReadonly,
-  type InjectionKey,
   type Ref,
 } from 'vue';
 import {
@@ -42,7 +43,11 @@ export function useDensity(): {
   setDensity: typeof setDensity;
 } {
   return {
-    density: readonly(inject(DENSITY_INJECTION_KEY, globalDensity)),
+    density: readonly(
+      hasInjectionContext()
+        ? inject(DENSITY_INJECTION_KEY, globalDensity)
+        : globalDensity,
+    ),
     setDensity,
   };
 }

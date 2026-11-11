@@ -1,10 +1,11 @@
 import {
+  type DeepReadonly,
+  hasInjectionContext,
   inject,
+  type InjectionKey,
   readonly,
   ref,
-  type InjectionKey,
   type Ref,
-  type DeepReadonly,
 } from 'vue';
 import {
   DEFAULT_THEME,
@@ -95,7 +96,13 @@ export function useTheme(): {
   resetTheme: typeof resetTheme;
 } {
   return {
-    theme: readonly(inject(THEME_INJECTION_KEY, globalTheme)),
+    // Outside a component (a store, a plain module) there is nothing to
+    // inject from: the page-wide theme is the one in effect.
+    theme: readonly(
+      hasInjectionContext()
+        ? inject(THEME_INJECTION_KEY, globalTheme)
+        : globalTheme,
+    ),
     setTheme,
     resetTheme,
   };
