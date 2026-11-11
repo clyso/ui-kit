@@ -254,6 +254,19 @@
   --slider-hover-halo: 4px;
   /* The exact field beside a slider: room for a 4-digit value and − +. */
   --slider-end-w: 128px;
+
+  /* ── Upload ── */
+  --upload-drop-min-h: 132px;
+  --upload-drop-pad: 20px;
+  --upload-drop-icon: 30px;
+  --upload-list-gap: 8px;
+  --upload-item-pad: 9px 11px;
+  --upload-item-gap: 10px;
+  --upload-item-icon: 22px;
+  --upload-act-size: 26px;
+  --upload-act-icon: 14px;
+  --upload-status-icon: 14px;
+  --upload-status-spinner: 12px;
 }
 
 /*
@@ -517,6 +530,40 @@
   --popconfirm-danger-icon-fg: var(--error);
   --popconfirm-title-fg: var(--fg-1);
   --popconfirm-text-fg: var(--fg-2);
+  --upload-drop-border-w: var(--bw-thin);
+  --upload-drop-border-style: dashed;
+  --upload-drop-border-color: var(--input-border);
+  --upload-drop-radius: var(--radius-md);
+  --upload-drop-icon-fg: var(--fg-3);
+  --upload-drop-text-fg: var(--fg-1);
+  --upload-drop-meta-fg: var(--fg-3);
+  /* Hover, press and dragover are one look: dragging a file over the zone
+     makes the same promise as pointing at it. */
+  --upload-drop-hover-border: var(--success);
+  --upload-drop-hover-bg: var(--row-zebra);
+  --upload-drop-hover-icon: var(--success);
+  --upload-drop-error-border: var(--error);
+  --upload-drop-error-border-w: var(--bw-thin);
+  --upload-drop-error-border-style: dashed;
+  --upload-drop-disabled-opacity: 0.5;
+  --upload-drop-disabled-border-style: dashed;
+  --upload-drop-disabled-fg: initial;
+  --upload-item-border: var(--bw-hair) solid var(--border);
+  --upload-item-radius: var(--radius-md);
+  --upload-item-icon-fg: var(--fg-3);
+  --upload-item-name-fg: var(--fg-1);
+  --upload-item-meta-fg: var(--fg-3);
+  --upload-item-link-hover-fg: var(--primary);
+  --upload-act-fg: var(--fg-3);
+  --upload-act-radius: var(--radius-sm);
+  --upload-act-hover-bg: var(--row-zebra);
+  --upload-act-hover-outline: none;
+  --upload-act-danger: var(--error-ink);
+  --upload-act-retry: var(--warning-ink);
+  --upload-act-disabled-fg: var(--fg-disabled);
+  --upload-success-fg: var(--success-ink);
+  --upload-error-fg: var(--error-ink);
+  --upload-progress-rule: none;
   --slider-rail-h: 4px;
   --slider-rail-radius: 2px;
   --slider-rail-bg: var(--track-bg);
@@ -895,8 +942,11 @@ body.color-scheme-dark,
   );
   --stat-go-fg-hover: var(--clyso-navy-900);
   --stat-go-bg-hover: var(--clyso-lime);
+  --upload-drop-hover-bg: var(--hover-overlay);
   --popover-rule: var(--bw-hair) solid var(--line);
   --popover-arrow-shadow: rgba(0, 0, 0, 0.35);
+  --upload-act-hover-bg: var(--hover-overlay);
+  --upload-item-border: var(--bw-hair) solid var(--line);
   --progress-default: var(--clyso-lime);
   --spark-neutral: rgba(255, 255, 255, 0.5);
   --spark-good: var(--clyso-lime);
@@ -1343,6 +1393,33 @@ body.color-scheme-hc,
   --popconfirm-danger-icon-fg: var(--accent);
   --popconfirm-title-fg: #ffffff;
   --popconfirm-text-fg: #ffffff;
+  /* The drop keeps its dash, the zone's whole identity, so disabled turns
+     dotted; status colour is gone, the glyph and the bar say the outcome. */
+  --upload-drop-border-color: #ffffff;
+  --upload-drop-radius: 0;
+  --upload-drop-icon-fg: #ffffff;
+  --upload-drop-hover-border: var(--accent);
+  --upload-drop-hover-bg: transparent;
+  --upload-drop-hover-icon: var(--accent);
+  --upload-drop-error-border-w: 4px;
+  --upload-drop-error-border-style: double;
+  --upload-drop-disabled-opacity: 1;
+  --upload-drop-disabled-border-style: dotted;
+  --upload-drop-disabled-fg: var(--fg-disabled);
+  --upload-item-border: var(--bw-base) solid #ffffff;
+  --upload-item-radius: 0;
+  --upload-item-icon-fg: #ffffff;
+  --upload-item-name-fg: #ffffff;
+  --upload-item-link-hover-fg: var(--accent);
+  --upload-act-fg: #ffffff;
+  --upload-act-radius: 0;
+  --upload-act-hover-bg: transparent;
+  --upload-act-hover-outline: var(--bw-base) solid var(--accent);
+  --upload-act-danger: var(--accent);
+  --upload-act-retry: var(--accent);
+  --upload-success-fg: #ffffff;
+  --upload-error-fg: #ffffff;
+  --upload-progress-rule: var(--bw-base) solid #ffffff;
   /* A square thumb on a ruled track; no halo (there is no tint to mix one
      from), so hover adds a yellow ring outside the thumb's own. */
   --slider-rail-h: 6px;

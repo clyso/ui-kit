@@ -50,6 +50,8 @@ export const ICONS = {
     '<path d="M3 6h18M6 12h12M9 18h6"></path>',
   export:
     '<path d="M12 4v12M6 10l6 6 6-6M4 20h16"></path>',
+  upload:
+    '<path d="M12 15V3"></path><path d="M8 7l4-4 4 4"></path><path d="M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"></path>',
   check:
     '<path d="M5 12l4 4 10-10"></path>',
   'check-circle':
@@ -62,6 +64,8 @@ export const ICONS = {
     '<path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18.5v.5"></path>',
   info:
     '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path>',
+  calendar:
+    '<rect x="3" y="5" width="18" height="16" rx="1"></rect><path d="M3 9h18M8 3v4M16 3v4"></path>',
   clock:
     '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
   'chevron-right':

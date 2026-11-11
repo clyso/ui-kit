@@ -56,3 +56,6 @@ export { default as CTextarea } from './CTextarea/CTextarea.vue';
 export { default as CThemePicker } from './CThemePicker/CThemePicker.vue';
 export { default as CToast } from './CToast/CToast.vue';
 export { default as CTooltip } from './CTooltip/CTooltip.vue';
+export { default as CUploadDrop } from './CUploadDrop/CUploadDrop.vue';
+export { default as CUploadItem } from './CUploadItem/CUploadItem.vue';
+export { default as CUploadList } from './CUploadList/CUploadList.vue';

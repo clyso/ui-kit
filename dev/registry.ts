@@ -40,6 +40,7 @@ import { cRadioGroupDemo } from './demos/c-radio-group';
 import { cSegmentedDemo } from './demos/c-segmented';
 import { cPopconfirmDemo } from './demos/c-popconfirm';
 import { cSliderDemo } from './demos/c-slider';
+import { cUploadDropDemo } from './demos/c-upload-drop';
 import { cSelectDemo } from './demos/c-select';
 import { cDateTimePickerDemo } from './demos/c-date-time-picker';
 import { cTagInputDemo } from './demos/c-tag-input';
@@ -77,6 +78,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSegmented: cSegmentedDemo,
   CPopconfirm: cPopconfirmDemo,
   CSlider: cSliderDemo,
+  CUploadDrop: cUploadDropDemo,
   CSelect: cSelectDemo,
   CTagInput: cTagInputDemo,
   CDateTimePicker: cDateTimePickerDemo,
@@ -201,7 +203,7 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CSlider',
       'CTagInput',
       'CDateTimePicker',
-      'CUpload',
+      'CUploadDrop',
     ],
   },
   {
@@ -260,6 +262,7 @@ const GROUPS: { title: string; names: string[] }[] = [
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
 const TO_REVIEW = new Set([
   'CPopconfirm',
+  'CUploadDrop',
   'CSlider',
   'CConfigProvider',
   'CDateTimePicker',

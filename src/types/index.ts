@@ -22,3 +22,4 @@ export * from './tabs';
 export * from './toast';
 export * from './tag';
 export * from './theme';
+export * from './upload';
