@@ -31,6 +31,7 @@
     /** Shown, focusable and copyable, but not editable. */
     readonly?: boolean;
 
+    /** Dimmed, not focusable and left out of a submitted form. */
     disabled?: boolean;
 
     /** A red frame and `aria-invalid`, for a control outside a `CField`. */
@@ -51,6 +52,7 @@
     label: undefined,
   });
 
+  /** The text in the field. */
   const model = defineModel<string>({ default: '' });
 
   const {
@@ -243,6 +245,11 @@
     min-height: 0;
     overflow-y: hidden;
     resize: none;
+  }
+
+  /* Read-only takes no typing: an arrow, not a text caret. */
+  .c-textarea[readonly] {
+    cursor: default;
   }
 
   .c-textarea--mono {

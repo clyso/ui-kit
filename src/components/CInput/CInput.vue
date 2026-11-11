@@ -44,6 +44,7 @@
     /** Shown, focusable and copyable, but not editable: a key, an id. */
     readonly?: boolean;
 
+    /** Dimmed, not focusable and left out of a submitted form. */
     disabled?: boolean;
 
     /**
@@ -84,6 +85,7 @@
     hideLabel: 'Hide password',
   });
 
+  /** The text in the field. */
   const model = defineModel<string>({ default: '' });
 
   const emit = defineEmits<{
@@ -375,6 +377,13 @@
   .c-input--readonly:hover {
     background: var(--inp-bg);
     border-color: var(--inp-border);
+  }
+
+  /* Read-only takes no typing: an arrow, never a text caret that promises
+     it does. The text can still be selected and copied. */
+  .c-input--readonly,
+  .c-input--readonly .c-input__control {
+    cursor: default;
   }
 
   .c-input--disabled,

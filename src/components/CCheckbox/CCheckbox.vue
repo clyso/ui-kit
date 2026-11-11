@@ -26,6 +26,7 @@
      */
     indeterminate?: boolean;
 
+    /** Dimmed and not tickable; its value stays as it is. */
     disabled?: boolean;
 
     /**

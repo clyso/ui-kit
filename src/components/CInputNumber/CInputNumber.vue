@@ -41,6 +41,7 @@
     /** Shown, focusable and copyable, but not editable. */
     readonly?: boolean;
 
+    /** Dimmed, not focusable and left out of a submitted form. */
     disabled?: boolean;
 
     /**

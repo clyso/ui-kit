@@ -15,6 +15,7 @@
     /** What the group's `v-model` becomes when this radio is chosen. */
     value: ChoiceValue;
 
+    /** Dimmed and not choosable; the group skips it with the arrow keys. */
     disabled?: boolean;
 
     /** Accessible name for a radio with no text beside it. */

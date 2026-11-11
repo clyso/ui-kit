@@ -8,6 +8,7 @@
   defineOptions({ inheritAttrs: false });
 
   interface Props {
+    /** Dimmed and not switchable; it keeps its state. */
     disabled?: boolean;
 
     /**

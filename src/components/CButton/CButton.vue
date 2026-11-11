@@ -91,7 +91,7 @@
   defineSlots<{
     /** The label. Leave it empty for an icon-only button, and give `label`. */
     default?: () => VNode[];
-    /** Leading icon. Decorative: hidden from assistive technology. */
+    /** Leading icon, drawn as it comes and sized to the button. Decorative: hidden from assistive technology. */
     icon?: () => VNode[];
   }>();
 
@@ -475,14 +475,11 @@
     font-size: var(--_icon);
   }
 
+  /* Only sized to the icon's place: an icon in the slot is drawn as it
+     comes, outline or solid. */
   .c-button__icon :slotted(svg) {
     width: 100%;
     height: 100%;
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: var(--btn-icon-stroke);
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   .c-button__marker {

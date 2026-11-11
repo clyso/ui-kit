@@ -17,8 +17,10 @@
     /** Accessible name of the navigation: what is paged. */
     label?: string;
 
+    /** Accessible name of the previous-page arrow. */
     previousLabel?: string;
 
+    /** Accessible name of the next-page arrow. */
     nextLabel?: string;
 
     /** A page size as the select shows it. */
