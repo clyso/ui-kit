@@ -241,10 +241,13 @@
     width: min(var(--palette-width), 100%);
     max-height: 100%;
     overflow: hidden;
-    background: var(--palette-bg, var(--card-bg));
+    /* The search field's rule and the foot's are one line. */
+    --dropdown-sep: var(--palette-sep);
+
+    background: var(--palette-bg);
     border: var(--palette-frame);
     border-radius: var(--palette-radius);
-    box-shadow: var(--modal-shadow);
+    box-shadow: var(--palette-shadow);
     animation: c-palette-in var(--dur-base) var(--ease-precise);
   }
 
@@ -260,7 +263,7 @@
     font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--palette-foot-fg, var(--fg-3));
-    border-top: var(--bw-hair) solid var(--dropdown-sep);
+    border-top: var(--bw-hair) solid var(--palette-sep);
   }
 
   .c-command-palette__foot > span {

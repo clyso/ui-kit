@@ -384,6 +384,8 @@
   --modal-frame: none;
   --modal-shadow: var(--shadow-modal);
   --palette-frame: var(--bw-hair) solid var(--border);
+  --palette-shadow: var(--shadow-md);
+  --palette-sep: var(--border);
 
   /* Data table: a hairline frame; the header pressed in, a little darker
      than the rows. */
@@ -693,7 +695,7 @@
   --modal-strong-fg: initial;
   --modal-text-fg: initial;
   --modal-title-fg: initial;
-  --palette-bg: initial;
+  --palette-bg: var(--bg-elev);
   --palette-foot-fg: initial;
   --palette-kbd-fg: initial;
   --palette-radius: 6px;
@@ -769,8 +771,10 @@ body.color-scheme-dark,
   --modal-frame: var(--bw-hair) solid var(--card-border);
   --modal-title-fg: #ffffff;
   --modal-strong-fg: #ffffff;
-  --palette-bg: var(--clyso-navy-800);
-  --palette-frame: var(--bw-hair) solid var(--line);
+  --palette-bg: var(--card-bg);
+  --palette-frame: var(--bw-hair) solid var(--card-border);
+  --palette-shadow: var(--shadow-lg);
+  --palette-sep: var(--card-border);
 
   --table-frame: var(--bw-hair) solid rgba(255, 255, 255, 0.1);
   --pagination-fg-hover: #ffffff;
@@ -1148,6 +1152,9 @@ body.color-scheme-hc,
   --modal-icon-frame: var(--bw-base) solid var(--error);
   --palette-frame: var(--bw-base) solid #ffffff;
   --palette-radius: 0;
+  --palette-shadow: none;
+  --palette-sep: #ffffff;
+  --palette-bg: var(--bg);
   --palette-foot-fg: #ffffff;
   --palette-kbd-fg: var(--accent);
   /* HC result: white text, a yellow title, the dark picture in greys. */
