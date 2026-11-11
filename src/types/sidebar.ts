@@ -29,6 +29,11 @@ export interface SidebarItem {
   /** Left out of the menu: a page the user's role or the app's flags hide. */
   hidden?: boolean;
   /**
+   * Shown but not followed: dimmed, no hover, skipped by Tab — a page that
+   * is not there yet, or not for this user.
+   */
+  disabled?: boolean;
+  /**
    * A number at the end of the row. `plain` is a total ("122 clusters");
    * `chip` counts what waits for you ("2 running tasks"), is filled, and
    * hides itself at 0.

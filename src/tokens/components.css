@@ -100,6 +100,7 @@
   --sidebar-pad: 24px var(--space-2) var(--space-2);
   --sidebar-radius: var(--radius-md);
   --sidebar-gap: var(--space-4);
+  --sidebar-group-gap: calc(var(--space-4) + 8px);
   --sidebar-item-h: 40px;
   --sidebar-item-pad: 14px;
   --sidebar-icon: var(--ico-lg);
@@ -314,6 +315,8 @@
   --sidebar-border: var(--bw-hair) solid var(--card-border);
   --sidebar-title-fg: var(--fg-3);
   --sidebar-item-fg: var(--fg-2);
+  --sidebar-item-fg-disabled: var(--fg-disabled);
+  --sidebar-item-disabled-opacity: initial;
   --sidebar-icon-fg: var(--fg-3);
   --sidebar-item-fg-hover: var(--fg-1);
   --sidebar-item-bg-hover: var(--hover-overlay);
@@ -978,6 +981,8 @@ body.color-scheme-hc,
   --sidebar-title-fg: #ffffff;
   --sidebar-item-fg: #ffffff;
   --sidebar-icon-fg: #ffffff;
+  --sidebar-item-fg-disabled: #ffffff;
+  --sidebar-item-disabled-opacity: 0.5;
   --sidebar-item-fg-hover: var(--accent);
   --sidebar-item-bg-hover: transparent;
   --sidebar-item-outline-hover: var(--bw-base) solid var(--accent);

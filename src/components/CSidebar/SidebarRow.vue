@@ -59,9 +59,28 @@
 </script>
 
 <template>
+  <span
+    v-if="item.disabled"
+    class="c-sidebar-row c-sidebar-row--disabled"
+    aria-disabled="true"
+    :title="folded ? item.label : undefined"
+  >
+    <slot name="start">
+      <CIcon
+        v-if="item.icon"
+        class="c-sidebar-row__icon"
+        :name="item.icon"
+      />
+    </slot>
+    <span class="c-sidebar-row__label"
+      ><slot name="label">{{ item.label }}</slot></span
+    >
+    <slot name="end"></slot>
+  </span>
+
   <component
     :is="routerLink"
-    v-if="routerLink"
+    v-else-if="routerLink"
     v-slot="{ href, navigate, route }"
     :to="item.to"
     custom
@@ -79,18 +98,24 @@
         emit('select', item);
       "
     >
-      <CIcon
-        v-if="item.icon"
-        class="c-sidebar-row__icon"
-        :name="item.icon"
-      />
-      <span class="c-sidebar-row__label">{{ item.label }}</span>
-      <span
-        v-if="showsCount"
-        class="c-sidebar-row__count"
-        :class="{ 'c-sidebar-row__count--chip': item.countStyle === 'chip' }"
-        >{{ item.count?.toLocaleString() }}</span
+      <slot name="start">
+        <CIcon
+          v-if="item.icon"
+          class="c-sidebar-row__icon"
+          :name="item.icon"
+        />
+      </slot>
+      <span class="c-sidebar-row__label"
+        ><slot name="label">{{ item.label }}</slot></span
       >
+      <slot name="end">
+        <span
+          v-if="showsCount"
+          class="c-sidebar-row__count"
+          :class="{ 'c-sidebar-row__count--chip': item.countStyle === 'chip' }"
+          >{{ item.count?.toLocaleString() }}</span
+        >
+      </slot>
     </a>
   </component>
 
@@ -107,18 +132,24 @@
     :title="folded ? item.label : undefined"
     @click="emit('select', item)"
   >
-    <CIcon
-      v-if="item.icon"
-      class="c-sidebar-row__icon"
-      :name="item.icon"
-    />
-    <span class="c-sidebar-row__label">{{ item.label }}</span>
-    <span
-      v-if="showsCount"
-      class="c-sidebar-row__count"
-      :class="{ 'c-sidebar-row__count--chip': item.countStyle === 'chip' }"
-      >{{ item.count?.toLocaleString() }}</span
+    <slot name="start">
+      <CIcon
+        v-if="item.icon"
+        class="c-sidebar-row__icon"
+        :name="item.icon"
+      />
+    </slot>
+    <span class="c-sidebar-row__label"
+      ><slot name="label">{{ item.label }}</slot></span
     >
+    <slot name="end">
+      <span
+        v-if="showsCount"
+        class="c-sidebar-row__count"
+        :class="{ 'c-sidebar-row__count--chip': item.countStyle === 'chip' }"
+        >{{ item.count?.toLocaleString() }}</span
+      >
+    </slot>
   </component>
 </template>
 
@@ -181,24 +212,39 @@
     box-shadow: var(--sidebar-chip-ring);
   }
 
-  .c-sidebar-row:hover {
+  /* Not there yet: dimmed, and nothing reacts to the pointer. */
+  .c-sidebar-row--disabled,
+  .c-sidebar-row--disabled:hover {
+    color: var(--sidebar-item-fg-disabled);
+    cursor: default;
+    background: transparent;
+    outline: none;
+    opacity: var(--sidebar-item-disabled-opacity, 1);
+  }
+
+  .c-sidebar-row--disabled .c-sidebar-row__icon,
+  .c-sidebar-row--disabled:hover .c-sidebar-row__icon {
+    color: inherit;
+  }
+
+  .c-sidebar-row:not(.c-sidebar-row--disabled):hover {
     color: var(--sidebar-item-fg-hover);
     background: var(--sidebar-item-bg-hover);
     outline: var(--sidebar-item-outline-hover, none);
     outline-offset: -2px;
   }
 
-  .c-sidebar-row:hover .c-sidebar-row__icon {
+  .c-sidebar-row:not(.c-sidebar-row--disabled):hover .c-sidebar-row__icon {
     color: var(--sidebar-item-fg-hover);
   }
 
-  .c-sidebar-row:active {
+  .c-sidebar-row:not(.c-sidebar-row--disabled):active {
     color: var(--sidebar-item-fg-press, var(--sidebar-item-fg-hover));
     background: var(--sidebar-item-bg-press);
     outline: none;
   }
 
-  .c-sidebar-row:active .c-sidebar-row__icon {
+  .c-sidebar-row:not(.c-sidebar-row--disabled):active .c-sidebar-row__icon {
     color: var(--sidebar-item-fg-press, var(--sidebar-item-fg-hover));
   }
 

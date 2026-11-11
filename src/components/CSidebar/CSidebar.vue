@@ -1,5 +1,13 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+  import {
+    computed,
+    onBeforeUnmount,
+    ref,
+    useId,
+    useSlots,
+    warn,
+    watch,
+  } from 'vue';
   import { useLayout } from '../../composables/useLayout';
   import { useScrollLock } from '../../composables/useScrollLock';
   import type { SidebarGroup, SidebarItem } from '../../types/sidebar';
@@ -81,10 +89,54 @@
     brand?: () => unknown;
     /** Phone only: the drawer's foot, where a desktop has the footer. */
     'drawer-foot'?: () => unknown;
+    /**
+     * A row's start, in place of its icon. A menu that folds needs
+     * something here: the rail shows nothing else.
+     */
+    'item-start'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
+    /** A row's name with markup of its own. */
+    'item-label'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
+    /** A row's end, in place of its count: a dot, a tag. Hidden on the rail. */
+    'item-end'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
   }>();
 
   const layout = useLayout();
   const idPrefix = useId();
+  const slots = useSlots();
+
+  // Folded to its rail, the menu shows only the rows' icons: a row without
+  // one there is a blank.
+  watch(
+    () =>
+      [
+        props.groups,
+        props.collapsible,
+        props.collapsed,
+        layout?.isMobile.value,
+      ] as const,
+    ([groups, collapsible, collapsed]) => {
+      // The phone's drawer never folds.
+      if (
+        (!collapsible && !collapsed) ||
+        slots['item-start'] ||
+        layout?.isMobile.value
+      ) {
+        return;
+      }
+
+      const bare = groups
+        .flatMap((group) => group.items)
+        .filter((item) => !item.icon && !item.hidden)
+        .map((item) => item.key);
+
+      if (bare.length) {
+        warn(
+          `CSidebar: rows without an icon in a menu that folds: ${bare.join(', ')}. Give them icons, or set \`collapsible\` to false.`,
+        );
+      }
+    },
+    { immediate: true, deep: true },
+  );
 
   const isDrawer = computed(() => layout?.isMobile.value ?? false);
   const isOpen = computed(() => layout?.isSidebarOpen.value ?? false);
@@ -321,7 +373,38 @@
               :item="item"
               :folded="isFolded"
               @select="onSelect"
-            />
+            >
+              <template
+                v-if="$slots['item-start']"
+                #start
+              >
+                <slot
+                  name="item-start"
+                  :item="item"
+                  :folded="isFolded"
+                ></slot>
+              </template>
+              <template
+                v-if="$slots['item-label']"
+                #label
+              >
+                <slot
+                  name="item-label"
+                  :item="item"
+                  :folded="isFolded"
+                ></slot>
+              </template>
+              <template
+                v-if="$slots['item-end']"
+                #end
+              >
+                <slot
+                  name="item-end"
+                  :item="item"
+                  :folded="isFolded"
+                ></slot>
+              </template>
+            </SidebarRow>
           </li>
         </ul>
       </div>
@@ -393,8 +476,8 @@
   }
 
   .c-sidebar::-webkit-scrollbar-thumb {
-    background: var(--border-strong);
-    border-radius: 3px;
+    background: var(--scrollbar-fg);
+    border-radius: var(--scrollbar-radius);
   }
 
   .c-sidebar::-webkit-scrollbar-track {
@@ -406,11 +489,12 @@
     flex: none;
   }
 
+  /* 24 px between groups, more than inside them, so each reads as one. */
   .c-sidebar__groups {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
-    gap: var(--sidebar-gap);
+    gap: var(--sidebar-group-gap);
   }
 
   .c-sidebar__group {
@@ -507,7 +591,8 @@
 
   .c-sidebar__toggle-label,
   .c-sidebar :deep(.c-sidebar-row__label),
-  .c-sidebar :deep(.c-sidebar-row__count) {
+  .c-sidebar :deep(.c-sidebar-row__count),
+  .c-sidebar :deep(.c-sidebar-row__label ~ *) {
     transition: opacity var(--sidebar-motion);
   }
 
@@ -534,7 +619,8 @@
 
   .c-sidebar--folded .c-sidebar__toggle-label,
   .c-sidebar--folded :deep(.c-sidebar-row__label),
-  .c-sidebar--folded :deep(.c-sidebar-row__count) {
+  .c-sidebar--folded :deep(.c-sidebar-row__count),
+  .c-sidebar--folded :deep(.c-sidebar-row__label ~ *) {
     opacity: 0;
   }
 
