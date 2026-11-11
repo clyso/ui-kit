@@ -1,24 +1,14 @@
 <script setup lang="ts">
   import { CButton, CPopover } from '../../../src';
 
-  defineProps<{
-    placement?: 'bottom-start' | 'bottom-end';
-    trigger?: 'click' | 'hover';
-    flush?: boolean;
-    width?: number | string;
-    label?: string;
-    text?: string;
-  }>();
+  // The playground's props go through to the popover as they are.
+  defineOptions({ inheritAttrs: false });
+
+  defineProps<{ text?: string }>();
 </script>
 
 <template>
-  <CPopover
-    :placement="placement"
-    :trigger="trigger"
-    :flush="flush"
-    :width="width"
-    :label="label"
-  >
+  <CPopover v-bind="$attrs">
     <CButton>Details</CButton>
     <template #content>{{ text }}</template>
   </CPopover>

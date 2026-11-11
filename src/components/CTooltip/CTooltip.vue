@@ -12,6 +12,7 @@
     useSlots,
     watch,
   } from 'vue';
+  import type { PopoverPlacement } from '../../types/popover';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import { firstNode, hasContent } from '../../helpers/slots';
@@ -26,8 +27,12 @@
     /** The text: one short line, plain. Never the only place for something the user needs. */
     content?: string;
 
-    /** Above by default; it flips to the other side when there is no room. */
-    placement?: 'top' | 'bottom' | 'left' | 'right';
+    /**
+     * Above the middle by default. A side, and along it the start, the
+     * middle or the end (`top-start`, `right-end`…); it flips to the other
+     * side when there is no room.
+     */
+    placement?: PopoverPlacement;
 
     /**
      * Milliseconds the pointer rests on the trigger before the tooltip
@@ -96,7 +101,13 @@
     anchor,
     floating,
     open,
-    { placement: () => props.placement, gap: 10, arrow },
+    {
+      placement: () => props.placement,
+      gap: 10,
+      arrow,
+      realign: () => true,
+      hideDetached: true,
+    },
   );
 
   const side = computed(() => placed.value.split('-')[0]);

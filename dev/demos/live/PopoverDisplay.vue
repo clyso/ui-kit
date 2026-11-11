@@ -7,7 +7,10 @@
 </script>
 
 <template>
-  <CPopover :width="260">
+  <CPopover
+    :width="260"
+    placement="bottom-start"
+  >
     <CButton icon="settings">Display</CButton>
     <template #content>
       <div class="display">

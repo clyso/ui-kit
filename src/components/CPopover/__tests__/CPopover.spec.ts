@@ -138,4 +138,127 @@ describe('CPopover', () => {
     expect(panel()).not.toBeNull();
     expect(button.attributes('aria-expanded')).toBe('true');
   });
+
+  it('draws an arrow by default, and none when asked', async () => {
+    const wrapper = mountPopover();
+
+    click(wrapper.get('button').element, 1);
+    await settle();
+    expect(panel()?.querySelector('.c-popover__arrow')).not.toBeNull();
+
+    await wrapper.setProps({ showArrow: false });
+    expect(panel()?.querySelector('.c-popover__arrow')).toBeNull();
+  });
+
+  it('names the panel by its title and shows the footer', async () => {
+    const wrapper = mount(CPopover, {
+      props: { title: 'Replication' },
+      slots: {
+        default: '<button>Open</button>',
+        content: 'Body',
+        footer: '<button>Pause</button>',
+      },
+      attachTo: document.body,
+    });
+
+    click(wrapper.get('button').element, 1);
+    await settle();
+
+    const heading = panel()!.querySelector('.c-popover__header')!;
+
+    expect(heading.textContent).toBe('Replication');
+    expect(panel()?.getAttribute('aria-labelledby')).toBe(heading.id);
+    expect(panel()?.querySelector('.c-popover__footer')?.textContent).toBe(
+      'Pause',
+    );
+  });
+
+  it('opens on focus and closes when the focus leaves', async () => {
+    const wrapper = mount(CPopover, {
+      props: { trigger: 'focus' },
+      slots: { default: '<input />', content: 'Rules' },
+      attachTo: document.body,
+    });
+    const input = wrapper.get('input').element as HTMLInputElement;
+
+    input.focus();
+    await settle();
+    expect(panel()).not.toBeNull();
+
+    input.dispatchEvent(
+      new FocusEvent('focusout', {
+        bubbles: true,
+        relatedTarget: document.body,
+      }),
+    );
+    await settle();
+    expect(panel()).toBeNull();
+  });
+
+  it('leaves a manual popover to show alone', async () => {
+    const wrapper = mountPopover({ trigger: 'manual' });
+
+    click(wrapper.get('button').element, 1);
+    await settle();
+    expect(panel()).toBeNull();
+
+    await wrapper.setProps({ show: true });
+    await settle();
+    expect(panel()).not.toBeNull();
+  });
+
+  it('does not open while disabled, and gives the trigger no ARIA', async () => {
+    const wrapper = mountPopover({ disabled: true });
+    const trigger = wrapper.get('button');
+
+    click(trigger.element, 1);
+    await settle();
+
+    expect(panel()).toBeNull();
+    expect(trigger.attributes('aria-haspopup')).toBeUndefined();
+  });
+
+  it('shows when mounted open', async () => {
+    mountPopover({ show: true });
+    await settle();
+
+    expect(panel()?.hasAttribute('data-placed')).toBe(true);
+  });
+
+  it('closes for good when disabled while open', async () => {
+    const wrapper = mountPopover();
+
+    click(wrapper.get('button').element, 1);
+    await settle();
+    await wrapper.setProps({ disabled: true });
+    await settle();
+    await wrapper.setProps({ disabled: false });
+    await settle();
+
+    expect(panel()).toBeNull();
+    expect(wrapper.emitted('update:show')!.at(-1)).toEqual([false]);
+  });
+
+  it('gives the focus back to the field inside a box trigger, without reopening', async () => {
+    const wrapper = mount(CPopover, {
+      props: { trigger: 'focus' },
+      slots: {
+        default: '<div><input /></div>',
+        content: '<a href="#">Rules</a>',
+      },
+      attachTo: document.body,
+    });
+    const input = wrapper.get('input').element as HTMLInputElement;
+
+    input.focus();
+    await settle();
+    panel()!.querySelector('a')!.focus();
+    panel()!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    await settle();
+
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(input);
+  });
 });

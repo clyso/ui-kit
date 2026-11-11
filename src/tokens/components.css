@@ -152,6 +152,10 @@
   --dropdown-z: 50;
   --tooltip-z: 60;
   --popover-pad: 12px;
+  --popover-head-pad: 10px;
+  /* Left to its content, a panel stops here; `width` sets its own. */
+  --popover-max-w: 480px;
+  --popover-arrow-size: 8px;
   --tooltip-max-width: 320px;
   --tooltip-radius: var(--radius-sm);
   --tooltip-arrow-inset: -4px;
@@ -494,6 +498,11 @@
   --progress-label-fg: initial;
   --progress-note-fg: initial;
   --progress-sheen-opacity: initial;
+  --popover-arrow-inset: -4px;
+  /* The panel's shadow, carried on the arrow's outer sides. */
+  --popover-arrow-shadow: rgba(0, 0, 0, 0.14);
+  --popover-rule: var(--bw-hair) solid var(--border);
+  --popover-title-fg: var(--fg-1);
   --slider-rail-h: 4px;
   --slider-rail-radius: 2px;
   --slider-rail-bg: var(--track-bg);
@@ -872,6 +881,8 @@ body.color-scheme-dark,
   );
   --stat-go-fg-hover: var(--clyso-navy-900);
   --stat-go-bg-hover: var(--clyso-lime);
+  --popover-rule: var(--bw-hair) solid var(--line);
+  --popover-arrow-shadow: rgba(0, 0, 0, 0.35);
   --progress-default: var(--clyso-lime);
   --spark-neutral: rgba(255, 255, 255, 0.5);
   --spark-good: var(--clyso-lime);
@@ -1310,6 +1321,10 @@ body.color-scheme-hc,
   --progress-label-fg: #ffffff;
   --progress-note-fg: #ffffff;
   --progress-sheen-opacity: 0;
+  --popover-arrow-inset: -5px;
+  --popover-arrow-shadow: transparent;
+  --popover-rule: var(--bw-base) solid #ffffff;
+  --popover-title-fg: #ffffff;
   /* A square thumb on a ruled track; no halo (there is no tint to mix one
      from), so hover adds a yellow ring outside the thumb's own. */
   --slider-rail-h: 6px;

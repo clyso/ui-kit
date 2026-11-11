@@ -22,6 +22,8 @@
 <template>
   <CPopover
     :width="300"
+    placement="bottom-start"
+    :show-arrow="false"
     flush
   >
     <CButton icon="cluster">{{ name }}</CButton>
