@@ -13,7 +13,11 @@ export interface DropdownItem {
   icon?: IconName;
   /** A second, muted line under the label: what the choice means. */
   description?: string;
-  /** A keyboard shortcut shown at the end of the row, such as `⌘K`. Shown only: the app binds it. */
+  /**
+   * A keyboard shortcut at the end of the row, as `CKbd` takes it:
+   * `mod+r` is ⌘R on a Mac and Ctrl R elsewhere. Shown only: the app binds
+   * it.
+   */
   shortcut?: string;
   /** Shown but not chosen; the arrow keys pass over it. */
   disabled?: boolean;

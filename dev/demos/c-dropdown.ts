@@ -4,11 +4,16 @@ import type { ComponentDemo } from '../types';
 export const cDropdownDemo: ComponentDemo = {
   name: 'CDropdown',
   summary:
-    "A list of commands opened from a button: a row's actions, the account menu, a sort order. The trigger is any element in the default slot; the dropdown gives it the ARIA and the keys. ↑ ↓ move, Home and End jump, typing a label's first letters finds it, Enter or Space runs it, Esc and Tab close and give the focus back to the trigger.",
+    "A list of commands opened from a button: a row's actions, the account menu, a sort order. The trigger is any element in the default slot; the dropdown gives it the ARIA and the keys. [[up]] [[down]] move, [[home]] and [[end]] jump, typing a label's first letters finds it, [[enter]] or [[space]] runs it, [[esc]] and [[tab]] close and give the focus back to the trigger.",
   component: DropdownDemo,
   playgroundProps: {
     options: [
-      { key: 'migrate', label: 'Run migration', icon: 'play', shortcut: '⌘R' },
+      {
+        key: 'migrate',
+        label: 'Run migration',
+        icon: 'play',
+        shortcut: 'mod+r',
+      },
       { key: 'test', label: 'Test connection', icon: 'plug' },
       { type: 'divider' },
       { key: 'delete', label: 'Delete cluster', icon: 'trash', danger: true },
@@ -30,7 +35,7 @@ export const cDropdownDemo: ComponentDemo = {
                 key: 'migrate',
                 label: 'Run migration',
                 icon: 'play',
-                shortcut: '⌘R',
+                shortcut: 'mod+r',
               },
               { key: 'test', label: 'Test connection', icon: 'plug' },
               { key: 'bucket', label: 'Add bucket', icon: 'plus' },
@@ -134,7 +139,12 @@ export const cDropdownDemo: ComponentDemo = {
                 ],
               },
               { type: 'divider' },
-              { key: 'copy', label: 'Copy YAML', icon: 'copy', shortcut: '⌘C' },
+              {
+                key: 'copy',
+                label: 'Copy YAML',
+                icon: 'copy',
+                shortcut: 'mod+c',
+              },
             ],
           },
         },

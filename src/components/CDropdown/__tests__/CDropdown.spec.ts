@@ -489,7 +489,8 @@ describe('CDropdown', () => {
     mountDropdown();
     await clickTrigger();
 
-    expect(rows()[0]?.querySelector('kbd')?.textContent).toBe('⌘E');
+    // Drawn by CKbd: the keys shown, and their names for a screen reader.
+    expect(rows()[0]?.querySelector('.c-kbd__keys')?.textContent).toBe('⌘E');
     expect(rows()[3]?.textContent).toContain('One row per object');
     expect(rows()[5]?.classList).toContain('c-dropdown-row--danger');
   });

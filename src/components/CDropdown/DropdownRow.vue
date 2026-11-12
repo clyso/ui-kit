@@ -3,6 +3,7 @@
   import type { FunctionalComponent } from 'vue';
   import type { DropdownItem } from '../../types/dropdown';
   import CIcon from '../CIcon/CIcon.vue';
+  import CKbd from '../CKbd/CKbd.vue';
 
   const props = defineProps<{
     item: DropdownItem;
@@ -136,11 +137,12 @@
         :name="item.icon"
       />
       <span class="c-dropdown-row__body"><slot></slot></span>
-      <kbd
+      <CKbd
         v-if="item.shortcut"
         class="c-dropdown-row__kbd"
-        >{{ item.shortcut }}</kbd
-      >
+        plain
+        :keys="item.shortcut"
+      />
     </a>
   </component>
 
@@ -173,11 +175,12 @@
       :name="item.icon"
     />
     <span class="c-dropdown-row__body"><slot></slot></span>
-    <kbd
+    <CKbd
       v-if="item.shortcut"
       class="c-dropdown-row__kbd"
-      >{{ item.shortcut }}</kbd
-    >
+      plain
+      :keys="item.shortcut"
+    />
   </div>
 </template>
 
@@ -252,7 +255,8 @@
     min-width: 0;
   }
 
-  .c-dropdown-row__kbd {
+  /* A CKbd drawn as text, in the row's meta type. */
+  .c-dropdown-row .c-dropdown-row__kbd {
     flex: none;
     margin-left: auto;
     font-family: var(--font-sans);
