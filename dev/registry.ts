@@ -38,6 +38,7 @@ import { cCheckboxGroupDemo } from './demos/c-checkbox-group';
 import { cRadioDemo } from './demos/c-radio';
 import { cRadioGroupDemo } from './demos/c-radio-group';
 import { cSegmentedDemo } from './demos/c-segmented';
+import { cKbdDemo } from './demos/c-kbd';
 import { cPopconfirmDemo } from './demos/c-popconfirm';
 import { cSliderDemo } from './demos/c-slider';
 import { cUploadDropDemo } from './demos/c-upload-drop';
@@ -76,6 +77,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CRadio: cRadioDemo,
   CRadioGroup: cRadioGroupDemo,
   CSegmented: cSegmentedDemo,
+  CKbd: cKbdDemo,
   CPopconfirm: cPopconfirmDemo,
   CSlider: cSliderDemo,
   CUploadDrop: cUploadDropDemo,
@@ -261,6 +263,7 @@ const GROUPS: { title: string; names: string[] }[] = [
 
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
 const TO_REVIEW = new Set([
+  'CKbd',
   'CPopconfirm',
   'CUploadDrop',
   'CSlider',

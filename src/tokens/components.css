@@ -151,6 +151,18 @@
   /* Above the menu drawer and the sticky bars. */
   --dropdown-z: 50;
   --tooltip-z: 60;
+  /* ── Kbd: sized in em, so a key follows the text it sits in ── */
+  --kbd-font: var(--font-mono);
+  --kbd-size: 0.85em;
+  --kbd-h: 1.7em;
+  --kbd-min-w: 1.7em;
+  --kbd-pad: 0.4em;
+  --kbd-gap: 0.25em;
+  --kbd-overhang: -0.35em;
+  /* ⌘ ⇧ ↵ ↑ from the system face, which has them at the cap's size. */
+  --kbd-symbol-font: system-ui, -apple-system, 'Segoe UI Symbol', sans-serif;
+  --kbd-symbol-size: 1.15em;
+
   --popover-pad: 12px;
   --popover-head-pad: 10px;
   /* Left to its content, a panel stops here; `width` sets its own. */
@@ -521,6 +533,13 @@
   --progress-label-fg: initial;
   --progress-note-fg: initial;
   --progress-sheen-opacity: initial;
+  --kbd-fg: var(--fg-1);
+  --kbd-bg: var(--bg-elev);
+  --kbd-border: var(--bw-hair) solid var(--border);
+  --kbd-radius: var(--radius-sm);
+  /* A deeper foot, as on a key cap. */
+  --kbd-edge: inset 0 -1px 0 var(--border);
+  --kbd-then-fg: var(--fg-3);
   --popover-arrow-inset: -4px;
   /* The panel's shadow, carried on the arrow's outer sides. */
   --popover-arrow-shadow: rgba(0, 0, 0, 0.14);
@@ -944,6 +963,9 @@ body.color-scheme-dark,
   --stat-go-bg-hover: var(--clyso-lime);
   --upload-drop-hover-bg: var(--hover-overlay);
   --popover-rule: var(--bw-hair) solid var(--line);
+  --kbd-bg: rgba(255, 255, 255, 0.06);
+  --kbd-border: var(--bw-hair) solid var(--line);
+  --kbd-edge: inset 0 -1px 0 var(--line);
   --popover-arrow-shadow: rgba(0, 0, 0, 0.35);
   --upload-act-hover-bg: var(--hover-overlay);
   --upload-item-border: var(--bw-hair) solid var(--line);
@@ -1386,6 +1408,12 @@ body.color-scheme-hc,
   --progress-note-fg: #ffffff;
   --progress-sheen-opacity: 0;
   --popover-arrow-inset: -5px;
+  --kbd-fg: #ffffff;
+  --kbd-bg: transparent;
+  --kbd-border: var(--bw-base) solid #ffffff;
+  --kbd-radius: 0;
+  --kbd-edge: none;
+  --kbd-then-fg: #ffffff;
   --popover-arrow-shadow: transparent;
   --popover-rule: var(--bw-base) solid #ffffff;
   --popover-title-fg: #ffffff;

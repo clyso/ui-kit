@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+  import CKbd from '../CKbd/CKbd.vue';
   import { provideOverlayLayer } from '../../composables/useOverlayLayer';
   import { useScrollLock } from '../../composables/useScrollLock';
   import type {
@@ -195,9 +196,19 @@
           class="c-command-palette__foot"
           aria-hidden="true"
         >
-          <span><kbd>↑ ↓</kbd>move</span>
-          <span><kbd>↵</kbd>open</span>
-          <span><kbd>Esc</kbd>close</span>
+          <span><CKbd plain>↑ ↓</CKbd>move</span>
+          <span
+            ><CKbd
+              plain
+              keys="enter"
+            />open</span
+          >
+          <span
+            ><CKbd
+              plain
+              keys="esc"
+            />close</span
+          >
         </div>
       </div>
     </dialog>
@@ -272,10 +283,7 @@
     align-items: center;
   }
 
-  .c-command-palette__foot kbd {
-    font-family: inherit;
-    font-weight: 600;
-    white-space: nowrap;
+  .c-command-palette__foot .c-kbd {
     color: var(--palette-kbd-fg, var(--fg-2));
   }
 
