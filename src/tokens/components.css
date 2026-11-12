@@ -135,6 +135,8 @@
   --crumbs-font: var(--fs-sm);
   --crumbs-line: 18px;
   --page-title-size: 26px;
+  /* The description's line length: a readable measure on a wide screen. */
+  --page-desc-max-w: 72ch;
 
   /* ── Footer ── */
   /* After the page, never fixed; the layout pushes it to the bottom of a

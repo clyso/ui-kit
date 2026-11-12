@@ -134,7 +134,7 @@
   }
 
   .c-page-header__desc {
-    max-width: 72ch;
+    max-width: var(--page-desc-max-w);
     margin: 0;
     font-size: var(--fs-sm);
     line-height: 1.5;
