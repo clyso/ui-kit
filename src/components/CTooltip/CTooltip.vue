@@ -241,7 +241,8 @@
       element.matches(NATIVE_CONTROL) ||
       (!ownTabStop && element.hasAttribute('tabindex')) ||
       element.querySelector(FOCUSABLE_INSIDE) !== null;
-    const wanted = props.keyboard && !focusable;
+    // A disabled tooltip has nothing to show: no stop of its own either.
+    const wanted = props.keyboard && !props.disabled && !focusable;
 
     // Set again on every update: a re-render of the trigger may drop them.
     if (wanted) {
