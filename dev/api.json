@@ -177,6 +177,98 @@
     ],
     "types": []
   },
+  "CAnchor": {
+    "props": [
+      {
+        "name": "items",
+        "type": "AnchorItem[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The sections, in the page's order; `children` one level deeper."
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "values": null,
+        "default": "0",
+        "required": false,
+        "description": "How far below the top a section counts as reached, in pixels, and where a click scrolls it to: the height of a sticky header above the content."
+      },
+      {
+        "name": "container",
+        "type": "string | HTMLElement",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What scrolls: an element, or a selector for one. Left out, the window."
+      },
+      {
+        "name": "hash",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "A click also puts the section in the address (`#id`), so it can be shared. Off in an app whose router uses the hash itself."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"On this page\"",
+        "required": false,
+        "description": "Accessible name of the list."
+      },
+      {
+        "name": "active",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The `id` of the section in view, as the scroll and the clicks set it: read it to follow."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:active",
+        "payload": "[value: string | undefined]",
+        "description": "`v-model:active`: the new value."
+      },
+      {
+        "name": "click",
+        "payload": "[id: string]",
+        "description": "An entry was clicked: the page scrolls to its section."
+      }
+    ],
+    "slots": [],
+    "types": [
+      {
+        "name": "AnchorItem",
+        "description": "One entry of `CAnchor`: a section of the page.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "The `id` of the section's heading (or of the section itself)."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "What the entry says: the heading's text, or a shorter one."
+          },
+          {
+            "name": "children",
+            "type": "Omit<AnchorItem, 'children'>[]",
+            "required": false,
+            "description": "The sections under it, one level deeper; the list goes no deeper."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
   "CBadge": {
     "props": [
       {
@@ -545,7 +637,7 @@
       {
         "name": "icon",
         "props": null,
-        "description": "Leading icon. Decorative: hidden from assistive technology."
+        "description": "Leading icon, drawn as it comes and sized to the button. Decorative: hidden from assistive technology."
       }
     ],
     "types": [
@@ -656,7 +748,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": ""
+        "description": "Dimmed and not tickable; its value stays as it is."
       },
       {
         "name": "invalid",
@@ -1403,6 +1495,19 @@
         "description": "How tall the rows are, for this table only: `compact` for a log or an audit, `comfortable` for a short list read at leisure. Left out, the page's density."
       },
       {
+        "name": "resultSize",
+        "type": "\"md\" | \"sm\" | \"lg\" | \"auto\"",
+        "values": [
+          "md",
+          "sm",
+          "lg",
+          "auto"
+        ],
+        "default": "\"auto\"",
+        "required": false,
+        "description": "How big the empty, nothing-matching and failed results are. `auto` follows the table's width: `sm` in a narrow table (a card, a drawer), `md` in a wider one. `lg` for a table that is the whole page: its empty and failed results get the illustrations."
+      },
+      {
         "name": "selectAllLabel",
         "type": "string",
         "values": null,
@@ -1547,12 +1652,12 @@
       },
       {
         "name": "empty",
-        "props": null,
-        "description": "Shown when there are no rows and nothing narrows them: what is missing and how to add the first one."
+        "props": "{ size: \"md\" | \"sm\" | \"lg\"; }",
+        "description": "Shown when there are no rows and nothing narrows them: what is missing and how to add the first one. `size` is the result's size the table would use (`result-size`), for a `CResult` of your own."
       },
       {
         "name": "error",
-        "props": "{ message: string | undefined; retry: () => void; }",
+        "props": "{ message: string | undefined; retry: () => void; size: \"md\" | \"sm\" | \"lg\"; }",
         "description": "Shown on `error`: what failed and why."
       },
       {
@@ -1567,7 +1672,7 @@
       },
       {
         "name": "no-results",
-        "props": null,
+        "props": "{ size: \"md\" | \"sm\" | \"lg\"; }",
         "description": "Shown when `filtered` hides every row: repeat the filters, offer to clear them."
       }
     ],
@@ -1669,6 +1774,390 @@
         "alias": "'asc' | 'desc'"
       }
     ]
+  },
+  "CDateTimePicker": {
+    "props": [
+      {
+        "name": "type",
+        "type": "DateTimeType",
+        "values": null,
+        "default": "\"date\"",
+        "required": false,
+        "description": "A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00`), or a range of days, with or without times."
+      },
+      {
+        "name": "format",
+        "type": "\"iso\" | \"locale\" | (string & {})",
+        "values": null,
+        "default": "\"iso\"",
+        "required": false,
+        "description": "How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too."
+      },
+      {
+        "name": "mask",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Typing fits the format as a mask, as Ant's `format.type: 'mask'`: the whole pattern stays in the field and digits take its letters' places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour locale, `DD.MM.YYYY HH:mm`."
+      },
+      {
+        "name": "inputReadOnly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The field cannot be typed in: a value is picked in the panel only, and a phone shows no keyboard (Ant's `inputReadOnly`). A press or Enter opens the panel."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`."
+      },
+      {
+        "name": "min",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The earliest value that can be picked, in the `v-model`'s format."
+      },
+      {
+        "name": "max",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The latest value that can be picked, in the `v-model`'s format."
+      },
+      {
+        "name": "disabledDate",
+        "type": "((day: string) => boolean)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Days that cannot be picked besides those outside `min` and `max`: weekends, holidays."
+      },
+      {
+        "name": "timeStep",
+        "type": "number",
+        "values": null,
+        "default": "30",
+        "required": false,
+        "description": "Minutes between the times in the list. Any minute can still be typed."
+      },
+      {
+        "name": "firstDayOfWeek",
+        "type": "number",
+        "values": null,
+        "default": "1",
+        "required": false,
+        "description": "The day a week starts on: 0 Sunday, 1 Monday."
+      },
+      {
+        "name": "utc",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Today and Now are taken in UTC, as the times are; off, in the browser's zone."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The language of the month and day names and of `format=\"locale\"`; left out, the browser's."
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A × at the end of the field, while it has a value, that empties it without opening the panel."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "values": [
+          "md",
+          "sm",
+          "lg",
+          "touch"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`md` follows the density; `touch` also takes the panel's cells to 40 px."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Cannot be opened or typed in; the value stays readable."
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A red frame and `aria-invalid`, for a picker outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a picker with no visible label."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<DateTimeLabels>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The words in the panel, for translation."
+      },
+      {
+        "name": "modelValue",
+        "type": "string | DateTimeRange | null",
+        "values": null,
+        "default": "null",
+        "required": false,
+        "description": "The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off; no time zone is added."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: string | DateTimeRange | null]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [],
+    "types": [
+      {
+        "name": "DateTimeType",
+        "description": "What a date and time picker picks: a day, a time of day, both, or a range of days with or without times (Element's and naive's names).",
+        "alias": "'date' | 'time' | 'datetime' | 'daterange' | 'datetimerange'"
+      },
+      {
+        "name": "DateTimeLabels",
+        "description": "The words a date and time picker shows or reads out, for translation.",
+        "fields": [
+          {
+            "name": "previousMonth",
+            "type": "string",
+            "required": true,
+            "description": "The head's left arrow on the days."
+          },
+          {
+            "name": "nextMonth",
+            "type": "string",
+            "required": true,
+            "description": "The head's right arrow on the days."
+          },
+          {
+            "name": "previousYear",
+            "type": "string",
+            "required": true,
+            "description": "The left arrow on the month page."
+          },
+          {
+            "name": "nextYear",
+            "type": "string",
+            "required": true,
+            "description": "The right arrow on the month page."
+          },
+          {
+            "name": "previousYears",
+            "type": "string",
+            "required": true,
+            "description": "The left arrow on the year page."
+          },
+          {
+            "name": "nextYears",
+            "type": "string",
+            "required": true,
+            "description": "The right arrow on the year page."
+          },
+          {
+            "name": "chooseMonth",
+            "type": "string",
+            "required": true,
+            "description": "Read before the month's name in the head, which opens the month page."
+          },
+          {
+            "name": "chooseYear",
+            "type": "string",
+            "required": true,
+            "description": "Read before the year in the head, which opens the year page."
+          },
+          {
+            "name": "backToDays",
+            "type": "string",
+            "required": true,
+            "description": "The year page's title, back to the days."
+          },
+          {
+            "name": "now",
+            "type": "string",
+            "required": true,
+            "description": "The foot's left button: today, or this minute."
+          },
+          {
+            "name": "clear",
+            "type": "string",
+            "required": true,
+            "description": "The × at the end of a range field."
+          },
+          {
+            "name": "confirm",
+            "type": "string",
+            "required": true,
+            "description": "The foot's right button when a value takes two picks."
+          },
+          {
+            "name": "dialog",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the panel."
+          },
+          {
+            "name": "timeDialog",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the panel when it picks a time only."
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "required": true,
+            "description": "Heading of the time list and note by the range's times: the zone."
+          },
+          {
+            "name": "startDate",
+            "type": "string",
+            "required": true,
+            "description": "A range field's first half."
+          },
+          {
+            "name": "endDate",
+            "type": "string",
+            "required": true,
+            "description": "A range field's second half."
+          },
+          {
+            "name": "pickStart",
+            "type": "string",
+            "required": true,
+            "description": "The foot of a range while its start is picked."
+          },
+          {
+            "name": "pickEnd",
+            "type": "string",
+            "required": true,
+            "description": "The foot of a range while its end is picked."
+          },
+          {
+            "name": "from",
+            "type": "string",
+            "required": true,
+            "description": "Before a range's start time in the foot."
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": true,
+            "description": "Before a range's end time in the foot."
+          },
+          {
+            "name": "startTime",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of a range's start time."
+          },
+          {
+            "name": "endTime",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of a range's end time."
+          },
+          {
+            "name": "days",
+            "type": "(count: number) => string",
+            "required": true,
+            "description": "The foot of a picked range: how many days it holds, ends counted."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "DateTimeRange",
+        "description": "A range's two ends as ISO text, start first.",
+        "alias": "[start: string, end: string]"
+      }
+    ]
+  },
+  "CDensityPicker": {
+    "props": [
+      {
+        "name": "labels",
+        "type": "Partial<Record<\"compact\" | \"cozy\" | \"comfortable\", string>>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The names of the densities, as the menu shows them."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Density\"",
+        "required": false,
+        "description": "What the button is for, read out before the density that is on."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "values": [
+          "md",
+          "sm"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "The button's size: `md` in a header."
+      },
+      {
+        "name": "modelValue",
+        "type": "\"compact\" | \"cozy\" | \"comfortable\"",
+        "values": [
+          "compact",
+          "cozy",
+          "comfortable"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "The density, for an app that keeps it (`v-model`). Left unbound, the picker shows the density in effect where it stands and sets the page's (stored as the user's choice). Inside a `CConfigProvider` that fixes its own `density`, bind this to that provider's."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: \"compact\" | \"cozy\" | \"comfortable\"]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [],
+    "types": []
   },
   "CDescriptionItem": {
     "props": [
@@ -2484,7 +2973,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": ""
+        "description": "Dimmed, not focusable and left out of a submitted form."
       },
       {
         "name": "invalid",
@@ -2532,7 +3021,7 @@
         "values": null,
         "default": "\"\"",
         "required": false,
-        "description": ""
+        "description": "The text in the field."
       }
     ],
     "events": [
@@ -2649,7 +3138,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": ""
+        "description": "Dimmed, not focusable and left out of a submitted form."
       },
       {
         "name": "invalid",
@@ -2717,6 +3206,55 @@
         "name": "suffix",
         "props": null,
         "description": "After the number, inside the box: its unit, such as `MB`."
+      }
+    ],
+    "types": []
+  },
+  "CKbd": {
+    "props": [
+      {
+        "name": "keys",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The shortcut: keys pressed together joined by `+`, steps one after the other by a space. `mod` is ⌘ on a Mac and Ctrl elsewhere: `mod+k`, `shift+enter`, `esc`, `g d`. Left out, the default slot is drawn as one key."
+      },
+      {
+        "name": "platform",
+        "type": "\"auto\" | \"mac\" | \"other\"",
+        "values": [
+          "auto",
+          "mac",
+          "other"
+        ],
+        "default": "\"auto\"",
+        "required": false,
+        "description": "Whose keyboard to draw. `auto` asks the browser; set it to show a Mac's keys on every machine, as in docs."
+      },
+      {
+        "name": "plain",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Text, not plates: the keys in the surrounding text's colour and weight, for a menu row or a footer of hints that would be noisy with frames."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What a screen reader says instead of the key names (\"Command K\"). Left out, the names are read."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "One key of your own text (`Fn`, `↑ ↓`) where `keys` is left out."
       }
     ],
     "types": []
@@ -3081,7 +3619,7 @@
         "values": null,
         "default": "\"Previous page\"",
         "required": false,
-        "description": ""
+        "description": "Accessible name of the previous-page arrow."
       },
       {
         "name": "nextLabel",
@@ -3089,7 +3627,7 @@
         "values": null,
         "default": "\"Next page\"",
         "required": false,
-        "description": ""
+        "description": "Accessible name of the next-page arrow."
       },
       {
         "name": "pageSizeLabel",
@@ -3139,6 +3677,126 @@
     "slots": [],
     "types": []
   },
+  "CPopconfirm": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The question, naming the thing: \"Delete osd-cluster-ca.crt?\". It is also the panel's accessible name."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One line on what follows: \"The gateways stop trusting it.\""
+      },
+      {
+        "name": "confirmText",
+        "type": "string",
+        "values": null,
+        "default": "\"Confirm\"",
+        "required": false,
+        "description": "The confirm button: a verb (\"Delete\", \"Revoke\"), not \"OK\"."
+      },
+      {
+        "name": "cancelText",
+        "type": "string",
+        "values": null,
+        "default": "\"Cancel\"",
+        "required": false,
+        "description": "The cancel button."
+      },
+      {
+        "name": "type",
+        "type": "\"default\" | \"danger\"",
+        "values": [
+          "default",
+          "danger"
+        ],
+        "default": "\"default\"",
+        "required": false,
+        "description": "`danger` for an action that destroys: a red icon and a red confirm button, and Cancel holds the focus, so a stray Enter does nothing."
+      },
+      {
+        "name": "showIcon",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The icon before the question."
+      },
+      {
+        "name": "placement",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
+        "values": [
+          "left",
+          "right",
+          "top",
+          "bottom",
+          "left-start",
+          "left-end",
+          "right-start",
+          "right-end",
+          "top-start",
+          "top-end",
+          "bottom-start",
+          "bottom-end"
+        ],
+        "default": "\"top\"",
+        "required": false,
+        "description": "Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room."
+      },
+      {
+        "name": "showArrow",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The arrow pointing at the button."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger."
+      },
+      {
+        "name": "onConfirm",
+        "type": "(() => unknown)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again."
+      }
+    ],
+    "events": [
+      {
+        "name": "cancel",
+        "payload": "[]",
+        "description": "Cancel, Escape or a click elsewhere."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The trigger: one button, usually a delete."
+      },
+      {
+        "name": "description",
+        "props": null,
+        "description": "In place of the description, for a line with markup."
+      }
+    ],
+    "types": []
+  },
   "CPopover": {
     "props": [
       {
@@ -3151,25 +3809,80 @@
       },
       {
         "name": "placement",
-        "type": "\"bottom-start\" | \"bottom-end\"",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
         "values": [
+          "left",
+          "right",
+          "top",
+          "bottom",
+          "left-start",
+          "left-end",
+          "right-start",
+          "right-end",
+          "top-start",
+          "top-end",
           "bottom-start",
           "bottom-end"
         ],
-        "default": "\"bottom-start\"",
+        "default": "\"top\"",
         "required": false,
-        "description": "Under the trigger, against its left (`bottom-start`) or right (`bottom-end`) edge. It flips above, and shifts along, when there is no room."
+        "description": "Where it opens: a side of the trigger, and along it the start, the middle or the end (`top`, `top-start`, `top-end`, `bottom…`, `left…`, `right…`). Above the middle by default, as naive and Ant open it; a panel of settings under a toolbar button is `bottom-start`. With `flip` it turns to the other side when there is no room, and it always shifts along to stay in the window."
       },
       {
         "name": "trigger",
-        "type": "\"click\" | \"hover\"",
-        "values": [
-          "click",
-          "hover"
-        ],
+        "type": "PopoverTrigger",
+        "values": null,
         "default": "\"click\"",
         "required": false,
-        "description": "`click` toggles it; `hover` opens it while the pointer rests on the trigger or the panel, for a look that asks nothing (who else is on the page). A hover popover opens on a click too, for the keyboard."
+        "description": "What opens it. `click` toggles it; `hover` opens it while the pointer rests on the trigger or the panel, for a look that asks nothing (a click opens it too, for the keyboard); `focus` while the trigger has the focus; `manual` only through `show`."
+      },
+      {
+        "name": "showArrow",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "A small arrow on the panel's edge, pointing at the trigger."
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Space between the trigger and the panel, in px. Left out, 10 with the arrow and 4 without."
+      },
+      {
+        "name": "flip",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Find room on its own: at a window's edge it first lines up with the trigger's other edge (`top` becomes `top-end` at the right edge), then turns to the other side. Off, it keeps `placement` and only shifts along to stay in the window."
+      },
+      {
+        "name": "showDelay",
+        "type": "number",
+        "values": null,
+        "default": "150",
+        "required": false,
+        "description": "Milliseconds the pointer rests before a `hover` popover opens."
+      },
+      {
+        "name": "hideDelay",
+        "type": "number",
+        "values": null,
+        "default": "150",
+        "required": false,
+        "description": "Milliseconds before a `hover` popover closes once the pointer leaves: the grace to cross the gap to the panel."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A heading on top, over a line. Also the panel's accessible name."
       },
       {
         "name": "flush",
@@ -3185,7 +3898,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "The panel's width: pixels or a CSS length. Left out, it fits the content."
+        "description": "The panel's width: pixels, a CSS length, or `trigger` for as wide as the trigger. Left out, it fits the content."
       },
       {
         "name": "label",
@@ -3193,7 +3906,15 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Accessible name of the panel. Left out, the trigger names it."
+        "description": "Accessible name of the panel. Left out, the title or the trigger names it."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Does not open: the trigger is left as it is, its own click working. For a popover needed only sometimes, without re-creating the trigger."
       }
     ],
     "events": [
@@ -3213,9 +3934,25 @@
         "name": "default",
         "props": null,
         "description": "The trigger: one element, a button usually. It gets the ARIA."
+      },
+      {
+        "name": "footer",
+        "props": "{ close: () => void; }",
+        "description": "Under a line at the bottom: the panel's own actions."
+      },
+      {
+        "name": "header",
+        "props": null,
+        "description": "In place of `title`, over a line: a heading with markup."
       }
     ],
-    "types": []
+    "types": [
+      {
+        "name": "PopoverTrigger",
+        "description": "What opens a popover: a `click`, the pointer resting (`hover`), the keyboard's or a click's `focus`, or only the app (`manual`, through `v-model:show`).",
+        "alias": "'click' | 'hover' | 'focus' | 'manual'"
+      }
+    ]
   },
   "CProgress": {
     "props": [
@@ -3308,7 +4045,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": ""
+        "description": "Dimmed and not choosable; the group skips it with the arrow keys."
       },
       {
         "name": "label",
@@ -4134,6 +4871,21 @@
         "name": "head",
         "props": "{ folded: boolean; drawer: boolean; hold: (held: boolean) => void; }",
         "description": "Above the groups: a scope or workspace switch, or on a phone a status row under the drawer's brand. `folded` says the menu is a rail (show only a tile), `drawer` that it is the phone drawer."
+      },
+      {
+        "name": "item-end",
+        "props": "{ item: SidebarItem; folded: boolean; }",
+        "description": "A row's end, in place of its count: a dot, a tag. Hidden on the rail."
+      },
+      {
+        "name": "item-label",
+        "props": "{ item: SidebarItem; folded: boolean; }",
+        "description": "A row's name with markup of its own."
+      },
+      {
+        "name": "item-start",
+        "props": "{ item: SidebarItem; folded: boolean; }",
+        "description": "A row's start, in place of its icon. A menu that folds needs something here: the rail shows nothing else."
       }
     ],
     "types": [
@@ -4231,6 +4983,12 @@
             "type": "boolean",
             "required": false,
             "description": "Left out of the menu: a page the user's role or the app's flags hide."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": "Shown but not followed: dimmed, no hover, skipped by Tab — a page that is not there yet, or not for this user."
           },
           {
             "name": "count",
@@ -4337,6 +5095,153 @@
         "alias": "number | string"
       }
     ]
+  },
+  "CSlider": {
+    "props": [
+      {
+        "name": "min",
+        "type": "number",
+        "values": null,
+        "default": "0",
+        "required": false,
+        "description": "The smallest value, at the track's start."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "values": null,
+        "default": "100",
+        "required": false,
+        "description": "The largest value, at the track's end."
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "values": null,
+        "default": "1",
+        "required": false,
+        "description": "The values snap to it: an arrow key moves one step, Shift + arrow or Page Up / Page Down ten."
+      },
+      {
+        "name": "range",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Two thumbs picking a band: `v-model` is `[from, to]`. The thumbs stop at each other and never swap."
+      },
+      {
+        "name": "marks",
+        "type": "Record<number, string>",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Labels under the track at these values, in place of the min and max: `{ 0: '0', 512: '512 MB', 1024: '1 GB' }`."
+      },
+      {
+        "name": "scale",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The min and max under the track. Off, the track stands alone."
+      },
+      {
+        "name": "ticks",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A tick at every step, for a slider of a few steps (up to 100)."
+      },
+      {
+        "name": "format",
+        "type": "((value: number) => string)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How a value reads: in the scale, the marks and to a screen reader (`(v) => v + ' GB'`)."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"touch\"",
+        "values": [
+          "md",
+          "touch"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`md` is a 14 px thumb for a pointer; `touch` a 20 px thumb in a 44 px band. A coarse pointer gets `touch` on its own."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Dimmed and out of the tab order; it keeps its value."
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A red fill and `aria-invalid`, for a slider outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a slider with no field label."
+      },
+      {
+        "name": "startLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"minimum\"",
+        "required": false,
+        "description": "Accessible name of a range's first thumb, after the slider's name."
+      },
+      {
+        "name": "endLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"maximum\"",
+        "required": false,
+        "description": "Accessible name of a range's second thumb, after the slider's name."
+      },
+      {
+        "name": "modelValue",
+        "type": "number | [number, number]",
+        "values": null,
+        "default": null,
+        "required": false,
+        "description": "The value: a number, or `[from, to]` with `range`. It follows the thumb while it is dragged; `change` tells when the operator lets go."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: number | [number, number] | undefined]",
+        "description": "`v-model`: the new value."
+      },
+      {
+        "name": "change",
+        "payload": "[value: number | [number, number]]",
+        "description": "The value once the operator is done: on release of the pointer, on a key press. For saving, where `update:modelValue` fires on every move."
+      }
+    ],
+    "slots": [
+      {
+        "name": "end",
+        "props": null,
+        "description": "On the track's line, after it: a `CInputNumber` bound to the same value, for a slider whose exact value also matters."
+      }
+    ],
+    "types": []
   },
   "CSparkline": {
     "props": [
@@ -4689,7 +5594,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": ""
+        "description": "Dimmed and not switchable; it keeps its state."
       },
       {
         "name": "invalid",
@@ -4871,6 +5776,154 @@
       }
     ]
   },
+  "CTagInput": {
+    "props": [
+      {
+        "name": "placeholder",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Shown in the empty field: what a tag is, such as \"Add a tag…\"."
+      },
+      {
+        "name": "validate",
+        "type": "((tag: string, tags: string[]) => string | true | undefined)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Checks the typed text as Enter is pressed: a message refuses it and goes to `v-model:error`, nothing (or `true`) lets it in. Once a message is shown, it is checked again as the text changes, so the message goes as soon as the text is right."
+      },
+      {
+        "name": "duplicateMessage",
+        "type": "((tag: string) => string)",
+        "values": null,
+        "default": "`“${tag}” is already in the list.`",
+        "required": false,
+        "description": "The message for a tag that is already in the list."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The most tags: at that many, the field takes no more typing."
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A button at the end that removes every tag."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "values": [
+          "md",
+          "sm",
+          "lg",
+          "touch"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent field, `touch` (44) where a finger is the input."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Dimmed, not focusable; the tags stay readable."
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A red frame and `aria-invalid`, for a tag input outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a tag input with no visible label. Inside a `CField`, its label names it."
+      },
+      {
+        "name": "removeLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Remove\"",
+        "required": false,
+        "description": "Accessible name of a tag's remove button, before the tag."
+      },
+      {
+        "name": "clearLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Clear\"",
+        "required": false,
+        "description": "Accessible name of the clear button."
+      },
+      {
+        "name": "modelValue",
+        "type": "string[]",
+        "values": null,
+        "default": "[]",
+        "required": false,
+        "description": "The tags, in the order they were added."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "values": null,
+        "default": "\"\"",
+        "required": false,
+        "description": "Why the typed text was not let in, or `''`. Bind it to the `CField`'s `error`, so the message stands where every other control's does."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: string[]]",
+        "description": "`v-model`: the new value."
+      },
+      {
+        "name": "add",
+        "payload": "[tag: string]",
+        "description": "A tag went in with Enter."
+      },
+      {
+        "name": "clear",
+        "payload": "[]",
+        "description": "The clear button removed every tag."
+      },
+      {
+        "name": "update:error",
+        "payload": "[value: string]",
+        "description": "`v-model:error`: the new value."
+      },
+      {
+        "name": "remove",
+        "payload": "[tag: string]",
+        "description": "A tag was taken out, by its ×, the keyboard or the clear button."
+      }
+    ],
+    "slots": [
+      {
+        "name": "tag",
+        "props": "{ tag: string; index: number; }",
+        "description": "A tag's text in place of the plain one: a key in bold, an icon."
+      }
+    ],
+    "types": []
+  },
   "CTextarea": {
     "props": [
       {
@@ -4919,7 +5972,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": ""
+        "description": "Dimmed, not focusable and left out of a submitted form."
       },
       {
         "name": "invalid",
@@ -4943,13 +5996,65 @@
         "values": null,
         "default": "\"\"",
         "required": false,
-        "description": ""
+        "description": "The text in the field."
       }
     ],
     "events": [
       {
         "name": "update:modelValue",
         "payload": "[value: string]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [],
+    "types": []
+  },
+  "CThemePicker": {
+    "props": [
+      {
+        "name": "labels",
+        "type": "Partial<Record<\"light\" | \"dark\" | \"hc\", string>>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The names of the themes, as the menu shows them."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Theme\"",
+        "required": false,
+        "description": "What the button is for, read out before the theme that is on."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "values": [
+          "md",
+          "sm"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "The button's size: `md` in a header."
+      },
+      {
+        "name": "modelValue",
+        "type": "\"light\" | \"dark\" | \"hc\"",
+        "values": [
+          "light",
+          "dark",
+          "hc"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "The theme, for an app that keeps it (`v-model`). Left unbound, the picker shows the theme in effect where it stands and sets the page's (stored as the user's choice). Inside a `CConfigProvider` that fixes its own `theme`, bind this to that provider's."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: \"light\" | \"dark\" | \"hc\"]",
         "description": "`v-model`: the new value."
       }
     ],
@@ -5033,7 +6138,7 @@
         "values": null,
         "default": "true",
         "required": false,
-        "description": ""
+        "description": "Shows a × that closes the toast; off for one that closes itself when the work ends."
       },
       {
         "name": "closeLabel",
@@ -5086,16 +6191,24 @@
       },
       {
         "name": "placement",
-        "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
         "values": [
           "left",
           "right",
           "top",
-          "bottom"
+          "bottom",
+          "left-start",
+          "left-end",
+          "right-start",
+          "right-end",
+          "top-start",
+          "top-end",
+          "bottom-start",
+          "bottom-end"
         ],
         "default": "\"top\"",
         "required": false,
-        "description": "Above by default; it flips to the other side when there is no room."
+        "description": "Above the middle by default. A side, and along it the start, the middle or the end (`top-start`, `right-end`…); it flips to the other side when there is no room."
       },
       {
         "name": "delay",
@@ -5133,6 +6246,343 @@
         "name": "default",
         "props": null,
         "description": "The trigger: one element. One that takes no focus (text) gets a tab stop, so the keyboard reaches the tooltip too. A disabled button takes no pointer either: wrap it in a `<span>`, which then gets the tab stop."
+      }
+    ],
+    "types": []
+  },
+  "CUploadDrop": {
+    "props": [
+      {
+        "name": "accept",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The file types taken, as the input's `accept`: extensions and MIME types, comma-separated (`.pem,.crt`, `image/*`). A dropped file is checked against it too, which the browser does not do."
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Several files at once, and whole folders dropped on the zone (every file in them, at any depth). Off, the first file is taken."
+      },
+      {
+        "name": "maxSize",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The largest file taken, in bytes."
+      },
+      {
+        "name": "maxCount",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How many more files may be added: the list's room left, not the total. Files past it are turned down with `count`."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The line in the zone."
+      },
+      {
+        "name": "dropText",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The line while a file is dragged over the zone."
+      },
+      {
+        "name": "meta",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The small line under it. Left out, it is made from `accept` and `maxSize`: `.pem · .crt · max 256 KiB`."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Dimmed; takes neither a click nor a drop."
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A red border and `aria-invalid`, for a zone outside a `CField`. Inside one, the field's `error` does this."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for a zone with no field label."
+      },
+      {
+        "name": "rejectMessage",
+        "type": "((rejection: UploadRejection) => string)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The message for a file turned down, set on `v-model:error`. Left out, the zone says it in English: \"“bundle.zip” is not an accepted type.\""
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": false,
+        "description": "Why the last files were turned down; cleared by the next pick that is taken whole. Bind it to the `CField`'s `error`. Left unbound, the zone does not turn red: say it from `reject`."
+      }
+    ],
+    "events": [
+      {
+        "name": "select",
+        "payload": "[files: File[], paths: string[]]",
+        "description": "The files taken, in the order picked: start their upload. `paths` keeps where each sat in a dropped folder (`certs/eu/ca.pem`), for an object key; a file dropped or picked alone has its name."
+      },
+      {
+        "name": "update:error",
+        "payload": "[value: string | undefined]",
+        "description": "`v-model:error`: the new value."
+      },
+      {
+        "name": "reject",
+        "payload": "[rejections: UploadRejection[]]",
+        "description": "The files turned down, and why."
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "In place of the icon and the two lines."
+      }
+    ],
+    "types": [
+      {
+        "name": "UploadRejection",
+        "description": "A file the drop zone turned down, and why.",
+        "fields": [
+          {
+            "name": "file",
+            "type": "File",
+            "required": true,
+            "description": "The file as the browser gave it."
+          },
+          {
+            "name": "reason",
+            "type": "'type' | 'size' | 'count'",
+            "required": true,
+            "description": "`type`: not in `accept`. `size`: over `maxSize`. `count`: past `maxCount`, or a second file where `multiple` is off."
+          },
+          {
+            "name": "path",
+            "type": "string",
+            "required": true,
+            "description": "Where it sat in a dropped folder: `certs/eu/ca.pem`; else its name."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
+  "CUploadItem": {
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The file's name. Too long for the row, it ends in an ellipsis."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The file's size in bytes, shown as `8.1 KiB`."
+      },
+      {
+        "name": "status",
+        "type": "\"default\" | \"success\" | \"error\" | \"pending\" | \"deleting\" | \"uploading\"",
+        "values": [
+          "default",
+          "success",
+          "error",
+          "pending",
+          "deleting",
+          "uploading"
+        ],
+        "default": "\"default\"",
+        "required": false,
+        "description": "Where the file stands. The buttons follow from it: `default` and `pending` a remove, `uploading` a cancel, `success` a delete, `error` a retry and a delete, `deleting` the delete dimmed, with a spinner by \"Removing\"."
+      },
+      {
+        "name": "percent",
+        "type": "number",
+        "values": null,
+        "default": "0",
+        "required": false,
+        "description": "How far an `uploading` file is, 0 to 100."
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "In place of the status's text: why it failed (\"Not a PEM certificate\"), what it waits for."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A link on the name, to open or download the stored file."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<UploadItemLabels>",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The texts, for another language."
+      },
+      {
+        "name": "confirmDelete",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Ask before a stored (`success`) file is deleted, in a popconfirm at the button. A file not yet stored goes at once: nothing is lost."
+      }
+    ],
+    "events": [
+      {
+        "name": "retry",
+        "payload": "[]",
+        "description": "Upload a failed file again."
+      },
+      {
+        "name": "cancel",
+        "payload": "[]",
+        "description": "Stop the upload in flight."
+      },
+      {
+        "name": "remove",
+        "payload": "[]",
+        "description": "The remove or delete button: take a file not uploaded off the list, or delete a stored one (set `deleting` until the server agrees)."
+      }
+    ],
+    "slots": [],
+    "types": [
+      {
+        "name": "UploadItemLabels",
+        "description": "The texts of an upload item, for another language.",
+        "fields": [
+          {
+            "name": "pending",
+            "type": "string",
+            "required": true,
+            "description": "The status text of a file waiting for its turn."
+          },
+          {
+            "name": "success",
+            "type": "string",
+            "required": true,
+            "description": "The status text of a stored file."
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "required": true,
+            "description": "The status text of a failed file, where no `message` says why."
+          },
+          {
+            "name": "deleting",
+            "type": "string",
+            "required": true,
+            "description": "The status text while a stored file is removed."
+          },
+          {
+            "name": "remove",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "Accessible name of the button on a file not uploaded yet."
+          },
+          {
+            "name": "delete",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "Accessible name of the button on an uploaded file."
+          },
+          {
+            "name": "cancel",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "Accessible name of the button that stops an upload."
+          },
+          {
+            "name": "retry",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "Accessible name of the button that uploads a failed file again."
+          },
+          {
+            "name": "removing",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "Accessible name of the busy button while the file is removed."
+          },
+          {
+            "name": "confirmDelete",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "The question before a stored file is deleted."
+          },
+          {
+            "name": "confirmDeleteOk",
+            "type": "string",
+            "required": true,
+            "description": "The confirm button of that question."
+          },
+          {
+            "name": "confirmDeleteCancel",
+            "type": "string",
+            "required": true,
+            "description": "Its cancel button."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
+  "CUploadList": {
+    "props": [],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The `CUploadItem`s, one per file."
       }
     ],
     "types": []

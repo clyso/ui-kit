@@ -2,15 +2,15 @@
 
 The one document for working on this library.
 
-| File | What it is |
-|---|---|
-| `DEVELOPMENT.md` | this — pipeline, rules, status |
-| `README.md` | the front page: what the package is, links to the guides |
-| `docs/*.md` | guides for the consumer, on what spans the whole kit: getting started, themes and density, icons. How one component behaves goes on its own playground page, not here. Also shown in the playground under Guides; a new guide is added to `ORDER` in `dev/guides.ts` |
-| `COMPONENTS.md` | generated from JSDoc by `yarn docs:components`. Never edited by hand |
-| `CLAUDE.md` | rules for the agent, loaded automatically |
-| `src/tokens/VENDORED.md` | how the vendored token files are updated |
-| `dev/` | the playground: `yarn dev`, one page per component, every page the same: Playground (editable props; a frame for a whole-screen component), examples, API |
+| File                     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DEVELOPMENT.md`         | this — pipeline, rules, status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `README.md`              | the front page: what the package is, links to the guides                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `docs/*.md`              | guides for the consumer, on what spans the whole kit: getting started, themes and density, icons. How one component behaves goes on its own playground page, not here. Also shown in the playground under Guides; a new guide is added to `ORDER` in `dev/guides.ts`                                                                                                                                                                                                                                                                                                                                               |
+| `COMPONENTS.md`          | generated from JSDoc by `yarn docs:components`. Never edited by hand                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `CLAUDE.md`              | rules for the agent, loaded automatically                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `src/tokens/VENDORED.md` | how the vendored token files are updated                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `dev/`                   | the playground: `yarn dev`, built from the kit itself — `CLayout`, `CHeader` (search ⌘K → `CCommandPalette`, `CThemePicker`, `CDensityPicker`; on a phone they go to the header's sheet), `CSidebar` that does not fold (names without the `C`, words apart: "Input Number"; a dot at the end of a row not reviewed yet, the components not built yet greyed out), `CAnchor` beside each page. One page per component, every page the same: the name and its code name, Playground (props in a `CAccordion` under it; a frame for a whole-screen component), examples, API (on `CDataTable`), the API of its parts |
 
 Design system: Claude Design project `the CLYSO design system`
 ("My Design System"). It is the source of truth for every value. Start at
@@ -131,7 +131,7 @@ Facts that cost time once and are not visible in the code.
 - **A dialog handles Esc on `keydown`, not only on `cancel`.** Chrome lets a page refuse the `cancel` once; a second Esc closes the dialog anyway. Prevent the keydown, and follow the native `close` event.
 - `yarn lint` does not emit declarations; `yarn build` does, and fails with TS4025 ("`__VLS_export` … private name `Props`") on a generic component with a named `Props` interface, or on a component with a plain `<script>` beside `<script setup>`. Give a generic component its props inline (`defineProps<{ … }>()`), and keep module-level state in a `.ts` file next to the component. Run `yarn build` before reporting a component done.
 - **A container query never matches the element that declares
-  `container-type`.** It resolves against the nearest *ancestor* container.
+  `container-type`.** It resolves against the nearest _ancestor_ container.
   An element that sets both on itself never gets its columns — the container
   has to move to a wrapper. Verified in Chrome.
 - **`useId()` counts per app instance.** Two apps on one page produce colliding
@@ -146,7 +146,7 @@ Facts that cost time once and are not visible in the code.
   `CButton` closes its spinner ring instead of leaving a broken arc.
 - **Fonts are woff2, never TTF.** The design system ships seven Noto TTFs
   (4.2 MB) that the kit does not; `src/tokens/fonts.css` declares the same faces
-  as woff2 subsets and must stay imported *after* `colors_and_type.css`, with
+  as woff2 subsets and must stay imported _after_ `colors_and_type.css`, with
   weight ranges that mirror the vendored ones. The vendored TTF `@font-face`
   blocks are dropped on the way in (`scripts/drop-ttf-faces.mjs`: a PostCSS
   plugin for the dev server and the build, and `copy-assets` for `dist`); the

@@ -80,6 +80,24 @@ Wrap the application once so theme and density reach every component:
 | `default` | — | Why, and what happens next: a sentence or two, or a list. |
 | `title` | — | The title with markup of its own: a name in bold, a link. |
 
+## CAnchor
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `items` | `AnchorItem[]` | — | yes | The sections, in the page's order; `children` one level deeper. |
+| `offset` | `number` | `0` | no | How far below the top a section counts as reached, in pixels, and where a click scrolls it to: the height of a sticky header above the content. |
+| `container` | `string \| HTMLElement` | `undefined` | no | What scrolls: an element, or a selector for one. Left out, the window. |
+| `hash` | `boolean` | `true` | no | A click also puts the section in the address (`#id`), so it can be shared. Off in an app whose router uses the hash itself. |
+| `label` | `string` | `"On this page"` | no | Accessible name of the list. |
+| `active` | `string` | `undefined` | no | The `id` of the section in view, as the scroll and the clicks set it: read it to follow. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:active` | `[value: string \| undefined]` | `v-model:active`: the new value. |
+| `click` | `[id: string]` | An entry was clicked: the page scrolls to its section. |
+
+Types: [`AnchorItem`](#anchoritem)
+
 ## CBadge
 
 | Prop | Type | Default | Required | Description |
@@ -139,7 +157,7 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | The label. Leave it empty for an icon-only button, and give `label`. |
-| `icon` | — | Leading icon. Decorative: hidden from assistive technology. |
+| `icon` | — | Leading icon, drawn as it comes and sized to the button. Decorative: hidden from assistive technology. |
 
 Types: [`IconName`](#iconname), [`RouteTo`](#routeto)
 
@@ -166,7 +184,7 @@ Types: [`IconName`](#iconname), [`RouteTo`](#routeto)
 |---|---|---|---|---|
 | `value` | `ChoiceValue` | `undefined` | no | Inside a `CCheckboxGroup`: what this box adds to the group's list when ticked. |
 | `indeterminate` | `boolean` | `false` | no | "Some of the children are on": a select-all box over a list ticked part way. Drawn filled with a dash. Clicking it ticks it; clear it yourself when the children change. |
-| `disabled` | `boolean` | `false` | no |  |
+| `disabled` | `boolean` | `false` | no | Dimmed and not tickable; its value stays as it is. |
 | `invalid` | `boolean` | `false` | no | A red box and `aria-invalid`, for a checkbox outside a `CField`. Inside one, the field's `error` does this. |
 | `label` | `string` | `undefined` | no | Accessible name for a box with no text beside it: a row's checkbox in a table. |
 | `modelValue` | `boolean` | `false` | no | Ticked or not, outside a group. Inside one, the group holds the list. |
@@ -308,6 +326,7 @@ Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectV
 | `rowExpandable` | `((row: Row) => boolean)` | `undefined` | no | Whether a row has anything to open; one that has not gets no chevron. |
 | `single` | `boolean` | `false` | no | One row open at a time: opening one closes the other. |
 | `density` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | How tall the rows are, for this table only: `compact` for a log or an audit, `comfortable` for a short list read at leisure. Left out, the page's density. |
+| `resultSize` | `"md" \| "sm" \| "lg" \| "auto"` | `"auto"` | no | How big the empty, nothing-matching and failed results are. `auto` follows the table's width: `sm` in a narrow table (a card, a drawer), `md` in a wider one. `lg` for a table that is the whole page: its empty and failed results get the illustrations. |
 | `selectAllLabel` | `string` | `"Select all rows"` | no | The header checkbox's name for a screen reader. |
 | `selectRowLabel` | `((name: string) => string)` | ``Select ${name}`` | no | A row checkbox's name for a screen reader, from the row's name (`row-label`). |
 | `openRowLabel` | `((name: string) => string)` | ``Open ${name}`` | no | A closed row's chevron, for a screen reader, from the row's name. |
@@ -334,13 +353,56 @@ Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectV
 | Slot | Props | Description |
 |---|---|---|
 | `cell-<key>` | `(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any` | A cell of the column with this key. `toggleExpanded` opens the row from a control in it: an Edit button among the actions. |
-| `empty` | — | Shown when there are no rows and nothing narrows them: what is missing and how to add the first one. |
-| `error` | `{ message: string \| undefined; retry: () => void; }` | Shown on `error`: what failed and why. |
+| `empty` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when there are no rows and nothing narrows them: what is missing and how to add the first one. `size` is the result's size the table would use (`result-size`), for a `CResult` of your own. |
+| `error` | `{ message: string \| undefined; retry: () => void; size: "md" \| "sm" \| "lg"; }` | Shown on `error`: what failed and why. |
 | `expanded` | `{ row: Row; collapse: () => void; }` | What a row opens to, under it, as wide as the table's frame. |
 | `head-<key>` | `(props: { column: TableColumn<Row>; }) => any` | The heading of the column with this key. |
-| `no-results` | — | Shown when `filtered` hides every row: repeat the filters, offer to clear them. |
+| `no-results` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when `filtered` hides every row: repeat the filters, offer to clear them. |
 
 Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tablesort), [`SortOrder`](#sortorder)
+
+## CDateTimePicker
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00`), or a range of days, with or without times. |
+| `format` | `"iso" \| "locale" \| (string & {})` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
+| `mask` | `boolean` | `false` | no | Typing fits the format as a mask, as Ant's `format.type: 'mask'`: the whole pattern stays in the field and digits take its letters' places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour locale, `DD.MM.YYYY HH:mm`. |
+| `inputReadOnly` | `boolean` | `false` | no | The field cannot be typed in: a value is picked in the panel only, and a phone shows no keyboard (Ant's `inputReadOnly`). A press or Enter opens the panel. |
+| `placeholder` | `string` | `undefined` | no | Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`. |
+| `min` | `string` | `undefined` | no | The earliest value that can be picked, in the `v-model`'s format. |
+| `max` | `string` | `undefined` | no | The latest value that can be picked, in the `v-model`'s format. |
+| `disabledDate` | `((day: string) => boolean)` | `undefined` | no | Days that cannot be picked besides those outside `min` and `max`: weekends, holidays. |
+| `timeStep` | `number` | `30` | no | Minutes between the times in the list. Any minute can still be typed. |
+| `firstDayOfWeek` | `number` | `1` | no | The day a week starts on: 0 Sunday, 1 Monday. |
+| `utc` | `boolean` | `true` | no | Today and Now are taken in UTC, as the times are; off, in the browser's zone. |
+| `locale` | `string` | `undefined` | no | The language of the month and day names and of `format="locale"`; left out, the browser's. |
+| `clearable` | `boolean` | `false` | no | A × at the end of the field, while it has a value, that empties it without opening the panel. |
+| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density; `touch` also takes the panel's cells to 40 px. |
+| `disabled` | `boolean` | `false` | no | Cannot be opened or typed in; the value stays readable. |
+| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a picker outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a picker with no visible label. |
+| `labels` | `Partial<DateTimeLabels>` | `{}` | no | The words in the panel, for translation. |
+| `modelValue` | `string \| DateTimeRange \| null` | `null` | no | The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off; no time zone is added. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: string \| DateTimeRange \| null]` | `v-model`: the new value. |
+
+Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`DateTimeRange`](#datetimerange)
+
+## CDensityPicker
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `labels` | `Partial<Record<"compact" \| "cozy" \| "comfortable", string>>` | `{}` | no | The names of the densities, as the menu shows them. |
+| `label` | `string` | `"Density"` | no | What the button is for, read out before the density that is on. |
+| `size` | `"md" \| "sm"` | `"md"` | no | The button's size: `md` in a header. |
+| `modelValue` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | The density, for an app that keeps it (`v-model`). Left unbound, the picker shows the density in effect where it stands and sets the page's (stored as the user's choice). Inside a `CConfigProvider` that fixes its own `density`, bind this to that provider's. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: "compact" \| "cozy" \| "comfortable"]` | `v-model`: the new value. |
 
 ## CDescriptionItem
 
@@ -501,13 +563,13 @@ Types: [`IconName`](#iconname)
 | `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. |
 | `loading` | `boolean` | `false` | no | Work on the value is running (a check on blur): a spinner at the end, in place of the clear button. It never blocks typing. |
 | `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable: a key, an id. |
-| `disabled` | `boolean` | `false` | no |  |
+| `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. Inside one, the field's `error` does this. |
 | `label` | `string` | `undefined` | no | Accessible name for a control with no visible label: a filter in a toolbar. Inside a `CField`, its label names the control. |
 | `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
 | `revealLabel` | `string` | `"Show password"` | no | Accessible name of the password's show button. |
 | `hideLabel` | `string` | `"Hide password"` | no | Accessible name of the password's hide button. |
-| `modelValue` | `string` | `""` | no |  |
+| `modelValue` | `string` | `""` | no | The text in the field. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -534,7 +596,7 @@ Types: [`IconName`](#iconname)
 | `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. |
 | `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) in a toolbar or a table row, `lg` (44) for a prominent field, `touch` where a finger is the input. |
 | `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable. |
-| `disabled` | `boolean` | `false` | no |  |
+| `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. Inside one, the field's `error` does this. |
 | `label` | `string` | `undefined` | no | Accessible name for a field with no visible label. |
 | `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
@@ -550,6 +612,19 @@ Types: [`IconName`](#iconname)
 | Slot | Props | Description |
 |---|---|---|
 | `suffix` | — | After the number, inside the box: its unit, such as `MB`. |
+
+## CKbd
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `keys` | `string` | `undefined` | no | The shortcut: keys pressed together joined by `+`, steps one after the other by a space. `mod` is ⌘ on a Mac and Ctrl elsewhere: `mod+k`, `shift+enter`, `esc`, `g d`. Left out, the default slot is drawn as one key. |
+| `platform` | `"auto" \| "mac" \| "other"` | `"auto"` | no | Whose keyboard to draw. `auto` asks the browser; set it to show a Mac's keys on every machine, as in docs. |
+| `plain` | `boolean` | `false` | no | Text, not plates: the keys in the surrounding text's colour and weight, for a menu row or a footer of hints that would be noisy with frames. |
+| `label` | `string` | `undefined` | no | What a screen reader says instead of the key names ("Command K"). Left out, the names are read. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | One key of your own text (`Fn`, `↑ ↓`) where `keys` is left out. |
 
 ## CLayout
 
@@ -632,8 +707,8 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | `total` | `number` | — | yes | How many rows there are in all, across the pages. |
 | `pageSizes` | `number[]` | `undefined` | no | The page sizes to choose from ("10 / page"), in a select at the end. Left out, there is no select and `v-model:page-size` stays as set. |
 | `label` | `string` | `"Pages"` | no | Accessible name of the navigation: what is paged. |
-| `previousLabel` | `string` | `"Previous page"` | no |  |
-| `nextLabel` | `string` | `"Next page"` | no |  |
+| `previousLabel` | `string` | `"Previous page"` | no | Accessible name of the previous-page arrow. |
+| `nextLabel` | `string` | `"Next page"` | no | Accessible name of the next-page arrow. |
 | `pageSizeLabel` | `((size: number) => string)` | ``${size} / page`` | no | A page size as the select shows it. |
 | `pageSizeSelectLabel` | `string` | `"Rows per page"` | no | Accessible name of the page size select. |
 | `page` | `number` | `1` | no | The page shown, from 1. When rows go and it is past the last page, it moves to the last one. |
@@ -644,16 +719,47 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | `update:page` | `[value: number]` | `v-model:page`: the new value. |
 | `update:pageSize` | `[value: number]` | `v-model:pageSize`: the new value. |
 
+## CPopconfirm
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `title` | `string` | — | yes | The question, naming the thing: "Delete osd-cluster-ca.crt?". It is also the panel's accessible name. |
+| `description` | `string` | `undefined` | no | One line on what follows: "The gateways stop trusting it." |
+| `confirmText` | `string` | `"Confirm"` | no | The confirm button: a verb ("Delete", "Revoke"), not "OK". |
+| `cancelText` | `string` | `"Cancel"` | no | The cancel button. |
+| `type` | `"default" \| "danger"` | `"default"` | no | `danger` for an action that destroys: a red icon and a red confirm button, and Cancel holds the focus, so a stray Enter does nothing. |
+| `showIcon` | `boolean` | `true` | no | The icon before the question. |
+| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room. |
+| `showArrow` | `boolean` | `true` | no | The arrow pointing at the button. |
+| `disabled` | `boolean` | `false` | no | No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger. |
+| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `cancel` | `[]` | Cancel, Escape or a click elsewhere. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The trigger: one button, usually a delete. |
+| `description` | — | In place of the description, for a line with markup. |
+
 ## CPopover
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `show` | `boolean` | `undefined` | no | Open or closed, for an app that holds that state itself. Bind with `v-model:show`; left out, the popover keeps it. |
-| `placement` | `"bottom-start" \| "bottom-end"` | `"bottom-start"` | no | Under the trigger, against its left (`bottom-start`) or right (`bottom-end`) edge. It flips above, and shifts along, when there is no room. |
-| `trigger` | `"click" \| "hover"` | `"click"` | no | `click` toggles it; `hover` opens it while the pointer rests on the trigger or the panel, for a look that asks nothing (who else is on the page). A hover popover opens on a click too, for the keyboard. |
+| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: a side of the trigger, and along it the start, the middle or the end (`top`, `top-start`, `top-end`, `bottom…`, `left…`, `right…`). Above the middle by default, as naive and Ant open it; a panel of settings under a toolbar button is `bottom-start`. With `flip` it turns to the other side when there is no room, and it always shifts along to stay in the window. |
+| `trigger` | `PopoverTrigger` | `"click"` | no | What opens it. `click` toggles it; `hover` opens it while the pointer rests on the trigger or the panel, for a look that asks nothing (a click opens it too, for the keyboard); `focus` while the trigger has the focus; `manual` only through `show`. |
+| `showArrow` | `boolean` | `true` | no | A small arrow on the panel's edge, pointing at the trigger. |
+| `offset` | `number` | `undefined` | no | Space between the trigger and the panel, in px. Left out, 10 with the arrow and 4 without. |
+| `flip` | `boolean` | `true` | no | Find room on its own: at a window's edge it first lines up with the trigger's other edge (`top` becomes `top-end` at the right edge), then turns to the other side. Off, it keeps `placement` and only shifts along to stay in the window. |
+| `showDelay` | `number` | `150` | no | Milliseconds the pointer rests before a `hover` popover opens. |
+| `hideDelay` | `number` | `150` | no | Milliseconds before a `hover` popover closes once the pointer leaves: the grace to cross the gap to the panel. |
+| `title` | `string` | `undefined` | no | A heading on top, over a line. Also the panel's accessible name. |
 | `flush` | `boolean` | `false` | no | The content runs to the panel's edges, with no padding: a list, a search. |
-| `width` | `string \| number` | `undefined` | no | The panel's width: pixels or a CSS length. Left out, it fits the content. |
-| `label` | `string` | `undefined` | no | Accessible name of the panel. Left out, the trigger names it. |
+| `width` | `string \| number` | `undefined` | no | The panel's width: pixels, a CSS length, or `trigger` for as wide as the trigger. Left out, it fits the content. |
+| `label` | `string` | `undefined` | no | Accessible name of the panel. Left out, the title or the trigger names it. |
+| `disabled` | `boolean` | `false` | no | Does not open: the trigger is left as it is, its own click working. For a popover needed only sometimes, without re-creating the trigger. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -663,6 +769,10 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 |---|---|---|
 | `content` | `{ close: () => void; }` | What opens: anything, built from the kit's components. |
 | `default` | — | The trigger: one element, a button usually. It gets the ARIA. |
+| `footer` | `{ close: () => void; }` | Under a line at the bottom: the panel's own actions. |
+| `header` | — | In place of `title`, over a line: a heading with markup. |
+
+Types: [`PopoverTrigger`](#popovertrigger)
 
 ## CProgress
 
@@ -685,7 +795,7 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `ChoiceValue` | — | yes | What the group's `v-model` becomes when this radio is chosen. |
-| `disabled` | `boolean` | `false` | no |  |
+| `disabled` | `boolean` | `false` | no | Dimmed and not choosable; the group skips it with the arrow keys. |
 | `label` | `string` | `undefined` | no | Accessible name for a radio with no text beside it. |
 
 | Slot | Props | Description |
@@ -836,6 +946,9 @@ Types: [`SelectEntry`](#selectentry), [`SelectValue`](#selectvalue), [`SelectOpt
 | `drawer-foot` | — | Phone only: the drawer's foot, where a desktop has the footer. |
 | `foot` | `{ folded: boolean; }` | Under the groups, above the fold control: a version, a user card. |
 | `head` | `{ folded: boolean; drawer: boolean; hold: (held: boolean) => void; }` | Above the groups: a scope or workspace switch, or on a phone a status row under the drawer's brand. `folded` says the menu is a rail (show only a tile), `drawer` that it is the phone drawer. |
+| `item-end` | `{ item: SidebarItem; folded: boolean; }` | A row's end, in place of its count: a dot, a tag. Hidden on the rail. |
+| `item-label` | `{ item: SidebarItem; folded: boolean; }` | A row's name with markup of its own. |
+| `item-start` | `{ item: SidebarItem; folded: boolean; }` | A row's start, in place of its icon. A menu that folds needs something here: the rail shows nothing else. |
 
 Types: [`SidebarGroup`](#sidebargroup), [`SidebarItem`](#sidebaritem), [`IconName`](#iconname), [`RouteTo`](#routeto)
 
@@ -856,6 +969,35 @@ Types: [`SidebarGroup`](#sidebargroup), [`SidebarItem`](#sidebaritem), [`IconNam
 | `default` | — | A shape of your own, when the content is more than lines or bars: lay out `CSkeleton`s inside as the content will be. Only the outer one is read out. |
 
 Types: [`SkeletonLength`](#skeletonlength)
+
+## CSlider
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `min` | `number` | `0` | no | The smallest value, at the track's start. |
+| `max` | `number` | `100` | no | The largest value, at the track's end. |
+| `step` | `number` | `1` | no | The values snap to it: an arrow key moves one step, Shift + arrow or Page Up / Page Down ten. |
+| `range` | `boolean` | `false` | no | Two thumbs picking a band: `v-model` is `[from, to]`. The thumbs stop at each other and never swap. |
+| `marks` | `Record<number, string>` | `undefined` | no | Labels under the track at these values, in place of the min and max: `{ 0: '0', 512: '512 MB', 1024: '1 GB' }`. |
+| `scale` | `boolean` | `true` | no | The min and max under the track. Off, the track stands alone. |
+| `ticks` | `boolean` | `false` | no | A tick at every step, for a slider of a few steps (up to 100). |
+| `format` | `((value: number) => string)` | `undefined` | no | How a value reads: in the scale, the marks and to a screen reader (`(v) => v + ' GB'`). |
+| `size` | `"md" \| "touch"` | `"md"` | no | `md` is a 14 px thumb for a pointer; `touch` a 20 px thumb in a 44 px band. A coarse pointer gets `touch` on its own. |
+| `disabled` | `boolean` | `false` | no | Dimmed and out of the tab order; it keeps its value. |
+| `invalid` | `boolean` | `false` | no | A red fill and `aria-invalid`, for a slider outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a slider with no field label. |
+| `startLabel` | `string` | `"minimum"` | no | Accessible name of a range's first thumb, after the slider's name. |
+| `endLabel` | `string` | `"maximum"` | no | Accessible name of a range's second thumb, after the slider's name. |
+| `modelValue` | `number \| [number, number]` | — | no | The value: a number, or `[from, to]` with `range`. It follows the thumb while it is dragged; `change` tells when the operator lets go. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: number \| [number, number] \| undefined]` | `v-model`: the new value. |
+| `change` | `[value: number \| [number, number]]` | The value once the operator is done: on release of the pointer, on a key press. For saving, where `update:modelValue` fires on every move. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `end` | — | On the track's line, after it: a `CInputNumber` bound to the same value, for a slider whose exact value also matters. |
 
 ## CSparkline
 
@@ -927,7 +1069,7 @@ Types: [`StepItem`](#stepitem)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | no |  |
+| `disabled` | `boolean` | `false` | no | Dimmed and not switchable; it keeps its state. |
 | `invalid` | `boolean` | `false` | no | A red track and `aria-invalid`, for a switch outside a `CField`. Inside one, the field's `error` does this. |
 | `label` | `string` | `undefined` | no | Accessible name for a switch with no text beside it. |
 | `modelValue` | `boolean` | `false` | no | On or off. A switch takes effect at once; a choice applied by a Save button is a checkbox. |
@@ -973,6 +1115,36 @@ Types: [`TabItem`](#tabitem)
 
 Types: [`IconName`](#iconname)
 
+## CTagInput
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `placeholder` | `string` | `undefined` | no | Shown in the empty field: what a tag is, such as "Add a tag…". |
+| `validate` | `((tag: string, tags: string[]) => string \| true \| undefined)` | `undefined` | no | Checks the typed text as Enter is pressed: a message refuses it and goes to `v-model:error`, nothing (or `true`) lets it in. Once a message is shown, it is checked again as the text changes, so the message goes as soon as the text is right. |
+| `duplicateMessage` | `((tag: string) => string)` | ``“${tag}” is already in the list.`` | no | The message for a tag that is already in the list. |
+| `max` | `number` | `undefined` | no | The most tags: at that many, the field takes no more typing. |
+| `clearable` | `boolean` | `false` | no | A button at the end that removes every tag. |
+| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent field, `touch` (44) where a finger is the input. |
+| `disabled` | `boolean` | `false` | no | Dimmed, not focusable; the tags stay readable. |
+| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a tag input outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a tag input with no visible label. Inside a `CField`, its label names it. |
+| `removeLabel` | `string` | `"Remove"` | no | Accessible name of a tag's remove button, before the tag. |
+| `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
+| `modelValue` | `string[]` | `[]` | no | The tags, in the order they were added. |
+| `error` | `string` | `""` | no | Why the typed text was not let in, or `''`. Bind it to the `CField`'s `error`, so the message stands where every other control's does. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: string[]]` | `v-model`: the new value. |
+| `add` | `[tag: string]` | A tag went in with Enter. |
+| `clear` | `[]` | The clear button removed every tag. |
+| `update:error` | `[value: string]` | `v-model:error`: the new value. |
+| `remove` | `[tag: string]` | A tag was taken out, by its ×, the keyboard or the clear button. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `tag` | `{ tag: string; index: number; }` | A tag's text in place of the plain one: a key in bold, an icon. |
+
 ## CTextarea
 
 | Prop | Type | Default | Required | Description |
@@ -982,14 +1154,27 @@ Types: [`IconName`](#iconname)
 | `mono` | `boolean` | `false` | no | The code face, for pasted config, YAML, CSV or commands; no spell check. |
 | `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
 | `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable. |
-| `disabled` | `boolean` | `false` | no |  |
+| `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. |
 | `label` | `string` | `undefined` | no | Accessible name for a control with no visible label. |
-| `modelValue` | `string` | `""` | no |  |
+| `modelValue` | `string` | `""` | no | The text in the field. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:modelValue` | `[value: string]` | `v-model`: the new value. |
+
+## CThemePicker
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `labels` | `Partial<Record<"light" \| "dark" \| "hc", string>>` | `{}` | no | The names of the themes, as the menu shows them. |
+| `label` | `string` | `"Theme"` | no | What the button is for, read out before the theme that is on. |
+| `size` | `"md" \| "sm"` | `"md"` | no | The button's size: `md` in a header. |
+| `modelValue` | `"light" \| "dark" \| "hc"` | `undefined` | no | The theme, for an app that keeps it (`v-model`). Left unbound, the picker shows the theme in effect where it stands and sets the page's (stored as the user's choice). Inside a `CConfigProvider` that fixes its own `theme`, bind this to that provider's. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: "light" \| "dark" \| "hc"]` | `v-model`: the new value. |
 
 ## CToast
 
@@ -1003,7 +1188,7 @@ Types: [`IconName`](#iconname)
 | `duration` | `number` | `undefined` | no | How long it stays, in ms; `0` stays until closed. Left out: 8 s, and an error, a toast with actions and a working one stay. |
 | `loading` | `boolean` | `false` | no | Work under way: a spinner in place of the icon, no timer. |
 | `progress` | `number` | `undefined` | no | How far the work has got, 0 to 100: a bar along the foot, no timer. |
-| `closable` | `boolean` | `true` | no |  |
+| `closable` | `boolean` | `true` | no | Shows a × that closes the toast; off for one that closes itself when the work ends. |
 | `closeLabel` | `string` | `"Dismiss"` | no | Accessible name of the close button. |
 
 | Event | Payload | Description |
@@ -1017,7 +1202,7 @@ Types: [`ToastAction`](#toastaction)
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `content` | `string` | `undefined` | no | The text: one short line, plain. Never the only place for something the user needs. |
-| `placement` | `"left" \| "right" \| "top" \| "bottom"` | `"top"` | no | Above by default; it flips to the other side when there is no room. |
+| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Above the middle by default. A side, and along it the start, the middle or the end (`top-start`, `right-end`…); it flips to the other side when there is no room. |
 | `delay` | `number` | `400` | no | Milliseconds the pointer rests on the trigger before the tooltip shows. Keyboard focus shows it at once. |
 | `disabled` | `boolean` | `false` | no | No tooltip: a button's reason to be disabled, while it is enabled. |
 | `keyboard` | `boolean` | `true` | no | Off, a trigger that takes no focus gets no tab stop: where the keyboard has another way to the same thing, such as a select's hidden values, which are ticked in its list. |
@@ -1027,10 +1212,76 @@ Types: [`ToastAction`](#toastaction)
 | `content` | — | The content with markup of its own: a value in bold, a short list. |
 | `default` | — | The trigger: one element. One that takes no focus (text) gets a tab stop, so the keyboard reaches the tooltip too. A disabled button takes no pointer either: wrap it in a `<span>`, which then gets the tab stop. |
 
+## CUploadDrop
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `accept` | `string` | `undefined` | no | The file types taken, as the input's `accept`: extensions and MIME types, comma-separated (`.pem,.crt`, `image/*`). A dropped file is checked against it too, which the browser does not do. |
+| `multiple` | `boolean` | `false` | no | Several files at once, and whole folders dropped on the zone (every file in them, at any depth). Off, the first file is taken. |
+| `maxSize` | `number` | `undefined` | no | The largest file taken, in bytes. |
+| `maxCount` | `number` | `undefined` | no | How many more files may be added: the list's room left, not the total. Files past it are turned down with `count`. |
+| `text` | `string` | `undefined` | no | The line in the zone. |
+| `dropText` | `string` | `undefined` | no | The line while a file is dragged over the zone. |
+| `meta` | `string` | `undefined` | no | The small line under it. Left out, it is made from `accept` and `maxSize`: `.pem · .crt · max 256 KiB`. |
+| `disabled` | `boolean` | `false` | no | Dimmed; takes neither a click nor a drop. |
+| `invalid` | `boolean` | `false` | no | A red border and `aria-invalid`, for a zone outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a zone with no field label. |
+| `rejectMessage` | `((rejection: UploadRejection) => string)` | `undefined` | no | The message for a file turned down, set on `v-model:error`. Left out, the zone says it in English: "“bundle.zip” is not an accepted type." |
+| `error` | `string` | — | no | Why the last files were turned down; cleared by the next pick that is taken whole. Bind it to the `CField`'s `error`. Left unbound, the zone does not turn red: say it from `reject`. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `select` | `[files: File[], paths: string[]]` | The files taken, in the order picked: start their upload. `paths` keeps where each sat in a dropped folder (`certs/eu/ca.pem`), for an object key; a file dropped or picked alone has its name. |
+| `update:error` | `[value: string \| undefined]` | `v-model:error`: the new value. |
+| `reject` | `[rejections: UploadRejection[]]` | The files turned down, and why. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | In place of the icon and the two lines. |
+
+Types: [`UploadRejection`](#uploadrejection)
+
+## CUploadItem
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `name` | `string` | — | yes | The file's name. Too long for the row, it ends in an ellipsis. |
+| `size` | `number` | `undefined` | no | The file's size in bytes, shown as `8.1 KiB`. |
+| `status` | `"default" \| "success" \| "error" \| "pending" \| "deleting" \| "uploading"` | `"default"` | no | Where the file stands. The buttons follow from it: `default` and `pending` a remove, `uploading` a cancel, `success` a delete, `error` a retry and a delete, `deleting` the delete dimmed, with a spinner by "Removing". |
+| `percent` | `number` | `0` | no | How far an `uploading` file is, 0 to 100. |
+| `message` | `string` | `undefined` | no | In place of the status's text: why it failed ("Not a PEM certificate"), what it waits for. |
+| `href` | `string` | `undefined` | no | A link on the name, to open or download the stored file. |
+| `labels` | `Partial<UploadItemLabels>` | `undefined` | no | The texts, for another language. |
+| `confirmDelete` | `boolean` | `true` | no | Ask before a stored (`success`) file is deleted, in a popconfirm at the button. A file not yet stored goes at once: nothing is lost. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `retry` | `[]` | Upload a failed file again. |
+| `cancel` | `[]` | Stop the upload in flight. |
+| `remove` | `[]` | The remove or delete button: take a file not uploaded off the list, or delete a stored one (set `deleting` until the server agrees). |
+
+Types: [`UploadItemLabels`](#uploaditemlabels)
+
+## CUploadList
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The `CUploadItem`s, one per file. |
+
 ## Types
 
 The library's own types that the components above take. Import them from
 `@clyso/ui-kit`.
+
+### `AnchorItem`
+
+One entry of `CAnchor`: a section of the page.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | `string` | yes | The `id` of the section's heading (or of the section itself). |
+| `title` | `string` | yes | What the entry says: the heading's text, or a shorter one. |
+| `children` | `Omit<AnchorItem, 'children'>[]` | no | The sections under it, one level deeper; the list goes no deeper. |
 
 ### `BottomBarItem`
 
@@ -1067,6 +1318,49 @@ One step of the trail. The last one is the current page.
 What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.
 
 `string \| number \| boolean`
+
+### `DateTimeLabels`
+
+The words a date and time picker shows or reads out, for translation.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `previousMonth` | `string` | yes | The head's left arrow on the days. |
+| `nextMonth` | `string` | yes | The head's right arrow on the days. |
+| `previousYear` | `string` | yes | The left arrow on the month page. |
+| `nextYear` | `string` | yes | The right arrow on the month page. |
+| `previousYears` | `string` | yes | The left arrow on the year page. |
+| `nextYears` | `string` | yes | The right arrow on the year page. |
+| `chooseMonth` | `string` | yes | Read before the month's name in the head, which opens the month page. |
+| `chooseYear` | `string` | yes | Read before the year in the head, which opens the year page. |
+| `backToDays` | `string` | yes | The year page's title, back to the days. |
+| `now` | `string` | yes | The foot's left button: today, or this minute. |
+| `clear` | `string` | yes | The × at the end of a range field. |
+| `confirm` | `string` | yes | The foot's right button when a value takes two picks. |
+| `dialog` | `string` | yes | Accessible name of the panel. |
+| `timeDialog` | `string` | yes | Accessible name of the panel when it picks a time only. |
+| `time` | `string` | yes | Heading of the time list and note by the range's times: the zone. |
+| `startDate` | `string` | yes | A range field's first half. |
+| `endDate` | `string` | yes | A range field's second half. |
+| `pickStart` | `string` | yes | The foot of a range while its start is picked. |
+| `pickEnd` | `string` | yes | The foot of a range while its end is picked. |
+| `from` | `string` | yes | Before a range's start time in the foot. |
+| `to` | `string` | yes | Before a range's end time in the foot. |
+| `startTime` | `string` | yes | Accessible name of a range's start time. |
+| `endTime` | `string` | yes | Accessible name of a range's end time. |
+| `days` | `(count: number) => string` | yes | The foot of a picked range: how many days it holds, ends counted. |
+
+### `DateTimeRange`
+
+A range's two ends as ISO text, start first.
+
+`[start: string, end: string]`
+
+### `DateTimeType`
+
+What a date and time picker picks: a day, a time of day, both, or a range of days with or without times (Element's and naive's names).
+
+`'date' \| 'time' \| 'datetime' \| 'daterange' \| 'datetimerange'`
 
 ### `DropdownDivider`
 
@@ -1125,6 +1419,12 @@ One link of the footer's links row.
 ### `IconName`
 
 The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.
+
+### `PopoverTrigger`
+
+What opens a popover: a `click`, the pointer resting (`hover`), the keyboard's or a click's `focus`, or only the app (`manual`, through `v-model:show`).
+
+`'click' \| 'hover' \| 'focus' \| 'manual'`
 
 ### `RouteTo`
 
@@ -1206,6 +1506,7 @@ One row of the side menu.
 | `active` | `boolean` | no | Whether the row is the current page. Leave it out for a `to` row and the router decides, by `match`. |
 | `match` | `'prefix' \| 'exact'` | no | How a `to` row matches the current path: `prefix` (the default) also lights it on every page below it (`/clusters` on `/clusters/7`), `exact` only on its own. Give a root row (`/`) `exact`. |
 | `hidden` | `boolean` | no | Left out of the menu: a page the user's role or the app's flags hide. |
+| `disabled` | `boolean` | no | Shown but not followed: dimmed, no hover, skipped by Tab — a page that is not there yet, or not for this user. |
 | `count` | `number` | no | A number at the end of the row. `plain` is a total ("122 clusters"); `chip` counts what waits for you ("2 running tasks"), is filled, and hides itself at 0. |
 | `countStyle` | `'plain' \| 'chip'` | no | `plain` (the default) or `chip`; see `count`. |
 
@@ -1278,6 +1579,35 @@ A button on a toast. Pressing it closes the toast.
 | `label` | `string` | yes | The button's text: "Retry". |
 | `onClick` | `() => void` | no | What it does; the toast closes after it. Left out, it only closes the toast. |
 
+### `UploadItemLabels`
+
+The texts of an upload item, for another language.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `pending` | `string` | yes | The status text of a file waiting for its turn. |
+| `success` | `string` | yes | The status text of a stored file. |
+| `error` | `string` | yes | The status text of a failed file, where no `message` says why. |
+| `deleting` | `string` | yes | The status text while a stored file is removed. |
+| `remove` | `(name: string) => string` | yes | Accessible name of the button on a file not uploaded yet. |
+| `delete` | `(name: string) => string` | yes | Accessible name of the button on an uploaded file. |
+| `cancel` | `(name: string) => string` | yes | Accessible name of the button that stops an upload. |
+| `retry` | `(name: string) => string` | yes | Accessible name of the button that uploads a failed file again. |
+| `removing` | `(name: string) => string` | yes | Accessible name of the busy button while the file is removed. |
+| `confirmDelete` | `(name: string) => string` | yes | The question before a stored file is deleted. |
+| `confirmDeleteOk` | `string` | yes | The confirm button of that question. |
+| `confirmDeleteCancel` | `string` | yes | Its cancel button. |
+
+### `UploadRejection`
+
+A file the drop zone turned down, and why.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `file` | `File` | yes | The file as the browser gave it. |
+| `reason` | `'type' \| 'size' \| 'count'` | yes | `type`: not in `accept`. `size`: over `maxSize`. `count`: past `maxCount`, or a second file where `multiple` is off. |
+| `path` | `string` | yes | Where it sat in a dropped folder: `certs/eu/ca.pem`; else its name. |
+
 ## Icons
 
 Names for `CIcon name` and `CButton icon`. An application adds its own by
@@ -1293,4 +1623,4 @@ declare module '@clyso/ui-kit' {
 registerIcons({ 'crush-osd': '<path d="M6 3h12v18H6z" />' });
 ```
 
-`home`, `clusters`, `buckets`, `policies`, `monitor`, `activity`, `settings`, `users`, `vm`, `vm-set`, `network`, `subnet`, `dns`, `load-balancer`, `disk-hdd`, `disk-ssd`, `add`, `delete`, `edit`, `copy`, `search`, `filter`, `sort`, `export`, `check`, `check-circle`, `x`, `x-circle`, `warning`, `info`, `clock`, `chevron-right`, `chevron-left`, `chevron-down`, `chevron-up`, `arrow-right`, `sidebar`, `sidebar-open`, `menu`, `more-vertical`, `logout`, `chevrons-left`, `chevrons-right`, `bell`, `at`, `play`, `plus`, `trash`, `plug`, `folder`, `file`, `cube`, `arrow-up`, `server`, `database`, `git-branch`, `grid`, `archive`, `sun`, `moon`, `pause`, `volume`, `volume-x`, `maximize`, `minimize`, `captions`, `skip-back`, `skip-forward`, `skip-start`, `skip-end`, `refresh`, `eye`, `headset`, `bot`, `fleet`, `cluster`, `profiles`, `audit`, `tag`, `logs`, `video`, `selector`
+`home`, `clusters`, `buckets`, `policies`, `monitor`, `activity`, `settings`, `users`, `vm`, `vm-set`, `network`, `subnet`, `dns`, `load-balancer`, `disk-hdd`, `disk-ssd`, `add`, `delete`, `edit`, `copy`, `search`, `filter`, `sort`, `export`, `upload`, `check`, `check-circle`, `x`, `x-circle`, `warning`, `info`, `calendar`, `clock`, `chevron-right`, `chevron-left`, `chevron-down`, `chevron-up`, `arrow-right`, `sidebar`, `sidebar-open`, `menu`, `more-vertical`, `logout`, `chevrons-left`, `chevrons-right`, `bell`, `at`, `play`, `plus`, `trash`, `plug`, `folder`, `file`, `cube`, `arrow-up`, `server`, `database`, `git-branch`, `grid`, `archive`, `sun`, `moon`, `pause`, `volume`, `volume-x`, `maximize`, `minimize`, `captions`, `skip-back`, `skip-forward`, `skip-start`, `skip-end`, `refresh`, `eye`, `headset`, `bot`, `fleet`, `cluster`, `profiles`, `audit`, `tag`, `logs`, `video`, `selector`
