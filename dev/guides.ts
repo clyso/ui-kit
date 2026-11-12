@@ -1,4 +1,5 @@
-import { marked } from 'marked';
+import { marked, type Token, type Tokens, type TokensList } from 'marked';
+import type { CodeLanguage } from '../src';
 
 // The guides are the markdown files in docs/, so the repository and the
 // playground show the same text. Order is the reading order.
@@ -10,10 +11,23 @@ const files = import.meta.glob<string>('../docs/*.md', {
   eager: true,
 });
 
+/**
+ * A guide in pieces: prose as HTML, and the parts the kit draws itself —
+ * code in a `CCodeBlock`, a table in a `CDataTable`.
+ */
+export type GuideBlock =
+  | { kind: 'html'; html: string }
+  | { kind: 'code'; code: string; language: CodeLanguage }
+  | {
+      kind: 'table';
+      columns: { key: string; label: string }[];
+      rows: Record<string, string>[];
+    };
+
 export interface Guide {
   slug: string;
   title: string;
-  html: string;
+  blocks: GuideBlock[];
 }
 
 function slugOf(path: string): string {
@@ -25,12 +39,87 @@ function toRoutes(html: string): string {
   return html.replace(/href="([a-z-]+)\.md"/g, 'href="#/guide/$1"');
 }
 
+const LANGUAGES: Record<string, CodeLanguage> = {
+  vue: 'vue',
+  ts: 'typescript',
+  typescript: 'typescript',
+  js: 'typescript',
+  sh: 'shell',
+  bash: 'shell',
+  shell: 'shell',
+  json: 'json',
+  yaml: 'yaml',
+  yml: 'yaml',
+  html: 'html',
+  ini: 'ini',
+};
+
+function blocksOf(tokens: Token[]): GuideBlock[] {
+  const blocks: GuideBlock[] = [];
+  let prose: Token[] = [];
+
+  const flush = (): void => {
+    if (prose.length) {
+      const list = Object.assign([...prose], { links: {} }) as TokensList;
+
+      blocks.push({ kind: 'html', html: toRoutes(marked.parser(list)) });
+      prose = [];
+    }
+  };
+
+  for (const token of tokens) {
+    if (token.type === 'code') {
+      flush();
+      blocks.push({
+        kind: 'code',
+        code: (token as Tokens.Code).text,
+        language: LANGUAGES[(token as Tokens.Code).lang ?? ''] ?? 'text',
+      });
+    } else if (token.type === 'table') {
+      flush();
+
+      const table = token as Tokens.Table;
+      const cell = (text: string): string =>
+        toRoutes(marked.parseInline(text, { async: false }));
+
+      blocks.push({
+        kind: 'table',
+        columns: table.header.map((head, index) => ({
+          key: `c${index}`,
+          label: head.text,
+        })),
+        rows: table.rows.map((row, r) =>
+          Object.fromEntries([
+            ['id', String(r)],
+            ...row.map((value, index) => [`c${index}`, cell(value.text)]),
+          ]),
+        ),
+      });
+    } else {
+      prose.push(token);
+    }
+  }
+
+  flush();
+
+  return blocks;
+}
+
 export const GUIDES: Guide[] = Object.entries(files)
-  .map(([path, source]) => ({
-    slug: slugOf(path),
-    title: source.match(/^# (.+)$/m)?.[1] ?? slugOf(path),
-    html: toRoutes(marked.parse(source, { async: false })),
-  }))
+  .map(([path, source]) => {
+    const tokens = marked.lexer(source);
+    const heading = tokens.find(
+      (token): token is Tokens.Heading =>
+        token.type === 'heading' && (token as Tokens.Heading).depth === 1,
+    );
+
+    return {
+      slug: slugOf(path),
+      // The title goes to the page header; the rest is the body.
+      title: heading?.text ?? slugOf(path),
+      blocks: blocksOf(tokens.filter((token) => token !== heading)),
+    };
+  })
   .sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
 
 export const GUIDE_PREFIX = 'guide/';

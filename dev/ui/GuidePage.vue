@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import { CCodeBlock, CDataTable, CPageHeader } from '../../src';
   import { GUIDES } from '../guides';
 
   const props = defineProps<{ slug: string }>();
@@ -8,12 +9,57 @@
 </script>
 
 <template>
-  <!-- The guides are this repository's own markdown, never user input. -->
   <article
     v-if="guide"
     class="guide"
-    v-html="guide.html"
-  ></article>
+  >
+    <CPageHeader
+      class="guide__head"
+      :title="guide.title"
+    />
+
+    <template
+      v-for="(block, index) in guide.blocks"
+      :key="index"
+    >
+      <!-- A text block is a diagram to read, not code to paste: no Copy
+           over its lines. -->
+      <CCodeBlock
+        v-if="block.kind === 'code'"
+        class="guide__code"
+        :code="block.code"
+        :language="block.language"
+        :copyable="block.language !== 'text'"
+      />
+      <CDataTable
+        v-else-if="block.kind === 'table'"
+        class="guide__table"
+        :columns="block.columns"
+        :rows="block.rows"
+        row-key="id"
+        :label="guide.title"
+        density="compact"
+      >
+        <!-- The guides are this repository's own markdown, never user input. -->
+        <template
+          v-for="column in block.columns"
+          :key="column.key"
+          #[`cell-${column.key}`]="{ row }"
+        >
+          <span
+            class="guide__cell"
+            v-html="row[column.key]"
+          ></span>
+        </template>
+      </CDataTable>
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <div
+        v-else
+        class="guide__prose"
+        v-html="block.html"
+      ></div>
+    </template>
+  </article>
 </template>
 
 <style scoped>
@@ -25,10 +71,21 @@
     overflow-wrap: break-word;
   }
 
-  .guide :deep(h1) {
-    margin: 0 0 var(--space-4);
-    font-size: var(--fs-h2);
-    color: var(--fg-1);
+  .guide__head {
+    margin-bottom: var(--space-4);
+  }
+
+  .guide__code,
+  .guide__table {
+    margin: 0 0 var(--space-5);
+  }
+
+  .guide__cell :deep(code) {
+    padding: 1px 4px;
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-deep);
+    border-radius: var(--radius-sm);
   }
 
   .guide :deep(h2) {
@@ -56,6 +113,7 @@
     color: var(--primary);
   }
 
+  /* Inline code in the prose; blocks are CCodeBlock. */
   .guide :deep(code) {
     padding: 1px 4px;
     font-family: var(--font-mono);
@@ -64,47 +122,5 @@
     overflow-wrap: anywhere;
     background: var(--bg-deep);
     border-radius: var(--radius-sm);
-  }
-
-  .guide :deep(pre) {
-    margin: 0 0 var(--space-5);
-    padding: var(--space-4) var(--space-5);
-    overflow-x: auto;
-    font-size: var(--fs-xs);
-    line-height: 1.7;
-    background: var(--code-bg);
-    border: var(--bw-hair) solid var(--code-border);
-    border-left: var(--bw-accent) solid var(--primary);
-    border-radius: var(--radius-md);
-  }
-
-  .guide :deep(pre code) {
-    padding: 0;
-    color: var(--code-fg);
-    background: none;
-  }
-
-  .guide :deep(table) {
-    width: 100%;
-    margin: 0 0 var(--space-5);
-    font-size: var(--fs-sm);
-    border-collapse: collapse;
-  }
-
-  .guide :deep(th),
-  .guide :deep(td) {
-    padding: var(--space-2) var(--space-3);
-    text-align: left;
-    vertical-align: top;
-    border-bottom: var(--bw-hair) solid var(--border);
-  }
-
-  .guide :deep(td:first-child) {
-    white-space: nowrap;
-  }
-
-  .guide :deep(th) {
-    font-weight: 600;
-    color: var(--fg-1);
   }
 </style>
