@@ -1,12 +1,18 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import { CKbd } from '../../src';
 
   const props = defineProps<{
-    /** Plain text; `backticks` become inline code. */
+    /**
+     * Plain text; `backticks` become inline code, `[[mod+k]]` a key drawn
+     * by `CKbd` (⌘K on a Mac, Ctrl K elsewhere).
+     */
     text: string;
   }>();
 
-  const parts = computed(() => props.text.split(/(`[^`]+`)/).filter(Boolean));
+  const parts = computed(() =>
+    props.text.split(/(`[^`]+`|\[\[[^\]]+\]\])/).filter(Boolean),
+  );
 </script>
 
 <template>
@@ -20,6 +26,10 @@
         class="dev-text__code"
         >{{ part.slice(1, -1) }}</code
       >
+      <CKbd
+        v-else-if="part.startsWith('[[')"
+        :keys="part.slice(2, -2)"
+      />
       <template v-else>{{ part }}</template>
     </template>
   </span>
