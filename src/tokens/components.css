@@ -172,12 +172,12 @@
   /* ── Popconfirm ── */
   --popconfirm-max-w: 300px;
   --popconfirm-gap: 8px;
-  --popconfirm-icon: 16px;
+  --popconfirm-icon: 14px;
   /* The icon sits on the title's first line, not above it. */
   --popconfirm-icon-nudge: 2px;
   --popconfirm-line-gap: 4px;
-  --popconfirm-actions-gap: 12px;
-  --popconfirm-button-gap: 8px;
+  --popconfirm-actions-gap: 10px;
+  --popconfirm-button-gap: 6px;
   --tooltip-max-width: 320px;
   --tooltip-radius: var(--radius-sm);
   --tooltip-arrow-inset: -4px;

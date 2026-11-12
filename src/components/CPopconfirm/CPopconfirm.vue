@@ -4,6 +4,7 @@
   import CIcon from '../CIcon/CIcon.vue';
   import CPopover from '../CPopover/CPopover.vue';
   import type { PopoverPlacement } from '../../types/popover';
+  import type { IconName } from '../../icons/registry';
 
   interface Props {
     /**
@@ -22,13 +23,28 @@
     cancelText?: string;
 
     /**
-     * `danger` for an action that destroys: a red icon and a red confirm
-     * button, and Cancel holds the focus, so a stray Enter does nothing.
+     * `danger` for an action that destroys: a red confirm button (and a red icon,
+     * unless `iconColor` says otherwise), and Cancel holds the focus, so a stray Enter does nothing.
      */
     type?: 'default' | 'danger';
 
-    /** The icon before the question. */
+    /**
+     * The icon before the question. Off by default: the question and the
+     * confirm button usually say it already.
+     */
     showIcon?: boolean;
+
+    /**
+     * Which icon `showIcon` draws: a name of the set, as `CIcon` takes it
+     * (`warning`, `check-circle`, `info`…). `#icon` for art outside the set.
+     */
+    icon?: IconName;
+
+    /**
+     * The icon's colour, any CSS colour: `var(--success)` for a green check
+     * before "Create bucket?". Without it: amber, red in `danger`.
+     */
+    iconColor?: string;
 
     /**
      * Where it opens: above the button's middle by default, `top-end` for a
@@ -59,7 +75,9 @@
     confirmText: 'Confirm',
     cancelText: 'Cancel',
     type: 'default',
-    showIcon: true,
+    showIcon: false,
+    icon: 'warning',
+    iconColor: undefined,
     placement: 'top',
     showArrow: true,
     disabled: false,
@@ -74,6 +92,11 @@
   defineSlots<{
     /** The trigger: one button, usually a delete. */
     default?: () => VNode[];
+    /**
+     * Before the question, in place of `icon`, when `showIcon` is on: any
+     * art, in `iconColor` unless it sets its own.
+     */
+    icon?: () => unknown;
     /** In place of the description, for a line with markup. */
     description?: () => unknown;
   }>();
@@ -151,12 +174,21 @@
         class="c-popconfirm__body"
         :class="{ 'c-popconfirm--danger': danger }"
       >
-        <CIcon
-          v-if="showIcon"
-          class="c-popconfirm__icon"
-          name="warning"
-          size="inherit"
-        />
+        <template v-if="showIcon">
+          <span
+            v-if="$slots.icon"
+            class="c-popconfirm__icon"
+            :style="iconColor ? { color: iconColor } : undefined"
+            ><slot name="icon"
+          /></span>
+          <CIcon
+            v-else
+            class="c-popconfirm__icon"
+            :style="iconColor ? { color: iconColor } : undefined"
+            :name="icon"
+            size="inherit"
+          />
+        </template>
         <div class="c-popconfirm__text">
           <p class="c-popconfirm__title">{{ title }}</p>
           <p
@@ -171,7 +203,7 @@
 
       <div class="c-popconfirm__actions">
         <CButton
-          size="sm"
+          size="xs"
           variant="secondary"
           :autofocus="danger || undefined"
           :disabled="busy"
@@ -179,7 +211,7 @@
           >{{ cancelText }}</CButton
         >
         <CButton
-          size="sm"
+          size="xs"
           :variant="danger ? 'danger' : 'primary'"
           :autofocus="!danger || undefined"
           :loading="busy"
@@ -201,6 +233,7 @@
 
   .c-popconfirm__icon {
     flex: none;
+    display: inline-flex;
     margin-top: var(--popconfirm-icon-nudge);
     font-size: var(--popconfirm-icon);
     color: var(--popconfirm-icon-fg);
@@ -212,6 +245,14 @@
 
   .c-popconfirm__text {
     min-width: 0;
+  }
+
+  /* The panel's size and leading, not a page paragraph's: the question
+     sits at the size of the buttons under it. */
+  .c-popconfirm__title,
+  .c-popconfirm__description {
+    font-size: inherit;
+    line-height: inherit;
   }
 
   .c-popconfirm__title {

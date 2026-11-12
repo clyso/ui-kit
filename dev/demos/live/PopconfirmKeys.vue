@@ -44,6 +44,9 @@
       title="Restart gateway rgw-eu-central?"
       description="Open uploads pause for about ten seconds."
       confirm-text="Restart"
+      show-icon
+      icon="info"
+      icon-color="var(--info)"
       @confirm="toast.info('Restarting rgw-eu-central')"
     >
       <CButton icon="refresh">Restart gateway</CButton>

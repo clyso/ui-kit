@@ -47,6 +47,43 @@ describe('CPopconfirm', () => {
     ).toContain('Gateways stop trusting it.');
   });
 
+  it('draws an icon only with showIcon: the named one, a slot, a colour', async () => {
+    const plain = mountConfirm();
+
+    await plain.get('button').trigger('click');
+    await settle();
+    expect(panel()?.querySelector('.c-popconfirm__icon')).toBeNull();
+    plain.unmount();
+
+    const named = mountConfirm({
+      showIcon: true,
+      icon: 'info',
+      iconColor: 'rgb(0, 128, 0)',
+    });
+
+    await named.get('button').trigger('click');
+    await settle();
+    const svg = panel()?.querySelector<SVGElement>('svg.c-popconfirm__icon');
+
+    expect(svg).not.toBeNull();
+    expect(svg?.style.color).toBe('rgb(0, 128, 0)');
+    named.unmount();
+
+    const slotted = mount(CPopconfirm, {
+      props: { title: 'Delete ca.pem?', showIcon: true },
+      slots: {
+        default: '<button>Delete</button>',
+        icon: () => h('b', { class: 'art' }, '!'),
+      },
+      attachTo: document.body,
+    });
+
+    await slotted.get('button').trigger('click');
+    await settle();
+    expect(panel()?.querySelector('.c-popconfirm__icon .art')).not.toBeNull();
+    expect(panel()?.querySelector('svg.c-popconfirm__icon')).toBeNull();
+  });
+
   it('confirms and closes, or cancels', async () => {
     const onConfirm = vi.fn();
     const wrapper = mountConfirm({ onConfirm });
