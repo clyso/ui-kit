@@ -10,7 +10,7 @@ import type { ComponentDemo } from '../types';
 export const cCheckboxDemo: ComponentDemo = {
   name: 'CCheckbox',
   summary:
-    'A choice applied by a Save button, or one of several that can all be on. A setting that takes effect at once is a `CSwitch`. The box carries its own label, so a field around it adds only a description and an error. Space ticks it; Enter is left to submit the form.',
+    'A choice applied by a Save button, or one of several that can all be on. A setting that takes effect at once is a `CSwitch`. The box carries its own label, so a field around it adds only a description and an error. [[space]] ticks it; [[enter]] is left to submit the form.',
   component: CCheckbox,
   children: 'Enable replication',
   examples: [

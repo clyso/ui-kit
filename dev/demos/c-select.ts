@@ -12,7 +12,7 @@ const WIDE = 'display: block; width: 320px';
 export const cSelectDemo: ComponentDemo = {
   name: 'CSelect',
   summary:
-    'One value, or several, from a list the app supplies. Not the native select, which cannot style its list or filter it: the field is the input’s box, token for token, and the list hangs under it. A tick and weight mark the picked row; a rule at its left marks the keyboard cursor. With the focus in the field, ↓ or ↑ opens the list, the arrows walk it, Enter picks, Esc closes, and typing a label’s first letters goes to it. A few options that need comparing are radios.',
+    'One value, or several, from a list the app supplies. Not the native select, which cannot style its list or filter it: the field is the input’s box, token for token, and the list hangs under it. A tick and weight mark the picked row; a rule at its left marks the keyboard cursor. With the focus in the field, [[down]] or [[up]] opens the list, the arrows walk it, [[enter]] picks, [[esc]] closes, and typing a label’s first letters goes to it. A few options that need comparing are radios.',
   component: CSelect,
   playgroundStyle: 'width: 280px',
   playgroundProps: {
@@ -66,7 +66,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Clear and filter',
       description:
-        '`clearable`: point at the field, or tab into it, and the chevron gives its place to a clear button; on a touch screen the button stays. `filterable`: the field itself takes the typing, so the list has no second search box. Type `swe` to find Stockholm by its country; Esc gives the picked value back.',
+        '`clearable`: point at the field, or tab into it, and the chevron gives its place to a clear button; on a touch screen the button stays. `filterable`: the field itself takes the typing, so the list has no second search box. Type `swe` to find Stockholm by its country; [[esc]] gives the picked value back.',
       items: [
         {
           props: {
@@ -96,7 +96,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Several values',
       description:
-        '`multiple`: `v-model` is an array and each pick is a token in the field, which grows to hold them. The list stays open while you pick; Enter, or Space before you type, toggles the row. Type to narrow the list. Backspace on an empty filter takes the last token; ← walks back into the tokens, where Backspace or Delete takes the one under the cursor. The clear button takes them all. `maxTagCount` keeps a toolbar filter to one line; hovering the `+N more` count names the rest.',
+        '`multiple`: `v-model` is an array and each pick is a token in the field, which grows to hold them. The list stays open while you pick; [[enter]], or [[space]] before you type, toggles the row. Type to narrow the list. [[backspace]] on an empty filter takes the last token; [[left]] walks back into the tokens, where [[backspace]] or [[delete]] takes the one under the cursor. The clear button takes them all. `maxTagCount` keeps a toolbar filter to one line; hovering the `+N more` count names the rest.',
       alignTop: true,
       items: [
         {
@@ -130,7 +130,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'A value not in the list',
       description:
-        '`allowCreate`: what is typed heads the list as a row with a plus, for a value the list may not hold, such as the address of someone outside the team. A match keeps the cursor, so Enter after `an` picks Anna; ↑ reaches the typed row. With `multiple` the typed value becomes a token.',
+        '`allowCreate`: what is typed heads the list as a row with a plus, for a value the list may not hold, such as the address of someone outside the team. A match keeps the cursor, so [[enter]] after `an` picks Anna; [[up]] reaches the typed row. With `multiple` the typed value becomes a token.',
       alignTop: true,
       items: [
         {

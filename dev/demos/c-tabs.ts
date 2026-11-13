@@ -20,7 +20,7 @@ export const cTabsDemo: ComponentDemo = {
     {
       title: 'With their content',
       description:
-        'The default slot is the open tab’s content: it fades out and the next one in, and it is the tab panel a screen reader moves to. The arrow keys move between tabs and open them, Home and End go to the ends; Tab leaves the row for the content. A disabled tab is shown but skipped. Without the slot, the tabs are only the row, for an app that keeps the tab in the URL and draws the page itself.',
+        'The default slot is the open tab’s content: it fades out and the next one in, and it is the tab panel a screen reader moves to. The arrow keys move between tabs and open them, [[home]] and [[end]] go to the ends; [[tab]] leaves the row for the content. A disabled tab is shown but skipped. Without the slot, the tabs are only the row, for an app that keeps the tab in the URL and draws the page itself.',
       items: [],
       live: { component: TabsPanels, source: tabsPanelsSource },
     },

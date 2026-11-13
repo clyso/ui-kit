@@ -17,14 +17,14 @@ export const cSidebarDemo: ComponentDemo = {
     {
       title: 'Folded',
       description:
-        'The fold control at the foot narrows the menu to 66 px. Only the width moves: the icons keep their place, the words fade, and each group title keeps its first letters. Point at the rail, or Tab into it, and it opens over the page without moving it. The app stores the choice (`v-model:collapsed`).',
+        'The fold control at the foot narrows the menu to 66 px. Only the width moves: the icons keep their place, the words fade, and each group title keeps its first letters. Point at the rail, or [[tab]] into it, and it opens over the page without moving it. The app stores the choice (`v-model:collapsed`).',
       height: 640,
       query: 'collapsed=1&path=/servers',
     },
     {
       title: 'Phone',
       description:
-        "A drawer over the page and the header, opened by the bar's menu button. It takes focus, and closes on Esc, on the dim page behind it, or when a row is chosen. Tap the menu button.",
+        "A drawer over the page and the header, opened by the bar's menu button. It takes focus, and closes on [[esc]], on the dim page behind it, or when a row is chosen. Tap the menu button.",
       width: 390,
       height: 720,
     },

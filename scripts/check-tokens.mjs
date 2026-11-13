@@ -14,9 +14,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cssPath = resolve(root, 'src/tokens/colors_and_type.css');
 const docPath = resolve(root, 'src/tokens/VENDORED.md');
 
-const actual = createHash('sha256')
-  .update(readFileSync(cssPath))
-  .digest('hex');
+const actual = createHash('sha256').update(readFileSync(cssPath)).digest('hex');
 
 if (process.argv.includes('--print')) {
   process.stdout.write(`${actual}\n`);

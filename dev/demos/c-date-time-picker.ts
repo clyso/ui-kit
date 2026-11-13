@@ -8,7 +8,7 @@ const BOX = 'display: block; width: 220px';
 export const cDateTimePickerDemo: ComponentDemo = {
   name: 'CDateTimePicker',
   summary:
-    'A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00`, `[start, end]`. The field is a real text input, so a value can always be typed; the panel under it only speeds that up. Six weeks always, so the panel never changes height; the month and the year in its head open a page of twelve. Arrows move by a day, Page Up and Down by a month (with Shift a year), Home and End to the week’s ends, Esc closes and gives the value back. ↓ in the field opens the panel with the keyboard in it.',
+    'A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00`, `[start, end]`. The field is a real text input, so a value can always be typed; the panel under it only speeds that up. Six weeks always, so the panel never changes height; the month and the year in its head open a page of twelve. Arrows move by a day, [[pageup]] and [[pagedown]] by a month (with [[shift]] a year), [[home]] and [[end]] to the week’s ends, [[esc]] closes and gives the value back. [[down]] in the field opens the panel with the keyboard in it.',
   component: CDateTimePicker,
   playgroundStyle: 'width: 240px',
   playgroundProps: { modelValue: '2026-09-24', label: 'Date' },
@@ -105,7 +105,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
     {
       title: 'Mask',
       description:
-        '`mask`, as Ant’s: the pattern shows faintly behind the field as you type and digits take its letters’ places; `2025` puts the dash in and the caret past it, so a separator is never typed. Backspace over a separator takes the digit before it. The caret stays after the digit it was after, so a month can be fixed in the middle; pasted ISO is rewritten in the format. It holds a format of fixed-width numbers only (`YYYY`, `MM`, `DD`, `HH`, `mm`); with a month’s name or AM and PM it does nothing.',
+        '`mask`, as Ant’s: the pattern shows faintly behind the field as you type and digits take its letters’ places; `2025` puts the dash in and the caret past it, so a separator is never typed. [[backspace]] over a separator takes the digit before it. The caret stays after the digit it was after, so a month can be fixed in the middle; pasted ISO is rewritten in the format. It holds a format of fixed-width numbers only (`YYYY`, `MM`, `DD`, `HH`, `mm`); with a month’s name or AM and PM it does nothing.',
       alignTop: true,
       items: [
         {
@@ -141,7 +141,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
     {
       title: 'Picked, not typed',
       description:
-        '`inputReadOnly`, as Ant’s: the field takes no typing, so a value comes from the panel only and a phone shows no keyboard. A press, Enter or Space opens the panel; the pointer is an arrow, never a text caret. `clearable` still clears.',
+        '`inputReadOnly`, as Ant’s: the field takes no typing, so a value comes from the panel only and a phone shows no keyboard. A press, [[enter]] or [[space]] opens the panel; the pointer is an arrow, never a text caret. `clearable` still clears.',
       alignTop: true,
       items: [
         {

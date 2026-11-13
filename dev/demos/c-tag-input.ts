@@ -8,7 +8,7 @@ const BOX = 'display: block; width: 320px';
 export const cTagInputDemo: ComponentDemo = {
   name: 'CTagInput',
   summary:
-    'Free text in, each entry a tag; no list to pick from. Use it when the values are not a known set: bucket labels, an allow-list of addresses. When they are, use the select with `multiple`. The box and the tags are the multiple select’s. Enter adds what is typed, and nothing else does: not a comma, not Tab, since a tag may hold either; a paste stays text; a click elsewhere keeps a half-typed tag. ← walks into the tags, Backspace or Delete takes the one under the cursor.',
+    'Free text in, each entry a tag; no list to pick from. Use it when the values are not a known set: bucket labels, an allow-list of addresses. When they are, use the select with `multiple`. The box and the tags are the multiple select’s. [[enter]] adds what is typed, and nothing else does: not a comma, not [[tab]], since a tag may hold either; a paste stays text; a click elsewhere keeps a half-typed tag. [[left]] walks into the tags, [[backspace]] or [[delete]] takes the one under the cursor.',
   component: CTagInput,
   playgroundStyle: 'width: 320px',
   playgroundProps: {
@@ -59,14 +59,14 @@ export const cTagInputDemo: ComponentDemo = {
     {
       title: 'Checked before it goes in',
       description:
-        'There is no wrong tag in the box: a tag exists only once it was let in. `validate` checks the text on Enter and its message goes to `v-model:error`, which the `CField` shows in its own error slot, red label and border, as for any control. The text stays for fixing, and the message goes as soon as it is right. A tag already in the list is refused the same way, with `duplicateMessage`. Try `owner platform`, then `team:billing`.',
+        'There is no wrong tag in the box: a tag exists only once it was let in. `validate` checks the text on [[enter]] and its message goes to `v-model:error`, which the `CField` shows in its own error slot, red label and border, as for any control. The text stays for fixing, and the message goes as soon as it is right. A tag already in the list is refused the same way, with `duplicateMessage`. Try `owner platform`, then `team:billing`.',
       live: { component: TagLabels, source: tagLabelsSource },
       items: [],
     },
     {
       title: 'Limits and sizes',
       description:
-        '`max`: at that many tags the field takes no more typing; Backspace still takes the last one. `clearable` puts one button at the end that removes them all. `size` as every field: `sm` for a toolbar.',
+        '`max`: at that many tags the field takes no more typing; [[backspace]] still takes the last one. `clearable` puts one button at the end that removes them all. `size` as every field: `sm` for a toolbar.',
       alignTop: true,
       items: [
         {

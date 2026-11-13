@@ -19,7 +19,7 @@ import type { ComponentDemo } from '../types';
 export const cPopoverDemo: ComponentDemo = {
   name: 'CPopover',
   summary:
-    'A panel that opens from a trigger and holds anything built from the kit: a few settings, a search, a short list. It sits in the dropdown’s frame. The trigger is the app’s own element, given the ARIA. A click outside, Esc or Tab past the end closes it; the focus goes back to the trigger. A menu of commands is a `CDropdown`; a label on hover is a `CTooltip`.',
+    'A panel that opens from a trigger and holds anything built from the kit: a few settings, a search, a short list. It sits in the dropdown’s frame. The trigger is the app’s own element, given the ARIA. A click outside, [[esc]] or [[tab]] past the end closes it; the focus goes back to the trigger. A menu of commands is a `CDropdown`; a label on hover is a `CTooltip`.',
   component: CPopover,
   propOptions: {
     placement: POPOVER_PLACEMENTS,
@@ -61,7 +61,7 @@ export const cPopoverDemo: ComponentDemo = {
     {
       title: 'Settings for a view',
       description:
-        '`placement="bottom-start"` under a toolbar button. Click toggles it. Opened from the keyboard, the focus goes into the panel; Tab past its last control comes back to the trigger. `width` fixes the panel’s width.',
+        '`placement="bottom-start"` under a toolbar button. Click toggles it. Opened from the keyboard, the focus goes into the panel; [[tab]] past its last control comes back to the trigger. `width` fixes the panel’s width.',
       items: [],
       live: { component: PopoverDisplay, source: popoverDisplaySource },
     },

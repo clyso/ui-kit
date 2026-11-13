@@ -6,7 +6,7 @@ const BOX = 'display: block; width: 200px';
 export const cInputNumberDemo: ComponentDemo = {
   name: 'CInputNumber',
   summary:
-    'A number, typed or stepped. It is the text input with a minus and a plus at the end and tabular digits, so the value does not shift as it changes. While you type, only a whole, allowed value goes out; leaving the field settles the rest: clamped to `min` and `max`, rounded to `precision`, or put back if it is no number. The arrow keys step, Page Up and Down take ten steps, Home and End go to the bounds; a held button repeats. The wheel never changes it.',
+    'A number, typed or stepped. It is the text input with a minus and a plus at the end and tabular digits, so the value does not shift as it changes. While you type, only a whole, allowed value goes out; leaving the field settles the rest: clamped to `min` and `max`, rounded to `precision`, or put back if it is no number. The arrow keys step, [[pageup]] and [[pagedown]] take ten steps, [[home]] and [[end]] go to the bounds; a held button repeats. The wheel never changes it.',
   component: CInputNumber,
   playgroundStyle: 'width: 220px',
   playgroundProps: { modelValue: 8, min: 1, max: 64, label: 'Workers' },
@@ -14,11 +14,11 @@ export const cInputNumberDemo: ComponentDemo = {
     {
       title: 'From the keyboard',
       description:
-        'Tab goes to the field, not to its buttons: the buttons are for the pointer, the keys do the same from inside the field, and a form of ten numbers does not cost thirty Tab presses (WAI-ARIA spin button; Ant, MUI and Spectrum do the same). Click in the field and press ↑ or ↓ for one step, Page Up or Page Down for ten, Home or End for the bounds, Enter to settle what you typed. Pointing at a button shows its key.',
+        '[[tab]] goes to the field, not to its buttons: the buttons are for the pointer, the keys do the same from inside the field, and a form of ten numbers does not cost thirty Tab presses (WAI-ARIA spin button; Ant, MUI and Spectrum do the same). Click in the field and press [[up]] or [[down]] for one step, [[pageup]] or [[pagedown]] for ten, [[home]] or [[end]] for the bounds, [[enter]] to settle what you typed. Pointing at a button shows its key.',
       items: [
         {
           props: { modelValue: 8, min: 1, max: 64, label: 'Workers' },
-          label: '↑ ↓ · PgUp PgDn · Home End',
+          label: '[[up]] [[down]] · [[pageup]] [[pagedown]] · [[home]] [[end]]',
           context: { style: BOX },
         },
       ],

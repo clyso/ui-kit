@@ -71,13 +71,29 @@ export function isDefault(value: unknown, declared: string | null): boolean {
   return JSON.stringify(value) === JSON.stringify(parseDefault(declared));
 }
 
+// A default written as code (`() => [...]`, `Array.from(…)`) is not a value
+// either: left out, the component works it out.
+function isLiteral(value: string | null): boolean {
+  if (value === null || value === 'undefined') {
+    return true;
+  }
+
+  try {
+    JSON.parse(value);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function defaultState(name: string): Record<string, unknown> {
   const state: Record<string, unknown> = {};
 
   for (const prop of API[name]?.props ?? []) {
     // A function's default is its source text, not a value to pass: left
     // out, the component's own applies.
-    if (!prop.type.includes('=>')) {
+    if (!isFunction(prop) && isLiteral(prop.default)) {
       state[prop.name] = parseDefault(prop.default);
     }
   }
@@ -88,6 +104,12 @@ export function defaultState(name: string): Record<string, unknown> {
 export type ControlKind = 'select' | 'switch' | 'number' | 'text' | 'none';
 
 const OBJECT_TYPES = new Set(['TableSort']);
+// Named types that are functions.
+const FUNCTION_TYPES = new Set(['ChartFormat']);
+
+function isFunction(prop: PropMeta): boolean {
+  return prop.type.includes('=>') || FUNCTION_TYPES.has(prop.type.trim());
+}
 
 export function controlKind(prop: PropMeta): ControlKind {
   if (prop.values) {
@@ -108,7 +130,7 @@ export function controlKind(prop: PropMeta): ControlKind {
   // A function (a check, a message) cannot be typed in a field either.
   if (
     members.every(isStructure) ||
-    prop.type.includes('=>') ||
+    isFunction(prop) ||
     prop.type.trim().endsWith('[]')
   ) {
     return 'none';
@@ -120,7 +142,8 @@ export function controlKind(prop: PropMeta): ControlKind {
     return 'switch';
   }
 
-  if (prop.type.includes('number')) {
+  // `string | number` (a key) takes text: a number field would refuse a name.
+  if (prop.type.includes('number') && !members.includes('string')) {
     return 'number';
   }
 

@@ -12,7 +12,7 @@ import type { ComponentDemo } from '../types';
 export const cModalDemo: ComponentDemo = {
   name: 'CModal',
   summary:
-    'A question the user answers before going on: a short message and at most two actions. The page stays in view under a blurred scrim; focus stays in the dialog and goes back where it was when it closes. Esc, a click outside and the close button close it. Anything to fill in beyond a word is a page, not a modal.',
+    'A question the user answers before going on: a short message and at most two actions. The page stays in view under a blurred scrim; focus stays in the dialog and goes back where it was when it closes. [[esc]], a click outside and the close button close it. Anything to fill in beyond a word is a page, not a modal.',
   component: CModal,
   children: 'New files keep arriving but are not copied until you resume.',
   playgroundProps: { title: 'Pause replication?', show: false },
@@ -34,7 +34,7 @@ export const cModalDemo: ComponentDemo = {
     {
       title: 'While the action runs',
       description:
-        '`persistent` while the work runs: Esc, a click outside and the close button do nothing, so the result is not lost. `eyebrow` names the thing the dialog is about; `description` adds one line.',
+        '`persistent` while the work runs: [[esc]], a click outside and the close button do nothing, so the result is not lost. `eyebrow` names the thing the dialog is about; `description` adds one line.',
       items: [],
       live: { component: ModalBusy, source: modalBusySource },
     },

@@ -10,7 +10,7 @@ import type { ComponentDemo } from '../types';
 export const cUploadDropDemo: ComponentDemo = {
   name: 'CUploadDrop',
   summary:
-    'Three components, as the design system splits them: `CUploadDrop` is the zone (click, Enter or drop, all on one file input), `CUploadList` lays out the files, `CUploadItem` is one file and the only one with state. The kit sends nothing: the zone hands over the files it took, the app uploads them and sets each item’s `status`. A form that already has its files uses the list without the zone.',
+    'Three components, as the design system splits them: `CUploadDrop` is the zone (click, [[enter]] or drop, all on one file input), `CUploadList` lays out the files, `CUploadItem` is one file and the only one with state. The kit sends nothing: the zone hands over the files it took, the app uploads them and sets each item’s `status`. A form that already has its files uses the list without the zone.',
   component: CUploadDrop,
   parts: ['CUploadList', 'CUploadItem'],
   playgroundProps: { accept: '.pem,.crt', maxSize: 262144 },

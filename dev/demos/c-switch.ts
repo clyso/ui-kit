@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cSwitchDemo: ComponentDemo = {
   name: 'CSwitch',
   summary:
-    'A setting that takes effect the moment it flips: no Save. A choice applied by a Save button is a `CCheckbox`. It is a real checkbox announced as a switch, so Space flips it and Enter is left to the form.',
+    'A setting that takes effect the moment it flips: no Save. A choice applied by a Save button is a `CCheckbox`. It is a real checkbox announced as a switch, so [[space]] flips it and [[enter]] is left to the form.',
   component: CSwitch,
   children: 'TLS',
   playgroundProps: { modelValue: true },

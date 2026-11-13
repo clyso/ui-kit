@@ -6,13 +6,15 @@
     CAnchor,
     CField,
     CInput,
+    CPageHeader,
     CSwitch,
+    CTag,
     useDensity,
     useTheme,
   } from '../../src';
   import { API, defaultState, isDefault } from '../api';
   import { displayName, slugOf } from '../names';
-  import { DEMOS } from '../registry';
+  import { DEMOS, MENU } from '../registry';
   import { buildSnippet, sourceCode } from '../snippet';
   import type { DemoItem } from '../types';
   import ApiTable from './ApiTable.vue';
@@ -24,6 +26,12 @@
   const props = defineProps<{ name: string }>();
 
   const demo = computed(() => DEMOS[props.name]);
+  const menuItem = computed(() =>
+    MENU.flatMap((group) => group.items).find(
+      (item) => item.name === props.name,
+    ),
+  );
+  const toReview = computed(() => menuItem.value?.toReview ?? false);
 
   // The page's sections, for the list beside it.
   const sections = computed(() => {
@@ -268,13 +276,27 @@
     class="page"
   >
     <div class="page__body">
-      <header class="page__head">
-        <h1 class="page__title">{{ displayName(demo.name) }}</h1>
-        <code class="page__code-name">{{ demo.name }}</code>
-        <p class="page__summary">
-          <DevText :text="demo.summary" />
-        </p>
-      </header>
+      <CPageHeader
+        class="page__head"
+        :title="displayName(demo.name)"
+      >
+        <template
+          v-if="toReview"
+          #status
+        >
+          <CTag
+            :type="menuItem?.isNew ? 'error' : 'warning'"
+            dot
+            >To review</CTag
+          >
+        </template>
+        <template #description>
+          <code class="page__code-name">{{ demo.name }}</code>
+          <p class="page__summary">
+            <DevText :text="demo.summary" />
+          </p>
+        </template>
+      </CPageHeader>
 
       <DemoCard
         v-if="demo.playground !== false"
@@ -488,8 +510,8 @@
           <span
             v-if="item.label"
             class="page__item-label"
-            >{{ item.label }}</span
-          >
+            ><DevText :text="item.label"
+          /></span>
         </div>
       </DemoCard>
 
@@ -593,14 +615,8 @@
     }
   }
 
-  .page__title {
-    margin: 0 0 var(--space-2);
-    font-size: var(--fs-h2);
-    overflow-wrap: anywhere;
-  }
-
   .page__summary {
-    max-width: 68ch;
+    max-width: none;
     margin: 0;
     font-size: var(--fs-base);
     line-height: 1.6;

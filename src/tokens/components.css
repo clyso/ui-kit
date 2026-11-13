@@ -853,7 +853,6 @@
   --modal-title-fg: initial;
   --palette-bg: var(--bg-elev);
   --palette-foot-fg: initial;
-  --palette-kbd-fg: initial;
   --palette-radius: 6px;
   --seg-disabled-outline: initial;
   --seg-on-disabled-outline: initial;
@@ -1319,7 +1318,6 @@ body.color-scheme-hc,
   --palette-sep: #ffffff;
   --palette-bg: var(--bg);
   --palette-foot-fg: #ffffff;
-  --palette-kbd-fg: var(--accent);
   /* HC result: white text, a yellow title, the dark picture in greys. */
   --result-icon-fg: #ffffff;
   --result-title-fg: var(--accent);

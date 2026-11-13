@@ -49,10 +49,7 @@
         v-if="prop.description"
         #hint
       >
-        <span
-          class="panel__hint"
-          :title="prop.description"
-        >
+        <span class="panel__hint">
           <DevText :text="prop.description" />
         </span>
       </template>
@@ -76,7 +73,12 @@
         v-else-if="controlKind(prop) === 'number'"
         size="sm"
         :model-value="numberOf(state[prop.name])"
-        @update:model-value="set(prop.name, $event ?? undefined)"
+        @update:model-value="
+          set(
+            prop.name,
+            $event ?? (/\bnull\b/.test(prop.type) ? null : undefined),
+          )
+        "
       />
 
       <CInput
@@ -119,10 +121,8 @@
     color: var(--fg-3);
   }
 
+  /* The hint is read whole: never cut. */
   .panel__hint {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
   }
 </style>

@@ -1,4 +1,5 @@
 import type { Component } from 'vue';
+import ColumnPickerScene from './live/ColumnPickerScene.vue';
 import { CColumnPicker } from '../../src';
 import ColumnPickerTable from './live/ColumnPickerTable.vue';
 import columnPickerTableSource from './live/ColumnPickerTable.vue?raw';
@@ -10,7 +11,16 @@ export const cColumnPickerDemo: ComponentDemo = {
     'The Columns button over a table: a dropdown of toggles, one per column, that shows and hides them. It takes the table’s own columns through `v-model:columns` and flips their `hidden`, so the same array goes to the table. One look in every app.',
   // Generic over the row, which the demo type cannot carry.
   component: CColumnPicker as Component,
-  playground: false,
+  scene: ColumnPickerScene,
+  playgroundProps: {
+    columns: [
+      { key: 'name', label: 'Bucket' },
+      { key: 'owner', label: 'Owner' },
+      { key: 'city', label: 'City', hidden: true },
+      { key: 'objects', label: 'Objects', kind: 'number', align: 'right' },
+    ],
+  },
+  playgroundNames: { columns: 'columns' },
   examples: [
     {
       title: 'Over a table',

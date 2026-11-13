@@ -26,7 +26,7 @@ export const cSegmentedDemo: ComponentDemo = {
     {
       title: 'A time range',
       description:
-        'The chosen segment comes forward in the accent’s edge, tint and ink. Tab into the bar and press ← or →.',
+        'The chosen segment comes forward in the accent’s edge, tint and ink. [[tab]] into the bar and press [[left]] or [[right]].',
       items: [
         {
           props: { options: RANGES, modelValue: '24h', label: 'Time range' },

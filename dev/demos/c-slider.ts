@@ -12,7 +12,7 @@ import type { ComponentDemo } from '../types';
 export const cSliderDemo: ComponentDemo = {
   name: 'CSlider',
   summary:
-    'A value picked roughly, in one gesture: a level, a share, a band. One thumb, or two with `range`. Each thumb is its own tab stop: arrows step, Shift or Page Up / Down by ten, Home and End to the ends; a press on the track moves the nearer thumb. Anything known exactly (a port, a byte count) is a `CInputNumber`.',
+    'A value picked roughly, in one gesture: a level, a share, a band. One thumb, or two with `range`. Each thumb is its own tab stop: arrows step, [[shift]] or [[pageup]] / [[pagedown]] by ten, [[home]] and [[end]] to the ends; a press on the track moves the nearer thumb. Anything known exactly (a port, a byte count) is a `CInputNumber`.',
   component: CSlider,
   playgroundProps: { modelValue: 40, label: 'Share' },
   playgroundStyle: 'width: min(420px, 100%)',

@@ -7,7 +7,7 @@ import type { ComponentDemo } from '../types';
 export const cCommandPaletteDemo: ComponentDemo = {
   name: 'CCommandPalette',
   summary:
-    'Search over everything of one kind, from anywhere: ⌘K or Ctrl+K. A `CSearchList` in a dialog held high on the screen, so the list grows down from where the eye already is, with the count of matches and a line of keys at its foot. Picking a row closes it; Esc and a click outside close it too, and the focus goes back where it was.',
+    'Search over everything of one kind, from anywhere: [[mod+k]]. A `CSearchList` in a dialog held high on the screen, so the list grows down from where the eye already is, with the count of matches and a line of keys at its foot. Picking a row closes it; [[esc]] and a click outside close it too, and the focus goes back where it was.',
   component: CCommandPalette,
   playgroundProps: { options: CLUSTERS, show: false, hotkey: false },
   examples: [

@@ -1,4 +1,5 @@
-import { CInput } from '../../src';
+import { h } from 'vue';
+import { CInput, CKbd } from '../../src';
 import type { ComponentDemo } from '../types';
 
 const BOX = 'display: block; width: 280px';
@@ -94,7 +95,7 @@ export const cInputDemo: ComponentDemo = {
     {
       title: 'Search',
       description:
-        '`type="search"` draws the magnifier itself. Add `clearable` for a search that filters as you type; one that submits on Enter often goes without. A shortcut hint at the end is inert text.',
+        '`type="search"` draws the magnifier itself. Add `clearable` for a search that filters as you type; one that submits on [[enter]] often goes without. A shortcut hint at the end is inert text.',
       items: [
         {
           props: {
@@ -111,7 +112,12 @@ export const cInputDemo: ComponentDemo = {
             placeholder: 'Search clusters, buckets, ops…',
             label: 'Search',
           },
-          slotText: { suffix: '⌘ K' },
+          slotContent: {
+            suffix: {
+              render: () => h(CKbd, { keys: 'mod+k' }),
+              code: '<CKbd keys="mod+k" />',
+            },
+          },
           context: { style: BOX },
         },
       ],

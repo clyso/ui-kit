@@ -22,7 +22,7 @@ export const cTooltipDemo: ComponentDemo = {
     {
       title: 'The value behind a rounded one',
       description:
-        'Text that takes no focus gets a tab stop, so the keyboard reaches the tooltip too. The pointer waits `delay` (400 ms); focus from the keyboard shows it at once, Esc hides it.',
+        'Text that takes no focus gets a tab stop, so the keyboard reaches the tooltip too. The pointer waits `delay` (400 ms); focus from the keyboard shows it at once, [[esc]] hides it.',
       items: [],
       live: { component: TooltipValues, source: tooltipValuesSource },
     },

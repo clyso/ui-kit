@@ -33,7 +33,7 @@ export const cFieldDemo: ComponentDemo = {
     {
       title: 'Checked when you leave the field',
       description:
-        'Type a name with a capital or a space, then press Tab. The error shows from the first blur and goes as soon as the value is fixed, never on the first keystroke.',
+        'Type a name with a capital or a space, then press [[tab]]. The error shows from the first blur and goes as soon as the value is fixed, never on the first keystroke.',
       items: [],
       live: { component: FieldValidation, source: fieldValidationSource },
     },

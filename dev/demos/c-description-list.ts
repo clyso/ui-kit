@@ -1,4 +1,5 @@
 import { CDescriptionList } from '../../src';
+import DescriptionListScene from './live/DescriptionListScene.vue';
 import DescriptionBucket from './live/DescriptionBucket.vue';
 import descriptionBucketSource from './live/DescriptionBucket.vue?raw';
 import DescriptionTop from './live/DescriptionTop.vue';
@@ -10,7 +11,10 @@ export const cDescriptionListDemo: ComponentDemo = {
   summary:
     'Facts about one thing, as label and value: a drawer’s sections, a card, a details page. `CDescriptionList` holds `CDescriptionItem`s, as Ant’s `Descriptions`, naive-ui’s `NDescriptions` and Element’s `el-descriptions` do: `column` pairs in a row, `span` on a pair, `label-placement`, `size`, a `title` with an `#extra` action. Layout only — no card, no border.',
   component: CDescriptionList,
-  playground: false,
+  scene: DescriptionListScene,
+  slotCode:
+    '<CDescriptionItem label="Bucket">photos-frankfurt</CDescriptionItem>\n<CDescriptionItem label="Owner">Anna Berg</CDescriptionItem>\n…',
+  playgroundProps: { title: 'Overview', column: 2 },
   parts: ['CDescriptionItem'],
   examples: [
     {
