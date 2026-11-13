@@ -267,7 +267,6 @@ const TO_REVIEW = new Set([
   'CPopconfirm',
   'CUploadDrop',
   'CSlider',
-  'CConfigProvider',
   'CDateTimePicker',
   'CTagInput',
   'CTag',

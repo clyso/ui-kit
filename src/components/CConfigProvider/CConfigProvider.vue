@@ -163,13 +163,11 @@
 
   // A scoped theme reaches what floats out of it — a select's list, a
   // tooltip, a modal — only if they open inside its element: they are
-  // teleported to a layer at its end instead of to the body. Set as the
-  // provider is created; `target` changing later does not move it.
+  // teleported to a layer at its end instead of to the body. A provider
+  // switched to `root` has no element: they go back to where they went.
   const layerId = useId();
 
-  if (props.target === 'self') {
-    provideOverlayLayer(layerId);
-  }
+  provideOverlayLayer(() => (isScoped.value ? layerId : undefined));
 </script>
 
 <template>

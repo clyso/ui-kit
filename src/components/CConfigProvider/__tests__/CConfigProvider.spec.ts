@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { useDensity } from '../../../composables/useDensity';
+import { useOverlayTarget } from '../../../composables/useOverlayLayer';
 import { useTheme } from '../../../composables/useTheme';
 import { THEME_STORAGE_KEY } from '../../../types/theme';
 import CModal from '../../CModal/CModal.vue';
@@ -14,6 +15,14 @@ const Probe = defineComponent({
 
     return () =>
       h('span', { class: 'probe' }, `${theme.value} ${density.value}`);
+  },
+});
+
+const LayerProbe = defineComponent({
+  setup() {
+    const target = useOverlayTarget();
+
+    return () => h('span', { class: 'layer-probe' }, target.value);
   },
 });
 
@@ -125,5 +134,25 @@ describe('CConfigProvider', () => {
     expect(document.documentElement.classList.contains('surface-dark')).toBe(
       false,
     );
+  });
+
+  it('sends floating parts back to the body once switched to root', async () => {
+    const wrapper = mount(CConfigProvider, {
+      props: { target: 'self' },
+      slots: { default: () => h(LayerProbe) },
+      attachTo: document.body,
+    });
+
+    const scoped = document.querySelector('.layer-probe')?.textContent ?? '';
+
+    expect(scoped).toMatch(/^#/);
+    expect(document.querySelector(scoped)).not.toBeNull();
+
+    await wrapper.setProps({ target: 'root' });
+    expect(document.querySelector('.layer-probe')?.textContent).toBe('body');
+
+    await wrapper.setProps({ target: 'self' });
+    expect(document.querySelector('.layer-probe')?.textContent).toBe(scoped);
+    wrapper.unmount();
   });
 });
