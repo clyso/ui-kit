@@ -289,7 +289,6 @@ const TO_REVIEW = new Set([
   'CStatCard',
   'CProgress',
   'CSparkline',
-  'CAccordion',
   'CSteps',
   'CThemePicker',
   'CDensityPicker',

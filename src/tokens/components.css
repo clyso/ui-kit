@@ -620,7 +620,14 @@
   --accordion-frame: var(--bw-hair) solid var(--border);
   --accordion-line: var(--bw-hair) solid var(--border);
   --accordion-radius: var(--radius-sm);
-  --accordion-hover-fg: var(--primary);
+  /* The header row; its hover fill runs from frame to frame. */
+  --accordion-pad-x: 16px;
+  --accordion-row-h: calc(var(--d-row-h) + 8px);
+  --accordion-body-gap: 8px;
+  --accordion-body-pb: 16px;
+  --accordion-hover-bg: var(--hover-overlay);
+  --accordion-press-bg: var(--press-overlay);
+  --accordion-hover-fg: initial;
   --accordion-title-fg: initial;
   --accordion-chevron-fg: initial;
   --accordion-extra-fg: initial;
@@ -979,7 +986,6 @@ body.color-scheme-dark,
   --accordion-bg: var(--card-bg);
   --accordion-frame: var(--bw-hair) solid var(--card-border);
   --accordion-line: var(--bw-hair) solid var(--card-border);
-  --accordion-hover-fg: var(--clyso-lime);
   --accordion-title-fg: #ffffff;
   --steps-marker-bg: var(--card-bg);
   --steps-done: var(--clyso-lime);

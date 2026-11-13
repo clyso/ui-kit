@@ -70,10 +70,6 @@
         :disabled="disabled"
         @click="toggle"
       >
-        <CIcon
-          class="c-accordion-item__chevron"
-          name="chevron-right"
-        />
         <span class="c-accordion-item__title">
           <slot name="title">{{ title }}</slot>
         </span>
@@ -83,6 +79,10 @@
         >
           <slot name="extra">{{ extra }}</slot>
         </span>
+        <CIcon
+          class="c-accordion-item__chevron"
+          name="chevron-down"
+        />
       </button>
     </h3>
 
@@ -109,16 +109,18 @@
     font: inherit;
   }
 
-  /* The whole header is the button. Hover colours the title and the
-     chevron with no fill: a filled header would read as a box glued to
-     the open content. */
+  /* The whole row is the button: the title, what it says at the end, and a
+     chevron at the far end that turns over when the section opens. Hover
+     fills the row from frame to frame, as a table row; the frame's rounding
+     clips the first and last. */
   .c-accordion-item__header {
     display: flex;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: center;
     box-sizing: border-box;
     width: 100%;
-    padding: 14px 16px;
+    min-height: var(--accordion-row-h);
+    padding: 0 var(--accordion-pad-x);
     margin: 0;
     font: inherit;
     text-align: left;
@@ -126,6 +128,16 @@
     cursor: pointer;
     background: transparent;
     border: 0;
+    transition: background-color 120ms;
+  }
+
+  .c-accordion-item__header:hover:not(:disabled) {
+    color: var(--accordion-hover-fg, var(--accordion-title-fg, var(--fg-1)));
+    background: var(--accordion-hover-bg);
+  }
+
+  .c-accordion-item__header:active:not(:disabled) {
+    background: var(--accordion-press-bg);
   }
 
   .c-accordion-item__header:focus-visible {
@@ -144,9 +156,25 @@
     color: inherit;
   }
 
+  .c-accordion-item__title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .c-accordion-item--open .c-accordion-item__title {
+    color: var(--accordion-open-fg, inherit);
+  }
+
+  .c-accordion-item__extra {
+    flex: none;
+    font-size: var(--fs-xs);
+    color: var(--accordion-extra-fg, var(--fg-3));
+  }
+
   .c-accordion-item__chevron {
-    --icon-size: 14px;
-    --icon-stroke: 2;
+    --icon-size: 16px;
 
     flex: none;
     color: var(--accordion-chevron-fg, var(--fg-3));
@@ -154,47 +182,22 @@
   }
 
   .c-accordion-item--open .c-accordion-item__chevron {
-    transform: rotate(90deg);
+    color: var(--accordion-open-fg, var(--accordion-chevron-fg, var(--fg-3)));
+    transform: rotate(180deg);
   }
 
-  .c-accordion-item__title {
-    flex: 1;
-    min-width: 0;
-    font-size: 13px;
-    font-weight: 500;
-    transition: color 120ms;
-  }
-
-  .c-accordion-item__header:hover:not(:disabled) .c-accordion-item__title,
-  .c-accordion-item__header:hover:not(:disabled) .c-accordion-item__chevron {
-    color: var(--accordion-hover-fg);
-  }
-
-  .c-accordion-item__header:active:not(:disabled) .c-accordion-item__title {
-    opacity: 0.8;
-  }
-
-  .c-accordion-item--open .c-accordion-item__title,
-  .c-accordion-item--open .c-accordion-item__chevron {
-    color: var(--accordion-open-fg, inherit);
-  }
-
-  .c-accordion-item__extra {
-    flex: none;
-    font-size: var(--fs-2xs);
-    color: var(--accordion-extra-fg, var(--fg-3));
-  }
-
-  /* Under the title, past the chevron. */
+  /* Under the title, on its left edge, with air between it and the row. */
   .c-accordion-item__body {
-    padding: 0 16px 16px 42px;
-    font-size: 13px;
+    padding: var(--accordion-body-gap) var(--accordion-pad-x)
+      var(--accordion-body-pb);
+    font-size: var(--fs-sm);
     line-height: 1.6;
     color: var(--accordion-body-fg, var(--fg-2));
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .c-accordion-item__chevron {
+    .c-accordion-item__chevron,
+    .c-accordion-item__header {
       transition: none;
     }
   }
