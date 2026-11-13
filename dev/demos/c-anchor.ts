@@ -1,4 +1,5 @@
 import { CAnchor } from '../../src';
+import AnchorScene from './live/AnchorScene.vue';
 import AnchorReport from './live/AnchorReport.vue';
 import anchorReportSource from './live/AnchorReport.vue?raw';
 import type { ComponentDemo } from '../types';
@@ -8,7 +9,16 @@ export const cAnchorDemo: ComponentDemo = {
   summary:
     'Where you are on a long page: its sections in a list beside it, the one in view lit on a rail. A click scrolls there. As Ant’s `Anchor`, naive-ui’s `NAnchor` and Element’s `el-anchor`: `items` with an `id` and a `title`, `children` one level deeper, `offset` for a sticky header, `container` for a box that scrolls on its own.',
   component: CAnchor,
-  playground: false,
+  scene: AnchorScene,
+  playgroundProps: {
+    items: [
+      { id: 'pg-overview', title: 'Overview' },
+      { id: 'pg-pools', title: 'Pools' },
+      { id: 'pg-gateways', title: 'Gateways' },
+      { id: 'pg-alerts', title: 'Alerts' },
+    ],
+  },
+  playgroundNames: { items: 'sections' },
   examples: [
     {
       title: 'Beside a report',

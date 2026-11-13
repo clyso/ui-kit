@@ -316,7 +316,6 @@
   }
 
   .c-anchor__link--active {
-    font-weight: var(--anchor-active-weight, 500);
     color: var(--anchor-active-fg);
     border-left-color: var(--anchor-active);
   }

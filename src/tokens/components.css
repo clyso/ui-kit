@@ -655,7 +655,6 @@
   --anchor-fg-hover: var(--fg-1);
   --anchor-active: var(--primary);
   --anchor-active-fg: var(--fg-1);
-  --anchor-active-weight: initial;
   --table-radius: var(--radius-md);
   --table-head-bg: color-mix(in oklab, var(--fg-1) 5%, transparent);
   --table-head-solid-bg: color-mix(in oklab, var(--fg-1) 5%, var(--card-bg));
@@ -1520,7 +1519,6 @@ body.color-scheme-hc,
   --anchor-fg-hover: var(--accent);
   --anchor-active: var(--accent);
   --anchor-active-fg: var(--accent);
-  --anchor-active-weight: 700;
   --stat-go-fg-hover: var(--on-accent);
   --stat-go-bg-hover: var(--accent);
   --table-radius: 0;
