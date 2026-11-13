@@ -6,6 +6,7 @@
     CCommandPalette,
     CConfigProvider,
     CDensityPicker,
+    CKbd,
     CHeader,
     CLayout,
     CLogo,
@@ -23,6 +24,10 @@
   import { navigate, route } from './router';
   import ComponentPage from './ui/ComponentPage.vue';
   import GuidePage from './ui/GuidePage.vue';
+  import OverviewPage from './overview/OverviewPage.vue';
+
+  // The page of every component as a card, with its own search.
+  const OVERVIEW = 'overview';
 
   const current = computed(() => (route.value in DEMOS ? route.value : ''));
   const guide = computed(() => {
@@ -41,13 +46,27 @@
     })).filter((group) => group.items.length > 0),
   );
 
-  const toReview = new Set(
+  // Not looked over yet: red for the newest, yellow for the rest.
+  const review = new Map(
     MENU.flatMap((group) => group.items)
       .filter((item) => item.toReview)
-      .map((item) => item.name),
+      .map((item) => [item.name, item.isNew ? 'error' : 'warning'] as const),
   );
 
+  const overview = computed(() => route.value === OVERVIEW);
+
   const groups = computed<SidebarGroup[]>(() => [
+    {
+      key: 'start',
+      items: [
+        {
+          key: OVERVIEW,
+          label: 'Overview',
+          href: `#/${OVERVIEW}`,
+          active: overview.value,
+        },
+      ],
+    },
     {
       key: 'guides',
       title: 'Guides',
@@ -80,11 +99,18 @@
       type: 'group',
       key: 'guides',
       label: 'Guides',
-      children: GUIDES.map((item) => ({
-        value: GUIDE_PREFIX + item.slug,
-        label: item.title,
-        description: item.slug,
-      })),
+      children: [
+        {
+          value: OVERVIEW,
+          label: 'Overview',
+          description: 'overview',
+        },
+        ...GUIDES.map((item) => ({
+          value: GUIDE_PREFIX + item.slug,
+          label: item.title,
+          description: item.slug,
+        })),
+      ],
     },
     ...built.value.map((group) => ({
       type: 'group' as const,
@@ -115,12 +141,9 @@
   watch(route, revealActiveRow);
 
   const unknown = computed(
-    () => route.value !== '' && !current.value && !guide.value,
+    () =>
+      route.value !== '' && !current.value && !guide.value && !overview.value,
   );
-
-  const isMac =
-    typeof navigator !== 'undefined' &&
-    /Mac|iPhone|iPad/.test(navigator.platform);
 </script>
 
 <template>
@@ -150,10 +173,10 @@
             >
               <template v-if="!mobile"
                 >Search
-                <kbd class="shell__kbd"
-                  >{{ isMac ? '⌘' : 'Ctrl ' }}K</kbd
-                ></template
-              >
+                <CKbd
+                  class="shell__kbd"
+                  keys="mod+k"
+              /></template>
             </CButton>
             <template v-if="!mobile">
               <CThemePicker />
@@ -202,9 +225,9 @@
 
           <template #item-end="{ item }">
             <CBadge
-              v-if="toReview.has(item.key)"
+              v-if="review.has(item.key)"
               class="shell__review"
-              type="warning"
+              :type="review.get(item.key)"
               dot
               title="Not reviewed yet"
             />
@@ -218,6 +241,8 @@
           :key="guide"
           :slug="guide"
         />
+
+        <OverviewPage v-else-if="overview" />
 
         <ComponentPage
           v-else-if="current"
@@ -251,8 +276,7 @@
             guides; every component is shown in all three themes and all three
             densities.
             <span class="home__nowrap"
-              >Find one with
-              <kbd class="shell__kbd">{{ isMac ? '⌘' : 'Ctrl ' }}K</kbd>.</span
+              >Find one with <CKbd keys="mod+k" />.</span
             >
           </p>
 
@@ -267,23 +291,15 @@
             >
           </div>
 
-          <template
-            v-for="group in MENU"
-            :key="group.title"
-          >
-            <h2 class="home__group">{{ group.title }}</h2>
-            <div class="home__links">
-              <CButton
-                v-for="item in group.items"
-                :key="item.name"
-                size="sm"
-                :variant="item.hasDemo ? 'secondary' : 'ghost'"
-                :disabled="!item.hasDemo"
-                :href="item.hasDemo ? `#/${item.name}` : undefined"
-                >{{ displayName(item.name) }}</CButton
-              >
-            </div>
-          </template>
+          <h2 class="home__group">Components</h2>
+          <div class="home__links">
+            <CButton
+              size="sm"
+              icon="grid"
+              :href="`#/${OVERVIEW}`"
+              >All {{ PROGRESS.total }} components</CButton
+            >
+          </div>
         </section>
       </main>
     </CLayout>
@@ -321,17 +337,6 @@
     color: var(--fg-1);
   }
 
-  .shell__kbd {
-    padding: 0 5px;
-    margin-left: var(--space-2);
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--fg-3);
-    border: var(--bw-hair) solid var(--border);
-    border-radius: 3px;
-  }
-
   .shell__search {
     min-width: 168px;
     justify-content: flex-start;
@@ -351,6 +356,8 @@
 
   .shell__main {
     box-sizing: border-box;
+    /* The playground's pages run their descriptions across the column. */
+    --page-desc-max-w: 120ch;
     width: 100%;
     max-width: 1240px;
     /* CLayout already keeps the page off the menu: only top and bottom. */
@@ -364,10 +371,6 @@
 
   .home__nowrap {
     white-space: nowrap;
-  }
-
-  .home__nowrap .shell__kbd {
-    margin-left: 0;
   }
 
   .home__lead {

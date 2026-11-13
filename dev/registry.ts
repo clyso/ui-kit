@@ -142,6 +142,8 @@ export interface MenuItem {
   hasDemo: boolean;
   /** Built, but the owner has not looked it over yet. */
   toReview: boolean;
+  /** Built lately and not looked over: a red dot, not a yellow one. */
+  isNew: boolean;
 }
 
 export interface MenuGroup {
@@ -296,7 +298,14 @@ const TO_REVIEW = new Set([
 ]);
 
 function item(name: string): MenuItem {
-  return { name, hasDemo: name in DEMOS, toReview: TO_REVIEW.has(name) };
+  const isNew = NEW_TO_REVIEW.has(name);
+
+  return {
+    name,
+    hasDemo: name in DEMOS,
+    toReview: isNew || TO_REVIEW.has(name),
+    isNew,
+  };
 }
 
 const placed = new Set(GROUPS.flatMap((group) => group.names));
