@@ -1,0 +1,84 @@
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { CTree, type TreeNode } from '../../../src';
+
+  // Prefixes listed only when a folder opens, as an S3 listing does: the
+  // first open of each waits for the "server"; "quarantine/" fails once.
+  const buckets: TreeNode[] = [
+    { key: 'media-frankfurt', label: 'media-frankfurt', isLeaf: false },
+    { key: 'logs-stockholm', label: 'logs-stockholm', isLeaf: false },
+  ];
+
+  const failed = new Set<string>();
+  const message = ref('');
+
+  function list(node: TreeNode): Promise<TreeNode[]> {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        // A bucket's prefixes start at its root: "media-frankfurt/2026/".
+        const key = String(node.key).endsWith('/')
+          ? String(node.key)
+          : `${node.key}/`;
+
+        if (key.endsWith('quarantine/') && !failed.has(key)) {
+          failed.add(key);
+          message.value = `Could not list ${key}. Open it again to retry.`;
+          reject(new Error('timeout'));
+
+          return;
+        }
+
+        message.value = '';
+
+        if (key.endsWith('2026/')) {
+          resolve([
+            {
+              key: `${key}report-q3.pdf`,
+              label: 'report-q3.pdf',
+              meta: '2 MiB',
+            },
+            { key: `${key}empty/`, label: 'empty/', children: [] },
+          ]);
+
+          return;
+        }
+
+        resolve([
+          { key: `${key}2026/`, label: '2026/', isLeaf: false },
+          { key: `${key}quarantine/`, label: 'quarantine/', isLeaf: false },
+          { key: `${key}README.md`, label: 'README.md', meta: '4 KiB' },
+        ]);
+      }, 700);
+    });
+  }
+</script>
+
+<template>
+  <div class="tree-lazy">
+    <CTree
+      label="Buckets"
+      :data="buckets"
+      :on-load="list"
+    />
+    <p
+      class="tree-lazy__note"
+      role="status"
+    >
+      {{ message }}
+    </p>
+  </div>
+</template>
+
+<style scoped>
+  .tree-lazy {
+    width: 420px;
+    max-width: 100%;
+  }
+
+  .tree-lazy__note {
+    min-height: 1.5em;
+    margin: var(--space-2) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--fg-3);
+  }
+</style>

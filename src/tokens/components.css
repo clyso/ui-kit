@@ -657,6 +657,34 @@
   --accordion-body-fg: initial;
   --accordion-open-fg: initial;
   --accordion-disabled-opacity: initial;
+  /* Tree: rows as the sidebar's, 16px in per level. */
+  --tree-row-h: calc(var(--d-row-h) - 4px);
+  --tree-indent: 16px;
+  --tree-pad-x: 8px;
+  --tree-gap: 6px;
+  --tree-chevron: 14px;
+  --tree-icon: 16px;
+  --tree-radius: var(--radius-sm);
+  --tree-fg: var(--fg-2);
+  --tree-fg-hover: var(--fg-1);
+  --tree-bg-hover: var(--hover-overlay);
+  --tree-outline-hover: 0;
+  --tree-bg-press: var(--press-overlay);
+  --tree-fg-press: initial;
+  --tree-fg-selected: var(--fg-1);
+  --tree-bg-selected: var(--bg-deep);
+  --tree-weight-selected: 500;
+  --tree-fg-disabled: var(--fg-disabled);
+  --tree-chevron-fg: var(--fg-3);
+  --tree-icon-fg: var(--fg-3);
+  --tree-icon-fg-hover: initial;
+  --tree-icon-fg-selected: var(--fg-1);
+  --tree-aux-fg-selected: initial;
+  --tree-ring-selected: var(--ring-in);
+  --tree-check-border-selected: var(--choice-border);
+  --tree-check-on-selected: var(--choice-on-bg);
+  --tree-check-mark-selected: var(--choice-mark);
+  --tree-meta-fg: var(--fg-3);
   --steps-line: var(--input-border);
   --steps-marker-bg: var(--bg-elev);
   --steps-marker-frame: 1.5px solid var(--input-border);
@@ -1008,6 +1036,12 @@ body.color-scheme-dark,
   --accordion-frame: var(--bw-hair) solid var(--card-border);
   --accordion-line: var(--bw-hair) solid var(--card-border);
   --accordion-title-fg: #ffffff;
+  --tree-fg-hover: #ffffff;
+  --tree-fg-selected: #ffffff;
+  --tree-bg-selected: var(--row-selected);
+  --tree-icon-fg-selected: var(--clyso-lime);
+  /* The meta on the selected row's ground: 4.5:1. */
+  --tree-aux-fg-selected: var(--fg-2);
   --steps-marker-bg: var(--card-bg);
   --steps-done: var(--clyso-lime);
   --steps-done-fg: var(--clyso-navy-900);
@@ -1531,6 +1565,44 @@ body.color-scheme-hc,
   --accordion-body-fg: #ffffff;
   --accordion-open-fg: var(--accent);
   --accordion-disabled-opacity: 0.5;
+  --tree-radius: 0;
+  --tree-fg: #ffffff;
+  --tree-fg-hover: var(--accent);
+  --tree-bg-hover: transparent;
+  --tree-outline-hover: var(--bw-base) solid var(--accent);
+  --tree-bg-press: var(--accent);
+  --tree-fg-press: var(--clyso-navy-900);
+  --tree-fg-selected: var(--clyso-navy-900);
+  --tree-bg-selected: var(--accent);
+  --tree-weight-selected: 700;
+  --tree-fg-disabled: rgba(255, 255, 255, 0.5);
+  --tree-chevron-fg: #ffffff;
+  --tree-icon-fg: #ffffff;
+  --tree-icon-fg-hover: var(--accent);
+  --tree-icon-fg-selected: var(--clyso-navy-900);
+  --tree-aux-fg-selected: var(--clyso-navy-900);
+  --tree-ring-selected: inset 0 0 0 var(--focus-ring-width)
+    var(--clyso-navy-900);
+  --tree-check-border-selected: var(--clyso-navy-900);
+  --tree-check-on-selected: var(--clyso-navy-900);
+  --tree-check-mark-selected: var(--accent);
+  --tree-meta-fg: #ffffff;
+    45deg,
+    #ffffff 0 2px,
+    transparent 2px 5px
+  );
+    45deg,
+    var(--accent) 0 2px,
+    transparent 2px 5px
+  );
+    45deg,
+    #ffffff 0 2px,
+    transparent 2px 5px
+  );
+    45deg,
+    var(--accent) 0 2px,
+    transparent 2px 5px
+  );
   --steps-line: #ffffff;
   --steps-marker-bg: var(--bg);
   --steps-marker-frame: var(--bw-base) solid #ffffff;

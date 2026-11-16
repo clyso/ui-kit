@@ -58,6 +58,7 @@ import { cSkeletonDemo } from './demos/c-skeleton';
 import { cHeaderDemo } from './demos/c-header';
 import { cSpinnerDemo } from './demos/c-spinner';
 import { cTagDemo } from './demos/c-tag';
+import { cTreeDemo } from './demos/c-tree';
 import { cTooltipDemo } from './demos/c-tooltip';
 import { cTextareaDemo } from './demos/c-textarea';
 import type { ComponentDemo } from './types';
@@ -80,6 +81,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSegmented: cSegmentedDemo,
   CKbd: cKbdDemo,
   CLogViewer: cLogViewerDemo,
+  CTree: cTreeDemo,
   CPopconfirm: cPopconfirmDemo,
   CSlider: cSliderDemo,
   CUploadDrop: cUploadDropDemo,
@@ -265,6 +267,9 @@ const GROUPS: { title: string; names: string[] }[] = [
   },
 ];
 
+const NEW_TO_REVIEW = new Set<string>([
+  'CTree',
+]);
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
 const TO_REVIEW = new Set([
   'CLogViewer',

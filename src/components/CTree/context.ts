@@ -1,0 +1,27 @@
+import type { InjectionKey, Ref, Slots } from 'vue';
+import type { TreeKey, TreeNode } from '../../types/tree';
+
+export type CheckState = 'on' | 'off' | 'mixed';
+
+/** What a branch of the tree asks of the tree it is in. */
+export interface TreeContext {
+  focusedKey: Ref<TreeKey | null>;
+  hasStop: (key: TreeKey) => boolean;
+  checkable: Ref<boolean>;
+  selectable: Ref<boolean>;
+  showIcon: Ref<boolean>;
+  slots: Slots;
+  childrenOf: (node: TreeNode) => TreeNode[] | undefined;
+  isFolder: (node: TreeNode) => boolean;
+  isOpen: (key: TreeKey) => boolean;
+  isLoading: (key: TreeKey) => boolean;
+  loadingText: Ref<string>;
+  isSelected: (key: TreeKey) => boolean;
+  checkState: (node: TreeNode) => CheckState;
+  onRowClick: (node: TreeNode) => void;
+  onChevronClick: (node: TreeNode) => void;
+  onCheck: (node: TreeNode) => void;
+  onFocus: (key: TreeKey) => void;
+}
+
+export const TREE_KEY: InjectionKey<TreeContext> = Symbol('tree');
