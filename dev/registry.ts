@@ -61,6 +61,7 @@ import { cTagDemo } from './demos/c-tag';
 import { cTreeDemo } from './demos/c-tree';
 import { cLineChartDemo } from './demos/c-line-chart';
 import { cBarChartDemo } from './demos/c-bar-chart';
+import { cStackedBarDemo } from './demos/c-stacked-bar';
 import { cTooltipDemo } from './demos/c-tooltip';
 import { cTextareaDemo } from './demos/c-textarea';
 import type { ComponentDemo } from './types';
@@ -86,6 +87,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CTree: cTreeDemo,
   CLineChart: cLineChartDemo,
   CBarChart: cBarChartDemo,
+  CStackedBar: cStackedBarDemo,
   CPopconfirm: cPopconfirmDemo,
   CSlider: cSliderDemo,
   CUploadDrop: cUploadDropDemo,
@@ -275,6 +277,7 @@ const NEW_TO_REVIEW = new Set<string>([
   'CTree',
   'CLineChart',
   'CBarChart',
+  'CStackedBar',
 ]);
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
 const TO_REVIEW = new Set([

@@ -714,13 +714,19 @@
   --bars-row-hover: var(--hover-overlay);
   --bars-row-press: var(--press-overlay);
   --bars-row-hover-ring: none;
+  --stack-radius: var(--radius-1);
   --stack-k1: var(--chart-series-1);
   --stack-k2: var(--chart-series-2);
   --stack-k3: var(--chart-series-3);
+  --stack-k4: color-mix(in oklab, var(--fg-2) 30%, transparent);
+  --stack-k5: color-mix(in oklab, var(--fg-2) 16%, transparent);
   --stack-seq-k2: color-mix(in oklab, var(--chart-series-1) 72%, transparent);
   --stack-seq-k3: color-mix(in oklab, var(--chart-series-1) 50%, transparent);
   --stack-seq-k4: color-mix(in oklab, var(--chart-series-1) 32%, transparent);
   --stack-seq-k5: color-mix(in oklab, var(--chart-series-1) 16%, transparent);
+  --stack-k5-ring: none;
+  --stack-pct-fg: var(--fg-1);
+  --stack-cat-fg: var(--fg-2);
   --gauge-value: var(--chart-series-1);
   --steps-line: var(--input-border);
   --steps-marker-bg: var(--bg-elev);
@@ -1648,22 +1654,35 @@ body.color-scheme-hc,
   --bars-row-hover: transparent;
   --bars-row-press: transparent;
   --bars-row-hover-ring: inset 0 0 0 2px var(--accent);
+  --stack-radius: 0;
+  --stack-k1: #ffffff;
+  --stack-k2: var(--accent);
+  --stack-k3: repeating-linear-gradient(
     45deg,
     #ffffff 0 2px,
     transparent 2px 5px
   );
+  --stack-k4: repeating-linear-gradient(
     45deg,
     var(--accent) 0 2px,
     transparent 2px 5px
   );
+  --stack-k5: transparent;
+  --stack-seq-k2: var(--accent);
+  --stack-seq-k3: repeating-linear-gradient(
     45deg,
     #ffffff 0 2px,
     transparent 2px 5px
   );
+  --stack-seq-k4: repeating-linear-gradient(
     45deg,
     var(--accent) 0 2px,
     transparent 2px 5px
   );
+  --stack-seq-k5: transparent;
+  --stack-k5-ring: inset 0 0 0 2px #ffffff;
+  --stack-pct-fg: #ffffff;
+  --stack-cat-fg: #ffffff;
   --steps-line: #ffffff;
   --steps-marker-bg: var(--bg);
   --steps-marker-frame: var(--bw-base) solid #ffffff;
