@@ -705,8 +705,15 @@
   --chart-dot-ring: var(--card-bg);
   --chart-head-gap: 14px;
   --chart-readout-head-opacity: 0.7;
+  --bars-label-fg: var(--fg-2);
+  --bars-value-fg: var(--fg-1);
+  --bars-radius: var(--radius-1);
   --bars-muted-bg: color-mix(in oklab, var(--chart-series-1) 28%, transparent);
+  --bars-muted-ring: none;
   --bars-focus-bg: var(--chart-series-1);
+  --bars-row-hover: var(--hover-overlay);
+  --bars-row-press: var(--press-overlay);
+  --bars-row-hover-ring: none;
   --stack-k1: var(--chart-series-1);
   --stack-k2: var(--chart-series-2);
   --stack-k3: var(--chart-series-3);
@@ -1632,6 +1639,15 @@ body.color-scheme-hc,
   --chart-cross: #ffffff;
   --chart-dot-ring: #000000;
   --chart-readout-head-opacity: 1;
+  --bars-label-fg: #ffffff;
+  --bars-value-fg: #ffffff;
+  --bars-radius: 0;
+  --bars-muted-bg: transparent;
+  --bars-muted-ring: inset 0 0 0 2px #ffffff;
+  --bars-focus-bg: var(--accent);
+  --bars-row-hover: transparent;
+  --bars-row-press: transparent;
+  --bars-row-hover-ring: inset 0 0 0 2px var(--accent);
     45deg,
     #ffffff 0 2px,
     transparent 2px 5px
