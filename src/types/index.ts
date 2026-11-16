@@ -3,6 +3,7 @@ export * from './anchor';
 export * from './bottom-bar';
 export * from './breadcrumbs';
 export * from './button';
+export * from './chart';
 export * from './choice';
 export * from './code';
 export * from './date-time';
