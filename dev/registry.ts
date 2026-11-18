@@ -60,6 +60,7 @@ import { cSpinnerDemo } from './demos/c-spinner';
 import { cTagDemo } from './demos/c-tag';
 import { cTreeDemo } from './demos/c-tree';
 import { cDiffViewDemo } from './demos/c-diff-view';
+import { cTerminalDemo } from './demos/c-terminal';
 import { cLineChartDemo } from './demos/c-line-chart';
 import { cBarChartDemo } from './demos/c-bar-chart';
 import { cStackedBarDemo } from './demos/c-stacked-bar';
@@ -89,6 +90,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CLogViewer: cLogViewerDemo,
   CTree: cTreeDemo,
   CDiffView: cDiffViewDemo,
+  CTerminal: cTerminalDemo,
   CLineChart: cLineChartDemo,
   CBarChart: cBarChartDemo,
   CStackedBar: cStackedBarDemo,
@@ -285,6 +287,7 @@ const GROUPS: { title: string; names: string[] }[] = [
  */
 const NEW_TO_REVIEW = new Set<string>([
   'CDiffView',
+  'CTerminal',
   'CTree',
   'CLineChart',
   'CBarChart',

@@ -575,7 +575,24 @@
   --diff-fold-fg: var(--code-comment);
   --diff-fold-hover-bg: var(--code-line-highlight-bg);
   --diff-fold-hover-fg: var(--code-fg);
+  /* The terminal, too: warm paper on light, the deep console ground on
      dark, from the same code tokens. */
+  --term-fg: var(--code-fg);
+  --term-bg: var(--code-bg);
+  --term-head-bg: var(--code-bg-header);
+  --term-frame: var(--bw-hair) solid var(--code-border);
+  --term-rule: var(--bw-hair) solid var(--code-border);
+  --term-radius: var(--radius-md);
+  --term-dot: color-mix(in oklab, var(--code-gutter-fg) 55%, transparent);
+  --term-prompt: var(--code-string);
+  --term-cursor: var(--code-string);
+  --term-ok: var(--code-string);
+  --term-warn: var(--code-keyword);
+  --term-error: var(--code-number);
+  --term-error-bg: transparent;
+  --term-error-pad: 0;
+  --term-info: var(--code-function);
+  --term-dim: var(--code-comment);
   --kbd-fg: var(--fg-1);
   --kbd-bg: var(--bg-elev);
   --kbd-border: var(--bw-hair) solid var(--border);
@@ -1118,6 +1135,8 @@ body.color-scheme-dark,
   --tree-icon-fg-selected: var(--clyso-lime);
   /* The meta on the selected row's ground: 4.5:1. */
   --tree-aux-fg-selected: var(--fg-2);
+  /* The comment ink is 4.49:1 on the console ground: a touch more. */
+  --term-dim: rgba(255, 255, 255, 0.5);
   --chart-grid: rgba(255, 255, 255, 0.08);
   --chart-axis-fg: rgba(255, 255, 255, 0.55);
   --chart-cross: rgba(255, 255, 255, 0.5);
@@ -1573,6 +1592,20 @@ body.color-scheme-hc,
   --diff-fold-fg: #ffffff;
   --diff-fold-hover-bg: var(--accent);
   --diff-fold-hover-fg: #000000;
+  --term-frame: var(--bw-base) solid #ffffff;
+  --term-rule: var(--bw-base) solid #ffffff;
+  --term-radius: 0;
+  --term-dot: #ffffff;
+  --term-prompt: var(--accent);
+  --term-cursor: var(--accent);
+  /* As in the log: white and yellow only, an error a yellow block. */
+  --term-ok: #ffffff;
+  --term-warn: var(--accent);
+  --term-error: #000000;
+  --term-error-bg: var(--accent);
+  --term-error-pad: 3px;
+  --term-info: #ffffff;
+  --term-dim: #ffffff;
   --kbd-fg: #ffffff;
   --kbd-bg: transparent;
   --kbd-border: var(--bw-base) solid #ffffff;
