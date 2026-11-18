@@ -624,6 +624,12 @@
   --notif-ic-error-fg: var(--error-ink);
   --notif-ic-mention-bg: var(--hover-overlay);
   --notif-ic-mention-fg: var(--primary);
+  /* Shortcut overlay: columns of groups under a small heading. */
+  --shortcuts-w: 880px;
+  --shortcuts-group-fg: var(--fg-3);
+  --shortcuts-label-fg: var(--fg-1);
+  --shortcuts-rule: var(--bw-hair) solid var(--line);
+  --shortcuts-note-fg: var(--fg-3);
   --kbd-fg: var(--fg-1);
   --kbd-bg: var(--bg-elev);
   --kbd-border: var(--bw-hair) solid var(--border);
@@ -1090,6 +1096,7 @@ body.color-scheme-dark,
   --notif-ic-error-fg: var(--error);
   --notif-ic-info-fg: var(--info);
   --notif-ic-mention-fg: var(--clyso-lime);
+  --shortcuts-group-fg: var(--accent);
 
   --btn-primary-bg-hover: var(--primary-hover);
   --btn-primary-overlay-hover: transparent;
@@ -1666,6 +1673,10 @@ body.color-scheme-hc,
   --notif-ic-error-fg: var(--accent);
   --notif-ic-mention-bg: transparent;
   --notif-ic-mention-fg: var(--accent);
+  --shortcuts-group-fg: var(--accent);
+  --shortcuts-label-fg: #ffffff;
+  --shortcuts-rule: var(--bw-base) solid #ffffff;
+  --shortcuts-note-fg: #ffffff;
   --kbd-fg: #ffffff;
   --kbd-bg: transparent;
   --kbd-border: var(--bw-base) solid #ffffff;

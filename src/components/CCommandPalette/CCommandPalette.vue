@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
   import CKbd from '../CKbd/CKbd.vue';
+  import { isPageHeld } from '../../helpers/overlay';
   import { provideOverlayLayer } from '../../composables/useOverlayLayer';
   import { useScrollLock } from '../../composables/useScrollLock';
   import type {
@@ -134,6 +135,12 @@
       (event.metaKey || event.ctrlKey) &&
       event.key.toLowerCase() === 'k'
     ) {
+      // Over another open dialog or panel it does not open, and the key is
+      // left to the browser: that one has the page until it closes.
+      if (!show.value && isPageHeld()) {
+        return;
+      }
+
       event.preventDefault();
       show.value = !show.value;
     }
@@ -196,19 +203,9 @@
           class="c-command-palette__foot"
           aria-hidden="true"
         >
-          <span><CKbd plain>↑ ↓</CKbd>move</span>
-          <span
-            ><CKbd
-              plain
-              keys="enter"
-            />open</span
-          >
-          <span
-            ><CKbd
-              plain
-              keys="esc"
-            />close</span
-          >
+          <span><CKbd keys="up" /><CKbd keys="down" />move</span>
+          <span><CKbd keys="enter" />open</span>
+          <span><CKbd keys="esc" />close</span>
         </div>
       </div>
     </dialog>
@@ -277,14 +274,12 @@
     border-top: var(--bw-hair) solid var(--palette-sep);
   }
 
+  /* The keys as plates, as everywhere in the kit (the DS draws them as
+     text here: §6). */
   .c-command-palette__foot > span {
     display: inline-flex;
-    gap: 6px;
+    gap: 4px;
     align-items: center;
-  }
-
-  .c-command-palette__foot .c-kbd {
-    color: var(--palette-kbd-fg, var(--fg-2));
   }
 
   /* No keyboard to hint at on a phone. */

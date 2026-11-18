@@ -62,6 +62,7 @@ import { cTreeDemo } from './demos/c-tree';
 import { cDiffViewDemo } from './demos/c-diff-view';
 import { cTerminalDemo } from './demos/c-terminal';
 import { cNotificationCenterDemo } from './demos/c-notification-center';
+import { cShortcutOverlayDemo } from './demos/c-shortcut-overlay';
 import { cLineChartDemo } from './demos/c-line-chart';
 import { cBarChartDemo } from './demos/c-bar-chart';
 import { cStackedBarDemo } from './demos/c-stacked-bar';
@@ -93,6 +94,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CDiffView: cDiffViewDemo,
   CTerminal: cTerminalDemo,
   CNotificationCenter: cNotificationCenterDemo,
+  CShortcutOverlay: cShortcutOverlayDemo,
   CLineChart: cLineChartDemo,
   CBarChart: cBarChartDemo,
   CStackedBar: cStackedBarDemo,
@@ -291,6 +293,7 @@ const NEW_TO_REVIEW = new Set<string>([
   'CDiffView',
   'CTerminal',
   'CNotificationCenter',
+  'CShortcutOverlay',
   'CTree',
   'CLineChart',
   'CBarChart',

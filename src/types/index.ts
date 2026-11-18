@@ -16,6 +16,7 @@ export * from './popover';
 export * from './route';
 export * from './segmented';
 export * from './select';
+export * from './shortcut';
 export * from './sidebar';
 export * from './skeleton';
 export * from './spinner';

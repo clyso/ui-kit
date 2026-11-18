@@ -33,6 +33,9 @@
      * Left out, the names are read.
      */
     label?: string;
+
+    /** The word between the steps of a sequence (`g d`), seen and read. */
+    thenLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -40,6 +43,7 @@
     platform: 'auto',
     plain: false,
     label: undefined,
+    thenLabel: 'then',
   });
 
   defineSlots<{
@@ -73,7 +77,7 @@
       props.label ??
       steps.value
         .map((step) => step.map((key) => key.name).join(' '))
-        .join(', then '),
+        .join(`, ${props.thenLabel} `),
   );
 </script>
 
@@ -94,7 +98,7 @@
           <span
             v-if="s > 0"
             class="c-kbd__then"
-            >then</span
+            >{{ thenLabel }}</span
           >
           <kbd
             v-for="(key, k) in step"
@@ -187,7 +191,7 @@
     height: auto;
     margin-block: 0;
     padding: 0;
-    font-weight: 600;
+    font-weight: inherit;
     color: inherit;
     background: none;
     border: 0;
