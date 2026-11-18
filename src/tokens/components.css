@@ -556,7 +556,25 @@
   --log-row-hover: var(--code-line-highlight-bg);
   --log-match-bg: var(--code-find-match-bg);
   --log-dot: var(--clyso-olive);
+  /* The diff is drawn in the code tokens too; added and removed lines
      carry a + or − beside their tint, never the tint alone. */
+  --diff-fg: var(--code-fg);
+  --diff-bg: var(--code-bg);
+  --diff-head-bg: var(--code-bg-header);
+  --diff-frame: var(--bw-hair) solid var(--code-border);
+  --diff-rule: var(--bw-hair) solid var(--code-border);
+  --diff-radius: var(--radius-md);
+  /* The comment's ink: 4.5:1 on the head and the code ground. */
+  --diff-muted: var(--code-comment);
+  --diff-gutter-fg: var(--code-gutter-fg);
+  --diff-add-bg: var(--code-diff-add-bg);
+  --diff-add-fg: var(--code-diff-add-fg);
+  --diff-del-bg: var(--code-diff-del-bg);
+  --diff-del-fg: var(--code-diff-del-fg);
+  --diff-fold-bg: var(--code-bg-header);
+  --diff-fold-fg: var(--code-comment);
+  --diff-fold-hover-bg: var(--code-line-highlight-bg);
+  --diff-fold-hover-fg: var(--code-fg);
      dark, from the same code tokens. */
   --kbd-fg: var(--fg-1);
   --kbd-bg: var(--bg-elev);
@@ -1548,6 +1566,13 @@ body.color-scheme-hc,
   --log-error: #000000;
   --log-error-bg: var(--accent);
   --log-error-pad: 3px;
+  --diff-frame: var(--bw-base) solid #ffffff;
+  --diff-rule: var(--bw-base) solid #ffffff;
+  --diff-radius: 0;
+  --diff-muted: #ffffff;
+  --diff-fold-fg: #ffffff;
+  --diff-fold-hover-bg: var(--accent);
+  --diff-fold-hover-fg: #000000;
   --kbd-fg: #ffffff;
   --kbd-bg: transparent;
   --kbd-border: var(--bw-base) solid #ffffff;

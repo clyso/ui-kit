@@ -1,0 +1,507 @@
+<script setup lang="ts">
+  import { computed, nextTick, ref, watch } from 'vue';
+  import type { CodeLanguage } from '../../types/code';
+  import { highlightLines } from '../CCodeBlock/highlight';
+  import CIcon from '../CIcon/CIcon.vue';
+  import {
+    changesInEnglish,
+    diffLines,
+    foldInEnglish,
+    foldLines,
+    type DiffLine,
+  } from './diff';
+
+  interface Props {
+    /** The text as it was: a config before an edit, the last applied version. */
+    before: string;
+
+    /** The text as it is now, or as it will be once applied. */
+    after: string;
+
+    /** How lines are coloured; `text` (the default) leaves them plain. */
+    language?: CodeLanguage;
+
+    /** The strip above the lines: what changed, usually a file name. */
+    title?: string;
+
+    /**
+     * Unchanged lines kept on each side of a change; longer unchanged
+     * stretches fold into a row that opens them. `Infinity` shows every line.
+     */
+    context?: number;
+
+    /** Long lines break instead of scrolling sideways. */
+    wrap?: boolean;
+
+    /** How the count of changes reads in the strip ("3 changes"). */
+    changesLabel?: (count: number) => string;
+
+    /** How a fold reads ("12 unchanged lines"). */
+    foldLabel?: (count: number) => string;
+
+    /** Shown in place of the lines when the two texts are the same. */
+    emptyText?: string;
+
+    /**
+     * Shown when the texts differ only in their line breaks (CRLF or LF, a
+     * newline at the end), which the lines do not show.
+     */
+    breaksText?: string;
+
+    /** Read by a screen reader before a removed line. */
+    removedLabel?: string;
+
+    /** Read by a screen reader before an added line. */
+    addedLabel?: string;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    language: 'text',
+    title: undefined,
+    context: 3,
+    wrap: false,
+    changesLabel: changesInEnglish,
+    foldLabel: foldInEnglish,
+    emptyText: 'No changes',
+    breaksText: 'Only the line breaks differ',
+    removedLabel: 'Removed',
+    addedLabel: 'Added',
+  });
+
+  const LANGUAGE_NAMES: Record<CodeLanguage, string> = {
+    text: '',
+    shell: 'Shell',
+    json: 'JSON',
+    yaml: 'YAML',
+    ini: 'INI',
+    typescript: 'TypeScript',
+    html: 'HTML',
+    vue: 'Vue',
+  };
+
+  const lines = computed(() => diffLines(props.before, props.after));
+
+  // A change is a run of added and removed lines together.
+  const changes = computed(() => {
+    let count = 0;
+    let inside = false;
+
+    for (const line of lines.value) {
+      if (line.kind !== 'same' && !inside) {
+        count++;
+      }
+
+      inside = line.kind !== 'same';
+    }
+
+    return count;
+  });
+
+  const open = ref(new Set<number>());
+  // What a screen reader hears once a fold opens.
+  const announced = ref('');
+
+  // Other texts, other stretches: what was opened no longer means anything.
+  watch(
+    () => [props.before, props.after],
+    () => {
+      open.value = new Set();
+      announced.value = '';
+    },
+  );
+
+  const rows = computed(() =>
+    foldLines(lines.value, props.context, open.value),
+  );
+
+  // The fold's button goes as it opens: the focus stays in the diff, and
+  // a screen reader hears what came in.
+  const body = ref<HTMLElement | null>(null);
+
+  async function unfold(id: number, count: number): Promise<void> {
+    open.value = new Set(open.value).add(id);
+    // Emptied first: the same words twice would not be announced again.
+    announced.value = '';
+    await nextTick();
+    announced.value = props.foldLabel(count);
+    body.value?.focus({ preventScroll: true });
+  }
+
+  // Each text highlighted whole, so a comment or a block over several lines
+  // keeps its colour, then taken line by line.
+  const beforeHtml = computed(() =>
+    highlightLines(props.before, props.language),
+  );
+  const afterHtml = computed(() => highlightLines(props.after, props.language));
+
+  function html(line: DiffLine): string {
+    return line.kind === 'del'
+      ? (beforeHtml.value[(line.old ?? 0) - 1] ?? '')
+      : (afterHtml.value[(line.new ?? 0) - 1] ?? '');
+  }
+
+  // The gutters as wide as the longest number in them.
+  const digits = computed(() => {
+    const last = lines.value.reduce(
+      (most, line) => Math.max(most, line.old ?? 0, line.new ?? 0),
+      0,
+    );
+
+    return Math.max(2, String(last).length);
+  });
+
+  const meta = computed(() =>
+    [
+      // A language from an API may be none of ours, even `toString`.
+      Object.hasOwn(LANGUAGE_NAMES, props.language)
+        ? LANGUAGE_NAMES[props.language]
+        : '',
+      changes.value ? props.changesLabel(changes.value) : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  );
+
+  const SYMBOL: Record<DiffLine['kind'], string> = {
+    same: '',
+    add: '+',
+    del: '−',
+  };
+
+  // What a copy carries before each line, as a unified diff writes it:
+  // the + and − drawn in the gutter are for the eye.
+  const MARK: Record<DiffLine['kind'], string> = {
+    same: ' ',
+    add: '+',
+    del: '-',
+  };
+
+  const TAG: Record<DiffLine['kind'], string> = {
+    same: 'div',
+    add: 'ins',
+    del: 'del',
+  };
+</script>
+
+<template>
+  <div
+    class="c-diff-view"
+    :style="{ '--_digits': digits }"
+  >
+    <div
+      v-if="title || meta"
+      class="c-diff-view__head"
+    >
+      <span
+        v-if="title"
+        class="c-diff-view__title"
+        :title="title"
+        >{{ title }}</span
+      >
+      <span
+        v-if="meta"
+        class="c-diff-view__meta"
+        >{{ meta }}</span
+      >
+    </div>
+
+    <p
+      v-if="changes === 0"
+      class="c-diff-view__empty"
+    >
+      {{ before === after ? emptyText : breaksText }}
+    </p>
+
+    <div
+      v-else
+      ref="body"
+      class="c-diff-view__body"
+      :class="{ 'c-diff-view__body--wrap': wrap }"
+      tabindex="0"
+      role="group"
+      :aria-label="title || meta"
+    >
+      <div class="c-diff-view__lines c-hl">
+        <template
+          v-for="row in rows"
+          :key="row.type === 'fold' ? `f${row.id}` : `${row.old}-${row.new}`"
+        >
+          <button
+            v-if="row.type === 'fold'"
+            type="button"
+            class="c-diff-view__fold"
+            @click="unfold(row.id, row.lines.length)"
+          >
+            <span class="c-diff-view__fold-label">
+              <CIcon
+                name="selector"
+                size="sm"
+              />
+              {{ foldLabel(row.lines.length) }}
+            </span>
+          </button>
+
+          <component
+            :is="TAG[row.kind]"
+            v-else
+            class="c-diff-view__row"
+            :class="`c-diff-view__row--${row.kind}`"
+          >
+            <span
+              class="c-diff-view__num"
+              aria-hidden="true"
+              ><span>{{ row.old }}</span></span
+            >
+            <span
+              class="c-diff-view__num c-diff-view__num--new"
+              aria-hidden="true"
+              ><span>{{ row.new }}</span></span
+            >
+            <span
+              class="c-diff-view__sym"
+              aria-hidden="true"
+              >{{ SYMBOL[row.kind] }}</span
+            >
+            <span
+              v-if="row.kind !== 'same'"
+              class="c-diff-view__sr"
+              >{{ row.kind === 'add' ? addedLabel : removedLabel }}:
+            </span>
+            <span class="c-diff-view__code"
+              ><span
+                class="c-diff-view__mark"
+                aria-hidden="true"
+                >{{ MARK[row.kind] }}</span
+              ><!-- eslint-disable-next-line vue/no-v-html --><span
+                v-html="html(row)"
+              ></span
+            ></span>
+          </component>
+        </template>
+      </div>
+    </div>
+
+    <span
+      class="c-diff-view__sr"
+      aria-live="polite"
+      >{{ announced }}</span
+    >
+  </div>
+</template>
+
+<style scoped>
+  .c-diff-view {
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--diff-fg);
+    background: var(--diff-bg);
+    border: var(--diff-frame);
+    border-radius: var(--diff-radius);
+  }
+
+  .c-diff-view__head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    min-height: var(--codeblock-head-h);
+    padding: 0 var(--space-3);
+    background: var(--diff-head-bg);
+    border-bottom: var(--diff-rule);
+  }
+
+  .c-diff-view__title {
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .c-diff-view__meta {
+    flex: none;
+    margin-left: auto;
+    font-size: var(--fs-tiny);
+    letter-spacing: var(--tracking-loose);
+    color: var(--diff-muted);
+    text-transform: uppercase;
+  }
+
+  .c-diff-view__empty {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--fs-xs);
+    color: var(--diff-muted);
+  }
+
+  .c-diff-view__body {
+    padding: 6px 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    line-height: 1.75;
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+
+  .c-diff-view__body:focus-visible {
+    box-shadow: var(--ring-in);
+  }
+
+  /* As wide as the longest line, so a tint runs under all of it when the
+     body scrolls sideways. */
+  .c-diff-view__lines {
+    display: grid;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .c-diff-view__body--wrap .c-diff-view__lines {
+    width: auto;
+  }
+
+  .c-diff-view__row {
+    --_tint: transparent;
+    --_gutter: calc(var(--_digits) * 1ch + 12px);
+
+    display: grid;
+    grid-template-columns: var(--_gutter) var(--_gutter) 28px minmax(0, 1fr);
+    color: inherit;
+    text-decoration: none;
+    background: var(--_tint);
+  }
+
+  .c-diff-view__row--add {
+    --_tint: var(--diff-add-bg);
+  }
+
+  .c-diff-view__row--del {
+    --_tint: var(--diff-del-bg);
+  }
+
+  /* The numbers and the + or − stay in view as the code scrolls sideways:
+     on a ground of their own, the row's tint over the diff's. */
+  .c-diff-view__num,
+  .c-diff-view__sym {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    user-select: none;
+    background: linear-gradient(var(--_tint), var(--_tint)), var(--diff-bg);
+  }
+
+  .c-diff-view__num {
+    padding: 0 6px;
+    color: var(--diff-gutter-fg);
+    text-align: right;
+    border-right: var(--diff-rule);
+  }
+
+  .c-diff-view__num > span {
+    font-size: var(--fs-2xs);
+  }
+
+  .c-diff-view__num--new {
+    left: var(--_gutter);
+  }
+
+  .c-diff-view__sym {
+    left: calc(var(--_gutter) * 2);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .c-diff-view__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    /* Heard, not copied with the code. */
+    user-select: none;
+  }
+
+  .c-diff-view__row--add .c-diff-view__sym {
+    color: var(--diff-add-fg);
+  }
+
+  .c-diff-view__row--del .c-diff-view__sym {
+    color: var(--diff-del-fg);
+  }
+
+  .c-diff-view__code {
+    padding-right: var(--space-4);
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  .c-diff-view__body--wrap .c-diff-view__code {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  /* An empty line keeps its height. */
+  .c-diff-view__code::after {
+    content: '\200b';
+  }
+
+  /* Copied, never seen: a selection reads as a unified diff. */
+  .c-diff-view__mark {
+    font-size: 0;
+  }
+
+  /* Not copied with the code. */
+  .c-diff-view__fold {
+    display: block;
+    user-select: none;
+    width: 100%;
+    text-align: left;
+    margin: 0;
+    padding: 2px var(--space-3);
+    font-family: var(--font-sans);
+    font-size: var(--fs-2xs);
+    line-height: 1.75;
+    color: var(--diff-fold-fg);
+    cursor: pointer;
+    background: var(--diff-fold-bg);
+    border: 0;
+    border-block: var(--diff-rule);
+  }
+
+  /* Its words stay in view as the lines scroll sideways. */
+  .c-diff-view__fold-label {
+    position: sticky;
+    left: var(--space-3);
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .c-diff-view__fold:hover {
+    color: var(--diff-fold-hover-fg);
+    background: var(--diff-fold-hover-bg);
+  }
+
+  .c-diff-view__fold:focus-visible {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    box-shadow: var(--ring-in);
+  }
+
+  /* Back to back with the frame's edge, a fold needs no rule of its own. */
+  .c-diff-view__fold:first-child {
+    border-top: 0;
+  }
+
+  .c-diff-view__fold:last-child {
+    border-bottom: 0;
+  }
+</style>
+
+<style src="../CCodeBlock/hljs.css"></style>
