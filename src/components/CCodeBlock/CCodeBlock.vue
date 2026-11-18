@@ -174,7 +174,7 @@
 
     <!-- eslint-disable-next-line vue/no-v-html -->
     <pre
-      class="c-code-block__code"
+      class="c-code-block__code c-hl"
       :class="{ 'c-code-block__code--wrap': wrap }"
       tabindex="0"
       v-html="html"
@@ -251,7 +251,9 @@
     tab-size: 2;
     color: var(--code-fg);
     white-space: pre;
-    outline: none;
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
   }
 
   .c-code-block__code:focus-visible {
@@ -283,56 +285,6 @@
     top: calc((var(--codeblock-head-h) - 26px) / 2);
     right: var(--space-1);
   }
-
-  /* The design system's code palette: tags and keywords gold, attributes
-     teal, strings olive (lime on dark), functions blue, numbers red. */
-  .c-code-block__code :deep(.hljs-tag),
-  .c-code-block__code :deep(.hljs-punctuation) {
-    color: var(--code-punctuation);
-  }
-
-  .c-code-block__code :deep(.hljs-name),
-  .c-code-block__code :deep(.hljs-keyword),
-  .c-code-block__code :deep(.hljs-section),
-  .c-code-block__code :deep(.hljs-selector-tag) {
-    color: var(--code-keyword);
-  }
-
-  .c-code-block__code :deep(.hljs-attr),
-  .c-code-block__code :deep(.hljs-attribute),
-  .c-code-block__code :deep(.hljs-type),
-  .c-code-block__code :deep(.hljs-title.class_) {
-    color: var(--code-type);
-  }
-
-  .c-code-block__code :deep(.hljs-string),
-  .c-code-block__code :deep(.hljs-bullet) {
-    color: var(--code-string);
-  }
-
-  .c-code-block__code :deep(.hljs-subst),
-  .c-code-block__code :deep(.hljs-variable),
-  .c-code-block__code :deep(.hljs-template-variable) {
-    color: var(--code-string-escape);
-  }
-
-  .c-code-block__code :deep(.hljs-title.function_),
-  .c-code-block__code :deep(.hljs-built_in) {
-    color: var(--code-function);
-  }
-
-  .c-code-block__code :deep(.hljs-number),
-  .c-code-block__code :deep(.hljs-literal) {
-    color: var(--code-number);
-  }
-
-  .c-code-block__code :deep(.hljs-operator) {
-    color: var(--code-operator);
-  }
-
-  .c-code-block__code :deep(.hljs-comment),
-  .c-code-block__code :deep(.hljs-meta) {
-    font-style: italic;
-    color: var(--code-comment);
-  }
 </style>
+
+<style src="./hljs.css"></style>

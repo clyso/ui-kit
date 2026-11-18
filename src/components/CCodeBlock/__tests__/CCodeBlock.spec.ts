@@ -92,3 +92,17 @@ describe('CCodeBlock', () => {
     expect(wrapper.get('pre').text()).toBe('x');
   });
 });
+
+describe('highlight, vue bindings', () => {
+  it('reads @event, #slot and entities in a binding as code', async () => {
+    const { highlight } = await import('../highlight');
+    const html = highlight(
+      '<a @click="go(1)" #item="{ a }" :t="a &gt; b">',
+      'vue',
+    );
+
+    expect(html).not.toContain('&lt;span');
+    expect(html).toContain('<span class="hljs-title function_">go</span>');
+    expect(html).toContain('<span class="hljs-number">1</span>');
+  });
+});

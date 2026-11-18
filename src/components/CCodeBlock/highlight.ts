@@ -26,10 +26,11 @@ const GRAMMAR: Record<Exclude<CodeLanguage, 'text'>, string> = {
   vue: 'xml',
 };
 
-// A Vue binding (`:prop`, `@event`, `v-…`) holds an expression, not text:
-// its value is highlighted as TypeScript, as an editor does.
+// A Vue binding (`:prop`, `@event`, `#slot`, `v-…`) holds an expression,
+// not text: its value is highlighted as TypeScript, as an editor does. The
+// grammar leaves an `@` or `#` outside the attribute's span.
 const BINDING =
-  /(<span class="hljs-attr">(?::|@|#|v-)[^<]*<\/span>=<span class="hljs-string">)&quot;([\s\S]*?)&quot;<\/span>/g;
+  /((?:[@#]<span class="hljs-attr">|<span class="hljs-attr">(?::|@|#|v-))[^<]*<\/span>=<span class="hljs-string">)&quot;([\s\S]*?)&quot;<\/span>/g;
 
 function unescape(html: string): string {
   return html
@@ -69,7 +70,52 @@ export function highlight(code: string, language: CodeLanguage): string {
     BINDING,
     (_, start: string, expression: string) =>
       `${start}&quot;</span>${
-        hljs.highlight(unescape(expression), { language: 'javascript' }).value
+        // An entity in it (`&gt;`) comes wrapped in a span of its own.
+        hljs.highlight(unescape(expression.replace(/<[^>]*>/g, '')), {
+          language: 'javascript',
+        }).value
       }<span class="hljs-string">&quot;</span>`,
   );
+}
+
+/**
+ * The code highlighted as a whole, then cut into lines: a comment or a
+ * string over several lines keeps its colour on each. A span open at a line's
+ * end is closed there and opened again on the next. Lines split as
+ * `splitLines` splits them: any line break, no line after a final one.
+ */
+export function highlightLines(code: string, language: CodeLanguage): string[] {
+  const text = code.replace(/\r\n|\r/g, '\n');
+
+  if (text === '') {
+    return [];
+  }
+
+  const html = highlight(text, language);
+  const lines: string[] = [];
+  const open: string[] = [];
+  let line = '';
+
+  for (const part of html.split(/(<span[^>]*>|<\/span>|\n)/)) {
+    if (part === '\n') {
+      lines.push(line + '</span>'.repeat(open.length));
+      line = open.join('');
+    } else if (part.startsWith('<span')) {
+      open.push(part);
+      line += part;
+    } else if (part === '</span>') {
+      open.pop();
+      line += part;
+    } else {
+      line += part;
+    }
+  }
+
+  lines.push(line);
+
+  if (text.endsWith('\n')) {
+    lines.pop();
+  }
+
+  return lines;
 }
