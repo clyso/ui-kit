@@ -204,6 +204,15 @@
   --codeblock-rail-width: var(--bw-accent);
   --codeblock-head-h: 32px;
 
+  /* ── Tabs ── room each side of a tab's name. */
+  --tabs-pad-x: var(--space-3);
+  /* `none`: each tab as wide as its name; `1 1 auto` to share a narrow row. */
+  --tabs-tab-flex: none;
+  /* How short a shared tab's name may get before the row scrolls instead. */
+  --tabs-label-min: 0;
+  /* Between a tab's name and its count. */
+  --tabs-count-gap: 6px;
+
   /* ── Segmented ── the input's heights, measured on the bar. */
   --seg-px: 12px;
   --seg-px-sm: 9px;

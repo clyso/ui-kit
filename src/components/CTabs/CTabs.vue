@@ -126,11 +126,11 @@
         :tabindex="tab.key === focusKey ? 0 : -1"
         @click="choose(tab)"
       >
-        {{ tab.label }}
+        <span class="c-tabs__label">{{ tab.label }}</span>
         <CBadge
           v-if="tab.alert && tab.count"
           class="c-tabs__badge"
-          type="warning"
+          :type="tab.alert === 'error' ? 'error' : 'warning'"
           :value="tab.count"
         />
         <span
@@ -180,14 +180,22 @@
     display: none;
   }
 
+  /* Cut short only where the tabs share a narrow row. */
+  .c-tabs__label {
+    min-width: var(--tabs-label-min);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .c-tabs__tab {
     display: inline-flex;
-    flex: none;
-    gap: 6px;
+    flex: var(--tabs-tab-flex);
+    min-width: 0;
+    gap: var(--tabs-count-gap);
     align-items: center;
     box-sizing: border-box;
     height: 40px;
-    padding: 0 var(--space-3);
+    padding: 0 var(--tabs-pad-x);
     margin: 0;
     font-family: var(--font-sans);
     font-size: var(--fs-sm);
@@ -237,6 +245,7 @@
   }
 
   .c-tabs__count {
+    flex: none;
     min-width: 1ch;
     font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
