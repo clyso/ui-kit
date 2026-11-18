@@ -11,6 +11,7 @@ export * from './dropdown';
 export * from './footer';
 export * from './icon';
 export * from './log';
+export * from './notification';
 export * from './popover';
 export * from './route';
 export * from './segmented';

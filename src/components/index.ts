@@ -34,6 +34,7 @@ export { default as CLogViewer } from './CLogViewer/CLogViewer.vue';
 export { default as CTree } from './CTree/CTree.vue';
 export { default as CDiffView } from './CDiffView/CDiffView.vue';
 export { default as CTerminal } from './CTerminal/CTerminal.vue';
+export { default as CNotificationCenter } from './CNotificationCenter/CNotificationCenter.vue';
 export { default as CLineChart } from './CLineChart/CLineChart.vue';
 export { default as CBarChart } from './CBarChart/CBarChart.vue';
 export { default as CStackedBar } from './CStackedBar/CStackedBar.vue';

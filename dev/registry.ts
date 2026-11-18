@@ -61,6 +61,7 @@ import { cTagDemo } from './demos/c-tag';
 import { cTreeDemo } from './demos/c-tree';
 import { cDiffViewDemo } from './demos/c-diff-view';
 import { cTerminalDemo } from './demos/c-terminal';
+import { cNotificationCenterDemo } from './demos/c-notification-center';
 import { cLineChartDemo } from './demos/c-line-chart';
 import { cBarChartDemo } from './demos/c-bar-chart';
 import { cStackedBarDemo } from './demos/c-stacked-bar';
@@ -91,6 +92,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CTree: cTreeDemo,
   CDiffView: cDiffViewDemo,
   CTerminal: cTerminalDemo,
+  CNotificationCenter: cNotificationCenterDemo,
   CLineChart: cLineChartDemo,
   CBarChart: cBarChartDemo,
   CStackedBar: cStackedBarDemo,
@@ -288,6 +290,7 @@ const GROUPS: { title: string; names: string[] }[] = [
 const NEW_TO_REVIEW = new Set<string>([
   'CDiffView',
   'CTerminal',
+  'CNotificationCenter',
   'CTree',
   'CLineChart',
   'CBarChart',

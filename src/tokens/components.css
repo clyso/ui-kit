@@ -602,6 +602,28 @@
   --term-error-pad: 0;
   --term-info: var(--code-function);
   --term-dim: var(--code-comment);
+  /* Notification center: the panel's rows, the event's colour on its icon. */
+  --notif-w: 380px;
+  --notif-list-max-h: 420px;
+  --notif-title-fg: var(--fg-1);
+  --notif-row-fg: var(--fg-1);
+  --notif-row-read-fg: var(--fg-2);
+  --notif-meta-fg: var(--fg-3);
+  --notif-row-hover: var(--hover-overlay);
+  --notif-row-press: var(--press-overlay);
+  --notif-row-hover-ring: none;
+  --notif-rule: var(--bw-hair) solid var(--border);
+  --notif-ic-border: 0;
+  --notif-ic-success-bg: var(--success-tint);
+  --notif-ic-success-fg: var(--success);
+  --notif-ic-info-bg: var(--info-tint);
+  --notif-ic-info-fg: var(--info-ink);
+  --notif-ic-warning-bg: var(--warning-tint);
+  --notif-ic-warning-fg: var(--warning-ink);
+  --notif-ic-error-bg: var(--error-tint);
+  --notif-ic-error-fg: var(--error-ink);
+  --notif-ic-mention-bg: var(--hover-overlay);
+  --notif-ic-mention-fg: var(--primary);
   --kbd-fg: var(--fg-1);
   --kbd-bg: var(--bg-elev);
   --kbd-border: var(--bw-hair) solid var(--border);
@@ -1061,6 +1083,13 @@ body.color-scheme-dark,
 .surface-dark,
 .pin-dark {
   --focus-ring-color: var(--clyso-lime);
+  --notif-title-fg: #ffffff;
+  --notif-row-fg: #ffffff;
+  --notif-rule: var(--bw-hair) solid var(--line);
+  --notif-ic-warning-fg: var(--warning);
+  --notif-ic-error-fg: var(--error);
+  --notif-ic-info-fg: var(--info);
+  --notif-ic-mention-fg: var(--clyso-lime);
 
   --btn-primary-bg-hover: var(--primary-hover);
   --btn-primary-overlay-hover: transparent;
@@ -1615,6 +1644,28 @@ body.color-scheme-hc,
   --term-error-pad: 3px;
   --term-info: #ffffff;
   --term-dim: #ffffff;
+  /* One accent: every icon a yellow outline, the event told by its shape. */
+  --notif-title-fg: var(--accent);
+  --notif-row-fg: #ffffff;
+  --notif-row-read-fg: #ffffff;
+  --notif-meta-fg: #ffffff;
+  --notif-row-hover: transparent;
+  --notif-row-hover-ring: inset 0 0 0 var(--bw-base) var(--accent);
+  --notif-row-press: var(--accent);
+  /* On the yellow press, black words. */
+  --notif-press-fg: #000000;
+  --notif-rule: var(--bw-base) solid #ffffff;
+  --notif-ic-border: var(--bw-base) solid currentColor;
+  --notif-ic-success-bg: transparent;
+  --notif-ic-success-fg: var(--accent);
+  --notif-ic-info-bg: transparent;
+  --notif-ic-info-fg: var(--accent);
+  --notif-ic-warning-bg: transparent;
+  --notif-ic-warning-fg: var(--accent);
+  --notif-ic-error-bg: transparent;
+  --notif-ic-error-fg: var(--accent);
+  --notif-ic-mention-bg: transparent;
+  --notif-ic-mention-fg: var(--accent);
   --kbd-fg: #ffffff;
   --kbd-bg: transparent;
   --kbd-border: var(--bw-base) solid #ffffff;
