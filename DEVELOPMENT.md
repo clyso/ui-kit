@@ -42,6 +42,8 @@ the last vendoring.
    `dev/registry.ts`. Then `yarn dev` and check by eye: 3 themes × 3 densities,
    360px wide, 200% font size, Tab for focus.
    `?theme=dark&density=compact` opens a given state directly.
+   Draw its card for the overview page (`#/overview`): a 160 × 96 scheme in
+   `dev/overview/art.ts`, shapes and classes only, never colours.
 6. **Test.** `src/components/CX/__tests__/CX.spec.ts` — roles, attributes,
    keyboard, announced state. jsdom computes no CSS: never assert a colour or a
    size.
