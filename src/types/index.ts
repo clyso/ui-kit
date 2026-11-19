@@ -28,5 +28,6 @@ export * from './tag';
 export * from './terminal';
 export * from './theme';
 export * from './tree';
+export * from './tree-select';
 export * from './upload';
 export * from './time';

@@ -33,6 +33,7 @@ export { default as CLoading } from './CLoading/CLoading.vue';
 export { default as CLogo } from './CLogo/CLogo.vue';
 export { default as CLogViewer } from './CLogViewer/CLogViewer.vue';
 export { default as CTree } from './CTree/CTree.vue';
+export { default as CTreeSelect } from './CTreeSelect/CTreeSelect.vue';
 export { default as CDiffView } from './CDiffView/CDiffView.vue';
 export { default as CTerminal } from './CTerminal/CTerminal.vue';
 export { default as CNotificationCenter } from './CNotificationCenter/CNotificationCenter.vue';

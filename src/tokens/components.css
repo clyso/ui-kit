@@ -250,6 +250,8 @@
   --select-token-gap: 4px;
   --select-token-icon: 10px;
 
+  /* ── Tree select ── the filter's match: weight, in every theme. */
+  --tsel-match-weight: 700;
   /* ── Bottom bar (phone) ── */
   --bottom-bar-h: 62px;
   --bottom-bar-max-width: 340px;
@@ -898,6 +900,9 @@
   --select-token-bg: var(--row-zebra);
   --select-token-fg: var(--fg-1);
   --select-token-shadow: none;
+  /* Tree select: the filter's match in the strongest ink. */
+  --tsel-match-fg: var(--fg-1);
+  --tsel-match-decoration: none;
   /* Date and time picker: today a ring, the picked day a fill, the
      keyboard cursor a ring in the accent that shows on the fill too. */
   --picker-cell-radius: var(--radius-sm);
@@ -1134,6 +1139,7 @@ body.color-scheme-dark,
 .pin-dark {
   --focus-ring-color: var(--clyso-lime);
   --notif-title-fg: #ffffff;
+  --tsel-match-fg: #ffffff;
   /* Loading overlay: light text on a dark ground stays legible longer as it
   --loading-dim: 0.35;
   --notif-row-fg: #ffffff;
@@ -1707,6 +1713,9 @@ body.color-scheme-hc,
   --notif-row-press: var(--accent);
   /* On the yellow press, black words. */
   --notif-press-fg: #000000;
+  /* Tree select: the match keeps the row's ink (black on the yellow
+  --tsel-match-fg: currentColor;
+  --tsel-match-decoration: underline;
   /* Loading overlay: no dimmed greys to read through, so the content fades
   --loading-dim: 0.25;
   --loading-fg: var(--accent);
