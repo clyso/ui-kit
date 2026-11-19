@@ -29,3 +29,4 @@ export * from './terminal';
 export * from './theme';
 export * from './tree';
 export * from './upload';
+export * from './time';

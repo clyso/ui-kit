@@ -11,3 +11,4 @@ export {
 export { CHART_LABELS } from '../components/charts/labels';
 export { changesInEnglish, foldInEnglish } from '../components/CDiffView/diff';
 export { shortcutsInEnglish } from '../components/CShortcutOverlay/labels';
+export { relativeTime, utcStamp } from './time';
