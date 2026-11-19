@@ -329,6 +329,252 @@
     ],
     "types": []
   },
+  "CBarChart": {
+    "props": [
+      {
+        "name": "items",
+        "type": "BarItem[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The rows: a name and a value each. Drawn largest first."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The header: what is ranked, in what unit (\"Storage by bucket · TiB\")."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The value of a full bar: a quota, a limit. Left out, the largest value fills its bar."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "values": null,
+        "default": "10",
+        "required": false,
+        "description": "How many rows at most; link to the full table for the rest."
+      },
+      {
+        "name": "sort",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "`false`: keep the rows in the order given."
+      },
+      {
+        "name": "focus",
+        "type": "string | number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The one row to call out, by key (or label): the rest are muted, it keeps its colour."
+      },
+      {
+        "name": "format",
+        "type": "ChartFormat",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How values read at the end of each row."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The language of the numbers; left out, the browser's."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<ChartLabels>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The words the chart says, for translation."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Waiting for data: skeleton rows, the header in place."
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "values": null,
+        "default": "\"Nothing to compare yet\"",
+        "required": false,
+        "description": "Shown in the rows' place when there are none."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "empty",
+        "props": null,
+        "description": "In place of the rows when there are none: a result with an action."
+      }
+    ],
+    "types": [
+      {
+        "name": "BarItem",
+        "description": "One row of a `CBarChart`.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string | number",
+            "required": false,
+            "description": "Unique among the rows; the label when left out."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The row's name: a bucket, a pool, a tenant."
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "required": true,
+            "description": "The bar's length, printed at its end."
+          },
+          {
+            "name": "to",
+            "type": "RouteTo",
+            "required": false,
+            "description": "Makes the row a link to a page of the app (a `RouterLink`, no reload)."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": false,
+            "description": "Makes the row a link elsewhere: a plain `<a href>`."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "ChartFormat",
+        "description": "Turns a value into the text a chart prints: axis, readout, legend.",
+        "alias": "(value: number) => string"
+      },
+      {
+        "name": "ChartLabels",
+        "description": "The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.",
+        "fields": [
+          {
+            "name": "loading",
+            "type": "string",
+            "required": true,
+            "description": "Read while the skeleton stands in: \"Loading chart\"."
+          },
+          {
+            "name": "noReading",
+            "type": "string",
+            "required": true,
+            "description": "A point or cell with no value, in a readout: \"no reading\"."
+          },
+          {
+            "name": "noData",
+            "type": "string",
+            "required": true,
+            "description": "A gauge with no value: \"no data\"."
+          },
+          {
+            "name": "gaugeLimit",
+            "type": "(percent: string) => string",
+            "required": true,
+            "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
+          },
+          {
+            "name": "lineRange",
+            "type": "(name: string, first: string, last: string) => string",
+            "required": true,
+            "description": "A line's summary: \"Frankfurt from 412 to 581\"."
+          },
+          {
+            "name": "lineEmpty",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
+          },
+          {
+            "name": "lineChart",
+            "type": "string",
+            "required": true,
+            "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
+          },
+          {
+            "name": "stackedBar",
+            "type": "string",
+            "required": true,
+            "description": "The same for a stacked bar: \"Stacked bar\"."
+          },
+          {
+            "name": "heatmap",
+            "type": "string",
+            "required": true,
+            "description": "The same for a heatmap: \"Heatmap\"."
+          },
+          {
+            "name": "heatmapRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
+          },
+          {
+            "name": "heatmapPeak",
+            "type": "(row: string, column: string, value: string) => string",
+            "required": true,
+            "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
+          },
+          {
+            "name": "heatmapQuiet",
+            "type": "string",
+            "required": true,
+            "description": "The heatmap's summary with nothing in it: \"no activity\"."
+          },
+          {
+            "name": "keysHint",
+            "type": "string",
+            "required": true,
+            "description": "How to read the values with the keyboard, after a chart's summary."
+          },
+          {
+            "name": "lineRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a line chart's plot: \"line chart\"."
+          },
+          {
+            "name": "stackedRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
+    ]
+  },
   "CBottomBar": {
     "props": [
       {
@@ -1787,7 +2033,7 @@
       },
       {
         "name": "format",
-        "type": "\"iso\" | \"locale\" | (string & {})",
+        "type": "\"locale\" | \"iso\" | (string & {})",
         "values": null,
         "default": "\"iso\"",
         "required": false,
@@ -2271,6 +2517,118 @@
     ],
     "types": []
   },
+  "CDiffView": {
+    "props": [
+      {
+        "name": "before",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The text as it was: a config before an edit, the last applied version."
+      },
+      {
+        "name": "after",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The text as it is now, or as it will be once applied."
+      },
+      {
+        "name": "language",
+        "type": "\"vue\" | \"text\" | \"shell\" | \"json\" | \"yaml\" | \"ini\" | \"typescript\" | \"html\"",
+        "values": [
+          "vue",
+          "text",
+          "shell",
+          "json",
+          "yaml",
+          "ini",
+          "typescript",
+          "html"
+        ],
+        "default": "\"text\"",
+        "required": false,
+        "description": "How lines are coloured; `text` (the default) leaves them plain."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The strip above the lines: what changed, usually a file name."
+      },
+      {
+        "name": "context",
+        "type": "number",
+        "values": null,
+        "default": "3",
+        "required": false,
+        "description": "Unchanged lines kept on each side of a change; longer unchanged stretches fold into a row that opens them. `Infinity` shows every line."
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Long lines break instead of scrolling sideways."
+      },
+      {
+        "name": "changesLabel",
+        "type": "((count: number) => string)",
+        "values": null,
+        "default": "changesInEnglish",
+        "required": false,
+        "description": "How the count of changes reads in the strip (\"3 changes\")."
+      },
+      {
+        "name": "foldLabel",
+        "type": "((count: number) => string)",
+        "values": null,
+        "default": "foldInEnglish",
+        "required": false,
+        "description": "How a fold reads (\"12 unchanged lines\")."
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "values": null,
+        "default": "\"No changes\"",
+        "required": false,
+        "description": "Shown in place of the lines when the two texts are the same."
+      },
+      {
+        "name": "breaksText",
+        "type": "string",
+        "values": null,
+        "default": "\"Only the line breaks differ\"",
+        "required": false,
+        "description": "Shown when the texts differ only in their line breaks (CRLF or LF, a newline at the end), which the lines do not show."
+      },
+      {
+        "name": "removedLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Removed\"",
+        "required": false,
+        "description": "Read by a screen reader before a removed line."
+      },
+      {
+        "name": "addedLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Added\"",
+        "required": false,
+        "description": "Read by a screen reader before an added line."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "types": []
+  },
   "CDrawer": {
     "props": [
       {
@@ -2537,7 +2895,7 @@
             "name": "shortcut",
             "type": "string",
             "required": false,
-            "description": "A keyboard shortcut shown at the end of the row, such as `⌘K`. Shown only: the app binds it."
+            "description": "A keyboard shortcut at the end of the row, as `CKbd` takes it: `mod+r` is ⌘R on a Mac and Ctrl R elsewhere. Shown only: the app binds it."
           },
           {
             "name": "disabled",
@@ -2802,6 +3160,202 @@
       }
     ]
   },
+  "CGauge": {
+    "props": [
+      {
+        "name": "value",
+        "type": "number | null",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The reading, in the unit of `max`. `null`: no reading, never 0%."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "values": null,
+        "default": "100",
+        "required": false,
+        "description": "The full ring: a quota, a disk, 100 for a percent."
+      },
+      {
+        "name": "threshold",
+        "type": "number",
+        "values": null,
+        "default": "80",
+        "required": false,
+        "description": "Where danger starts, in percent of `max`: the pink zone, and red above it."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "Under the ring, in small caps: what is measured (\"Storage used\")."
+      },
+      {
+        "name": "sub",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Under the percent: the reading in its unit (\"847 / 1322 TiB\")."
+      },
+      {
+        "name": "details",
+        "type": "GaugeDetail[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Exact values for the tooltip on hover and focus: used, free, the limit. With them the gauge is focusable."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Waiting for the reading: the ring empty, \"Loading\" in its place."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The language of the percent (\"79,6 %\" in German); left out, the browser's."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<ChartLabels>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The words the gauge says, for translation."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "types": [
+      {
+        "name": "GaugeDetail",
+        "description": "A line of a `CGauge`'s tooltip: \"Used · 847.2 TiB\".",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the line is: \"Used\", \"Free\", \"Limit\"."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "The exact value, already in its unit: \"847.2 TiB\"."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "ChartLabels",
+        "description": "The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.",
+        "fields": [
+          {
+            "name": "loading",
+            "type": "string",
+            "required": true,
+            "description": "Read while the skeleton stands in: \"Loading chart\"."
+          },
+          {
+            "name": "noReading",
+            "type": "string",
+            "required": true,
+            "description": "A point or cell with no value, in a readout: \"no reading\"."
+          },
+          {
+            "name": "noData",
+            "type": "string",
+            "required": true,
+            "description": "A gauge with no value: \"no data\"."
+          },
+          {
+            "name": "gaugeLimit",
+            "type": "(percent: string) => string",
+            "required": true,
+            "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
+          },
+          {
+            "name": "lineRange",
+            "type": "(name: string, first: string, last: string) => string",
+            "required": true,
+            "description": "A line's summary: \"Frankfurt from 412 to 581\"."
+          },
+          {
+            "name": "lineEmpty",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
+          },
+          {
+            "name": "lineChart",
+            "type": "string",
+            "required": true,
+            "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
+          },
+          {
+            "name": "stackedBar",
+            "type": "string",
+            "required": true,
+            "description": "The same for a stacked bar: \"Stacked bar\"."
+          },
+          {
+            "name": "heatmap",
+            "type": "string",
+            "required": true,
+            "description": "The same for a heatmap: \"Heatmap\"."
+          },
+          {
+            "name": "heatmapRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
+          },
+          {
+            "name": "heatmapPeak",
+            "type": "(row: string, column: string, value: string) => string",
+            "required": true,
+            "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
+          },
+          {
+            "name": "heatmapQuiet",
+            "type": "string",
+            "required": true,
+            "description": "The heatmap's summary with nothing in it: \"no activity\"."
+          },
+          {
+            "name": "keysHint",
+            "type": "string",
+            "required": true,
+            "description": "How to read the values with the keyboard, after a chart's summary."
+          },
+          {
+            "name": "lineRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a line chart's plot: \"line chart\"."
+          },
+          {
+            "name": "stackedRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
   "CHeader": {
     "props": [
       {
@@ -2853,6 +3407,218 @@
       }
     ],
     "types": []
+  },
+  "CHeatmap": {
+    "props": [
+      {
+        "name": "data",
+        "type": "(number | null)[][]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The readings, one row per day (or week), one value per hour (or day). `null` or 0 is a quiet cell."
+      },
+      {
+        "name": "rowLabels",
+        "type": "string[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One per row. Left out: Monday to Sunday, short, in `locale`."
+      },
+      {
+        "name": "columnLabels",
+        "type": "string[]",
+        "values": null,
+        "default": "Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, \"0\"))",
+        "required": false,
+        "description": "One per column. Left out: the hours, 00 to 23."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The header: what, over what span (\"Replication volume · last 7 days · GiB\")."
+      },
+      {
+        "name": "format",
+        "type": "ChartFormat",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How a value reads in the tooltip; left out, numbers in `locale`."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The language of the numbers and the day names; left out, the browser's."
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One sentence for screen readers. Left out, one names the busiest cell and how to read the rest."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<ChartLabels>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The words the chart says, for translation."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Waiting for data: a skeleton grid, the header in place."
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "values": null,
+        "default": "\"No activity recorded\"",
+        "required": false,
+        "description": "Shown in the grid's place when there are no rows."
+      },
+      {
+        "name": "lessText",
+        "type": "string",
+        "values": null,
+        "default": "\"Less\"",
+        "required": false,
+        "description": "The key's quiet end."
+      },
+      {
+        "name": "moreText",
+        "type": "string",
+        "values": null,
+        "default": "\"More\"",
+        "required": false,
+        "description": "The key's busy end."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "empty",
+        "props": null,
+        "description": "In place of the grid when there are no rows: a result with an action."
+      }
+    ],
+    "types": [
+      {
+        "name": "ChartFormat",
+        "description": "Turns a value into the text a chart prints: axis, readout, legend.",
+        "alias": "(value: number) => string"
+      },
+      {
+        "name": "ChartLabels",
+        "description": "The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.",
+        "fields": [
+          {
+            "name": "loading",
+            "type": "string",
+            "required": true,
+            "description": "Read while the skeleton stands in: \"Loading chart\"."
+          },
+          {
+            "name": "noReading",
+            "type": "string",
+            "required": true,
+            "description": "A point or cell with no value, in a readout: \"no reading\"."
+          },
+          {
+            "name": "noData",
+            "type": "string",
+            "required": true,
+            "description": "A gauge with no value: \"no data\"."
+          },
+          {
+            "name": "gaugeLimit",
+            "type": "(percent: string) => string",
+            "required": true,
+            "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
+          },
+          {
+            "name": "lineRange",
+            "type": "(name: string, first: string, last: string) => string",
+            "required": true,
+            "description": "A line's summary: \"Frankfurt from 412 to 581\"."
+          },
+          {
+            "name": "lineEmpty",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
+          },
+          {
+            "name": "lineChart",
+            "type": "string",
+            "required": true,
+            "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
+          },
+          {
+            "name": "stackedBar",
+            "type": "string",
+            "required": true,
+            "description": "The same for a stacked bar: \"Stacked bar\"."
+          },
+          {
+            "name": "heatmap",
+            "type": "string",
+            "required": true,
+            "description": "The same for a heatmap: \"Heatmap\"."
+          },
+          {
+            "name": "heatmapRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
+          },
+          {
+            "name": "heatmapPeak",
+            "type": "(row: string, column: string, value: string) => string",
+            "required": true,
+            "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
+          },
+          {
+            "name": "heatmapQuiet",
+            "type": "string",
+            "required": true,
+            "description": "The heatmap's summary with nothing in it: \"no activity\"."
+          },
+          {
+            "name": "keysHint",
+            "type": "string",
+            "required": true,
+            "description": "How to read the values with the keyboard, after a chart's summary."
+          },
+          {
+            "name": "lineRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a line chart's plot: \"line chart\"."
+          },
+          {
+            "name": "stackedRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          }
+        ],
+        "alias": null
+      }
+    ]
   },
   "CIcon": {
     "props": [
@@ -3247,6 +4013,14 @@
         "default": "undefined",
         "required": false,
         "description": "What a screen reader says instead of the key names (\"Command K\"). Left out, the names are read."
+      },
+      {
+        "name": "thenLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"then\"",
+        "required": false,
+        "description": "The word between the steps of a sequence (`g d`), seen and read."
       }
     ],
     "events": [],
@@ -3308,6 +4082,223 @@
     ],
     "types": []
   },
+  "CLineChart": {
+    "props": [
+      {
+        "name": "series",
+        "type": "LineSeries[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "One to three lines, in a fixed colour order. More: one chart each."
+      },
+      {
+        "name": "xLabels",
+        "type": "string[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The x axis: one label per reading, as the reader knows the time (\"14:00\")."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The header: what, over what span, in what unit (\"Throughput · 24 h · MiB/s\")."
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One sentence for screen readers: what the lines do. Left out, one is written from the first and last readings of each series."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The plot's height in px. Left out: 200, or 240 from 600px wide."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The top of the y axis: a quota, a link's capacity. Never below the highest reading; left out, a round number over it."
+      },
+      {
+        "name": "format",
+        "type": "ChartFormat",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How values read on the axis and in the readout. Left out, numbers in `locale` with as many decimals as the axis's steps need, large ones short on the axis (\"4 Mrd.\"); given, it is used as it is everywhere."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The language of the numbers; left out, the browser's."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<ChartLabels>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The words the chart says, for translation."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Waiting for data: a skeleton at the chart's height, the header in place."
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "values": null,
+        "default": "\"No data for this range\"",
+        "required": false,
+        "description": "Shown in the chart's place when no series has a reading."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "types": [
+      {
+        "name": "LineSeries",
+        "description": "One line of a `CLineChart`: a cluster, a pool.",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "In the legend and the readout."
+          },
+          {
+            "name": "data",
+            "type": "(number | null)[]",
+            "required": true,
+            "description": "One reading per `xLabels` entry, oldest first. `null` is a missing reading: the line breaks there instead of inventing a value."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "ChartFormat",
+        "description": "Turns a value into the text a chart prints: axis, readout, legend.",
+        "alias": "(value: number) => string"
+      },
+      {
+        "name": "ChartLabels",
+        "description": "The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.",
+        "fields": [
+          {
+            "name": "loading",
+            "type": "string",
+            "required": true,
+            "description": "Read while the skeleton stands in: \"Loading chart\"."
+          },
+          {
+            "name": "noReading",
+            "type": "string",
+            "required": true,
+            "description": "A point or cell with no value, in a readout: \"no reading\"."
+          },
+          {
+            "name": "noData",
+            "type": "string",
+            "required": true,
+            "description": "A gauge with no value: \"no data\"."
+          },
+          {
+            "name": "gaugeLimit",
+            "type": "(percent: string) => string",
+            "required": true,
+            "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
+          },
+          {
+            "name": "lineRange",
+            "type": "(name: string, first: string, last: string) => string",
+            "required": true,
+            "description": "A line's summary: \"Frankfurt from 412 to 581\"."
+          },
+          {
+            "name": "lineEmpty",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
+          },
+          {
+            "name": "lineChart",
+            "type": "string",
+            "required": true,
+            "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
+          },
+          {
+            "name": "stackedBar",
+            "type": "string",
+            "required": true,
+            "description": "The same for a stacked bar: \"Stacked bar\"."
+          },
+          {
+            "name": "heatmap",
+            "type": "string",
+            "required": true,
+            "description": "The same for a heatmap: \"Heatmap\"."
+          },
+          {
+            "name": "heatmapRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
+          },
+          {
+            "name": "heatmapPeak",
+            "type": "(row: string, column: string, value: string) => string",
+            "required": true,
+            "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
+          },
+          {
+            "name": "heatmapQuiet",
+            "type": "string",
+            "required": true,
+            "description": "The heatmap's summary with nothing in it: \"no activity\"."
+          },
+          {
+            "name": "keysHint",
+            "type": "string",
+            "required": true,
+            "description": "How to read the values with the keyboard, after a chart's summary."
+          },
+          {
+            "name": "lineRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a line chart's plot: \"line chart\"."
+          },
+          {
+            "name": "stackedRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
   "CLogo": {
     "props": [
       {
@@ -3364,6 +4355,200 @@
         "name": "RouteTo",
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
+      }
+    ]
+  },
+  "CLogViewer": {
+    "props": [
+      {
+        "name": "lines",
+        "type": "LogLine[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The lines, oldest first, as a log is written."
+      },
+      {
+        "name": "newest",
+        "type": "\"top\" | \"bottom\"",
+        "values": [
+          "top",
+          "bottom"
+        ],
+        "default": "\"bottom\"",
+        "required": false,
+        "description": "Where the newest line is drawn. `bottom` as a terminal tails; `top` for a feed read from the latest down."
+      },
+      {
+        "name": "filter",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The level filter over the lines. Off, every line shows."
+      },
+      {
+        "name": "searchable",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "A search field over the messages and sources: matching lines only, the match marked."
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How many lines the log holds in all, when `lines` is only the part loaded (`12,448 lines`). Left out, the lines given are counted."
+      },
+      {
+        "name": "height",
+        "type": "string | number",
+        "values": null,
+        "default": "360",
+        "required": false,
+        "description": "The box's height: pixels or a CSS length. The rows scroll inside it."
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Long lines wrap, and every line is drawn. Off (the default), a line is cut with an ellipsis, its whole text on hover, and only the lines in view are drawn, so a log of a hundred thousand lines scrolls as one of ten."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Skeleton rows while the first lines load."
+      },
+      {
+        "name": "format",
+        "type": "((time: Date) => string)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How a `Date` or epoch-milliseconds time reads. Left out, `14:08:22.184` in local time."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Log\"",
+        "required": false,
+        "description": "Accessible name of the log."
+      },
+      {
+        "name": "follow",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Following the newest line: the view stays on it as lines arrive. Scrolling away turns it off; scrolling back, or the button, on again."
+      },
+      {
+        "name": "level",
+        "type": "LogLevelFilter",
+        "values": null,
+        "default": "\"all\"",
+        "required": false,
+        "description": "The level shown: one level, or `all`."
+      },
+      {
+        "name": "search",
+        "type": "string",
+        "values": null,
+        "default": "\"\"",
+        "required": false,
+        "description": "The search text."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:follow",
+        "payload": "[value: boolean]",
+        "description": "`v-model:follow`: the new value."
+      },
+      {
+        "name": "update:level",
+        "payload": "[value: LogLevelFilter]",
+        "description": "`v-model:level`: the new value."
+      },
+      {
+        "name": "update:search",
+        "payload": "[value: string]",
+        "description": "`v-model:search`: the new value."
+      },
+      {
+        "name": "load-older",
+        "payload": "[]",
+        "description": "The oldest loaded line came into view: load the ones before it and prepend them to `lines`; the view keeps its place."
+      }
+    ],
+    "slots": [
+      {
+        "name": "actions",
+        "props": null,
+        "description": "In the head, after the count: actions such as Download."
+      },
+      {
+        "name": "empty",
+        "props": null,
+        "description": "In place of the line \"No lines\" when nothing is logged or matches."
+      }
+    ],
+    "types": [
+      {
+        "name": "LogLine",
+        "description": "One line of a log.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string | number",
+            "required": false,
+            "description": "A stable key; left out, the line's place is its key."
+          },
+          {
+            "name": "time",
+            "type": "string | number | Date",
+            "required": false,
+            "description": "When it happened. A string is shown as it is; a `Date` or epoch milliseconds as the local `14:08:22.184`, or by the viewer's `format`."
+          },
+          {
+            "name": "level",
+            "type": "LogLevel",
+            "required": false,
+            "description": "Its level; left out, the line has no level column of its own."
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "required": false,
+            "description": "What wrote it: a daemon, a worker, a host (`osd.12`, `worker-3`)."
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": true,
+            "description": "The text."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "LogLevelFilter",
+        "description": "The level filter: one level, or every line.",
+        "alias": "LogLevel | 'all'"
+      },
+      {
+        "name": "LogLevel",
+        "description": "One of these values.",
+        "alias": "\"debug\" | \"info\" | \"warn\" | \"error\""
       }
     ]
   },
@@ -3467,6 +4652,281 @@
       }
     ],
     "types": []
+  },
+  "CNotificationCenter": {
+    "props": [
+      {
+        "name": "items",
+        "type": "NotificationItem[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The events, in any order: shown newest first, grouped by day."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Waiting for the events: skeleton rows in the panel."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A line in the panel's foot: how long events are kept (\"Kept for 30 days\")."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The language of the times and the day headings; left out, the browser's."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<NotificationLabels>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The words in the bell and the panel, for translation."
+      },
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Open or closed: `v-model:show`."
+      },
+      {
+        "name": "filter",
+        "type": "NotificationFilter",
+        "values": null,
+        "default": "\"all\"",
+        "required": false,
+        "description": "The tab: `v-model:filter`."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:show",
+        "payload": "[value: boolean]",
+        "description": "`v-model:show`: the new value."
+      },
+      {
+        "name": "select",
+        "payload": "[item: NotificationItem]",
+        "description": "A row was chosen: open what it is about. The panel closes; a row with an `href` follows it too."
+      },
+      {
+        "name": "update:filter",
+        "payload": "[value: NotificationFilter]",
+        "description": "`v-model:filter`: the new value."
+      },
+      {
+        "name": "read",
+        "payload": "[keys: (string | number)[]]",
+        "description": "These events are seen: a row chosen, or Mark all read. Set their `read` in `items`."
+      }
+    ],
+    "slots": [
+      {
+        "name": "actions",
+        "props": null,
+        "description": "Beside Mark all read in the panel's head: a settings menu."
+      },
+      {
+        "name": "footer",
+        "props": "{ close: () => void; }",
+        "description": "The panel's foot, beside `note`: a link to the full history."
+      }
+    ],
+    "types": [
+      {
+        "name": "NotificationItem",
+        "description": "One event in the notification center.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string | number",
+            "required": true,
+            "description": "Unique among the items; events carry it."
+          },
+          {
+            "name": "type",
+            "type": "NotificationType",
+            "required": true,
+            "description": "What kind of event: its colour, its icon and its tab."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "What happened, in one line: \"Quorum lost on frankfurt-1\"."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "description": "One line of detail under it: \"2 of 5 monitors reachable\"."
+          },
+          {
+            "name": "time",
+            "type": "Date | number | string",
+            "required": true,
+            "description": "When it happened: a `Date`, epoch milliseconds or an ISO string."
+          },
+          {
+            "name": "read",
+            "type": "boolean",
+            "required": false,
+            "description": "Seen already: no dot, a quieter title."
+          },
+          {
+            "name": "to",
+            "type": "RouteTo",
+            "required": false,
+            "description": "A page of the app the row leads to: a `RouterLink`, no reload."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": false,
+            "description": "Where the row leads elsewhere: a plain `<a href>`."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "NotificationLabels",
+        "description": "The words in the notification center, for translation.",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "The panel's heading, and the bell's accessible name."
+          },
+          {
+            "name": "bellUnread",
+            "type": "string | ((count: number) => string)",
+            "required": true,
+            "description": "The bell's accessible name with unread events: `{count}` is replaced, or a function of the count for plurals."
+          },
+          {
+            "name": "all",
+            "type": "string",
+            "required": true,
+            "description": "The tab of every event."
+          },
+          {
+            "name": "unread",
+            "type": "string",
+            "required": true,
+            "description": "The tab of the events not yet seen."
+          },
+          {
+            "name": "mentions",
+            "type": "string",
+            "required": true,
+            "description": "The tab of the events that name the reader."
+          },
+          {
+            "name": "alerts",
+            "type": "string",
+            "required": true,
+            "description": "The tab of the errors and warnings."
+          },
+          {
+            "name": "newCount",
+            "type": "string | ((count: number) => string)",
+            "required": true,
+            "description": "The tag by the heading (\"4 new\"): `{count}` replaced, or a function."
+          },
+          {
+            "name": "markAllRead",
+            "type": "string",
+            "required": true,
+            "description": "The head's button that marks every event seen."
+          },
+          {
+            "name": "unreadDot",
+            "type": "string",
+            "required": true,
+            "description": "Read for a row's dot."
+          },
+          {
+            "name": "today",
+            "type": "string",
+            "required": true,
+            "description": "The day heading of today's events."
+          },
+          {
+            "name": "yesterday",
+            "type": "string",
+            "required": true,
+            "description": "The day heading of yesterday's events."
+          },
+          {
+            "name": "caughtUp",
+            "type": "string",
+            "required": true,
+            "description": "The Unread tab with nothing left."
+          },
+          {
+            "name": "caughtUpDescription",
+            "type": "string",
+            "required": true,
+            "description": "The line under `caughtUp`."
+          },
+          {
+            "name": "empty",
+            "type": "string",
+            "required": true,
+            "description": "Any other tab with nothing in it."
+          },
+          {
+            "name": "loading",
+            "type": "string",
+            "required": true,
+            "description": "Read while loading."
+          },
+          {
+            "name": "undated",
+            "type": "string",
+            "required": true,
+            "description": "The heading of events with no readable time, after the rest."
+          },
+          {
+            "name": "types",
+            "type": "Partial<Record<NotificationType, string>>",
+            "required": true,
+            "description": "Read before each row: what kind of event it is (\"Error\")."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "NotificationFilter",
+        "description": "The notification center's tabs.",
+        "alias": "'all' | 'unread' | 'mentions' | 'alerts'"
+      },
+      {
+        "name": "NotificationType",
+        "description": "One of these values.",
+        "alias": "\"success\" | \"info\" | \"warning\" | \"error\" | \"mention\""
+      },
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
+    ]
   },
   "CPageHeader": {
     "props": [
@@ -3720,15 +5180,31 @@
         ],
         "default": "\"default\"",
         "required": false,
-        "description": "`danger` for an action that destroys: a red icon and a red confirm button, and Cancel holds the focus, so a stray Enter does nothing."
+        "description": "`danger` for an action that destroys: a red confirm button (and a red icon, unless `iconColor` says otherwise), and Cancel holds the focus, so a stray Enter does nothing."
       },
       {
         "name": "showIcon",
         "type": "boolean",
         "values": null,
-        "default": "true",
+        "default": "false",
         "required": false,
-        "description": "The icon before the question."
+        "description": "The icon before the question. Off by default: the question and the confirm button usually say it already."
+      },
+      {
+        "name": "icon",
+        "type": "IconName",
+        "values": null,
+        "default": "\"warning\"",
+        "required": false,
+        "description": "Which icon `showIcon` draws: a name of the set, as `CIcon` takes it (`warning`, `check-circle`, `info`…). `#icon` for art outside the set."
+      },
+      {
+        "name": "iconColor",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The icon's colour, any CSS colour: `var(--success)` for a green check before \"Create bucket?\". Without it: amber, red in `danger`."
       },
       {
         "name": "placement",
@@ -3793,9 +5269,20 @@
         "name": "description",
         "props": null,
         "description": "In place of the description, for a line with markup."
+      },
+      {
+        "name": "icon",
+        "props": null,
+        "description": "Before the question, in place of `icon`, when `showIcon` is on: any art, in `iconColor` unless it sets its own."
       }
     ],
-    "types": []
+    "types": [
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      }
+    ]
   },
   "CPopover": {
     "props": [
@@ -4780,6 +6267,136 @@
       }
     ]
   },
+  "CShortcutOverlay": {
+    "props": [
+      {
+        "name": "groups",
+        "type": "ShortcutGroup[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The shortcuts, a column per group. Build them from the same table that binds the keys (the routes, the page's actions), so the list cannot drift from what the keys do."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "\"Keyboard shortcuts\"",
+        "required": false,
+        "description": "The heading."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One line under it: the scope the list is for (\"Cluster detail\")."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A line in the foot: a hint about the keys (\"Sequences time out after 1.2 s\")."
+      },
+      {
+        "name": "countLabel",
+        "type": "((count: number) => string)",
+        "values": null,
+        "default": "shortcutsInEnglish",
+        "required": false,
+        "description": "How the count in the foot reads (\"17 shortcuts\")."
+      },
+      {
+        "name": "hotkey",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "`?` opens it from anywhere but a text field, as on GitHub, Gmail and Linear. Off when the app binds the key itself."
+      },
+      {
+        "name": "thenLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"then\"",
+        "required": false,
+        "description": "The word between the steps of a sequence (\"g then c\")."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Close\"",
+        "required": false,
+        "description": "Accessible name of the close button."
+      },
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Open or closed: `v-model:show`."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:show",
+        "payload": "[value: boolean]",
+        "description": "`v-model:show`: the new value."
+      }
+    ],
+    "slots": [],
+    "types": [
+      {
+        "name": "ShortcutGroup",
+        "description": "A column of the overlay: shortcuts that belong together.",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Its heading: \"Global\", \"Navigate\", \"On this page\"."
+          },
+          {
+            "name": "items",
+            "type": "ShortcutItem[]",
+            "required": true,
+            "description": "The shortcuts, in the order they are listed."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "ShortcutItem",
+        "description": "One shortcut in the overlay: what it does and its keys.",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What it does: \"Open command palette\"."
+          },
+          {
+            "name": "keys",
+            "type": "string",
+            "required": true,
+            "description": "Its keys as `CKbd` reads them: `+` joins keys pressed together, a space separates steps (`mod+k`, `shift+backspace`, `g c`)."
+          },
+          {
+            "name": "keysLabel",
+            "type": "string",
+            "required": false,
+            "description": "What a screen reader says instead of the key names (\"Strg K\")."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
   "CSidebar": {
     "props": [
       {
@@ -5324,6 +6941,224 @@
     "slots": [],
     "types": []
   },
+  "CStackedBar": {
+    "props": [
+      {
+        "name": "items",
+        "type": "StackItem[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The parts of one total."
+      },
+      {
+        "name": "kind",
+        "type": "\"category\" | \"sequence\"",
+        "values": [
+          "category",
+          "sequence"
+        ],
+        "default": "\"category\"",
+        "required": false,
+        "description": "`category` (pools, tenants): largest first, three colours and the rest folded into one grey \"Other\", always last. `sequence` (size or age ranges): kept in the order given, one colour from strong to light; past five, the last ones fold into the fifth, labelled `otherLabel`."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The header: the total and what it is (\"Capacity by pool · 1.4 PiB used\")."
+      },
+      {
+        "name": "format",
+        "type": "ChartFormat",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "How a part's absolute value reads in its tooltip (\"336 k objects\")."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The language of the numbers and percents (\"42 %\" in German); left out, the browser's."
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "One sentence for screen readers. Left out, one is written from every part's name, share and value."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<ChartLabels>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The words the chart says, for translation."
+      },
+      {
+        "name": "otherLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Other\"",
+        "required": false,
+        "description": "The label of the folded rest."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Waiting for data: a skeleton bar, the header in place."
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "values": null,
+        "default": "\"Nothing to break down yet\"",
+        "required": false,
+        "description": "Shown in the bar's place when the total is nothing."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "empty",
+        "props": null,
+        "description": "In place of the bar when the total is nothing: a result with an action."
+      }
+    ],
+    "types": [
+      {
+        "name": "StackItem",
+        "description": "One part of a `CStackedBar`'s total.",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "In the legend and the tooltip: a pool, a size range."
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "required": true,
+            "description": "In the total's unit; the share is worked out from it."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "ChartFormat",
+        "description": "Turns a value into the text a chart prints: axis, readout, legend.",
+        "alias": "(value: number) => string"
+      },
+      {
+        "name": "ChartLabels",
+        "description": "The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.",
+        "fields": [
+          {
+            "name": "loading",
+            "type": "string",
+            "required": true,
+            "description": "Read while the skeleton stands in: \"Loading chart\"."
+          },
+          {
+            "name": "noReading",
+            "type": "string",
+            "required": true,
+            "description": "A point or cell with no value, in a readout: \"no reading\"."
+          },
+          {
+            "name": "noData",
+            "type": "string",
+            "required": true,
+            "description": "A gauge with no value: \"no data\"."
+          },
+          {
+            "name": "gaugeLimit",
+            "type": "(percent: string) => string",
+            "required": true,
+            "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
+          },
+          {
+            "name": "lineRange",
+            "type": "(name: string, first: string, last: string) => string",
+            "required": true,
+            "description": "A line's summary: \"Frankfurt from 412 to 581\"."
+          },
+          {
+            "name": "lineEmpty",
+            "type": "(name: string) => string",
+            "required": true,
+            "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
+          },
+          {
+            "name": "lineChart",
+            "type": "string",
+            "required": true,
+            "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
+          },
+          {
+            "name": "stackedBar",
+            "type": "string",
+            "required": true,
+            "description": "The same for a stacked bar: \"Stacked bar\"."
+          },
+          {
+            "name": "heatmap",
+            "type": "string",
+            "required": true,
+            "description": "The same for a heatmap: \"Heatmap\"."
+          },
+          {
+            "name": "heatmapRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
+          },
+          {
+            "name": "heatmapPeak",
+            "type": "(row: string, column: string, value: string) => string",
+            "required": true,
+            "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
+          },
+          {
+            "name": "heatmapQuiet",
+            "type": "string",
+            "required": true,
+            "description": "The heatmap's summary with nothing in it: \"no activity\"."
+          },
+          {
+            "name": "keysHint",
+            "type": "string",
+            "required": true,
+            "description": "How to read the values with the keyboard, after a chart's summary."
+          },
+          {
+            "name": "lineRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a line chart's plot: \"line chart\"."
+          },
+          {
+            "name": "stackedRole",
+            "type": "string",
+            "required": true,
+            "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          }
+        ],
+        "alias": null
+      }
+    ]
+  },
   "CStatCard": {
     "props": [
       {
@@ -5703,9 +7538,9 @@
           },
           {
             "name": "alert",
-            "type": "boolean",
+            "type": "boolean | 'error'",
             "required": false,
-            "description": "The count is something waiting on the reader (alerts to look at): an amber badge instead of a grey number. Shown only above zero."
+            "description": "The count is something waiting on the reader: a badge instead of a grey number, shown only above zero. `true` is amber (alerts to look at); `'error'` red (unread, as the notification center's)."
           },
           {
             "name": "disabled",
@@ -5923,6 +7758,106 @@
       }
     ],
     "types": []
+  },
+  "CTerminal": {
+    "props": [
+      {
+        "name": "lines",
+        "type": "(string | TerminalLine)[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "What the session shows, oldest first. A string is a line of output; `{ kind: 'command', text }` is typed at the prompt."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The title bar: the command or the place (\"chorus replicate · ~/clyso\")."
+      },
+      {
+        "name": "prompt",
+        "type": "string",
+        "values": null,
+        "default": "\"$\"",
+        "required": false,
+        "description": "The prompt before a command."
+      },
+      {
+        "name": "cursor",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A last, empty prompt with a blinking cursor: the session is waiting for the next command."
+      },
+      {
+        "name": "maxHeight",
+        "type": "string | number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The body's greatest height (px, or any CSS length); past it the output scrolls and stays on the newest line until the operator scrolls up."
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Long lines break, as a terminal wraps them (the default); `false` scrolls them sideways, as the code block and the log do unless told."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Terminal output\"",
+        "required": false,
+        "description": "Accessible name of the output when there is no `title`."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "types": [
+      {
+        "name": "TerminalLine",
+        "description": "One line in a terminal: a command typed at the prompt, or what it printed.",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string | number",
+            "required": false,
+            "description": "A stable key, unique among the lines (`1` and `'1'` are two); left out, the line's place is its key."
+          },
+          {
+            "name": "kind",
+            "type": "'command' | 'output'",
+            "required": false,
+            "description": "`command` is drawn after the prompt; `output` (the default) is printed text."
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": "The text. ANSI colour codes in it (`\\u001b[32m`) are drawn in the design system's colours: green as `ok`, yellow `warn`, red `error`, blue and cyan `info`, grey and faint `dim`; other escape codes are dropped. A carriage return, a backspace, erasing (`\\u001b[K`) and column moves act as in a terminal, so a progress bar shows its last state. A line break in it starts a new line."
+          },
+          {
+            "name": "tone",
+            "type": "TerminalTone",
+            "required": false,
+            "description": "The whole line's colour, over any in its text."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "TerminalTone",
+        "description": "One of these values.",
+        "alias": "\"ok\" | \"warn\" | \"error\" | \"info\" | \"dim\""
+      }
+    ]
   },
   "CTextarea": {
     "props": [
@@ -6249,6 +8184,225 @@
       }
     ],
     "types": []
+  },
+  "CTree": {
+    "props": [
+      {
+        "name": "data",
+        "type": "TreeNode[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The top-level nodes; a node's `children` hold the next level."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The tree's accessible name: \"Buckets\", \"Prefixes of photos\"."
+      },
+      {
+        "name": "expandedKeys",
+        "type": "TreeKey[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Open folders, by key. Leave unbound to let the tree keep them."
+      },
+      {
+        "name": "defaultExpandAll",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "With `expandedKeys` unbound: every folder starts open, those in data that arrives after the tree is shown too, until a folder is toggled."
+      },
+      {
+        "name": "selectedKey",
+        "type": "TreeKey | null",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The selected node's key. Leave unbound to let the tree keep it."
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "`false`: rows open and close but are never selected."
+      },
+      {
+        "name": "checkable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A checkbox on every row. Checking a folder checks everything in it; a folder with some of its contents checked shows a dash."
+      },
+      {
+        "name": "checkedKeys",
+        "type": "TreeKey[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Checked nodes, by key. A folder listed checks all it holds, whether its contents are listed or not; once a box is clicked the value lists every checked node, a fully checked folder too."
+      },
+      {
+        "name": "showIcon",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The folder and file icons before each label."
+      },
+      {
+        "name": "onLoad",
+        "type": "((node: TreeNode) => Promise<void | TreeNode[]>)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Fetches a folder's children when it first opens: for a node with `isLeaf: false` and no `children`. Return them; a rejected promise leaves the folder closed, to be opened again."
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "values": null,
+        "default": "\"Nothing here\"",
+        "required": false,
+        "description": "Shown in place of the rows when `data` is empty."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Waiting for the top level: skeleton rows in the tree's place."
+      },
+      {
+        "name": "loadingText",
+        "type": "string",
+        "values": null,
+        "default": "\"Loading\"",
+        "required": false,
+        "description": "Read while a folder's children or the tree load."
+      }
+    ],
+    "events": [
+      {
+        "name": "select",
+        "payload": "[node: TreeNode]",
+        "description": "A row was chosen: a click, Enter, or Space when the tree has no checkboxes (with them Space checks). Not sent with `selectable` off."
+      },
+      {
+        "name": "update:expandedKeys",
+        "payload": "[keys: TreeKey[]]",
+        "description": "`v-model:expandedKeys`: the new value."
+      },
+      {
+        "name": "update:selectedKey",
+        "payload": "[key: TreeKey | null]",
+        "description": "`v-model:selectedKey`: the new value."
+      },
+      {
+        "name": "update:checkedKeys",
+        "payload": "[keys: TreeKey[]]",
+        "description": "`v-model:checkedKeys`: the new value."
+      },
+      {
+        "name": "expand",
+        "payload": "[node: TreeNode, open: boolean]",
+        "description": "A folder opened or closed."
+      }
+    ],
+    "slots": [
+      {
+        "name": "empty",
+        "props": null,
+        "description": "In place of the rows when `data` is empty: a result with an action."
+      },
+      {
+        "name": "label",
+        "props": "{ node: TreeNode; }",
+        "description": "The row's label with markup of its own: a tag, a highlight."
+      },
+      {
+        "name": "meta",
+        "props": "{ node: TreeNode; }",
+        "description": "The row's end with markup: a count, a status."
+      }
+    ],
+    "types": [
+      {
+        "name": "TreeNode",
+        "description": "One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise.",
+        "fields": [
+          {
+            "name": "key",
+            "type": "TreeKey",
+            "required": true,
+            "description": "Unique in the whole tree. `v-model`s carry it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The row's text: a bucket, a prefix, a file."
+          },
+          {
+            "name": "children",
+            "type": "TreeNode[]",
+            "required": false,
+            "description": "What the folder holds. Leave out, with `isLeaf: false`, to load it on opening."
+          },
+          {
+            "name": "isLeaf",
+            "type": "boolean",
+            "required": false,
+            "description": "`false`: a folder whose children `onLoad` fetches when it opens. Leave out to tell by `children`."
+          },
+          {
+            "name": "icon",
+            "type": "IconName",
+            "required": false,
+            "description": "In place of the folder or file icon."
+          },
+          {
+            "name": "meta",
+            "type": "string",
+            "required": false,
+            "description": "At the row's end, in mono: a size, a count (\"847 GiB\", \"1.2 M obj\")."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": "Shown, opened and closed, but not selected or checked."
+          },
+          {
+            "name": "data",
+            "type": "unknown",
+            "required": false,
+            "description": "The app's own object behind the row (a bucket, a prefix record): handed back with the node in events and slots, never read by the tree."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "TreeKey",
+        "description": "A node's key: unique in the whole tree, as Ant's `key` and naive's `key`.",
+        "alias": "string | number"
+      },
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      }
+    ]
   },
   "CUploadDrop": {
     "props": [

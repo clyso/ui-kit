@@ -57,6 +57,13 @@ Wrap the application once so theme and density reach every component:
 - Theme and density are attributes on an ancestor, set by \`CConfigProvider\`.
   Components take no \`theme\` prop.
 - Props are union types. A value not in the union is not a supported state.
+- Turn on \`vueCompilerOptions.strictTemplates\` in the app's tsconfig: a
+  misspelled prop (\`nowrap\` for \`wrap\`) is then an error instead of an
+  attribute that silently does nothing.
+- Two Vue apps on one page (a widget in a host that uses the kit too): give
+  each its own \`app.config.idPrefix\`, as panels find their layer by id.
+- A German app passes \`locale\` and the \`labels\` (or \`…Text\`, \`…Label\`)
+  props: every word a component shows or reads out can be replaced.
 `;
 
 /**
@@ -140,6 +147,31 @@ for (const path of typeSources) {
     true,
   );
 
+  // `const X = ['a', 'b'] as const`: the literals a `(typeof X)[number]`
+  // alias stands for.
+  const lists = new Map();
+
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) {
+      continue;
+    }
+
+    for (const declaration of statement.declarationList.declarations) {
+      const init = declaration.initializer;
+
+      if (
+        init &&
+        ts.isAsExpression(init) &&
+        ts.isArrayLiteralExpression(init.expression)
+      ) {
+        lists.set(
+          declaration.name.getText(source),
+          init.expression.elements.map((element) => element.getText(source)),
+        );
+      }
+    }
+  }
+
   for (const statement of source.statements) {
     const exported = statement.modifiers?.some(
       (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
@@ -170,14 +202,24 @@ for (const path of typeSources) {
     }
 
     if (ts.isTypeAliasDeclaration(statement)) {
-      const alias = oneLine(statement.type.getText(source));
+      let alias = oneLine(statement.type.getText(source));
+      const listed = /^\(typeof (\w+)\)\[number\]$/.exec(alias);
 
-      // `(typeof X)[number]` unions are already spelled out as literals in
-      // the prop tables.
+      // A `(typeof X)[number]` union is written out as its literals: a
+      // field of that type (`NotificationItem.type`) shows them nowhere else.
+      if (listed && lists.has(listed[1])) {
+        alias = lists
+          .get(listed[1])
+          .map((each) => each.replace(/'/g, '"'))
+          .join(' | ');
+      }
+
       if (!alias.startsWith('(typeof')) {
         TYPES.set(statement.name.text, {
           name: statement.name.text,
-          description: docOf(statement),
+          // A list's alias needs no words of its own: its values say it.
+          description:
+            docOf(statement) || (listed ? 'One of these values.' : ''),
           fields: null,
           // An opaque type's definition (`keyof IconRegistry & string`) only
           // confuses; its description says what it takes.
@@ -269,8 +311,10 @@ if (undocumented.length) {
 
 const usedTypes = new Set();
 
+// A component's folder is named after it (`CButton`); others, such as the
+// charts' shared parts, are internal.
 const componentFiles = readdirSync(componentsDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
+  .filter((entry) => entry.isDirectory() && /^C[A-Z]/.test(entry.name))
   .map((entry) => ({
     name: entry.name,
     path: resolve(componentsDir, entry.name, `${entry.name}.vue`),

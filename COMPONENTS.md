@@ -27,6 +27,13 @@ Wrap the application once so theme and density reach every component:
 - Theme and density are attributes on an ancestor, set by `CConfigProvider`.
   Components take no `theme` prop.
 - Props are union types. A value not in the union is not a supported state.
+- Turn on `vueCompilerOptions.strictTemplates` in the app's tsconfig: a
+  misspelled prop (`nowrap` for `wrap`) is then an error instead of an
+  attribute that silently does nothing.
+- Two Vue apps on one page (a widget in a host that uses the kit too): give
+  each its own `app.config.idPrefix`, as panels find their layer by id.
+- A German app passes `locale` and the `labels` (or `…Text`, `…Label`)
+  props: every word a component shows or reads out can be replaced.
 
 ## CAccordion
 
@@ -111,6 +118,28 @@ Types: [`AnchorItem`](#anchoritem)
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | What the badge is pinned to: a button, an icon button, a menu item. It needs a visible border or fill. Left empty, the badge stands in the line as it is: a count beside a name, a dot beside a host. |
+
+## CBarChart
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `items` | `BarItem[]` | — | yes | The rows: a name and a value each. Drawn largest first. |
+| `title` | `string` | `undefined` | no | The header: what is ranked, in what unit ("Storage by bucket · TiB"). |
+| `max` | `number` | `undefined` | no | The value of a full bar: a quota, a limit. Left out, the largest value fills its bar. |
+| `limit` | `number` | `10` | no | How many rows at most; link to the full table for the rest. |
+| `sort` | `boolean` | `true` | no | `false`: keep the rows in the order given. |
+| `focus` | `string \| number` | `undefined` | no | The one row to call out, by key (or label): the rest are muted, it keeps its colour. |
+| `format` | `ChartFormat` | `undefined` | no | How values read at the end of each row. |
+| `locale` | `string` | `undefined` | no | The language of the numbers; left out, the browser's. |
+| `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
+| `loading` | `boolean` | `false` | no | Waiting for data: skeleton rows, the header in place. |
+| `emptyText` | `string` | `"Nothing to compare yet"` | no | Shown in the rows' place when there are none. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `empty` | — | In place of the rows when there are none: a result with an action. |
+
+Types: [`BarItem`](#baritem), [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels), [`RouteTo`](#routeto)
 
 ## CBottomBar
 
@@ -366,7 +395,7 @@ Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tabl
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00`), or a range of days, with or without times. |
-| `format` | `"iso" \| "locale" \| (string & {})` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
+| `format` | `"locale" \| "iso" \| (string & {})` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
 | `mask` | `boolean` | `false` | no | Typing fits the format as a mask, as Ant's `format.type: 'mask'`: the whole pattern stays in the field and digits take its letters' places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour locale, `DD.MM.YYYY HH:mm`. |
 | `inputReadOnly` | `boolean` | `false` | no | The field cannot be typed in: a value is picked in the panel only, and a phone shows no keyboard (Ant's `inputReadOnly`). A press or Enter opens the panel. |
 | `placeholder` | `string` | `undefined` | no | Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`. |
@@ -432,6 +461,23 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `default` | — | The pairs: `CDescriptionItem`s. |
 | `extra` | — | At the heading's end: an action on the section ("Edit"). |
 | `title` | — | The heading with markup of its own. |
+
+## CDiffView
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `before` | `string` | — | yes | The text as it was: a config before an edit, the last applied version. |
+| `after` | `string` | — | yes | The text as it is now, or as it will be once applied. |
+| `language` | `"vue" \| "text" \| "shell" \| "json" \| "yaml" \| "ini" \| "typescript" \| "html"` | `"text"` | no | How lines are coloured; `text` (the default) leaves them plain. |
+| `title` | `string` | `undefined` | no | The strip above the lines: what changed, usually a file name. |
+| `context` | `number` | `3` | no | Unchanged lines kept on each side of a change; longer unchanged stretches fold into a row that opens them. `Infinity` shows every line. |
+| `wrap` | `boolean` | `false` | no | Long lines break instead of scrolling sideways. |
+| `changesLabel` | `((count: number) => string)` | `changesInEnglish` | no | How the count of changes reads in the strip ("3 changes"). |
+| `foldLabel` | `((count: number) => string)` | `foldInEnglish` | no | How a fold reads ("12 unchanged lines"). |
+| `emptyText` | `string` | `"No changes"` | no | Shown in place of the lines when the two texts are the same. |
+| `breaksText` | `string` | `"Only the line breaks differ"` | no | Shown when the texts differ only in their line breaks (CRLF or LF, a newline at the end), which the lines do not show. |
+| `removedLabel` | `string` | `"Removed"` | no | Read by a screen reader before a removed line. |
+| `addedLabel` | `string` | `"Added"` | no | Read by a screen reader before an added line. |
 
 ## CDrawer
 
@@ -527,6 +573,22 @@ Types: [`DropdownOption`](#dropdownoption), [`DropdownItem`](#dropdownitem), [`D
 
 Types: [`FooterLink`](#footerlink), [`RouteTo`](#routeto)
 
+## CGauge
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `value` | `number \| null` | — | yes | The reading, in the unit of `max`. `null`: no reading, never 0%. |
+| `max` | `number` | `100` | no | The full ring: a quota, a disk, 100 for a percent. |
+| `threshold` | `number` | `80` | no | Where danger starts, in percent of `max`: the pink zone, and red above it. |
+| `label` | `string` | — | yes | Under the ring, in small caps: what is measured ("Storage used"). |
+| `sub` | `string` | `undefined` | no | Under the percent: the reading in its unit ("847 / 1322 TiB"). |
+| `details` | `GaugeDetail[]` | `undefined` | no | Exact values for the tooltip on hover and focus: used, free, the limit. With them the gauge is focusable. |
+| `loading` | `boolean` | `false` | no | Waiting for the reading: the ring empty, "Loading" in its place. |
+| `locale` | `string` | `undefined` | no | The language of the percent ("79,6 %" in German); left out, the browser's. |
+| `labels` | `Partial<ChartLabels>` | `{}` | no | The words the gauge says, for translation. |
+
+Types: [`GaugeDetail`](#gaugedetail), [`ChartLabels`](#chartlabels)
+
 ## CHeader
 
 | Prop | Type | Default | Required | Description |
@@ -541,6 +603,29 @@ Types: [`FooterLink`](#footerlink), [`RouteTo`](#routeto)
 | `end` | `{ mobile: boolean; }` | Pushed to the end: switches, buttons, the account menu. `mobile` says the bar is on a phone, so the app shows there only what fits. |
 | `sheet` | `{ close: () => void; }` | Phone only: what did not fit in the bar. When given, a ⋮ button at the end opens it as a panel under the bar; `close` shuts it. |
 | `start` | `{ mobile: boolean; }` | After the brand. |
+
+## CHeatmap
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `data` | `(number \| null)[][]` | — | yes | The readings, one row per day (or week), one value per hour (or day). `null` or 0 is a quiet cell. |
+| `rowLabels` | `string[]` | `undefined` | no | One per row. Left out: Monday to Sunday, short, in `locale`. |
+| `columnLabels` | `string[]` | `Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0"))` | no | One per column. Left out: the hours, 00 to 23. |
+| `title` | `string` | `undefined` | no | The header: what, over what span ("Replication volume · last 7 days · GiB"). |
+| `format` | `ChartFormat` | `undefined` | no | How a value reads in the tooltip; left out, numbers in `locale`. |
+| `locale` | `string` | `undefined` | no | The language of the numbers and the day names; left out, the browser's. |
+| `summary` | `string` | `undefined` | no | One sentence for screen readers. Left out, one names the busiest cell and how to read the rest. |
+| `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
+| `loading` | `boolean` | `false` | no | Waiting for data: a skeleton grid, the header in place. |
+| `emptyText` | `string` | `"No activity recorded"` | no | Shown in the grid's place when there are no rows. |
+| `lessText` | `string` | `"Less"` | no | The key's quiet end. |
+| `moreText` | `string` | `"More"` | no | The key's busy end. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `empty` | — | In place of the grid when there are no rows: a result with an action. |
+
+Types: [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
 ## CIcon
 
@@ -621,6 +706,7 @@ Types: [`IconName`](#iconname)
 | `platform` | `"auto" \| "mac" \| "other"` | `"auto"` | no | Whose keyboard to draw. `auto` asks the browser; set it to show a Mac's keys on every machine, as in docs. |
 | `plain` | `boolean` | `false` | no | Text, not plates: the keys in the surrounding text's colour and weight, for a menu row or a footer of hints that would be noisy with frames. |
 | `label` | `string` | `undefined` | no | What a screen reader says instead of the key names ("Command K"). Left out, the names are read. |
+| `thenLabel` | `string` | `"then"` | no | The word between the steps of a sequence (`g d`), seen and read. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -641,6 +727,24 @@ Types: [`IconName`](#iconname)
 | `header` | — | The header, full width above everything. |
 | `sidebar` | — | The side menu. Leave it out for an app or a page with no menu. |
 
+## CLineChart
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `series` | `LineSeries[]` | — | yes | One to three lines, in a fixed colour order. More: one chart each. |
+| `xLabels` | `string[]` | — | yes | The x axis: one label per reading, as the reader knows the time ("14:00"). |
+| `title` | `string` | `undefined` | no | The header: what, over what span, in what unit ("Throughput · 24 h · MiB/s"). |
+| `summary` | `string` | `undefined` | no | One sentence for screen readers: what the lines do. Left out, one is written from the first and last readings of each series. |
+| `height` | `number` | `undefined` | no | The plot's height in px. Left out: 200, or 240 from 600px wide. |
+| `max` | `number` | `undefined` | no | The top of the y axis: a quota, a link's capacity. Never below the highest reading; left out, a round number over it. |
+| `format` | `ChartFormat` | `undefined` | no | How values read on the axis and in the readout. Left out, numbers in `locale` with as many decimals as the axis's steps need, large ones short on the axis ("4 Mrd."); given, it is used as it is everywhere. |
+| `locale` | `string` | `undefined` | no | The language of the numbers; left out, the browser's. |
+| `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
+| `loading` | `boolean` | `false` | no | Waiting for data: a skeleton at the chart's height, the header in place. |
+| `emptyText` | `string` | `"No data for this range"` | no | Shown in the chart's place when no series has a reading. |
+
+Types: [`LineSeries`](#lineseries), [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
+
 ## CLogo
 
 | Prop | Type | Default | Required | Description |
@@ -656,6 +760,38 @@ Types: [`IconName`](#iconname)
 | `mark` | — | The product's 24 px mark, before its name. |
 
 Types: [`RouteTo`](#routeto)
+
+## CLogViewer
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `lines` | `LogLine[]` | — | yes | The lines, oldest first, as a log is written. |
+| `newest` | `"top" \| "bottom"` | `"bottom"` | no | Where the newest line is drawn. `bottom` as a terminal tails; `top` for a feed read from the latest down. |
+| `filter` | `boolean` | `true` | no | The level filter over the lines. Off, every line shows. |
+| `searchable` | `boolean` | `true` | no | A search field over the messages and sources: matching lines only, the match marked. |
+| `total` | `number` | `undefined` | no | How many lines the log holds in all, when `lines` is only the part loaded (`12,448 lines`). Left out, the lines given are counted. |
+| `height` | `string \| number` | `360` | no | The box's height: pixels or a CSS length. The rows scroll inside it. |
+| `wrap` | `boolean` | `false` | no | Long lines wrap, and every line is drawn. Off (the default), a line is cut with an ellipsis, its whole text on hover, and only the lines in view are drawn, so a log of a hundred thousand lines scrolls as one of ten. |
+| `loading` | `boolean` | `false` | no | Skeleton rows while the first lines load. |
+| `format` | `((time: Date) => string)` | `undefined` | no | How a `Date` or epoch-milliseconds time reads. Left out, `14:08:22.184` in local time. |
+| `label` | `string` | `"Log"` | no | Accessible name of the log. |
+| `follow` | `boolean` | `true` | no | Following the newest line: the view stays on it as lines arrive. Scrolling away turns it off; scrolling back, or the button, on again. |
+| `level` | `LogLevelFilter` | `"all"` | no | The level shown: one level, or `all`. |
+| `search` | `string` | `""` | no | The search text. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:follow` | `[value: boolean]` | `v-model:follow`: the new value. |
+| `update:level` | `[value: LogLevelFilter]` | `v-model:level`: the new value. |
+| `update:search` | `[value: string]` | `v-model:search`: the new value. |
+| `load-older` | `[]` | The oldest loaded line came into view: load the ones before it and prepend them to `lines`; the view keeps its place. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `actions` | — | In the head, after the count: actions such as Download. |
+| `empty` | — | In place of the line "No lines" when nothing is logged or matches. |
+
+Types: [`LogLine`](#logline), [`LogLevelFilter`](#loglevelfilter), [`LogLevel`](#loglevel)
 
 ## CModal
 
@@ -680,6 +816,32 @@ Types: [`RouteTo`](#routeto)
 | `default` | — | The message: a sentence or two, the values a form chose. Markup of its own. |
 | `footer` | — | The actions, at the end: the secondary one, then the main one last. |
 | `title` | — | The title with markup of its own. |
+
+## CNotificationCenter
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `items` | `NotificationItem[]` | — | yes | The events, in any order: shown newest first, grouped by day. |
+| `loading` | `boolean` | `false` | no | Waiting for the events: skeleton rows in the panel. |
+| `note` | `string` | `undefined` | no | A line in the panel's foot: how long events are kept ("Kept for 30 days"). |
+| `locale` | `string` | `undefined` | no | The language of the times and the day headings; left out, the browser's. |
+| `labels` | `Partial<NotificationLabels>` | `{}` | no | The words in the bell and the panel, for translation. |
+| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. |
+| `filter` | `NotificationFilter` | `"all"` | no | The tab: `v-model:filter`. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
+| `select` | `[item: NotificationItem]` | A row was chosen: open what it is about. The panel closes; a row with an `href` follows it too. |
+| `update:filter` | `[value: NotificationFilter]` | `v-model:filter`: the new value. |
+| `read` | `[keys: (string \| number)[]]` | These events are seen: a row chosen, or Mark all read. Set their `read` in `items`. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `actions` | — | Beside Mark all read in the panel's head: a settings menu. |
+| `footer` | `{ close: () => void; }` | The panel's foot, beside `note`: a link to the full history. |
+
+Types: [`NotificationItem`](#notificationitem), [`NotificationLabels`](#notificationlabels), [`NotificationFilter`](#notificationfilter), [`NotificationType`](#notificationtype), [`RouteTo`](#routeto)
 
 ## CPageHeader
 
@@ -727,8 +889,10 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | `description` | `string` | `undefined` | no | One line on what follows: "The gateways stop trusting it." |
 | `confirmText` | `string` | `"Confirm"` | no | The confirm button: a verb ("Delete", "Revoke"), not "OK". |
 | `cancelText` | `string` | `"Cancel"` | no | The cancel button. |
-| `type` | `"default" \| "danger"` | `"default"` | no | `danger` for an action that destroys: a red icon and a red confirm button, and Cancel holds the focus, so a stray Enter does nothing. |
-| `showIcon` | `boolean` | `true` | no | The icon before the question. |
+| `type` | `"default" \| "danger"` | `"default"` | no | `danger` for an action that destroys: a red confirm button (and a red icon, unless `iconColor` says otherwise), and Cancel holds the focus, so a stray Enter does nothing. |
+| `showIcon` | `boolean` | `false` | no | The icon before the question. Off by default: the question and the confirm button usually say it already. |
+| `icon` | `IconName` | `"warning"` | no | Which icon `showIcon` draws: a name of the set, as `CIcon` takes it (`warning`, `check-circle`, `info`…). `#icon` for art outside the set. |
+| `iconColor` | `string` | `undefined` | no | The icon's colour, any CSS colour: `var(--success)` for a green check before "Create bucket?". Without it: amber, red in `danger`. |
 | `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room. |
 | `showArrow` | `boolean` | `true` | no | The arrow pointing at the button. |
 | `disabled` | `boolean` | `false` | no | No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger. |
@@ -742,6 +906,9 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 |---|---|---|
 | `default` | — | The trigger: one button, usually a delete. |
 | `description` | — | In place of the description, for a line with markup. |
+| `icon` | — | Before the question, in place of `icon`, when `showIcon` is on: any art, in `iconColor` unless it sets its own. |
+
+Types: [`IconName`](#iconname)
 
 ## CPopover
 
@@ -923,6 +1090,26 @@ Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 
 Types: [`SelectEntry`](#selectentry), [`SelectValue`](#selectvalue), [`SelectOption`](#selectoption), [`SelectGroup`](#selectgroup)
 
+## CShortcutOverlay
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `groups` | `ShortcutGroup[]` | — | yes | The shortcuts, a column per group. Build them from the same table that binds the keys (the routes, the page's actions), so the list cannot drift from what the keys do. |
+| `title` | `string` | `"Keyboard shortcuts"` | no | The heading. |
+| `description` | `string` | `undefined` | no | One line under it: the scope the list is for ("Cluster detail"). |
+| `note` | `string` | `undefined` | no | A line in the foot: a hint about the keys ("Sequences time out after 1.2 s"). |
+| `countLabel` | `((count: number) => string)` | `shortcutsInEnglish` | no | How the count in the foot reads ("17 shortcuts"). |
+| `hotkey` | `boolean` | `true` | no | `?` opens it from anywhere but a text field, as on GitHub, Gmail and Linear. Off when the app binds the key itself. |
+| `thenLabel` | `string` | `"then"` | no | The word between the steps of a sequence ("g then c"). |
+| `closeLabel` | `string` | `"Close"` | no | Accessible name of the close button. |
+| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
+
+Types: [`ShortcutGroup`](#shortcutgroup), [`ShortcutItem`](#shortcutitem)
+
 ## CSidebar
 
 | Prop | Type | Default | Required | Description |
@@ -1015,6 +1202,27 @@ Types: [`SkeletonLength`](#skeletonlength)
 |---|---|---|---|---|
 | `size` | `"md" \| "sm" \| "lg" \| "inherit"` | `"md"` | no | `sm` (14) sits inside a button, `md` (20) beside a label or in a table cell, `lg` (40) stands alone in a panel, a page or an empty state. `inherit` is 1em: the spinner takes the place of an icon of the same font size, so nothing around it moves. |
 | `label` | `string` | `undefined` | no | What is loading, for assistive technology. Give it only when no visible text beside the spinner says so: the spinner then becomes a status. Without it the spinner is decorative and hidden from screen readers. |
+
+## CStackedBar
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `items` | `StackItem[]` | — | yes | The parts of one total. |
+| `kind` | `"category" \| "sequence"` | `"category"` | no | `category` (pools, tenants): largest first, three colours and the rest folded into one grey "Other", always last. `sequence` (size or age ranges): kept in the order given, one colour from strong to light; past five, the last ones fold into the fifth, labelled `otherLabel`. |
+| `title` | `string` | `undefined` | no | The header: the total and what it is ("Capacity by pool · 1.4 PiB used"). |
+| `format` | `ChartFormat` | `undefined` | no | How a part's absolute value reads in its tooltip ("336 k objects"). |
+| `locale` | `string` | `undefined` | no | The language of the numbers and percents ("42 %" in German); left out, the browser's. |
+| `summary` | `string` | `undefined` | no | One sentence for screen readers. Left out, one is written from every part's name, share and value. |
+| `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
+| `otherLabel` | `string` | `"Other"` | no | The label of the folded rest. |
+| `loading` | `boolean` | `false` | no | Waiting for data: a skeleton bar, the header in place. |
+| `emptyText` | `string` | `"Nothing to break down yet"` | no | Shown in the bar's place when the total is nothing. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `empty` | — | In place of the bar when the total is nothing: a result with an action. |
+
+Types: [`StackItem`](#stackitem), [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
 ## CStatCard
 
@@ -1145,6 +1353,20 @@ Types: [`IconName`](#iconname)
 |---|---|---|
 | `tag` | `{ tag: string; index: number; }` | A tag's text in place of the plain one: a key in bold, an icon. |
 
+## CTerminal
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `lines` | `(string \| TerminalLine)[]` | — | yes | What the session shows, oldest first. A string is a line of output; `{ kind: 'command', text }` is typed at the prompt. |
+| `title` | `string` | `undefined` | no | The title bar: the command or the place ("chorus replicate · ~/clyso"). |
+| `prompt` | `string` | `"$"` | no | The prompt before a command. |
+| `cursor` | `boolean` | `false` | no | A last, empty prompt with a blinking cursor: the session is waiting for the next command. |
+| `maxHeight` | `string \| number` | `undefined` | no | The body's greatest height (px, or any CSS length); past it the output scrolls and stays on the newest line until the operator scrolls up. |
+| `wrap` | `boolean` | `true` | no | Long lines break, as a terminal wraps them (the default); `false` scrolls them sideways, as the code block and the log do unless told. |
+| `label` | `string` | `"Terminal output"` | no | Accessible name of the output when there is no `title`. |
+
+Types: [`TerminalLine`](#terminalline), [`TerminalTone`](#terminaltone)
+
 ## CTextarea
 
 | Prop | Type | Default | Required | Description |
@@ -1211,6 +1433,40 @@ Types: [`ToastAction`](#toastaction)
 |---|---|---|
 | `content` | — | The content with markup of its own: a value in bold, a short list. |
 | `default` | — | The trigger: one element. One that takes no focus (text) gets a tab stop, so the keyboard reaches the tooltip too. A disabled button takes no pointer either: wrap it in a `<span>`, which then gets the tab stop. |
+
+## CTree
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `data` | `TreeNode[]` | — | yes | The top-level nodes; a node's `children` hold the next level. |
+| `label` | `string` | `undefined` | no | The tree's accessible name: "Buckets", "Prefixes of photos". |
+| `expandedKeys` | `TreeKey[]` | `undefined` | no | Open folders, by key. Leave unbound to let the tree keep them. |
+| `defaultExpandAll` | `boolean` | `false` | no | With `expandedKeys` unbound: every folder starts open, those in data that arrives after the tree is shown too, until a folder is toggled. |
+| `selectedKey` | `TreeKey \| null` | `undefined` | no | The selected node's key. Leave unbound to let the tree keep it. |
+| `selectable` | `boolean` | `true` | no | `false`: rows open and close but are never selected. |
+| `checkable` | `boolean` | `false` | no | A checkbox on every row. Checking a folder checks everything in it; a folder with some of its contents checked shows a dash. |
+| `checkedKeys` | `TreeKey[]` | `undefined` | no | Checked nodes, by key. A folder listed checks all it holds, whether its contents are listed or not; once a box is clicked the value lists every checked node, a fully checked folder too. |
+| `showIcon` | `boolean` | `true` | no | The folder and file icons before each label. |
+| `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | Fetches a folder's children when it first opens: for a node with `isLeaf: false` and no `children`. Return them; a rejected promise leaves the folder closed, to be opened again. |
+| `emptyText` | `string` | `"Nothing here"` | no | Shown in place of the rows when `data` is empty. |
+| `loading` | `boolean` | `false` | no | Waiting for the top level: skeleton rows in the tree's place. |
+| `loadingText` | `string` | `"Loading"` | no | Read while a folder's children or the tree load. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `select` | `[node: TreeNode]` | A row was chosen: a click, Enter, or Space when the tree has no checkboxes (with them Space checks). Not sent with `selectable` off. |
+| `update:expandedKeys` | `[keys: TreeKey[]]` | `v-model:expandedKeys`: the new value. |
+| `update:selectedKey` | `[key: TreeKey \| null]` | `v-model:selectedKey`: the new value. |
+| `update:checkedKeys` | `[keys: TreeKey[]]` | `v-model:checkedKeys`: the new value. |
+| `expand` | `[node: TreeNode, open: boolean]` | A folder opened or closed. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `empty` | — | In place of the rows when `data` is empty: a result with an action. |
+| `label` | `{ node: TreeNode; }` | The row's label with markup of its own: a tag, a highlight. |
+| `meta` | `{ node: TreeNode; }` | The row's end with markup: a count, a status. |
+
+Types: [`TreeNode`](#treenode), [`TreeKey`](#treekey), [`IconName`](#iconname)
 
 ## CUploadDrop
 
@@ -1283,6 +1539,18 @@ One entry of `CAnchor`: a section of the page.
 | `title` | `string` | yes | What the entry says: the heading's text, or a shorter one. |
 | `children` | `Omit<AnchorItem, 'children'>[]` | no | The sections under it, one level deeper; the list goes no deeper. |
 
+### `BarItem`
+
+One row of a `CBarChart`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string \| number` | no | Unique among the rows; the label when left out. |
+| `label` | `string` | yes | The row's name: a bucket, a pool, a tenant. |
+| `value` | `number` | yes | The bar's length, printed at its end. |
+| `to` | `RouteTo` | no | Makes the row a link to a page of the app (a `RouterLink`, no reload). |
+| `href` | `string` | no | Makes the row a link elsewhere: a plain `<a href>`. |
+
 ### `BottomBarItem`
 
 One place in the phone's bottom bar.
@@ -1312,6 +1580,34 @@ One step of the trail. The last one is the current page.
 | `icon` | `IconName` | no | Before the label. |
 | `pill` | `boolean` | no | Drawn as a pill: the crumb that is the thing the page is about, such as the cluster in scope, so it is found at a glance. |
 | `loading` | `boolean` | no | The label is still loading (an id resolving to a name): a placeholder. |
+
+### `ChartFormat`
+
+Turns a value into the text a chart prints: axis, readout, legend.
+
+`(value: number) => string`
+
+### `ChartLabels`
+
+The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `loading` | `string` | yes | Read while the skeleton stands in: "Loading chart". |
+| `noReading` | `string` | yes | A point or cell with no value, in a readout: "no reading". |
+| `noData` | `string` | yes | A gauge with no value: "no data". |
+| `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger starts, read after its value: "limit 80 %". |
+| `lineRange` | `(name: string, first: string, last: string) => string` | yes | A line's summary: "Frankfurt from 412 to 581". |
+| `lineEmpty` | `(name: string) => string` | yes | A line's summary when it has no reading: "Frankfurt with no readings". |
+| `lineChart` | `string` | yes | The chart's name in its summary when it has no `title`: "Line chart". |
+| `stackedBar` | `string` | yes | The same for a stacked bar: "Stacked bar". |
+| `heatmap` | `string` | yes | The same for a heatmap: "Heatmap". |
+| `heatmapRole` | `string` | yes | What a screen reader calls the heatmap's grid: "heatmap". |
+| `heatmapPeak` | `(row: string, column: string, value: string) => string` | yes | The heatmap's summary: "busiest Mon at 14, 812". |
+| `heatmapQuiet` | `string` | yes | The heatmap's summary with nothing in it: "no activity". |
+| `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
+| `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
+| `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
 
 ### `ChoiceValue`
 
@@ -1393,7 +1689,7 @@ A command in a dropdown.
 | `label` | `string` | yes | The command's name, as shown and read out. Typing its first letters jumps to it. |
 | `icon` | `IconName` | no | Before the label. |
 | `description` | `string` | no | A second, muted line under the label: what the choice means. |
-| `shortcut` | `string` | no | A keyboard shortcut shown at the end of the row, such as `⌘K`. Shown only: the app binds it. |
+| `shortcut` | `string` | no | A keyboard shortcut at the end of the row, as `CKbd` takes it: `mod+r` is ⌘R on a Mac and Ctrl R elsewhere. Shown only: the app binds it. |
 | `disabled` | `boolean` | no | Shown but not chosen; the arrow keys pass over it. |
 | `danger` | `boolean` | no | A destructive command, in red, put last by convention. |
 | `to` | `RouteTo` | no | A page of the app: the item is a `RouterLink` to it. |
@@ -1416,9 +1712,102 @@ One link of the footer's links row.
 | `href` | `string` | no | An address outside the app (the company's site, the imprint); it opens in a new tab. The address may depend on the language: pass the one for the current locale. |
 | `to` | `RouteTo` | no | A page of the app: a path or a named route. |
 
+### `GaugeDetail`
+
+A line of a `CGauge`'s tooltip: "Used · 847.2 TiB".
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `label` | `string` | yes | What the line is: "Used", "Free", "Limit". |
+| `value` | `string` | yes | The exact value, already in its unit: "847.2 TiB". |
+
 ### `IconName`
 
 The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.
+
+### `LineSeries`
+
+One line of a `CLineChart`: a cluster, a pool.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | yes | In the legend and the readout. |
+| `data` | `(number \| null)[]` | yes | One reading per `xLabels` entry, oldest first. `null` is a missing reading: the line breaks there instead of inventing a value. |
+
+### `LogLevel`
+
+One of these values.
+
+`"debug" \| "info" \| "warn" \| "error"`
+
+### `LogLevelFilter`
+
+The level filter: one level, or every line.
+
+`LogLevel \| 'all'`
+
+### `LogLine`
+
+One line of a log.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | `string \| number` | no | A stable key; left out, the line's place is its key. |
+| `time` | `string \| number \| Date` | no | When it happened. A string is shown as it is; a `Date` or epoch milliseconds as the local `14:08:22.184`, or by the viewer's `format`. |
+| `level` | `LogLevel` | no | Its level; left out, the line has no level column of its own. |
+| `source` | `string` | no | What wrote it: a daemon, a worker, a host (`osd.12`, `worker-3`). |
+| `message` | `string` | yes | The text. |
+
+### `NotificationFilter`
+
+The notification center's tabs.
+
+`'all' \| 'unread' \| 'mentions' \| 'alerts'`
+
+### `NotificationItem`
+
+One event in the notification center.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string \| number` | yes | Unique among the items; events carry it. |
+| `type` | `NotificationType` | yes | What kind of event: its colour, its icon and its tab. |
+| `title` | `string` | yes | What happened, in one line: "Quorum lost on frankfurt-1". |
+| `description` | `string` | no | One line of detail under it: "2 of 5 monitors reachable". |
+| `time` | `Date \| number \| string` | yes | When it happened: a `Date`, epoch milliseconds or an ISO string. |
+| `read` | `boolean` | no | Seen already: no dot, a quieter title. |
+| `to` | `RouteTo` | no | A page of the app the row leads to: a `RouterLink`, no reload. |
+| `href` | `string` | no | Where the row leads elsewhere: a plain `<a href>`. |
+
+### `NotificationLabels`
+
+The words in the notification center, for translation.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | yes | The panel's heading, and the bell's accessible name. |
+| `bellUnread` | `string \| ((count: number) => string)` | yes | The bell's accessible name with unread events: `{count}` is replaced, or a function of the count for plurals. |
+| `all` | `string` | yes | The tab of every event. |
+| `unread` | `string` | yes | The tab of the events not yet seen. |
+| `mentions` | `string` | yes | The tab of the events that name the reader. |
+| `alerts` | `string` | yes | The tab of the errors and warnings. |
+| `newCount` | `string \| ((count: number) => string)` | yes | The tag by the heading ("4 new"): `{count}` replaced, or a function. |
+| `markAllRead` | `string` | yes | The head's button that marks every event seen. |
+| `unreadDot` | `string` | yes | Read for a row's dot. |
+| `today` | `string` | yes | The day heading of today's events. |
+| `yesterday` | `string` | yes | The day heading of yesterday's events. |
+| `caughtUp` | `string` | yes | The Unread tab with nothing left. |
+| `caughtUpDescription` | `string` | yes | The line under `caughtUp`. |
+| `empty` | `string` | yes | Any other tab with nothing in it. |
+| `loading` | `string` | yes | Read while loading. |
+| `undated` | `string` | yes | The heading of events with no readable time, after the rest. |
+| `types` | `Partial<Record<NotificationType, string>>` | yes | Read before each row: what kind of event it is ("Error"). |
+
+### `NotificationType`
+
+One of these values.
+
+`"success" \| "info" \| "warning" \| "error" \| "mention"`
 
 ### `PopoverTrigger`
 
@@ -1479,6 +1868,25 @@ What a `CSelect` option stands for in its `v-model`: an id, a name, a number.
 
 `string \| number`
 
+### `ShortcutGroup`
+
+A column of the overlay: shortcuts that belong together.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | yes | Its heading: "Global", "Navigate", "On this page". |
+| `items` | `ShortcutItem[]` | yes | The shortcuts, in the order they are listed. |
+
+### `ShortcutItem`
+
+One shortcut in the overlay: what it does and its keys.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `label` | `string` | yes | What it does: "Open command palette". |
+| `keys` | `string` | yes | Its keys as `CKbd` reads them: `+` joins keys pressed together, a space separates steps (`mod+k`, `shift+backspace`, `g c`). |
+| `keysLabel` | `string` | no | What a screen reader says instead of the key names ("Strg K"). |
+
 ### `SidebarGroup`
 
 A titled block of rows.
@@ -1522,6 +1930,15 @@ Which way a column is sorted: `asc` puts the smallest, or A, first.
 
 `'asc' \| 'desc'`
 
+### `StackItem`
+
+One part of a `CStackedBar`'s total.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `label` | `string` | yes | In the legend and the tooltip: a pool, a size range. |
+| `value` | `number` | yes | In the total's unit; the share is worked out from it. |
+
 ### `StepItem`
 
 One step of `CSteps`.
@@ -1541,7 +1958,7 @@ One tab of `CTabs`.
 | `key` | `string` | yes | Unique among the tabs; `v-model` carries it. |
 | `label` | `string` | yes | The tab's name, as shown and read out. |
 | `count` | `number \| null` | no | A number beside the label: how many rows the tab holds. `null` keeps its room with no number, so the label does not move while it loads. |
-| `alert` | `boolean` | no | The count is something waiting on the reader (alerts to look at): an amber badge instead of a grey number. Shown only above zero. |
+| `alert` | `boolean \| 'error'` | no | The count is something waiting on the reader: a badge instead of a grey number, shown only above zero. `true` is amber (alerts to look at); `'error'` red (unread, as the notification center's). |
 | `disabled` | `boolean` | no | Shown but not chosen; the arrow keys pass over it. |
 
 ### `TableColumn`
@@ -1570,6 +1987,23 @@ The column a table is sorted by, and which way.
 | `key` | `string` | yes | The `key` of the sorted column. |
 | `order` | `SortOrder` | yes | Which way it is sorted. |
 
+### `TerminalLine`
+
+One line in a terminal: a command typed at the prompt, or what it printed.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | `string \| number` | no | A stable key, unique among the lines (`1` and `'1'` are two); left out, the line's place is its key. |
+| `kind` | `'command' \| 'output'` | no | `command` is drawn after the prompt; `output` (the default) is printed text. |
+| `text` | `string` | yes | The text. ANSI colour codes in it (`\u001b[32m`) are drawn in the design system's colours: green as `ok`, yellow `warn`, red `error`, blue and cyan `info`, grey and faint `dim`; other escape codes are dropped. A carriage return, a backspace, erasing (`\u001b[K`) and column moves act as in a terminal, so a progress bar shows its last state. A line break in it starts a new line. |
+| `tone` | `TerminalTone` | no | The whole line's colour, over any in its text. |
+
+### `TerminalTone`
+
+One of these values.
+
+`"ok" \| "warn" \| "error" \| "info" \| "dim"`
+
 ### `ToastAction`
 
 A button on a toast. Pressing it closes the toast.
@@ -1578,6 +2012,27 @@ A button on a toast. Pressing it closes the toast.
 |---|---|---|---|
 | `label` | `string` | yes | The button's text: "Retry". |
 | `onClick` | `() => void` | no | What it does; the toast closes after it. Left out, it only closes the toast. |
+
+### `TreeKey`
+
+A node's key: unique in the whole tree, as Ant's `key` and naive's `key`.
+
+`string \| number`
+
+### `TreeNode`
+
+One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `TreeKey` | yes | Unique in the whole tree. `v-model`s carry it. |
+| `label` | `string` | yes | The row's text: a bucket, a prefix, a file. |
+| `children` | `TreeNode[]` | no | What the folder holds. Leave out, with `isLeaf: false`, to load it on opening. |
+| `isLeaf` | `boolean` | no | `false`: a folder whose children `onLoad` fetches when it opens. Leave out to tell by `children`. |
+| `icon` | `IconName` | no | In place of the folder or file icon. |
+| `meta` | `string` | no | At the row's end, in mono: a size, a count ("847 GiB", "1.2 M obj"). |
+| `disabled` | `boolean` | no | Shown, opened and closed, but not selected or checked. |
+| `data` | `unknown` | no | The app's own object behind the row (a bucket, a prefix record): handed back with the node in events and slots, never read by the tree. |
 
 ### `UploadItemLabels`
 
