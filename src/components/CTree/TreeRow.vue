@@ -75,13 +75,15 @@
         />
       </span>
 
-      <!-- The wrapper keeps the click from opening or selecting the row,
-           and the focus on the row, not on the hidden box. -->
+      <!-- The wrapper takes a click: it checks the row, keeps it from
+           opening or selecting the row, and cancels the box's own click,
+           so the focus stays on the row, not on the hidden box. A change
+           made to the box without a click still checks the row. -->
       <span
         v-if="tree.checkable.value"
         class="c-tree__check"
         @mousedown.prevent
-        @click.stop
+        @click.prevent.stop="tree.onCheckClick(node)"
       >
         <CCheckbox
           :model-value="tree.checkState(node) === 'on'"

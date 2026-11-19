@@ -9,11 +9,22 @@
     useSlots,
     watch,
   } from 'vue';
+  import {
+    FIELD_INJECTION_KEY,
+    type FieldContext,
+  } from '../../composables/useField';
   import type { TreeKey, TreeNode } from '../../types/tree';
+  import LoadingVeil from '../CLoading/LoadingVeil.vue';
+  import { provideBusy } from '../CLoading/busy';
+  import { useDelayedShow, useHeldFocus } from '../CLoading/useLoadingOverlay';
   import CResult from '../CResult/CResult.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import { TREE_KEY, type CheckState } from './context';
   import TreeRow from './TreeRow.vue';
+
+  // Attributes (an id, `aria-labelledby`, a class) go to the tree itself,
+  // not to the frame that holds it and its loading spinner.
+  defineOptions({ inheritAttrs: false });
 
   interface Props {
     /** The top-level nodes; a node's `children` hold the next level. */
@@ -63,7 +74,19 @@
     /** Shown in place of the rows when `data` is empty. */
     emptyText?: string;
 
-    /** Waiting for the top level: skeleton rows in the tree's place. */
+    /**
+     * How a row's checkbox reads, over the tree's own count: for a tree
+     * that shows part of a larger one (a filtered tree select), whose
+     * folders are checked or mixed by what is hidden too. `undefined`
+     * leaves a row to the tree.
+     */
+    checkStateOf?: (node: TreeNode) => 'on' | 'off' | 'mixed' | undefined;
+
+    /**
+     * Waiting for the top level. With no rows yet, skeleton rows in the
+     * tree's place; with rows, they stay, dimmed and out of reach under a
+     * spinner, as in `CDataTable`.
+     */
     loading?: boolean;
 
     /** Read while a folder's children or the tree load. */
@@ -81,6 +104,7 @@
     showIcon: true,
     onLoad: undefined,
     emptyText: 'Nothing here',
+    checkStateOf: undefined,
     loading: false,
     loadingText: 'Loading',
   });
@@ -109,6 +133,25 @@
 
   const slots = useSlots();
   const root = ref<HTMLElement | null>(null);
+  const frame = ref<HTMLElement | null>(null);
+
+  // Rows that are there stay while new ones come, dimmed and out of reach
+  // under a spinner, as in CLoading and CDataTable.
+  const LOADING_DELAY = 200;
+
+  const refreshing = useDelayedShow(
+    () => props.loading && props.data.length > 0,
+    () => LOADING_DELAY,
+  );
+
+  useHeldFocus(refreshing, root, frame);
+
+  // A menu opened from a row closes as the rows turn inert. Inside a busy
+  // CLoading, the tree draws no spinner.
+  const outerBusy = provideBusy(refreshing, root);
+  const refreshDrawn = computed(
+    () => refreshing.value && !outerBusy?.busy.value,
+  );
 
   // Children fetched by `onLoad`, and the folders being fetched now.
   const loaded = ref(new Map<TreeKey, TreeNode[]>());
@@ -500,7 +543,7 @@
   });
 
   function checkState(node: TreeNode): CheckState {
-    return states.value.get(node.key) ?? 'off';
+    return props.checkStateOf?.(node) ?? states.value.get(node.key) ?? 'off';
   }
 
   function check(node: TreeNode): void {
@@ -551,6 +594,25 @@
       }
 
       parent = entry.parent;
+    }
+
+    // A folder is listed only for what it really holds: never a disabled
+    // one, nor one with a disabled row left unchecked in it (a listed
+    // folder means all of it). Deepest first, so a folder dropped here
+    // drops the ones above it too. One the app listed itself stays.
+    const listed = new Set(checked.value);
+
+    for (const [key, { node: each }] of [...index.value].reverse()) {
+      const children = childrenOf(each);
+
+      if (
+        next.has(key) &&
+        !listed.has(key) &&
+        children?.length &&
+        (each.disabled || children.some((child) => !next.has(child.key)))
+      ) {
+        next.delete(key);
+      }
     }
 
     const keys = [...next];
@@ -774,6 +836,10 @@
     select(node);
   }
 
+  // The tree's checkboxes are not the control of a field around the tree:
+  // they take no `required`, error or message from it.
+  provide(FIELD_INJECTION_KEY, undefined as unknown as FieldContext);
+
   provide(TREE_KEY, {
     focusedKey,
     hasStop: (key) => stops.has(key),
@@ -799,6 +865,24 @@
       }
     },
     onCheck: check,
+    onCheckClick: (node) => {
+      // The row clicked takes the Tab stop, so Space goes on from there.
+      // The focus follows it when it is in the tree or nowhere; a field
+      // that holds it (a tree select's filter) keeps it.
+      const active = document.activeElement;
+      const takes =
+        !active ||
+        active === document.body ||
+        (root.value?.contains(active) ?? false);
+
+      if (takes) {
+        focusRow(node.key);
+      } else {
+        focusedKey.value = node.key;
+      }
+
+      check(node);
+    },
     onFocus: (key) => {
       focusedKey.value = key;
     },
@@ -806,26 +890,40 @@
 </script>
 
 <template>
-  <ul
-    v-if="data.length && !$props.loading"
-    ref="root"
-    class="c-tree"
-    role="tree"
-    :aria-label="label"
-    @keydown="onKeydown"
+  <div
+    v-if="data.length"
+    ref="frame"
+    class="c-tree-frame"
   >
-    <TreeRow
-      v-for="(node, index) in data"
-      :key="node.key"
-      :node="node"
-      :level="1"
-      :position="index + 1"
-      :siblings="data.length"
+    <ul
+      v-bind="$attrs"
+      ref="root"
+      class="c-tree"
+      :class="{ 'c-tree--busy': refreshing }"
+      role="tree"
+      :aria-label="label"
+      :aria-busy="$props.loading || undefined"
+      :inert="refreshing || undefined"
+      @keydown="onKeydown"
+    >
+      <TreeRow
+        v-for="(node, index) in data"
+        :key="node.key"
+        :node="node"
+        :level="1"
+        :position="index + 1"
+        :siblings="data.length"
+      />
+    </ul>
+    <LoadingVeil
+      :shown="refreshDrawn"
+      :announce="loadingText"
     />
-  </ul>
+  </div>
 
   <CSkeleton
     v-else-if="$props.loading"
+    v-bind="$attrs"
     class="c-tree-empty"
     :repeat="4"
     height="20px"
@@ -846,9 +944,31 @@
 </template>
 
 <style scoped>
+  .c-tree-frame {
+    position: relative;
+  }
+
+  /* It holds the focus while a refresh makes the rows inert: not a control,
+     so no ring around the whole tree. */
+  .c-tree-frame:focus {
+    outline: none;
+  }
+
   .c-tree {
     padding: 0;
     margin: 0;
     list-style: none;
+    transition: opacity var(--loading-fade) var(--ease-precise);
+  }
+
+  .c-tree--busy {
+    opacity: var(--loading-dim);
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-tree {
+      transition: none;
+    }
   }
 </style>

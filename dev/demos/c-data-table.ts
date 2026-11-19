@@ -18,6 +18,8 @@ import TablePage from './live/TablePage.vue';
 import tablePageSource from './live/TablePage.vue?raw';
 import tableOpenSource from './live/TableOpen.vue?raw';
 import TableOpenButton from './live/TableOpenButton.vue';
+import TableRefresh from './live/TableRefresh.vue';
+import tableRefreshSource from './live/TableRefresh.vue?raw';
 import tableOpenButtonSource from './live/TableOpenButton.vue?raw';
 import TableSelect from './live/TableSelect.vue';
 import tableSelectSource from './live/TableSelect.vue?raw';
@@ -125,8 +127,14 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Loading, empty, nothing matching, failed',
       description:
-        'One frame, the header in place. `loading` with no rows yet draws skeleton rows; with rows, they stay and are marked busy. No rows: `#empty` says what is missing and how to add the first; with `filtered` it says nothing matches instead — never the same message. `error` says what failed and offers Retry (`retry`). Each has a default and a slot; a slot gets the `size` the table would use, for a `CResult` of its own. The results are `md` here: `result-size="auto"`, the default, makes them `sm` only in a table narrower than 480 px (a card, a drawer).',
+        'One frame, the header in place. `loading` with no rows yet draws skeleton rows; with rows, they stay under a spinner (next example). No rows: `#empty` says what is missing and how to add the first; with `filtered` it says nothing matches instead — never the same message. `error` says what failed and offers Retry (`retry`). Each has a default and a slot; a slot gets the `size` the table would use, for a `CResult` of its own. The results are `md` here: `result-size="auto"`, the default, makes them `sm` only in a table narrower than 480 px (a card, a drawer).',
       ...live(TableStates, tableStatesSource),
+    },
+    {
+      title: 'Refreshing',
+      description:
+        '`loading` while rows are there: they stay in place, dimmed and out of reach, with a spinner over the body (as `CLoading`); the header stays live. The spinner waits 200 ms, so a fast answer shows nothing, and once shown stays at least 300 ms. `loading-label` is what a screen reader hears.',
+      ...live(TableRefresh, tableRefreshSource),
     },
     {
       title: 'A table that is the whole page',

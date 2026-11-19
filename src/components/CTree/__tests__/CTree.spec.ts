@@ -1,7 +1,8 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
-import { nextTick } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { h, nextTick } from 'vue';
 import type { TreeNode } from '../../../types/tree';
+import CField from '../../CField/CField.vue';
 import CTree from '../CTree.vue';
 
 enableAutoUnmount(afterEach);
@@ -171,6 +172,103 @@ describe('CTree', () => {
     await item(wrapper, 'a').get('.c-tree__check input').setValue(false);
     expect(wrapper.emitted('update:checkedKeys')?.at(-1)).toEqual([[]]);
     expect(item(wrapper, 'a1').attributes('aria-checked')).toBe('false');
+  });
+
+  it('a click on a box checks the row once and leaves the focus off the box', async () => {
+    const wrapper = mountTree({ checkable: true, defaultExpandAll: true });
+    const input = item(wrapper, 'a1').get<HTMLInputElement>(
+      '.c-tree__check input',
+    ).element;
+
+    input.click();
+    await nextTick();
+
+    expect(wrapper.emitted('update:checkedKeys')).toEqual([[['a1']]]);
+    expect(item(wrapper, 'a1').attributes('aria-checked')).toBe('true');
+    expect(document.activeElement).not.toBe(input);
+    // The click went to the box, not to the row.
+    expect(wrapper.emitted('select')).toBeUndefined();
+  });
+
+  it('reads a row’s box from checkStateOf where it says', () => {
+    const wrapper = mountTree({
+      checkable: true,
+      defaultExpandAll: true,
+      checkStateOf: (node: TreeNode) =>
+        node.key === 'a' ? 'mixed' : undefined,
+      checkedKeys: ['b'],
+    });
+
+    expect(item(wrapper, 'a').attributes('aria-checked')).toBe('mixed');
+    expect(item(wrapper, 'b').attributes('aria-checked')).toBe('true');
+    expect(item(wrapper, 'a1').attributes('aria-checked')).toBe('false');
+  });
+
+  it('a click on a box moves the Tab stop and the focus to its row', async () => {
+    const wrapper = mountTree({ checkable: true, defaultExpandAll: true });
+
+    (item(wrapper, 'a').element as HTMLElement).focus();
+    item(wrapper, 'a2').get<HTMLElement>('.c-tree__check').element.click();
+    await flushPromises();
+
+    expect(document.activeElement).toBe(item(wrapper, 'a2').element);
+    expect(item(wrapper, 'a2').attributes('tabindex')).toBe('0');
+
+    // Space now goes on from the clicked row: it unchecks a2.
+    await press(wrapper, ' ');
+    expect(item(wrapper, 'a2').attributes('aria-checked')).toBe('false');
+  });
+
+  it('a field around it does not reach its checkboxes', () => {
+    const wrapper = mount(
+      {
+        render: () =>
+          h(
+            CField,
+            { label: 'Buckets', error: 'Pick one.', required: true },
+            () => h(CTree, { data: DATA, checkable: true, label: 'Buckets' }),
+          ),
+      },
+      { attachTo: document.body },
+    );
+    const input = wrapper.get('.c-tree__check input');
+
+    expect(input.attributes('aria-invalid')).toBeUndefined();
+    expect(input.attributes('aria-describedby')).toBeUndefined();
+    expect(input.attributes('required')).toBeUndefined();
+  });
+
+  it('never lists a disabled folder, nor one holding a disabled row unchecked', async () => {
+    const wrapper = mountTree({
+      checkable: true,
+      defaultExpandAll: true,
+      data: [
+        {
+          key: 'off',
+          label: 'off',
+          disabled: true,
+          children: [{ key: 'off/1', label: 'one' }],
+        },
+        {
+          key: 'host',
+          label: 'host',
+          children: [
+            { key: 'osd.1', label: 'osd.1' },
+            { key: 'osd.2', label: 'osd.2', disabled: true },
+          ],
+        },
+      ],
+    });
+
+    await item(wrapper, 'off/1').get('.c-tree__check input').setValue(true);
+    expect(wrapper.emitted('update:checkedKeys')?.at(-1)).toEqual([['off/1']]);
+
+    await item(wrapper, 'osd.1').get('.c-tree__check input').setValue(true);
+    expect(wrapper.emitted('update:checkedKeys')?.at(-1)).toEqual([
+      ['off/1', 'osd.1'],
+    ]);
+    // Shown checked: all it can check is.
+    expect(item(wrapper, 'host').attributes('aria-checked')).toBe('true');
   });
 
   it('follows bound keys from outside', async () => {
@@ -393,6 +491,47 @@ describe('CTree, as an app uses it', () => {
 
     expect(loading.find('[aria-busy="true"], .c-skeleton').exists()).toBe(true);
     expect(empty.text()).toBe('Create bucket');
+  });
+});
+
+describe('CTree loading with rows', () => {
+  it('keeps the rows, dimmed and inert under a spinner, as a table does', async () => {
+    vi.useFakeTimers();
+
+    const wrapper = mount(CTree, {
+      props: {
+        data: [
+          { key: 'a', label: 'a' },
+          { key: 'b', label: 'b' },
+        ],
+        loading: true,
+        loadingText: 'Lädt',
+      },
+      attrs: { id: 'buckets', 'aria-labelledby': 'buckets-label' },
+    });
+    const tree = () => wrapper.get('[role="tree"]');
+
+    expect(wrapper.find('.c-skeleton').exists()).toBe(false);
+    expect(wrapper.findAll('[role="treeitem"]')).toHaveLength(2);
+    expect(tree().attributes('aria-busy')).toBe('true');
+    expect(tree().attributes('id')).toBe('buckets');
+    expect(tree().attributes('aria-labelledby')).toBe('buckets-label');
+
+    // Past the delay a fast answer would have beaten.
+    await vi.advanceTimersByTimeAsync(250);
+
+    expect(tree().attributes('inert')).toBeDefined();
+    expect(tree().classes()).toContain('c-tree--busy');
+    expect(wrapper.get('[role="status"]').text()).toBe('Lädt');
+
+    await wrapper.setProps({ loading: false });
+    await vi.advanceTimersByTimeAsync(400);
+
+    expect(tree().attributes('inert')).toBeUndefined();
+    expect(tree().attributes('aria-busy')).toBeUndefined();
+    expect(wrapper.get('[role="status"]').text()).toBe('');
+
+    vi.useRealTimers();
   });
 });
 

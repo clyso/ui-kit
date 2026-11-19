@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import { h, type Component } from 'vue';
+import { h, nextTick, type Component } from 'vue';
 import type { TableColumn } from '../../../types/table';
 import Table from '../CDataTable.vue';
 
@@ -229,6 +229,134 @@ describe('CDataTable', () => {
     expect(refresh.find('table').attributes('aria-busy')).toBe('true');
   });
 
+  it('dims a refresh under a spinner after the delay, the header live', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const wrapper = mount(CDataTable, {
+        props: { columns: COLUMNS, rows: ROWS, rowKey: 'id' },
+      });
+      const body = () => wrapper.find('tbody');
+
+      await wrapper.setProps({ loading: true });
+
+      expect(wrapper.find('table').attributes('aria-busy')).toBe('true');
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(false);
+      expect(body().attributes('inert')).toBeUndefined();
+
+      vi.advanceTimersByTime(200);
+      await nextTick();
+
+      expect(names(wrapper)).toEqual(['Photos', 'invoices', 'Backups']);
+      expect(body().attributes('inert')).toBeDefined();
+      expect(body().classes()).toContain('c-data-table__body--busy');
+      expect(wrapper.find('thead').attributes('inert')).toBeUndefined();
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
+      expect(wrapper.find('[role="status"]').text()).toBe('Loading');
+      // The spinner stands over the rows, outside the scrolling table.
+      expect(wrapper.find('.c-data-table__busy .c-loading-veil').exists()).toBe(
+        true,
+      );
+      expect(wrapper.find('table .c-loading-veil').exists()).toBe(false);
+
+      await wrapper.setProps({ loading: false });
+      vi.advanceTimersByTime(300);
+      await nextTick();
+
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(false);
+      expect(body().attributes('inert')).toBeUndefined();
+      expect(wrapper.find('[role="status"]').text()).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('holds the focus through a refresh that replaces the rows', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const wrapper = mount(CDataTable, {
+        attachTo: document.body,
+        props: {
+          columns: COLUMNS,
+          rows: ROWS,
+          rowKey: 'id',
+          clickable: true,
+        },
+      });
+      const root = wrapper.find('.c-data-table').element as HTMLElement;
+
+      (wrapper.find('tbody tr').element as HTMLElement).focus();
+      await wrapper.setProps({ loading: true });
+      vi.advanceTimersByTime(200);
+      await nextTick();
+
+      expect(document.activeElement).toBe(root);
+
+      await wrapper.setProps({
+        rows: [{ id: 'z', name: 'Logs', size: 1 }],
+        loading: false,
+      });
+      vi.advanceTimersByTime(300);
+      await nextTick();
+      await nextTick();
+
+      // The focused row is gone: the table keeps the focus, not the page.
+      expect(document.activeElement).toBe(root);
+      wrapper.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('never flashes the spinner for a fast refresh', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const wrapper = mount(CDataTable, {
+        props: { columns: COLUMNS, rows: ROWS, rowKey: 'id' },
+      });
+
+      await wrapper.setProps({ loading: true });
+      vi.advanceTimersByTime(120);
+      await wrapper.setProps({ loading: false });
+      vi.advanceTimersByTime(500);
+      await nextTick();
+
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reads out its own loading label, and draws no spinner on a first load', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const refresh = mount(CDataTable, {
+        props: {
+          columns: COLUMNS,
+          rows: ROWS,
+          rowKey: 'id',
+          loading: true,
+          loadingLabel: 'Refreshing buckets',
+        },
+      });
+      const first = mount(CDataTable, {
+        props: { columns: COLUMNS, rows: [], rowKey: 'id', loading: true },
+      });
+
+      vi.advanceTimersByTime(500);
+      await nextTick();
+
+      expect(refresh.find('[role="status"]').text()).toBe('Refreshing buckets');
+      expect(first.find('.c-loading-veil').exists()).toBe(false);
+      expect(first.findAll('tbody tr').length).toBeGreaterThan(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('tells empty from nothing matching, and offers to retry an error', async () => {
     const empty = mount(CDataTable, {
       props: { columns: COLUMNS, rows: [], rowKey: 'id' },
@@ -407,6 +535,23 @@ describe('CDataTable', () => {
 
     await wrapper.findAll('input[type="checkbox"]')[1]?.setValue(false);
     expect(wrapper.emitted('update:selected')?.at(-1)).toEqual([['z', 'b']]);
+  });
+
+  it('offers no header checkbox for rows an error hides', () => {
+    const wrapper = mount(CDataTable, {
+      props: {
+        columns: COLUMNS,
+        rows: ROWS,
+        rowKey: 'id',
+        selectable: true,
+        selected: ['a', 'b', 'c'],
+        error: 'Timeout',
+      },
+    });
+    const all = wrapper.find('thead input[type="checkbox"]');
+
+    expect((all.element as HTMLInputElement).checked).toBe(false);
+    expect(all.attributes('disabled')).toBeDefined();
   });
 
   it('sets its own density', () => {

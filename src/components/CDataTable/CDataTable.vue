@@ -16,6 +16,9 @@
   import CCheckbox from '../CCheckbox/CCheckbox.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import LoadingVeil from '../CLoading/LoadingVeil.vue';
+  import { provideBusy } from '../CLoading/busy';
+  import { useDelayedShow, useHeldFocus } from '../CLoading/useLoadingOverlay';
   import CResult from '../CResult/CResult.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
 
@@ -42,7 +45,10 @@
 
       /**
        * Waiting for rows. With none yet, skeleton rows stand under the
-       * header; with rows, they stay and are marked busy.
+       * header. With rows (a refresh, a new sort or filter from the
+       * server), they stay in place, dimmed and out of reach, with a spinner
+       * over the body (as `CLoading`: after 200 ms, held at least 300 ms);
+       * the header stays live.
        */
       loading?: boolean;
 
@@ -149,6 +155,9 @@
       /** The error state's retry button. */
       retryLabel?: string;
 
+      /** Read out when a refresh's spinner appears over the rows (`loading` with rows). */
+      loadingLabel?: string;
+
       /** The title of the empty state, when no `#empty` slot is given. */
       emptyTitle?: string;
 
@@ -162,6 +171,7 @@
       rowTo: undefined,
       clickable: false,
       loading: false,
+      loadingLabel: 'Loading',
       skeletonRows: 5,
       hasMore: false,
       loadingMore: false,
@@ -294,6 +304,25 @@
     }
   }
 
+  // What the body shows; the selection reads it too.
+  const state = computed<'rows' | 'loading' | 'error' | 'no-results' | 'empty'>(
+    () => {
+      if (props.error !== false && props.error !== '') {
+        return 'error';
+      }
+
+      if (props.rows.length > 0) {
+        return 'rows';
+      }
+
+      if (props.loading) {
+        return 'loading';
+      }
+
+      return props.filtered ? 'no-results' : 'empty';
+    },
+  );
+
   // ── Selection ──
 
   function isSelectable(row: Row): boolean {
@@ -311,7 +340,10 @@
     selected.value = on ? [...rest, key] : rest;
   }
 
-  const selectableRows = computed(() => props.rows.filter(isSelectable));
+  // Only rows on show: an error hides them, and the header box with them.
+  const selectableRows = computed(() =>
+    state.value === 'rows' ? props.rows.filter(isSelectable) : [],
+  );
 
   const allSelected = computed(
     () =>
@@ -604,24 +636,6 @@
 
   // ── States ──
 
-  const state = computed<'rows' | 'loading' | 'error' | 'no-results' | 'empty'>(
-    () => {
-      if (props.error !== false && props.error !== '') {
-        return 'error';
-      }
-
-      if (props.rows.length > 0) {
-        return 'rows';
-      }
-
-      if (props.loading) {
-        return 'loading';
-      }
-
-      return props.filtered ? 'no-results' : 'empty';
-    },
-  );
-
   const errorMessage = computed(() =>
     typeof props.error === 'string' && props.error !== ''
       ? props.error
@@ -632,6 +646,30 @@
     emit('retry');
   }
 
+  // ── Refreshing ──
+
+  // Rows that are there stay while new ones come, dimmed and out of reach
+  // under a spinner, as in CLoading; the header stays live.
+  const LOADING_DELAY = 200;
+
+  const root = ref<HTMLElement | null>(null);
+  const body = ref<HTMLElement | null>(null);
+  const headHeight = ref(0);
+
+  const refreshing = useDelayedShow(
+    () => props.loading && state.value === 'rows',
+    () => LOADING_DELAY,
+  );
+
+  useHeldFocus(refreshing, body, root);
+
+  // A menu opened from a row closes as the rows turn inert; one from the
+  // header stays. Inside a busy CLoading, the table draws no spinner.
+  const outerBusy = provideBusy(refreshing, body);
+  const refreshDrawn = computed(
+    () => refreshing.value && !outerBusy?.busy.value,
+  );
+
   // ── Sideways scroll ──
 
   const scroller = ref<HTMLElement | null>(null);
@@ -640,6 +678,19 @@
   // The visible width, so a result in an empty table stays in view while
   // its columns are wider than the frame.
   const viewWidth = ref(0);
+  // The visible height, scrollbar left out, for the refresh's box.
+  const viewHeight = ref(0);
+
+  // The scroller's visible box less the header; until measured, the frame.
+  const busyBox = computed(() =>
+    viewWidth.value > 0
+      ? {
+          top: `${headHeight.value}px`,
+          width: `${viewWidth.value}px`,
+          height: `${Math.max(0, viewHeight.value - headHeight.value)}px`,
+        }
+      : { top: `${headHeight.value}px`, right: '0', bottom: '0' },
+  );
 
   // A result as big as the room the table gives it.
   const NARROW = 480;
@@ -661,9 +712,11 @@
       return;
     }
 
+    headHeight.value = box.querySelector('thead')?.offsetHeight ?? 0;
     moreStart.value = box.scrollLeft > 1;
     moreEnd.value = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
     viewWidth.value = box.clientWidth;
+    viewHeight.value = box.clientHeight;
   }
 
   let resizeObserver: ResizeObserver | undefined;
@@ -755,6 +808,7 @@
 
 <template>
   <div
+    ref="root"
     class="c-data-table"
     :data-density="density"
     :class="{
@@ -848,7 +902,13 @@
           </tr>
         </thead>
 
-        <tbody v-if="state === 'rows'">
+        <tbody
+          v-if="state === 'rows'"
+          ref="body"
+          class="c-data-table__body"
+          :class="{ 'c-data-table__body--busy': refreshing }"
+          :inert="refreshing || undefined"
+        >
           <template
             v-for="(row, index) in sortedRows"
             :key="keyOf(row)"
@@ -1090,6 +1150,16 @@
         aria-hidden="true"
       ></div>
     </div>
+    <!-- Over the rows only: under the header, clear of the scrollbars. -->
+    <div
+      class="c-data-table__busy"
+      :style="busyBox"
+    >
+      <LoadingVeil
+        :shown="refreshDrawn"
+        :announce="loadingLabel"
+      />
+    </div>
   </div>
 </template>
 
@@ -1100,11 +1170,13 @@
   .c-data-table {
     position: relative;
     min-width: 0;
-    overflow: hidden;
+    /* Clip, not hidden: a hidden overflow is a scroll box, and the refresh
+       spinner, sticky to the window, would stick to the frame instead. */
+    overflow: clip;
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
-    color: var(--table-fg, var(--fg-2));
-    background: var(--table-bg, var(--card-bg));
+    color: var(--table-fg);
+    background: var(--table-bg);
     border: var(--table-frame);
     border-radius: var(--table-radius);
   }
@@ -1112,6 +1184,30 @@
   .c-data-table__scroll {
     overflow: auto;
     overscroll-behavior-x: contain;
+  }
+
+  .c-data-table__body {
+    transition: opacity var(--loading-fade) var(--ease-precise);
+  }
+
+  .c-data-table__body--busy {
+    opacity: var(--loading-dim);
+    user-select: none;
+  }
+
+  /* Never a target: the rows are inert, and a wheel or a swipe over them
+     still scrolls the table. */
+  .c-data-table__busy {
+    position: absolute;
+    left: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* It holds the focus while a refresh makes the rows inert: not a control,
+     so no ring around the whole table. */
+  .c-data-table:focus {
+    outline: none;
   }
 
   .c-data-table__table {
@@ -1130,9 +1226,9 @@
     text-transform: uppercase;
     white-space: nowrap;
     vertical-align: bottom;
-    color: var(--table-head-fg, var(--fg-3));
+    color: var(--table-head-fg);
     background: var(--table-head-bg);
-    border-bottom: var(--bw-hair) solid var(--table-line, var(--border));
+    border-bottom: var(--bw-hair) solid var(--table-head-line);
   }
 
   .c-data-table--scrolls .c-data-table__head {
@@ -1143,7 +1239,7 @@
   }
 
   .c-data-table__head--sorted {
-    color: var(--table-sorted-fg, var(--primary));
+    color: var(--table-sorted-fg);
   }
 
   /* The whole heading is the button: a control that shows up on hover
@@ -1176,8 +1272,9 @@
     justify-content: center;
   }
 
+  /* Transparent: forced colours draw it, as they drop the shadow. */
   .c-data-table__sort:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--ring-out);
   }
 
@@ -1204,7 +1301,7 @@
   .c-data-table__cell {
     padding: var(--d-cell-py) var(--d-cell-px);
     vertical-align: middle;
-    border-top: var(--bw-hair) solid var(--table-line, var(--line));
+    border-top: var(--bw-hair) solid var(--table-line);
   }
 
   tbody:first-of-type > .c-data-table__row:first-child > .c-data-table__cell {
@@ -1213,7 +1310,7 @@
 
   .c-data-table__cell :deep(b),
   .c-data-table__cell :deep(strong) {
-    color: var(--fg-1);
+    color: var(--table-strong-fg);
   }
 
   .c-data-table__cell--left {
@@ -1239,11 +1336,11 @@
   }
 
   .c-data-table__cell.c-data-table__cell--number {
-    color: var(--fg-1);
+    color: var(--table-number-fg);
   }
 
   .c-data-table__cell.c-data-table__cell--id {
-    color: var(--table-id-fg, var(--fg-3));
+    color: var(--table-id-fg);
   }
 
   .c-data-table__cell--actions {
@@ -1272,8 +1369,37 @@
     outline: none;
   }
 
+  /* One ring round the row: each cell draws its top and bottom edge, the
+     first and the last cell the ends, so no edge runs between cells. */
   .c-data-table__row--clickable:focus-visible > .c-data-table__cell {
-    box-shadow: var(--ring-in);
+    --_ring-w: var(--focus-ring-width);
+    --_ring-c: var(--focus-ring-color);
+    --_ring-y:
+      inset 0 var(--_ring-w) var(--_ring-c),
+      inset 0 calc(-1 * var(--_ring-w)) var(--_ring-c);
+
+    box-shadow: var(--_ring-y);
+  }
+
+  .c-data-table__row--clickable:focus-visible
+    > .c-data-table__cell:first-child {
+    box-shadow:
+      var(--_ring-y),
+      inset var(--_ring-w) 0 var(--_ring-c);
+  }
+
+  .c-data-table__row--clickable:focus-visible > .c-data-table__cell:last-child {
+    box-shadow:
+      var(--_ring-y),
+      inset calc(-1 * var(--_ring-w)) 0 var(--_ring-c);
+  }
+
+  /* Forced colours drop the shadow: the row keeps a ring of its own. */
+  @media (forced-colors: active) {
+    .c-data-table__row--clickable:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
   }
 
   .c-data-table__row--clickable > .c-data-table__cell--actions:hover {
@@ -1287,7 +1413,7 @@
   .c-data-table__cell--sticky-end {
     position: sticky;
     z-index: 2;
-    background: var(--table-bg, var(--card-bg));
+    background: var(--table-bg);
   }
 
   .c-data-table__head.c-data-table__cell--sticky-start,
@@ -1314,7 +1440,7 @@
     position: sticky;
     left: 0;
     z-index: 2;
-    background: var(--table-bg, var(--card-bg));
+    background: var(--table-bg);
   }
 
   .c-data-table__head.c-data-table__lead--sticky {
@@ -1376,7 +1502,7 @@
   }
 
   .c-data-table__detail + .c-data-table__row > .c-data-table__cell {
-    border-top: var(--bw-hair) solid var(--table-line, var(--line));
+    border-top: var(--bw-hair) solid var(--table-line);
   }
 
   .c-data-table__cell--sticky-end {
@@ -1396,8 +1522,8 @@
   .c-data-table__row--clickable:hover > .c-data-table__cell--sticky-end {
     background: color-mix(
       in oklab,
-      var(--table-row-hover-solid, var(--fg-1)) 4%,
-      var(--table-bg, var(--card-bg))
+      var(--table-row-hover-solid) 4%,
+      var(--table-bg)
     );
   }
 

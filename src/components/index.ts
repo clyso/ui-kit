@@ -29,6 +29,7 @@ export { default as CInput } from './CInput/CInput.vue';
 export { default as CInputNumber } from './CInputNumber/CInputNumber.vue';
 export { default as CKbd } from './CKbd/CKbd.vue';
 export { default as CLayout } from './CLayout/CLayout.vue';
+export { default as CLoading } from './CLoading/CLoading.vue';
 export { default as CLogo } from './CLogo/CLogo.vue';
 export { default as CLogViewer } from './CLogViewer/CLogViewer.vue';
 export { default as CTree } from './CTree/CTree.vue';

@@ -21,6 +21,7 @@ export interface TreeContext {
   onRowClick: (node: TreeNode) => void;
   onChevronClick: (node: TreeNode) => void;
   onCheck: (node: TreeNode) => void;
+  onCheckClick: (node: TreeNode) => void;
   onFocus: (key: TreeKey) => void;
 }
 

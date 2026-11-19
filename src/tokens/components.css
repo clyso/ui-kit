@@ -272,6 +272,17 @@
   --spinner-duration: 2s;
   --spinner-duration-reduced: 3s;
 
+  /* ── Loading overlay ── */
+  --loading-gap: var(--space-2);
+  --loading-inset: var(--space-4);
+  --loading-indicator-pad: var(--space-2) var(--space-3);
+  /* In a block under 60 px tall. */
+  --loading-indicator-pad-sm: var(--space-1) var(--space-2);
+  --loading-label-weight: 600;
+  --loading-label-lh: var(--lh-snug);
+  --loading-fade: var(--dur-base);
+  /* The spinner stays in the middle of this much of a tall block. */
+  --loading-frame-max-h: 100vh;
   /* ── Slider ── */
   --slider-thumb: 14px;
   --slider-thumb-touch: 20px;
@@ -423,6 +434,13 @@
   --skeleton-border: none;
   --skeleton-radius: var(--radius-sm);
   --skeleton-gap: var(--space-2);
+  /* Loading overlay: content that is there but busy fades back (opacity),
+  --loading-dim: 0.45;
+  --loading-fg: var(--primary);
+  --loading-label-fg: var(--fg-1);
+  --loading-indicator-bg: color-mix(in srgb, var(--card-bg) 85%, transparent);
+  --loading-indicator-frame: none;
+  --loading-indicator-radius: var(--radius-md);
   --page-title-fg: var(--fg-1);
   --page-desc-fg: var(--fg-3);
 
@@ -1073,14 +1091,40 @@
   --result-illo-light: block;
   --result-meta-bg: initial;
   --result-meta-frame: initial;
-  --result-strong-fg: initial;
-  --result-text-fg: initial;
-  --result-title-fg: initial;
-  --table-fg: initial;
-  --table-head-fg: initial;
-  --table-id-fg: initial;
-  --table-line: initial;
-  --table-sorted-fg: initial;
+  --result-strong-fg: var(--fg-1);
+  --result-text-fg: var(--fg-2);
+  --result-title-fg: var(--fg-1);
+  --result-muted-fg: var(--fg-3);
+  --result-info: var(--info);
+  --result-error: var(--error);
+  --result-warning: var(--warning);
+  --result-success: var(--success);
+  --table-fg: var(--fg-2);
+  --table-head-fg: var(--fg-3);
+  --table-id-fg: var(--fg-3);
+  --table-line: var(--line);
+  --table-sorted-fg: var(--primary);
+  --table-bg: var(--card-bg);
+  --table-head-line: var(--border);
+  --table-strong-fg: var(--fg-1);
+  --table-number-fg: var(--fg-1);
+  --table-row-hover-solid: var(--fg-1);
+
+  /* Card, config provider, dialog, layout and search list colours. */
+  --card-fg: var(--fg-1);
+  --card-surface: var(--card-bg);
+  --card-meta-fg: var(--fg-3);
+  --card-text-fg: var(--fg-2);
+  --card-strip-title-fg: var(--fg-3);
+  --config-provider-fg: var(--fg-1);
+  --config-provider-bg: var(--bg);
+  --dialog-code-fg: var(--fg-1);
+  --layout-bg: var(--bg);
+  --layout-header-line: var(--border);
+  --layout-skip-fg: var(--on-accent);
+  --layout-skip-bg: var(--accent);
+  --search-list-icon-fg: var(--fg-3);
+  --search-list-meta-fg: var(--fg-3);
 }
 
 :root[data-theme='dark'],
@@ -1090,6 +1134,8 @@ body.color-scheme-dark,
 .pin-dark {
   --focus-ring-color: var(--clyso-lime);
   --notif-title-fg: #ffffff;
+  /* Loading overlay: light text on a dark ground stays legible longer as it
+  --loading-dim: 0.35;
   --notif-row-fg: #ffffff;
   --notif-rule: var(--bw-hair) solid var(--line);
   --notif-ic-warning-fg: var(--warning);
@@ -1661,6 +1707,13 @@ body.color-scheme-hc,
   --notif-row-press: var(--accent);
   /* On the yellow press, black words. */
   --notif-press-fg: #000000;
+  /* Loading overlay: no dimmed greys to read through, so the content fades
+  --loading-dim: 0.25;
+  --loading-fg: var(--accent);
+  --loading-label-fg: #ffffff;
+  --loading-indicator-bg: #000000;
+  --loading-indicator-frame: var(--bw-base) solid #ffffff;
+  --loading-indicator-radius: 0;
   --notif-rule: var(--bw-base) solid #ffffff;
   --notif-ic-border: var(--bw-base) solid currentColor;
   --notif-ic-success-bg: transparent;
@@ -1878,6 +1931,7 @@ body.color-scheme-hc,
   --table-fg: #ffffff;
   --table-id-fg: #ffffff;
   --table-line: #ffffff;
+  --table-head-line: #ffffff;
   --table-row-hover: rgba(255, 214, 10, 0.1);
   --table-sorted-fg: var(--accent);
   --table-seam-start: 1px 0 0 #ffffff;
