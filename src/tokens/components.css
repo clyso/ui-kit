@@ -316,6 +316,12 @@
   --avatar-fs-sm: var(--fs-tiny);
   --avatar-fs-md: var(--fs-xs);
   --avatar-fs-lg: var(--fs-sm);
+  /* Yes/no indicator. */
+  --bool-gap: var(--space-1);
+  --bool-icon-sm: var(--ico-sm);
+  --bool-icon-md: var(--ico-md);
+  --bool-fs-sm: var(--fs-xs);
+  --bool-fs-md: var(--fs-sm);
 }
 
 /*
@@ -642,6 +648,13 @@
   --avatar-square-radius: 28%;
   --avatar-hover-ring: 0 0 0 2px var(--line);
   --avatar-focus-ring: var(--ring-out);
+  /* Yes/no indicator: the word carries it, the icon's colour reinforces. */
+  --bool-yes-fg: var(--fg-1);
+  --bool-yes-icon: var(--success);
+  --bool-no-fg: var(--fg-1);
+  --bool-no-icon: var(--fg-3);
+  --bool-unknown-fg: var(--fg-3);
+  --bool-unknown-icon: var(--fg-3);
   --notif-list-max-h: 420px;
   --notif-title-fg: var(--fg-1);
   --notif-row-fg: var(--fg-1);
@@ -1742,6 +1755,11 @@ body.color-scheme-hc,
   --avatar-bg: #000000;
   --avatar-frame: var(--bw-base) solid #ffffff;
   --avatar-hover-ring: 0 0 0 2px var(--accent);
+  /* Yes/no: white words, the glyph tells yes from no. */
+  --bool-yes-icon: var(--accent);
+  --bool-no-icon: #ffffff;
+  --bool-unknown-fg: #ffffff;
+  --bool-unknown-icon: #ffffff;
   /* Loading overlay: no dimmed greys to read through, so the content fades
   --loading-dim: 0.25;
   --loading-fg: var(--accent);

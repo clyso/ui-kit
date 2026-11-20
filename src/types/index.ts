@@ -32,3 +32,4 @@ export * from './tree-select';
 export * from './upload';
 export * from './time';
 export * from './avatar';
+export * from './boolean';
