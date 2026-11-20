@@ -1,15 +1,20 @@
 <script setup lang="ts">
   import {
     computed,
+    inject,
     nextTick,
     onBeforeUpdate,
     ref,
     useId,
     useSlots,
+    warn,
     watch,
+    watchEffect,
   } from 'vue';
   import { provideField } from '../../composables/useField';
+  import type { FormRule } from '../../types/form';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
+  import { FORM_INJECTION_KEY } from '../CForm/formContext';
 
   interface Props {
     /** What the control is for, above it. Its `<label>` names the control. */
@@ -39,14 +44,27 @@
 
     /** Id of the control; one is made up when left out. */
     id?: string;
+
+    /**
+     * Inside a `CForm`: where the value sits in the form's `model`
+     * (`bucket`, or a path, `quota.size`). The form's rules for it apply,
+     * its message shows here (an `error` set on the field wins), and a
+     * change or a blur checks it. Outside a form it does nothing.
+     */
+    name?: string;
+
+    /** Inside a `CForm`: rules of this field alone, checked after the form's for its `name`. */
+    rules?: FormRule | FormRule[];
   }
 
   const props = withDefaults(defineProps<Props>(), {
     label: undefined,
     hint: undefined,
     error: undefined,
-    required: false,
+    required: undefined,
     id: undefined,
+    name: undefined,
+    rules: undefined,
   });
 
   defineSlots<{
@@ -64,6 +82,158 @@
      */
     'label-end'?: () => unknown;
   }>();
+
+  // ── In a form ──
+
+  const form = inject(FORM_INJECTION_KEY, undefined);
+  const root = ref<HTMLElement | null>(null);
+
+  const ownRules = computed<FormRule[]>(() => {
+    if (!props.rules) {
+      return [];
+    }
+
+    return Array.isArray(props.rules) ? props.rules : [props.rules];
+  });
+
+  const rules = computed(() =>
+    form && props.name
+      ? form.rulesOf(props.name, ownRules.value)
+      : ownRules.value,
+  );
+
+  // Left out, the asterisk shows when a rule of the field is `required`.
+  const isRequired = computed(
+    () => props.required ?? rules.value.some((rule) => rule.required),
+  );
+
+  // The control's own message about what it holds: text typed that it
+  // does not take.
+  const controlError = ref<string | undefined>(undefined);
+
+  // An error set on the field wins over the control's, the control's over
+  // the form's: the form's "required" does not hold while text is typed.
+  const shownError = computed(() => {
+    if (props.error !== undefined && props.error !== '') {
+      return props.error;
+    }
+
+    if (controlError.value) {
+      return controlError.value;
+    }
+
+    return form && props.name ? form.errors[props.name] : undefined;
+  });
+
+  // Only a field with a name is the form's: rules without one would check
+  // nothing on screen and could stop a submit unseen.
+  watchEffect(() => {
+    if (form && !props.name && ownRules.value.length) {
+      warn('CField: `rules` need a `name` to be checked by the form.');
+    }
+  });
+
+  // The user is working in this field: while the focus is in it, or in a
+  // list or a panel it opened (teleported, named by its `aria-controls`).
+  // A press counts too, for a control the browser does not focus on a
+  // click (a checkbox in Safari), but only until the click it makes is
+  // over: a press on the hint or the gap engages nothing after that.
+  const engaged = ref(false);
+
+  function ownsTarget(target: EventTarget | null): boolean {
+    const element = root.value;
+
+    if (!(target instanceof Node) || !element) {
+      return false;
+    }
+
+    if (element.contains(target)) {
+      return true;
+    }
+
+    return [...element.querySelectorAll('[aria-controls]')].some((control) =>
+      document
+        .getElementById(control.getAttribute('aria-controls') ?? '')
+        ?.contains(target),
+    );
+  }
+
+  if (form) {
+    watchEffect((onCleanup) => {
+      const name = props.name;
+
+      if (!name) {
+        return;
+      }
+
+      onCleanup(
+        form.register({
+          name: () => name,
+          rules: () => ownRules.value,
+          label: () => props.label,
+          element: () => root.value,
+          controlError: () => controlError.value,
+        }),
+      );
+    });
+
+    watch(
+      () => (props.name ? form.valueOf(props.name) : undefined),
+      () => {
+        if (props.name) {
+          form.onChange(props.name, engaged.value);
+        }
+      },
+      { deep: true },
+    );
+
+    // The control's message coming or going is a change of the field too.
+    watch(controlError, () => {
+      if (props.name) {
+        form.onChange(props.name, engaged.value);
+      }
+    });
+  }
+
+  function onFocusIn(): void {
+    engaged.value = true;
+  }
+
+  function onPointerDown(): void {
+    if (!form || !props.name) {
+      return;
+    }
+
+    engaged.value = true;
+    window.addEventListener(
+      'pointerup',
+      () => {
+        // After the click and the change it makes have been handled.
+        setTimeout(() => {
+          if (!ownsTarget(document.activeElement)) {
+            engaged.value = false;
+          }
+        });
+      },
+      { once: true, capture: true },
+    );
+  }
+
+  // Left, not moved inside: from the input to the select's clear button, or
+  // into the list it opened, is still the same field.
+  function onFocusOut(event: FocusEvent): void {
+    if (ownsTarget(event.relatedTarget)) {
+      return;
+    }
+
+    engaged.value = false;
+
+    if (form && props.name) {
+      form.onBlur(props.name);
+    }
+  }
+
+  // ── The field ──
 
   const slots = useSlots();
   const ownId = useId();
@@ -88,7 +258,7 @@
   // the label then names the group, which points back at it.
   const isGroup = ref(false);
 
-  const isInvalid = computed(() => !!props.error);
+  const isInvalid = computed(() => !!shownError.value);
   const hasHint = (): boolean =>
     !!props.hint || slots.hint !== undefined || hintSlot.value;
   const hasMessage = (): boolean => hasHint() || isInvalid.value;
@@ -105,7 +275,7 @@
 
       return hasHint() ? hintId.value : undefined;
     }),
-    isRequired: computed(() => props.required),
+    isRequired,
     labelId: computed(() => (hasLabel() ? labelId.value : undefined)),
     claimControlId: () => {
       if (controlIdTaken) {
@@ -122,6 +292,10 @@
     setGroup: (value) => {
       isGroup.value = value;
     },
+    setControlError: (value) => {
+      controlError.value = value || undefined;
+    },
+    formChecked: computed(() => !!form && !!props.name),
   });
 
   // A message coming or going slides the field open or shut. One replacing
@@ -131,7 +305,7 @@
   const messageHeight = ref<string | undefined>(undefined);
 
   watch(
-    () => [props.error, props.hint],
+    () => [shownError.value, props.hint],
     async () => {
       const element = message.value;
 
@@ -161,12 +335,40 @@
   function onMessageTransitionEnd(): void {
     messageHeight.value = undefined;
   }
+  // `<label for>` focuses only a native control. A select drawn as a
+  // combobox element (not an <input>) is focused from here, so a click on
+  // its label does what it does for every other control.
+  const LABELABLE = [
+    'INPUT',
+    'SELECT',
+    'TEXTAREA',
+    'BUTTON',
+    'METER',
+    'OUTPUT',
+    'PROGRESS',
+  ];
+
+  function onLabelClick(event: MouseEvent): void {
+    if (isGroup.value || (event.target as Element).closest('a, button')) {
+      return;
+    }
+
+    const control = document.getElementById(controlId.value);
+
+    if (control && !LABELABLE.includes(control.tagName)) {
+      control.focus();
+    }
+  }
 </script>
 
 <template>
   <div
+    ref="root"
     class="c-field"
     :class="{ 'c-field--error': isInvalid }"
+    @focusin="onFocusIn"
+    @pointerdown="onPointerDown"
+    @focusout="onFocusOut"
   >
     <div
       v-if="label || $slots.label || $slots['label-end']"
@@ -178,10 +380,11 @@
         :id="labelId"
         class="c-field__label"
         :for="isGroup ? undefined : controlId"
+        @click="onLabelClick"
       >
         <slot name="label">{{ label }}</slot>
         <span
-          v-if="required"
+          v-if="isRequired"
           class="c-field__required"
           aria-hidden="true"
           >*</span
@@ -228,7 +431,7 @@
             class="c-field__error"
           >
             <slot name="error">{{
-              typeof error === 'string' ? error : ''
+              typeof shownError === 'string' ? shownError : ''
             }}</slot>
           </span>
         </div>
@@ -300,9 +503,12 @@
     opacity: 0;
   }
 
+  /* A message of several lines (every file an upload zone turned down)
+     keeps them. */
   .c-field__error {
     display: block;
     color: var(--fld-error-fg);
+    white-space: pre-line;
   }
 
   /* A link in a message is part of the sentence: its colour, set apart by

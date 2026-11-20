@@ -1,50 +1,47 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
-  import { CButton, CField, CSelect, type SelectValue } from '../../../src';
+  import { reactive } from 'vue';
+  import {
+    CButton,
+    CForm,
+    CField,
+    CSelect,
+    type SelectValue,
+  } from '../../../src';
   import { CITIES } from '../select-data';
 
-  const city = ref<SelectValue | null>(null);
-  const tried = ref(false);
+  const model = reactive({ city: null as SelectValue | null });
 
-  const error = computed(() =>
-    tried.value && city.value === null
-      ? 'Choose where the data lives.'
-      : undefined,
-  );
+  const rules = {
+    city: { required: true, message: 'Choose where the data lives.' },
+  };
 </script>
 
 <template>
-  <form
+  <CForm
     class="region-field"
-    @submit.prevent="tried = true"
+    :model="model"
+    :rules="rules"
   >
     <CField
+      name="city"
       label="Data location"
       hint="The bucket’s data stays in this city."
-      :error="error"
-      required
     >
       <CSelect
-        v-model="city"
+        v-model="model.city"
         :options="CITIES"
         placeholder="Choose a city"
       />
     </CField>
 
-    <CButton type="submit">Create bucket</CButton>
-  </form>
+    <template #actions>
+      <CButton type="submit">Create bucket</CButton>
+    </template>
+  </CForm>
 </template>
 
 <style scoped>
   .region-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    align-items: flex-start;
     width: min(320px, 100%);
-  }
-
-  .region-field > :first-child {
-    align-self: stretch;
   }
 </style>

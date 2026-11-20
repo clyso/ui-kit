@@ -6,6 +6,7 @@
     provideChoiceGroup,
   } from '../../composables/useChoiceGroup';
   import type { ChoiceValue } from '../../types/choice';
+  import { useFormState } from '../../composables/useFormState';
 
   interface Props {
     /** Side by side, wrapping, instead of one under another. */
@@ -38,6 +39,9 @@
     name: undefined,
   });
 
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled } = useFormState(() => ({ disabled: props.disabled }));
+
   /** The values of the ticked boxes. */
   const model = defineModel<ChoiceValue[]>({ default: () => [] });
 
@@ -58,7 +62,7 @@
 
       model.value = checked ? [...others, value] : others;
     },
-    disabled: computed(() => props.disabled),
+    disabled: computed(() => isDisabled.value),
     invalid: isInvalid,
   });
 </script>
@@ -71,6 +75,7 @@
     :aria-labelledby="field.fieldLabelId.value"
     :aria-label="field.fieldLabelled.value ? undefined : label"
     :aria-describedby="field.fieldDescribedBy.value"
+    :aria-required="field.fieldRequired.value || undefined"
   >
     <slot></slot>
   </div>

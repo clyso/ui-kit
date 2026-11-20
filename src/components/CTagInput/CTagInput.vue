@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue';
+  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import CIcon from '../CIcon/CIcon.vue';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places and a test clicks.
@@ -40,6 +41,12 @@
       disabled?: boolean;
 
       /**
+       * Shown and focusable, but no tag can be added or taken out: tags the
+       * user may read and copy but not edit.
+       */
+      readonly?: boolean;
+
+      /**
        * A red frame and `aria-invalid`, for a tag input outside a `CField`.
        * Inside one, the field's `error` does this.
        */
@@ -65,12 +72,22 @@
       clearable: false,
       size: 'md',
       disabled: false,
+      readonly: false,
       invalid: false,
       label: undefined,
       removeLabel: 'Remove',
       clearLabel: 'Clear',
     },
   );
+
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+    readonly: props.readonly,
+  }));
+  // Read-only (in a read-only form): the tags show and the field takes the
+  // focus, but nothing is added or taken out.
+  const isLocked = computed(() => isDisabled.value || isReadonly.value);
 
   /** The tags, in the order they were added. */
   const model = defineModel<string[]>({ default: () => [] });
@@ -101,6 +118,8 @@
     fieldDescribedBy,
     fieldRequired,
     fieldLabelled,
+    fieldFormChecked,
+    reportError,
   } = useFieldControl();
 
   const input = ref<HTMLInputElement | null>(null);
@@ -119,7 +138,7 @@
     () => props.max !== undefined && model.value.length >= props.max,
   );
   const showsClear = computed(
-    () => props.clearable && !props.disabled && model.value.length > 0,
+    () => props.clearable && !isLocked.value && model.value.length > 0,
   );
   const shownPlaceholder = computed(() =>
     model.value.length > 0 ? undefined : props.placeholder,
@@ -203,6 +222,61 @@
     recheck();
   });
 
+  // Text typed and not yet a tag is not lost when the form around the field
+  // is sent: it goes in first. Refused, it stops the send, and the field
+  // shows why. Outside a form nothing of this happens.
+  const refusedOnSubmit = ref(false);
+
+  watch(error, (message) => {
+    if (!refusedOnSubmit.value) {
+      return;
+    }
+
+    if (!message) {
+      refusedOnSubmit.value = false;
+    }
+
+    reportError(message || undefined);
+  });
+
+  // On the document, in capture: before the form's own `submit` listeners
+  // (a `CForm`'s check, the page's save) see the values.
+  function onFormSubmit(event: Event): void {
+    const form = input.value?.form;
+
+    if (
+      !form ||
+      event.target !== form ||
+      isLocked.value ||
+      text.value.trim() === ''
+    ) {
+      return;
+    }
+
+    commit();
+
+    if (!error.value) {
+      return;
+    }
+
+    refusedOnSubmit.value = true;
+    // At once: a `CForm` checks the field next, in this same event.
+    reportError(error.value);
+
+    // A `CForm` counts the message as the field's error: it stops the send
+    // and moves the focus itself, with its other fields checked too.
+    if (!fieldFormChecked.value) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      input.value?.focus();
+    }
+  }
+
+  onMounted(() => document.addEventListener('submit', onFormSubmit, true));
+  onBeforeUnmount(() =>
+    document.removeEventListener('submit', onFormSubmit, true),
+  );
+
   // ← walks back into the tags, → forward and out to the text; Backspace
   // or Delete takes the tag under the cursor. True when the key was used.
   function onCursorKey(event: KeyboardEvent, at: number): boolean {
@@ -251,7 +325,7 @@
 
   function onKeydown(event: KeyboardEvent): void {
     // Enter belongs to an IME while a word is composed.
-    if (event.isComposing || event.keyCode === 229) {
+    if (isReadonly.value || event.isComposing || event.keyCode === 229) {
       return;
     }
 
@@ -288,7 +362,7 @@
   function onBoxPointerDown(event: PointerEvent): void {
     const target = event.target as Element;
 
-    if (props.disabled) {
+    if (isLocked.value) {
       return;
     }
 
@@ -331,7 +405,7 @@
       `c-tag-input--${size}`,
       {
         'c-tag-input--invalid': isInvalid,
-        'c-tag-input--disabled': disabled,
+        'c-tag-input--disabled': isDisabled,
       },
     ]"
     @pointerdown="onBoxPointerDown"
@@ -353,7 +427,7 @@
           >
         </span>
         <button
-          v-if="!disabled"
+          v-if="!isLocked"
           type="button"
           class="c-tag-input__remove"
           tabindex="-1"
@@ -377,8 +451,9 @@
         :aria-label="fieldLabelled ? undefined : label"
         :value="text"
         :placeholder="shownPlaceholder"
-        :disabled="disabled"
-        :readonly="isFull"
+        :disabled="isDisabled"
+        :readonly="isFull || isReadonly"
+        :aria-readonly="isReadonly || undefined"
         :style="{ width: inputWidth }"
         @input="onInput"
         @keydown="onKeydown"

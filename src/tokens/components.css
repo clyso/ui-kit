@@ -1013,6 +1013,9 @@
   --radio-error-dot: #ffffff;
   --choice-error-border-style: solid;
   --choice-error-border-width: var(--choice-border-width);
+  /* A ring round a ticked box or an "on" switch in error, where the fill
+  --choice-error-on-outline: none;
+  --choice-error-on-outline-offset: 2px;
   --choice-hover-ring: none;
   --choice-disabled-fg: var(--fg-disabled);
   --choice-disabled-border-style: solid;
@@ -2045,6 +2048,8 @@ body.color-scheme-hc,
   --choice-error-border-style: double;
   --choice-error-border-width: 3px;
   --choice-error-mark: var(--on-accent);
+  /* A ticked box and an "on" switch are filled with the one yellow, so a
+  --choice-error-on-outline: var(--bw-base) solid var(--choice-error);
   --choice-disabled-border-style: dashed;
   --choice-disabled-on-bg: transparent;
   --choice-disabled-mark: var(--fg-disabled);

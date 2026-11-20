@@ -7,6 +7,7 @@
     useChoiceGroup,
   } from '../../composables/useChoiceGroup';
   import type { ChoiceValue } from '../../types/choice';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes go to the <input>: `name`, `data-testid`, `title`. A class
   // and a style go to the label, which is what a layout places.
@@ -50,6 +51,19 @@
     label: undefined,
   });
 
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled: ownDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+  }));
+
+  // Read-only (in a read-only form): the click that would change it is
+  // refused, so the browser keeps the old state; it stays focusable.
+  function refuseInReadonly(event: Event): void {
+    if (isReadonly.value) {
+      event.preventDefault();
+    }
+  }
+
   /** Ticked or not, outside a group. Inside one, the group holds the list. */
   const model = defineModel<boolean>({ default: false });
 
@@ -71,7 +85,9 @@
       ? group.isChecked(props.value)
       : model.value,
   );
-  const isDisabled = computed(() => props.disabled || !!group?.disabled.value);
+  const isDisabled = computed(
+    () => ownDisabled.value || !!group?.disabled.value,
+  );
   const isInvalid = computed(
     () => props.invalid || !!group?.invalid.value || field.fieldInvalid.value,
   );
@@ -143,6 +159,8 @@
         (hasText() ? undefined : label) ??
         ($attrs['aria-label'] as string | undefined)
       "
+      :aria-readonly="isReadonly || undefined"
+      @click="refuseInReadonly"
       @change="onChange"
     />
 
@@ -259,6 +277,9 @@
   .c-checkbox--invalid.c-checkbox--indeterminate .c-checkbox__box {
     --_bg: var(--choice-error);
     --_mark: var(--choice-error-mark);
+
+    outline: var(--choice-error-on-outline);
+    outline-offset: var(--choice-error-on-outline-offset);
   }
 
   /* Disabled stays legible: a ticked box that cannot change still reads as

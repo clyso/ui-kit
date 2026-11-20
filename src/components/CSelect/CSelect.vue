@@ -12,6 +12,7 @@
   import CIcon from '../CIcon/CIcon.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places and a test clicks; the list is teleported to the body.
@@ -73,6 +74,12 @@
       disabled?: boolean;
 
       /**
+       * Shown and focusable, but cannot be opened or changed: a value the
+       * user may read and copy but not edit.
+       */
+      readonly?: boolean;
+
+      /**
        * A red frame and `aria-invalid`, for a select outside a `CField`.
        * Inside one, the field's `error` does this.
        */
@@ -100,12 +107,22 @@
       loading: false,
       size: 'md',
       disabled: false,
+      readonly: false,
       invalid: false,
       label: undefined,
       clearLabel: 'Clear',
       removeLabel: 'Remove',
     },
   );
+
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+    readonly: props.readonly,
+  }));
+  // Read-only (in a read-only form): drawn as usual and focusable, but it
+  // neither opens nor clears.
+  const isLocked = computed(() => isDisabled.value || isReadonly.value);
 
   /** The picked value or `null`; with `multiple`, an array of them. */
   const model = defineModel<T>();
@@ -353,7 +370,7 @@
   );
 
   const showsClear = computed(
-    () => props.clearable && !props.disabled && values.value.length > 0,
+    () => props.clearable && !isLocked.value && values.value.length > 0,
   );
 
   // ── The list's place ──
@@ -379,7 +396,7 @@
   // ── Opening and closing ──
 
   function open(start: 'selected' | 'first' | 'last' = 'selected'): void {
-    if (props.disabled || isOpen.value) {
+    if (isLocked.value || isOpen.value) {
       return;
     }
 
@@ -566,7 +583,7 @@
 
   function onKeydown(event: KeyboardEvent): void {
     // Enter and the arrows belong to an IME while a word is composed.
-    if (props.disabled || event.isComposing || event.keyCode === 229) {
+    if (isLocked.value || event.isComposing || event.keyCode === 229) {
       return;
     }
 
@@ -714,7 +731,7 @@
   function onBoxPointerDown(event: PointerEvent): void {
     const target = event.target as HTMLElement;
 
-    if (props.disabled || event.button !== 0 || target.closest('button')) {
+    if (isLocked.value || event.button !== 0 || target.closest('button')) {
       return;
     }
 
@@ -760,7 +777,7 @@
       {
         'c-select--open': isOpen,
         'c-select--invalid': isInvalid,
-        'c-select--disabled': disabled,
+        'c-select--disabled': isDisabled,
         'c-select--clearable': showsClear,
         'c-select--multiple': multiple,
         'c-select--one-line': multiple && maxTagCount !== undefined,
@@ -781,7 +798,7 @@
       >
         <span class="c-select__token-text">{{ token.label }}</span>
         <button
-          v-if="!disabled"
+          v-if="!isLocked"
           type="button"
           class="c-select__token-remove"
           tabindex="-1"
@@ -824,7 +841,9 @@
         :aria-label="fieldLabelled ? undefined : label"
         :value="shownText"
         :placeholder="shownPlaceholder"
-        :disabled="disabled"
+        :disabled="isDisabled"
+        :readonly="isReadonly || undefined"
+        :aria-readonly="isReadonly || undefined"
         :style="{ width: filterWidth }"
         @input="onFilterInput"
         @keydown="onKeydown"
@@ -850,7 +869,9 @@
       :aria-label="fieldLabelled ? undefined : label"
       :value="shownText"
       :placeholder="shownPlaceholder"
-      :disabled="disabled"
+      :disabled="isDisabled"
+      :readonly="isReadonly || undefined"
+      :aria-readonly="isReadonly || undefined"
       @input="onFilterInput"
       @keydown="onKeydown"
     />
@@ -862,13 +883,14 @@
       class="c-select__control c-select__value"
       role="combobox"
       aria-haspopup="listbox"
-      :tabindex="disabled ? undefined : 0"
+      :tabindex="isDisabled ? undefined : 0"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? listId : undefined"
       :aria-activedescendant="active ? optionId(active) : undefined"
       :aria-invalid="isInvalid || undefined"
       :aria-required="fieldRequired || undefined"
-      :aria-disabled="disabled || undefined"
+      :aria-disabled="isDisabled || undefined"
+      :aria-readonly="isReadonly || undefined"
       :aria-describedby="fieldDescribedBy"
       :aria-labelledby="fieldId ? fieldLabelId : undefined"
       :aria-label="fieldLabelled ? undefined : label"

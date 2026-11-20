@@ -8,6 +8,7 @@
     watch,
   } from 'vue';
   import { joinIds, useFieldControl } from '../../composables/useField';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes go to the <textarea> itself: `maxlength`, `name`, `autofocus`.
   defineOptions({ inheritAttrs: false });
@@ -51,6 +52,12 @@
     invalid: false,
     label: undefined,
   });
+
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+    readonly: props.readonly,
+  }));
 
   /** The text in the field. */
   const model = defineModel<string>({ default: '' });
@@ -134,7 +141,7 @@
 
   watch(model, () => nextTick(fit));
   watch(
-    () => [isInvalid.value, props.disabled],
+    () => [isInvalid.value, isDisabled.value],
     () => nextTick(fit),
   );
 
@@ -185,8 +192,8 @@
     :value="model"
     :rows="rows"
     :placeholder="placeholder"
-    :readonly="readonly"
-    :disabled="disabled"
+    :readonly="isReadonly"
+    :disabled="isDisabled"
     :spellcheck="mono ? false : undefined"
     :required="fieldRequired || ($attrs.required as boolean | undefined)"
     :aria-invalid="isInvalid || undefined"

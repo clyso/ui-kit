@@ -1,32 +1,29 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
-  import { CButton, CField, CDateTimePicker } from '../../../src';
+  import { reactive } from 'vue';
+  import { CButton, CDateTimePicker, CForm, CField } from '../../../src';
 
-  const start = ref<string | null>(null);
-  const tried = ref(false);
+  const model = reactive({ start: null as string | null });
+
+  const rules = {
+    start: { required: true, message: 'Pick when the window opens.' },
+  };
 
   const today = new Date().toISOString().slice(0, 10);
-
-  const error = computed(() =>
-    tried.value && start.value === null
-      ? 'Pick when the window opens.'
-      : undefined,
-  );
 </script>
 
 <template>
-  <form
+  <CForm
     class="date-maintenance"
-    @submit.prevent="tried = true"
+    :model="model"
+    :rules="rules"
   >
     <CField
+      name="start"
       label="Maintenance window opens (UTC)"
       hint="From today on, never on a weekend."
-      :error="error"
-      required
     >
       <CDateTimePicker
-        v-model="start"
+        v-model="model.start"
         type="datetime"
         :min="`${today}T00:00`"
         :disabled-date="
@@ -35,25 +32,23 @@
       />
     </CField>
 
-    <CButton type="submit">Schedule</CButton>
-    <span class="date-maintenance__value">v-model: {{ start ?? 'null' }}</span>
-  </form>
+    <template #actions>
+      <span class="date-maintenance__value"
+        >v-model: {{ model.start ?? 'null' }}</span
+      >
+      <CButton type="submit">Schedule</CButton>
+    </template>
+  </CForm>
 </template>
 
 <style scoped>
   .date-maintenance {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    align-items: flex-start;
     width: min(320px, 100%);
   }
 
-  .date-maintenance > :first-child {
-    align-self: stretch;
-  }
-
   .date-maintenance__value {
+    align-self: center;
+    margin-right: auto;
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
     color: var(--fg-3);

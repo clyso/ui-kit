@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useId, watch } from 'vue';
+  import { computed, nextTick, ref, useId, watch, watchEffect } from 'vue';
+  import { useCloseWhenBusy } from '../CLoading/busy';
   import { useFieldControl } from '../../composables/useField';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
@@ -25,6 +26,7 @@
     type Month,
   } from './calendar';
   import { createFormat, localePattern } from './format';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places; the panel is teleported to the body.
@@ -104,6 +106,14 @@
        */
       invalid?: boolean;
 
+      /**
+       * Inside a `CField`: the message for typed text the picker does not
+       * take (not a date, outside `min` and `max`, a `disabledDate`). It
+       * stands in place of the field's other message until the text is put
+       * right, and a `CForm` is not sent while it shows.
+       */
+      invalidText?: string;
+
       /** Accessible name for a picker with no visible label. */
       label?: string;
 
@@ -127,10 +137,16 @@
       size: 'md',
       disabled: false,
       invalid: false,
+      invalidText: 'Not a date this field takes.',
       label: undefined,
       labels: () => ({}),
     },
   );
+
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+  }));
 
   /**
    * The value as ISO text, or `null`: `2026-09-24`, `14:00` or
@@ -183,6 +199,7 @@
     fieldDescribedBy,
     fieldRequired,
     fieldLabelId,
+    reportError,
   } = useFieldControl({
     claimId: props.type === 'daterange' || props.type === 'datetimerange',
   });
@@ -593,9 +610,13 @@
     const kind = event.inputType;
 
     // A word being composed (an IME) is left to the browser and fitted after.
+    // Enter is followed by an `insertLineBreak` that changes nothing in a
+    // one-line field: taken as typing, it would open the panel it closed.
     if (
       !edit ||
       kind === 'insertCompositionText' ||
+      kind === 'insertLineBreak' ||
+      kind === 'insertParagraph' ||
       kind.startsWith('history')
     ) {
       return;
@@ -798,7 +819,8 @@
   }
 
   function open(withKeyboard: boolean, half?: 'start' | 'end'): void {
-    if (props.disabled) {
+    // Read-only (in a read-only form): the value shows, the panel does not.
+    if (isDisabled.value || isReadonly.value) {
       return;
     }
 
@@ -850,6 +872,14 @@
       focusField();
     }
   }
+
+  // The panel is teleported, so it does not turn inert with a busy block
+  // round the field (CLoading, a refreshing table): it closes instead.
+  useCloseWhenBusy(
+    box,
+    () => isOpen.value,
+    () => close(panel.value?.contains(document.activeElement) ?? false),
+  );
 
   function settle(value: string | DateTimeRange | null): void {
     model.value = value;
@@ -981,7 +1011,7 @@
   function onBoxClick(event: MouseEvent): void {
     const target = event.target as Element;
 
-    if (props.disabled || target.closest('button')) {
+    if (isDisabled.value || isReadonly.value || target.closest('button')) {
       return;
     }
 
@@ -1033,6 +1063,12 @@
   const isInvalid = computed(
     () => props.invalid || fieldInvalid.value || typedWrong.value,
   );
+
+  // Text the picker refuses tells the field why, in place of its other
+  // message ("required" would be wrong: something is typed).
+  watchEffect(() => {
+    reportError(typedWrong.value ? props.invalidText : undefined);
+  });
 
   // ── The calendars ──
 
@@ -1747,7 +1783,7 @@
         {
           'c-dtp__range--time': base === 'datetime',
           'c-dtp__range--invalid': isInvalid,
-          'c-dtp__range--disabled': disabled,
+          'c-dtp__range--disabled': isDisabled,
         },
       ]"
       role="group"
@@ -1791,8 +1827,9 @@
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
         :aria-controls="isOpen ? panelId : undefined"
-        :disabled="disabled"
-        :readonly="inputReadOnly"
+        :disabled="isDisabled"
+        :readonly="inputReadOnly || isReadonly"
+        :aria-readonly="isReadonly || undefined"
         @input="onTypeHalf('start', $event)"
         @beforeinput="
           onMaskBeforeInput($event, (value) => applyHalf('start', value))
@@ -1843,8 +1880,9 @@
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
         :aria-controls="isOpen ? panelId : undefined"
-        :disabled="disabled"
-        :readonly="inputReadOnly"
+        :disabled="isDisabled"
+        :readonly="inputReadOnly || isReadonly"
+        :aria-readonly="isReadonly || undefined"
         @input="onTypeHalf('end', $event)"
         @beforeinput="
           onMaskBeforeInput($event, (value) => applyHalf('end', value))
@@ -1873,7 +1911,7 @@
       >
       <!-- Kept in place while empty, so the field does not narrow. -->
       <button
-        v-if="clearable && !disabled"
+        v-if="clearable && !isDisabled && !isReadonly"
         type="button"
         class="c-dtp__clear"
         :class="{ 'c-dtp__clear--idle': !hasValue }"
@@ -1892,7 +1930,7 @@
       :model-value="typed"
       :icon="hasDays ? 'calendar' : 'clock'"
       :size="size"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :invalid="invalid || typedWrong"
       :label="label"
       :placeholder="placeholderText"
@@ -1911,7 +1949,13 @@
     >
       <!-- A read-only CInput drops its own clear button; the picker still clears. -->
       <template
-        v-if="inputReadOnly && clearable && typed !== '' && !disabled"
+        v-if="
+          inputReadOnly &&
+          clearable &&
+          typed !== '' &&
+          !isDisabled &&
+          !isReadonly
+        "
         #actions
       >
         <button
@@ -2463,7 +2507,7 @@
   /* The half the next press sets: an accent underline, so the missing end
      shows at a glance. */
   .c-dtp__half--active {
-    box-shadow: inset 0 -2px 0 var(--accent);
+    box-shadow: inset 0 -2px 0 var(--picker-half-mark);
   }
 
   .c-dtp__range-sep {
@@ -2525,7 +2569,7 @@
     overscroll-behavior: contain;
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
-    color: var(--fg-1);
+    color: var(--picker-fg);
     background: var(--dropdown-bg);
     border: var(--dropdown-border);
     border-radius: var(--dropdown-radius);
@@ -2567,7 +2611,7 @@
     padding: 0;
     margin: 0;
     font: inherit;
-    color: var(--fg-1);
+    color: var(--picker-fg);
     cursor: pointer;
     background: transparent;
     border: 0;
@@ -2586,7 +2630,7 @@
     place-items: center;
     width: var(--_nav);
     height: var(--_nav);
-    color: var(--fg-2);
+    color: var(--picker-nav-fg);
   }
 
   span.c-dtp__nav {
@@ -2906,7 +2950,7 @@
     padding: 0 4px;
     font-size: var(--fs-sm);
     font-variant-numeric: tabular-nums;
-    color: var(--fg-3);
+    color: var(--picker-note-fg);
     white-space: nowrap;
   }
 
@@ -2920,7 +2964,7 @@
   .c-dtp__times-label {
     padding-left: 4px;
     font-size: var(--fs-sm);
-    color: var(--fg-2);
+    color: var(--picker-label-fg);
   }
 
   .c-dtp__time-field {

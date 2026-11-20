@@ -2,6 +2,7 @@
   import { computed, nextTick, useSlots, type StyleValue } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import { joinIds, useFieldControl } from '../../composables/useField';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes go to the <input>: `name`, `data-testid`, `title`. A class
   // and a style go to the label, which is what a layout places.
@@ -26,6 +27,19 @@
     invalid: false,
     label: undefined,
   });
+
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+  }));
+
+  // Read-only (in a read-only form): the click that would change it is
+  // refused, so the browser keeps the old state; it stays focusable.
+  function refuseInReadonly(event: Event): void {
+    if (isReadonly.value) {
+      event.preventDefault();
+    }
+  }
 
   /**
    * On or off. A switch takes effect at once; a choice applied by a Save
@@ -70,7 +84,7 @@
       $attrs.class,
       {
         'c-switch--on': model,
-        'c-switch--disabled': disabled,
+        'c-switch--disabled': isDisabled,
         'c-switch--invalid': isInvalid,
       },
     ]"
@@ -85,7 +99,7 @@
       role="switch"
       :checked="model"
       :aria-checked="model"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :required="
         field.fieldRequired.value || ($attrs.required as boolean | undefined)
       "
@@ -97,6 +111,8 @@
         (hasText() ? undefined : label) ??
         ($attrs['aria-label'] as string | undefined)
       "
+      :aria-readonly="isReadonly || undefined"
+      @click="refuseInReadonly"
       @change="onChange"
     />
 
@@ -195,6 +211,9 @@
   .c-switch--invalid.c-switch--on .c-switch__track {
     --_track: var(--switch-error-on-track);
     --_ring: none;
+
+    outline: var(--choice-error-on-outline);
+    outline-offset: var(--choice-error-on-outline-offset);
   }
 
   .c-switch--disabled {

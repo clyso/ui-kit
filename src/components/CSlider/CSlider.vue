@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, ref, useId } from 'vue';
   import { useFieldControl } from '../../composables/useField';
+  import { useFormState } from '../../composables/useFormState';
 
   interface Props {
     /** The smallest value, at the track's start. */
@@ -80,6 +81,11 @@
     startLabel: 'minimum',
     endLabel: 'maximum',
   });
+
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+  }));
 
   /**
    * The value: a number, or `[from, to]` with `range`. It follows the
@@ -296,7 +302,8 @@
   }
 
   function onPointerDown(event: PointerEvent): void {
-    if (props.disabled || event.button !== 0) {
+    // Read-only (in a read-only form): the thumbs take the focus, not a move.
+    if (isDisabled.value || isReadonly.value || event.button !== 0) {
       return;
     }
 
@@ -370,6 +377,10 @@
   }
 
   function onKeydown(index: number, event: KeyboardEvent): void {
+    if (isReadonly.value) {
+      return;
+    }
+
     const value = values.value[index]!;
     const big = step.value * 10;
     let next: number | null = null;
@@ -454,7 +465,7 @@
     :class="{
       'c-slider--range': range,
       'c-slider--touch': size === 'touch',
-      'c-slider--disabled': disabled,
+      'c-slider--disabled': isDisabled,
       'c-slider--invalid': isInvalid,
       'c-slider--dragging': dragging !== null,
       'c-slider--with-end': !!$slots.end,
@@ -487,10 +498,11 @@
             'c-slider__thumb--active': index === active,
           }"
           :data-index="index"
-          :disabled="disabled"
+          :disabled="isDisabled"
           :aria-valuemin="thumbBounds(index).min"
           :aria-valuemax="thumbBounds(index).max"
           :aria-valuenow="value"
+          :aria-readonly="isReadonly || undefined"
           :aria-valuetext="format ? format(value) : undefined"
           aria-orientation="horizontal"
           :aria-invalid="isInvalid || undefined"

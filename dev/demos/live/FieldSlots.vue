@@ -17,7 +17,7 @@
 
       <template #hint>
         Set to <code>0</code> for no limit. See
-        <a href="#/CField">how quotas are counted</a>.
+        <a href="/CField">how quotas are counted</a>.
       </template>
     </CField>
 

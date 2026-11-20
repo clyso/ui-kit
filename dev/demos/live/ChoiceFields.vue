@@ -1,45 +1,51 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
+  import { reactive } from 'vue';
   import {
     CButton,
     CCheckbox,
+    CForm,
     CField,
     CRadio,
     CRadioGroup,
     CSwitch,
     type ChoiceValue,
+    type FormRules,
   } from '../../../src';
 
-  const mode = ref<ChoiceValue | null>('sync');
-  const confirmed = ref(false);
-  const versioning = ref(true);
-  const tried = ref(false);
+  const model = reactive({
+    mode: 'sync' as ChoiceValue | null,
+    confirmed: false,
+    versioning: true,
+  });
 
-  const modeError = computed(() =>
-    tried.value && mode.value === 'sync'
-      ? 'Sync is unavailable between these two zones.'
-      : undefined,
-  );
-  const confirmError = computed(() =>
-    tried.value && !confirmed.value
-      ? 'You must confirm before the migration can start.'
-      : undefined,
-  );
+  const rules: FormRules = {
+    mode: {
+      required: true,
+      validator: (value) =>
+        value === 'sync'
+          ? 'Sync is unavailable between these two zones.'
+          : undefined,
+    },
+    confirmed: {
+      validator: (value) =>
+        value ? undefined : 'You must confirm before the migration can start.',
+    },
+  };
 </script>
 
 <template>
-  <form
+  <CForm
     class="choice-fields"
-    @submit.prevent="tried = true"
+    :model="model"
+    :rules="rules"
   >
     <CField
+      name="mode"
       label="Replication mode"
       hint="Async is safe across regions. Sync needs under 5 ms between zones."
-      :error="modeError"
-      required
     >
       <CRadioGroup
-        v-model="mode"
+        v-model="model.mode"
         row
       >
         <CRadio value="async">Async</CRadio>
@@ -49,33 +55,33 @@
     </CField>
 
     <CField
+      name="confirmed"
       hint="The source zone is removed once the cutover completes."
-      :error="confirmError"
     >
-      <CCheckbox v-model="confirmed">
+      <CCheckbox v-model="model.confirmed">
         I understand this deletes the source zone
       </CCheckbox>
     </CField>
 
     <CField hint="Takes effect immediately — no Save.">
-      <CSwitch v-model="versioning">Keep previous object versions</CSwitch>
+      <CSwitch v-model="model.versioning"
+        >Keep previous object versions</CSwitch
+      >
     </CField>
 
-    <CButton
-      type="submit"
-      variant="primary"
-    >
-      Start migration
-    </CButton>
-  </form>
+    <template #actions>
+      <CButton
+        type="submit"
+        variant="primary"
+      >
+        Start migration
+      </CButton>
+    </template>
+  </CForm>
 </template>
 
 <style scoped>
   .choice-fields {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-    align-items: flex-start;
     width: min(420px, 100%);
   }
 </style>

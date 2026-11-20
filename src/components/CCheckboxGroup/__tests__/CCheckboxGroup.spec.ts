@@ -87,3 +87,27 @@ describe('CCheckboxGroup', () => {
     ]);
   });
 });
+
+describe('CCheckboxGroup required', () => {
+  it('announces a required field on the group, as a radio group does', () => {
+    const wrapper = mount(CField, {
+      props: { label: 'Clusters', required: true },
+      slots: {
+        default: () =>
+          h(CCheckboxGroup, { modelValue: [] }, () => [
+            h(CCheckbox, { value: 'a' }, () => 'a'),
+          ]),
+      },
+    });
+
+    expect(wrapper.get('[role="group"]').attributes('aria-required')).toBe(
+      'true',
+    );
+  });
+
+  it('says nothing of required outside a required field', () => {
+    expect(
+      group([]).get('[role="group"]').attributes('aria-required'),
+    ).toBeUndefined();
+  });
+});

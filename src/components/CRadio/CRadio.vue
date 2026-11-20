@@ -6,6 +6,7 @@
     useChoiceGroup,
   } from '../../composables/useChoiceGroup';
   import type { ChoiceValue } from '../../types/choice';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes go to the <input>: `data-testid`, `title`. A class and a
   // style go to the label, which is what a layout places.
@@ -27,6 +28,19 @@
     label: undefined,
   });
 
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled: ownDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+  }));
+
+  // Read-only (in a read-only form): the click that would change it is
+  // refused, so the browser keeps the old state; it stays focusable.
+  function refuseInReadonly(event: Event): void {
+    if (isReadonly.value) {
+      event.preventDefault();
+    }
+  }
+
   defineSlots<{
     /** The text beside the circle. Clicking it chooses the radio too. */
     default?: () => unknown;
@@ -38,7 +52,9 @@
   const group = useChoiceGroup(RADIO_GROUP_KEY);
 
   const checked = computed(() => !!group?.isChecked(props.value));
-  const isDisabled = computed(() => props.disabled || !!group?.disabled.value);
+  const isDisabled = computed(
+    () => ownDisabled.value || !!group?.disabled.value,
+  );
   const isInvalid = computed(() => !!group?.invalid.value);
 
   const input = ref<HTMLInputElement | null>(null);
@@ -93,6 +109,7 @@
         (hasText() ? undefined : label) ??
         ($attrs['aria-label'] as string | undefined)
       "
+      @click="refuseInReadonly"
       @change="onChange"
     />
 

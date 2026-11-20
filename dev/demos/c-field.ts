@@ -83,7 +83,7 @@ export const cFieldDemo: ComponentDemo = {
             error: {
               render: () => [
                 'A cluster with this name exists. ',
-                h('a', { href: '#/CField' }, 'Open it'),
+                h('a', { href: '/CField' }, 'Open it'),
               ],
               code: 'A cluster with this name exists. <RouterLink to="/clusters/mcb-prod">Open it</RouterLink>',
             },

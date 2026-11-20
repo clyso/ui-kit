@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, ref, watch } from 'vue';
+  import CIcon from '../CIcon/CIcon.vue';
   import CInput from '../CInput/CInput.vue';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes go to the <input>, a class and a style to the box, as CInput
   // does.
@@ -80,6 +82,12 @@
     increaseLabel: 'Increase',
   });
 
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+    readonly: props.readonly,
+  }));
+
   /** The number, or `null` while the field is empty. */
   const model = defineModel<number | null>({ default: null });
 
@@ -102,7 +110,7 @@
   const text = ref(format(model.value));
   const focused = ref(false);
 
-  const isEditable = computed(() => !props.disabled && !props.readonly);
+  const isEditable = computed(() => !isDisabled.value && !isReadonly.value);
   const stepSize = computed(() => Math.abs(props.step) || 1);
 
   // Counted from the exponent too: String(1e-7) is "1e-7", with no point.
@@ -205,17 +213,23 @@
     }
   }
 
-  /** Settles what was typed: clamped, rounded, or back to the last value. */
+  /**
+   * Settles what was typed: clamped, rounded, or back to the last value.
+   * Returns what it settled on: `model.value` still reads the parent's old
+   * value until the parent renders again.
+   */
   function commit(): number | null {
     const value = parse(text.value);
+    const settled =
+      value === undefined
+        ? model.value
+        : value === null
+          ? null
+          : round(clamp(value));
 
-    if (value === undefined) {
-      set(model.value);
-    } else {
-      set(value === null ? null : round(clamp(value)));
-    }
+    set(settled);
 
-    return model.value;
+    return settled;
   }
 
   // An empty field steps to the value nearest zero that is allowed.
@@ -395,8 +409,8 @@
     :size="size"
     :placeholder="placeholder"
     :clearable="clearable"
-    :readonly="readonly"
-    :disabled="disabled"
+    :readonly="isReadonly"
+    :disabled="isDisabled"
     :invalid="invalid"
     :label="label"
     :clear-label="clearLabel"
@@ -420,7 +434,7 @@
 
     <!-- A readonly value cannot change, so it has nothing to step. -->
     <template
-      v-if="!readonly"
+      v-if="!isReadonly"
       #actions
     >
       <button
@@ -436,12 +450,7 @@
         @pointercancel="cancelPress"
         @click="onButtonClick(-1)"
       >
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d="M5 12h14" />
-        </svg>
+        <CIcon name="minus" />
       </button>
 
       <button
@@ -457,12 +466,7 @@
         @pointercancel="cancelPress"
         @click="onButtonClick(1)"
       >
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+        <CIcon name="plus" />
       </button>
     </template>
   </CInput>
@@ -482,6 +486,8 @@
   }
 
   .c-input-number__step {
+    --icon-size: var(--inp-affix-icon);
+
     display: grid;
     place-items: center;
     align-self: stretch;
@@ -509,21 +515,12 @@
   }
 
   .c-input-number__step:disabled {
-    color: var(--fg-disabled);
+    color: var(--inp-step-fg-disabled);
     cursor: not-allowed;
     transform: none;
   }
 
   .c-input-number--touch .c-input-number__step {
     width: var(--inp-step-w-touch);
-  }
-
-  .c-input-number__step svg {
-    width: var(--inp-affix-icon);
-    height: var(--inp-affix-icon);
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
   }
 </style>

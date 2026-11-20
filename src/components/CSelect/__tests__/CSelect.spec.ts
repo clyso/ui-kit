@@ -491,3 +491,34 @@ describe('CSelect', () => {
     });
   });
 });
+
+describe('CSelect readonly', () => {
+  it('stays focusable and marked but does not open or change', async () => {
+    const changes = vi.fn();
+
+    mountSelect({
+      readonly: true,
+      modelValue: 'eu-west-2',
+      'onUpdate:modelValue': changes,
+    });
+
+    expect(control().attributes('aria-readonly')).toBe('true');
+    expect(control().attributes('tabindex')).toBe('0');
+    expect(control().attributes('aria-disabled')).toBeUndefined();
+    await key('ArrowDown');
+    await key('Enter');
+    await control().trigger('click');
+    expect(control().attributes('aria-expanded')).toBe('false');
+    expect(list()).toBeNull();
+    expect(changes).not.toHaveBeenCalled();
+  });
+
+  it('keeps a filterable one shut and its text read-only', async () => {
+    mountSelect({ readonly: true, filterable: true, modelValue: null });
+
+    expect(control().attributes('readonly')).toBeDefined();
+    expect(control().attributes('aria-readonly')).toBe('true');
+    await key('ArrowDown');
+    expect(control().attributes('aria-expanded')).toBe('false');
+  });
+});

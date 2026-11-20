@@ -47,6 +47,15 @@ export interface FieldContext {
    * the group instead of pointing at one control with `for`.
    */
   setGroup: (isGroup: boolean) => void;
+  /**
+   * Called by a control with a message of its own about what it holds
+   * (text typed that is not a value it takes), or `undefined` once it is
+   * gone. The field shows it in place of the form's message, and a `CForm`
+   * counts it as the field's error.
+   */
+  setControlError: (message: string | undefined) => void;
+  /** A `CForm` checks this field: it has a `name` in one. */
+  formChecked: ComputedRef<boolean>;
 }
 
 export const FIELD_INJECTION_KEY: InjectionKey<FieldContext> =
@@ -70,6 +79,13 @@ export function useFieldControl(
   fieldLabelId: ComputedRef<string | undefined>;
   /** The field's label names this control, so its own `label` gives way. */
   fieldLabelled: ComputedRef<boolean>;
+  /** A `CForm` checks the field around this control. */
+  fieldFormChecked: ComputedRef<boolean>;
+  /**
+   * Tells the field what is wrong with what the control holds, or
+   * `undefined` when nothing is. Cleared as the control goes.
+   */
+  reportError: (message: string | undefined) => void;
 } {
   const field = inject(FIELD_INJECTION_KEY, undefined);
   const ownId = useId();
@@ -84,6 +100,21 @@ export function useFieldControl(
 
   if (field && claimsId) {
     onBeforeUnmount(() => field.releaseControlId());
+  }
+
+  let reported = false;
+
+  function reportError(message: string | undefined): void {
+    if (!field || (!reported && !message)) {
+      return;
+    }
+
+    reported = !!message;
+    field.setControlError(message);
+  }
+
+  if (field) {
+    onBeforeUnmount(() => reportError(undefined));
   }
 
   return {
@@ -101,6 +132,8 @@ export function useFieldControl(
     fieldLabelled: computed(
       () => (claimsId || !!options.group) && !!field?.labelId.value,
     ),
+    fieldFormChecked: computed(() => field?.formChecked.value ?? false),
+    reportError,
   };
 }
 

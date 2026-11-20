@@ -537,6 +537,26 @@ describe('CDateTimePicker', () => {
     expect(input().element.value).toBe('05.10.2026');
   });
 
+  it('closes a masked field on Enter, as an unmasked one', async () => {
+    mountPicker({ mask: true });
+    await input().setValue('2026-09-24');
+    expect(panel()).not.toBeNull();
+
+    // A browser follows Enter in a text field with an `insertLineBreak`.
+    await press('Enter', input().element);
+    input().element.dispatchEvent(
+      new InputEvent('beforeinput', {
+        inputType: 'insertLineBreak',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await flushPromises();
+
+    expect(model()).toBe('2026-09-24');
+    expect(panel()).toBeNull();
+  });
+
   it('takes no typing with inputReadOnly and opens on Enter', async () => {
     mountPicker({ modelValue: '2026-09-24', inputReadOnly: true });
 

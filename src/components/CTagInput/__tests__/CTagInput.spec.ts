@@ -230,3 +230,19 @@ describe('CTagInput', () => {
     expect(prop('modelValue')).toEqual(['Lisbon']);
   });
 });
+
+describe('CTagInput readonly', () => {
+  it('stays focusable and marked but takes no tag in or out', async () => {
+    mountTags({ readonly: true, modelValue: ['Berlin'], clearable: true });
+
+    expect(input().attributes('readonly')).toBeDefined();
+    expect(input().attributes('aria-readonly')).toBe('true');
+    expect(input().attributes('disabled')).toBeUndefined();
+    expect(wrapper!.find('.c-tag-input__remove').exists()).toBe(false);
+    expect(wrapper!.find('.c-tag-input__clear').exists()).toBe(false);
+    await type('Paris');
+    await key('Enter');
+    await key('Backspace');
+    expect(prop('modelValue')).toEqual(['Berlin']);
+  });
+});

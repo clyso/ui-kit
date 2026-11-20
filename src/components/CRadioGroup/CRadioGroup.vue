@@ -6,6 +6,7 @@
     provideChoiceGroup,
   } from '../../composables/useChoiceGroup';
   import type { ChoiceValue } from '../../types/choice';
+  import { useFormState } from '../../composables/useFormState';
 
   interface Props {
     /** Side by side, wrapping, instead of one under another. */
@@ -38,6 +39,11 @@
     name: undefined,
   });
 
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+  }));
+
   /** The value of the chosen radio, or `null` before one is chosen. */
   const model = defineModel<ChoiceValue | null>({ default: null });
 
@@ -62,7 +68,7 @@
         revision.value += 1;
       }
     },
-    disabled: computed(() => props.disabled),
+    disabled: computed(() => isDisabled.value),
     invalid: isInvalid,
     revision,
   });
@@ -73,6 +79,7 @@
     class="c-choice-group"
     :class="{ 'c-choice-group--row': row }"
     role="radiogroup"
+    :aria-readonly="isReadonly || undefined"
     :aria-labelledby="field.fieldLabelId.value"
     :aria-label="field.fieldLabelled.value ? undefined : label"
     :aria-describedby="field.fieldDescribedBy.value"

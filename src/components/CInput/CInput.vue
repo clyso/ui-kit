@@ -4,6 +4,7 @@
   import type { IconName } from '../../icons/registry';
   import CIcon from '../CIcon/CIcon.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes go to the <input> itself, where they mean something:
   // `autocomplete`, `maxlength`, `name`, `inputmode`, `autofocus`. A class
@@ -85,6 +86,12 @@
     hideLabel: 'Hide password',
   });
 
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+    readonly: props.readonly,
+  }));
+
   /** The text in the field. */
   const model = defineModel<string>({ default: '' });
 
@@ -120,7 +127,7 @@
   const revealed = ref(false);
 
   const isInvalid = computed(() => props.invalid || fieldInvalid.value);
-  const isEditable = computed(() => !props.disabled && !props.readonly);
+  const isEditable = computed(() => !isDisabled.value && !isReadonly.value);
   // The spinner and the clear button share one place at the end, as the
   // select's chevron and clear do: one control there at a time.
   const showsClear = computed(
@@ -217,8 +224,8 @@
       `c-input--${size}`,
       {
         'c-input--invalid': isInvalid,
-        'c-input--disabled': disabled,
-        'c-input--readonly': readonly,
+        'c-input--disabled': isDisabled,
+        'c-input--readonly': isReadonly,
       },
     ]"
     @pointerdown="onBoxPointerDown"
@@ -246,8 +253,8 @@
       :type="nativeType"
       :value="model"
       :placeholder="placeholder"
-      :disabled="disabled"
-      :readonly="readonly"
+      :disabled="isDisabled"
+      :readonly="isReadonly"
       :required="fieldRequired || ($attrs.required as boolean | undefined)"
       :aria-invalid="isInvalid || undefined"
       :aria-describedby="joinIds(fieldDescribedBy, $attrs['aria-describedby'])"
@@ -293,24 +300,10 @@
       class="c-input__affix c-input__affix--end c-input__button"
       :aria-label="revealed ? hideLabel : revealLabel"
       :aria-pressed="revealed"
-      :disabled="disabled"
+      :disabled="isDisabled"
       @click="revealed = !revealed"
     >
-      <svg
-        v-if="revealed"
-        viewBox="0 0 24 24"
-        class="c-input__glyph"
-        aria-hidden="true"
-      >
-        <path
-          d="M2 12s3.5-7 10-7c2.5 0 4.6 1 6.3 2.3M22 12s-3.5 7-10 7c-2.5 0-4.6-1-6.3-2.3"
-        />
-        <path d="M3 3l18 18" />
-      </svg>
-      <CIcon
-        v-else
-        name="eye"
-      />
+      <CIcon :name="revealed ? 'eye-off' : 'eye'" />
     </button>
 
     <span
@@ -519,16 +512,6 @@
     color: var(--inp-fg-disabled);
     cursor: not-allowed;
     transform: none;
-  }
-
-  .c-input__glyph {
-    width: var(--inp-affix-icon);
-    height: var(--inp-affix-icon);
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: var(--bw-thin);
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   @media (forced-colors: active) {

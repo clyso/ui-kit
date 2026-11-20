@@ -23,6 +23,7 @@ export { default as CDrawer } from './CDrawer/CDrawer.vue';
 export { default as CDropdown } from './CDropdown/CDropdown.vue';
 export { default as CField } from './CField/CField.vue';
 export { default as CFooter } from './CFooter/CFooter.vue';
+export { default as CForm } from './CForm/CForm.vue';
 export { default as CHeader } from './CHeader/CHeader.vue';
 export { default as CIcon } from './CIcon/CIcon.vue';
 export { default as CInput } from './CInput/CInput.vue';
