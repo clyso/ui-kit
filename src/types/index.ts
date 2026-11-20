@@ -29,6 +29,7 @@ export * from './terminal';
 export * from './theme';
 export * from './tree';
 export * from './tree-select';
+export * from './key-value';
 export * from './upload';
 export * from './time';
 export * from './avatar';

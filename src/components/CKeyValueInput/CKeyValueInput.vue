@@ -1,0 +1,733 @@
+<script setup lang="ts">
+  import { computed, nextTick, provide, ref, toRaw, useId } from 'vue';
+  import {
+    FIELD_INJECTION_KEY,
+    joinIds,
+    useFieldControl,
+    type FieldContext,
+  } from '../../composables/useField';
+  import type {
+    KeyValueIssue,
+    KeyValueLabels,
+    KeyValuePair,
+  } from '../../types/key-value';
+  import CButton from '../CButton/CButton.vue';
+  import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
+  import CInput from '../CInput/CInput.vue';
+  import { useFormState } from '../../composables/useFormState';
+
+  interface Props {
+    /** An example key in an empty key input: `env`. */
+    keyPlaceholder?: string;
+
+    /** An example value in an empty value input: `production`. */
+    valuePlaceholder?: string;
+
+    /**
+     * Shown at the start of every key input and not part of the key: the
+     * `x-amz-meta-` an S3 metadata key is sent with.
+     */
+    keyPrefix?: string;
+
+    /**
+     * A key must match it whole, or its row says so (`labels.pattern`):
+     * `/^[a-z0-9-]+$/` for S3 metadata.
+     */
+    keyPattern?: RegExp;
+
+    /**
+     * Checks a key, before `keyPattern`: a message marks the row, nothing
+     * (or `true`) lets it be. For a reserved prefix, a length.
+     */
+    validateKey?: (
+      key: string,
+      pairs: KeyValuePair[],
+    ) => string | true | undefined;
+
+    /** Checks a value: a message marks the row, nothing (or `true`) lets it be. */
+    validateValue?: (
+      value: string,
+      pair: KeyValuePair,
+    ) => string | true | undefined;
+
+    /** A key may stand in several rows; otherwise a repeat is marked. */
+    allowDuplicates?: boolean;
+
+    /** The most rows: at that many, the add button gives way to a note. */
+    max?: number;
+
+    /**
+     * `md` follows the density. `sm` (30) for a dense panel, `lg` (44) for
+     * a prominent form, `touch` (44) where a finger is the input.
+     */
+    size?: 'sm' | 'md' | 'lg' | 'touch';
+
+    /** Shown, focusable and copyable, but not editable; no add or remove. */
+    readonly?: boolean;
+
+    /** Dimmed and not focusable; the rows stay readable. */
+    disabled?: boolean;
+
+    /**
+     * Red frames on every input, for a key–value input outside a `CField`.
+     * Inside one, the field's `error` does this.
+     */
+    invalid?: boolean;
+
+    /**
+     * Accessible name of the group with no visible label. Inside a `CField`,
+     * its label names the group.
+     */
+    label?: string;
+
+    /** The built-in words, for translation: headings, buttons, messages. */
+    labels?: Partial<KeyValueLabels>;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    keyPlaceholder: undefined,
+    valuePlaceholder: undefined,
+    keyPrefix: undefined,
+    keyPattern: undefined,
+    validateKey: undefined,
+    validateValue: undefined,
+    allowDuplicates: false,
+    max: undefined,
+    size: 'md',
+    readonly: false,
+    disabled: false,
+    invalid: false,
+    label: undefined,
+    labels: () => ({}),
+  });
+
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+    readonly: props.readonly,
+  }));
+
+  /**
+   * The rows, in order: `{ key, value }` each. A blank row (no key, no
+   * value) is never marked; drop it when you save. The rows' checks are
+   * the component's own: in a `CForm`, give its `CField` a rule whose
+   * `validator` calls the exposed `validate()` (through a template ref)
+   * and returns a message when it finds issues, so a submit shows every
+   * row's message and is refused while one is wrong.
+   */
+  const model = defineModel<KeyValuePair[]>({ default: () => [] });
+
+  const emit = defineEmits<{
+    /** A row was added, by the button or Enter, at this index. */
+    add: [index: number];
+    /** A row was taken out, by its button or Backspace. */
+    remove: [pair: KeyValuePair, index: number];
+  }>();
+
+  defineSlots<{
+    /** In place of the empty text while there are no rows. */
+    empty?: () => unknown;
+  }>();
+
+  const LABELS: KeyValueLabels = {
+    key: 'Key',
+    value: 'Value',
+    add: 'Add',
+    empty: 'Nothing added yet.',
+    keyName: (index) => `Key ${index + 1}`,
+    valueName: (index) => `Value ${index + 1}`,
+    remove: (key, index) => `Remove ${key || `row ${index + 1}`}`,
+    required: 'Enter a key.',
+    duplicate: (key) => `“${key}” is already used above.`,
+    pattern: (key) => `“${key}” is not a valid key.`,
+    limit: (count, max) => `${count} of ${max}`,
+  };
+
+  const text = computed<KeyValueLabels>(() => ({
+    ...LABELS,
+    ...props.labels,
+  }));
+
+  // The group takes the field's label and message; its inputs are named
+  // per row, so the field's context stops here.
+  const { fieldInvalid, fieldDescribedBy, fieldLabelId, fieldLabelled } =
+    useFieldControl({ group: true });
+
+  provide(FIELD_INJECTION_KEY, undefined as unknown as FieldContext);
+
+  const root = ref<HTMLElement | null>(null);
+  const uid = useId();
+
+  // Stable ids per row, so the focus and the message stay with a row while
+  // rows come and go above it, however the array changes: replaced, or
+  // pushed to and spliced in place by the app. A row keeps its id by its
+  // object; a new object where one stood (an app that copies each pair on
+  // change) takes the id of the row at its place.
+  let sequence = 0;
+  const idOf = new WeakMap<KeyValuePair, number>();
+  let previous: number[] = [];
+
+  const ids = computed<number[]>(() => {
+    const pairs = model.value;
+    const used = new Set<number>();
+    const sameLength = pairs.length === previous.length;
+    const next = pairs.map((pair, at) => {
+      let id = idOf.get(toRaw(pair));
+
+      if (id === undefined || used.has(id)) {
+        const there = sameLength ? previous[at] : undefined;
+
+        id =
+          there !== undefined &&
+          !used.has(there) &&
+          !pairs.some(
+            (other) => other !== pair && idOf.get(toRaw(other)) === there,
+          )
+            ? there
+            : ++sequence;
+        idOf.set(toRaw(pair), id);
+      }
+
+      used.add(id);
+
+      return id;
+    });
+
+    previous = next;
+
+    return next;
+  });
+
+  // Rows left at least once: only they show their messages, so a row is
+  // not red while it is being typed. `validate()` shows them all.
+  const left = ref(new Set<number>());
+  const showAll = ref(false);
+
+  const isEditable = computed(() => !isDisabled.value && !isReadonly.value);
+  const isFull = computed(
+    () => props.max !== undefined && model.value.length >= props.max,
+  );
+
+  function verdict(result: string | true | undefined): string | undefined {
+    return typeof result === 'string' && result !== '' ? result : undefined;
+  }
+
+  /** Every issue, shown or not, at most one per row: the key's first. */
+  const issues = computed<KeyValueIssue[]>(() => {
+    const pairs = model.value;
+    const seen = new Set<string>();
+    const found: KeyValueIssue[] = [];
+
+    pairs.forEach((pair, index) => {
+      const key = pair.key.trim();
+      const blank = key === '' && pair.value.trim() === '';
+      let message: string | undefined;
+      let field: KeyValueIssue['field'] = 'key';
+
+      if (blank) {
+        return;
+      }
+
+      if (key === '') {
+        message = text.value.required;
+      } else if (!props.allowDuplicates && seen.has(key)) {
+        message = text.value.duplicate(key);
+      } else {
+        // The app's own check first: it says more than "not a valid key".
+        message = verdict(props.validateKey?.(pair.key, pairs));
+
+        if (
+          !message &&
+          props.keyPattern &&
+          !wholeMatch(props.keyPattern, key)
+        ) {
+          message = text.value.pattern(key);
+        }
+      }
+
+      seen.add(key);
+
+      if (!message) {
+        message = verdict(props.validateValue?.(pair.value, pair));
+        field = 'value';
+      }
+
+      if (message) {
+        found.push({ index, field, message });
+      }
+    });
+
+    return found;
+  });
+
+  function wholeMatch(pattern: RegExp, key: string): boolean {
+    // Anchored as a whole, so an alternation (`a|ab`) is tried in full.
+    const whole = new RegExp(
+      `^(?:${pattern.source})$`,
+      pattern.flags.replace(/[gy]/g, ''),
+    );
+
+    return whole.test(key);
+  }
+
+  const shownIssues = computed(() => {
+    const byRow = new Map<number, KeyValueIssue>();
+
+    for (const issue of issues.value) {
+      const id = ids.value[issue.index];
+
+      if (id !== undefined && (showAll.value || left.value.has(id))) {
+        byRow.set(issue.index, issue);
+      }
+    }
+
+    return byRow;
+  });
+
+  // The field's error with no row to point at reddens every input.
+  const allInvalid = computed(
+    () => props.invalid || (fieldInvalid.value && shownIssues.value.size === 0),
+  );
+
+  function isInvalid(index: number, field: KeyValueIssue['field']): boolean {
+    return allInvalid.value || shownIssues.value.get(index)?.field === field;
+  }
+
+  function messageId(id: number): string {
+    return `${uid}-${id}-message`;
+  }
+
+  function describedBy(
+    index: number,
+    id: number,
+    field: KeyValueIssue['field'],
+  ): string | undefined {
+    return joinIds(
+      shownIssues.value.get(index)?.field === field ? messageId(id) : undefined,
+      fieldDescribedBy.value,
+    );
+  }
+
+  // ── Changes ──
+
+  function update(index: number, change: Partial<KeyValuePair>): void {
+    model.value = model.value.map((pair, at) => {
+      if (at !== index) {
+        return pair;
+      }
+
+      const next = { ...pair, ...change };
+      const id = idOf.get(toRaw(pair));
+
+      if (id !== undefined) {
+        idOf.set(toRaw(next), id);
+      }
+
+      return next;
+    });
+  }
+
+  function focusInput(
+    id: number | undefined,
+    field: KeyValueIssue['field'],
+  ): void {
+    void nextTick(() => {
+      const input =
+        id === undefined
+          ? null
+          : root.value?.querySelector<HTMLInputElement>(
+              `[data-row="${id}"] input[data-field="${field}"]`,
+            );
+
+      if (input) {
+        input.focus();
+        // At the end, to go on typing or deleting.
+        input.setSelectionRange(input.value.length, input.value.length);
+      } else {
+        root.value?.querySelector<HTMLElement>('.c-kv__add')?.focus();
+      }
+    });
+  }
+
+  /** Adds a blank row at `index` (the end by default) and puts the caret in its key. */
+  function add(index = model.value.length): void {
+    if (!isEditable.value || isFull.value) {
+      return;
+    }
+
+    const id = ++sequence;
+    const pairs = [...model.value];
+    const pair = { key: '', value: '' };
+
+    idOf.set(toRaw(pair), id);
+    pairs.splice(index, 0, pair);
+    model.value = pairs;
+    emit('add', index);
+    focusInput(id, 'key');
+  }
+
+  function remove(index: number, focus: 'next' | 'previous' = 'next'): void {
+    const pair = model.value[index];
+
+    if (!isEditable.value || pair === undefined) {
+      return;
+    }
+
+    const order = ids.value.filter((_, at) => at !== index);
+    const next =
+      focus === 'previous'
+        ? (order[index - 1] ?? order[index])
+        : (order[index] ?? order[index - 1]);
+
+    left.value.delete(ids.value[index]!);
+    model.value = model.value.filter((_, at) => at !== index);
+    emit('remove', pair, index);
+    focusInput(next, focus === 'previous' ? 'value' : 'key');
+  }
+
+  // ── Keys ──
+
+  function composing(event: KeyboardEvent): boolean {
+    return event.isComposing || event.keyCode === 229;
+  }
+
+  function onKeyKeydown(event: KeyboardEvent, index: number): void {
+    const pair = model.value[index];
+
+    if (!pair || composing(event) || !isEditable.value) {
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      focusInput(ids.value[index], 'value');
+    } else if (
+      event.key === 'Backspace' &&
+      pair.key === '' &&
+      pair.value === ''
+    ) {
+      event.preventDefault();
+      remove(index, 'previous');
+    }
+  }
+
+  function onValueKeydown(event: KeyboardEvent, index: number): void {
+    const pair = model.value[index];
+
+    if (!pair || composing(event) || !isEditable.value) {
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      add(index + 1);
+    } else if (
+      event.key === 'Backspace' &&
+      pair.key === '' &&
+      pair.value === ''
+    ) {
+      event.preventDefault();
+      remove(index, 'previous');
+    }
+  }
+
+  // A row's messages show once the focus leaves the row.
+  function onRowFocusOut(event: FocusEvent, id: number): void {
+    const row = event.currentTarget as HTMLElement;
+
+    if (!row.contains(event.relatedTarget as Node | null)) {
+      left.value = new Set(left.value).add(id);
+    }
+  }
+
+  defineExpose({
+    /** Puts the caret in the first key, or on the add button with no rows. */
+    focus: () => focusInput(ids.value[0], 'key'),
+    /**
+     * Shows every row's message and returns the issues: an empty array
+     * means the rows are right. Call it on submit, or from a `CField`
+     * rule's `validator` inside a `CForm`.
+     */
+    validate: (): KeyValueIssue[] => {
+      showAll.value = true;
+
+      return issues.value;
+    },
+  });
+</script>
+
+<template>
+  <div
+    ref="root"
+    class="c-kv"
+    :class="[
+      `c-kv--${size}`,
+      { 'c-kv--disabled': isDisabled, 'c-kv--readonly': isReadonly },
+    ]"
+    role="group"
+    :aria-labelledby="fieldLabelId"
+    :aria-label="fieldLabelled ? undefined : label"
+    :aria-describedby="fieldDescribedBy"
+  >
+    <div class="c-kv__body">
+      <div
+        v-if="model.length > 0"
+        class="c-kv__head"
+        aria-hidden="true"
+      >
+        <span>{{ text.key }}</span>
+        <span>{{ text.value }}</span>
+      </div>
+
+      <ul
+        v-if="model.length > 0"
+        class="c-kv__rows"
+      >
+        <li
+          v-for="(pair, index) in model"
+          :key="ids[index]"
+          class="c-kv__row"
+          :data-row="ids[index]"
+          @focusout="onRowFocusOut($event, ids[index]!)"
+        >
+          <div class="c-kv__pair">
+            <CInput
+              class="c-kv__key"
+              data-field="key"
+              :model-value="pair.key"
+              :size="size"
+              :placeholder="keyPlaceholder"
+              :label="text.keyName(index)"
+              :invalid="isInvalid(index, 'key')"
+              :aria-describedby="describedBy(index, ids[index]!, 'key')"
+              :disabled="isDisabled"
+              :readonly="isReadonly"
+              autocomplete="off"
+              spellcheck="false"
+              @update:model-value="update(index, { key: $event })"
+              @keydown="onKeyKeydown($event, index)"
+            >
+              <template
+                v-if="keyPrefix"
+                #prefix
+                >{{ keyPrefix }}</template
+              >
+            </CInput>
+
+            <CInput
+              class="c-kv__value"
+              data-field="value"
+              :model-value="pair.value"
+              :size="size"
+              :placeholder="valuePlaceholder"
+              :label="text.valueName(index)"
+              :invalid="isInvalid(index, 'value')"
+              :aria-describedby="describedBy(index, ids[index]!, 'value')"
+              :disabled="isDisabled"
+              :readonly="isReadonly"
+              autocomplete="off"
+              @update:model-value="update(index, { value: $event })"
+              @keydown="onValueKeydown($event, index)"
+            />
+
+            <CButton
+              v-if="!isReadonly"
+              class="c-kv__remove"
+              variant="ghost"
+              icon="trash"
+              :size="size"
+              :disabled="isDisabled"
+              :label="text.remove(pair.key.trim(), index)"
+              @click="remove(index)"
+            />
+          </div>
+
+          <CCollapseTransition :show="shownIssues.has(index)">
+            <p
+              :id="messageId(ids[index]!)"
+              class="c-kv__message"
+            >
+              {{ shownIssues.get(index)?.message }}
+            </p>
+          </CCollapseTransition>
+        </li>
+      </ul>
+
+      <p
+        v-else
+        class="c-kv__empty"
+      >
+        <slot name="empty">{{ text.empty }}</slot>
+      </p>
+
+      <div
+        v-if="!isReadonly"
+        class="c-kv__foot"
+      >
+        <CButton
+          v-if="!isFull"
+          class="c-kv__add"
+          variant="ghost"
+          icon="plus"
+          :size="size"
+          :disabled="isDisabled"
+          @click="add()"
+        >
+          {{ text.add }}
+        </CButton>
+        <span
+          v-else
+          class="c-kv__limit"
+          >{{ text.limit(model.length, max!) }}</span
+        >
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+  /* The root is the container the rows measure: a phone, a narrow drawer
+     or a side panel stacks each key over its value. */
+  .c-kv {
+    --_remove-w: var(--d-input-h);
+
+    container-type: inline-size;
+    min-width: 0;
+    font-family: var(--font-sans);
+  }
+
+  .c-kv__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kv-row-gap);
+  }
+
+  .c-kv__head,
+  .c-kv__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) var(--_remove-w);
+    gap: var(--kv-gap);
+    align-items: center;
+  }
+
+  .c-kv--sm {
+    --_remove-w: var(--inp-h-sm);
+  }
+
+  .c-kv--lg {
+    --_remove-w: var(--inp-h-lg);
+  }
+
+  .c-kv--touch {
+    --_remove-w: var(--inp-h-touch);
+  }
+
+  .c-kv--readonly .c-kv__head,
+  .c-kv--readonly .c-kv__pair {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .c-kv__head {
+    margin-bottom: calc(var(--kv-row-gap) * -0.5);
+    font-size: var(--kv-head-size);
+    font-weight: 500;
+    color: var(--kv-head-fg);
+  }
+
+  .c-kv__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kv-row-gap);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .c-kv__row {
+    min-width: 0;
+  }
+
+  .c-kv__key,
+  .c-kv__value {
+    min-width: 0;
+  }
+
+  .c-kv__remove {
+    justify-self: center;
+  }
+
+  .c-kv__message {
+    padding-top: var(--kv-message-gap);
+    margin: 0;
+    font-size: var(--kv-message-size);
+    line-height: 1.45;
+    color: var(--kv-error-fg);
+  }
+
+  .c-kv__empty {
+    margin: 0;
+    font-size: var(--kv-empty-size);
+    color: var(--kv-empty-fg);
+  }
+
+  .c-kv__foot {
+    display: flex;
+    align-items: center;
+  }
+
+  /* The add button lines up with the inputs' text, not its own padding. */
+  .c-kv__add {
+    margin-left: calc(-1 * var(--kv-add-inset));
+  }
+
+  .c-kv__limit {
+    font-size: var(--kv-empty-size);
+    color: var(--kv-empty-fg);
+  }
+
+  /* Narrow: the key over its value, the remove button beside both, a rule
+     between rows so each pair reads as one. */
+  @container (max-width: 440px) {
+    .c-kv__head {
+      display: none;
+    }
+
+    .c-kv__pair {
+      grid-template-columns: minmax(0, 1fr) var(--_remove-w);
+      row-gap: var(--kv-stack-gap);
+    }
+
+    .c-kv__key {
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    .c-kv__value {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .c-kv__remove {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+
+    .c-kv--readonly .c-kv__pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .c-kv__rows {
+      gap: 0;
+    }
+
+    .c-kv__row {
+      padding: var(--kv-row-gap) 0;
+      border-top: var(--kv-stack-rule);
+    }
+
+    .c-kv__row:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+</style>
