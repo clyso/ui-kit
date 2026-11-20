@@ -9,3 +9,25 @@ export function isPageHeld(): boolean {
     typeof document !== 'undefined' && document.querySelector(HOLDING) !== null
   );
 }
+
+// What `showModal()` focuses in a dialog: the first `autofocus` control,
+// else the first control. For a dialog whose body is drawn after it opened.
+const FOCUSABLE =
+  'button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+
+export function dialogFocusDelegate(
+  dialog: HTMLDialogElement,
+): HTMLElement | null {
+  const controls = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (element) =>
+      !element.matches(':disabled') &&
+      element.tabIndex >= 0 &&
+      !element.closest('[hidden], [inert]'),
+  );
+
+  return (
+    controls.find((element) => element.hasAttribute('autofocus')) ??
+    controls[0] ??
+    null
+  );
+}

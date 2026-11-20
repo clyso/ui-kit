@@ -19,6 +19,7 @@ export { default as CDateTimePicker } from './CDateTimePicker/CDateTimePicker.vu
 export { default as CDensityPicker } from './CDensityPicker/CDensityPicker.vue';
 export { default as CDescriptionItem } from './CDescriptionItem/CDescriptionItem.vue';
 export { default as CDescriptionList } from './CDescriptionList/CDescriptionList.vue';
+export { default as CDialog } from './CDialog/CDialog.vue';
 export { default as CDrawer } from './CDrawer/CDrawer.vue';
 export { default as CDropdown } from './CDropdown/CDropdown.vue';
 export { default as CField } from './CField/CField.vue';

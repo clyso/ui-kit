@@ -27,7 +27,7 @@ export const cModalDemo: ComponentDemo = {
     {
       title: 'Something that cannot be undone',
       description:
-        '`danger` puts a warning sign before the title and announces the dialog as an alert. For a delete, the user types the name, and the red button stays off until it matches. Red is for deleting only.',
+        '`danger` puts a warning sign before the title and announces the dialog as an alert. Red is for deleting only. When the user must type the name first, `CDialog` with `confirmName` asks for it and keeps the red button off until it matches.',
       items: [],
       live: { component: ModalDelete, source: modalDeleteSource },
     },

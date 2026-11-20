@@ -3,6 +3,7 @@
   import { formatBytes } from '../../helpers/bytes';
   import type { UploadItemLabels, UploadStatus } from '../../types/upload';
   import CIcon from '../CIcon/CIcon.vue';
+  import CEllipsis from '../CEllipsis/CEllipsis.vue';
   import CPopconfirm from '../CPopconfirm/CPopconfirm.vue';
   import CProgress from '../CProgress/CProgress.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
@@ -241,14 +242,12 @@
         v-if="href"
         class="c-upload-item__name c-upload-item__name--link"
         :href="href"
-        :title="name"
-        >{{ name }}</a
+        ><CEllipsis>{{ name }}</CEllipsis></a
       >
-      <span
+      <CEllipsis
         v-else
         class="c-upload-item__name"
-        :title="name"
-        >{{ name }}</span
+        >{{ name }}</CEllipsis
       >
 
       <div class="c-upload-item__actions">
@@ -270,7 +269,7 @@
           :title="text.confirmDelete(name)"
           :confirm-text="text.confirmDeleteOk"
           :cancel-text="text.confirmDeleteCancel"
-          type="danger"
+          danger
           placement="top-end"
           :disabled="!asks"
           @confirm="act('remove')"
@@ -371,13 +370,10 @@
 
   .c-upload-item__name {
     min-width: 0;
-    overflow: hidden;
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
     font-weight: 500;
     color: var(--upload-item-name-fg);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .c-upload-item__name--link {

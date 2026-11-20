@@ -1,7 +1,8 @@
-import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import type { SelectEntry } from '../../../types/select';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 import CCommandPalette from '../CCommandPalette.vue';
 
 enableAutoUnmount(afterEach);
@@ -96,5 +97,22 @@ describe('CCommandPalette', () => {
     await settle();
 
     expect(wrapper.emitted('update:show')).toBeUndefined();
+  });
+
+  it('opens inside a scoped config provider, so it takes its theme', async () => {
+    const wrapper = mount(CConfigProvider, {
+      props: { target: 'self', theme: 'dark' },
+      slots: {
+        default: () =>
+          h(CCommandPalette, { options: CLUSTERS, show: true, hotkey: false }),
+      },
+      attachTo: document.body,
+    });
+
+    await flushPromises();
+
+    expect(
+      wrapper.find('.c-config-provider__layer').find('dialog').exists(),
+    ).toBe(true);
   });
 });

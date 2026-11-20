@@ -2,7 +2,10 @@
   import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
   import CKbd from '../CKbd/CKbd.vue';
   import { isPageHeld } from '../../helpers/overlay';
-  import { provideOverlayLayer } from '../../composables/useOverlayLayer';
+  import {
+    provideOverlayLayer,
+    useOverlayTarget,
+  } from '../../composables/useOverlayLayer';
   import { useScrollLock } from '../../composables/useScrollLock';
   import type {
     SelectEntry,
@@ -65,6 +68,10 @@
 
   const dialog = ref<HTMLDialogElement | null>(null);
   const dialogId = useId();
+
+  // Where it opens: the body, or a scoped config provider's layer, so it
+  // takes that provider's theme as a modal does.
+  const overlayTarget = useOverlayTarget();
 
   provideOverlayLayer(dialogId);
   const scroll = useScrollLock();
@@ -154,7 +161,10 @@
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport
+    :to="overlayTarget"
+    defer
+  >
     <dialog
       v-if="show"
       :id="dialogId"
@@ -226,7 +236,7 @@
     /* Clipped, not hidden: the browser scrolls a hidden box to show what
        opening focuses, which cancels the panel's rise. */
     overflow: clip;
-    color: var(--fg-1);
+    color: var(--palette-fg);
     background: transparent;
     border: none;
   }
@@ -270,7 +280,7 @@
     padding: var(--space-2) var(--d-input-px);
     font-family: var(--font-sans);
     font-size: var(--fs-xs);
-    color: var(--palette-foot-fg, var(--fg-3));
+    color: var(--palette-foot-fg);
     border-top: var(--bw-hair) solid var(--palette-sep);
   }
 

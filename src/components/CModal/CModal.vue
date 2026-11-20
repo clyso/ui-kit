@@ -4,7 +4,9 @@
     provideOverlayLayer,
     useOverlayTarget,
   } from '../../composables/useOverlayLayer';
+  import { resetFormState } from '../../composables/useFormState';
   import { useScrollLock } from '../../composables/useScrollLock';
+  import { dialogFocusDelegate } from '../../helpers/overlay';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
@@ -75,6 +77,8 @@
   // Drawn while open, and while it fades out after closing.
   const rendered = ref(show.value);
   const leaving = ref(false);
+  // The body's slot, drawn only while the dialog is open.
+  const bodyShown = ref(false);
   const dialogId = useId();
   const titleId = useId();
 
@@ -85,6 +89,8 @@
   const overlayTarget = useOverlayTarget();
 
   provideOverlayLayer(dialogId);
+  // Drawn apart from the page: a form around it does not disable it.
+  resetFormState();
   const descriptionId = useId();
 
   let leaveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -103,11 +109,25 @@
     await nextTick();
     dialog.value?.showModal();
     scroll.lock();
+
+    // The body comes once the dialog is open: closed, the dialog is not laid
+    // out, and what measures itself on mount (a list's columns) would measure
+    // nothing and jump. `showModal()` chose the focus without it: chosen
+    // again with it, as the browser would have.
+    const focused = document.activeElement;
+
+    bodyShown.value = true;
+    await nextTick();
+
+    if (dialog.value?.open && document.activeElement === focused) {
+      dialogFocusDelegate(dialog.value)?.focus();
+    }
   }
 
   function finishClose(): void {
     dialog.value?.close();
     rendered.value = false;
+    bodyShown.value = false;
     leaving.value = false;
     scroll.unlock();
   }
@@ -268,7 +288,7 @@
           v-if="has('default')"
           class="c-modal__body"
         >
-          <slot></slot>
+          <slot v-if="bodyShown"></slot>
         </div>
 
         <div
@@ -299,7 +319,7 @@
     /* Clipped, not hidden: the browser scrolls a hidden box to show what
        opening focuses, which cancels the panel's rise. */
     overflow: clip;
-    color: var(--fg-1);
+    color: var(--modal-fg);
     background: transparent;
     border: none;
   }
@@ -324,7 +344,7 @@
     width: min(var(--_width), 100%);
     max-height: 100%;
     font-family: var(--font-sans);
-    background: var(--modal-bg, var(--card-bg));
+    background: var(--modal-bg);
     border: var(--modal-frame);
     border-radius: var(--modal-radius);
     box-shadow: var(--modal-shadow);
@@ -358,7 +378,7 @@
     font-weight: 700;
     letter-spacing: var(--tracking-loose);
     text-transform: uppercase;
-    color: var(--modal-eyebrow-fg, var(--fg-3));
+    color: var(--modal-eyebrow-fg);
   }
 
   .c-modal__title {
@@ -368,14 +388,14 @@
     font-weight: 600;
     line-height: 1.35;
     text-wrap: balance;
-    color: var(--modal-title-fg, var(--fg-1));
+    color: var(--modal-title-fg);
   }
 
   .c-modal__description {
     margin: 0;
     font-size: var(--fs-sm);
     line-height: 1.5;
-    color: var(--modal-text-fg, var(--fg-2));
+    color: var(--modal-text-fg);
   }
 
   .c-modal__icon {
@@ -388,8 +408,8 @@
     box-sizing: border-box;
     width: 32px;
     height: 32px;
-    color: var(--error-ink);
-    background: var(--error-tint);
+    color: var(--modal-icon-fg);
+    background: var(--modal-icon-bg);
     border: var(--modal-icon-frame, none);
     border-radius: 50%;
   }
@@ -407,12 +427,12 @@
     overflow-y: auto;
     font-size: var(--d-text-base);
     line-height: 1.55;
-    color: var(--modal-text-fg, var(--fg-2));
+    color: var(--modal-text-fg);
   }
 
   .c-modal__body :deep(b),
   .c-modal__body :deep(strong) {
-    color: var(--modal-strong-fg, var(--fg-1));
+    color: var(--modal-strong-fg);
   }
 
   .c-modal__body > :deep(*) {

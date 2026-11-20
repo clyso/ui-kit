@@ -22,6 +22,7 @@ export {
   type LayoutContext,
 } from './useLayout';
 export { useToast } from './useToast';
+export { useDialog } from './useDialog';
 export {
   FORM_STATE_INJECTION_KEY,
   useFormState,

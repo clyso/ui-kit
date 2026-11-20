@@ -261,4 +261,22 @@ describe('CPopover', () => {
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(input);
   });
+
+  it('draws the trigger again when its slot changes', async () => {
+    const wrapper = mount({
+      components: { CPopover },
+      data: () => ({ rows: [{ key: 'a', name: 'photos' }] }),
+      template: `<div><CPopover v-for="row in rows" :key="row.key">
+        <button>{{ row.name }}</button>
+        <template #content>Details</template>
+      </CPopover></div>`,
+    });
+
+    expect(wrapper.get('button').text()).toBe('photos');
+
+    // The same row, a new item: the slot is a new closure.
+    await wrapper.setData({ rows: [{ key: 'a', name: 'invoices' }] });
+
+    expect(wrapper.get('button').text()).toBe('invoices');
+  });
 });

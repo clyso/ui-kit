@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useId, type VNode } from 'vue';
+  import { ref, useId, type VNode } from 'vue';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CPopover from '../CPopover/CPopover.vue';
@@ -23,10 +23,11 @@
     cancelText?: string;
 
     /**
-     * `danger` for an action that destroys: a red confirm button (and a red icon,
-     * unless `iconColor` says otherwise), and Cancel holds the focus, so a stray Enter does nothing.
+     * An action that destroys: a red confirm button (and a red icon, unless
+     * `iconColor` says otherwise), and Cancel holds the focus, so a stray
+     * Enter does nothing. The same `danger` as `CModal` and `CDialog`.
      */
-    type?: 'default' | 'danger';
+    danger?: boolean;
 
     /**
      * The icon before the question. Off by default: the question and the
@@ -42,7 +43,7 @@
 
     /**
      * The icon's colour, any CSS colour: `var(--success)` for a green check
-     * before "Create bucket?". Without it: amber, red in `danger`.
+     * before "Create bucket?". Without it: amber, red with `danger`.
      */
     iconColor?: string;
 
@@ -74,7 +75,7 @@
     description: undefined,
     confirmText: 'Confirm',
     cancelText: 'Cancel',
-    type: 'default',
+    danger: false,
     showIcon: false,
     icon: 'warning',
     iconColor: undefined,
@@ -104,7 +105,6 @@
   const show = ref(false);
   const busy = ref(false);
   const descriptionId = useId();
-  const danger = computed(() => props.type === 'danger');
 
   // Closed by anything but Confirm counts as a cancel.
   let confirmed = false;

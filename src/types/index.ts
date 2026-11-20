@@ -35,3 +35,4 @@ export * from './time';
 export * from './avatar';
 export * from './boolean';
 export * from './form';
+export * from './dialog';

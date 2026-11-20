@@ -12,7 +12,9 @@
     provideOverlayLayer,
     useOverlayTarget,
   } from '../../composables/useOverlayLayer';
+  import { resetFormState } from '../../composables/useFormState';
   import { useScrollLock } from '../../composables/useScrollLock';
+  import { dialogFocusDelegate } from '../../helpers/overlay';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
 
@@ -90,8 +92,11 @@
   const dialog = ref<HTMLDialogElement | null>(null);
   const rendered = ref(show.value);
   const leaving = ref(false);
+  // The body's slot, drawn only while the dialog is open.
+  const bodyShown = ref(false);
   const dialogId = useId();
   const titleId = useId();
+  const descriptionId = useId();
 
   // In the browser's top layer, with the page inert: lists and tooltips
   // opened inside go into the drawer.
@@ -100,6 +105,8 @@
   const overlayTarget = useOverlayTarget();
 
   provideOverlayLayer(dialogId);
+  // Drawn apart from the page: a form around it does not disable it.
+  resetFormState();
 
   const scroll = useScrollLock();
   let leaveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -116,11 +123,25 @@
     await nextTick();
     dialog.value?.showModal();
     scroll.lock();
+
+    // The body comes once the dialog is open: closed, the dialog is not laid
+    // out, and what measures itself on mount (a list's columns) would measure
+    // nothing and jump. `showModal()` chose the focus without it: chosen
+    // again with it, as the browser would have.
+    const focused = document.activeElement;
+
+    bodyShown.value = true;
+    await nextTick();
+
+    if (dialog.value?.open && document.activeElement === focused) {
+      dialogFocusDelegate(dialog.value)?.focus();
+    }
   }
 
   function finishClose(): void {
     dialog.value?.close();
     rendered.value = false;
+    bodyShown.value = false;
     leaving.value = false;
     scroll.unlock();
   }
@@ -298,6 +319,9 @@
       class="c-drawer"
       :class="{ 'c-drawer--leaving': leaving }"
       :aria-labelledby="title || has('title') ? titleId : undefined"
+      :aria-describedby="
+        description || has('description') ? descriptionId : undefined
+      "
       @keydown="onKeydown"
       @cancel="onCancel"
       @close="onNativeClose"
@@ -325,6 +349,7 @@
             </h2>
             <div
               v-if="description || has('description')"
+              :id="descriptionId"
               class="c-drawer__description"
             >
               <slot name="description">{{ description }}</slot>
@@ -354,7 +379,7 @@
           v-if="has('default')"
           class="c-drawer__body"
         >
-          <slot></slot>
+          <slot v-if="bodyShown"></slot>
         </div>
 
         <div
@@ -412,7 +437,7 @@
        still off the edge, and the browser would scroll a hidden box to
        show it, skipping the slide. A clipped box cannot be scrolled. */
     overflow: clip;
-    color: var(--fg-1);
+    color: var(--drawer-fg);
     background: transparent;
     border: none;
   }
@@ -513,7 +538,7 @@
     font-weight: 700;
     letter-spacing: var(--tracking-loose);
     text-transform: uppercase;
-    color: var(--drawer-eyebrow-fg, var(--fg-3));
+    color: var(--drawer-eyebrow-fg);
   }
 
   .c-drawer__title {
@@ -527,7 +552,7 @@
     font-weight: 500;
     line-height: 1.3;
     overflow-wrap: anywhere;
-    color: var(--drawer-title-fg, var(--fg-1));
+    color: var(--drawer-title-fg);
   }
 
   .c-drawer__description {
@@ -536,7 +561,7 @@
     gap: var(--space-2);
     align-items: center;
     font-size: var(--fs-sm);
-    color: var(--drawer-text-fg, var(--fg-3));
+    color: var(--drawer-text-fg);
   }
 
   .c-drawer__close {
@@ -560,7 +585,7 @@
     overflow-y: auto;
     font-size: var(--d-text-base);
     line-height: 1.55;
-    color: var(--drawer-body-fg, var(--fg-2));
+    color: var(--drawer-body-fg);
   }
 
   .c-drawer__body > :deep(*) {
@@ -588,7 +613,7 @@
     margin: 0;
     font-size: 12px;
     line-height: 1.5;
-    color: var(--drawer-text-fg, var(--fg-3));
+    color: var(--drawer-text-fg);
   }
 
   @keyframes c-drawer-in {

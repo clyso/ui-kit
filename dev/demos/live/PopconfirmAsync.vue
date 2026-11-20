@@ -27,7 +27,7 @@
   <CPopconfirm
     title="Delete snapshot daily-2026-11-11?"
     confirm-text="Delete"
-    type="danger"
+    danger
     @confirm="deleteSnapshot"
   >
     <CButton

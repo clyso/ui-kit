@@ -129,13 +129,24 @@ describe('CPopconfirm', () => {
     expect(button('Delete').getAttribute('aria-busy')).not.toBe('true');
   });
 
-  it('puts the focus on Cancel for a danger question', async () => {
-    const wrapper = mountConfirm({ type: 'danger' });
+  it('puts the focus on Cancel for a danger question, its confirm button red', async () => {
+    const wrapper = mountConfirm({ danger: true });
 
     await wrapper.get('button').trigger('click');
     await settle();
 
     expect(document.activeElement?.textContent?.trim()).toBe('Cancel');
+    expect(button('Delete').classList).toContain('c-button--danger');
+  });
+
+  it('keeps the focus on the verb and the button primary without danger', async () => {
+    const wrapper = mountConfirm();
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Delete');
+    expect(button('Delete').classList).toContain('c-button--primary');
   });
 
   it('lets the trigger act on its own while disabled', async () => {

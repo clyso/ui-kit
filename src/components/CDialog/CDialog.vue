@@ -1,0 +1,335 @@
+<script setup lang="ts">
+  import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    ref,
+    useId,
+    useSlots,
+    watch,
+  } from 'vue';
+  import { hasContent } from '../../helpers/slots';
+  import CButton from '../CButton/CButton.vue';
+  import CField from '../CField/CField.vue';
+  import CInput from '../CInput/CInput.vue';
+  import CModal from '../CModal/CModal.vue';
+
+  interface Props {
+    /** The question, or what the user is told: "Pause replication?". */
+    title: string;
+
+    /** The consequence, in a sentence: read out with the title. Markup goes in the default slot. */
+    description?: string;
+
+    /**
+     * `confirm` asks, with Cancel and the confirm button; `alert` tells,
+     * with one button.
+     */
+    type?: 'confirm' | 'alert';
+
+    /** The confirm button: a verb ("Pause replication"). Left out: "Confirm", or "OK" in an alert. */
+    confirmText?: string;
+
+    /** The way out of a `confirm`. */
+    cancelText?: string;
+
+    /**
+     * An action that cannot be undone: a warning sign before the title, the
+     * dialog announced as an alert, the confirm button red, and Cancel holds
+     * the focus unless `focus` says otherwise.
+     */
+    danger?: boolean;
+
+    /**
+     * Which button holds the focus as it opens, so Enter presses it. Left
+     * out: the confirm button, Cancel in a `danger` dialog.
+     */
+    focus?: 'confirm' | 'cancel';
+
+    /**
+     * The action runs: the confirm button spins, Cancel, Esc and a click
+     * outside do nothing.
+     */
+    loading?: boolean;
+
+    /** The panel's width. */
+    width?: number | string;
+
+    /**
+     * The resource's name, typed to confirm: for an action that cannot be
+     * undone (deleting a bucket). A field asks for it under the message,
+     * holds the focus, and the confirm button stays disabled until the
+     * name matches; spaces around it do not count.
+     */
+    confirmName?: string;
+
+    /** Above the name field. */
+    confirmNameLabel?: string;
+  }
+
+  const props = withDefaults(defineProps<Props>(), {
+    description: undefined,
+    type: 'confirm',
+    confirmText: undefined,
+    cancelText: 'Cancel',
+    danger: false,
+    focus: undefined,
+    loading: false,
+    width: 420,
+    confirmName: undefined,
+    confirmNameLabel: 'Type the name to confirm',
+  });
+
+  const emit = defineEmits<{
+    /** The confirm button was pressed, or Enter outside a button. */
+    confirm: [];
+    /** Closed without confirming: Cancel, Esc, a click outside, the close button. */
+    cancel: [];
+  }>();
+
+  defineSlots<{
+    /** The message with markup of its own, under the title. */
+    default?: () => unknown;
+  }>();
+
+  /** Open or closed: `v-model:show`. Not closed by confirming: the app does that. */
+  const show = defineModel<boolean>('show', { default: false });
+
+  const slots = useSlots();
+
+  const confirmLabel = computed(
+    () => props.confirmText ?? (props.type === 'alert' ? 'OK' : 'Confirm'),
+  );
+
+  const focusCancel = computed(
+    () =>
+      props.type === 'confirm' &&
+      (props.focus ?? (props.danger ? 'cancel' : 'confirm')) === 'cancel',
+  );
+
+  // ── The name typed to confirm ──
+
+  const asksName = computed(
+    () => props.type === 'confirm' && !!props.confirmName,
+  );
+  const typed = ref('');
+  const nameField = ref<HTMLElement | null>(null);
+  const nameMatches = computed(
+    () => !asksName.value || typed.value.trim() === props.confirmName,
+  );
+
+  // Each opening starts empty, the cursor in the field. The modal opens
+  // its dialog a tick later and `showModal()` focuses a button: wait for
+  // the dialog, then take the focus.
+  watch(
+    show,
+    async (open) => {
+      if (!open || !asksName.value) {
+        return;
+      }
+
+      typed.value = '';
+
+      for (let frame = 0; frame < 10 && show.value; frame++) {
+        await nextTick();
+
+        if (nameField.value?.closest('dialog')?.open) {
+          break;
+        }
+
+        await new Promise((done) => requestAnimationFrame(done));
+      }
+
+      const input = nameField.value?.querySelector<HTMLInputElement>('input');
+
+      input?.focus();
+
+      // What the message holds lays itself out once the dialog is open (a
+      // list measures its width), and the field under it moves down out of
+      // a body that scrolls: brought back into view once that has settled.
+      await new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      );
+
+      if (input && document.activeElement === input) {
+        input.scrollIntoView?.({ block: 'nearest' });
+      }
+    },
+    { immediate: true },
+  );
+
+  function confirm(): void {
+    if (!props.loading && nameMatches.value) {
+      emit('confirm');
+    }
+  }
+
+  function onShow(value: boolean): void {
+    if (!value) {
+      emit('cancel');
+    }
+
+    show.value = value;
+  }
+
+  // Enter anywhere in the dialog but on a control (which Enter presses
+  // itself) confirms: the dialog's own surface after a click on its text.
+  // The modal draws the dialog elsewhere, so the key is heard on the window
+  // and kept to this one dialog.
+  const actions = ref<HTMLElement | null>(null);
+
+  function onKeydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    const own = actions.value?.closest('dialog');
+
+    if (
+      event.key !== 'Enter' ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      !own ||
+      !target ||
+      !own.contains(target) ||
+      target.closest('button, a, input, textarea, select, [role="button"]')
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    confirm();
+  }
+
+  // A message in the slot describes the dialog as `description` does: the
+  // modal names only its own line, so the dialog is pointed at the body
+  // once it is drawn. The modal draws its body after the dialog opened,
+  // after the actions: watched too.
+  const bodyId = useId();
+  const body = ref<HTMLElement | null>(null);
+
+  watch(
+    [actions, body],
+    ([element, message]) => {
+      const dialog = element?.closest('dialog');
+
+      if (dialog && !props.description && message) {
+        dialog.setAttribute('aria-describedby', bodyId);
+      }
+    },
+    { flush: 'post' },
+  );
+
+  watch(
+    show,
+    (open) => {
+      if (typeof window === 'undefined') {
+        return;
+      }
+
+      if (open) {
+        window.addEventListener('keydown', onKeydown);
+      } else {
+        window.removeEventListener('keydown', onKeydown);
+      }
+    },
+    { immediate: true },
+  );
+
+  onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
+</script>
+
+<template>
+  <CModal
+    :show="show"
+    :title="title"
+    :description="description"
+    :danger="danger"
+    :persistent="loading"
+    :width="width"
+    @update:show="onShow"
+  >
+    <div
+      v-if="hasContent(slots.default?.())"
+      :id="bodyId"
+      ref="body"
+      class="c-dialog__body"
+    >
+      <slot></slot>
+    </div>
+
+    <form
+      v-if="asksName"
+      ref="nameField"
+      class="c-dialog__name"
+      @submit.prevent="confirm"
+    >
+      <CField :label="confirmNameLabel">
+        <template #label-end>
+          <code class="c-dialog__name-code">{{ confirmName }}</code>
+        </template>
+        <CInput
+          v-model="typed"
+          :placeholder="confirmName"
+          autocomplete="off"
+          spellcheck="false"
+          :readonly="loading"
+        />
+      </CField>
+    </form>
+
+    <template #footer>
+      <span
+        ref="actions"
+        class="c-dialog__actions"
+      >
+        <CButton
+          v-if="type === 'confirm'"
+          :autofocus="(!asksName && focusCancel) || undefined"
+          :disabled="loading"
+          @click="onShow(false)"
+          >{{ cancelText }}</CButton
+        >
+        <CButton
+          :variant="danger ? 'danger' : 'primary'"
+          :autofocus="(!asksName && !focusCancel) || undefined"
+          :disabled="!nameMatches"
+          :loading="loading"
+          @click="confirm"
+          >{{ confirmLabel }}</CButton
+        >
+      </span>
+    </template>
+  </CModal>
+</template>
+
+<style scoped>
+  /* Only there to find the dialog: the buttons sit in the modal's footer. */
+  .c-dialog__actions {
+    display: contents;
+  }
+
+  .c-dialog__body > :deep(*) {
+    margin: 0;
+  }
+
+  .c-dialog__body > :deep(* + *) {
+    margin-top: var(--space-4);
+  }
+
+  /* Room for the field's focus ring: the modal's body scrolls and would
+     clip it. */
+  .c-dialog__name {
+    padding: var(--space-2);
+    margin: calc(-1 * var(--space-2));
+    margin-bottom: 0;
+  }
+
+  .c-dialog__body + .c-dialog__name {
+    margin-top: calc(var(--space-4) - var(--space-2));
+  }
+
+  .c-dialog__name-code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
+    color: var(--dialog-code-fg);
+  }
+</style>

@@ -10,6 +10,7 @@
     watch,
     type VNode,
   } from 'vue';
+  import { useCloseWhenBusy } from '../CLoading/busy';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import { firstNode, hasContent } from '../../helpers/slots';
@@ -272,6 +273,14 @@
     }
   }
 
+  // The panel is teleported, so it does not turn inert with a busy block
+  // round the trigger (CLoading, a refreshing table): it closes instead.
+  useCloseWhenBusy(
+    triggerEl,
+    () => isOpen.value,
+    () => close(panel.value?.contains(document.activeElement) ?? false),
+  );
+
   function closeAndRefocus(): void {
     close(true);
   }
@@ -459,7 +468,10 @@
     }
   }
 
-  const Trigger = () => {
+  // Drawn straight into this component's render, not through a component
+  // of its own: one with no props would never be patched, and a slot that
+  // changes its text (a list row replaced) would keep the old.
+  const trigger = (): VNode | null => {
     const node = firstNode(slots.default?.());
 
     if (!node) {
@@ -492,7 +504,7 @@
 </script>
 
 <template>
-  <Trigger />
+  <component :is="trigger()" />
 
   <Teleport
     :to="overlayTarget"
@@ -587,7 +599,7 @@
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
     line-height: 1.45;
-    color: var(--fg-1);
+    color: var(--popover-fg);
     background: var(--dropdown-bg);
     border: var(--dropdown-border);
     border-radius: var(--dropdown-radius);

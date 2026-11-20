@@ -1,45 +1,32 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CField, CInput, CModal } from '../../../src';
+  import { CButton, CModal } from '../../../src';
 
   const show = ref(false);
-  const typed = ref('');
-
-  function open(): void {
-    typed.value = '';
-    show.value = true;
-  }
 </script>
 
 <template>
   <CButton
     variant="danger-outline"
-    @click="open"
-    >Delete bucket</CButton
+    @click="show = true"
+    >Delete snapshot</CButton
   >
 
   <CModal
     v-model:show="show"
-    title="Delete the Photos bucket?"
+    title="Delete snapshot nightly-2026-11-19?"
     danger
   >
     <p>
-      All 1,204 files in <b>Photos</b> are deleted, with every version of them.
-      This cannot be undone.
+      The snapshot of <b>Photos</b> taken last night is deleted. The bucket and
+      its other snapshots stay. This cannot be undone.
     </p>
-    <CField label="Type the bucket’s name to confirm">
-      <CInput
-        v-model="typed"
-        placeholder="Photos"
-      />
-    </CField>
     <template #footer>
       <CButton @click="show = false">Cancel</CButton>
       <CButton
         variant="danger"
-        :disabled="typed !== 'Photos'"
         @click="show = false"
-        >Delete bucket</CButton
+        >Delete snapshot</CButton
       >
     </template>
   </CModal>

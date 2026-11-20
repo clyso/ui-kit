@@ -28,7 +28,7 @@
         :title="`Revoke key ${key.id}?`"
         description="Scripts using it stop at once."
         confirm-text="Revoke"
-        type="danger"
+        danger
         placement="top-end"
         @confirm="revoke(key.id)"
       >

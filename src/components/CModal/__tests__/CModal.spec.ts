@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { defineComponent, h, nextTick, onMounted } from 'vue';
 import CModal from '../CModal.vue';
 
 enableAutoUnmount(afterEach);
@@ -80,6 +80,42 @@ describe('CModal', () => {
     act();
 
     expect(wrapper.emitted('update:show')).toEqual([[false]]);
+  });
+
+  it('draws its body only once the dialog is open, so it can measure itself', async () => {
+    const openOnMount: boolean[] = [];
+    const Measures = defineComponent({
+      setup() {
+        let element: HTMLElement | null = null;
+
+        onMounted(() =>
+          openOnMount.push(!!element?.closest('dialog')?.hasAttribute('open')),
+        );
+
+        return () => h('p', { ref: (e) => (element = e as HTMLElement) });
+      },
+    });
+
+    const wrapper = await opened(
+      { show: false },
+      { default: () => h(Measures) },
+    );
+
+    await wrapper.setProps({ show: true });
+    await nextTick();
+    await nextTick();
+
+    expect(openOnMount).toEqual([true]);
+  });
+
+  it('focuses an autofocus control of the body, as showModal() would', async () => {
+    await opened(
+      {},
+      { default: () => h('input', { autofocus: true, class: 'own' }) },
+    );
+    await nextTick();
+
+    expect(document.activeElement).toBe(document.body.querySelector('.own'));
   });
 
   it('ignores a click inside the panel', async () => {

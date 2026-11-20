@@ -1,6 +1,6 @@
 import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { h, nextTick } from 'vue';
+import { defineComponent, h, nextTick, onMounted } from 'vue';
 import CDrawer from '../CDrawer.vue';
 
 enableAutoUnmount(afterEach);
@@ -62,6 +62,42 @@ describe('CDrawer', () => {
     ).toContain('Frankfurt');
     expect(element?.textContent).toContain('Cluster');
     expect(element?.textContent).toContain('Reef 18.2.7');
+  });
+
+  it('draws its body only once the dialog is open, so it can measure itself', async () => {
+    const openOnMount: boolean[] = [];
+    const Measures = defineComponent({
+      setup() {
+        let element: HTMLElement | null = null;
+
+        onMounted(() =>
+          openOnMount.push(!!element?.closest('dialog')?.hasAttribute('open')),
+        );
+
+        return () => h('p', { ref: (e) => (element = e as HTMLElement) });
+      },
+    });
+
+    const wrapper = await opened(
+      { show: false },
+      { default: () => h(Measures) },
+    );
+
+    await wrapper.setProps({ show: true });
+    await nextTick();
+    await nextTick();
+
+    expect(openOnMount).toEqual([true]);
+  });
+
+  it('is described by its description line, as a modal is', async () => {
+    await opened({ description: 'Reef 18.2.7' });
+    const element = dialog();
+
+    expect(
+      document.getElementById(element?.getAttribute('aria-describedby') ?? '')
+        ?.textContent,
+    ).toContain('Reef 18.2.7');
   });
 
   it('closes on Esc, a click on the scrim and the close button', async () => {

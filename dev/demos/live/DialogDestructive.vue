@@ -1,0 +1,118 @@
+<script setup lang="ts">
+  import { computed, ref } from 'vue';
+  import {
+    CButton,
+    CCodeBlock,
+    CDescriptionItem,
+    CDescriptionList,
+    CDialog,
+    CField,
+    CTextarea,
+    useToast,
+  } from '../../../src';
+  import { BUCKET_FACTS } from '../patterns-data';
+
+  // The reason is asked on the page, before the dialog opens: ten
+  // characters at least, as the trust ledger asks. The dialog shows it
+  // back, with the impact and the same action as a command.
+  const toast = useToast();
+  const NAME = 'archive-2024-q3';
+
+  const reason = ref(
+    'Past retention: not read in 221 days. Confirmed with Anna Berg in PR #4421.',
+  );
+  const open = ref(false);
+  const running = ref(false);
+  const enough = computed(() => reason.value.trim().length >= 10);
+
+  function remove(): void {
+    running.value = true;
+    window.setTimeout(() => {
+      running.value = false;
+      open.value = false;
+      toast.success({ title: `Bucket ${NAME} deleted` });
+    }, 1200);
+  }
+
+  // Single quotes: nothing typed in the reason runs in a shell.
+  function quote(value: string): string {
+    return `'${value.replace(/'/g, "'\\''")}'`;
+  }
+</script>
+
+<template>
+  <div class="dialog-destructive">
+    <CField
+      label="Reason"
+      hint="At least 10 characters: it goes into the trust ledger."
+      required
+    >
+      <CTextarea
+        v-model="reason"
+        :rows="2"
+      />
+    </CField>
+    <CButton
+      variant="danger-outline"
+      icon="trash"
+      :disabled="!enough"
+      @click="open = true"
+      >Delete bucket…</CButton
+    >
+
+    <CDialog
+      v-model:show="open"
+      :title="`Delete bucket ${NAME}`"
+      danger
+      :confirm-name="NAME"
+      confirm-text="Delete bucket"
+      :loading="running"
+      :width="520"
+      @confirm="remove"
+    >
+      <p>
+        This bucket holds <b>2.4 TB across 18,402 objects</b>. Deletion is
+        immediate and removes all replicas across 3 clusters. This cannot be
+        undone.
+      </p>
+      <CDescriptionList size="sm">
+        <CDescriptionItem
+          v-for="fact in BUCKET_FACTS"
+          :key="fact.label"
+          :label="fact.label"
+          :kind="fact.kind"
+          >{{ fact.value }}</CDescriptionItem
+        >
+      </CDescriptionList>
+      <blockquote class="dialog-destructive__reason">{{ reason }}</blockquote>
+      <CCodeBlock
+        :code="`chorusctl bucket delete ${NAME} --reason ${quote(reason)}`"
+        language="shell"
+        title="CLI equivalent"
+        wrap
+      />
+    </CDialog>
+  </div>
+</template>
+
+<style scoped>
+  .dialog-destructive {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    width: min(520px, 100%);
+  }
+
+  .dialog-destructive > :first-child {
+    width: 100%;
+  }
+
+  .dialog-destructive__reason {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    background: var(--bg-deep);
+    border-inline-start: 3px solid var(--error);
+  }
+</style>

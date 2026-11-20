@@ -528,14 +528,15 @@
   --drawer-frame: none;
   --drawer-shadow: -4px 0 16px rgba(7, 11, 24, 0.08);
   --drawer-line: var(--border);
-  --drawer-eyebrow-fg: initial;
-  --drawer-title-fg: initial;
-  --drawer-text-fg: initial;
-  --drawer-body-fg: initial;
+  --drawer-eyebrow-fg: var(--fg-3);
+  --drawer-title-fg: var(--fg-1);
+  --drawer-text-fg: var(--fg-3);
+  --drawer-body-fg: var(--fg-2);
   --drawer-edge-hover: var(--primary);
-  --desc-label-fg: initial;
-  --desc-value-fg: initial;
-  --desc-title-fg: initial;
+  --drawer-fg: var(--fg-1);
+  --desc-label-fg: var(--fg-3);
+  --desc-value-fg: var(--fg-1);
+  --desc-title-fg: var(--fg-3);
   --toast-bg: #ffffff;
   --toast-frame: var(--bw-hair) solid var(--border);
   --toast-shadow: var(--shadow-lg);
@@ -648,6 +649,7 @@
   --term-dim: var(--code-comment);
   /* Notification center: the panel's rows, the event's colour on its icon. */
   --notif-w: 380px;
+  /* Destructive confirm: the operator's reason, quoted. */
   /* Avatar: navy; the `square` shape's corners. The ledger's bot
   --avatar-fg: #ffffff;
   --avatar-bg: var(--clyso-navy-900);
@@ -1097,15 +1099,20 @@
   --dropdown-item-fg-press: initial;
   --dropdown-item-outline-hover: initial;
   --modal-blur: 4px;
-  --modal-eyebrow-fg: initial;
+  --modal-eyebrow-fg: var(--fg-3);
   --modal-icon-frame: initial;
   --modal-radius: var(--radius-md);
-  --modal-strong-fg: initial;
-  --modal-text-fg: initial;
-  --modal-title-fg: initial;
+  --modal-strong-fg: var(--fg-1);
+  --modal-text-fg: var(--fg-2);
+  --modal-title-fg: var(--fg-1);
+  --modal-fg: var(--fg-1);
+  --modal-bg: var(--card-bg);
+  --modal-icon-fg: var(--error-ink);
+  --modal-icon-bg: var(--error-tint);
   --palette-bg: var(--bg-elev);
-  --palette-foot-fg: initial;
+  --palette-foot-fg: var(--fg-3);
   --palette-radius: 6px;
+  --palette-fg: var(--fg-1);
   --seg-disabled-outline: initial;
   --seg-on-disabled-outline: initial;
   --seg-outline-hover: initial;
