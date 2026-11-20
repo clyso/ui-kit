@@ -307,6 +307,15 @@
   --upload-act-icon: 14px;
   --upload-status-icon: 14px;
   --upload-status-spinner: 12px;
+  /* Avatar: the design system's sm / md / lg, and xs for a chip in prose. */
+  --avatar-xs: 16px;
+  --avatar-sm: 24px;
+  --avatar-md: 32px;
+  --avatar-lg: 40px;
+  --avatar-fs-xs: 9px;
+  --avatar-fs-sm: var(--fs-tiny);
+  --avatar-fs-md: var(--fs-xs);
+  --avatar-fs-lg: var(--fs-sm);
 }
 
 /*
@@ -624,6 +633,15 @@
   --term-dim: var(--code-comment);
   /* Notification center: the panel's rows, the event's colour on its icon. */
   --notif-w: 380px;
+  /* Avatar: navy; the `square` shape's corners. The ledger's bot
+  --avatar-fg: #ffffff;
+  --avatar-bg: var(--clyso-navy-900);
+  --avatar-frame: 0 solid transparent;
+  --avatar-ring: none;
+  --avatar-weight: 600;
+  --avatar-square-radius: 28%;
+  --avatar-hover-ring: 0 0 0 2px var(--line);
+  --avatar-focus-ring: var(--ring-out);
   --notif-list-max-h: 420px;
   --notif-title-fg: var(--fg-1);
   --notif-row-fg: var(--fg-1);
@@ -1140,6 +1158,9 @@ body.color-scheme-dark,
   --focus-ring-color: var(--clyso-lime);
   --notif-title-fg: #ffffff;
   --tsel-match-fg: #ffffff;
+  /* Avatar: a person a lighter navy, a bot olive with dark letters. */
+  --avatar-bg: var(--clyso-navy-600);
+  --avatar-ring: inset 0 0 0 var(--bw-hair) var(--input-border);
   /* Loading overlay: light text on a dark ground stays legible longer as it
   --loading-dim: 0.35;
   --notif-row-fg: #ffffff;
@@ -1716,6 +1737,11 @@ body.color-scheme-hc,
   /* Tree select: the match keeps the row's ink (black on the yellow
   --tsel-match-fg: currentColor;
   --tsel-match-decoration: underline;
+  /* Avatar: a person black in a white frame, a bot the accent with black
+  --avatar-fg: #ffffff;
+  --avatar-bg: #000000;
+  --avatar-frame: var(--bw-base) solid #ffffff;
+  --avatar-hover-ring: 0 0 0 2px var(--accent);
   /* Loading overlay: no dimmed greys to read through, so the content fades
   --loading-dim: 0.25;
   --loading-fg: var(--accent);

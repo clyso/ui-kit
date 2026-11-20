@@ -75,3 +75,4 @@ export { default as CUploadItem } from './CUploadItem/CUploadItem.vue';
 export { default as CUploadList } from './CUploadList/CUploadList.vue';
 export { default as CTime } from './CTime/CTime.vue';
 export { default as CEllipsis } from './CEllipsis/CEllipsis.vue';
+export { default as CAvatar } from './CAvatar/CAvatar.vue';
