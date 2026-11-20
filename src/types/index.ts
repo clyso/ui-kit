@@ -31,6 +31,7 @@ export * from './tree';
 export * from './tree-select';
 export * from './key-value';
 export * from './upload';
+export * from './greeting';
 export * from './copy-as';
 export * from './config-surface';
 export * from './embed';

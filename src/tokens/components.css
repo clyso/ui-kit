@@ -649,6 +649,19 @@
   --term-dim: var(--code-comment);
   /* Notification center: the panel's rows, the event's colour on its icon. */
   --notif-w: 380px;
+  /* Greeting banner: the design system's wave art behind live copy. */
+  --greeting-min-h: 166px;
+  --greeting-tall-min-h: 196px;
+  --greeting-fg: var(--fg-1);
+  --greeting-eyebrow-fg: var(--fg-2);
+  --greeting-sub-fg: var(--fg-2);
+  --greeting-bg: var(--bg-deep);
+  --greeting-frame: 0 solid transparent;
+  --greeting-radius: var(--radius-sm);
+  --greeting-art-light: block;
+  --greeting-art-dark: none;
+  --greeting-scrim: linear-gradient(
+  --greeting-scrim-narrow: color-mix(in srgb, var(--bg-deep) 78%, transparent);
   /* Destructive confirm: the operator's reason, quoted. */
   /* Config surface. */
   --config-meta-fg: var(--fg-3);
@@ -1265,6 +1278,13 @@ body.color-scheme-dark,
   --loading-dim: 0.35;
   --ledger-selected-ring: var(--clyso-lime);
   --ledger-hover-shadow: inset 0 0 0 9999px
+  --greeting-fg: #ffffff;
+  --greeting-eyebrow-fg: var(--clyso-lime);
+  --greeting-sub-fg: var(--fg-2);
+  --greeting-art-light: none;
+  --greeting-art-dark: block;
+  --greeting-scrim: linear-gradient(
+  --greeting-scrim-narrow: color-mix(in srgb, var(--bg) 62%, transparent);
   --notif-row-fg: #ffffff;
   --notif-rule: var(--bw-hair) solid var(--line);
   --notif-ic-warning-fg: var(--warning);
@@ -1887,6 +1907,17 @@ body.color-scheme-hc,
   --ledger-mention-hover-bg: #000000;
   --ledger-mention-hover-frame: var(--bw-base) solid var(--accent);
   --ledger-mention-frame: var(--bw-base) solid #ffffff;
+  /* No wave art: a black ground in a white frame, the eyebrow yellow. */
+  --greeting-fg: #ffffff;
+  --greeting-eyebrow-fg: var(--accent);
+  --greeting-sub-fg: #ffffff;
+  --greeting-bg: #000000;
+  --greeting-frame: var(--bw-base) solid #ffffff;
+  --greeting-radius: 0;
+  --greeting-art-light: none;
+  --greeting-art-dark: none;
+  --greeting-scrim: none;
+  --greeting-scrim-narrow: none;
   --config-meta-fg: #ffffff;
   --config-git-fg: #ffffff;
   --config-live-fg: var(--accent);

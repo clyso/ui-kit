@@ -76,6 +76,7 @@ export { default as CTooltip } from './CTooltip/CTooltip.vue';
 export { default as CUploadDrop } from './CUploadDrop/CUploadDrop.vue';
 export { default as CUploadItem } from './CUploadItem/CUploadItem.vue';
 export { default as CUploadList } from './CUploadList/CUploadList.vue';
+export { default as CGreetingBanner } from './CGreetingBanner/CGreetingBanner.vue';
 export { default as CCopyAs } from './CCopyAs/CCopyAs.vue';
 export { default as CConfigSurface } from './CConfigSurface/CConfigSurface.vue';
 export { default as CEmbedCard } from './CEmbedCard/CEmbedCard.vue';
