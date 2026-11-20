@@ -650,12 +650,47 @@
   /* Notification center: the panel's rows, the event's colour on its icon. */
   --notif-w: 380px;
   /* Destructive confirm: the operator's reason, quoted. */
+  /* Trust ledger: the stream, its entries, the mention in prose. */
+  --ledger-bg: var(--card-bg);
+  --ledger-frame: var(--card-frame);
+  --ledger-radius: var(--card-radius);
+  --ledger-rule: var(--bw-hair) solid var(--line);
+  --ledger-head-fg: var(--fg-3);
+  --ledger-abs-fg: var(--fg-1);
+  --ledger-why-fg: var(--fg-2);
+  --ledger-meta-fg: var(--fg-3);
+  --ledger-tinted-meta-fg: var(--fg-2);
+  --ledger-rail-w: var(--bw-accent);
+  --ledger-routine-bg: transparent;
+  --ledger-routine-rail: var(--ledger-rail-w) solid transparent;
+  --ledger-destructive-bg: var(--error-tint);
+  --ledger-destructive-rail: var(--ledger-rail-w) solid var(--error);
+  --ledger-high-bg: var(--warning-tint);
+  --ledger-high-rail: var(--ledger-rail-w) solid var(--warning);
+  --ledger-verb-frame: 0 solid transparent;
+  --ledger-verb-routine-fg: var(--fg-2);
+  --ledger-verb-routine-bg: var(--lag-fine-tint);
+  --ledger-verb-destructive-fg: var(--error-ink);
+  --ledger-verb-destructive-bg: var(--card-bg);
+  --ledger-verb-high-fg: var(--lag-watch-ink);
+  --ledger-verb-high-bg: var(--card-bg);
+  --ledger-hover-shadow: inset 0 0 0 9999px
+  --ledger-selected-ring: var(--primary);
+  --ledger-selected-w: 2px;
+  --ledger-mention-fg: var(--fg-1);
+  --ledger-mention-bg: var(--lag-fine-tint);
+  --ledger-mention-hover-bg: var(--line);
+  --ledger-mention-frame: 0 solid transparent;
+  --ledger-mention-hover-frame: 0 solid transparent;
+  --ledger-fg: var(--fg-1);
   /* Avatar: navy; the `square` shape's corners. The ledger's bot
   --avatar-fg: #ffffff;
   --avatar-bg: var(--clyso-navy-900);
   --avatar-frame: 0 solid transparent;
   --avatar-ring: none;
   --avatar-weight: 600;
+  --ledger-bot-avatar-fg: #ffffff;
+  --ledger-bot-avatar-bg: var(--clyso-olive);
   --avatar-square-radius: 28%;
   --avatar-hover-ring: 0 0 0 2px var(--line);
   --avatar-focus-ring: var(--ring-out);
@@ -1202,8 +1237,11 @@ body.color-scheme-dark,
   /* Avatar: a person a lighter navy, a bot olive with dark letters. */
   --avatar-bg: var(--clyso-navy-600);
   --avatar-ring: inset 0 0 0 var(--bw-hair) var(--input-border);
+  --ledger-bot-avatar-fg: var(--clyso-navy-900);
   /* Loading overlay: light text on a dark ground stays legible longer as it
   --loading-dim: 0.35;
+  --ledger-selected-ring: var(--clyso-lime);
+  --ledger-hover-shadow: inset 0 0 0 9999px
   --notif-row-fg: #ffffff;
   --notif-rule: var(--bw-hair) solid var(--line);
   --notif-ic-warning-fg: var(--warning);
@@ -1786,6 +1824,8 @@ body.color-scheme-hc,
   --avatar-fg: #ffffff;
   --avatar-bg: #000000;
   --avatar-frame: var(--bw-base) solid #ffffff;
+  --ledger-bot-avatar-fg: #000000;
+  --ledger-bot-avatar-bg: var(--accent);
   --avatar-hover-ring: 0 0 0 2px var(--accent);
   /* Yes/no: white words, the glyph tells yes from no. */
   --bool-yes-icon: var(--accent);
@@ -1799,6 +1839,31 @@ body.color-scheme-hc,
   --loading-indicator-bg: #000000;
   --loading-indicator-frame: var(--bw-base) solid #ffffff;
   --loading-indicator-radius: 0;
+  --ledger-frame: var(--bw-base) solid #ffffff;
+  --ledger-radius: 0;
+  --ledger-rule: var(--bw-base) solid #ffffff;
+  --ledger-head-fg: #ffffff;
+  --ledger-why-fg: #ffffff;
+  --ledger-meta-fg: #ffffff;
+  --ledger-tinted-meta-fg: #ffffff;
+  --ledger-rail-w: 6px;
+  --ledger-destructive-rail: var(--ledger-rail-w) solid var(--accent);
+  --ledger-high-rail: var(--ledger-rail-w) dashed var(--accent);
+  --ledger-verb-frame: var(--bw-base) solid currentColor;
+  --ledger-verb-routine-fg: #ffffff;
+  --ledger-verb-routine-bg: transparent;
+  --ledger-verb-destructive-fg: #000000;
+  --ledger-verb-destructive-bg: var(--accent);
+  --ledger-verb-high-fg: var(--accent);
+  --ledger-verb-high-bg: #000000;
+  --ledger-hover-shadow: inset 0 0 0 1px #ffffff;
+  --ledger-selected-ring: var(--accent);
+  --ledger-selected-w: 3px;
+  --ledger-mention-fg: #ffffff;
+  --ledger-mention-bg: #000000;
+  --ledger-mention-hover-bg: #000000;
+  --ledger-mention-hover-frame: var(--bw-base) solid var(--accent);
+  --ledger-mention-frame: var(--bw-base) solid #ffffff;
   --notif-rule: var(--bw-base) solid #ffffff;
   --notif-ic-border: var(--bw-base) solid currentColor;
   --notif-ic-success-bg: transparent;
