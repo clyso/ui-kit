@@ -77,6 +77,7 @@ export { default as CUploadDrop } from './CUploadDrop/CUploadDrop.vue';
 export { default as CUploadItem } from './CUploadItem/CUploadItem.vue';
 export { default as CUploadList } from './CUploadList/CUploadList.vue';
 export { default as CCopyAs } from './CCopyAs/CCopyAs.vue';
+export { default as CConfigSurface } from './CConfigSurface/CConfigSurface.vue';
 export { default as CEmbedCard } from './CEmbedCard/CEmbedCard.vue';
 export { default as CLedger } from './CLedger/CLedger.vue';
 export { default as CLedgerEntry } from './CLedgerEntry/CLedgerEntry.vue';

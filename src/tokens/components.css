@@ -650,6 +650,16 @@
   /* Notification center: the panel's rows, the event's colour on its icon. */
   --notif-w: 380px;
   /* Destructive confirm: the operator's reason, quoted. */
+  /* Config surface. */
+  --config-meta-fg: var(--fg-3);
+  --config-git-fg: var(--error-ink);
+  --config-live-fg: var(--success-ink);
+  --config-apply-fg: var(--success-ink);
+  --config-apply-bg: var(--success-tint);
+  --config-apply-frame: var(--bw-hair) solid var(--success);
+  --config-radius: var(--radius-md);
+  --config-fg: var(--fg-1);
+  --config-bg: var(--card-bg);
   /* Embed card: a dashboard tile that carries its own provenance. */
   --embed-bg: var(--card-bg);
   --embed-frame: var(--card-frame);
@@ -1877,6 +1887,13 @@ body.color-scheme-hc,
   --ledger-mention-hover-bg: #000000;
   --ledger-mention-hover-frame: var(--bw-base) solid var(--accent);
   --ledger-mention-frame: var(--bw-base) solid #ffffff;
+  --config-meta-fg: #ffffff;
+  --config-git-fg: #ffffff;
+  --config-live-fg: var(--accent);
+  --config-apply-fg: var(--accent);
+  --config-apply-bg: transparent;
+  --config-apply-frame: var(--bw-base) solid var(--accent);
+  --config-radius: 0;
   --embed-frame: var(--bw-base) solid #ffffff;
   --embed-radius: 0;
   --embed-rule: var(--bw-base) solid #ffffff;
