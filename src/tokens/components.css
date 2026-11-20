@@ -650,6 +650,19 @@
   /* Notification center: the panel's rows, the event's colour on its icon. */
   --notif-w: 380px;
   /* Destructive confirm: the operator's reason, quoted. */
+  /* Embed card: a dashboard tile that carries its own provenance. */
+  --embed-bg: var(--card-bg);
+  --embed-frame: var(--card-frame);
+  --embed-radius: var(--card-radius);
+  --embed-rule: var(--bw-hair) solid var(--line);
+  --embed-label-fg: var(--fg-3);
+  --embed-meta-fg: var(--fg-3);
+  --embed-pill-frame: var(--bw-hair) solid var(--border);
+  --embed-warning-border: var(--warning);
+  --embed-error-border: var(--error);
+  --embed-rail-w: 3px;
+  --embed-fg: var(--fg-1);
+  --embed-text-fg: var(--fg-2);
   /* Trust ledger: the stream, its entries, the mention in prose. */
   --ledger-bg: var(--card-bg);
   --ledger-frame: var(--card-frame);
@@ -1864,6 +1877,14 @@ body.color-scheme-hc,
   --ledger-mention-hover-bg: #000000;
   --ledger-mention-hover-frame: var(--bw-base) solid var(--accent);
   --ledger-mention-frame: var(--bw-base) solid #ffffff;
+  --embed-frame: var(--bw-base) solid #ffffff;
+  --embed-radius: 0;
+  --embed-rule: var(--bw-base) solid #ffffff;
+  --embed-label-fg: #ffffff;
+  --embed-meta-fg: #ffffff;
+  --embed-pill-frame: var(--bw-base) solid #ffffff;
+  --embed-warning-border: var(--accent);
+  --embed-error-border: var(--accent);
   --notif-rule: var(--bw-base) solid #ffffff;
   --notif-ic-border: var(--bw-base) solid currentColor;
   --notif-ic-success-bg: transparent;
