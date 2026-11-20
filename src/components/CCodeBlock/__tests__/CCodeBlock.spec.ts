@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
+import CCopyButton from '../../CCopyButton/CCopyButton.vue';
 import CCodeBlock from '../CCodeBlock.vue';
 
 describe('CCodeBlock', () => {
@@ -39,7 +40,7 @@ describe('CCodeBlock', () => {
     const wrapper = mount(CCodeBlock, {
       props: { code: 'ceph -s', title: 'Status' },
     });
-    const button = wrapper.get('.c-code-block__copy');
+    const button = wrapper.get('.c-code-block__copy button');
 
     expect(wrapper.get('.c-code-block__title').text()).toBe('Status');
 
@@ -48,7 +49,9 @@ describe('CCodeBlock', () => {
 
     expect(writeText).toHaveBeenCalledWith('ceph -s');
     expect(wrapper.emitted('copy')).toEqual([['ceph -s']]);
-    expect(button.text()).toBe('Copied');
+    // The label stays; the result is said beside it.
+    expect(button.text()).toBe('Copy');
+    expect(wrapper.get('[role="status"]').text()).toBe('Copied');
   });
 
   it('has no copy button when not copyable, and no rail when plain', () => {
@@ -77,7 +80,7 @@ describe('CCodeBlock', () => {
 
     const wrapper = mount(CCodeBlock, { props: { code: 'ceph -s' } });
 
-    await wrapper.get('.c-code-block__copy').trigger('click');
+    await wrapper.get('.c-code-block__copy button').trigger('click');
     await Promise.resolve();
 
     expect(execCommand).toHaveBeenCalledWith('copy');
@@ -90,6 +93,23 @@ describe('CCodeBlock', () => {
     });
 
     expect(wrapper.get('pre').text()).toBe('x');
+  });
+
+  it('passes its words, the refusal too, to the copy button', () => {
+    const wrapper = mount(CCodeBlock, {
+      props: {
+        code: 'ceph -s',
+        copyLabel: 'Kopieren',
+        copiedLabel: 'Kopiert',
+        failedLabel: 'Nicht kopiert',
+      },
+    });
+
+    const copy = wrapper.findComponent(CCopyButton);
+
+    expect(copy.props('label')).toBe('Kopieren');
+    expect(copy.props('copiedLabel')).toBe('Kopiert');
+    expect(copy.props('failedLabel')).toBe('Nicht kopiert');
   });
 });
 

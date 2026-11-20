@@ -666,6 +666,8 @@
   --bool-no-icon: var(--fg-3);
   --bool-unknown-fg: var(--fg-3);
   --bool-unknown-icon: var(--fg-3);
+  --copy-done-fg: var(--success-ink);
+  --copy-failed-fg: var(--error-ink);
   --notif-list-max-h: 420px;
   --notif-title-fg: var(--fg-1);
   --notif-row-fg: var(--fg-1);

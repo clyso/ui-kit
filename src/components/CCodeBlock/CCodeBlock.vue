@@ -8,7 +8,7 @@
     watch,
   } from 'vue';
   import type { CodeLanguage } from '../../types/code';
-  import CButton from '../CButton/CButton.vue';
+  import CCopyButton from '../CCopyButton/CCopyButton.vue';
   import { highlight } from './highlight';
 
   interface Props {
@@ -45,6 +45,9 @@
 
     /** What the copy button says once the code is on the clipboard. */
     copiedLabel?: string;
+
+    /** What the copy button announces for a moment when the browser refused the clipboard. */
+    failedLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -55,6 +58,7 @@
     plain: false,
     copyLabel: 'Copy',
     copiedLabel: 'Copied',
+    failedLabel: 'Couldn’t copy',
   });
 
   const emit = defineEmits<{
@@ -65,10 +69,9 @@
   // highlight.js escapes the source, so the result is safe to set as HTML.
   const html = computed(() => highlight(props.code, props.language));
 
-  const copied = ref(false);
-
   // The button's width, measured: a translated label is longer than "Copy".
-  const root = ref<HTMLElement | null>(null);
+  // The button keeps the width of its longer label, so only its own resize
+  // (a font arriving, the labels changed) or its coming back moves it.
   const copyButton = ref<{ $el: HTMLElement } | null>(null);
   const copyWidth = ref(0);
 
@@ -76,87 +79,31 @@
     copyWidth.value = copyButton.value?.$el.offsetWidth ?? 0;
   }
 
-  // Measured again when the button's size changes: a web font arriving, the
-  // button switched on later.
   let observer: ResizeObserver | undefined;
 
-  onMounted(() => {
+  function observe(): void {
     measure();
+    observer?.disconnect();
 
-    if (typeof ResizeObserver !== 'undefined' && root.value) {
-      observer = new ResizeObserver(measure);
-      observer.observe(root.value);
+    const button = copyButton.value?.$el;
+
+    if (typeof ResizeObserver !== 'undefined' && button instanceof Element) {
+      observer ??= new ResizeObserver(measure);
+      observer.observe(button);
     }
-  });
+  }
 
+  onMounted(observe);
   watch(
     () => props.copyable,
-    () => nextTick(measure),
+    () => nextTick(observe),
   );
-  watch([copied, () => props.copyLabel, () => props.copiedLabel], () =>
-    nextTick(measure),
-  );
-  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
-  // The clipboard API needs a secure page; elsewhere the old way still works.
-  // The field goes inside the block, not the body: under an open modal
-  // dialog the body is inert, and nothing in it can be selected.
-  function copyBySelection(text: string): boolean {
-    const field = document.createElement('textarea');
-
-    field.value = text;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    (root.value ?? document.body).append(field);
-    field.select();
-
-    const selected = field.selectionEnd - field.selectionStart === text.length;
-    const done = selected && document.execCommand('copy');
-
-    field.remove();
-
-    return done;
-  }
-
-  async function write(text: string): Promise<boolean> {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-
-        return true;
-      }
-    } catch {
-      // Refused (no permission, the page not focused): try the old way.
-    }
-
-    try {
-      return copyBySelection(text);
-    } catch {
-      return false;
-    }
-  }
-
-  async function copy(): Promise<void> {
-    if (!(await write(props.code))) {
-      return;
-    }
-
-    copied.value = true;
-    emit('copy', props.code);
-    clearTimeout(copiedTimer);
-    copiedTimer = setTimeout(() => (copied.value = false), 1500);
-  }
-
-  onBeforeUnmount(() => {
-    clearTimeout(copiedTimer);
-    observer?.disconnect();
-  });
+  onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
   <div
-    ref="root"
     class="c-code-block"
     :class="{
       'c-code-block--plain': plain,
@@ -180,17 +127,18 @@
       v-html="html"
     ></pre>
 
-    <CButton
+    <CCopyButton
       v-if="copyable"
       ref="copyButton"
       class="c-code-block__copy"
-      :variant="title ? 'ghost' : 'secondary'"
+      :value="code"
+      :label="copyLabel"
+      :copied-label="copiedLabel"
+      :failed-label="failedLabel"
+      :variant="title ? 'ghost' : 'tertiary'"
       size="xs"
-      :icon="copied ? 'check' : 'copy'"
-      @click="copy"
-    >
-      <span aria-live="polite">{{ copied ? copiedLabel : copyLabel }}</span>
-    </CButton>
+      @copy="emit('copy', code)"
+    />
   </div>
 </template>
 
@@ -203,8 +151,8 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-sans);
-    background: var(--code-bg);
-    border: var(--bw-hair) solid var(--code-border);
+    background: var(--codeblock-bg);
+    border: var(--bw-hair) solid var(--codeblock-border);
     border-radius: var(--codeblock-radius);
   }
 
@@ -214,7 +162,7 @@
     z-index: 1;
     width: var(--codeblock-rail-width);
     content: '';
-    background: var(--codeblock-rail, var(--primary));
+    background: var(--codeblock-rail);
   }
 
   .c-code-block--plain::before {
@@ -227,8 +175,8 @@
     height: var(--codeblock-head-h);
     padding: 0 var(--space-3);
     padding-right: var(--_copy-room, var(--space-3));
-    background: var(--code-bg-header);
-    border-bottom: var(--bw-hair) solid var(--code-border);
+    background: var(--codeblock-head-bg);
+    border-bottom: var(--bw-hair) solid var(--codeblock-border);
   }
 
   .c-code-block__title {
@@ -238,7 +186,7 @@
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--fg-2);
+    color: var(--codeblock-title-fg);
   }
 
   .c-code-block__code {
@@ -249,7 +197,7 @@
     font-size: var(--fs-xs);
     line-height: 1.65;
     tab-size: 2;
-    color: var(--code-fg);
+    color: var(--codeblock-fg);
     white-space: pre;
     /* Transparent: forced colours draw it, as they drop the shadow. */
     outline: 2px solid transparent;
@@ -261,13 +209,16 @@
   }
 
   /* The copy button sits over the head's end, or over the first line:
-     leave it room, as wide as its label. */
+     leave it room, as wide as its label. Without a head the room is kept
+     outside the scroller, so a long first line ends before the button
+     instead of running under it. */
   .c-code-block--copyable {
     --_copy-room: calc(var(--space-2) + var(--_copy-w, 84px));
   }
 
   .c-code-block--copyable:not(.c-code-block--titled) > .c-code-block__code {
-    padding-right: var(--_copy-room);
+    padding-right: 0;
+    margin-right: var(--_copy-room);
   }
 
   .c-code-block__code--wrap {
