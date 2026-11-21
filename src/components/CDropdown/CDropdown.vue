@@ -10,6 +10,7 @@
     watch,
     type VNode,
   } from 'vue';
+  import { useCloseWhenBusy } from '../CLoading/busy';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import { firstNode } from '../../helpers/slots';
@@ -233,6 +234,14 @@
       trigger.value?.focus();
     }
   }
+
+  // The menu is teleported, so it does not turn inert with a busy block
+  // round the trigger (CLoading, a refreshing table): it closes instead.
+  useCloseWhenBusy(
+    trigger,
+    () => isOpen.value,
+    () => close(menu.value?.contains(document.activeElement) ?? false),
+  );
 
   function onDocumentPointer(event: PointerEvent): void {
     const target = event.target as Node;

@@ -3,6 +3,7 @@
   import { useFieldControl } from '../../composables/useField';
   import type { SegmentedOption } from '../../types/segmented';
   import CIcon from '../CIcon/CIcon.vue';
+  import { useFormState } from '../../composables/useFormState';
 
   const props = withDefaults(
     defineProps<{
@@ -40,6 +41,19 @@
     },
   );
 
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+  }));
+
+  // Read-only (in a read-only form): the click that would change it is
+  // refused, so the browser keeps the old choice; it stays focusable.
+  function refuseInReadonly(event: Event): void {
+    if (isReadonly.value) {
+      event.preventDefault();
+    }
+  }
+
   /** The chosen option's `value`. */
   const model = defineModel<T>({ required: true });
 
@@ -72,15 +86,16 @@
       `c-segmented--${size}`,
       {
         'c-segmented--block': block,
-        'c-segmented--disabled': disabled,
+        'c-segmented--disabled': isDisabled,
         'c-segmented--invalid': field.fieldInvalid.value,
       },
     ]"
     role="radiogroup"
+    :aria-readonly="isReadonly || undefined"
     :aria-labelledby="field.fieldLabelId.value"
     :aria-label="field.fieldLabelled.value ? undefined : label"
     :aria-describedby="field.fieldDescribedBy.value"
-    :aria-disabled="disabled || undefined"
+    :aria-disabled="isDisabled || undefined"
     :aria-invalid="field.fieldInvalid.value || undefined"
     :aria-required="field.fieldRequired.value || undefined"
   >
@@ -89,7 +104,7 @@
       :key="option.value"
       class="c-segmented__item"
       :class="{
-        'c-segmented__item--disabled': disabled || option.disabled,
+        'c-segmented__item--disabled': isDisabled || option.disabled,
       }"
       :title="option.iconOnly ? option.label : undefined"
     >
@@ -99,7 +114,8 @@
         :name="groupName"
         :value="option.value"
         :checked="model === option.value"
-        :disabled="disabled || option.disabled"
+        :disabled="isDisabled || option.disabled"
+        @click="refuseInReadonly"
         @change="choose(option.value)"
       />
       <span
@@ -183,7 +199,7 @@
   }
 
   .c-segmented--invalid {
-    border-color: var(--error);
+    border-color: var(--inp-border-error);
   }
 
   .c-segmented__item {
@@ -253,7 +269,7 @@
   }
 
   .c-segmented__input:disabled + .c-segmented__face {
-    color: var(--fg-disabled);
+    color: var(--seg-fg-disabled);
     outline: var(--seg-disabled-outline, none);
     outline-offset: -3px;
   }

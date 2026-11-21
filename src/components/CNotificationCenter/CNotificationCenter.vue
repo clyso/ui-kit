@@ -10,12 +10,14 @@
   import type { TabItem } from '../../types/tabs';
   import CBadge from '../CBadge/CBadge.vue';
   import CButton from '../CButton/CButton.vue';
+  import CEllipsis from '../CEllipsis/CEllipsis.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CPopover from '../CPopover/CPopover.vue';
   import CResult from '../CResult/CResult.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import CTabs from '../CTabs/CTabs.vue';
   import CTag from '../CTag/CTag.vue';
+  import CTime from '../CTime/CTime.vue';
   import ItemLink from '../link/ItemLink.vue';
 
   interface Props {
@@ -238,14 +240,6 @@
         : { year: 'numeric' }),
     }).format(date);
   }
-
-  const clock = computed(
-    () =>
-      new Intl.DateTimeFormat(props.locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-  );
 
   const groups = computed(() => {
     const list: { key: string; label: string; items: NotificationItem[] }[] =
@@ -481,20 +475,20 @@
                       </span>
                       <span class="c-notif__body">
                         <span class="c-notif__row-title">{{ item.title }}</span>
-                        <span
+                        <CEllipsis
                           v-if="item.description"
                           class="c-notif__meta"
-                          :title="item.description"
-                          >{{ item.description }}</span
+                          >{{ item.description }}</CEllipsis
                         >
                       </span>
                       <span class="c-notif__end">
-                        <time
+                        <CTime
                           v-if="timeText(item) !== null && !isDay(item)"
                           class="c-notif__time"
-                          :datetime="new Date(timeText(item)!).toISOString()"
-                          >{{ clock.format(timeText(item)!) }}</time
-                        >
+                          :value="timeText(item)!"
+                          format="time"
+                          :locale="locale"
+                        />
                         <CBadge
                           v-if="!item.read"
                           class="c-notif__dot"
@@ -640,7 +634,7 @@
     --_title: var(--notif-press-fg, var(--_title-rest));
     --_meta: var(--notif-press-fg, var(--notif-meta-fg));
     --_icon: var(--notif-press-fg, var(--_icon-rest));
-    --badge-brand-bg: var(--notif-press-fg, var(--accent));
+    --badge-brand-bg: var(--notif-press-fg, var(--notif-press-badge-bg));
 
     background: var(--notif-row-press);
   }
@@ -702,11 +696,8 @@
   }
 
   .c-notif__meta {
-    overflow: hidden;
     font-size: var(--fs-xs);
     line-height: 1.4;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     color: var(--_meta);
   }
 

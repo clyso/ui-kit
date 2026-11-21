@@ -116,7 +116,7 @@
     letter-spacing: var(--tracking-loose);
     overflow-wrap: break-word;
     text-transform: uppercase;
-    color: var(--desc-label-fg, var(--fg-3));
+    color: var(--desc-label-fg);
   }
 
   .c-description-item__value {
@@ -126,7 +126,7 @@
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
     overflow-wrap: break-word;
-    color: var(--desc-value-fg, var(--fg-1));
+    color: var(--desc-value-fg);
   }
 
   .c-description-item__value--id {
@@ -136,6 +136,6 @@
   }
 
   .c-description-item__value--empty {
-    color: var(--desc-label-fg, var(--fg-3));
+    color: var(--desc-label-fg);
   }
 </style>

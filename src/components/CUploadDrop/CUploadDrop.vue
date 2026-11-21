@@ -12,6 +12,7 @@
   import { joinIds, useFieldControl } from '../../composables/useField';
   import type { UploadRejection } from '../../types/upload';
   import CIcon from '../CIcon/CIcon.vue';
+  import { useFormState } from '../../composables/useFormState';
 
   // Attributes go to the file input: `name`, `capture`, a test id. A class
   // and a style go to the zone, which is what a layout places.
@@ -67,7 +68,8 @@
     /**
      * The message for a file turned down, set on `v-model:error`. Left
      * out, the zone says it in English: "“bundle.zip” is not an accepted
-     * type."
+     * type." Several files turned down give one line each; past three,
+     * a count comes first and the rest are counted ("and 4 more.").
      */
     rejectMessage?: (rejection: UploadRejection) => string;
   }
@@ -86,9 +88,24 @@
     rejectMessage: undefined,
   });
 
+  // The form's disabled and read-only states reach the control here.
+  const { isDisabled, isReadonly } = useFormState(() => ({
+    disabled: props.disabled,
+  }));
+  // Read-only (in a read-only form): the zone shows as usual and takes the
+  // focus, but takes no file, dropped or picked.
+  const isLocked = computed(() => isDisabled.value || isReadonly.value);
+
+  function refuseInReadonly(event: Event): void {
+    if (isReadonly.value) {
+      event.preventDefault();
+    }
+  }
+
   /**
-   * Why the last files were turned down; cleared by the next pick that is
-   * taken whole. Bind it to the `CField`'s `error`. Left unbound, the
+   * Why the last files were turned down, a line per file; cleared by the
+   * next pick that is taken whole. Bind it to the `CField`'s `error`,
+   * which keeps the lines apart. Left unbound, the
    * zone does not turn red: say it from `reject`.
    */
   const error = defineModel<string | undefined>('error');
@@ -118,7 +135,7 @@
   const inputRef = ref<HTMLInputElement | null>(null);
   /** dragenter and dragleave fire for every child crossed: count them. */
   const dragDepth = ref(0);
-  const dragging = computed(() => dragDepth.value > 0 && !props.disabled);
+  const dragging = computed(() => dragDepth.value > 0 && !isLocked.value);
 
   // The zone turns red on its own message only where it is shown: with
   // `v-model:error` unbound, the app says it through `reject` instead.
@@ -209,6 +226,27 @@
       : 'Only one file can be added.';
   }
 
+  /** Past this many lines the message counts the rest instead. */
+  const MAX_LINES = 3;
+
+  // Every file turned down, one line each, the same line said once ("Only
+  // one file can be added."). Many: a count first, three lines, the rest
+  // counted.
+  function rejectionText(rejected: UploadRejection[]): string {
+    const message = props.rejectMessage ?? defaultMessage;
+    const lines = [...new Set(rejected.map((one) => message(one)))];
+
+    if (lines.length <= MAX_LINES) {
+      return lines.join('\n');
+    }
+
+    return [
+      `${rejected.length} files were not added:`,
+      ...lines.slice(0, MAX_LINES),
+      `and ${lines.length - MAX_LINES} more.`,
+    ].join('\n');
+  }
+
   function take(list: FileList | File[] | Picked[] | null | undefined): void {
     // A file from a folder knows its path; one picked alone, its name (or
     // the path under a folder chosen in the dialog).
@@ -221,7 +259,7 @@
         : one,
     );
 
-    if (props.disabled || files.length === 0) {
+    if (isLocked.value || files.length === 0) {
       return;
     }
 
@@ -247,9 +285,7 @@
     }
 
     if (rejected.length > 0) {
-      const message = props.rejectMessage ?? defaultMessage;
-
-      error.value = message(rejected[0]!);
+      error.value = rejectionText(rejected);
       emit('reject', rejected);
     } else if (error.value) {
       error.value = undefined;
@@ -297,7 +333,7 @@
     event.preventDefault();
 
     if (event.dataTransfer) {
-      event.dataTransfer.dropEffect = props.disabled ? 'none' : 'copy';
+      event.dataTransfer.dropEffect = isLocked.value ? 'none' : 'copy';
     }
   }
 
@@ -362,7 +398,7 @@
     event.preventDefault();
     dragDepth.value = 0;
 
-    if (props.disabled) {
+    if (isLocked.value) {
       return;
     }
 
@@ -419,7 +455,7 @@
       {
         'c-upload-drop--dragover': dragging,
         'c-upload-drop--invalid': isInvalid,
-        'c-upload-drop--disabled': disabled,
+        'c-upload-drop--disabled': isDisabled,
       },
     ]"
     :style="$attrs.style as StyleValue"
@@ -436,7 +472,7 @@
       type="file"
       :accept="accept"
       :multiple="multiple"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :required="
         field.fieldRequired.value || ($attrs.required as boolean | undefined)
       "
@@ -454,6 +490,7 @@
           ? undefined
           : (label ?? (hasOwn() ? undefined : restText)))
       "
+      @click="refuseInReadonly"
       @change="onChange"
     />
 

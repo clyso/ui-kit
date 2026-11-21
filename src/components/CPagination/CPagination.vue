@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { computed, watch } from 'vue';
-  import { useViewport } from '../../composables/useViewport';
   import CIcon from '../CIcon/CIcon.vue';
   import CSelect from '../CSelect/CSelect.vue';
 
@@ -50,8 +49,6 @@
    * in view, on whichever page it now falls.
    */
   const pageSize = defineModel<number>('pageSize', { default: 10 });
-
-  const viewport = useViewport();
 
   const pageCount = computed(() =>
     Math.max(1, Math.ceil(props.total / Math.max(1, pageSize.value))),
@@ -126,71 +123,129 @@
 <template>
   <nav
     class="c-pagination"
-    :class="{ 'c-pagination--narrow': viewport.isMobile.value }"
     :aria-label="label"
   >
-    <div class="c-pagination__pages">
-      <button
-        type="button"
-        class="c-pagination__page"
-        :aria-label="previousLabel"
-        :disabled="page <= 1"
-        @click="go(page - 1)"
-      >
-        <CIcon name="chevron-left" />
-      </button>
+    <!-- Gives the pagination the width its widest layout needs where
+         nothing else gives it one: the frame, a container, is not sized by
+         what is in it. In quarters, so a narrow place can still squeeze it. -->
+    <span
+      class="c-pagination__sizer"
+      aria-hidden="true"
+      ><span
+        v-for="quarter in 4"
+        :key="quarter"
+      ></span
+    ></span>
+    <div class="c-pagination__frame">
+      <div class="c-pagination__bar">
+        <div class="c-pagination__pages">
+          <button
+            type="button"
+            class="c-pagination__page"
+            :aria-label="previousLabel"
+            :disabled="page <= 1"
+            @click="go(page - 1)"
+          >
+            <CIcon name="chevron-left" />
+          </button>
 
-      <template
-        v-for="slot in slots"
-        :key="'page' in slot ? slot.page : slot.gap"
-      >
-        <button
-          v-if="'page' in slot"
-          type="button"
-          class="c-pagination__page c-pagination__number"
-          :aria-current="slot.page === page ? 'page' : undefined"
-          @click="go(slot.page)"
-        >
-          {{ slot.page.toLocaleString('en') }}
-        </button>
-        <span
-          v-else
-          class="c-pagination__gap"
-          aria-hidden="true"
-          >…</span
-        >
-      </template>
+          <template
+            v-for="slot in slots"
+            :key="'page' in slot ? slot.page : slot.gap"
+          >
+            <button
+              v-if="'page' in slot"
+              type="button"
+              class="c-pagination__page c-pagination__number"
+              :aria-current="slot.page === page ? 'page' : undefined"
+              @click="go(slot.page)"
+            >
+              {{ slot.page.toLocaleString('en') }}
+            </button>
+            <span
+              v-else
+              class="c-pagination__gap"
+              aria-hidden="true"
+              >…</span
+            >
+          </template>
 
-      <button
-        type="button"
-        class="c-pagination__page"
-        :aria-label="nextLabel"
-        :disabled="page >= pageCount"
-        @click="go(page + 1)"
-      >
-        <CIcon name="chevron-right" />
-      </button>
+          <!-- Narrow, in place of the numbers: where you are, out of how many. -->
+          <span class="c-pagination__of"
+            ><span aria-hidden="true"
+              >{{ page.toLocaleString('en') }} /
+              {{ pageCount.toLocaleString('en') }}</span
+            ><span class="c-pagination__sr"
+              >Page {{ page.toLocaleString('en') }} of
+              {{ pageCount.toLocaleString('en') }}</span
+            ></span
+          >
+
+          <button
+            type="button"
+            class="c-pagination__page"
+            :aria-label="nextLabel"
+            :disabled="page >= pageCount"
+            @click="go(page + 1)"
+          >
+            <CIcon name="chevron-right" />
+          </button>
+        </div>
+
+        <CSelect
+          v-if="pageSizes?.length"
+          class="c-pagination__size"
+          size="sm"
+          :model-value="pageSize"
+          :options="sizeOptions"
+          :label="pageSizeSelectLabel"
+          @update:model-value="setPageSize"
+        />
+      </div>
     </div>
-
-    <CSelect
-      v-if="pageSizes?.length"
-      class="c-pagination__size"
-      size="sm"
-      :model-value="pageSize"
-      :options="sizeOptions"
-      :label="pageSizeSelectLabel"
-      @update:model-value="setPageSize"
-    />
   </nav>
 </template>
 
 <style scoped>
+  /* Laid out by the room its place gives it, not by the window: under a
+     table beside a count, in a narrow column, on a phone. Where nothing
+     gives it a width (a shrink-to-fit box) it takes what its widest
+     layout needs (seven places of up to three digits, and the size
+     select); squeezed, it shows "7 / 24". The controls sit at its end. */
   .c-pagination {
+    --_full: var(--pagination-full-w);
+
+    flex: 0 1 auto;
+    min-width: 0;
+    font-family: var(--font-sans);
+  }
+
+  .c-pagination:has(.c-pagination__size) {
+    --_full: var(--pagination-full-w-size);
+  }
+
+  .c-pagination__sizer {
     display: flex;
+    flex-wrap: wrap;
+    height: 0;
+    visibility: hidden;
+  }
+
+  .c-pagination__sizer > span {
     flex: none;
+    width: calc(var(--_full) / 4);
+    height: 0;
+  }
+
+  .c-pagination__frame {
+    container: c-pagination / inline-size;
+  }
+
+  .c-pagination__bar {
+    display: flex;
     gap: 6px;
     align-items: center;
-    font-family: var(--font-sans);
+    justify-content: flex-end;
   }
 
   .c-pagination__pages {
@@ -238,7 +293,7 @@
   }
 
   .c-pagination__page:disabled {
-    color: var(--fg-disabled);
+    color: var(--pagination-fg-disabled);
     cursor: not-allowed;
     background: none;
   }
@@ -257,14 +312,50 @@
     width: 128px;
   }
 
-  /* A phone: the arrows round the current page, the size at the far end. */
-  .c-pagination--narrow {
-    justify-content: space-between;
-    width: 100%;
+  .c-pagination__of {
+    display: none;
+    padding: 0 var(--space-2);
+    font-size: var(--d-text-base);
+    font-variant-numeric: tabular-nums;
+    color: var(--pagination-fg);
+    white-space: nowrap;
   }
 
-  .c-pagination--narrow .c-pagination__number:not([aria-current]),
-  .c-pagination--narrow .c-pagination__gap {
-    display: none;
+  .c-pagination__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Too narrow for seven places: the arrows round "7 / 24", the size at
+     the far end. The widths are --pagination-full-w-size and
+     --pagination-full-w less a pixel (a query takes no variable). */
+  @container c-pagination (max-width: 539px) {
+    .c-pagination__bar:has(.c-pagination__size) {
+      justify-content: space-between;
+    }
+
+    .c-pagination__bar:has(.c-pagination__size) .c-pagination__number,
+    .c-pagination__bar:has(.c-pagination__size) .c-pagination__gap {
+      display: none;
+    }
+
+    .c-pagination__bar:has(.c-pagination__size) .c-pagination__of {
+      display: block;
+    }
+  }
+
+  @container c-pagination (max-width: 349px) {
+    .c-pagination__number,
+    .c-pagination__gap {
+      display: none;
+    }
+
+    .c-pagination__of {
+      display: block;
+    }
   }
 </style>

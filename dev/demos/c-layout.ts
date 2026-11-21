@@ -12,6 +12,7 @@ export const cLayoutDemo: ComponentDemo = {
       description:
         'The header scrolls away with the page; the menu sticks and grows up into the room it frees, its foot always 12 px off the bottom. The page keeps 24 px from the menu and the edge, and the footer sits at the bottom of a short page. The page is the one scroll container. Scroll inside the frame.',
       height: 560,
+      query: 'breakpoint=600',
     },
     {
       title: 'Phone',
@@ -25,7 +26,7 @@ export const cLayoutDemo: ComponentDemo = {
       description:
         'Leave the `sidebar` slot out, for a first run with nothing to navigate yet, or a sign-in page.',
       height: 420,
-      query: 'sidebar=off',
+      query: 'sidebar=off&breakpoint=600',
     },
   ],
   examples: [],

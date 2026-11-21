@@ -12,6 +12,7 @@ export const cHeaderDemo: ComponentDemo = {
       description:
         'Brand at the start, the `end` slot pushed to the end. The bar scrolls away with the page.',
       height: 280,
+      query: 'breakpoint=600',
     },
     {
       title: 'Phone',
@@ -25,7 +26,7 @@ export const cHeaderDemo: ComponentDemo = {
       description:
         'For signed-out pages: taller, the wordmark alone, and only what the `end` slot holds (here a language switch).',
       height: 280,
-      query: 'bar=minimal&sidebar=off',
+      query: 'bar=minimal&sidebar=off&breakpoint=600',
     },
   ],
   examples: [],

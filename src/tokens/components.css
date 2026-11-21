@@ -430,6 +430,9 @@
   --sidebar-chip-fg: var(--fg-2);
   --sidebar-chip-bg: var(--bg-deep);
   --sidebar-chip-ring: none;
+  /* A chip's count on the folded rail: a dot on the icon's corner. */
+  --sidebar-rail-dot-bg: var(--accent);
+  --sidebar-rail-dot-ring: 0 0 0 2px var(--sidebar-bg);
   --sidebar-shadow-peek: var(--shadow-lg);
   --sidebar-scrim: var(--scrim);
 
@@ -508,6 +511,10 @@
   --pagination-current-weight: 600;
   --pagination-gap-fg: var(--fg-3);
   --pagination-radius: var(--radius-sm);
+  /* What the widest layout (seven places, three digits) needs, with and
+  --pagination-full-w: 350px;
+  --pagination-full-w-size: 540px;
+  --pagination-fg-disabled: var(--fg-disabled);
   --tabs-line: var(--border);
   --tabs-fg: var(--fg-2);
   --tabs-fg-hover: var(--fg-1);
@@ -523,6 +530,7 @@
   --tabs-disabled-decoration: initial;
   --tabs-disabled-opacity: initial;
   --tabs-radius: var(--radius-sm);
+  --tabs-fg-disabled: var(--fg-disabled);
   --drawer-scrim: rgba(7, 11, 24, 0.24);
   --drawer-bg: var(--bg-elev);
   --drawer-frame: none;
@@ -759,6 +767,7 @@
   --notif-ic-error-fg: var(--error-ink);
   --notif-ic-mention-bg: var(--hover-overlay);
   --notif-ic-mention-fg: var(--primary);
+  --notif-press-badge-bg: var(--accent);
   /* Shortcut overlay: columns of groups under a small heading. */
   --shortcuts-w: 880px;
   --shortcuts-group-fg: var(--fg-3);
@@ -1126,6 +1135,14 @@
     var(--sidebar-item-bg-active) 85%,
     transparent
   );
+  --bottom-bar-fade-bg: var(--bg);
+  --bottom-bar-item-fg-active: var(--sidebar-item-fg-active);
+  --bottom-bar-icon-fg-active: var(--sidebar-icon-fg-active);
+  --bottom-bar-item-weight-active: var(--sidebar-item-weight-active);
+  --bottom-bar-count-fg: var(--on-accent);
+  --bottom-bar-count-bg: var(--accent);
+  --bottom-bar-count-warning-fg: var(--clyso-navy-900);
+  --bottom-bar-count-warning-bg: var(--warning);
 
   /* What the dark and HC blocks set and the light theme leaves to a
      fallback, put back here: a light surface inside a dark or HC page
@@ -1191,6 +1208,7 @@
   --seg-outline-hover: initial;
   --sidebar-item-fg-press: initial;
   --sidebar-item-outline-hover: initial;
+  --sidebar-rule: var(--card-border);
   --tag-border-width: initial;
   --tag-brand-bg: initial;
   --tag-brand-border: initial;
@@ -1218,11 +1236,11 @@
   --tag-warning-fg: initial;
   --tooltip-arrow-inset: -4px;
   --tooltip-radius: var(--radius-sm);
-  --result-icon-fg: initial;
+  --result-icon-fg: var(--fg-3);
   --result-illo-dark: none;
   --result-illo-filter: none;
   --result-illo-light: block;
-  --result-meta-bg: initial;
+  --result-meta-bg: var(--hover-overlay);
   --result-meta-frame: initial;
   --result-strong-fg: var(--fg-1);
   --result-text-fg: var(--fg-2);
@@ -1571,6 +1589,7 @@ body.color-scheme-hc,
   --sidebar-chip-fg: #ffffff;
   --sidebar-chip-bg: transparent;
   --sidebar-chip-ring: inset 0 0 0 1px #ffffff;
+  --sidebar-rail-dot-bg: #ffffff;
   --sidebar-shadow-peek: none;
 
   --header-sheet-bg: var(--bg);
@@ -1722,6 +1741,7 @@ body.color-scheme-hc,
   --result-icon-fg: #ffffff;
   --result-title-fg: var(--accent);
   --result-text-fg: #ffffff;
+  --result-muted-fg: #ffffff;
   --result-strong-fg: var(--accent);
   --result-meta-bg: transparent;
   --result-meta-frame: var(--bw-hair) solid #ffffff;

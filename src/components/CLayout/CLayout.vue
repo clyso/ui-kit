@@ -136,6 +136,14 @@
     window.cancelAnimationFrame(frame);
   });
 
+  // The link keeps its `href` for what it is, but moves the focus itself: a
+  // hash router would take `#v-0` for a route and drop the page.
+  const main = ref<HTMLElement | null>(null);
+
+  function skipToMain(): void {
+    main.value?.focus();
+  }
+
   // Read on every render, not cached: a slot can come and go with a `v-if`.
   const hasBottombar = (): boolean =>
     isMobile.value && slots.bottombar !== undefined;
@@ -153,6 +161,7 @@
     <a
       class="c-layout__skip"
       :href="`#${mainId}`"
+      @click.prevent="skipToMain"
       >{{ skipLinkLabel }}</a
     >
 
@@ -175,6 +184,7 @@
       <div class="c-layout__column">
         <main
           :id="mainId"
+          ref="main"
           class="c-layout__main"
           tabindex="-1"
         >
@@ -212,7 +222,7 @@
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    background: var(--bg);
+    background: var(--layout-bg);
   }
 
   .c-layout__skip {
@@ -222,8 +232,8 @@
     z-index: var(--layout-z-skip);
     padding: var(--space-2) var(--space-3);
     font-size: var(--fs-sm);
-    color: var(--on-accent);
-    background: var(--accent);
+    color: var(--layout-skip-fg);
+    background: var(--layout-skip-bg);
     border-radius: var(--radius-sm);
     transform: translateY(-200%);
   }
@@ -287,8 +297,8 @@
     position: sticky;
     top: 0;
     z-index: var(--layout-z-header);
-    background: var(--bg);
-    border-bottom: var(--bw-hair) solid var(--border);
+    background: var(--layout-bg);
+    border-bottom: var(--bw-hair) solid var(--layout-header-line);
   }
 
   .c-layout--mobile .c-layout__body {

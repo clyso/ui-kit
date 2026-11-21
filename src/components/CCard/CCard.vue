@@ -103,8 +103,8 @@
     box-sizing: border-box;
     min-width: 0;
     font-family: var(--font-sans);
-    color: var(--fg-1);
-    background: var(--card-bg);
+    color: var(--card-fg);
+    background: var(--card-surface);
     border: var(--card-frame);
     border-radius: var(--card-radius);
   }
@@ -131,7 +131,16 @@
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--fg-3);
+    color: var(--card-meta-fg);
+  }
+
+  /* A heading in `#title` (an `<h2>` where the card is a section) reads as
+     the title, not as the page's or the browser's heading. */
+  .c-card__title > :slotted(:is(h1, h2, h3, h4, h5, h6)) {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
   }
 
   .c-card__description {
@@ -139,7 +148,7 @@
     font-size: var(--fs-sm);
     line-height: var(--lh-base);
     text-wrap: pretty;
-    color: var(--fg-2);
+    color: var(--card-text-fg);
   }
 
   /* ── Strip: the console's card ──
@@ -170,7 +179,7 @@
     letter-spacing: var(--tracking-loose);
     text-transform: uppercase;
     white-space: nowrap;
-    color: var(--fg-3);
+    color: var(--card-strip-title-fg);
   }
 
   .c-card--strip > .c-card__description {

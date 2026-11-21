@@ -43,7 +43,7 @@
         trend="up"
         sentiment="bad"
         footnote="since Monday"
-        to="#/CStatCard"
+        to="/CStatCard"
       />
     </li>
   </ul>

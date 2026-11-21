@@ -315,9 +315,18 @@
   ]);
 
   // A move toward the older lines stops following at once: a line that
-  // arrives before the scroll lands must not pull the view back.
+  // arrives before the scroll lands must not pull the view back. A log
+  // with no room that way does not move (the wheel scrolls the page past
+  // a short one), and keeps following.
   function leaveNewest(): void {
-    if (follow.value) {
+    const el = body.value;
+    const room = !el
+      ? 0
+      : props.newest === 'top'
+        ? el.scrollHeight - el.clientHeight - el.scrollTop
+        : el.scrollTop;
+
+    if (follow.value && room > 0) {
       follow.value = false;
     }
   }
@@ -364,7 +373,10 @@
   function onPointerDown(): void {
     pointerDown = true;
     byUser();
-    leaveNewest();
+
+    if (follow.value) {
+      follow.value = false;
+    }
   }
 
   function onPointerUp(): void {
@@ -753,7 +765,9 @@
     padding: 6px 0;
     overflow: auto;
     overscroll-behavior: contain;
-    outline: none;
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
   }
 
   .c-log__body:focus-visible {

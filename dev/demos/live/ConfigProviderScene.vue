@@ -63,8 +63,11 @@
 </template>
 
 <style scoped>
+  /* A column that may shrink below its content: the 360 px form fits a
+     phone. */
   .config-scene {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     width: 100%;
   }

@@ -190,6 +190,12 @@
 
     if (isDrawer.value) {
       layout?.closeSidebar();
+    } else if (isCollapsed.value) {
+      // Chosen from the rail: it folds back, as after the fold control. A
+      // click leaves the focus on the row, which would keep it open over
+      // the page.
+      pointerInside.value = false;
+      focusInside.value = false;
     }
   }
 
@@ -537,7 +543,7 @@
   .c-sidebar__foot {
     flex: none;
     padding-top: var(--space-2);
-    border-top: var(--bw-hair) solid var(--card-border);
+    border-top: var(--bw-hair) solid var(--sidebar-rule);
   }
 
   /* Styled as a row, so it lines up with the icons above it. */
@@ -667,7 +673,7 @@
     height: var(--sidebar-drawer-head-h);
     margin: 0 calc(-1 * var(--space-2));
     padding: 0 6px 0 calc(var(--space-2) + var(--sidebar-item-pad));
-    border-bottom: var(--bw-hair) solid var(--card-border);
+    border-bottom: var(--bw-hair) solid var(--sidebar-rule);
   }
 
   .c-sidebar__brand {
@@ -685,7 +691,7 @@
   .c-sidebar__drawer-foot {
     flex: none;
     padding-top: var(--space-3);
-    border-top: var(--bw-hair) solid var(--card-border);
+    border-top: var(--bw-hair) solid var(--sidebar-rule);
   }
 
   .c-sidebar__scrim {

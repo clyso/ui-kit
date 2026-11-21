@@ -196,8 +196,8 @@
      dark subtree on a light page keeps the page's ink on the page's ground.
      One that only sets a density keeps the ground it sits on. */
   .c-config-provider--themed {
-    color: var(--fg-1);
-    background-color: var(--bg);
+    color: var(--config-provider-fg);
+    background-color: var(--config-provider-bg);
   }
 
   /* Where what floats out of the subtree opens: no box of its own. */

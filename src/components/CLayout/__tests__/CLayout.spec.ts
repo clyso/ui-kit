@@ -71,6 +71,20 @@ describe('CLayout', () => {
     expect(wrapper.element.firstElementChild).toBe(skip.element);
   });
 
+  it('moves the focus to the page without touching the address', async () => {
+    const wrapper = mount(CLayout, { slots, attachTo: document.body });
+    const skip = wrapper.find('a.c-layout__skip');
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+    skip.element.dispatchEvent(event);
+    await nextTick();
+
+    // A hash router would read `#v-0` as a route and lose the page.
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(wrapper.find('main').element);
+    wrapper.unmount();
+  });
+
   it('switches to the phone layout below the breakpoint', async () => {
     vi.useFakeTimers();
     await resizeTo(1280);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CButton, CResult } from '../../../src';
+  import { CButton, CCopyButton, CResult } from '../../../src';
 </script>
 
 <template>
@@ -12,7 +12,12 @@
     >
       <template #actions>
         <CButton variant="primary">Retry</CButton>
-        <CButton variant="ghost">Copy request ID</CButton>
+        <CCopyButton
+          value="req-7b4e2f9a-3c1d"
+          label="Copy request ID"
+          variant="ghost"
+          size="md"
+        />
       </template>
     </CResult>
 

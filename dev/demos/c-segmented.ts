@@ -22,6 +22,8 @@ export const cSegmentedDemo: ComponentDemo = {
     'One choice of two to four short ones, all in view, that takes effect at once: a chart’s time range, a list or a board. It is a radio group drawn as one bar, so it is one Tab stop, the arrow keys move the choice, and a screen reader says “2 of 4”. Choices applied on Save, more than four, or labels of unknown length are radios. Switching what is shown below is tabs.',
   component: CSegmented,
   playgroundProps: { options: RANGES, modelValue: '24h', label: 'Time range' },
+  // A width for `block` to fill: the stage itself shrinks to its content.
+  playgroundStyle: 'width: min(360px, 100%)',
   examples: [
     {
       title: 'A time range',

@@ -8,8 +8,11 @@ export interface LayoutContext {
   hasSidebar: Readonly<Ref<boolean>>;
   /** On a phone, the menu is open as a drawer over the page. */
   isSidebarOpen: Readonly<Ref<boolean>>;
+  /** Opens the phone's menu drawer. */
   openSidebar: () => void;
+  /** Closes the phone's menu drawer. */
   closeSidebar: () => void;
+  /** Opens the phone's menu drawer, or closes it when open. */
   toggleSidebar: () => void;
 }
 

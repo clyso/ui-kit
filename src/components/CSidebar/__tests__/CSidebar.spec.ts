@@ -261,6 +261,34 @@ describe('CSidebar', () => {
     ).toBe('3');
   });
 
+  it('leaves a dot for a chip on the folded rail, the count in the name', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+    const dot = () => row(wrapper, 'Alerts').find('.c-sidebar-row__dot');
+
+    expect(dot().classes()).not.toContain('c-sidebar-row__dot--on');
+
+    await wrapper.setProps({ collapsed: true });
+
+    expect(dot().classes()).toContain('c-sidebar-row__dot--on');
+    expect(dot().attributes('aria-hidden')).toBe('true');
+    // Faded, not hidden: the browser names the row "Alerts 3".
+    const count = row(wrapper, 'Alerts').get('.c-sidebar-row__count');
+
+    expect(count.text()).toBe('3');
+    expect(count.attributes('aria-hidden')).toBeUndefined();
+    // A plain total, and a chip at zero, leave none.
+    expect(row(wrapper, 'Clusters').find('.c-sidebar-row__dot').exists()).toBe(
+      false,
+    );
+    expect(row(wrapper, 'Tasks').find('.c-sidebar-row__dot').exists()).toBe(
+      false,
+    );
+  });
+
   it('folds and unfolds through v-model:collapsed', async () => {
     const router = await makeRouter();
     const wrapper = mount(CSidebar, {
@@ -355,6 +383,25 @@ describe('CSidebar', () => {
 
     await nav.trigger('mouseenter');
     expect(nav.classes()).toContain('c-sidebar--overlay');
+  });
+
+  it('folds back once a row is chosen from the rail', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapsed: true },
+      global: { plugins: [router] },
+    });
+    const nav = wrapper.find('nav');
+
+    // A click leaves the focus on the row: the menu must not stay open
+    // over the page once the pointer has gone.
+    await nav.trigger('mouseenter');
+    await nav.trigger('focusin');
+    await row(wrapper, 'Tasks').trigger('click');
+    await nav.trigger('mouseleave');
+
+    expect(nav.classes()).toContain('c-sidebar--folded');
+    expect(nav.classes()).not.toContain('c-sidebar--overlay');
   });
 
   it('stays open while its head holds it', async () => {

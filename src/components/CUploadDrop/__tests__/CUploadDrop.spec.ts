@@ -52,7 +52,42 @@ describe('CUploadDrop', () => {
 
     expect(rejections.map((r) => r.reason)).toEqual(['type', 'size']);
     expect(wrapper.emitted('update:error')![0]).toEqual([
-      '“bundle.zip” is not an accepted type.',
+      '“bundle.zip” is not an accepted type.\n“big.pem” is larger than 1000 B.',
+    ]);
+  });
+
+  it('names every file turned down, and counts past three', () => {
+    const wrapper = mount(CUploadDrop, {
+      props: { accept: '.pem', multiple: true },
+    });
+
+    drop(wrapper.element, [
+      file('a.zip'),
+      file('b.zip'),
+      file('c.zip'),
+      file('d.zip'),
+      file('e.zip'),
+    ]);
+
+    expect(wrapper.emitted('update:error')![0]).toEqual([
+      [
+        '5 files were not added:',
+        '“a.zip” is not an accepted type.',
+        '“b.zip” is not an accepted type.',
+        '“c.zip” is not an accepted type.',
+        'and 2 more.',
+      ].join('\n'),
+    ]);
+    expect(wrapper.emitted('reject')![0]![0]).toHaveLength(5);
+  });
+
+  it('says a line shared by several files once', () => {
+    const wrapper = mount(CUploadDrop);
+
+    drop(wrapper.element, [file('a.pem'), file('b.pem'), file('c.pem')]);
+
+    expect(wrapper.emitted('update:error')![0]).toEqual([
+      'Only one file can be added.',
     ]);
   });
 

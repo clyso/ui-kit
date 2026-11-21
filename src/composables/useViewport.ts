@@ -86,6 +86,7 @@ export function claimMobileBreakpoint(value: ComputedRef<number>): () => void {
   };
 }
 
+/** What `useViewport()` gives: the window's width and the phone layout. */
 export interface Viewport {
   /** The window's width in CSS px, updated at most once a frame. */
   width: DeepReadonly<Ref<number>>;

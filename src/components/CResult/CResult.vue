@@ -167,23 +167,23 @@
 
   .c-result__icon {
     margin-bottom: var(--space-3);
-    color: var(--result-icon-fg, var(--fg-3));
+    color: var(--result-icon-fg);
   }
 
   .c-result--info .c-result__icon {
-    color: var(--info);
+    color: var(--result-info);
   }
 
   .c-result--error .c-result__icon {
-    color: var(--error);
+    color: var(--result-error);
   }
 
   .c-result--warning .c-result__icon {
-    color: var(--warning);
+    color: var(--result-warning);
   }
 
   .c-result--success .c-result__icon {
-    color: var(--success);
+    color: var(--result-success);
   }
 
   .c-result__illustration {
@@ -205,7 +205,7 @@
     font-weight: 600;
     line-height: 1.3;
     text-wrap: balance;
-    color: var(--result-title-fg, var(--fg-1));
+    color: var(--result-title-fg);
   }
 
   .c-result__description {
@@ -214,20 +214,20 @@
     font-size: 13px;
     line-height: 1.55;
     text-wrap: pretty;
-    color: var(--result-text-fg, var(--fg-2));
+    color: var(--result-text-fg);
   }
 
   .c-result__description :deep(b),
   .c-result__description :deep(strong) {
-    color: var(--result-strong-fg, var(--fg-1));
+    color: var(--result-strong-fg);
   }
 
   .c-result__meta {
     padding: 6px 10px;
     margin-top: var(--space-1);
     font-size: var(--fs-2xs);
-    color: var(--result-text-fg, var(--fg-3));
-    background: var(--result-meta-bg, var(--hover-overlay));
+    color: var(--result-muted-fg);
+    background: var(--result-meta-bg);
     border: var(--result-meta-frame, none);
     border-radius: var(--radius-sm);
   }
@@ -255,7 +255,7 @@
   .c-result--sm .c-result__description {
     max-width: 42ch;
     font-size: var(--d-text-base);
-    color: var(--result-text-fg, var(--fg-3));
+    color: var(--result-muted-fg);
   }
 
   .c-result--sm .c-result__actions {

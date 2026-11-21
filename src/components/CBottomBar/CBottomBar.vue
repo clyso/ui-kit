@@ -172,8 +172,8 @@
     background: linear-gradient(
       to bottom,
       transparent,
-      color-mix(in srgb, var(--bg) 85%, transparent) 55%,
-      var(--bg)
+      color-mix(in srgb, var(--bottom-bar-fade-bg) 85%, transparent) 55%,
+      var(--bottom-bar-fade-bg)
     );
   }
 
@@ -235,13 +235,13 @@
 
   /* Where the reader is: a lit capsule inside the bar. */
   .c-bottom-bar__item--active {
-    font-weight: var(--sidebar-item-weight-active);
-    color: var(--sidebar-item-fg-active);
+    font-weight: var(--bottom-bar-item-weight-active);
+    color: var(--bottom-bar-item-fg-active);
     background: var(--bottom-bar-item-bg-active);
   }
 
   .c-bottom-bar__item--active .c-bottom-bar__icon {
-    color: var(--sidebar-icon-fg-active);
+    color: var(--bottom-bar-icon-fg-active);
   }
 
   .c-bottom-bar__label {
@@ -272,13 +272,13 @@
   }
 
   .c-bottom-bar__count--accent {
-    color: var(--on-accent);
-    background: var(--accent);
+    color: var(--bottom-bar-count-fg);
+    background: var(--bottom-bar-count-bg);
   }
 
   .c-bottom-bar__count--warning {
-    color: var(--clyso-navy-900);
-    background: var(--warning);
+    color: var(--bottom-bar-count-warning-fg);
+    background: var(--bottom-bar-count-warning-bg);
   }
 
   .c-bottom-bar__sr {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue';
+  import { computed, ref, watch } from 'vue';
   import { CButton, CDropdown } from '../../src';
   import type {
     ButtonVariant,
@@ -58,6 +58,24 @@
     (next) => (value.value = next),
   );
 
+  // A dropdown that picks one says the pick on its trigger ("Preset:
+  // Small objects"), so choosing another shows on the page.
+  const triggerText = computed(() => {
+    if (value.value === undefined) {
+      return props.trigger;
+    }
+
+    const chosen = options.value
+      .flatMap((option) =>
+        option.type === 'group' ? option.children : [option],
+      )
+      .find((option) => option.key === value.value);
+
+    return chosen && 'label' in chosen
+      ? `${props.trigger}: ${chosen.label}`
+      : props.trigger;
+  });
+
   function flip(key: string, item: DropdownItem): void {
     if (item.checked === undefined) {
       return;
@@ -89,7 +107,7 @@
       :icon="triggerIcon"
       :label="iconOnly ? trigger : undefined"
     >
-      <template v-if="!iconOnly">{{ trigger }}</template>
+      <template v-if="!iconOnly">{{ triggerText }}</template>
     </CButton>
 
     <template

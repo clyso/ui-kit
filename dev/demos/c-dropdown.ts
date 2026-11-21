@@ -6,6 +6,8 @@ export const cDropdownDemo: ComponentDemo = {
   summary:
     "A list of commands opened from a button: a row's actions, the account menu, a sort order. The trigger is any element in the default slot; the dropdown gives it the ARIA and the keys. [[up]] [[down]] move, [[home]] and [[end]] jump, typing a label's first letters finds it, [[enter]] or [[space]] runs it, [[esc]] and [[tab]] close and give the focus back to the trigger.",
   component: DropdownDemo,
+  // The playground draws its own trigger; the code shows it.
+  slotCode: '<CButton>Actions</CButton>',
   playgroundProps: {
     options: [
       {
@@ -93,7 +95,8 @@ export const cDropdownDemo: ComponentDemo = {
           // The trigger, shown in the code; the example draws its own.
           children: '<CButton>Preset: Small objects</CButton>',
           props: {
-            trigger: 'Preset: Small objects',
+            // The trigger says what is chosen, as it follows the pick.
+            trigger: 'Preset',
             value: 'small',
             width: 280,
             options: [
@@ -125,6 +128,8 @@ export const cDropdownDemo: ComponentDemo = {
         {
           // The trigger, shown in the code; the example draws its own.
           children: '<CButton>View</CButton>',
+          // Shown in the code; the example draws it from `footer`.
+          slotText: { footer: 'Saved for this browser' },
           props: {
             trigger: 'View',
             footer: 'Saved for this browser',

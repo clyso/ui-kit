@@ -24,6 +24,7 @@
 
 <style scoped>
   .description-scene {
-    width: min(620px, 100%);
+    width: 620px;
+    max-width: 100%;
   }
 </style>

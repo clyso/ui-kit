@@ -182,7 +182,7 @@
     font-weight: 700;
     letter-spacing: var(--tracking-loose);
     text-transform: uppercase;
-    color: var(--desc-title-fg, var(--fg-3));
+    color: var(--desc-title-fg);
   }
 
   .c-description-list__extra {

@@ -51,6 +51,13 @@
     return count !== undefined && !(countStyle === 'chip' && count === 0);
   });
 
+  // Folded to the rail the count fades with the name; a chip, which counts
+  // what waits for you, leaves a dot on the icon's corner. The count itself
+  // stays in the row's name.
+  const showsDot = computed(
+    () => showsCount.value && props.item.countStyle === 'chip',
+  );
+
   const matches = useRouteMatch();
 
   function isActive(targetPath: string): boolean {
@@ -105,6 +112,12 @@
           :name="item.icon"
         />
       </slot>
+      <span
+        v-if="showsDot"
+        class="c-sidebar-row__dot"
+        :class="{ 'c-sidebar-row__dot--on': folded }"
+        aria-hidden="true"
+      ></span>
       <span class="c-sidebar-row__label"
         ><slot name="label">{{ item.label }}</slot></span
       >
@@ -139,6 +152,12 @@
         :name="item.icon"
       />
     </slot>
+    <span
+      v-if="showsDot"
+      class="c-sidebar-row__dot"
+      :class="{ 'c-sidebar-row__dot--on': folded }"
+      aria-hidden="true"
+    ></span>
     <span class="c-sidebar-row__label"
       ><slot name="label">{{ item.label }}</slot></span
     >
@@ -212,6 +231,25 @@
     box-shadow: var(--sidebar-chip-ring);
   }
 
+  /* On the icon's corner, so nothing moves when it comes and goes. */
+  .c-sidebar-row__dot {
+    position: absolute;
+    top: calc(50% - var(--sidebar-icon) / 2 - 2px);
+    left: calc(var(--sidebar-item-pad) + var(--sidebar-icon) - 5px);
+    width: 7px;
+    height: 7px;
+    pointer-events: none;
+    background: var(--sidebar-rail-dot-bg);
+    border-radius: 50%;
+    box-shadow: var(--sidebar-rail-dot-ring);
+    opacity: 0;
+    transition: opacity var(--sidebar-motion);
+  }
+
+  .c-sidebar-row__dot--on {
+    opacity: 1;
+  }
+
   /* Not there yet: dimmed, and nothing reacts to the pointer. */
   .c-sidebar-row--disabled,
   .c-sidebar-row--disabled:hover {
@@ -278,6 +316,10 @@
   }
 
   @media (forced-colors: active) {
+    .c-sidebar-row__dot {
+      background: CanvasText;
+    }
+
     .c-sidebar-row:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: -2px;

@@ -34,12 +34,12 @@ export const WITH_GAP: LineSeries[] = [
 ];
 
 export const BUCKET_SIZES: BarItem[] = [
-  { label: 'photos-frankfurt', value: 847, href: '#/CBarChart' },
-  { label: 'backups-stockholm', value: 412, href: '#/CBarChart' },
-  { label: 'video-raw-anna-berg', value: 318, href: '#/CBarChart' },
-  { label: 'logs-vienna', value: 128, href: '#/CBarChart' },
-  { label: 'exports-jonas-weber', value: 64, href: '#/CBarChart' },
-  { label: 'thumbs', value: 22, href: '#/CBarChart' },
+  { label: 'photos-frankfurt', value: 847, href: '/CBarChart' },
+  { label: 'backups-stockholm', value: 412, href: '/CBarChart' },
+  { label: 'video-raw-anna-berg', value: 318, href: '/CBarChart' },
+  { label: 'logs-vienna', value: 128, href: '/CBarChart' },
+  { label: 'exports-jonas-weber', value: 64, href: '/CBarChart' },
+  { label: 'thumbs', value: 22, href: '/CBarChart' },
 ];
 
 export const POOLS: StackItem[] = [

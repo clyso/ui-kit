@@ -12,7 +12,7 @@ export const cPageHeaderDemo: ComponentDemo = {
       description:
         'A detail page: the trail with the cluster as a pill, an avatar before the title (`media` slot), a status tag after it (`status`), the description, and the buttons on a row below (`actions`). Why below: on a wide screen buttons right of the title end up a screen away from it, and on a laptop they wrap in odd places.',
       height: 520,
-      query: 'path=/clusters/7',
+      query: 'path=/clusters/7&breakpoint=600',
     },
   ],
   examples: [

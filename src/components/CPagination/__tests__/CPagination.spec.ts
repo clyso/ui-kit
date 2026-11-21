@@ -18,7 +18,7 @@ function mountPager(props: Record<string, unknown>): VueWrapper {
 
 const places = (wrapper: VueWrapper) =>
   wrapper
-    .findAll('.c-pagination__pages > :not([aria-label])')
+    .findAll('.c-pagination__pages > :not([aria-label], .c-pagination__of)')
     .map((place) => place.text());
 
 describe('CPagination', () => {
@@ -93,6 +93,14 @@ describe('CPagination', () => {
     await wrapper.vm.$nextTick();
     expect((wrapper.props() as { pageSize: number }).pageSize).toBe(50);
     expect((wrapper.props() as { page: number }).page).toBe(2);
+  });
+
+  it('has "7 / 24" for a narrow place, read as "Page 7 of 24"', () => {
+    const wrapper = mountPager({ total: 240, page: 7, pageSize: 10 });
+    const of = wrapper.get('.c-pagination__of');
+
+    expect(of.get('[aria-hidden="true"]').text()).toBe('7 / 24');
+    expect(of.get('.c-pagination__sr').text()).toBe('Page 7 of 24');
   });
 
   it('shows one page with the arrows off, and no select unless asked', () => {

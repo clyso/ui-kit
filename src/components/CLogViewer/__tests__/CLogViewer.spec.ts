@@ -160,11 +160,50 @@ describe('CLogViewer', () => {
     expect(wrapper.find('.c-log__head button').text()).toContain('Latest');
   });
 
+  // jsdom lays nothing out: the box is given a scroll of its own, clamped
+  // as a browser clamps it.
+  function scrollBox(
+    wrapper: ReturnType<typeof mount>,
+    box: { scrollHeight: number; clientHeight: number; scrollTop: number },
+  ): void {
+    const el = wrapper.find('[role="log"]').element;
+    let top = box.scrollTop;
+
+    Object.defineProperties(el, {
+      scrollHeight: { value: box.scrollHeight, configurable: true },
+      clientHeight: { value: box.clientHeight, configurable: true },
+      scrollTop: {
+        configurable: true,
+        get: () => top,
+        set: (value: number) => {
+          top = Math.max(
+            0,
+            Math.min(value, box.scrollHeight - box.clientHeight),
+          );
+        },
+      },
+    });
+  }
+
   it('stops following on a wheel toward the older lines', async () => {
     const wrapper = mount(CLogViewer, { props: { lines: LINES } });
 
+    scrollBox(wrapper, {
+      scrollHeight: 900,
+      clientHeight: 300,
+      scrollTop: 600,
+    });
     await wrapper.find('[role="log"]').trigger('wheel', { deltaY: -40 });
     expect(wrapper.emitted('update:follow')?.at(-1)).toEqual([false]);
+  });
+
+  it('keeps following on a wheel over a log too short to scroll', async () => {
+    const wrapper = mount(CLogViewer, { props: { lines: LINES } });
+
+    scrollBox(wrapper, { scrollHeight: 300, clientHeight: 300, scrollTop: 0 });
+    await wrapper.find('[role="log"]').trigger('wheel', { deltaY: -40 });
+    await wrapper.find('[role="log"]').trigger('keydown', { key: 'PageUp' });
+    expect(wrapper.emitted('update:follow')).toBeUndefined();
   });
 
   it('draws every row when the box is as tall as they are', () => {

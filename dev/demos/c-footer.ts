@@ -12,7 +12,7 @@ export const cFooterDemo: ComponentDemo = {
       description:
         'Links (`links`: an `href` opens in a new tab, a `to` is a page of the app, neither makes a button that emits `select`), the meta row under them (`meta` slot: each child one item, the hairlines drawn for you), the wordmark at the end (`markHref` makes it a link).',
       height: 460,
-      query: 'short=1',
+      query: 'short=1&breakpoint=600',
     },
     {
       title: 'Phone',
@@ -27,7 +27,7 @@ export const cFooterDemo: ComponentDemo = {
       description:
         '`centered`: the stacked layout on a wide screen too, for a page with no menu such as sign-in.',
       height: 520,
-      query: 'short=1&sidebar=off&bar=minimal',
+      query: 'short=1&sidebar=off&bar=minimal&breakpoint=600',
     },
   ],
   examples: [],

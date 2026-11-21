@@ -238,7 +238,7 @@
   }
 
   .c-tabs__tab[aria-disabled='true'] {
-    color: var(--fg-disabled);
+    color: var(--tabs-fg-disabled);
     text-decoration: var(--tabs-disabled-decoration, none);
     pointer-events: none;
     opacity: var(--tabs-disabled-opacity, 1);

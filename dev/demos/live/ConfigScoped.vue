@@ -73,6 +73,7 @@
   }
 
   .config-scoped__panel {
+    box-sizing: border-box;
     display: grid;
     gap: var(--space-3);
     width: min(340px, 100%);

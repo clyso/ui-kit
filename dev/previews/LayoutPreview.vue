@@ -24,6 +24,10 @@
   function propsFor(name: string): Record<string, unknown> {
     return params.get('preview') === name ? played : {};
   }
+  // A desktop frame fills the card, which is narrower than 768 on a laptop
+  // (740 at a 1300 window): it lowers the breakpoint so it still shows the
+  // desktop layout it describes. The playground's own `breakpoint` wins.
+  const frameBreakpoint = Number(params.get('breakpoint')) || undefined;
   const withSidebar = params.get('sidebar') !== 'off';
   const collapsed = ref(params.get('collapsed') === '1');
   const minimal = params.get('bar') === 'minimal';
@@ -73,7 +77,10 @@
 </script>
 
 <template>
-  <CLayout v-bind="propsFor('CLayout')">
+  <CLayout
+    :breakpoint="frameBreakpoint"
+    v-bind="propsFor('CLayout')"
+  >
     <template #header>
       <CHeader
         :minimal="minimal"
