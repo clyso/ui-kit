@@ -141,20 +141,20 @@
 
   .c-progress__label {
     min-width: 0;
-    color: var(--progress-label-fg, var(--fg-2));
+    color: var(--progress-label-fg);
   }
 
   .c-progress__info {
     flex: none;
     font-size: var(--fs-2xs);
     font-variant-numeric: tabular-nums;
-    color: var(--progress-label-fg, var(--fg-2));
+    color: var(--progress-label-fg);
   }
 
   .c-progress__note {
     margin-top: var(--space-1);
     font-size: var(--fs-tiny);
-    color: var(--progress-note-fg, var(--fg-3));
+    color: var(--progress-note-fg);
   }
 
   /* The only real variant is the height. */

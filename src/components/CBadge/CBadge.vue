@@ -106,7 +106,7 @@
     color: var(--_fg, var(--badge-fg, #ffffff));
     pointer-events: none;
     background: var(--_bg);
-    border: var(--bw-base) solid var(--badge-ring, var(--bg-elev));
+    border: var(--bw-base) solid var(--badge-ring);
     border-radius: var(--radius-pill);
     transform: translate(40%, -40%);
   }
@@ -132,27 +132,27 @@
   }
 
   .c-badge__mark--success {
-    --_bg: var(--badge-success-bg, var(--success-ink));
+    --_bg: var(--badge-success-bg);
   }
 
   .c-badge__mark--info {
-    --_bg: var(--badge-info-bg, var(--info-ink));
+    --_bg: var(--badge-info-bg);
   }
 
   .c-badge__mark--warning {
-    --_bg: var(--badge-warning-bg, var(--warning-ink));
+    --_bg: var(--badge-warning-bg);
   }
 
   .c-badge__mark--error {
-    --_bg: var(--badge-error-bg, var(--error-ink));
+    --_bg: var(--badge-error-bg);
   }
 
   .c-badge__mark--neutral {
-    --_bg: var(--badge-neutral-bg, var(--fg-2));
+    --_bg: var(--badge-neutral-bg);
   }
 
   .c-badge__mark--brand {
-    --_bg: var(--badge-brand-bg, var(--accent));
-    --_fg: var(--badge-brand-fg, var(--on-accent));
+    --_bg: var(--badge-brand-bg);
+    --_fg: var(--badge-brand-fg);
   }
 </style>

@@ -399,7 +399,7 @@
     align-items: center;
     height: var(--d-input-h);
     padding: 0 var(--d-input-px);
-    color: var(--fg-3);
+    color: var(--search-list-icon-fg);
     border-bottom: var(--bw-hair) solid var(--dropdown-sep);
   }
 
@@ -413,7 +413,7 @@
     height: 100%;
     padding: 0;
     font: inherit;
-    color: var(--fg-1);
+    color: var(--inp-fg);
     background: none;
     border: none;
     outline: none;
@@ -428,7 +428,7 @@
     flex: none;
     font-size: var(--d-text-meta);
     font-variant-numeric: tabular-nums;
-    color: var(--fg-3);
+    color: var(--search-list-meta-fg);
   }
 
   .c-search-list__list {
@@ -516,7 +516,7 @@
 
   .c-search-list__empty {
     padding: var(--space-4) var(--d-input-px);
-    color: var(--fg-3);
+    color: var(--search-list-meta-fg);
     text-align: center;
   }
 </style>

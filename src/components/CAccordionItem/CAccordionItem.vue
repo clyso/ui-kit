@@ -124,7 +124,7 @@
     margin: 0;
     font: inherit;
     text-align: left;
-    color: var(--accordion-title-fg, var(--fg-1));
+    color: var(--accordion-title-fg);
     cursor: pointer;
     background: transparent;
     border: 0;
@@ -132,7 +132,7 @@
   }
 
   .c-accordion-item__header:hover:not(:disabled) {
-    color: var(--accordion-hover-fg, var(--accordion-title-fg, var(--fg-1)));
+    color: var(--accordion-hover-fg, var(--accordion-title-fg));
     background: var(--accordion-hover-bg);
   }
 
@@ -140,13 +140,15 @@
     background: var(--accordion-press-bg);
   }
 
+  /* Transparent: forced colours draw it, as they drop the shadow. */
   .c-accordion-item__header:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: var(--ring-in);
   }
 
   .c-accordion-item__header:disabled {
-    color: var(--fg-disabled);
+    color: var(--accordion-disabled-fg);
     cursor: not-allowed;
     opacity: var(--accordion-disabled-opacity, 1);
   }
@@ -170,19 +172,19 @@
   .c-accordion-item__extra {
     flex: none;
     font-size: var(--fs-xs);
-    color: var(--accordion-extra-fg, var(--fg-3));
+    color: var(--accordion-extra-fg);
   }
 
   .c-accordion-item__chevron {
     --icon-size: 16px;
 
     flex: none;
-    color: var(--accordion-chevron-fg, var(--fg-3));
+    color: var(--accordion-chevron-fg);
     transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .c-accordion-item--open .c-accordion-item__chevron {
-    color: var(--accordion-open-fg, var(--accordion-chevron-fg, var(--fg-3)));
+    color: var(--accordion-open-fg, var(--accordion-chevron-fg));
     transform: rotate(180deg);
   }
 
@@ -192,7 +194,7 @@
       var(--accordion-body-pb);
     font-size: var(--fs-sm);
     line-height: 1.6;
-    color: var(--accordion-body-fg, var(--fg-2));
+    color: var(--accordion-body-fg);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -85,37 +85,37 @@
   }
 
   .c-tag--success {
-    --_bg: var(--tag-success-bg, var(--success-tint));
-    --_fg: var(--tag-success-fg, var(--success-ink));
-    --_dot: var(--tag-success-dot, var(--success));
+    --_bg: var(--tag-success-bg);
+    --_fg: var(--tag-success-fg);
+    --_dot: var(--tag-success-dot);
     --_border: var(--tag-success-border);
   }
 
   .c-tag--info {
-    --_bg: var(--tag-info-bg, var(--info-tint));
-    --_fg: var(--tag-info-fg, var(--info-ink));
-    --_dot: var(--tag-info-dot, var(--info));
+    --_bg: var(--tag-info-bg);
+    --_fg: var(--tag-info-fg);
+    --_dot: var(--tag-info-dot);
     --_border: var(--tag-info-border);
   }
 
   .c-tag--warning {
-    --_bg: var(--tag-warning-bg, var(--warning-tint));
-    --_fg: var(--tag-warning-fg, var(--warning-ink));
-    --_dot: var(--tag-warning-dot, var(--warning));
+    --_bg: var(--tag-warning-bg);
+    --_fg: var(--tag-warning-fg);
+    --_dot: var(--tag-warning-dot);
     --_border: var(--tag-warning-border);
   }
 
   .c-tag--error {
-    --_bg: var(--tag-error-bg, var(--error-tint));
-    --_fg: var(--tag-error-fg, var(--error-ink));
-    --_dot: var(--tag-error-dot, var(--error));
+    --_bg: var(--tag-error-bg);
+    --_fg: var(--tag-error-fg);
+    --_dot: var(--tag-error-dot);
     --_border: var(--tag-error-border);
   }
 
   .c-tag--neutral {
-    --_bg: var(--tag-neutral-bg, var(--bg-deep));
-    --_fg: var(--tag-neutral-fg, var(--fg-2));
-    --_dot: var(--tag-neutral-dot, var(--fg-3));
+    --_bg: var(--tag-neutral-bg);
+    --_fg: var(--tag-neutral-fg);
+    --_dot: var(--tag-neutral-dot);
     --_border: var(--tag-neutral-border);
     --_border-style: var(--tag-neutral-border-style, solid);
   }
@@ -123,11 +123,8 @@
   /* Green and blue already mean success and info, so ownership takes the
      accent instead. */
   .c-tag--brand {
-    --_bg: var(
-      --tag-brand-bg,
-      color-mix(in oklab, var(--primary) 16%, transparent)
-    );
-    --_fg: var(--tag-brand-fg, var(--fg-1));
+    --_bg: var(--tag-brand-bg);
+    --_fg: var(--tag-brand-fg);
     --_dot: var(--_fg);
     --_border: var(--tag-brand-border);
   }

@@ -255,7 +255,7 @@
     font-size: var(--fs-xs);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--steps-marker-fg, var(--fg-2));
+    color: var(--steps-marker-fg);
     background: var(--steps-marker-bg);
     border: var(--steps-marker-frame);
     border-radius: 50%;
@@ -299,17 +299,17 @@
     line-height: 1.35;
     overflow-wrap: anywhere;
     text-wrap: balance;
-    color: var(--steps-title-fg, var(--fg-2));
+    color: var(--steps-title-fg);
     transition: color 120ms;
   }
 
   .c-steps__step--done .c-steps__title {
-    color: var(--steps-title-on-fg, var(--fg-1));
+    color: var(--steps-title-on-fg);
   }
 
   .c-steps__step--current .c-steps__title {
     font-weight: var(--steps-current-weight, 600);
-    color: var(--steps-current-title-fg, var(--steps-title-on-fg, var(--fg-1)));
+    color: var(--steps-current-title-fg, var(--steps-title-on-fg));
   }
 
   .c-steps__step--error .c-steps__title {
@@ -320,11 +320,11 @@
     font-size: var(--fs-xs);
     line-height: 1.4;
     text-wrap: pretty;
-    color: var(--steps-text-fg, var(--fg-3));
+    color: var(--steps-text-fg);
   }
 
   .c-steps__inner:disabled .c-steps__title {
-    color: var(--steps-title-fg, var(--fg-2));
+    color: var(--steps-title-fg);
   }
 
   /* Vertical: the marker column on the left, the line runs down. */

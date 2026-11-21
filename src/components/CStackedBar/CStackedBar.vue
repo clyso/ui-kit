@@ -2,6 +2,7 @@
   import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
   import type { ChartFormat, ChartLabels, StackItem } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
+  import CEllipsis from '../CEllipsis/CEllipsis.vue';
   import { CHART_LABELS } from '../charts/labels';
   import { localeFormat, percentText, percents } from '../charts/scale';
   import CResult from '../CResult/CResult.vue';
@@ -403,11 +404,7 @@
             :class="`c-stacked-bar__seg--k${part.slot}`"
           ></span>
           <span class="c-stacked-bar__pct">{{ shareText(part) }}</span>
-          <span
-            class="c-stacked-bar__cat"
-            :title="part.label"
-            >{{ part.label }}</span
-          >
+          <CEllipsis class="c-stacked-bar__cat">{{ part.label }}</CEllipsis>
         </li>
       </ul>
 
@@ -537,9 +534,7 @@
   }
 
   .c-stacked-bar__cat {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
     color: var(--stack-cat-fg);
   }
 

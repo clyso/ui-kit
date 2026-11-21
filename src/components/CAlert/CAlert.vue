@@ -169,7 +169,7 @@
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
     line-height: 1.5;
-    color: var(--_fg, var(--fg-1));
+    color: var(--_fg, var(--alert-fg));
     background: var(--_bg);
     border: var(--_border, none);
     border-left-width: var(--alert-border-left-width, 0);
@@ -226,41 +226,41 @@
   }
 
   .c-alert--neutral {
-    --_bg: var(--alert-neutral-bg, var(--bg-deep));
-    --_stripe: var(--fg-3);
-    --_icon: var(--fg-2);
+    --_bg: var(--alert-neutral-bg);
+    --_stripe: var(--alert-neutral-stripe);
+    --_icon: var(--alert-neutral-icon);
     --_border: var(--alert-neutral-border);
     --_title: var(--alert-neutral-title);
   }
 
   .c-alert--info {
-    --_bg: var(--alert-info-bg, var(--info-tint));
-    --_stripe: var(--info);
-    --_icon: var(--info);
+    --_bg: var(--alert-info-bg);
+    --_stripe: var(--alert-info-stripe);
+    --_icon: var(--alert-info-icon);
     --_border: var(--alert-info-border);
     --_title: var(--alert-info-title);
   }
 
   .c-alert--success {
-    --_bg: var(--alert-success-bg, var(--success-tint));
-    --_stripe: var(--success);
-    --_icon: var(--success);
+    --_bg: var(--alert-success-bg);
+    --_stripe: var(--alert-success-stripe);
+    --_icon: var(--alert-success-icon);
     --_border: var(--alert-success-border);
     --_title: var(--alert-success-title);
   }
 
   .c-alert--warning {
-    --_bg: var(--alert-warning-bg, var(--warning-tint));
-    --_stripe: var(--warning);
-    --_icon: var(--warning-ink);
+    --_bg: var(--alert-warning-bg);
+    --_stripe: var(--alert-warning-stripe);
+    --_icon: var(--alert-warning-icon);
     --_border: var(--alert-warning-border);
     --_title: var(--alert-warning-title);
   }
 
   .c-alert--error {
-    --_bg: var(--alert-error-bg, var(--error-tint));
-    --_stripe: var(--error);
-    --_icon: var(--error-ink);
+    --_bg: var(--alert-error-bg);
+    --_stripe: var(--alert-error-stripe);
+    --_icon: var(--alert-error-icon);
     --_border: var(--alert-error-border);
     --_title: var(--alert-error-title);
   }

@@ -2,6 +2,7 @@
   import { computed, onBeforeUnmount, ref, watch } from 'vue';
   import type { BarItem, ChartFormat, ChartLabels } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
+  import CEllipsis from '../CEllipsis/CEllipsis.vue';
   import { CHART_LABELS } from '../charts/labels';
   import { largest, localeFormat } from '../charts/scale';
   import ItemLink from '../link/ItemLink.vue';
@@ -181,11 +182,7 @@
           :href="item.href"
           :aria-current="focusing && isFocus(item) ? 'true' : undefined"
         >
-          <span
-            class="c-bar-chart__label"
-            :title="item.label"
-            >{{ item.label }}</span
-          >
+          <CEllipsis class="c-bar-chart__label">{{ item.label }}</CEllipsis>
           <span
             class="c-bar-chart__track"
             aria-hidden="true"
@@ -254,9 +251,6 @@
   }
 
   .c-bar-chart__label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     color: var(--bars-label-fg);
   }
 

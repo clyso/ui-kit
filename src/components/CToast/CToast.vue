@@ -268,7 +268,7 @@
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
     line-height: 1.5;
-    color: var(--toast-fg, var(--fg-1));
+    color: var(--toast-fg);
     background: var(--toast-bg);
     border: var(--toast-frame);
     border-radius: var(--toast-radius);
@@ -288,19 +288,19 @@
   }
 
   .c-toast--info {
-    --_tone: var(--toast-info, var(--info, var(--primary)));
+    --_tone: var(--toast-info);
   }
 
   .c-toast--success {
-    --_tone: var(--success);
+    --_tone: var(--toast-success);
   }
 
   .c-toast--warning {
-    --_tone: var(--warning);
+    --_tone: var(--toast-warning);
   }
 
   .c-toast--error {
-    --_tone: var(--toast-error, var(--error-ink, var(--error)));
+    --_tone: var(--toast-error);
   }
 
   .c-toast__body {
@@ -311,18 +311,18 @@
   .c-toast__title {
     margin-bottom: 2px;
     font-weight: 600;
-    color: var(--toast-title-fg, var(--fg-1));
+    color: var(--toast-title-fg);
   }
 
   .c-toast__description {
     text-wrap: pretty;
-    color: var(--toast-text-fg, var(--fg-2));
+    color: var(--toast-text-fg);
   }
 
   .c-toast__meta {
     margin-top: var(--space-1);
     font-size: var(--fs-2xs);
-    color: var(--toast-text-fg, var(--fg-3));
+    color: var(--toast-meta-fg);
   }
 
   .c-toast__actions {
