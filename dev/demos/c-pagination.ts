@@ -1,6 +1,8 @@
 import { CPagination } from '../../src';
 import TablePages from './live/TablePages.vue';
 import tablePagesSource from './live/TablePages.vue?raw';
+import PagesFromServer from './live/PagesFromServer.vue';
+import pagesFromServerSource from './live/PagesFromServer.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cPaginationDemo: ComponentDemo = {
@@ -26,6 +28,19 @@ export const cPaginationDemo: ComponentDemo = {
         { props: { total: 60, page: 3 } },
         { props: { total: 8, page: 1 } },
       ],
+    },
+    {
+      title: 'Hundreds of pages',
+      description:
+        'A gap stands for the pages it hides. Rest the pointer on it, click it, or press [[enter]] or [[down]] on it: the list of those pages opens above the row, five at a time with a scroll, the hundred nearest the pages shown, and picking one goes there. The gap goes nowhere on its own.',
+      items: [{ props: { total: 128_400, page: 2_140 } }],
+    },
+    {
+      title: 'Pages from the server',
+      description:
+        'The server holds the rows: watch the page and the size, ask for that page, and show the table `loading` meanwhile. The rows on screen stay, dimmed, until the next ones come, so nothing jumps.',
+      items: [],
+      live: { component: PagesFromServer, source: pagesFromServerSource },
     },
   ],
 };

@@ -279,4 +279,21 @@ describe('CPopover', () => {
 
     expect(wrapper.get('button').text()).toBe('invoices');
   });
+
+  it('stays shut when the app closes it while a hover waits to open it', async () => {
+    const wrapper = mountPopover({
+      trigger: 'hover',
+      show: true,
+      showDelay: 50,
+    });
+
+    await settle();
+    // The pointer rests on the panel: a hover waits to (re)open it.
+    panel()!.dispatchEvent(new MouseEvent('mouseenter'));
+    await wrapper.get('button').trigger('mouseenter');
+    await wrapper.setProps({ show: false });
+    await new Promise((resolve) => setTimeout(resolve, 120));
+
+    expect(wrapper.emitted('update:show')?.some(([open]) => open)).toBeFalsy();
+  });
 });

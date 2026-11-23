@@ -546,6 +546,9 @@
   --pagination-full-w: 350px;
   --pagination-full-w-size: 540px;
   --pagination-fg-disabled: var(--fg-disabled);
+  /* Five rows of 28 and the list's padding: a pagination sits low on a
+     page, so its list stays short and scrolls. */
+  --pagination-hidden-max-h: calc(5 * 28px + 2 * var(--space-1));
   --tabs-line: var(--border);
   --tabs-fg: var(--fg-2);
   --tabs-fg-hover: var(--fg-1);

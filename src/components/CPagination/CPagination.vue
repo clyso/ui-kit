@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, watch } from 'vue';
+  import { computed, nextTick, ref, watch } from 'vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import CPopover from '../CPopover/CPopover.vue';
   import CSelect from '../CSelect/CSelect.vue';
 
   interface Props {
@@ -22,6 +23,21 @@
     /** Accessible name of the next-page arrow. */
     nextLabel?: string;
 
+    /**
+     * Accessible name of the gap before the pages shown, which opens the
+     * list of the pages it hides.
+     */
+    earlierPagesLabel?: string;
+
+    /**
+     * Accessible name of the gap after the pages shown, which opens the
+     * list of the pages it hides.
+     */
+    laterPagesLabel?: string;
+
+    /** Accessible name of the list of the pages a gap hides. */
+    hiddenPagesLabel?: string;
+
     /** A page size as the select shows it. */
     pageSizeLabel?: (size: number) => string;
 
@@ -34,6 +50,9 @@
     label: 'Pages',
     previousLabel: 'Previous page',
     nextLabel: 'Next page',
+    earlierPagesLabel: 'Earlier pages',
+    laterPagesLabel: 'Later pages',
+    hiddenPagesLabel: 'Go to page',
     pageSizeLabel: (size: number) => `${size} / page`,
     pageSizeSelectLabel: 'Rows per page',
   });
@@ -104,6 +123,92 @@
     page.value = Math.min(Math.max(1, target), pageCount.value);
   }
 
+  // ── A gap is a menu button: resting on it or a click opens the list of
+  //    the pages it hides, to pick one; it goes nowhere on its own. A click
+  //    on an open list keeps it open. ──
+
+  const HIDDEN_MAX = 100;
+  const openGap = ref<'start' | 'end' | null>(null);
+  const lists = ref<Record<string, HTMLElement | null>>({});
+
+  // The pages a gap stands for: between the first page and the shown ones,
+  // or between the shown ones and the last.
+  function hiddenPages(gap: 'start' | 'end'): number[] {
+    const shown = slots.value.flatMap((slot) =>
+      'page' in slot ? [slot.page] : [],
+    );
+    const from = gap === 'start' ? 2 : (shown[shown.length - 2] ?? 1) + 1;
+    const to = gap === 'start' ? (shown[1] ?? 2) - 1 : pageCount.value - 1;
+
+    // The nearest hundred, next to the pages shown: thousands of buttons
+    // would weigh on the page and help nobody; the arrows and the last
+    // page reach the rest.
+    const count = Math.min(Math.max(0, to - from + 1), HIDDEN_MAX);
+    const first = gap === 'start' ? to - count + 1 : from;
+
+    return Array.from({ length: count }, (_, i) => first + i);
+  }
+
+  function setGapOpen(gap: 'start' | 'end', open: boolean): void {
+    openGap.value = open ? gap : openGap.value === gap ? null : openGap.value;
+  }
+
+  function rowsOf(gap: string): HTMLButtonElement[] {
+    return Array.from(
+      lists.value[gap]?.querySelectorAll<HTMLButtonElement>('button') ?? [],
+    );
+  }
+
+  // The arrow down opens the list from the keyboard, on its first page.
+  async function onGapKeydown(gap: 'start' | 'end', event: KeyboardEvent) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+      return;
+    }
+
+    event.preventDefault();
+    openGap.value = gap;
+    await nextTick();
+    requestAnimationFrame(() => {
+      const rows = rowsOf(gap);
+
+      (event.key === 'ArrowDown' ? rows[0] : rows[rows.length - 1])?.focus();
+    });
+  }
+
+  // Up and down, Home and End walk the list.
+  function onListKeydown(gap: string, event: KeyboardEvent): void {
+    const rows = rowsOf(gap);
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    const to =
+      event.key === 'ArrowDown'
+        ? Math.min(at + 1, rows.length - 1)
+        : event.key === 'ArrowUp'
+          ? Math.max(at - 1, 0)
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? rows.length - 1
+              : -1;
+
+    if (to >= 0) {
+      event.preventDefault();
+      rows[to]?.focus();
+    }
+  }
+
+  const root = ref<HTMLElement | null>(null);
+
+  // The list closes and the focus lands on the page picked. Given back to
+  // the gap instead, the focus would open the list again.
+  async function pick(target: number): Promise<void> {
+    openGap.value = null;
+    go(target);
+    await nextTick();
+    root.value
+      ?.querySelector<HTMLButtonElement>('[aria-current="page"]')
+      ?.focus({ preventScroll: true });
+  }
+
   const sizeOptions = computed(() =>
     (props.pageSizes ?? []).map((size) => ({
       value: size,
@@ -122,6 +227,7 @@
 
 <template>
   <nav
+    ref="root"
     class="c-pagination"
     :aria-label="label"
   >
@@ -149,9 +255,13 @@
             <CIcon name="chevron-left" />
           </button>
 
+          <!-- Keyed by place, not by number: the current page stays in its
+               place with its frame while the numbers around it change, as
+               in Ant. Keyed by number, its frame left with the old page and
+               came back. -->
           <template
-            v-for="slot in slots"
-            :key="'page' in slot ? slot.page : slot.gap"
+            v-for="(slot, index) in slots"
+            :key="index"
           >
             <button
               v-if="'page' in slot"
@@ -162,12 +272,52 @@
             >
               {{ slot.page.toLocaleString('en') }}
             </button>
-            <span
+            <CPopover
               v-else
-              class="c-pagination__gap"
-              aria-hidden="true"
-              >…</span
+              :show="openGap === slot.gap"
+              trigger="hover"
+              placement="top"
+              flip
+              :show-delay="400"
+              :hide-delay="200"
+              :show-arrow="false"
+              flush
+              :label="hiddenPagesLabel"
+              @update:show="(open: boolean) => setGapOpen(slot.gap, open)"
             >
+              <button
+                type="button"
+                class="c-pagination__page c-pagination__gap"
+                :aria-label="
+                  slot.gap === 'start' ? earlierPagesLabel : laterPagesLabel
+                "
+                aria-keyshortcuts="ArrowDown"
+                @keydown="onGapKeydown(slot.gap, $event)"
+              >
+                <span aria-hidden="true">…</span>
+              </button>
+
+              <template #content>
+                <ul
+                  :ref="(el) => (lists[slot.gap] = el as HTMLElement | null)"
+                  class="c-pagination__hidden"
+                  @keydown="onListKeydown(slot.gap, $event)"
+                >
+                  <li
+                    v-for="hidden in hiddenPages(slot.gap)"
+                    :key="hidden"
+                  >
+                    <button
+                      type="button"
+                      class="c-pagination__hidden-page"
+                      @click="pick(hidden)"
+                    >
+                      {{ hidden.toLocaleString('en') }}
+                    </button>
+                  </li>
+                </ul>
+              </template>
+            </CPopover>
           </template>
 
           <!-- Narrow, in place of the numbers: where you are, out of how many. -->
@@ -263,7 +413,9 @@
     box-sizing: border-box;
     min-width: 28px;
     height: 28px;
-    padding: 0 7px;
+    /* As Ant's: two digits fit the 28 px, so up to page 99 the buttons keep
+       their width while the numbers change. */
+    padding: 0 5px;
     margin: 0;
     font: inherit;
     font-size: var(--d-text-base);
@@ -285,7 +437,10 @@
     border-color: var(--pagination-border-hover, transparent);
   }
 
-  .c-pagination__page[aria-current='page'] {
+  /* Above the hover: the page you are on keeps its frame under the
+     pointer, right after the click too. */
+  .c-pagination__page[aria-current='page'],
+  .c-pagination__page[aria-current='page']:hover:not(:disabled) {
     font-weight: var(--pagination-current-weight);
     color: var(--pagination-current-fg);
     background: var(--pagination-current-bg, transparent);
@@ -303,9 +458,48 @@
     box-shadow: var(--ring-out);
   }
 
+  /* The gap is a page's box, as Ant's: one gap or two, the row keeps its
+     width. */
   .c-pagination__gap {
-    padding: 0 2px;
     color: var(--pagination-gap-fg);
+  }
+
+  /* The pages a gap hides, a short column to scroll. */
+  .c-pagination__hidden {
+    display: grid;
+    max-height: var(--pagination-hidden-max-h);
+    padding: var(--space-1);
+    margin: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .c-pagination__hidden-page {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 56px;
+    height: 28px;
+    padding: 0 var(--space-3);
+    font: inherit;
+    font-size: var(--d-text-base);
+    font-variant-numeric: tabular-nums;
+    color: var(--pagination-fg);
+    text-align: center;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: var(--pagination-radius);
+  }
+
+  .c-pagination__hidden-page:hover,
+  .c-pagination__hidden-page:focus-visible {
+    color: var(--pagination-fg-hover);
+    background: var(--pagination-bg-hover);
+    outline: none;
+  }
+
+  .c-pagination__hidden-page:focus-visible {
+    box-shadow: var(--ring-in);
   }
 
   .c-pagination__size {

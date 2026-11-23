@@ -18,7 +18,9 @@ function mountPager(props: Record<string, unknown>): VueWrapper {
 
 const places = (wrapper: VueWrapper) =>
   wrapper
-    .findAll('.c-pagination__pages > :not([aria-label], .c-pagination__of)')
+    .findAll(
+      '.c-pagination__pages > :not([aria-label$="page"], .c-pagination__of)',
+    )
     .map((place) => place.text());
 
 describe('CPagination', () => {
@@ -109,5 +111,66 @@ describe('CPagination', () => {
     expect(places(wrapper)).toEqual(['1']);
     expect(wrapper.findAll('[aria-label$="page"][disabled]').length).toBe(2);
     expect(wrapper.findComponent({ name: 'CSelect' }).exists()).toBe(false);
+  });
+
+  it('opens from a gap the list of the pages it hides, going nowhere', async () => {
+    const wrapper = mountPager({ total: 1284, page: 60 });
+    const gaps = () => wrapper.findAll('.c-pagination__gap');
+    const rows = () =>
+      Array.from(document.body.querySelectorAll('.c-pagination__hidden-page'));
+
+    expect(gaps().map((gap) => gap.attributes('aria-label'))).toEqual([
+      'Earlier pages',
+      'Later pages',
+    ]);
+
+    // A click opens the list; the page stays.
+    await gaps()[1]!.trigger('click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect((wrapper.props() as { page: number }).page).toBe(60);
+    expect(rows().map((row) => row.textContent?.trim())[0]).toBe('62');
+
+    // A second click keeps it open.
+    await gaps()[1]!.trigger('click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(rows()).not.toHaveLength(0);
+    expect(rows().at(-1)?.textContent?.trim()).toBe('128');
+
+    (rows()[0] as HTMLButtonElement).click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect((wrapper.props() as { page: number }).page).toBe(62);
+    wrapper.unmount();
+  });
+
+  it('opens the list from the keyboard on its first page', async () => {
+    const wrapper = mountPager({ total: 1284, page: 60 });
+
+    await wrapper.findAll('.c-pagination__gap')[0]!.trigger('keydown', {
+      key: 'ArrowDown',
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    const rows = Array.from(
+      document.body.querySelectorAll('.c-pagination__hidden-page'),
+    ).map((row) => row.textContent?.trim());
+
+    expect(rows[0]).toBe('2');
+    expect(rows.at(-1)).toBe('58');
+    wrapper.unmount();
+  });
+
+  it('lists at most the hundred hidden pages nearest the ones shown', async () => {
+    const wrapper = mountPager({ total: 128_400, page: 2_140 });
+
+    await wrapper.findAll('.c-pagination__gap')[1]!.trigger('click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    const rows = Array.from(
+      document.body.querySelectorAll('.c-pagination__hidden-page'),
+    ).map((row) => row.textContent?.trim());
+
+    expect(rows).toHaveLength(100);
+    expect(rows[0]).toBe('2,142');
+    wrapper.unmount();
   });
 });

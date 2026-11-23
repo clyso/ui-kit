@@ -346,6 +346,14 @@
 
   let hoverTimer: ReturnType<typeof setTimeout> | undefined;
 
+  // Closed by anything (the app's `show`, a pick, Esc): a hover that was
+  // still waiting to open it must not bring it back.
+  watch(isOpen, (opened) => {
+    if (!opened) {
+      clearTimeout(hoverTimer);
+    }
+  });
+
   function hoverOpen(): void {
     if (props.trigger === 'hover') {
       clearTimeout(hoverTimer);
