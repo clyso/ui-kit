@@ -1,4 +1,6 @@
 import { CIcon, ICON_NAMES } from '../../src';
+import IconSet from './live/IconSet.vue';
+import iconSetSource from './live/IconSet.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cIconDemo: ComponentDemo = {
@@ -55,11 +57,9 @@ export const cIconDemo: ComponentDemo = {
     {
       title: `The set · ${ICON_NAMES.length} icons`,
       description:
-        'Every icon of the design system, by the `name` to pass. An application adds its own with `registerIcons` (see COMPONENTS.md).',
-      items: ICON_NAMES.map((name) => ({
-        props: { name, size: 'xl' },
-        label: name,
-      })),
+        'Every icon of the design system, by the `name` to pass. Type to find one. An application adds its own with `registerIcons` (see COMPONENTS.md).',
+      items: [],
+      live: { component: IconSet, source: iconSetSource },
     },
   ],
 };

@@ -5,6 +5,7 @@
   import { DENSITIES, type Density } from '../../types/theme';
   import CButton from '../CButton/CButton.vue';
   import CDropdown from '../CDropdown/CDropdown.vue';
+  import CIcon from '../CIcon/CIcon.vue';
 
   // A class, a test id, a listener: for the button the app placed, not for
   // the menu the dropdown teleports.
@@ -61,22 +62,6 @@
     comfortable: 'Comfortable',
   };
 
-  // Each row a long cell and a short one, as solid blocks: low and close
-  // for compact, taller for cozy and comfortable. Bare lines read as a
-  // menu button.
-  type Block = [x: number, y: number, width: number, height: number, r: number];
-
-  const cells = (y: number, height: number, r: number): Block[] => [
-    [3, y, 10.5, height, r],
-    [16, y, 5, height, r],
-  ];
-
-  const ROWS: Record<Density, Block[]> = {
-    compact: [3.5, 9.9, 16.3].flatMap((y) => cells(y, 4.2, 1.2)),
-    cozy: [4.5, 13.5].flatMap((y) => cells(y, 6, 1.6)),
-    comfortable: [3, 13].flatMap((y) => cells(y, 8, 2)),
-  };
-
   const nameOf = (density: Density) => props.labels[density] ?? NAMES[density];
 
   const options = computed<DropdownOption[]>(() =>
@@ -110,43 +95,19 @@
       :label="`${label}: ${nameOf(current)}`"
     >
       <template #icon>
-        <svg
+        <CIcon
           class="c-density-picker__icon"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <rect
-            v-for="([x, y, width, height, r], index) in ROWS[current]"
-            :key="index"
-            :x="x"
-            :y="y"
-            :width="width"
-            :height="height"
-            :rx="r"
-          />
-        </svg>
+          :name="`density-${current}`"
+        />
       </template>
     </CButton>
 
     <template #item="{ option }">
       <span class="c-density-picker__row">
-        <svg
+        <CIcon
           class="c-density-picker__icon"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <rect
-            v-for="([x, y, width, height, r], index) in ROWS[
-              option.key as Density
-            ]"
-            :key="index"
-            :x="x"
-            :y="y"
-            :width="width"
-            :height="height"
-            :rx="r"
-          />
-        </svg>
+          :name="`density-${option.key as Density}`"
+        />
         {{ option.label }}
       </span>
     </template>
@@ -154,13 +115,6 @@
 </template>
 
 <style scoped>
-  .c-density-picker__icon {
-    flex: none;
-    width: var(--icon-size, var(--ico-md));
-    height: var(--icon-size, var(--ico-md));
-    fill: currentcolor;
-  }
-
   .c-density-picker__row {
     display: inline-flex;
     gap: var(--dropdown-item-gap);
@@ -168,7 +122,6 @@
   }
 
   .c-density-picker__row .c-density-picker__icon {
-    width: var(--dropdown-icon);
-    height: var(--dropdown-icon);
+    --icon-size: var(--dropdown-icon);
   }
 </style>

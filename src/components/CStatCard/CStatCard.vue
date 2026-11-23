@@ -9,6 +9,7 @@
   } from 'vue';
   import { firstNode, hasContent } from '../../helpers/slots';
   import type { RouteTo } from '../../types/route';
+  import CIcon from '../CIcon/CIcon.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import { STAT_CARD_TYPE_KEY } from './context';
 
@@ -239,7 +240,7 @@
         class="c-stat-card__go"
         aria-hidden="true"
       >
-        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        <CIcon name="arrow-right" />
       </span>
     </component>
   </component>
@@ -297,19 +298,19 @@
   }
 
   .c-stat-card--info {
-    --_tone: var(--info);
+    --_tone: var(--stat-info);
   }
 
   .c-stat-card--success {
-    --_tone: var(--success);
+    --_tone: var(--stat-success);
   }
 
   .c-stat-card--warning {
-    --_tone: var(--warning);
+    --_tone: var(--stat-warning);
   }
 
   .c-stat-card--error {
-    --_tone: var(--error);
+    --_tone: var(--stat-error);
   }
 
   .c-stat-card--error::before {
@@ -349,7 +350,7 @@
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;
-    color: var(--stat-label-fg, var(--fg-3));
+    color: var(--stat-label-fg);
   }
 
   /* Mono 700: every digit one width, so a row of cards lines up and a
@@ -366,7 +367,7 @@
     line-height: 1.05;
     letter-spacing: -0.02em;
     overflow-wrap: normal;
-    color: var(--stat-value-fg, var(--fg-1));
+    color: var(--stat-value-fg);
   }
 
   .c-stat-card__unit {
@@ -374,15 +375,15 @@
     font-size: 0.4em;
     font-weight: 600;
     letter-spacing: 0.04em;
-    color: var(--stat-label-fg, var(--fg-3));
+    color: var(--stat-label-fg);
   }
 
   .c-stat-card--empty .c-stat-card__value {
-    color: var(--stat-label-fg, var(--fg-3));
+    color: var(--stat-label-fg);
   }
 
   .c-stat-card--stale .c-stat-card__value {
-    color: var(--stat-value-fg, var(--fg-2));
+    color: var(--stat-stale-value-fg);
   }
 
   .c-stat-card__chart {
@@ -409,7 +410,7 @@
     gap: 4px;
     align-items: center;
     font-weight: 600;
-    color: var(--stat-text-fg, var(--fg-2));
+    color: var(--stat-text-fg);
   }
 
   .c-stat-card__delta--up::before {
@@ -427,20 +428,20 @@
   }
 
   .c-stat-card__delta--good {
-    color: var(--stat-good-fg, var(--success-ink));
+    color: var(--stat-good-fg);
   }
 
   .c-stat-card__delta--bad {
-    color: var(--stat-bad-fg, var(--error-ink));
+    color: var(--stat-bad-fg);
   }
 
   .c-stat-card__footnote {
-    color: var(--stat-label-fg, var(--fg-3));
+    color: var(--stat-label-fg);
   }
 
   .c-stat-card__stale {
     font-weight: 600;
-    color: var(--stat-stale-fg, var(--warning-ink));
+    color: var(--stat-stale-fg);
   }
 
   /* A link: it lifts on hover, the rail widens, and the corner arrow
@@ -454,6 +455,9 @@
   }
 
   .c-stat-card__go {
+    --icon-size: 10px;
+    --icon-stroke: 2;
+
     position: absolute;
     right: 10px;
     bottom: 12px;
@@ -462,7 +466,7 @@
     width: 20px;
     height: 20px;
     overflow: hidden;
-    color: var(--stat-go-fg, var(--fg-3));
+    color: var(--stat-go-fg);
     border: var(--stat-go-frame);
     border-radius: var(--stat-go-radius, 50%);
     transition:
@@ -470,16 +474,6 @@
       color 120ms,
       border-color 120ms,
       background-color 120ms;
-  }
-
-  .c-stat-card__go svg {
-    width: 10px;
-    height: 10px;
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   .c-stat-card--link:hover {

@@ -4,6 +4,7 @@
   import type { TableColumn } from '../../types/table';
   import CButton from '../CButton/CButton.vue';
   import CDropdown from '../CDropdown/CDropdown.vue';
+  import CIcon from '../CIcon/CIcon.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -111,23 +112,7 @@
       size="sm"
     >
       <template #icon>
-        <!-- The design system's columns glyph, not in its icon sprite yet. -->
-        <svg
-          class="c-column-picker__icon"
-          viewBox="0 0 24 24"
-          focusable="false"
-          aria-hidden="true"
-        >
-          <rect
-            x="3"
-            y="4"
-            width="18"
-            height="16"
-            rx="2"
-          />
-          <path d="M9 4v16" />
-          <path d="M15 4v16" />
-        </svg>
+        <CIcon name="columns" />
       </template>
       {{ props.label }}
     </CButton>
@@ -139,18 +124,6 @@
 </template>
 
 <style scoped>
-  .c-column-picker__icon {
-    display: inline-block;
-    flex: none;
-    width: var(--icon-size, var(--ico-md));
-    height: var(--icon-size, var(--ico-md));
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: var(--icon-stroke, var(--icon-stroke-default));
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
   .c-column-picker__title {
     font-size: var(--fs-tiny);
     font-weight: 600;

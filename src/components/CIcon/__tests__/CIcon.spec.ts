@@ -11,7 +11,7 @@ describe('CIcon', () => {
     const wrapper = mount(CIcon, { props: { name: 'x' } });
 
     expect(wrapper.attributes('viewBox')).toBe('0 0 24 24');
-    expect(wrapper.html()).toContain('M6 6l12 12M18 6L6 18');
+    expect(wrapper.html()).toContain('M6 6l12 12M18 6 6 18');
   });
 
   it('is decorative without a label', () => {
