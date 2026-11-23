@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, resolveComponent, useAttrs, useSlots, warn } from 'vue';
   import type { FunctionalComponent, VNode } from 'vue';
+  import { useFormState } from '../../composables/useFormState';
   import { firstNode, hasContent } from '../../helpers/slots';
   import type { IconName } from '../../icons/registry';
   import type { ButtonSize, ButtonVariant } from '../../types/button';
@@ -16,8 +17,11 @@
     /**
      * Visual role. `secondary` is the default: most buttons on a screen are
      * not the main action, and there is one `primary` per visible region.
+     * `tertiary` is a soft fill with no edge: less than `secondary`, still a
+     * button and not a link (Copy beside a value, a toolbar's commands).
      * `ghost` is for dense rows and toolbars, `link` for an action that should
-     * read as a link: no ground, only the ink changes. `danger` is the final
+     * read as a link: inline, with no padding, so it sits in a line of text;
+     * an `<a>` with `href` or `to`, a `<button>` without. `danger` is the final
      * "delete it forever" step, at most one in view; `danger-outline` is the
      * quiet destructive button ("Remove", a row's delete).
      */
@@ -56,7 +60,10 @@
      */
     label?: string;
 
-    /** The native `type`. Means what it means in HTML. */
+    /**
+     * The native `type`. Means what it means in HTML. A `submit` button in a
+     * read-only `CForm` is disabled: the form sends nothing.
+     */
     type?: 'button' | 'submit' | 'reset';
 
     /**
@@ -144,9 +151,18 @@
       : undefined;
   });
 
+  // A submit button in a read-only form would send nothing: it is off.
+  const { isReadonly: inReadonlyForm } = useFormState(() => ({}));
+  const sendsNothing = computed(
+    () => props.type === 'submit' && inReadonlyForm.value,
+  );
+
   const buttonAttrs = computed(() =>
     tag.value === 'button'
-      ? { type: props.type, disabled: props.disabled || undefined }
+      ? {
+          type: props.type,
+          disabled: props.disabled || sendsNothing.value || undefined,
+        }
       : {},
   );
 
@@ -158,7 +174,7 @@
     event: MouseEvent,
     navigate?: (event: MouseEvent) => unknown,
   ): void {
-    if (props.disabled || props.loading) {
+    if (props.disabled || props.loading || sendsNothing.value) {
       event.preventDefault();
 
       return;
@@ -218,7 +234,7 @@
         v-if="loading"
         class="c-button__icon"
       >
-        <CSpinner size="inherit" />
+        <span class="c-button__spinner"><CSpinner size="inherit" /></span>
       </span>
 
       <span
@@ -253,8 +269,11 @@
     --_h: var(--d-input-h);
     --_pad: var(--btn-pad-md);
     --_icon: var(--btn-icon-md);
+    --_spinner: var(--btn-spinner-md);
 
     position: relative;
+    /* The overlay below sits over the fill and under the label. */
+    isolation: isolate;
     display: inline-flex;
     box-sizing: border-box;
     flex: none;
@@ -272,38 +291,49 @@
     white-space: nowrap;
     cursor: pointer;
     background-color: var(--_bg);
-    background-image: none;
     border: var(--btn-border-width) solid var(--_border);
     border-radius: var(--btn-radius);
     transition:
       background-color var(--dur-slow) var(--ease-out-soft),
-      background-image var(--dur-slow) var(--ease-out-soft),
       border-color var(--dur-slow) var(--ease-out-soft),
       color var(--dur-slow) var(--ease-out-soft),
       box-shadow var(--dur-slow) var(--ease-out-soft);
   }
 
+  /* The hover and press tint: a layer of its own, not a gradient, so it
+     fades in and out like the rest (a gradient cannot be animated). */
+  .c-button::after {
+    position: absolute;
+    inset: calc(-1 * var(--btn-border-width));
+    z-index: -1;
+    pointer-events: none;
+    content: '';
+    background-color: transparent;
+    border-radius: inherit;
+    transition: background-color var(--dur-slow) var(--ease-out-soft);
+  }
+
   .c-button:hover {
     color: var(--_fg-hover);
     background-color: var(--_bg-hover);
-    background-image: linear-gradient(
-      var(--_overlay-hover),
-      var(--_overlay-hover)
-    );
     border-color: var(--_border-hover);
     outline: var(--_outline-hover);
     outline-offset: 1px;
   }
 
+  .c-button:hover::after {
+    background-color: var(--_overlay-hover);
+  }
+
   .c-button:active {
     color: var(--_fg-active);
     background-color: var(--_bg-active);
-    background-image: linear-gradient(
-      var(--_overlay-active),
-      var(--_overlay-active)
-    );
     border-color: var(--_border-active);
     outline: none;
+  }
+
+  .c-button:active::after {
+    background-color: var(--_overlay-active);
   }
 
   .c-button:focus-visible {
@@ -354,6 +384,20 @@
     --_bg-active: var(--btn-secondary-bg-active, var(--_bg));
     --_border-active: var(--btn-secondary-border-active, var(--_border));
     --_overlay-active: var(--btn-secondary-overlay-active, transparent);
+  }
+
+  .c-button--tertiary {
+    --_fg: var(--btn-tertiary-fg);
+    --_bg: var(--btn-tertiary-bg);
+    --_border: var(--btn-tertiary-border, transparent);
+    --_fg-hover: var(--btn-tertiary-fg-hover, var(--_fg));
+    --_bg-hover: var(--btn-tertiary-bg-hover, var(--_bg));
+    --_border-hover: var(--btn-tertiary-border-hover, var(--_border));
+    --_overlay-hover: var(--btn-tertiary-overlay-hover, transparent);
+    --_fg-active: var(--btn-tertiary-fg-active, var(--_fg));
+    --_bg-active: var(--btn-tertiary-bg-active, var(--_bg));
+    --_border-active: var(--btn-tertiary-border-active, var(--_border));
+    --_overlay-active: var(--btn-tertiary-overlay-active, transparent);
   }
 
   .c-button--ghost {
@@ -419,6 +463,7 @@
     --_h: var(--btn-h-xs);
     --_pad: var(--btn-pad-xs);
     --_icon: var(--btn-icon-xs);
+    --_spinner: var(--btn-spinner-xs);
 
     gap: var(--btn-gap-xs);
     font-size: var(--btn-font-xs);
@@ -428,6 +473,7 @@
     --_h: var(--btn-h-sm);
     --_pad: var(--btn-pad-sm);
     --_icon: var(--btn-icon-sm);
+    --_spinner: var(--btn-spinner-sm);
 
     font-size: var(--btn-font-sm);
   }
@@ -436,6 +482,7 @@
     --_h: var(--btn-h-lg);
     --_pad: var(--btn-pad-lg);
     --_icon: var(--btn-icon-lg);
+    --_spinner: var(--btn-spinner-lg);
 
     font-size: var(--btn-font-lg);
   }
@@ -444,6 +491,7 @@
     --_h: var(--btn-h-touch);
     --_pad: var(--btn-pad-touch);
     --_icon: var(--btn-icon-touch);
+    --_spinner: var(--btn-spinner-touch);
 
     height: auto;
     min-height: var(--_h);
@@ -480,6 +528,21 @@
   .c-button__icon :slotted(svg) {
     width: 100%;
     height: 100%;
+  }
+
+  /* The spinner is smaller than an icon: a full ring reads larger than a
+     glyph of the same box. It keeps the icon's place, so nothing moves. */
+  .c-button__spinner {
+    display: inline-flex;
+    font-size: var(--_spinner);
+  }
+
+  /* A link is inline: no padding and no fixed height, so it sits in a
+     line of text. Its size, colours and states are as before. */
+  .c-button.c-button--link {
+    height: auto;
+    padding: 0;
+    vertical-align: baseline;
   }
 
   .c-button__marker {

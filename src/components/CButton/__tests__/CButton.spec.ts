@@ -137,7 +137,7 @@ describe('CButton', () => {
       const marker = wrapper.find('.c-button__marker');
 
       expect(marker.exists()).toBe(true);
-      expect(marker.html()).toContain('M6 6l12 12M18 6L6 18');
+      expect(marker.html()).toContain('M6 6l12 12M18 6 6 18');
       expect(marker.find('svg').attributes('aria-hidden')).toBe('true');
     },
   );

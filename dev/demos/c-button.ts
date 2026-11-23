@@ -1,24 +1,9 @@
 import { CButton, ICON_NAMES } from '../../src';
-import type { ComponentDemo, DemoExample } from '../types';
-
-const STATES: DemoExample['items'] = [];
-
-for (const variant of [
-  'primary',
-  'secondary',
-  'ghost',
-  'link',
-  'danger',
-  'danger-outline',
-]) {
-  const text = variant.startsWith('danger') ? 'Delete' : 'Add cluster';
-
-  STATES.push(
-    { props: { variant }, children: text, label: `${variant}` },
-    { props: { variant, loading: true }, children: text, label: 'loading' },
-    { props: { variant, disabled: true }, children: text, label: 'disabled' },
-  );
-}
+import ButtonLink from './live/ButtonLink.vue';
+import buttonLinkSource from './live/ButtonLink.vue?raw';
+import ButtonStates from './live/ButtonStates.vue';
+import buttonStatesSource from './live/ButtonStates.vue?raw';
+import type { ComponentDemo } from '../types';
 
 export const cButtonDemo: ComponentDemo = {
   name: 'CButton',
@@ -26,15 +11,18 @@ export const cButtonDemo: ComponentDemo = {
     'Sentence-case verbs, never a noun phrase. One primary per visible region; most buttons are secondary. The icon leads or is absent, never trails.',
   component: CButton,
   children: 'Add cluster',
+  // A width to fill, so `block` shows; a button without it keeps its own.
+  playgroundStyle: 'width: 320px; max-width: 100%',
   propOptions: { icon: ICON_NAMES },
   examples: [
     {
       title: 'Variants',
       description:
-        '`primary` is the main action of a region. `secondary` is the default. `ghost` sits in dense rows and toolbars. `link` reads as a link: no ground, only the ink changes. `danger` is the final "delete it forever" step, never more than one in view; `danger-outline` is the quiet destructive button, red at rest so a phone, which has no hover, still warns.',
+        '`primary` is the main action of a region. `secondary` is the default. `tertiary` is a soft fill with no edge: quieter than `secondary`, still a button (Copy beside a value). `ghost` sits in dense rows and toolbars. `link` reads as a link: inline, with no box of its own. `danger` is the final "delete it forever" step, never more than one in view; `danger-outline` is the quiet destructive button, red at rest so a phone, which has no hover, still warns.',
       items: [
         { props: { variant: 'primary' }, children: 'Add cluster' },
         { props: { variant: 'secondary' }, children: 'Cancel' },
+        { props: { variant: 'tertiary' }, children: 'Copy' },
         { props: { variant: 'ghost' }, children: 'Details' },
         { props: { variant: 'link' }, children: 'Show all' },
         { props: { variant: 'danger' }, children: 'Delete' },
@@ -42,10 +30,18 @@ export const cButtonDemo: ComponentDemo = {
       ],
     },
     {
+      title: 'A link in a sentence',
+      description:
+        '`link` is inline: no padding and no fixed height, so it sits in a line of text. With `href` or `to` it is an `<a>`, without them a `<button>`.',
+      items: [],
+      live: { component: ButtonLink, source: buttonLinkSource },
+    },
+    {
       title: 'Every variant in every state',
       description:
-        'Hover and press change colour only: nothing moves and no shadow appears. Loading keeps the label and puts a spinner where the icon goes; the button is busy, not unavailable, so it is not dimmed. Disabled is dimmed to 40%. In HC every colour is one yellow, so both danger variants also show a cross.',
-      items: STATES,
+        'One line per variant: at rest, loading, disabled. Hover and press change colour only: nothing moves and no shadow appears. Loading keeps the label and puts a spinner where the icon goes; the button is busy, not unavailable, so it is not dimmed. Disabled is dimmed to 40%. In HC every colour is one yellow, so both danger variants also show a cross.',
+      items: [],
+      live: { component: ButtonStates, source: buttonStatesSource },
     },
     {
       title: 'Sizes',
@@ -101,6 +97,10 @@ export const cButtonDemo: ComponentDemo = {
           label: 'lg',
         },
         {
+          props: { variant: 'tertiary', label: 'Export', icon: 'export' },
+          label: 'tertiary',
+        },
+        {
           props: { variant: 'ghost', label: 'Export', icon: 'export' },
           label: 'ghost',
         },
@@ -116,17 +116,17 @@ export const cButtonDemo: ComponentDemo = {
         "A button that goes somewhere is a link underneath: `to` renders vue-router's RouterLink, `href` a plain `<a>`. It opens in a new tab on cmd-click and its address can be copied. Disabled, it becomes a plain disabled button, because there is nowhere to go.",
       items: [
         {
-          props: { href: '#/CButton', variant: 'secondary' },
+          props: { href: '/CButton', variant: 'secondary' },
           children: 'Open cluster',
           label: 'href',
         },
         {
-          props: { href: '#/CButton', variant: 'link' },
+          props: { href: '/CButton', variant: 'link' },
           children: 'View logs',
           label: 'href · link',
         },
         {
-          props: { href: '#/CButton', disabled: true },
+          props: { href: '/CButton', disabled: true },
           children: 'Open cluster',
           label: 'disabled',
         },

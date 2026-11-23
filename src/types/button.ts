@@ -1,6 +1,7 @@
 export const BUTTON_VARIANTS = [
   'primary',
   'secondary',
+  'tertiary',
   'ghost',
   'link',
   'danger',

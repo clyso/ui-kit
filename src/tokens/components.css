@@ -39,6 +39,12 @@
   --btn-pad-touch: 18px;
   --btn-icon-touch: var(--ico-md);
   --btn-icon-stroke: 1.75;
+  /* The loading spinner, by size: smaller than the icon it stands in for. */
+  --btn-spinner-xs: 10px;
+  --btn-spinner-sm: 11px;
+  --btn-spinner-md: 12px;
+  --btn-spinner-lg: 14px;
+  --btn-spinner-touch: 14px;
   --btn-disabled-opacity: 0.4;
 
   /* ── Field and input: geometry ── */
@@ -375,7 +381,10 @@
   --btn-primary-fg: var(--on-accent);
   --btn-primary-bg: var(--accent);
   --btn-primary-overlay-hover: rgba(255, 255, 255, 0.14);
-  --btn-primary-overlay-active: rgba(255, 255, 255, 0.07);
+  /* Pressed goes the other way from hover: darker than at rest, the DS's
+     darker primary, so the press is seen. */
+  --btn-primary-bg-active: var(--primary-hover);
+  --btn-primary-overlay-active: transparent;
 
   --btn-secondary-fg: var(--fg-1);
   --btn-secondary-border: var(--input-border);
@@ -386,11 +395,16 @@
   --btn-secondary-border-active: var(--primary);
   --btn-secondary-overlay-active: var(--hover-overlay);
 
+  /* Tertiary: a soft navy tint and no edge, navy ink; the tint deepens a
      step on hover and another on press. */
+  --btn-tertiary-fg: var(--clyso-navy-900);
+  --btn-tertiary-bg: color-mix(in srgb, var(--clyso-navy-600) 12%, transparent);
+  --btn-tertiary-overlay-hover: color-mix(
     in srgb,
     var(--clyso-navy-600) 6%,
     transparent
   );
+  --btn-tertiary-overlay-active: color-mix(
     in srgb,
     var(--clyso-navy-600) 12%,
     transparent
@@ -1238,7 +1252,12 @@
   --btn-danger-outline-fg-active: initial;
   --btn-danger-outline-fg-hover: initial;
   --btn-ghost-outline-hover: initial;
-  --btn-primary-bg-active: initial;
+  --btn-tertiary-bg-active: initial;
+  --btn-tertiary-border: initial;
+  --btn-tertiary-border-active: initial;
+  --btn-tertiary-border-hover: initial;
+  --btn-tertiary-fg-active: initial;
+  --btn-tertiary-fg-hover: initial;
   --btn-primary-bg-hover: initial;
   --btn-primary-border: initial;
   --btn-primary-border-active: initial;
@@ -1391,11 +1410,18 @@ body.color-scheme-dark,
 
   --btn-primary-bg-hover: var(--primary-hover);
   --btn-primary-overlay-hover: transparent;
-  --btn-primary-overlay-active: rgba(255, 255, 255, 0.1);
+  /* Pressed: the lime dimmed, below the rest; the DS has no darker lime. */
+  --btn-primary-bg-active: var(--primary);
+  --btn-primary-overlay-active: rgba(0, 0, 0, 0.14);
 
   --btn-secondary-fg: var(--fg-2);
 
+  /* Tertiary on dark: a white tint, so it shows on the page and on a card
      alike. */
+  --btn-tertiary-fg: var(--fg-1);
+  --btn-tertiary-bg: rgba(255, 255, 255, 0.1);
+  --btn-tertiary-overlay-hover: rgba(255, 255, 255, 0.05);
+  --btn-tertiary-overlay-active: rgba(255, 255, 255, 0.1);
 
   --btn-ghost-fg-hover: var(--primary);
   --btn-ghost-fg-active: var(--primary);
@@ -1623,6 +1649,17 @@ body.color-scheme-hc,
   --btn-secondary-bg-active: var(--accent);
   --btn-secondary-border-active: var(--accent);
 
+  /* HC: no soft fills; the tertiary is drawn as the secondary. */
+  --btn-tertiary-fg: #ffffff;
+  --btn-tertiary-bg: transparent;
+  --btn-tertiary-border: #ffffff;
+  --btn-tertiary-fg-hover: var(--accent);
+  --btn-tertiary-border-hover: var(--accent);
+  --btn-tertiary-overlay-hover: transparent;
+  --btn-tertiary-fg-active: var(--clyso-navy-900);
+  --btn-tertiary-bg-active: var(--accent);
+  --btn-tertiary-border-active: var(--accent);
+  --btn-tertiary-overlay-active: transparent;
 
   --btn-ghost-fg: #ffffff;
   --btn-ghost-fg-hover: var(--accent);
