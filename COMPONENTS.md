@@ -105,6 +105,19 @@ Wrap the application once so theme and density reach every component:
 
 Types: [`AnchorItem`](#anchoritem)
 
+## CAvatar
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `name` | `string` | `undefined` | no | Whose avatar: a name ("Camila Ortega", "flux-cd"). The letters come from it, and it is the avatar's accessible name unless `decorative`. |
+| `initials` | `string` | `undefined` | no | The letters, in place of those taken from `name` ("FX"). Two at most read well. |
+| `src` | `string` | `undefined` | no | A picture. While it loads, and if it fails, the letters show in its place. |
+| `size` | `"md" \| "xs" \| "sm" \| "lg"` | `"md"` | no | `xs` 16 inside a chip, `sm` 24 in a dense row, `md` 32, `lg` 40 on a profile. |
+| `shape` | `"circle" \| "square"` | `"circle"` | no | `circle`, or `square` with rounded corners. Two shapes can tell two kinds apart: people and bots, people and teams. |
+| `clickable` | `boolean` | `false` | no | Opens something, the account menu in a header: the avatar becomes a button. Put it in a `CDropdown` as the trigger, or listen to `click`. Its accessible name is `name`. |
+| `href` | `string` | `undefined` | no | Where it leads, a profile page: the avatar becomes a link. |
+| `decorative` | `boolean` | `false` | no | The name is written beside it: hidden from assistive technology, so the name is not read twice. |
+
 ## CBadge
 
 | Prop | Type | Default | Required | Description |
@@ -141,6 +154,16 @@ Types: [`AnchorItem`](#anchoritem)
 
 Types: [`BarItem`](#baritem), [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels), [`RouteTo`](#routeto)
 
+## CBooleanIndicator
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `value` | `boolean \| null` | — | yes | Yes, no, or `null` when it is not known (not loaded, does not apply). |
+| `labels` | `Partial<BooleanLabels>` | `{}` | no | The words, for translation or for what the value means: `{ yes: 'On', no: 'Off' }`, `{ yes: 'Ja', no: 'Nein', unknown: 'Unbekannt' }`. The word is always shown: the icon and the colour only reinforce it. |
+| `size` | `"md" \| "sm"` | `"md"` | no | `sm` in a table row or a dense list, `md` beside body text. |
+
+Types: [`BooleanLabels`](#booleanlabels)
+
 ## CBottomBar
 
 | Prop | Type | Default | Required | Description |
@@ -168,14 +191,14 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `variant` | `"secondary" \| "primary" \| "ghost" \| "link" \| "danger" \| "danger-outline"` | `"secondary"` | no | Visual role. `secondary` is the default: most buttons on a screen are not the main action, and there is one `primary` per visible region. `ghost` is for dense rows and toolbars, `link` for an action that should read as a link: no ground, only the ink changes. `danger` is the final "delete it forever" step, at most one in view; `danger-outline` is the quiet destructive button ("Remove", a row's delete). |
+| `variant` | `"secondary" \| "primary" \| "tertiary" \| "ghost" \| "link" \| "danger" \| "danger-outline"` | `"secondary"` | no | Visual role. `secondary` is the default: most buttons on a screen are not the main action, and there is one `primary` per visible region. `tertiary` is a soft fill with no edge: less than `secondary`, still a button and not a link (Copy beside a value, a toolbar's commands). `ghost` is for dense rows and toolbars, `link` for an action that should read as a link: inline, with no padding, so it sits in a line of text; an `<a>` with `href` or `to`, a `<button>` without. `danger` is the final "delete it forever" step, at most one in view; `danger-outline` is the quiet destructive button ("Remove", a row's delete). |
 | `size` | `"md" \| "xs" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`. |
 | `disabled` | `boolean` | `false` | no | Blocks interaction and dims the button. `click` is not emitted. |
 | `loading` | `boolean` | `false` | no | Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable. |
 | `icon` | `IconName` | `undefined` | no | Leading icon by name. For artwork outside the icon set, use the `icon` slot instead; the slot wins when both are given. |
 | `block` | `boolean` | `false` | no | Fills the width of its container: form footers, drawers, narrow columns. |
 | `label` | `string` | `undefined` | no | Accessible name, and the tooltip, of a button with no text. Required then: an icon alone tells a screen reader nothing. A button is icon-only when its default slot is empty. |
-| `type` | `"button" \| "submit" \| "reset"` | `"button"` | no | The native `type`. Means what it means in HTML. |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | no | The native `type`. Means what it means in HTML. A `submit` button in a read-only `CForm` is disabled: the form sends nothing. |
 | `to` | `RouteTo` | `undefined` | no | Navigation drawn as a button: rendered as vue-router's `RouterLink`, so it opens in a new tab on cmd/middle click and its address can be copied. Needs the router installed. Disabled, it is a plain disabled button. |
 | `href` | `string` | `undefined` | no | Like `to`, for an address outside the app: a plain `<a>`. |
 
@@ -261,6 +284,7 @@ Types: [`ChoiceValue`](#choicevalue)
 | `plain` | `boolean` | `false` | no | No accent rail on the left: a block inside a card or an alert that already has one. |
 | `copyLabel` | `string` | `"Copy"` | no | The copy button's label. |
 | `copiedLabel` | `string` | `"Copied"` | no | What the copy button says once the code is on the clipboard. |
+| `failedLabel` | `string` | `"Couldn’t copy"` | no | What the copy button announces for a moment when the browser refused the clipboard. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -330,6 +354,70 @@ Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectV
 |---|---|---|
 | `default` | — | The app, or the part of it that takes this theme and density. |
 
+## CConfigSurface
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `yaml` | `string` | — | yes | The YAML the form stands for now: the canonical text, made by the app from the form's values. What Apply writes. |
+| `applied` | `string` | — | yes | The YAML as applied: what the diff and the pending count compare with. |
+| `file` | `string` | `undefined` | no | The file, as the repository names it: "replication/eu-central__eu-west.yaml". |
+| `source` | `string` | `undefined` | no | A quiet line beside the switch: where it is synced from. |
+| `drift` | `DriftEntry[]` | `[]` | no | Keys whose live value is not Git's. While there are any the form is read-only and Apply waits: adopt the live values or reconcile first. |
+| `driftNote` | `string` | `undefined` | no | A line under the drift's title: when it was found. |
+| `loading` | `boolean` | `false` | no | Apply is running: its button spins, the others wait. |
+| `labels` | `Partial<ConfigSurfaceLabels>` | `{}` | no | The words, for translation. |
+| `view` | `"yaml" \| "form" \| "diff"` | `"form"` | no | The view shown: `v-model:view`. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `discard` | `[]` | Throw the pending changes away: the app resets the form to `applied`. |
+| `apply` | `[yaml: string]` | Write `yaml`; the app re-renders the form from what was written. |
+| `adopt` | `[]` | Make the live values canonical (a commit to Git). |
+| `reconcile` | `[]` | Put Git's values back on the cluster. |
+| `update:view` | `[value: "yaml" \| "form" \| "diff"]` | `v-model:view`: the new value. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `form` | `{ readonly: boolean; }` | The form: the app's own fields, each one key of the YAML. `readonly` while there is drift. |
+
+Types: [`DriftEntry`](#driftentry), [`ConfigSurfaceLabels`](#configsurfacelabels)
+
+## CCopyAs
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `formats` | `CopyFormat[]` | — | yes | The same action written for other tools, already filled in with the form's values: chorusctl, curl, kubectl, Terraform. |
+| `label` | `string` | `"Copy as"` | no | Before the format's name on the button: "Copy as chorusctl". |
+| `copiedLabel` | `string` | `"Copied"` | no | The tooltip for a moment once the code is on the clipboard. |
+| `menuLabel` | `string` | `"Choose a format"` | no | Accessible name of the arrow that opens the formats. |
+| `size` | `"md" \| "sm"` | `"md"` | no | The size of the buttons it sits beside, as `CButton`'s. |
+| `disabled` | `boolean` | `false` | no | Shown, not usable: the form is not valid yet. |
+| `format` | `string` | — | no | The format the button copies: the last one chosen. Left out, the first. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `copy` | `[format: CopyFormat]` | The format's code was put on the clipboard. |
+| `update:format` | `[value: string \| undefined]` | `v-model:format`: the new value. |
+
+Types: [`CopyFormat`](#copyformat), [`CodeLanguage`](#codelanguage)
+
+## CCopyButton
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `value` | `string` | — | yes | What goes on the clipboard: a command, a key, an id. |
+| `label` | `string` | `"Copy"` | no | What the button says, never changed by a click. With `iconOnly`, its accessible name and its tooltip. |
+| `copiedLabel` | `string` | `"Copied"` | no | The tooltip for a moment once the value is on the clipboard. |
+| `failedLabel` | `string` | `"Couldn’t copy"` | no | The tooltip for a moment when the browser refused the clipboard (no permission, the page not focused): copy it by hand. |
+| `iconOnly` | `boolean` | `false` | no | The icon alone, `label` its accessible name and its tooltip: beside a value in a dense row, a field's end. |
+| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "touch"` | `"sm"` | no | As `CButton`'s: `xs` in table rows, `sm` beside a value, `md` follows the density. |
+| `variant` | `"secondary" \| "tertiary" \| "ghost"` | `"tertiary"` | no | `tertiary`, a soft fill (the default); `secondary`, framed; `ghost`, nothing until the pointer is on it, in a strip or a row. |
+| `disabled` | `boolean` | `false` | no | Shown, not usable: nothing to copy yet. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `copy` | `[value: string]` | The value was put on the clipboard. Not emitted when the browser refused. |
+
 ## CDataTable
 
 | Prop | Type | Default | Required | Description |
@@ -339,7 +427,7 @@ Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectV
 | `rowKey` | `keyof Row \| ((row: Row) => string \| number)` | — | yes | A row's unique id: a field of the row, or a function of it. |
 | `rowTo` | `((row: Row) => RouteTo \| undefined)` | `undefined` | no | Where a row leads: the row opens it on a click or Enter, and in a new tab on a middle or ⌘/Ctrl click. A row with nowhere to go is not clickable. |
 | `clickable` | `boolean` | `false` | no | Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page. |
-| `loading` | `boolean` | `false` | no | Waiting for rows. With none yet, skeleton rows stand under the header; with rows, they stay and are marked busy. |
+| `loading` | `boolean` | `false` | no | Waiting for rows. With none yet, skeleton rows stand under the header. With rows (a refresh, a new sort or filter from the server), they stay in place, dimmed and out of reach, with a spinner over the body (as `CLoading`: after 200 ms, held at least 300 ms); the header stays live. |
 | `skeletonRows` | `number` | `5` | no | How many skeleton rows a first load shows. |
 | `hasMore` | `boolean` | `false` | no | More rows wait past the last one: scrolled near the end, the table emits `load-more`. Sort on the server (`manual-sort`), or a sort orders only the rows read so far. |
 | `loadingMore` | `boolean` | `false` | no | The next rows are on their way: skeleton rows stand under the last one. |
@@ -363,6 +451,7 @@ Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectV
 | `expandColumnLabel` | `string` | `"Open"` | no | The chevron column's heading, read by a screen reader only. |
 | `errorTitle` | `string` | `"Couldn’t load the rows"` | no | The title of the error state; `error`'s text goes under it. |
 | `retryLabel` | `string` | `"Retry"` | no | The error state's retry button. |
+| `loadingLabel` | `string` | `"Loading"` | no | Read out when a refresh's spinner appears over the rows (`loading` with rows). |
 | `emptyTitle` | `string` | `"Nothing here yet"` | no | The title of the empty state, when no `#empty` slot is given. |
 | `noResultsTitle` | `string` | `"Nothing matches the filters"` | no | The title shown when `filtered` hides every row, when no `#no-results` slot is given. |
 | `noResultsDescription` | `string` | `"Change the search or the filters to see more."` | no | The line under `noResultsTitle`. |
@@ -410,6 +499,7 @@ Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tabl
 | `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density; `touch` also takes the panel's cells to 40 px. |
 | `disabled` | `boolean` | `false` | no | Cannot be opened or typed in; the value stays readable. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a picker outside a `CField`. Inside one, the field's `error` does this. |
+| `invalidText` | `string` | `"Not a date this field takes."` | no | Inside a `CField`: the message for typed text the picker does not take (not a date, outside `min` and `max`, a `disabledDate`). It stands in place of the field's other message until the text is put right, and a `CForm` is not sent while it shows. |
 | `label` | `string` | `undefined` | no | Accessible name for a picker with no visible label. |
 | `labels` | `Partial<DateTimeLabels>` | `{}` | no | The words in the panel, for translation. |
 | `modelValue` | `string \| DateTimeRange \| null` | `null` | no | The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off; no time zone is added. |
@@ -417,6 +507,10 @@ Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tabl
 | Event | Payload | Description |
 |---|---|---|
 | `update:modelValue` | `[value: string \| DateTimeRange \| null]` | `v-model`: the new value. |
+
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the caret in the field. |
 
 Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`DateTimeRange`](#datetimerange)
 
@@ -461,6 +555,33 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `default` | — | The pairs: `CDescriptionItem`s. |
 | `extra` | — | At the heading's end: an action on the section ("Edit"). |
 | `title` | — | The heading with markup of its own. |
+
+## CDialog
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `title` | `string` | — | yes | The question, or what the user is told: "Pause replication?". |
+| `description` | `string` | `undefined` | no | The consequence, in a sentence: read out with the title. Markup goes in the default slot. |
+| `type` | `"confirm" \| "alert"` | `"confirm"` | no | `confirm` asks, with Cancel and the confirm button; `alert` tells, with one button. |
+| `confirmText` | `string` | `undefined` | no | The confirm button: a verb ("Pause replication"). Left out: "Confirm", or "OK" in an alert. |
+| `cancelText` | `string` | `"Cancel"` | no | The way out of a `confirm`. |
+| `danger` | `boolean` | `false` | no | An action that cannot be undone: a warning sign before the title, the dialog announced as an alert, the confirm button red, and Cancel holds the focus unless `focus` says otherwise. |
+| `focus` | `"confirm" \| "cancel"` | `undefined` | no | Which button holds the focus as it opens, so Enter presses it. Left out: the confirm button, Cancel in a `danger` dialog. |
+| `loading` | `boolean` | `false` | no | The action runs: the confirm button spins, Cancel, Esc and a click outside do nothing. |
+| `width` | `string \| number` | `420` | no | The panel's width. |
+| `confirmName` | `string` | `undefined` | no | The resource's name, typed to confirm: for an action that cannot be undone (deleting a bucket). A field asks for it under the message, holds the focus, and the confirm button stays disabled until the name matches; spaces around it do not count. |
+| `confirmNameLabel` | `string` | `"Type the name to confirm"` | no | Above the name field. |
+| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. Not closed by confirming: the app does that. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
+| `confirm` | `[]` | The confirm button was pressed, or Enter outside a button. |
+| `cancel` | `[]` | Closed without confirming: Cancel, Esc, a click outside, the close button. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The message with markup of its own, under the title. |
 
 ## CDiffView
 
@@ -534,6 +655,42 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 
 Types: [`DropdownOption`](#dropdownoption), [`DropdownItem`](#dropdownitem), [`DropdownGroup`](#dropdowngroup), [`DropdownDivider`](#dropdowndivider), [`IconName`](#iconname), [`RouteTo`](#routeto)
 
+## CEllipsis
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `lines` | `number` | `1` | no | How many lines the text may take before it is cut: one (the default) cuts it on its line, more cut it after the last one. |
+| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where the whole text shows, as `CTooltip`'s `placement`. |
+| `tail` | `number` | `0` | no | How many characters at the end always stay in view: the text is cut in the middle, `replication-eu-cen…osd.14.log`, so a table shows both how a name starts and how it ends. One line of plain text only; with `lines` above one, or markup in the text, it is ignored. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The text: plain, or with inline markup. The tooltip shows it whole, as plain text, and only when it is cut. |
+
+## CEmbedCard
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `kind` | `string` | — | yes | What the card is about, small above it: "Cluster · Chorus". |
+| `identity` | `string` | — | yes | The resource's full path, region and name, in mono: "eu-central · ceph-prod-03". No abbreviation the reader has to expand. |
+| `meta` | `string` | `undefined` | no | A line under it: the version and the parts ("v 18.2.4 · 36 OSD · 5 MON"). |
+| `state` | `EmbedState` | — | yes | The state chip, and the rate that made it its colour. |
+| `metrics` | `EmbedMetric[]` | `[]` | no | The numbers: four, each with its qualifier. In the compact card they become a row of pills. |
+| `timeline` | `EmbedEvent[]` | `[]` | no | An incident's timeline, in place of the numbers. |
+| `command` | `string` | — | yes | The command that produced the view: anyone can run it again. |
+| `capturedAt` | `string \| number \| Date` | — | yes | When the card was captured: shown in UTC, ISO 8601, as a postmortem asks first. A string is shown as it is. |
+| `capturedBy` | `string` | `undefined` | no | Who or what captured it: "capture · t.weber@example", "auto · alert". |
+| `compact` | `boolean` | `false` | no | The chat unfurl: one line of identity, a summary, metric pills. |
+| `copyLabel` | `string` | `"Copy"` | no | The copy button's label. |
+| `copiedLabel` | `string` | `"Copied"` | no | What the copy button says once the command is on the clipboard. |
+| `failedLabel` | `string` | `"Couldn’t copy"` | no | What the copy button announces for a moment when the browser refused the clipboard. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The compact card's summary: a sentence or two, names in bold. |
+
+Types: [`EmbedState`](#embedstate), [`EmbedMetric`](#embedmetric), [`EmbedEvent`](#embedevent)
+
 ## CField
 
 | Prop | Type | Default | Required | Description |
@@ -541,8 +698,10 @@ Types: [`DropdownOption`](#dropdownoption), [`DropdownItem`](#dropdownitem), [`D
 | `label` | `string` | `undefined` | no | What the control is for, above it. Its `<label>` names the control. |
 | `hint` | `string` | `undefined` | no | A short line under the control: the format, an example, a limit. The error takes its place while there is one. |
 | `error` | `string \| boolean` | `undefined` | no | What is wrong and how to fix it: "Port must be 1–65535, got 70000". While it is set, the label and the message turn red, the control gets a red frame and `aria-invalid`, and a screen reader is told. Set it on submit, or on blur for a format check; never on every keystroke. `true` marks the field wrong with the message from the `error` slot, for one that holds a link or a button. |
-| `required` | `boolean` | `false` | no | Marks the field as required: an asterisk after the label (hidden from screen readers, which hear the control's own `required` instead). |
+| `required` | `boolean` | `undefined` | no | Marks the field as required: an asterisk after the label (hidden from screen readers, which hear the control's own `required` instead). |
 | `id` | `string` | `undefined` | no | Id of the control; one is made up when left out. |
+| `name` | `string` | `undefined` | no | Inside a `CForm`: where the value sits in the form's `model` (`bucket`, or a path, `quota.size`). The form's rules for it apply, its message shows here (an `error` set on the field wins), and a change or a blur checks it. Outside a form it does nothing. |
+| `rules` | `FormRule \| FormRule[]` | `undefined` | no | Inside a `CForm`: rules of this field alone, checked after the form's for its `name`. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -551,6 +710,8 @@ Types: [`DropdownOption`](#dropdownoption), [`DropdownItem`](#dropdownitem), [`D
 | `hint` | — | In place of the `hint` text. |
 | `label` | — | In place of the `label` text, for rich content. |
 | `label-end` | — | At the end of the label's line, outside the label: an action about the field, such as "Generate" or "Forgot password?". |
+
+Types: [`FormRule`](#formrule), [`FormValidator`](#formvalidator), [`FormValidatorResult`](#formvalidatorresult)
 
 ## CFooter
 
@@ -573,6 +734,38 @@ Types: [`DropdownOption`](#dropdownoption), [`DropdownItem`](#dropdownitem), [`D
 
 Types: [`FooterLink`](#footerlink), [`RouteTo`](#routeto)
 
+## CForm
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `model` | `object` | — | yes | The values the fields edit, as one `reactive` object: each `CField` reads its value at its `name`. `reset()` puts back what it held when the form was set up, or when another object replaced it (the record loaded again). |
+| `rules` | `FormRules` | `{}` | no | The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. A field's own `rules` run after these. Only the fields on screen are checked. |
+| `validateOn` | `FormValidateOn` | `"submit"` | no | When a field is first checked: `submit` (nothing turns red before the first submit), `blur` (from the first time the field is left) or `change` (from the first change). After a submit, each change and blur checks the field again. |
+| `disabled` | `boolean` | `false` | no | Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled="false"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state. |
+| `readonly` | `boolean` | `false` | no | Every control shows its value, stays focusable but takes no change, and the form cannot be sent (its `type="submit"` buttons are off): a settings page before Edit is pressed. As with `disabled`, a modal, a drawer or a popover inside keeps its own state. |
+| `labels` | `Partial<FormLabels>` | `undefined` | no | The messages of the built-in checks, for another language. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `submit` | `[model: object]` | Sent and every check passed (Enter in a field, or a `type="submit"` button): the model, to save. |
+| `reset` | `[]` | `reset()` ran, or a `type="reset"` button was pressed. |
+| `invalid` | `[errors: FormErrors]` | Sent with a check failing: the messages by name. The first wrong field already has the focus. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `actions` | — | The buttons at the end, in a row: Reset (`type="reset"`), then Submit (`type="submit"`) last. Disabled with the form. |
+| `default` | — | The fields: `CField`s with a `name`, and anything around them. |
+
+| Exposed | Type | Description |
+|---|---|---|
+| `validate` | `(names?: string[]) => Promise<boolean>` | Checks every field on screen, or the `names` given, and shows the messages; from then on each change checks its field again. Resolves whether all passed. |
+| `validateField` | `(name: string) => Promise<boolean>` | Checks one field and shows its message. Resolves whether it passed. |
+| `reset` | `() => void` | Puts back the values the model held when the form was set up (or was last replaced), and clears every message. |
+| `clearValidate` | `(names?: string[]) => void` | Takes the messages away, of the `names` given or of every field, without changing a value. |
+| `errors` | `Readonly<FormErrors>` | The messages on screen, by name. |
+
+Types: [`FormRules`](#formrules), [`FormValidateOn`](#formvalidateon), [`FormLabels`](#formlabels), [`FormErrors`](#formerrors), [`FormRule`](#formrule), [`FormValidator`](#formvalidator), [`FormValidatorResult`](#formvalidatorresult)
+
 ## CGauge
 
 | Prop | Type | Default | Required | Description |
@@ -588,6 +781,22 @@ Types: [`FooterLink`](#footerlink), [`RouteTo`](#routeto)
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the gauge says, for translation. |
 
 Types: [`GaugeDetail`](#gaugedetail), [`ChartLabels`](#chartlabels)
+
+## CGreetingBanner
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `title` | `string` | — | yes | The greeting itself: "Good morning, Anna". |
+| `eyebrow` | `string` | `undefined` | no | A small line in capitals above it: the date, the workspace. |
+| `subtitle` | `string` | `undefined` | no | One useful status line under it: "All 14 clusters healthy. 2 migrations in flight." Markup goes in the default slot. |
+| `color` | `"green" \| "blue" \| "grey"` | `"green"` | no | The colourway of the wave art: pick one per product and keep it. The art is the design system's, chosen by theme, never recoloured. |
+| `tall` | `boolean` | `false` | no | Taller, for a hero dashboard. |
+| `level` | `1 \| 2 \| 3` | `2` | no | The heading's level, as the page's outline needs it. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `actions` | — | At the end of the copy: one or two buttons ("Open fleet"). |
+| `default` | — | The status line with markup of its own, in place of `subtitle`. |
 
 ## CHeader
 
@@ -667,6 +876,11 @@ Types: [`IconName`](#iconname)
 | `prefix` | — | At the start, inside the box: a short text such as `https://`. |
 | `suffix` | — | At the end, inside the box, right after the value: a unit (`GB`) or a kbd hint (`⌘K`). Inert text; it comes before the clear button. |
 
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the caret in the field. |
+| `select` | `() => void` | Selects the whole value, to replace it by typing. |
+
 Types: [`IconName`](#iconname)
 
 ## CInputNumber
@@ -698,6 +912,11 @@ Types: [`IconName`](#iconname)
 |---|---|---|
 | `suffix` | — | After the number, inside the box: its unit, such as `MB`. |
 
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the caret in the field. |
+| `select` | `() => void` | Selects the whole value, to replace it by typing. |
+
 ## CKbd
 
 | Prop | Type | Default | Required | Description |
@@ -711,6 +930,43 @@ Types: [`IconName`](#iconname)
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | One key of your own text (`Fn`, `↑ ↓`) where `keys` is left out. |
+
+## CKeyValueInput
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `keyPlaceholder` | `string` | `undefined` | no | An example key in an empty key input: `env`. |
+| `valuePlaceholder` | `string` | `undefined` | no | An example value in an empty value input: `production`. |
+| `keyPrefix` | `string` | `undefined` | no | Shown at the start of every key input and not part of the key: the `x-amz-meta-` an S3 metadata key is sent with. |
+| `keyPattern` | `RegExp` | `undefined` | no | A key must match it whole, or its row says so (`labels.pattern`): `/^[a-z0-9-]+$/` for S3 metadata. |
+| `validateKey` | `((key: string, pairs: KeyValuePair[]) => string \| true \| undefined)` | `undefined` | no | Checks a key, before `keyPattern`: a message marks the row, nothing (or `true`) lets it be. For a reserved prefix, a length. |
+| `validateValue` | `((value: string, pair: KeyValuePair) => string \| true \| undefined)` | `undefined` | no | Checks a value: a message marks the row, nothing (or `true`) lets it be. |
+| `allowDuplicates` | `boolean` | `false` | no | A key may stand in several rows; otherwise a repeat is marked. |
+| `max` | `number` | `undefined` | no | The most rows: at that many, the add button gives way to a note. |
+| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a dense panel, `lg` (44) for a prominent form, `touch` (44) where a finger is the input. |
+| `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable; no add or remove. |
+| `disabled` | `boolean` | `false` | no | Dimmed and not focusable; the rows stay readable. |
+| `invalid` | `boolean` | `false` | no | Red frames on every input, for a key–value input outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name of the group with no visible label. Inside a `CField`, its label names the group. |
+| `labels` | `Partial<KeyValueLabels>` | `{}` | no | The built-in words, for translation: headings, buttons, messages. |
+| `modelValue` | `KeyValuePair[]` | `[]` | no | The rows, in order: `{ key, value }` each. A blank row (no key, no value) is never marked; drop it when you save. The rows' checks are the component's own: in a `CForm`, give its `CField` a rule whose `validator` calls the exposed `validate()` (through a template ref) and returns a message when it finds issues, so a submit shows every row's message and is refused while one is wrong. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: KeyValuePair[]]` | `v-model`: the new value. |
+| `add` | `[index: number]` | A row was added, by the button or Enter, at this index. |
+| `remove` | `[pair: KeyValuePair, index: number]` | A row was taken out, by its button or Backspace. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `empty` | — | In place of the empty text while there are no rows. |
+
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the caret in the first key, or on the add button with no rows. |
+| `validate` | `() => KeyValueIssue[]` | Shows every row's message and returns the issues: an empty array means the rows are right. Call it on submit, or from a `CField` rule's `validator` inside a `CForm`. |
+
+Types: [`KeyValuePair`](#keyvaluepair), [`KeyValueLabels`](#keyvaluelabels), [`KeyValueIssue`](#keyvalueissue)
 
 ## CLayout
 
@@ -726,6 +982,62 @@ Types: [`IconName`](#iconname)
 | `footer` | — | Under the page, pushed to the bottom of the screen on a short page. |
 | `header` | — | The header, full width above everything. |
 | `sidebar` | — | The side menu. Leave it out for an app or a page with no menu. |
+
+## CLedger
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `entries` | `LedgerRecord[]` | — | yes | The records, in any order: shown newest first. |
+| `title` | `string` | `undefined` | no | Over the stream, small: "Trust ledger · last 24 h · 14 entries". |
+| `filterable` | `boolean` | `true` | no | The filter by class: all, destructive, config, bots. |
+| `selectable` | `boolean` | `false` | no | The entries open a detail pane: clicking one sets `v-model:selected` and emits `select`. |
+| `locale` | `string` | `undefined` | no | The language of "4 minutes ago"; left out, the browser's. |
+| `level` | `2 \| 3 \| 4 \| 5` | `3` | no | The level of each entry's heading, as the page's outline needs it. |
+| `labels` | `Partial<LedgerLabels>` | `{}` | no | The words, for translation. |
+| `idPrefix` | `string` | `undefined` | no | Gives each entry an id, this and the record's: `ledger-` makes `ledger-l-1`, the anchor a `CLedgerMention`'s `href` can point to. |
+| `filter` | `"all" \| "destructive" \| "config" \| "bots"` | `"all"` | no | The filter shown: `v-model:filter`. |
+| `selected` | `string \| null` | `null` | no | The id of the entry whose detail is open: `v-model:selected`. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `select` | `[record: LedgerRecord]` | An entry was opened: show its detail. Its title opens at once, a click on the entry 250 ms later; a double click or a text selection opens nothing. |
+| `update:selected` | `[value: string \| null]` | `v-model:selected`: the new value. |
+| `update:filter` | `[value: "all" \| "destructive" \| "config" \| "bots"]` | `v-model:filter`: the new value. |
+
+Types: [`LedgerRecord`](#ledgerrecord), [`LedgerLabels`](#ledgerlabels), [`LedgerImpact`](#ledgerimpact), [`LedgerActor`](#ledgeractor)
+
+## CLedgerEntry
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `record` | `LedgerRecord` | — | yes | The record: when, what, why, who. |
+| `now` | `number \| Date` | `undefined` | no | The time "ago" is counted from. Left out, the moment the entry was drawn; `CLedger` passes its own, which moves on each minute. |
+| `locale` | `string` | `undefined` | no | The language of "4 minutes ago"; left out, the browser's. |
+| `selectable` | `boolean` | `false` | no | The entry opens a detail pane: it can be clicked and reached with Tab, and says so when it is the one open. |
+| `selected` | `boolean` | `false` | no | The entry whose detail pane is open. |
+| `botLabel` | `string` | `"bot"` | no | After a bot's name, so it is never taken for a person. |
+| `level` | `2 \| 3 \| 4 \| 5` | `3` | no | The level of the target's heading, as the page's outline needs it. |
+| `impactLabels` | `Partial<Record<"destructive" \| "high" \| "routine", string>>` | `{}` | no | The entry's class as a screen reader hears it, which the colour alone does not say, for translation: `destructive` ("Destructive"), `high` ("High impact"), `routine` ("Routine"). A class left out keeps its English word. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `select` | `[record: LedgerRecord]` | Open its detail: the title pressed (at once), or the entry clicked (250 ms later; a double click or a text selection opens nothing). |
+
+Types: [`LedgerRecord`](#ledgerrecord), [`LedgerImpact`](#ledgerimpact), [`LedgerActor`](#ledgeractor)
+
+## CLedgerMention
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `name` | `string` | — | yes | Who: the actor's name, or the bot's ("Camila Ortega", "flux-cd"). |
+| `initials` | `string` | `undefined` | no | The avatar's letters; left out, taken from the name. |
+| `bot` | `boolean` | `false` | no | An automation: the avatar takes the bot's colour. |
+| `href` | `string` | `undefined` | no | The full record in the ledger: the chip becomes a link to it. |
+| `botLabel` | `string` | `"bot"` | no | Read after a bot's name, so it is never taken for a person. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The text of the chip, in place of the name. |
 
 ## CLineChart
 
@@ -744,6 +1056,18 @@ Types: [`IconName`](#iconname)
 | `emptyText` | `string` | `"No data for this range"` | no | Shown in the chart's place when no series has a reading. |
 
 Types: [`LineSeries`](#lineseries), [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
+
+## CLoading
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `loading` | `boolean` | `false` | no | The content is busy: being refreshed, saved, recomputed. It stays in place, dimmed and out of reach (no clicks, no focus; a menu opened from it closes), with a spinner over its middle; `aria-busy` is set at once. For content that is not there yet, draw a `CSkeleton` instead. Inside a `CLoading` that is busy, this one draws no spinner of its own. |
+| `label` | `string` | `undefined` | no | What is happening, in a word or two ("Refreshing", "Saving"): read out politely when the spinner appears, and shown under it in a block at least 90 px tall (a shorter one shows the spinner alone). Without it a screen reader hears "Loading". |
+| `delay` | `number` | `200` | no | Milliseconds before the overlay appears: an answer faster than this shows nothing. Once shown, it stays at least 300 ms. `0` shows it at once. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The block that gets busy: a card, a chart, a form. `CLoading` is a block itself, as wide as its container: it wraps a block, never a word or a button inside a line of text (a button has its own `loading`). |
 
 ## CLogo
 
@@ -790,6 +1114,10 @@ Types: [`RouteTo`](#routeto)
 |---|---|---|
 | `actions` | — | In the head, after the count: actions such as Download. |
 | `empty` | — | In place of the line "No lines" when nothing is logged or matches. |
+
+| Exposed | Type | Description |
+|---|---|---|
+| `scrollToNewest` | `() => void` | Scrolls to the newest line and follows again. |
 
 Types: [`LogLine`](#logline), [`LogLevelFilter`](#loglevelfilter), [`LogLevel`](#loglevel)
 
@@ -889,10 +1217,10 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | `description` | `string` | `undefined` | no | One line on what follows: "The gateways stop trusting it." |
 | `confirmText` | `string` | `"Confirm"` | no | The confirm button: a verb ("Delete", "Revoke"), not "OK". |
 | `cancelText` | `string` | `"Cancel"` | no | The cancel button. |
-| `type` | `"default" \| "danger"` | `"default"` | no | `danger` for an action that destroys: a red confirm button (and a red icon, unless `iconColor` says otherwise), and Cancel holds the focus, so a stray Enter does nothing. |
+| `danger` | `boolean` | `false` | no | An action that destroys: a red confirm button (and a red icon, unless `iconColor` says otherwise), and Cancel holds the focus, so a stray Enter does nothing. The same `danger` as `CModal` and `CDialog`. |
 | `showIcon` | `boolean` | `false` | no | The icon before the question. Off by default: the question and the confirm button usually say it already. |
 | `icon` | `IconName` | `"warning"` | no | Which icon `showIcon` draws: a name of the set, as `CIcon` takes it (`warning`, `check-circle`, `info`…). `#icon` for art outside the set. |
-| `iconColor` | `string` | `undefined` | no | The icon's colour, any CSS colour: `var(--success)` for a green check before "Create bucket?". Without it: amber, red in `danger`. |
+| `iconColor` | `string` | `undefined` | no | The icon's colour, any CSS colour: `var(--success)` for a green check before "Create bucket?". Without it: amber, red with `danger`. |
 | `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room. |
 | `showArrow` | `boolean` | `true` | no | The arrow pointing at the button. |
 | `disabled` | `boolean` | `false` | no | No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger. |
@@ -1036,6 +1364,10 @@ Types: [`IconName`](#iconname)
 | `empty` | `{ query: string; }` | Shown when nothing matches. |
 | `option` | `{ option: SelectOption; selected: boolean; active: boolean; }` | A row's content in place of its label and description. |
 
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the caret in the search field. |
+
 Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectValue`](#selectvalue), [`SelectGroup`](#selectgroup)
 
 ## CSegmented
@@ -1070,6 +1402,7 @@ Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 | `loading` | `boolean` | `false` | no | The options are on their way: a spinner in the field, a note in the list. |
 | `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
 | `disabled` | `boolean` | `false` | no | Cannot be opened or changed; the value stays readable. |
+| `readonly` | `boolean` | `false` | no | Shown and focusable, but cannot be opened or changed: a value the user may read and copy but not edit. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this. |
 | `label` | `string` | `undefined` | no | Accessible name for a select with no visible label: a filter in a toolbar. Inside a `CField`, its label names the select. |
 | `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
@@ -1334,6 +1667,7 @@ Types: [`IconName`](#iconname)
 | `clearable` | `boolean` | `false` | no | A button at the end that removes every tag. |
 | `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent field, `touch` (44) where a finger is the input. |
 | `disabled` | `boolean` | `false` | no | Dimmed, not focusable; the tags stay readable. |
+| `readonly` | `boolean` | `false` | no | Shown and focusable, but no tag can be added or taken out: tags the user may read and copy but not edit. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a tag input outside a `CField`. Inside one, the field's `error` does this. |
 | `label` | `string` | `undefined` | no | Accessible name for a tag input with no visible label. Inside a `CField`, its label names it. |
 | `removeLabel` | `string` | `"Remove"` | no | Accessible name of a tag's remove button, before the tag. |
@@ -1346,12 +1680,16 @@ Types: [`IconName`](#iconname)
 | `update:modelValue` | `[value: string[]]` | `v-model`: the new value. |
 | `add` | `[tag: string]` | A tag went in with Enter. |
 | `clear` | `[]` | The clear button removed every tag. |
-| `update:error` | `[value: string]` | `v-model:error`: the new value. |
 | `remove` | `[tag: string]` | A tag was taken out, by its ×, the keyboard or the clear button. |
+| `update:error` | `[value: string]` | `v-model:error`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `tag` | `{ tag: string; index: number; }` | A tag's text in place of the plain one: a key in bold, an icon. |
+
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the focus in the tag input. |
 
 ## CTerminal
 
@@ -1385,6 +1723,11 @@ Types: [`TerminalLine`](#terminalline), [`TerminalTone`](#terminaltone)
 |---|---|---|
 | `update:modelValue` | `[value: string]` | `v-model`: the new value. |
 
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the caret in the field. |
+| `select` | `() => void` | Selects the whole value. |
+
 ## CThemePicker
 
 | Prop | Type | Default | Required | Description |
@@ -1397,6 +1740,16 @@ Types: [`TerminalLine`](#terminalline), [`TerminalTone`](#terminaltone)
 | Event | Payload | Description |
 |---|---|---|
 | `update:modelValue` | `[value: "light" \| "dark" \| "hc"]` | `v-model`: the new value. |
+
+## CTime
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `value` | `string \| number \| Date` | — | yes | The moment: a `Date`, milliseconds, or a string `Date` reads (ISO 8601). A string that is no date is shown as it is, with no tooltip. |
+| `format` | `"date" \| "utc" \| "time" \| "datetime" \| "relative"` | `"relative"` | no | `relative` (the default) says how long ago, "5 minutes ago", and moves on by itself. `date`, `time` (the clock, "14:22") and `datetime` are the reader's own zone and language; `utc` is "14:22:18 UTC" today and "2026-05-09 14:22:18 UTC" another day, the same for every reader. |
+| `now` | `number \| Date` | `undefined` | no | The time a relative one is counted from. Left out, the moment it is drawn, moving on by itself: every second under a minute, less often as it gets older. A list passes one clock to all its rows. |
+| `locale` | `string` | `undefined` | no | The language of the words and the date (BCP 47, `de-DE`); left out, the browser's. |
+| `tooltip` | `boolean` | `true` | no | The exact time, in the reader's zone with its name, in a tooltip on hover and keyboard focus. Off where the exact time is written beside. |
 
 ## CToast
 
@@ -1427,6 +1780,7 @@ Types: [`ToastAction`](#toastaction)
 | `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Above the middle by default. A side, and along it the start, the middle or the end (`top-start`, `right-end`…); it flips to the other side when there is no room. |
 | `delay` | `number` | `400` | no | Milliseconds the pointer rests on the trigger before the tooltip shows. Keyboard focus shows it at once. |
 | `disabled` | `boolean` | `false` | no | No tooltip: a button's reason to be disabled, while it is enabled. |
+| `open` | `boolean` | `false` | no | Shown while true, whatever the pointer and the focus: a result said for a moment after a click ("Copied"). Left out or false, the pointer and the focus show it as usual. |
 | `keyboard` | `boolean` | `true` | no | Off, a trigger that takes no focus gets no tab stop: where the keyboard has another way to the same thing, such as a select's hidden values, which are ticked in its list. |
 
 | Slot | Props | Description |
@@ -1449,7 +1803,8 @@ Types: [`ToastAction`](#toastaction)
 | `showIcon` | `boolean` | `true` | no | The folder and file icons before each label. |
 | `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | Fetches a folder's children when it first opens: for a node with `isLeaf: false` and no `children`. Return them; a rejected promise leaves the folder closed, to be opened again. |
 | `emptyText` | `string` | `"Nothing here"` | no | Shown in place of the rows when `data` is empty. |
-| `loading` | `boolean` | `false` | no | Waiting for the top level: skeleton rows in the tree's place. |
+| `checkStateOf` | `((node: TreeNode) => "on" \| "off" \| "mixed" \| undefined)` | `undefined` | no | How a row's checkbox reads, over the tree's own count: for a tree that shows part of a larger one (a filtered tree select), whose folders are checked or mixed by what is hidden too. `undefined` leaves a row to the tree. |
+| `loading` | `boolean` | `false` | no | Waiting for the top level. With no rows yet, skeleton rows in the tree's place; with rows, they stay, dimmed and out of reach under a spinner, as in `CDataTable`. |
 | `loadingText` | `string` | `"Loading"` | no | Read while a folder's children or the tree load. |
 
 | Event | Payload | Description |
@@ -1468,6 +1823,46 @@ Types: [`ToastAction`](#toastaction)
 
 Types: [`TreeNode`](#treenode), [`TreeKey`](#treekey), [`IconName`](#iconname)
 
+## CTreeSelect
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `data` | `TreeNode[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
+| `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "Any bucket". |
+| `filterable` | `boolean` | `false` | no | Typing in the field narrows the tree to the nodes whose label holds the text, with the folders on the way to them opened. It searches what is loaded. |
+| `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array of keys, the tree gets checkboxes, the picked ones are tokens in the field, and the tree stays open while you pick. The field takes typing, as `filterable` does. |
+| `checkStrategy` | `TreeCheckStrategy` | `"parent"` | no | With `multiple`, which checked nodes go into `v-model`: `parent` keeps a full folder instead of all it holds, `child` only what holds nothing, `all` every one. |
+| `leafOnly` | `boolean` | `false` | no | Only nodes that hold nothing can be picked: a click or Enter on a folder opens or closes it. For a pick that must be an object, an OSD, not a bucket or a host. |
+| `showPath` | `boolean` | `false` | no | The field shows the picked node's path, its folders first (`default / rack-2 / osd.14`), not its label alone. |
+| `defaultExpandAll` | `boolean` | `false` | no | Every folder in `data` starts open. |
+| `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | Fetches a folder's children when it first opens, as a `CTree`'s `onLoad`: for a node with `isLeaf: false` and no `children`. They are kept while the select lives, so reopening asks no more. |
+| `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. |
+| `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
+| `loading` | `boolean` | `false` | no | The nodes are on their way: a spinner in the field, a note in the panel. |
+| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
+| `disabled` | `boolean` | `false` | no | Cannot be opened or changed; the value stays readable. |
+| `readonly` | `boolean` | `false` | no | Shown and focusable, but cannot be opened or changed: a value the user may read and copy but not edit. |
+| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | Accessible name for a select with no visible label: a filter in a toolbar. Inside a `CField`, its label names the select and the tree. |
+| `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
+| `removeLabel` | `string` | `"Remove"` | no | Accessible name of a token's remove button, before the token's label. |
+| `loadingText` | `string` | `"Loading"` | no | Read while a folder's children load. |
+| `modelValue` | `TreeKey \| TreeKey[] \| null` | — | no | The picked node's key or `null`; with `multiple`, an array of keys. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `clear` | `[]` | The clear button emptied the select. |
+| `update:modelValue` | `[value: T \| undefined]` | `v-model`: the new value. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `empty` | `{ query: string; }` | The tree has nothing to show; `query` is the filter text. |
+| `loading` | — | Beside the spinner while `loading`. |
+| `meta` | `{ node: TreeNode; }` | The row's end with markup: a count, a status. |
+| `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
+
+Types: [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`TreeKey`](#treekey), [`IconName`](#iconname)
+
 ## CUploadDrop
 
 | Prop | Type | Default | Required | Description |
@@ -1482,8 +1877,8 @@ Types: [`TreeNode`](#treenode), [`TreeKey`](#treekey), [`IconName`](#iconname)
 | `disabled` | `boolean` | `false` | no | Dimmed; takes neither a click nor a drop. |
 | `invalid` | `boolean` | `false` | no | A red border and `aria-invalid`, for a zone outside a `CField`. Inside one, the field's `error` does this. |
 | `label` | `string` | `undefined` | no | Accessible name for a zone with no field label. |
-| `rejectMessage` | `((rejection: UploadRejection) => string)` | `undefined` | no | The message for a file turned down, set on `v-model:error`. Left out, the zone says it in English: "“bundle.zip” is not an accepted type." |
-| `error` | `string` | — | no | Why the last files were turned down; cleared by the next pick that is taken whole. Bind it to the `CField`'s `error`. Left unbound, the zone does not turn red: say it from `reject`. |
+| `rejectMessage` | `((rejection: UploadRejection) => string)` | `undefined` | no | The message for a file turned down, set on `v-model:error`. Left out, the zone says it in English: "“bundle.zip” is not an accepted type." Several files turned down give one line each; past three, a count comes first and the rest are counted ("and 4 more."). |
+| `error` | `string` | — | no | Why the last files were turned down, a line per file; cleared by the next pick that is taken whole. Bind it to the `CField`'s `error`, which keeps the lines apart. Left unbound, the zone does not turn red: say it from `reject`. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -1494,6 +1889,10 @@ Types: [`TreeNode`](#treenode), [`TreeKey`](#treekey), [`IconName`](#iconname)
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | In place of the icon and the two lines. |
+
+| Exposed | Type | Description |
+|---|---|---|
+| `open` | `() => void` | Opens the file chooser, for a button elsewhere that adds files. |
 
 Types: [`UploadRejection`](#uploadrejection)
 
@@ -1524,6 +1923,22 @@ Types: [`UploadItemLabels`](#uploaditemlabels)
 |---|---|---|
 | `default` | — | The `CUploadItem`s, one per file. |
 
+## Composables
+
+Functions to call from a component's `setup` (or, for `useToast` and
+`useDialog`, from anywhere). Import them from `@clyso/ui-kit`.
+
+| Composable | Signature | Description |
+|---|---|---|
+| `useTheme` | `(): { theme: DeepReadonly<Ref<Theme>>; setTheme: (theme: Theme) => void; resetTheme: () => void; }` | Reads the theme in effect here — the nearest scoped provider's, or the page-wide one. Works anywhere, including outside a component. The returned ref is read-only on purpose: a scoped subtree is driven by its provider's prop, so writing to it would fight that prop. Changing the theme is a page-wide action, which is what `setTheme` is for. |
+| `useDensity` | `(): { density: DeepReadonly<Ref<Density>>; setDensity: (density: Density) => void; }` | Reads the density in effect here. Components size themselves from the `--d-*` CSS variables; this is for the cases that need the value in JS — a virtualised table computing row height, for instance. |
+| `useFieldControl` | `(options?: { group?: boolean; claimId?: boolean; }): { fieldId: ComputedRef<string \| undefined>; fieldInvalid: ComputedRef<boolean>; fieldDescribedBy: ComputedRef<string \| undefined>; fieldRequired: ComputedRef<boolean>; fieldLabelId: ComputedRef<string \| undefined>; fieldLabelled: ComputedRef<boolean>; fieldFormChecked: ComputedRef<boolean>; reportError: (message: string \| undefined) => void; }` | Read from a control. Returns nulls when the control is used standalone — a control outside a field is a supported case, not an error. |
+| `useViewport` | `(): Viewport` | The window's width and whether the app is in its phone layout. One shared listener however many components ask. Replaces kit v1's injected `navMeta` (`isMobile`, `viewportWidth`), and works outside a layout too. |
+| `useLayout` | `(): LayoutContext \| null` | The context of the enclosing `CLayout`, or `null` outside one. The menu button in the header and the menu drawer use it to open and close the menu without knowing about each other. |
+| `useToast` | `(): { info: (options: ToastOptions \| string) => ToastHandle; success: (options: ToastOptions \| string) => ToastHandle; warning: (options: ToastOptions \| string) => ToastHandle; error: (options: ToastOptions \| string) => ToastHandle; loading: (options: ToastOptions \| string) => ToastHandle; closeAll: () => void; }` | Short confirmations of what the user just did, top right under the header, gone after 8 s. Call it anywhere — a page, a store. |
+| `useDialog` | `(): DialogApi` | Asks or tells from code, as Element's `ElMessageBox.confirm` and naive-ui's `useDialog`: no modal to place, no `show` to keep. One at a time; a call made while one is open waits its turn, except one made from a dialog's running `onConfirm`, which opens in front of it. |
+| `useFormState` | `(own: () => { disabled?: boolean; readonly?: boolean; }): { isDisabled: ComputedRef<boolean>; isReadonly: ComputedRef<boolean>; }` | A control's own `disabled` and `readonly`, or its form's: a control in a disabled `CForm` is disabled whatever its own prop says. Outside a form it is the control's own. |
+
 ## Types
 
 The library's own types that the components above take. Import them from
@@ -1550,6 +1965,16 @@ One row of a `CBarChart`.
 | `value` | `number` | yes | The bar's length, printed at its end. |
 | `to` | `RouteTo` | no | Makes the row a link to a page of the app (a `RouterLink`, no reload). |
 | `href` | `string` | no | Makes the row a link elsewhere: a plain `<a href>`. |
+
+### `BooleanLabels`
+
+The words of a yes/no indicator, for translation ("Ja", "On", "Enabled").
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `yes` | `string` | yes | `true`. |
+| `no` | `string` | yes | `false`. |
+| `unknown` | `string` | yes | `null`: not known, not loaded, does not apply. |
 
 ### `BottomBarItem`
 
@@ -1615,6 +2040,45 @@ What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a m
 
 `string \| number \| boolean`
 
+### `CodeLanguage`
+
+One of these values.
+
+`"text" \| "shell" \| "json" \| "yaml" \| "ini" \| "typescript" \| "html" \| "vue"`
+
+### `ConfigSurfaceLabels`
+
+The words of a config surface, for translation.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `form` | `string` | yes | The view switch's form choice. |
+| `yaml` | `string` | yes | The view switch's YAML choice. |
+| `diff` | `string` | yes | The view switch's diff choice. |
+| `discard` | `string` | yes | The apply bar's button that throws the changes away. |
+| `showDiff` | `string` | yes | The apply bar's button that opens the diff. |
+| `apply` | `string` | yes | The apply bar's main button. |
+| `pending` | `(count: number) => string` | yes | The apply bar's summary: "1 change pending". |
+| `drifted` | `(count: number) => string` | yes | The drift alert's title: "3 keys have drifted from Git". |
+| `key` | `string` | yes | The drift table's key column, read by screen readers only. |
+| `git` | `string` | yes | The drift table's Git column. |
+| `live` | `string` | yes | The drift table's live column. |
+| `adopt` | `string` | yes | The drift's button that keeps the live values. |
+| `reconcile` | `string` | yes | The drift's button that restores Git's values. |
+| `viewLabel` | `string` | yes | Accessible name of the view switch. |
+
+### `CopyFormat`
+
+One way to write an action down: as a chorusctl call, a curl, a manifest.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string` | yes | Unique among the formats; `v-model:format` carries it. |
+| `label` | `string` | yes | Its name in the menu and on the button: "chorusctl", "curl". |
+| `code` | `string` | yes | What is put on the clipboard: the action, filled in with the form's values. |
+| `language` | `CodeLanguage` | no | How the code is coloured where it is shown. |
+| `description` | `string` | no | A second line in the menu: what it is for ("for a runbook"). |
+
 ### `DateTimeLabels`
 
 The words a date and time picker shows or reads out, for translation.
@@ -1657,6 +2121,56 @@ A range's two ends as ISO text, start first.
 What a date and time picker picks: a day, a time of day, both, or a range of days with or without times (Element's and naive's names).
 
 `'date' \| 'time' \| 'datetime' \| 'daterange' \| 'datetimerange'`
+
+### `Density`
+
+One of these values.
+
+`"compact" \| "cozy" \| "comfortable"`
+
+### `DialogAlertOptions`
+
+What `useDialog().alert()` shows: a message with one button.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | yes | What the user is told or asked, in a few words: "Replication paused". |
+| `description` | `string \| (() => VNodeChild)` | no | The consequence, in a sentence or two. A string is the dialog's description (read out with the title); a render function puts markup in its body. |
+| `confirmText` | `string` | no | The button that answers: a verb, not "OK", when there is one. |
+| `danger` | `boolean` | no | An action that cannot be undone: a warning sign before the title, the dialog announced as an alert, the confirm button red. |
+| `width` | `number \| string` | no | The panel's width; 420 when left out. |
+
+### `DialogApi`
+
+Asks or tells from code, one dialog at a time: a second call waits until the first is answered.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `confirm` | `(options: DialogConfirmOptions \| string) => Promise<boolean>` | yes | Asks a question: resolves `true` on confirm, `false` on Cancel, Esc, a click outside or the close button. A string is the title. |
+| `alert` | `(options: DialogAlertOptions \| string) => Promise<void>` | yes | Tells something and waits until it is read: resolves on any close. |
+| `closeAll` | `() => void` | yes | Closes the dialog on screen and every one waiting, as cancelled. |
+
+### `DialogConfirmOptions`
+
+What `useDialog().confirm()` asks.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `cancelText` | `string` | no | The way out. |
+| `focus` | `'confirm' \| 'cancel'` | no | Which button holds the focus as the dialog opens, so Enter presses it. Left out: the confirm button, and Cancel in a `danger` dialog, so a stray Enter destroys nothing. |
+| `onConfirm` | `() => unknown` | no | Runs on confirm, before the dialog closes. While a Promise it returns runs, the button spins and the dialog stays; it closes when the Promise resolves and stays open when it rejects, so the user can try again. |
+| `confirmName` | `string` | no | The resource's name, typed to confirm: the confirm button waits until it matches. For an action that cannot be undone. |
+| `confirmNameLabel` | `string` | no | Above the name field: "Type the name to confirm" when left out. |
+
+### `DriftEntry`
+
+A key whose live value is not the one in Git.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string` | yes | The key's path: "spec.interval". |
+| `git` | `string` | yes | The value in Git, the canonical one. |
+| `live` | `string` | yes | The value on the cluster now. |
 
 ### `DropdownDivider`
 
@@ -1701,6 +2215,35 @@ One entry of a dropdown's `options`.
 
 `DropdownItem \| DropdownGroup \| DropdownDivider`
 
+### `EmbedEvent`
+
+A line of an incident's timeline.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `time` | `string` | yes | When, as it reads in the timeline: "02:14 UTC". |
+| `text` | `string` | yes | What happened. |
+
+### `EmbedMetric`
+
+One of an embed card's four numbers: never naked, always with its qualifier.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `label` | `string` | yes | What it measures: "Capacity". |
+| `value` | `string` | yes | The number with its unit: "68 %". |
+| `sub` | `string` | no | Its trend or qualifier: "↑ 2.1% / wk", "0 stale · 0 degraded". |
+
+### `EmbedState`
+
+The state an embed card stamps: its chip, and its border.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `label` | `string` | yes | In one or two words: "Healthy", "Degraded", "Critical". |
+| `type` | `'success' \| 'info' \| 'warning' \| 'error' \| 'neutral'` | yes | Its colour; with `warning` and `error` the card's border takes it too. |
+| `detail` | `string` | no | The rate that made it that colour: "142 ops/s · 38 ms p50". |
+
 ### `FooterLink`
 
 One link of the footer's links row.
@@ -1711,6 +2254,65 @@ One link of the footer's links row.
 | `label` | `string` | yes | The link's text, translated by the app. |
 | `href` | `string` | no | An address outside the app (the company's site, the imprint); it opens in a new tab. The address may depend on the language: pass the one for the current locale. |
 | `to` | `RouteTo` | no | A page of the app: a path or a named route. |
+
+### `FormErrors`
+
+The messages on screen, by the field's `name`.
+
+`Record<string, string>`
+
+### `FormLabels`
+
+The messages of the built-in checks, for another language.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `required` | `(label?: string) => string` | yes | A `required` field left empty; gets the field's label, if it has one. |
+| `minLength` | `(min: number) => string` | yes | A text shorter than `min`. |
+| `maxLength` | `(max: number) => string` | yes | A text longer than `max`. |
+| `minItems` | `(min: number) => string` | yes | An array with fewer than `min` items. |
+| `maxItems` | `(max: number) => string` | yes | An array with more than `max` items. |
+| `minValue` | `(min: number) => string` | yes | A number under `min`. |
+| `maxValue` | `(max: number) => string` | yes | A number over `max`. |
+| `pattern` | `string` | yes | A text that does not match `pattern`. |
+| `invalid` | `string` | yes | A `validator` that returned `false`, with no `message` on its rule. |
+
+### `FormRule`
+
+One rule of a field. The checks of a rule run in this order: `required`, `min`/`max`, `pattern`, `validator`; the first that fails gives the message. `min`, `max` and `pattern` pass an empty value: only `required` asks for one.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `required` | `boolean` | no | A value is needed. Empty is `undefined`, `null`, an empty array, and text with nothing but spaces in it. |
+| `min` | `number` | no | The least it may be: characters of a text, items of an array, the value of a number. |
+| `max` | `number` | no | The most it may be: characters of a text, items of an array, the value of a number. |
+| `pattern` | `RegExp` | no | The text must match it: `/^[a-z0-9-]+$/`. |
+| `validator` | `FormValidator` | no | A check of the app's own, sync or async: returns the message, or nothing when the value passes. An async one that a newer check overtakes is ignored. |
+| `message` | `string` | no | The message when this rule fails, over the form's `labels`: "Lowercase letters, digits and hyphens only." |
+
+### `FormRules`
+
+The rules of a form, by the `name` of the field (`'bucket'`, `'quota.size'`).
+
+`Record<string, FormRule \| FormRule[]>`
+
+### `FormValidateOn`
+
+When a field is checked before the form is first sent. After the first submit (or `validate()`), every field is checked on each change and blur, whatever this says. - `submit` — not before the first submit: nothing turns red while the form is filled in for the first time. - `blur` — from the first time the field is left, then on each change: the timing `CField` recommends. - `change` — from the first change.
+
+`'submit' \| 'blur' \| 'change'`
+
+### `FormValidator`
+
+A custom check on one value: "Name taken". Gets the value and the whole model, for a check that compares two fields.
+
+`( value: unknown, model: Record<string, unknown>, ) => FormValidatorResult \| Promise<FormValidatorResult>`
+
+### `FormValidatorResult`
+
+What a custom check returns: a message says what is wrong, anything else (`undefined`, `''`, `true`) passes. `false` fails with the rule's `message`. A Promise of any of these for a check that asks a server.
+
+`string \| boolean \| undefined \| null \| void`
 
 ### `GaugeDetail`
 
@@ -1724,6 +2326,105 @@ A line of a `CGauge`'s tooltip: "Used · 847.2 TiB".
 ### `IconName`
 
 The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.
+
+### `KeyValueIssue`
+
+Why a row is not right yet, as `validate()` returns it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `index` | `number` | yes | The row's place in `v-model`, from 0. |
+| `field` | `'key' \| 'value'` | yes | The input the message is about. |
+| `message` | `string` | yes | The message shown under the row. |
+
+### `KeyValueLabels`
+
+The words a key–value input shows or reads out, for translation.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string` | yes | The heading over the keys, and the start of each key's accessible name. |
+| `value` | `string` | yes | The heading over the values, and the start of each value's accessible name. |
+| `add` | `string` | yes | The button that adds a row. |
+| `empty` | `string` | yes | Shown in place of the rows while there are none. |
+| `keyName` | `(index: number) => string` | yes | Accessible name of a row's key input: "Key 2". |
+| `valueName` | `(index: number) => string` | yes | Accessible name of a row's value input: "Value 2". |
+| `remove` | `(key: string, index: number) => string` | yes | Accessible name of a row's remove button, by its key (or its number). |
+| `required` | `string` | yes | The message under a row with a value and no key. |
+| `duplicate` | `(key: string) => string` | yes | The message under a row whose key an earlier row has. |
+| `pattern` | `(key: string) => string` | yes | The message under a row whose key does not match `keyPattern`. |
+| `limit` | `(count: number, max: number) => string` | yes | In the add button's place at `max`: "10 of 10", or "12 of 10" when the rows came in over it. |
+
+### `KeyValuePair`
+
+One row of a `CKeyValueInput`: a label, a tag, an S3 object's metadata entry. The rows are an array, not an object, so their order holds and a key typed twice stays visible until it is fixed.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | `string` | yes | The name: `env`, `owner`, `content-language`. |
+| `value` | `string` | yes | What it is set to; may be empty. |
+
+### `LayoutContext`
+
+What `CLayout` shares with the bars, the menu and the page inside it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `isMobile` | `ComputedRef<boolean>` | yes | The app is in its phone layout. |
+| `hasSidebar` | `Readonly<Ref<boolean>>` | yes | The layout has a side menu, so a phone header needs a menu button. |
+| `isSidebarOpen` | `Readonly<Ref<boolean>>` | yes | On a phone, the menu is open as a drawer over the page. |
+| `openSidebar` | `() => void` | yes | Opens the phone's menu drawer. |
+| `closeSidebar` | `() => void` | yes | Closes the phone's menu drawer. |
+| `toggleSidebar` | `() => void` | yes | Opens the phone's menu drawer, or closes it when open. |
+
+### `LedgerActor`
+
+Who did it: a person, or a bot acting for one.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | yes | Their name, or the bot's: "Camila Ortega", "flux-cd". |
+| `role` | `string` | no | What they are: "SRE · platform", "bot · automation". |
+| `via` | `string` | no | How it reached the cluster: "via web · MFA · 84.16.219.4". A bot's line names the human change behind it: "on behalf of |
+| `bot` | `boolean` | no | An automation: Ansible, a GitOps reconcile, a scheduled job. |
+| `initials` | `string` | no | The avatar's letters; left out, taken from the name ("CO"). |
+
+### `LedgerImpact`
+
+One of these values.
+
+`"destructive" \| "high" \| "routine"`
+
+### `LedgerLabels`
+
+The words of a ledger, for translation.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `all` | `string` | yes | The filter's choice for every entry. |
+| `destructive` | `string` | yes | The filter's choice for destructive actions, and a destructive entry's class as a screen reader hears it. |
+| `config` | `string` | yes | The filter's choice for high-impact config changes. |
+| `bots` | `string` | yes | The filter's choice for automation. |
+| `filter` | `string` | yes | Accessible name of the filter. |
+| `empty` | `string` | yes | In place of the entries when none match. |
+| `bot` | `string` | yes | After a bot's name, so it is never taken for a person. |
+| `high` | `string` | yes | A high-impact entry's class as a screen reader hears it. |
+| `routine` | `string` | yes | A routine entry's class as a screen reader hears it. |
+
+### `LedgerRecord`
+
+One record of the trust ledger: when, what, why, who.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | `string` | yes | Unique: the selection and `v-model:selected` carry it. |
+| `at` | `Date \| number \| string` | yes | When it happened: shown in UTC, with how long ago. |
+| `impact` | `LedgerImpact` | yes | Its class: `destructive` red, `high` (high-impact config) amber. |
+| `action` | `string` | yes | The verb and the kind of thing: "Delete · bucket". |
+| `target` | `string` | yes | The thing itself, by its full name: "mcb-archive-2024-q3". |
+| `reason` | `string` | no | Why, as the operator wrote it: required for a destructive action. |
+| `facts` | `string[]` | no | The impact in short facts: "2.4 TB freed", "incident: none". |
+| `actor` | `LedgerActor` | yes | Who did it. |
 
 ### `LineSeries`
 
@@ -2004,6 +2705,12 @@ One of these values.
 
 `"ok" \| "warn" \| "error" \| "info" \| "dim"`
 
+### `Theme`
+
+One of these values.
+
+`"light" \| "dark" \| "hc"`
+
 ### `ToastAction`
 
 A button on a toast. Pressing it closes the toast.
@@ -2012,6 +2719,42 @@ A button on a toast. Pressing it closes the toast.
 |---|---|---|---|
 | `label` | `string` | yes | The button's text: "Retry". |
 | `onClick` | `() => void` | no | What it does; the toast closes after it. Left out, it only closes the toast. |
+
+### `ToastHandle`
+
+A toast on screen: change it as the work it reports goes on, or close it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `update` | `(changes: Partial<ToastOptions> & { type?: ToastType }) => void` | yes | Changes what it says, its type, or turns a working toast into a result. |
+| `close` | `() => void` | yes | Takes it off the screen now. |
+
+### `ToastOptions`
+
+What `useToast()` shows.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | yes | What happened, in a few words: "Bucket deleted". |
+| `description` | `string \| (() => VNodeChild)` | no | The detail: what it was, what to do next. A render function for markup. |
+| `meta` | `string` | no | A small line under it: "just now", a request ID. |
+| `actions` | `ToastAction[]` | no | At most two, right-aligned; the last is the main one ("Retry"), the other plain ("Dismiss"). A toast with actions stays until closed. |
+| `duration` | `number` | no | How long it stays, in ms; `0` stays until closed. Left out: 8 s, and an error, a toast with actions and one still working stay. |
+| `progress` | `number` | no | How far the work it reports has got, 0 to 100: a bar along its foot, moved with `update`. A toast with progress stays until it is done. |
+| `closable` | `boolean` | no | The close button. |
+| `onClose` | `() => void` | no | Called once it is gone, however it was closed. |
+
+### `ToastType`
+
+The alert intents a toast takes: what happened to the action.
+
+`"info" \| "success" \| "warning" \| "error"`
+
+### `TreeCheckStrategy`
+
+Which checked nodes a multiple `CTreeSelect` puts in its `v-model`, as naive's `checkStrategy` and Ant's `showCheckedStrategy`: - `parent`: a folder whose contents are all checked stands for them, and what it holds is left out. `["photos/"]`, not every prefix inside. - `child`: only what holds nothing: the leaves, and a folder whose contents are not loaded yet. - `all`: every checked node, folders and what they hold.
+
+`'parent' \| 'child' \| 'all'`
 
 ### `TreeKey`
 
@@ -2063,6 +2806,15 @@ A file the drop zone turned down, and why.
 | `reason` | `'type' \| 'size' \| 'count'` | yes | `type`: not in `accept`. `size`: over `maxSize`. `count`: past `maxCount`, or a second file where `multiple` is off. |
 | `path` | `string` | yes | Where it sat in a dropped folder: `certs/eu/ca.pem`; else its name. |
 
+### `Viewport`
+
+What `useViewport()` gives: the window's width and the phone layout.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `width` | `DeepReadonly<Ref<number>>` | yes | The window's width in CSS px, updated at most once a frame. |
+| `isMobile` | `ComputedRef<boolean>` | yes | The window is narrower than the phone breakpoint. |
+
 ## Icons
 
 Names for `CIcon name` and `CButton icon`. An application adds its own by
@@ -2078,4 +2830,4 @@ declare module '@clyso/ui-kit' {
 registerIcons({ 'crush-osd': '<path d="M6 3h12v18H6z" />' });
 ```
 
-`home`, `clusters`, `buckets`, `policies`, `monitor`, `activity`, `settings`, `users`, `vm`, `vm-set`, `network`, `subnet`, `dns`, `load-balancer`, `disk-hdd`, `disk-ssd`, `add`, `delete`, `edit`, `copy`, `search`, `filter`, `sort`, `export`, `upload`, `check`, `check-circle`, `x`, `x-circle`, `warning`, `info`, `calendar`, `clock`, `chevron-right`, `chevron-left`, `chevron-down`, `chevron-up`, `arrow-right`, `sidebar`, `sidebar-open`, `menu`, `more-vertical`, `logout`, `chevrons-left`, `chevrons-right`, `bell`, `at`, `play`, `plus`, `trash`, `plug`, `folder`, `file`, `cube`, `arrow-up`, `server`, `database`, `git-branch`, `grid`, `archive`, `sun`, `moon`, `pause`, `volume`, `volume-x`, `maximize`, `minimize`, `captions`, `skip-back`, `skip-forward`, `skip-start`, `skip-end`, `refresh`, `eye`, `headset`, `bot`, `fleet`, `cluster`, `profiles`, `audit`, `tag`, `logs`, `video`, `selector`
+`home`, `clusters`, `buckets`, `policies`, `monitor`, `activity`, `settings`, `users`, `vm`, `vm-set`, `network`, `subnet`, `dns`, `load-balancer`, `disk-hdd`, `disk-ssd`, `add`, `delete`, `edit`, `copy`, `search`, `filter`, `sort`, `export`, `upload`, `check`, `check-circle`, `x`, `x-circle`, `warning`, `info`, `calendar`, `clock`, `chevron-right`, `chevron-left`, `chevron-down`, `chevron-up`, `arrow-right`, `sidebar`, `sidebar-open`, `menu`, `more-vertical`, `logout`, `chevrons-left`, `chevrons-right`, `bell`, `at`, `play`, `plus`, `trash`, `plug`, `folder`, `file`, `cube`, `arrow-up`, `server`, `database`, `git-branch`, `grid`, `archive`, `sun`, `moon`, `pause`, `volume`, `volume-x`, `maximize`, `minimize`, `captions`, `skip-back`, `skip-forward`, `skip-start`, `skip-end`, `refresh`, `eye`, `headset`, `bot`, `fleet`, `cluster`, `profiles`, `audit`, `tag`, `logs`, `video`, `selector`, `user`, `lock`, `lock-open`, `key`, `minus`, `arrow-left`, `arrow-down`, `external-link`, `link`, `eye-off`, `power`, `star`, `pin`, `paperclip`, `help-circle`, `alert-circle`, `bulb`, `minus-circle`, `columns`, `density-compact`, `density-cozy`, `density-comfortable`
