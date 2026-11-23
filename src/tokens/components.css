@@ -1400,7 +1400,10 @@ body.color-scheme-dark,
   --btn-ghost-fg-hover: var(--primary);
   --btn-ghost-fg-active: var(--primary);
 
-  --tooltip-bg: var(--clyso-bone);
+  /* Dark tooltip: light, as the DS inverts it, but its bone mixed with
+     30% navy-600, a cool blue-grey of the dark theme instead of a white
+     flash; navy-900 text on it is about 9 : 1. */
+  --tooltip-bg: color-mix(in srgb, var(--clyso-bone) 70%, var(--clyso-navy-600));
   --tooltip-fg: var(--clyso-navy-900);
   --tooltip-shadow: var(--shadow-md);
 

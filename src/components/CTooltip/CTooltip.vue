@@ -12,6 +12,7 @@
     useSlots,
     watch,
   } from 'vue';
+  import type { VNode } from 'vue';
   import type { PopoverPlacement } from '../../types/popover';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
@@ -44,6 +45,13 @@
     disabled?: boolean;
 
     /**
+     * Shown while true, whatever the pointer and the focus: a result said
+     * for a moment after a click ("Copied"). Left out or false, the pointer
+     * and the focus show it as usual.
+     */
+    open?: boolean;
+
+    /**
      * Off, a trigger that takes no focus gets no tab stop: where the
      * keyboard has another way to the same thing, such as a select's hidden
      * values, which are ticked in its list.
@@ -57,6 +65,7 @@
     delay: 400,
     disabled: false,
     keyboard: true,
+    open: false,
   });
 
   defineSlots<{
@@ -73,7 +82,10 @@
   const slots = useSlots();
   const attrs = useAttrs();
 
-  const Trigger = () => {
+  // The trigger is drawn straight into this component's render, not through
+  // a component of its own: one with no props would never be patched, and a
+  // slot that changes its text (a list item replaced) would keep the old.
+  const trigger = (): VNode | null => {
     const node = firstNode(slots.default?.());
 
     // The trigger's own id wins over one handed down: a label or a test
@@ -91,7 +103,9 @@
   const anchor = ref<HTMLElement | null>(null);
   const floating = ref<HTMLElement | null>(null);
   const arrow = ref<HTMLElement | null>(null);
-  const open = ref(false);
+  // Shown by the pointer or the focus; `open` shows it as well.
+  const active = ref(false);
+  const open = computed(() => (props.open && canShow()) || active.value);
   const overlayTarget = useOverlayTarget();
   const tipId = useId();
 
@@ -138,7 +152,7 @@
 
   function show(): void {
     clearTimeout(timer);
-    open.value = canShow();
+    active.value = canShow();
   }
 
   function onEnter(): void {
@@ -165,8 +179,8 @@
   function hide(): void {
     clearTimeout(timer);
 
-    if (open.value) {
-      open.value = false;
+    if (active.value) {
+      active.value = false;
       warm.closedAt = Date.now();
     }
   }
@@ -348,7 +362,7 @@
 </script>
 
 <template>
-  <Trigger />
+  <component :is="trigger()" />
 
   <Teleport
     :to="overlayTarget"

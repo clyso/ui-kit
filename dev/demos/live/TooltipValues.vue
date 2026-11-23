@@ -1,17 +1,18 @@
 <script setup lang="ts">
-  import { CTooltip } from '../../../src';
+  import { CTime, CTooltip } from '../../../src';
+
+  // A relative time is CTime: its tooltip with the exact time is built in.
+  const backedUp = Date.now() - 2 * 60_000;
 </script>
 
 <template>
   <p class="tooltip-values">
     Photos holds
     <CTooltip content="931,322,574,966,784 bytes">
-      <b>847 TB</b>
+      <b>847 TiB</b>
     </CTooltip>
     and was last backed up
-    <CTooltip content="Thursday, 5 November 2026, 14:02:18">
-      <span>2 minutes ago</span>
-    </CTooltip>
+    <CTime :value="backedUp" />
     by
     <CTooltip content="anna.becker@example.com">
       <span>Anna Becker</span></CTooltip

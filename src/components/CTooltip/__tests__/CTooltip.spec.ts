@@ -161,4 +161,28 @@ describe('CTooltip', () => {
     expect(esc.defaultPrevented).toBe(false);
     expect(tip()).toBeNull();
   });
+
+  it('draws the slot again when its text changes', async () => {
+    const wrapper = mount({
+      components: { CTooltip },
+      data: () => ({ items: [{ key: 'a', label: 'Photos' }] }),
+      template: `<ul><li v-for="item in items" :key="item.key">
+        <CTooltip :content="item.label"><span class="label">{{ item.label }}</span></CTooltip>
+      </li></ul>`,
+    });
+
+    expect(wrapper.get('.label').text()).toBe('Photos');
+
+    // The same row, a new item: the slot is a new closure.
+    await wrapper.setData({ items: [{ key: 'a', label: 'Invoices' }] });
+
+    expect(wrapper.get('.label').text()).toBe('Invoices');
+
+    (
+      wrapper.vm as unknown as { items: { key: string; label: string }[] }
+    ).items[0].label = 'Archive';
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.get('.label').text()).toBe('Archive');
+  });
 });
