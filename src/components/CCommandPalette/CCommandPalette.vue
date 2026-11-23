@@ -12,7 +12,8 @@
     SelectOption,
     SelectValue,
   } from '../../types/select';
-  import CSearchList from '../CSearchList/CSearchList.vue';
+  import { useBound } from '../../helpers/model';
+  import SearchList from './SearchList.vue';
 
   interface Props {
     /** What can be found: a select's options, groups and all ("Recent", "All clusters"). */
@@ -32,6 +33,30 @@
 
     /** How many rows match, of all, at the field's end. On by default: the palette is for long lists. */
     showCount?: boolean;
+
+    /**
+     * `md` rows for pages and commands, with their icons; `sm` for a long
+     * list of things (clusters, buckets). Every row takes it, the recent
+     * ones too.
+     */
+    size?: 'md' | 'sm';
+
+    /**
+     * Shown while nothing is typed, as their own group over the options:
+     * the pages or items opened lately, newest first. The app keeps them,
+     * and drops one on `remove-recent`: its button, or Delete on the lit
+     * row.
+     */
+    recent?: SelectOption[];
+
+    /** The recent group's heading. */
+    recentLabel?: string;
+
+    /** In the recent group when it is empty. Left out, the group is not shown. */
+    recentEmptyLabel?: string;
+
+    /** Accessible name of a recent row's remove button. */
+    removeRecentLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -39,6 +64,11 @@
     filter: undefined,
     hotkey: true,
     showCount: true,
+    size: 'md',
+    recent: undefined,
+    recentLabel: 'Recent',
+    recentEmptyLabel: undefined,
+    removeRecentLabel: 'Remove from recent',
   });
 
   /** Open or closed. */
@@ -46,6 +76,7 @@
 
   /** The value that carries a tick: where the user is now. */
   const model = defineModel<SelectValue | null>({ default: null });
+  const bound = useBound();
 
   /** What is typed; it starts empty each time the palette opens. */
   const query = defineModel<string>('query', { default: '' });
@@ -53,6 +84,8 @@
   const emit = defineEmits<{
     /** A row was chosen; the palette has closed. */
     select: [value: SelectValue, option: SelectOption];
+    /** A recent row's remove button was pressed: drop it from `recent`. */
+    'remove-recent': [value: SelectValue, option: SelectOption];
   }>();
 
   defineSlots<{
@@ -178,16 +211,35 @@
       @click="onClick"
     >
       <div class="c-command-palette__panel">
-        <CSearchList
-          v-model="model"
+        <!-- The list ticks a row only when the palette's value is bound:
+             a search that only goes somewhere has no ticks. -->
+        <SearchList
+          v-bind="
+            bound()
+              ? {
+                  modelValue: model,
+                  'onUpdate:modelValue': (value: SelectValue | null) =>
+                    (model = value),
+                }
+              : {}
+          "
           v-model:query="query"
           :options="options"
           :placeholder="placeholder"
           :filter="filter"
           :show-count="showCount"
-          :max-height="360"
+          :size="size"
+          :recent="recent"
+          :recent-label="recentLabel"
+          :recent-empty-label="recentEmptyLabel"
+          :remove-recent-label="removeRecentLabel"
+          :max-height="400"
           autofocus
           @select="onSelect"
+          @remove-recent="
+            (value: SelectValue, option: SelectOption) =>
+              emit('remove-recent', value, option)
+          "
         >
           <template
             v-if="$slots.option"
@@ -207,7 +259,7 @@
               v-bind="state"
             ></slot>
           </template>
-        </CSearchList>
+        </SearchList>
 
         <div
           class="c-command-palette__foot"
@@ -261,6 +313,10 @@
     overflow: hidden;
     /* The search field's rule and the foot's are one line. */
     --dropdown-sep: var(--palette-sep);
+    /* A palette's search is its headline: taller than a form field. */
+    --search-list-search-h: var(--palette-search-h);
+    --search-list-search-fs: var(--palette-search-fs);
+    --search-list-row-h: var(--palette-row-h);
 
     background: var(--palette-bg);
     border: var(--palette-frame);
@@ -277,7 +333,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px 20px;
-    padding: var(--space-2) var(--d-input-px);
+    /* As tall as a row of the list: the keys sit in it with room. */
+    box-sizing: border-box;
+    align-items: center;
+    min-height: var(--palette-foot-h);
+    padding: var(--space-2) var(--space-4);
     font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--palette-foot-fg);
@@ -302,7 +362,7 @@
   @keyframes c-palette-in {
     from {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translateY(-6px) scale(0.98);
     }
   }
 

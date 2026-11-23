@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed, getCurrentInstance } from 'vue';
+  import { computed } from 'vue';
+  import { useBound } from '../../helpers/model';
   import { useDensity } from '../../composables/useDensity';
   import type { DropdownOption } from '../../types/dropdown';
   import { DENSITIES, type Density } from '../../types/theme';
@@ -41,14 +42,8 @@
     'update:modelValue': [value: Density];
   }>();
 
-  // Bound or not is whether the app passed `modelValue` at all: a bound
-  // value may well start out undefined.
-  const instance = getCurrentInstance();
-  const isBound = (): boolean => {
-    const given = instance?.vnode.props ?? {};
-
-    return 'modelValue' in given || 'model-value' in given;
-  };
+  // Bound or not is whether the app passed `modelValue` at all.
+  const isBound = useBound();
 
   const page = useDensity();
 

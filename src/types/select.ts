@@ -1,3 +1,5 @@
+import type { IconName } from '../icons/registry';
+
 /** What a `CSelect` option stands for in its `v-model`: an id, a name, a number. */
 export type SelectValue = string | number;
 
@@ -13,6 +15,16 @@ export interface SelectOption {
   description?: string;
   /** Shown but not picked; the arrow keys pass over it. */
   disabled?: boolean;
+  /**
+   * An icon before the label, in a select, a menu and a command palette: the
+   * page a row opens, as the app's menu draws it.
+   */
+  icon?: IconName;
+  /**
+   * A keyboard shortcut at the row's end in a command palette, as `CKbd`
+   * takes it (`mod+r`, `g d`). Shown only: the app binds it.
+   */
+  shortcut?: string;
 }
 
 /** Options under a heading. */

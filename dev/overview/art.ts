@@ -559,18 +559,6 @@ export const ART: Record<string, string> = {
     bar(38, 79, 24),
   ].join(''),
 
-  CSearchList: [
-    box(24, 8, 112, 22),
-    `<circle class="ln-sm" cx="36" cy="19" r="4"/><path class="ln-sm" d="M39 22l2.5 2.5"/>`,
-    bar(46, 16, 22, 't1'),
-    ...[40, 56, 72].map(
-      (y, i) =>
-        `<rect class="mk" x="30" y="${y - 2}" width="20" height="10" rx="2"/>` +
-        bar(32, y, 16, 't1') +
-        bar(54, y, [44, 30, 52][i]),
-    ),
-  ].join(''),
-
   CAccordion: [
     box(24, 6, 112, 20),
     bar(32, 13, 46, 't1'),

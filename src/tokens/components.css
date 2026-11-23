@@ -203,6 +203,11 @@
   /* ── Command palette ── high on the screen, 560 wide. */
   --palette-top: 12vh;
   --palette-width: 560px;
+  --palette-search-h: 48px;
+  --palette-search-fs: var(--fs-base);
+  /* A palette's rows: roomier than a menu's, rounder corners. */
+  --palette-row-h: 44px;
+  --palette-foot-h: 48px;
   --palette-radius: 6px;
 
   /* ── Code block ── the accent rail is the brand cue. */
@@ -1365,6 +1370,11 @@
   --layout-header-line: var(--border);
   --layout-skip-fg: var(--on-accent);
   --layout-skip-bg: var(--accent);
+  --search-list-group-gap: var(--space-3);
+  --search-list-lead-icon: var(--ico-md);
+  --search-list-row-h-sm: 32px;
+  /* Group headings muted against their rows. */
+  --search-list-group-fg: var(--fg-3);
   --search-list-icon-fg: var(--fg-3);
   --search-list-meta-fg: var(--fg-3);
 }

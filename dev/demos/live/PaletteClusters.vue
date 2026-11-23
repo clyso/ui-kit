@@ -1,25 +1,37 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CButton, CCommandPalette, type SelectValue } from '../../../src';
-  import { CLUSTERS } from '../select-data';
+  import {
+    CButton,
+    CCommandPalette,
+    type SelectOption,
+    type SelectValue,
+  } from '../../../src';
+
+  // A switcher over a hundred clusters: `sm` rows, the current one ticked
+  // through `v-model`.
+  const REGIONS = ['Frankfurt', 'Stockholm', 'Lisbon', 'Vienna', 'Oslo'];
+  const KINDS = ['prod', 'stage', 'archive', 'backup', 'lab'];
+
+  const CLUSTERS: SelectOption[] = Array.from({ length: 100 }, (_, i) => ({
+    value: `c-${i}`,
+    label: `ceph-${KINDS[i % KINDS.length]}-${String(i).padStart(3, '0')}`,
+    description: REGIONS[(i * 7) % REGIONS.length],
+  }));
 
   const show = ref(false);
-  const cluster = ref<SelectValue | null>('production');
+  const cluster = ref<SelectValue | null>('c-42');
 
   const name = computed(
-    () =>
-      CLUSTERS.flatMap((entry) =>
-        entry.type === 'group' ? entry.children : [entry],
-      ).find((option) => option.value === cluster.value)?.label,
+    () => CLUSTERS.find((option) => option.value === cluster.value)?.label,
   );
 </script>
 
 <template>
   <div class="palette-demo">
     <CButton
-      icon="search"
+      icon="cluster"
       @click="show = true"
-      >Search clusters</CButton
+      >Switch cluster</CButton
     >
     <span class="palette-demo__note">
       You are in <b>{{ name }}</b
@@ -31,7 +43,8 @@
     v-model:show="show"
     v-model="cluster"
     :options="CLUSTERS"
-    placeholder="Search clusters or cities"
+    size="sm"
+    placeholder="Search clusters by name or city"
     :hotkey="false"
   />
 </template>
@@ -40,7 +53,7 @@
   .palette-demo {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-4);
     align-items: center;
   }
 

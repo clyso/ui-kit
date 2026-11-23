@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { SelectEntry } from '../../../types/select';
-import CSearchList from '../CSearchList.vue';
+import CSearchList from '../SearchList.vue';
 
 const CLUSTERS: SelectEntry[] = [
   {
@@ -161,5 +161,66 @@ describe('CSearchList', () => {
     await wrapper.setProps({ options: [gamma, alpha] });
 
     expect(wrapper.get('.c-search-list__option--active').text()).toBe('Gamma');
+  });
+
+  it('shows the recent rows while nothing is typed, and drops one on request', async () => {
+    const recent = [
+      { value: 'media', label: 'Media', icon: 'cluster' as const },
+    ];
+    const wrapper = mount(CSearchList, {
+      props: { options: CLUSTERS, recent, recentLabel: 'Recent pages' },
+    });
+
+    expect(wrapper.find('.c-search-list__group').text()).toBe('Recent pages');
+    expect(wrapper.findAll('.c-search-list__option--recent')).toHaveLength(1);
+
+    await wrapper.get('.c-search-list__remove').trigger('click');
+    expect(wrapper.emitted('remove-recent')?.[0]?.[0]).toBe('media');
+
+    await wrapper.get('input').setValue('med');
+    expect(wrapper.findAll('.c-search-list__option--recent')).toHaveLength(0);
+  });
+
+  it("shows a row's shortcut, and no tick when unbound", () => {
+    const wrapper = mount(CSearchList, {
+      props: {
+        options: [{ value: 'r', label: 'Refresh', shortcut: 'mod+r' }],
+        size: 'sm',
+      },
+    });
+
+    expect(wrapper.find('.c-search-list__shortcut').exists()).toBe(true);
+    expect(wrapper.find('.c-search-list__tick').exists()).toBe(false);
+    expect(wrapper.classes()).toContain('c-search-list--sm');
+  });
+
+  it('marks what was typed', async () => {
+    const wrapper = mount(CSearchList, { props: { options: CLUSTERS } });
+
+    await wrapper.get('input').setValue('ack');
+
+    expect(wrapper.get('mark.c-match').text()).toBe('ack');
+  });
+
+  it('draws every row it is given, ungrouped ones in one section', () => {
+    const many = Array.from({ length: 120 }, (_, i) => ({
+      value: i,
+      label: `cluster-${i}`,
+    }));
+    const wrapper = mount(CSearchList, { props: { options: many } });
+
+    expect(wrapper.findAll('[role="option"]')).toHaveLength(120);
+    expect(wrapper.findAll('.c-search-list__section')).toHaveLength(1);
+  });
+
+  it('drops the lit recent row on Delete while nothing is typed', async () => {
+    const recent = [{ value: 'media', label: 'Media' }];
+    const wrapper = mount(CSearchList, {
+      props: { options: CLUSTERS, recent },
+    });
+
+    await wrapper.get('input').trigger('keydown', { key: 'Delete' });
+
+    expect(wrapper.emitted('remove-recent')?.[0]?.[0]).toBe('media');
   });
 });

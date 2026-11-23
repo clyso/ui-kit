@@ -6,6 +6,9 @@
     SelectValue,
   } from '../../types/select';
   import CIcon from '../CIcon/CIcon.vue';
+  import CKbd from '../CKbd/CKbd.vue';
+  import MatchText from '../CSelect/MatchText.vue';
+  import { useBound } from '../../helpers/model';
 
   interface Props {
     /** The rows, as a select's options: `value`, `label`, `description`, `disabled`; groups with a heading. */
@@ -29,6 +32,28 @@
 
     /** How many rows match, of all, at the field's end ("2/122"): for a long list. */
     showCount?: boolean;
+
+    /**
+     * `md` rows for a short list with icons (pages, commands), `sm` for a
+     * long one (clusters, buckets). Every row takes it, the recent ones
+     * too.
+     */
+    size?: 'md' | 'sm';
+
+    /**
+     * Shown while nothing is typed, as their own group over the options:
+     * the pages or items opened lately, newest first. The app keeps them.
+     */
+    recent?: SelectOption[];
+
+    /** The recent group's heading. */
+    recentLabel?: string;
+
+    /** In the recent group when it is empty. Left out, the group is not shown. */
+    recentEmptyLabel?: string;
+
+    /** Accessible name of a recent row's remove button. */
+    removeRecentLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -37,10 +62,20 @@
     maxHeight: 320,
     autofocus: false,
     showCount: false,
+    size: 'md',
+    recent: undefined,
+    recentLabel: 'Recent',
+    recentEmptyLabel: undefined,
+    removeRecentLabel: 'Remove from recent',
   });
 
-  /** The value that carries a tick: where the user is now. */
+  /**
+   * The value that carries a tick: where the user is now. Left unbound,
+   * the list has no ticks and keeps no room for one (a search that only
+   * goes somewhere).
+   */
   const model = defineModel<SelectValue | null>({ default: null });
+  const ticks = useBound();
 
   /** What is typed. Bind it to search on the server. */
   const query = defineModel<string>('query', { default: '' });
@@ -48,6 +83,8 @@
   const emit = defineEmits<{
     /** A row was chosen, by click or Enter. Not emitted for a disabled one. */
     select: [value: SelectValue, option: SelectOption];
+    /** A recent row's remove button was pressed: drop it from `recent`. */
+    'remove-recent': [value: SelectValue, option: SelectOption];
   }>();
 
   defineSlots<{
@@ -88,6 +125,8 @@
     option: SelectOption;
     /** Its place among the rows shown: the cursor and the ids go by it. */
     index: number;
+    /** A recent row: always `md`, with a remove button. */
+    recent?: boolean;
   }
 
   interface Section {
@@ -95,38 +134,85 @@
     /** The group's heading; `undefined` for rows outside a group. */
     label?: string;
     rows: Row[];
+    recent?: boolean;
   }
 
-  /** What is shown: groups keep their heading while one of their rows matches. */
-  const sections = computed<Section[]>(() => {
-    let index = 0;
-    const toRows = (options: SelectOption[]): Row[] =>
-      options.filter(matches).map((option) => ({ option, index: index++ }));
+  const typing = computed(() => query.value.trim() !== '');
 
-    return props.options.flatMap((entry, at): Section[] => {
-      const rows = toRows(entry.type === 'group' ? entry.children : [entry]);
+  // Every option that matches, in order, before any cut. Options outside
+  // a group that follow one another make one section, not one each.
+  const matched = computed(() => {
+    const out: { key: string; label?: string; options: SelectOption[] }[] = [];
 
-      if (rows.length === 0) {
-        return [];
+    props.options.forEach((entry, at) => {
+      if (entry.type === 'group') {
+        const options = entry.children.filter(matches);
+
+        if (options.length > 0) {
+          out.push({ key: `g-${entry.key}`, label: entry.label, options });
+        }
+
+        return;
       }
 
-      return entry.type === 'group'
-        ? [{ key: `g-${entry.key}`, label: entry.label, rows }]
-        : [{ key: `o-${at}`, rows }];
+      if (!matches(entry)) {
+        return;
+      }
+
+      const last = out[out.length - 1];
+
+      if (last && last.label === undefined) {
+        last.options.push(entry);
+      } else {
+        out.push({ key: `o-${at}`, options: [entry] });
+      }
     });
+
+    return out;
+  });
+
+  /**
+   * What is shown: the recent group while nothing is typed, then the
+   * groups that match.
+   */
+  const sections = computed<Section[]>(() => {
+    let index = 0;
+    const out: Section[] = [];
+
+    if (!typing.value && props.recent) {
+      out.push({
+        key: 'recent',
+        label: props.recentLabel,
+        recent: true,
+        rows: props.recent.map((option) => ({
+          option,
+          index: index++,
+          recent: true,
+        })),
+      });
+    }
+
+    for (const group of matched.value) {
+      out.push({
+        key: group.key,
+        label: group.label,
+        rows: group.options.map((option) => ({ option, index: index++ })),
+      });
+    }
+
+    return out;
   });
 
   const rows = computed(() => sections.value.flatMap((each) => each.rows));
+
+  // The matches, the recent rows not counted.
+  const found = computed(() => rows.value.filter((row) => !row.recent).length);
 
   const total = computed(
     () =>
       props.options.flatMap((entry) =>
         entry.type === 'group' ? entry.children : [entry],
       ).length,
-  );
-
-  const enabled = computed(() =>
-    rows.value.filter((row) => !row.option.disabled),
   );
 
   /** The row the cursor is on, by its place; -1 for none. */
@@ -149,6 +235,10 @@
   function idOf(row: Row): string {
     return `${listId}-${row.index}`;
   }
+
+  const enabled = computed(() =>
+    rows.value.filter((row) => !row.option.disabled),
+  );
 
   const list = ref<HTMLElement | null>(null);
 
@@ -230,6 +320,10 @@
     emit('select', option.value, option);
   }
 
+  function removeRecent(option: SelectOption): void {
+    emit('remove-recent', option.value, option);
+  }
+
   function onKeydown(event: KeyboardEvent): void {
     // A key that picks a word in an input method is not the list's.
     if (event.isComposing || event.keyCode === 229) {
@@ -254,6 +348,16 @@
         }
 
         break;
+
+      // The keyboard's way to a recent row's remove button, as a browser's
+      // address bar: Delete on the lit recent row while nothing is typed.
+      case 'Delete':
+        if (activeRow.value?.recent && !typing.value) {
+          event.preventDefault();
+          removeRecent(activeRow.value.option);
+        }
+
+        break;
     }
   }
 
@@ -271,7 +375,10 @@
 </script>
 
 <template>
-  <div class="c-search-list">
+  <div
+    class="c-search-list"
+    :class="`c-search-list--${size}`"
+  >
     <div class="c-search-list__search">
       <CIcon
         class="c-search-list__icon"
@@ -298,7 +405,7 @@
         v-if="showCount"
         class="c-search-list__count"
         aria-live="polite"
-        >{{ rows.length }}/{{ total }}</span
+        >{{ found }}/{{ total }}</span
       >
     </div>
 
@@ -313,6 +420,8 @@
       <div
         v-for="section in sections"
         :key="section.key"
+        class="c-search-list__section"
+        :class="{ 'c-search-list__section--recent': section.recent }"
         :role="section.label === undefined ? 'presentation' : 'group'"
         :aria-label="section.label"
       >
@@ -324,11 +433,19 @@
           {{ section.label }}
         </div>
         <div
+          v-if="section.recent && section.rows.length === 0 && recentEmptyLabel"
+          class="c-search-list__recent-empty"
+          role="presentation"
+        >
+          {{ recentEmptyLabel }}
+        </div>
+        <div
           v-for="row in section.rows"
           :id="idOf(row)"
           :key="row.index"
           class="c-search-list__option"
           :class="{
+            'c-search-list__option--recent': row.recent,
             'c-search-list__option--active': row.index === active,
             'c-search-list__option--selected': row.option.value === model,
             'c-search-list__option--disabled': row.option.disabled,
@@ -346,22 +463,48 @@
             :selected="row.option.value === model"
             :active="row.index === active"
           >
-            <span class="c-search-list__label">{{ row.option.label }}</span>
+            <CIcon
+              v-if="row.option.icon"
+              class="c-search-list__icon-lead"
+              :name="row.option.icon"
+            />
+            <span class="c-search-list__label"
+              ><MatchText
+                :text="row.option.label"
+                :query="query"
+            /></span>
             <span
               v-if="row.option.description"
               class="c-search-list__desc"
               >{{ row.option.description }}</span
             >
+            <CKbd
+              v-if="row.option.shortcut"
+              class="c-search-list__shortcut"
+              :keys="row.option.shortcut"
+            />
           </slot>
           <CIcon
+            v-if="ticks()"
             class="c-search-list__tick"
             name="check"
           />
+          <button
+            v-if="row.recent"
+            type="button"
+            class="c-search-list__remove"
+            tabindex="-1"
+            :aria-label="`${removeRecentLabel}: ${row.option.label}`"
+            @mousedown.prevent
+            @click.stop="removeRecent(row.option)"
+          >
+            <CIcon name="x" />
+          </button>
         </div>
       </div>
 
       <div
-        v-if="rows.length === 0"
+        v-if="rows.length === 0 && !(recent && !typing && recentEmptyLabel)"
         class="c-search-list__empty"
         role="presentation"
       >
@@ -397,8 +540,9 @@
     display: flex;
     gap: var(--space-2);
     align-items: center;
-    height: var(--d-input-h);
+    height: var(--search-list-search-h, var(--d-input-h));
     padding: 0 var(--d-input-px);
+    font-size: var(--search-list-search-fs, inherit);
     color: var(--search-list-icon-fg);
     border-bottom: var(--bw-hair) solid var(--dropdown-sep);
   }
@@ -438,32 +582,62 @@
     overscroll-behavior: contain;
   }
 
+  /* A group after another stands apart by a gap above its heading, so
+     the groups read as groups. */
+  .c-search-list__section + .c-search-list__section {
+    margin-top: var(--search-list-group-gap);
+  }
+
+  /* The first heading sits just under the search field. */
+  /* Rows by size: `md` for a short list with icons, `sm` for a long one;
+     a recent row is always `md`. */
+  .c-search-list--md {
+    --_row-h: var(--search-list-row-h, var(--dropdown-item-h));
+  }
+
+  .c-search-list--sm {
+    --_row-h: var(--search-list-row-h-sm);
+  }
+
+  /* A heading muted against its rows, in line with their text, which
+     stands past the cursor rule. */
   .c-search-list__group {
-    padding: var(--space-2) var(--d-input-px) var(--space-1);
+    padding: var(--space-2) var(--space-3) var(--space-1)
+      calc(var(--space-3) + var(--bw-base));
     font-size: var(--fs-tiny);
     font-weight: 600;
     letter-spacing: var(--tracking-loose);
     text-transform: uppercase;
-    color: var(--dropdown-meta-fg);
+    color: var(--search-list-group-fg);
+  }
+
+  .c-search-list__recent-empty {
+    padding: var(--space-2) var(--space-3) var(--space-2)
+      calc(var(--space-3) + var(--bw-base));
+    font-size: var(--fs-xs);
+    color: var(--search-list-meta-fg);
   }
 
   .c-search-list__option {
     --icon-size: var(--select-tick);
 
+    position: relative;
+    z-index: 1;
     display: flex;
     box-sizing: border-box;
     gap: var(--select-option-gap);
     align-items: center;
-    min-height: var(--dropdown-item-h);
-    padding: var(--space-2) var(--d-input-px);
+    min-height: var(--_row-h);
+    padding: var(--space-1) var(--space-3);
     color: var(--dropdown-item-fg);
     cursor: pointer;
     user-select: none;
+    /* Room for the cursor rule, as a select's row. */
     border-left: var(--bw-base) solid transparent;
-    transition: background-color 120ms;
   }
 
-  /* The pointer moves the cursor too, so one row is lit at a time. */
+  /* The keyboard's cursor, drawn as a select's: the lit row and a rule in
+     the accent at its left. */
   .c-search-list__option--active {
     color: var(--select-option-fg-active);
     background: var(--select-option-bg-active);
@@ -486,6 +660,50 @@
     cursor: not-allowed;
     background: none;
     opacity: var(--dropdown-disabled-opacity, 1);
+  }
+
+  /* The page's icon before its name, in the meta ink; the lit row's in
+     the row's own ink. */
+  .c-search-list__icon-lead {
+    --icon-size: var(--search-list-lead-icon);
+
+    flex: none;
+    color: var(--search-list-icon-fg);
+  }
+
+  /* The lit row's icon takes the row's ink, and so does the picked row's:
+     the accent, as its text and tick. */
+  .c-search-list__option--active .c-search-list__icon-lead,
+  .c-search-list__option--selected .c-search-list__icon-lead {
+    color: currentcolor;
+  }
+
+  .c-search-list__shortcut {
+    flex: none;
+  }
+
+  /* A recent row's remove button, always in view, after the tick: the
+     picked page is ticked in the recent list too. */
+  .c-search-list__remove {
+    --icon-size: var(--ico-sm);
+
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin-left: auto;
+    color: var(--search-list-meta-fg);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  .c-search-list__remove:hover {
+    color: var(--dropdown-item-fg);
+    background: var(--dropdown-item-bg-hover);
   }
 
   .c-search-list__label {
@@ -512,6 +730,11 @@
 
   .c-search-list__option--selected .c-search-list__tick {
     visibility: visible;
+  }
+
+  /* With a tick before it, the tick takes the free room. */
+  .c-search-list__tick + .c-search-list__remove {
+    margin-left: 0;
   }
 
   .c-search-list__empty {

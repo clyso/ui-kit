@@ -12,14 +12,14 @@ import PopoverTitle from './live/PopoverTitle.vue';
 import popoverTitleSource from './live/PopoverTitle.vue?raw';
 import PopoverPeople from './live/PopoverPeople.vue';
 import popoverPeopleSource from './live/PopoverPeople.vue?raw';
-import SearchListSwitcher from './live/SearchListSwitcher.vue';
-import searchListSwitcherSource from './live/SearchListSwitcher.vue?raw';
+import PopoverRecent from './live/PopoverRecent.vue';
+import popoverRecentSource from './live/PopoverRecent.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cPopoverDemo: ComponentDemo = {
   name: 'CPopover',
   summary:
-    'A panel that opens from a trigger and holds anything built from the kit: a few settings, a search, a short list. It sits in the dropdown’s frame. The trigger is the app’s own element, given the ARIA. A click outside, [[esc]] or [[tab]] past the end closes it; the focus goes back to the trigger. A menu of commands is a `CDropdown`; a label on hover is a `CTooltip`.',
+    'A panel that opens from a button and holds a few controls: settings for a view, a search, a short list. Put the trigger in the default slot and the panel in `#content`; `trigger` opens it on click, hover or focus, `placement` puts it on a side. A click outside, [[esc]] or [[tab]] past the end closes it, and the focus goes back to the trigger. For a menu of commands use a `CDropdown`; for a label on hover, a `CTooltip`.',
   component: CPopover,
   propOptions: {
     placement: POPOVER_PLACEMENTS,
@@ -66,11 +66,11 @@ export const cPopoverDemo: ComponentDemo = {
       live: { component: PopoverDisplay, source: popoverDisplaySource },
     },
     {
-      title: 'A switcher with search',
+      title: 'A list to the edges',
       description:
-        '`flush` and no arrow, as a select’s list: a `CSearchList` runs to the panel’s edges; its `autofocus` puts the caret in the field. The content slot’s `close` closes the popover and gives the focus back to the trigger when a row is picked.',
+        '`flush` and no arrow, as a select’s list: the content runs to the panel’s edges. The content slot’s `close` closes the popover and gives the focus back to the trigger when a row is picked.',
       items: [],
-      live: { component: SearchListSwitcher, source: searchListSwitcherSource },
+      live: { component: PopoverRecent, source: popoverRecentSource },
     },
     {
       title: 'On hover',
