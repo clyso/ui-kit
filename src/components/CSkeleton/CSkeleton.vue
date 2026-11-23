@@ -52,6 +52,13 @@
 
     /** Read out instead of the shapes, which screen readers skip. */
     label?: string;
+
+    /**
+     * `span` stands in a line of text or inside a button, where a block
+     * is not allowed: a count still loading beside a tab's label. The
+     * skeleton is then as wide as its shapes, not its row.
+     */
+    tag?: 'div' | 'span';
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -62,6 +69,7 @@
     gap: undefined,
     radius: undefined,
     label: 'Loading',
+    tag: 'div',
   });
 
   defineSlots<{
@@ -147,9 +155,13 @@
 </script>
 
 <template>
-  <div
+  <component
+    :is="tag"
     class="c-skeleton"
-    :class="[`c-skeleton--${type}`, { 'c-skeleton--hidden': !shown }]"
+    :class="[
+      `c-skeleton--${type}`,
+      { 'c-skeleton--hidden': !shown, 'c-skeleton--inline': tag === 'span' },
+    ]"
     :style="rootStyle"
   >
     <slot v-if="hasLayout()"></slot>
@@ -172,7 +184,7 @@
       class="c-skeleton__sr"
       >{{ label }}</span
     >
-  </div>
+  </component>
 </template>
 
 <style scoped>
@@ -182,6 +194,13 @@
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
+  }
+
+  /* In a line: as wide as its shapes, set on the text's middle. */
+  .c-skeleton--inline {
+    display: inline-flex;
+    width: auto;
+    vertical-align: middle;
   }
 
   .c-skeleton--hidden > * {

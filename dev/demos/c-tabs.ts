@@ -1,6 +1,8 @@
 import { CTabs } from '../../src';
 import TabsPanels from './live/TabsPanels.vue';
 import tabsPanelsSource from './live/TabsPanels.vue?raw';
+import TabsPages from './live/TabsPages.vue';
+import tabsPagesSource from './live/TabsPages.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cTabsDemo: ComponentDemo = {
@@ -27,7 +29,7 @@ export const cTabsDemo: ComponentDemo = {
     {
       title: 'Counts',
       description:
-        '`count: null` keeps the count’s room while it loads, so the label does not move when the number comes. `alert` turns a count above zero into the amber badge. A row wider than its box scrolls sideways, with no scrollbar, and keeps the open tab in view.',
+        '`count: null` keeps the count’s room while it loads, with a skeleton in it, so the label does not move when the number comes. `alert` turns a count above zero into the amber badge. A row wider than its box scrolls sideways, with no scrollbar, and keeps the open tab in view.',
       items: [
         {
           props: {
@@ -38,6 +40,30 @@ export const cTabsDemo: ComponentDemo = {
               { key: 'alerts', label: 'Alerts', count: 12, alert: true },
               { key: 'spec', label: 'Spec' },
               { key: 'benchmarks', label: 'Benchmarks', count: 5 },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      title: 'Tabs that open pages',
+      description:
+        'Without the default slot the tabs are only the row: the app keeps the open tab in its address and draws the page under it itself, a `RouterView` in an app. Bind `v-model` to the route.',
+      items: [],
+      live: { component: TabsPages, source: tabsPagesSource },
+    },
+    {
+      title: 'A tab that cannot open yet',
+      description:
+        '`disabled` shows a tab that exists but has nothing to show yet — benchmarks not run — greyed and skipped by the arrow keys. Hide a tab the user may never open instead.',
+      items: [
+        {
+          props: {
+            modelValue: 'timeline',
+            tabs: [
+              { key: 'timeline', label: 'Timeline' },
+              { key: 'spec', label: 'Spec' },
+              { key: 'benchmarks', label: 'Benchmarks', disabled: true },
             ],
           },
         },

@@ -64,7 +64,11 @@ describe('CTabs', () => {
 
     expect(tabs(w)[0]?.find('.c-tabs__count').text()).toBe('48');
     expect(tabs(w)[2]?.find('.c-tabs__count').exists()).toBe(true);
-    expect(tabs(w)[2]?.find('.c-tabs__count').text()).toBe('');
+    // A skeleton holds the room; a screen reader hears it is loading.
+    expect(
+      tabs(w)[2]?.findComponent({ name: 'CSkeleton' }).attributes('class'),
+    ).toContain('c-skeleton--inline');
+    expect(tabs(w)[2]?.find('.c-tabs__count').text()).toBe('Loading');
     expect(tabs(w)[3]?.findComponent({ name: 'CBadge' }).exists()).toBe(true);
   });
 

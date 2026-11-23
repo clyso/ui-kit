@@ -2,6 +2,7 @@
   import { computed, nextTick, ref, useId, watch } from 'vue';
   import type { TabItem } from '../../types/tabs';
   import CBadge from '../CBadge/CBadge.vue';
+  import CSkeleton from '../CSkeleton/CSkeleton.vue';
 
   interface Props {
     /** The tabs, in order. */
@@ -126,17 +127,36 @@
         :tabindex="tab.key === focusKey ? 0 : -1"
         @click="choose(tab)"
       >
-        <span class="c-tabs__label">{{ tab.label }}</span>
+        <!-- The label over a hidden copy in the open tab's weight: a tab is
+             as wide as its bold label from the start, so opening it moves
+             nothing in the row. -->
+        <span class="c-tabs__label">
+          <span class="c-tabs__text">{{ tab.label }}</span>
+          <span
+            class="c-tabs__sizer"
+            aria-hidden="true"
+            >{{ tab.label }}</span
+          >
+        </span>
         <CBadge
           v-if="tab.alert && tab.count"
           class="c-tabs__badge"
           :type="tab.alert === 'error' ? 'error' : 'warning'"
           :value="tab.count"
         />
+        <!-- A count still loading keeps its room with a skeleton, so the
+             room reads as "coming", not as a gap. -->
+        <CSkeleton
+          v-else-if="tab.count === null"
+          class="c-tabs__count"
+          tag="span"
+          width="1.5ch"
+          height="0.75em"
+        />
         <span
           v-else-if="tab.count !== undefined"
           class="c-tabs__count"
-          >{{ tab.count?.toLocaleString('en') ?? '' }}</span
+          >{{ tab.count.toLocaleString('en') }}</span
         >
       </button>
     </div>
@@ -182,9 +202,23 @@
 
   /* Cut short only where the tabs share a narrow row. */
   .c-tabs__label {
+    display: inline-flex;
+    flex-direction: column;
     min-width: var(--tabs-label-min);
     overflow: hidden;
+  }
+
+  .c-tabs__text {
+    overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .c-tabs__sizer {
+    height: 0;
+    overflow: hidden;
+    font-weight: var(--tabs-active-weight);
+    visibility: hidden;
+    user-select: none;
   }
 
   .c-tabs__tab {

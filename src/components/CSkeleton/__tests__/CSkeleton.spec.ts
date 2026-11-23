@@ -148,4 +148,13 @@ describe('CSkeleton', () => {
     expect(shapes(wrapper)).toHaveLength(3);
     expect(wrapper.findAll('.c-skeleton--hidden')).toHaveLength(0);
   });
+
+  it('stands in a line as a span, as wide as its shapes', () => {
+    const wrapper = mount(CSkeleton, {
+      props: { tag: 'span', width: '1.5ch', height: '0.75em' },
+    });
+
+    expect(wrapper.element.tagName).toBe('SPAN');
+    expect(wrapper.classes()).toContain('c-skeleton--inline');
+  });
 });
