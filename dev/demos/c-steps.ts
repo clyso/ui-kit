@@ -1,4 +1,10 @@
 import { CSteps } from '../../src';
+import StepsError from './live/StepsError.vue';
+import stepsErrorSource from './live/StepsError.vue?raw';
+import StepsProgress from './live/StepsProgress.vue';
+import stepsProgressSource from './live/StepsProgress.vue?raw';
+import StepsVertical from './live/StepsVertical.vue';
+import stepsVerticalSource from './live/StepsVertical.vue?raw';
 import StepsWizard from './live/StepsWizard.vue';
 import stepsWizardSource from './live/StepsWizard.vue?raw';
 import type { ComponentDemo } from '../types';
@@ -23,11 +29,32 @@ export const cStepsDemo: ComponentDemo = {
   playgroundStyle: 'width: 100%',
   examples: [
     {
-      title: 'A wizard, and a long flow',
+      title: 'A wizard',
       description:
-        'Done steps carry a tick and fill the line after them; the current one a ring and a bold title. `status="error"` marks the current step failed. `clickable` makes the steps buttons that go to themselves — back to a step already done; the ones not reached yet are `disabled`. Horizontal for three to six steps: equal columns, titles wrap; a row too narrow for its steps (about 120 px each) stacks them. `vertical` for a long or detailed flow, on any screen.',
+        'The steps on top, the open step under them with Back and Next at its foot. Done steps carry a tick and fill the line after them; the current one a ring and a bold title. `clickable` makes the steps buttons back to a step already done; the ones not reached yet are `disabled`. The `#description` slot says under a done step what was chosen there. Horizontal for three to six steps; a row too narrow for its steps stacks them.',
       items: [],
       live: { component: StepsWizard, source: stepsWizardSource },
+    },
+    {
+      title: 'Vertical, beside its content',
+      description:
+        '`vertical` for a long or detailed flow: the steps down the side, the open step beside them, its actions under it. A narrow screen puts the content under the steps.',
+      items: [],
+      live: { component: StepsVertical, source: stepsVerticalSource },
+    },
+    {
+      title: 'A step that failed',
+      description:
+        '`status="error"` marks the current step failed: red, and a screen reader hears it. Say why in its description, and give a way on: Retry.',
+      items: [],
+      live: { component: StepsError, source: stepsErrorSource },
+    },
+    {
+      title: 'Following a long operation',
+      description:
+        'Not clickable: the steps only show how far a running upgrade has come. For steps that run, fail and time themselves, use task steps instead.',
+      items: [],
+      live: { component: StepsProgress, source: stepsProgressSource },
     },
   ],
 };

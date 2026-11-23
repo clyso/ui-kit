@@ -1,32 +1,54 @@
 <script setup lang="ts">
-  import { ref } from 'vue';
-  import { CButton, CSteps, type StepItem } from '../../../src';
+  import { computed, ref } from 'vue';
+  import { CButton, CField, CSegmented, CSteps } from '../../../src';
 
-  const current = ref(2);
-  const reached = ref(2);
-  const failed = ref(false);
+  // A wizard: the steps on top, the open step's content under them, Back
+  // and Next at its foot. What was chosen shows under each step done.
+  const current = ref(0);
+  const reached = ref(0);
+  const started = ref(false);
 
-  const steps = (): StepItem[] =>
+  const region = ref('frankfurt');
+  const scope = ref('all');
+  const naming = ref('same');
+
+  const REGIONS = [
+    { value: 'frankfurt', label: 'Frankfurt' },
+    { value: 'stockholm', label: 'Stockholm' },
+    { value: 'vienna', label: 'Vienna' },
+  ];
+  const SCOPES = [
+    { value: 'all', label: 'All 1,847 buckets' },
+    { value: 'photos', label: 'photos-* only' },
+  ];
+  const NAMINGS = [
+    { value: 'same', label: 'Same names' },
+    { value: 'prefix', label: 'Prefix mig-' },
+  ];
+
+  const labelOf = (
+    options: { value: string; label: string }[],
+    value: string,
+  ) => options.find((option) => option.value === value)?.label ?? '';
+
+  const chosen = computed(() => [
+    labelOf(REGIONS, region.value),
+    labelOf(SCOPES, scope.value),
+    labelOf(NAMINGS, naming.value),
+  ]);
+
+  const steps = computed(() =>
     [
-      {
-        title: 'Connect source',
-        description: 'Frankfurt, its endpoint and key',
-      },
-      { title: 'Scan buckets', description: '1,847 buckets · 412 K objects' },
-      { title: 'Map targets', description: 'A target for each bucket' },
-      { title: 'Review', description: 'Check the plan before it runs' },
-      { title: 'Start migration', description: 'Runs in the background' },
-    ].map((step, index) => ({ ...step, disabled: index > reached.value }));
+      { title: 'Source', description: 'Where the buckets are' },
+      { title: 'Buckets', description: 'Which of them move' },
+      { title: 'Target', description: 'How they are named there' },
+      { title: 'Review', description: 'The plan, before it runs' },
+    ].map((step, index) => ({ ...step, disabled: index > reached.value })),
+  );
 
   function next(): void {
-    current.value = Math.min(current.value + 1, 4);
+    current.value += 1;
     reached.value = Math.max(reached.value, current.value);
-    failed.value = false;
-  }
-
-  function back(): void {
-    current.value -= 1;
-    failed.value = false;
   }
 </script>
 
@@ -34,55 +56,107 @@
   <div class="steps-wizard">
     <CSteps
       v-model:current="current"
-      :steps="steps()"
-      :status="failed ? 'error' : 'process'"
+      :steps="steps"
       label="Migration"
       clickable
-    />
+    >
+      <!-- A step done says what was chosen there. -->
+      <template #description="{ step, index, state }">
+        {{
+          state === 'done' && chosen[index] ? chosen[index] : step.description
+        }}
+      </template>
+    </CSteps>
 
-    <div class="steps-wizard__actions">
-      <CButton
-        :disabled="current === 0"
-        @click="back"
-        >Back</CButton
+    <section class="steps-wizard__panel">
+      <CField
+        v-if="current === 0"
+        class="steps-wizard__field"
+        label="Source region"
       >
-      <CButton @click="failed = !failed">{{
-        failed ? 'Clear the error' : 'Fail this step'
-      }}</CButton>
-      <CButton
-        variant="primary"
-        :disabled="current === 4"
-        @click="next"
-        >Next</CButton
+        <CSegmented
+          v-model="region"
+          :options="REGIONS"
+        />
+      </CField>
+      <CField
+        v-else-if="current === 1"
+        class="steps-wizard__field"
+        label="Buckets to move"
       >
-    </div>
+        <CSegmented
+          v-model="scope"
+          :options="SCOPES"
+        />
+      </CField>
+      <CField
+        v-else-if="current === 2"
+        class="steps-wizard__field"
+        label="Names on the target"
+      >
+        <CSegmented
+          v-model="naming"
+          :options="NAMINGS"
+        />
+      </CField>
+      <p
+        v-else
+        class="steps-wizard__review"
+      >
+        <template v-if="started">The migration is running.</template>
+        <template v-else>
+          From {{ chosen[0] }}: {{ chosen[1] }}, {{ chosen[2].toLowerCase() }}.
+        </template>
+      </p>
 
-    <CSteps
-      class="steps-wizard__vertical"
-      :current="1"
-      :steps="[
-        {
-          title: 'Prepare the cluster',
-          description: 'Noout set, balancer off',
-        },
-        { title: 'Upgrade managers', description: '3 managers, one at a time' },
-        {
-          title: 'Upgrade storage',
-          description: '48 servers, a room at a time',
-        },
-        { title: 'Finish', description: 'Noout cleared, balancer on' },
-      ]"
-      label="Upgrade"
-      vertical
-    />
+      <div class="steps-wizard__actions">
+        <CButton
+          :disabled="current === 0 || started"
+          @click="current -= 1"
+          >Back</CButton
+        >
+        <CButton
+          v-if="current < 3"
+          variant="primary"
+          @click="next"
+          >Next</CButton
+        >
+        <CButton
+          v-else
+          variant="primary"
+          :disabled="started"
+          @click="started = true"
+          >Start migration</CButton
+        >
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
   .steps-wizard {
     display: grid;
-    gap: var(--space-6);
+    gap: var(--space-5);
     width: 100%;
+  }
+
+  .steps-wizard__panel {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    border: var(--bw-hair) solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  /* The choice as wide as its options, not the panel. */
+  .steps-wizard__field {
+    justify-self: start;
+  }
+
+  .steps-wizard__review {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--fg-1);
   }
 
   .steps-wizard__actions {
@@ -90,9 +164,5 @@
     flex-wrap: wrap;
     gap: var(--space-2);
     justify-content: flex-end;
-  }
-
-  .steps-wizard__vertical {
-    max-width: 360px;
   }
 </style>
