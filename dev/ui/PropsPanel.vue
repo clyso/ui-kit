@@ -27,6 +27,26 @@
     return (prop.values ?? []).map((value) => ({ value, label: value }));
   }
 
+  // `true`, `false` and `null` (not known) as the select's three options.
+  const TRISTATE: SelectOption[] = ['true', 'false', 'null'].map((value) => ({
+    value,
+    label: value,
+  }));
+
+  function tristateOf(value: unknown): string | null {
+    return value === undefined ? null : String(value);
+  }
+
+  function fromTristate(value: unknown): boolean | null | undefined {
+    return value === 'true'
+      ? true
+      : value === 'false'
+        ? false
+        : value === 'null'
+          ? null
+          : undefined;
+  }
+
   function numberOf(value: unknown): number | null {
     return typeof value === 'number' ? value : null;
   }
@@ -67,6 +87,14 @@
         class="panel__switch"
         :model-value="Boolean(state[prop.name])"
         @update:model-value="set(prop.name, $event)"
+      />
+
+      <CSelect
+        v-else-if="controlKind(prop) === 'tristate'"
+        size="sm"
+        :options="TRISTATE"
+        :model-value="tristateOf(state[prop.name])"
+        @update:model-value="set(prop.name, fromTristate($event))"
       />
 
       <CInputNumber

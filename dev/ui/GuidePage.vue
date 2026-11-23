@@ -1,70 +1,141 @@
 <script setup lang="ts">
   import { computed } from 'vue';
-  import { CCodeBlock, CDataTable, CPageHeader } from '../../src';
+  import { CAnchor, CCodeBlock, CDataTable, CPageHeader } from '../../src';
+  import IconSet from '../demos/live/IconSet.vue';
   import { GUIDES } from '../guides';
 
   const props = defineProps<{ slug: string }>();
 
   const guide = computed(() => GUIDES.find((item) => item.slug === props.slug));
+
+  // The icons guide shows the set itself, as the CIcon page does: the
+  // markdown in docs/ only points at it.
+  const sections = computed(() =>
+    props.slug === 'icons'
+      ? [...(guide.value?.sections ?? []), { id: 'the-set', title: 'The set' }]
+      : (guide.value?.sections ?? []),
+  );
 </script>
 
 <template>
   <article
     v-if="guide"
-    class="guide"
+    class="guide-page"
   >
-    <CPageHeader
-      class="guide__head"
-      :title="guide.title"
-    />
-
-    <template
-      v-for="(block, index) in guide.blocks"
-      :key="index"
-    >
-      <!-- A text block is a diagram to read, not code to paste: no Copy
-           over its lines. -->
-      <CCodeBlock
-        v-if="block.kind === 'code'"
-        class="guide__code"
-        :code="block.code"
-        :language="block.language"
-        :copyable="block.language !== 'text'"
+    <div class="guide">
+      <CPageHeader
+        class="guide__head"
+        :title="guide.title"
       />
-      <CDataTable
-        v-else-if="block.kind === 'table'"
-        class="guide__table"
-        :columns="block.columns"
-        :rows="block.rows"
-        row-key="id"
-        :label="guide.title"
-        density="compact"
+
+      <template
+        v-for="(block, index) in guide.blocks"
+        :key="index"
       >
-        <!-- The guides are this repository's own markdown, never user input. -->
-        <template
-          v-for="column in block.columns"
-          :key="column.key"
-          #[`cell-${column.key}`]="{ row }"
+        <!-- A text block is a diagram to read, not code to paste: no Copy
+           over its lines. -->
+        <CCodeBlock
+          v-if="block.kind === 'code'"
+          class="guide__code"
+          :code="block.code"
+          :language="block.language"
+          :copyable="block.language !== 'text'"
+        />
+        <CDataTable
+          v-else-if="block.kind === 'table'"
+          class="guide__table"
+          :columns="block.columns"
+          :rows="block.rows"
+          row-key="id"
+          :label="guide.title"
+          density="compact"
         >
-          <span
-            class="guide__cell"
-            v-html="row[column.key]"
-          ></span>
-        </template>
-      </CDataTable>
-      <!-- eslint-disable-next-line vue/no-v-html -->
-      <div
-        v-else
-        class="guide__prose"
-        v-html="block.html"
-      ></div>
-    </template>
+          <!-- The guides are this repository's own markdown, never user input. -->
+          <template
+            v-for="column in block.columns"
+            :key="column.key"
+            #[`cell-${column.key}`]="{ row }"
+          >
+            <span
+              class="guide__cell"
+              v-html="row[column.key]"
+            ></span>
+          </template>
+        </CDataTable>
+        <!-- eslint-disable-next-line vue/no-v-html -->
+        <div
+          v-else
+          class="guide__prose"
+          v-html="block.html"
+        ></div>
+      </template>
+
+      <section
+        v-if="slug === 'icons'"
+        class="guide__set"
+      >
+        <h2
+          id="the-set"
+          tabindex="-1"
+        >
+          The set
+        </h2>
+        <IconSet />
+      </section>
+    </div>
+
+    <aside
+      v-if="sections.length"
+      class="guide-page__aside"
+    >
+      <CAnchor
+        :items="sections"
+        :offset="24"
+      />
+    </aside>
   </article>
 </template>
 
 <style scoped>
+  /* The guide and, beside it, the list of its sections, as on a
+     component's page. */
+  .guide-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 184px;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .guide-page__aside {
+    position: sticky;
+    top: var(--space-6);
+    max-height: calc(100vh - var(--space-8));
+    overflow-y: auto;
+  }
+
+  .guide :deep(h2[id]) {
+    scroll-margin-top: var(--space-6);
+    outline: none;
+  }
+
+  @media (max-width: 767px) {
+    .guide :deep(h2[id]) {
+      scroll-margin-top: calc(var(--header-h) + var(--space-4));
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .guide-page {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .guide-page__aside {
+      display: none;
+    }
+  }
+
   .guide {
-    max-width: 76ch;
+    min-width: 0;
     font-size: var(--fs-base);
     line-height: 1.65;
     color: var(--fg-2);

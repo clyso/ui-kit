@@ -13,6 +13,8 @@ export interface DemoItem {
   slotContent?: Record<string, { render: () => VNodeChild; code: string }>;
   /** Props of the demo's `control`, over its own, for this instance. */
   controlProps?: Record<string, unknown>;
+  /** The instance takes a row of its own, the card's full width. */
+  block?: boolean;
   /** Caption under the instance, for state grids. */
   label?: string;
   /** Surroundings the instance is shown in: text after it, inline style on the row. */

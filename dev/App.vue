@@ -25,6 +25,7 @@
   import ComponentPage from './ui/ComponentPage.vue';
   import GuidePage from './ui/GuidePage.vue';
   import OverviewPage from './overview/OverviewPage.vue';
+  import HomePage from './home/HomePage.vue';
 
   // The page of every component as a card, with its own search.
   const OVERVIEW = 'overview';
@@ -62,7 +63,7 @@
         {
           key: OVERVIEW,
           label: 'Overview',
-          href: `#/${OVERVIEW}`,
+          href: `/${OVERVIEW}`,
           active: overview.value,
         },
       ],
@@ -73,7 +74,7 @@
       items: GUIDES.map((item) => ({
         key: GUIDE_PREFIX + item.slug,
         label: item.title,
-        href: `#/${GUIDE_PREFIX}${item.slug}`,
+        href: `/${GUIDE_PREFIX}${item.slug}`,
         active: route.value === GUIDE_PREFIX + item.slug,
       })),
     },
@@ -85,7 +86,7 @@
       items: group.items.map((item) => ({
         key: item.name,
         label: displayName(item.name),
-        href: item.hasDemo ? `#/${item.name}` : undefined,
+        href: item.hasDemo ? `/${item.name}` : undefined,
         active: route.value === item.name,
         disabled: !item.hasDemo,
       })),
@@ -140,22 +141,25 @@
   onMounted(revealActiveRow);
   watch(route, revealActiveRow);
 
-  const unknown = computed(
-    () =>
-      route.value !== '' && !current.value && !guide.value && !overview.value,
-  );
+  const home = computed(() => route.value === '');
 </script>
 
 <template>
   <CConfigProvider>
-    <CLayout>
+    <!-- The start page is a landing of its own: no menu, the whole window. -->
+    <HomePage
+      v-if="home"
+      @search="search = true"
+    />
+
+    <CLayout v-else>
       <template #header>
         <CHeader>
           <template #brand>
             <span class="shell__brand">
               <CLogo
                 product="UI Kit"
-                href="#/"
+                href="/"
                 label="CLYSO UI Kit, home"
               />
               <span class="shell__version">{{ VERSION }}</span>
@@ -204,7 +208,7 @@
           <template #brand>
             <CLogo
               product="UI Kit"
-              href="#/"
+              href="/"
               label="CLYSO UI Kit, home"
             />
           </template>
@@ -251,7 +255,7 @@
         />
 
         <CResult
-          v-else-if="unknown"
+          v-else
           size="lg"
           :title="`No page called ${route}`"
           description="It may have been renamed. Find it with the search, or go back to the start."
@@ -259,48 +263,12 @@
           <template #actions>
             <CButton
               variant="primary"
-              href="#/"
+              href="/"
               >Start page</CButton
             >
             <CButton @click="search = true">Search</CButton>
           </template>
         </CResult>
-
-        <section
-          v-else
-          class="home"
-        >
-          <h1 class="home__title">CLYSO UI Kit</h1>
-          <p class="home__lead">
-            The Vue 3 components of the CLYSO design system. Start with the
-            guides; every component is shown in all three themes and all three
-            densities.
-            <span class="home__nowrap"
-              >Find one with <CKbd keys="mod+k" />.</span
-            >
-          </p>
-
-          <h2 class="home__group">Guides</h2>
-          <div class="home__links">
-            <CButton
-              v-for="item in GUIDES"
-              :key="item.slug"
-              size="sm"
-              :href="`#/${GUIDE_PREFIX}${item.slug}`"
-              >{{ item.title }}</CButton
-            >
-          </div>
-
-          <h2 class="home__group">Components</h2>
-          <div class="home__links">
-            <CButton
-              size="sm"
-              icon="grid"
-              :href="`#/${OVERVIEW}`"
-              >All {{ PROGRESS.total }} components</CButton
-            >
-          </div>
-        </section>
       </main>
     </CLayout>
 
@@ -358,44 +326,11 @@
     box-sizing: border-box;
     /* The playground's pages run their descriptions across the column. */
     --page-desc-max-w: 120ch;
+    /* The whole width beside the menu, as Ant's docs: the page grows with
+       the window and its list of sections stands at the right edge. */
     width: 100%;
-    max-width: 1240px;
     /* CLayout already keeps the page off the menu: only top and bottom. */
     padding: var(--space-5) 0 var(--space-12);
-  }
-
-  .home__title {
-    margin: 0 0 var(--space-3);
-    font-size: var(--fs-h2);
-  }
-
-  .home__nowrap {
-    white-space: nowrap;
-  }
-
-  .home__lead {
-    max-width: 68ch;
-    margin: 0 0 var(--space-6);
-    font-size: var(--fs-base);
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-    color: var(--fg-2);
-  }
-
-  .home__group {
-    margin: var(--space-6) 0 var(--space-3);
-    font-family: var(--font-sans);
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--fg-3);
-  }
-
-  .home__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
   }
 
   @media (max-width: 767px) {

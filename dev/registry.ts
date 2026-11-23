@@ -3,12 +3,14 @@ import { API } from './api';
 import { cCollapseTransitionDemo } from './demos/c-collapse-transition';
 import { cConfigProviderDemo } from './demos/c-config-provider';
 import { cFieldDemo } from './demos/c-field';
+import { cFormDemo } from './demos/c-form';
 import { cFooterDemo } from './demos/c-footer';
 import { cLayoutDemo } from './demos/c-layout';
 import { cBadgeDemo } from './demos/c-badge';
 import { cBottomBarDemo } from './demos/c-bottom-bar';
 import { cLogoDemo } from './demos/c-logo';
 import { cModalDemo } from './demos/c-modal';
+import { cDialogDemo } from './demos/c-dialog';
 import { cPopoverDemo } from './demos/c-popover';
 import { cResultDemo } from './demos/c-result';
 import { cSearchListDemo } from './demos/c-search-list';
@@ -46,6 +48,7 @@ import { cUploadDropDemo } from './demos/c-upload-drop';
 import { cSelectDemo } from './demos/c-select';
 import { cDateTimePickerDemo } from './demos/c-date-time-picker';
 import { cTagInputDemo } from './demos/c-tag-input';
+import { cKeyValueInputDemo } from './demos/c-key-value-input';
 import { cSwitchDemo } from './demos/c-switch';
 import { cDropdownDemo } from './demos/c-dropdown';
 import LayoutPreview from './previews/LayoutPreview.vue';
@@ -57,8 +60,17 @@ import { cSidebarDemo } from './demos/c-sidebar';
 import { cSkeletonDemo } from './demos/c-skeleton';
 import { cHeaderDemo } from './demos/c-header';
 import { cSpinnerDemo } from './demos/c-spinner';
+import { cLoadingDemo } from './demos/c-loading';
 import { cTagDemo } from './demos/c-tag';
 import { cTreeDemo } from './demos/c-tree';
+import { cTreeSelectDemo } from './demos/c-tree-select';
+import { cGreetingBannerDemo } from './demos/c-greeting-banner';
+import { cCopyAsDemo } from './demos/c-copy-as';
+import { cConfigSurfaceDemo } from './demos/c-config-surface';
+import { cEmbedCardDemo } from './demos/c-embed-card';
+import { cLedgerDemo } from './demos/c-ledger';
+import { cLedgerEntryDemo } from './demos/c-ledger-entry';
+import { cLedgerMentionDemo } from './demos/c-ledger-mention';
 import { cDiffViewDemo } from './demos/c-diff-view';
 import { cTerminalDemo } from './demos/c-terminal';
 import { cNotificationCenterDemo } from './demos/c-notification-center';
@@ -70,6 +82,11 @@ import { cGaugeDemo } from './demos/c-gauge';
 import { cHeatmapDemo } from './demos/c-heatmap';
 import { cTooltipDemo } from './demos/c-tooltip';
 import { cTextareaDemo } from './demos/c-textarea';
+import { cTimeDemo } from './demos/c-time';
+import { cEllipsisDemo } from './demos/c-ellipsis';
+import { cCopyButtonDemo } from './demos/c-copy-button';
+import { cBooleanIndicatorDemo } from './demos/c-boolean-indicator';
+import { cAvatarDemo } from './demos/c-avatar';
 import type { ComponentDemo } from './types';
 
 /**
@@ -91,6 +108,13 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CKbd: cKbdDemo,
   CLogViewer: cLogViewerDemo,
   CTree: cTreeDemo,
+  CGreetingBanner: cGreetingBannerDemo,
+  CCopyAs: cCopyAsDemo,
+  CConfigSurface: cConfigSurfaceDemo,
+  CEmbedCard: cEmbedCardDemo,
+  CLedger: cLedgerDemo,
+  CLedgerEntry: cLedgerEntryDemo,
+  CLedgerMention: cLedgerMentionDemo,
   CDiffView: cDiffViewDemo,
   CTerminal: cTerminalDemo,
   CNotificationCenter: cNotificationCenterDemo,
@@ -105,6 +129,8 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CUploadDrop: cUploadDropDemo,
   CSelect: cSelectDemo,
   CTagInput: cTagInputDemo,
+  CKeyValueInput: cKeyValueInputDemo,
+  CTreeSelect: cTreeSelectDemo,
   CDateTimePicker: cDateTimePickerDemo,
   CSwitch: cSwitchDemo,
   CTag: cTagDemo,
@@ -112,6 +138,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CAlert: cAlertDemo,
   CTooltip: cTooltipDemo,
   CModal: cModalDemo,
+  CDialog: cDialogDemo,
   CPopover: cPopoverDemo,
   CSearchList: cSearchListDemo,
   CCommandPalette: cCommandPaletteDemo,
@@ -137,6 +164,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CCollapseTransition: cCollapseTransitionDemo,
   CConfigProvider: cConfigProviderDemo,
   CField: cFieldDemo,
+  CForm: cFormDemo,
   CFooter: cFooterDemo,
   CIcon: cIconDemo,
   CInput: cInputDemo,
@@ -145,8 +173,14 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CSidebar: cSidebarDemo,
   CSkeleton: cSkeletonDemo,
   CSpinner: cSpinnerDemo,
+  CLoading: cLoadingDemo,
   CTextarea: cTextareaDemo,
   CHeader: cHeaderDemo,
+  CTime: cTimeDemo,
+  CEllipsis: cEllipsisDemo,
+  CCopyButton: cCopyButtonDemo,
+  CBooleanIndicator: cBooleanIndicatorDemo,
+  CAvatar: cAvatarDemo,
 };
 
 /** Whole-screen previews, opened with `?preview=<name>`. */
@@ -183,7 +217,10 @@ export interface MenuGroup {
  */
 const GROUPS: { title: string; names: string[] }[] = [
   { title: 'Config', names: ['CConfigProvider'] },
-  { title: 'General', names: ['CButton', 'CIcon', 'CKbd'] },
+  {
+    title: 'General',
+    names: ['CButton', 'CCopyButton', 'CIcon', 'CKbd'],
+  },
   // The app's frame and every part of it, as Ant Design's Layout holds its
   // Header, Sider, Content and Footer: they only work together.
   {
@@ -215,11 +252,13 @@ const GROUPS: { title: string; names: string[] }[] = [
   {
     title: 'Data Entry',
     names: [
+      'CForm',
       'CField',
       'CInput',
       'CInputNumber',
       'CTextarea',
       'CSelect',
+      'CTreeSelect',
       'CCheckbox',
       'CCheckboxGroup',
       'CRadio',
@@ -228,6 +267,7 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CSegmented',
       'CSlider',
       'CTagInput',
+      'CKeyValueInput',
       'CDateTimePicker',
       'CUploadDrop',
     ],
@@ -237,6 +277,10 @@ const GROUPS: { title: string; names: string[] }[] = [
     names: [
       'CTag',
       'CBadge',
+      'CAvatar',
+      'CBooleanIndicator',
+      'CTime',
+      'CEllipsis',
       'CCard',
       'CStatCard',
       'CDescriptionList',
@@ -268,15 +312,29 @@ const GROUPS: { title: string; names: string[] }[] = [
     title: 'Feedback',
     names: [
       'CSpinner',
+      'CLoading',
       'CSkeleton',
       'CAlert',
       'CToast',
       'CProgress',
       'CResult',
       'CModal',
+      'CDialog',
       'CPopconfirm',
       'CDrawer',
       'CNotificationCenter',
+    ],
+  },
+  {
+    title: 'Patterns',
+    names: [
+      'CGreetingBanner',
+      'CCopyAs',
+      'CConfigSurface',
+      'CEmbedCard',
+      'CLedger',
+      'CLedgerEntry',
+      'CLedgerMention',
     ],
   },
   {
@@ -290,6 +348,21 @@ const GROUPS: { title: string; names: string[] }[] = [
  * so the newest work is not lost among the older yellow ones.
  */
 const NEW_TO_REVIEW = new Set<string>([
+  'CTime',
+  'CBooleanIndicator',
+  'CAvatar',
+  'CKeyValueInput',
+  'CTreeSelect',
+  'CForm',
+  'CDialog',
+  'CLoading',
+  'CGreetingBanner',
+  'CCopyAs',
+  'CConfigSurface',
+  'CEmbedCard',
+  'CLedger',
+  'CLedgerEntry',
+  'CLedgerMention',
   'CDiffView',
   'CTerminal',
   'CNotificationCenter',
@@ -305,7 +378,6 @@ const NEW_TO_REVIEW = new Set<string>([
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
 const TO_REVIEW = new Set([
   'CLogViewer',
-  'CKbd',
   'CPopconfirm',
   'CUploadDrop',
   'CSlider',
@@ -314,7 +386,6 @@ const TO_REVIEW = new Set([
   'CTag',
   'CCard',
   'CAlert',
-  'CTooltip',
   'CModal',
   'CPopover',
   'CSearchList',
@@ -332,8 +403,6 @@ const TO_REVIEW = new Set([
   'CProgress',
   'CSparkline',
   'CSteps',
-  'CThemePicker',
-  'CDensityPicker',
   'CAnchor',
 ]);
 

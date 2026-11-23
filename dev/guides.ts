@@ -28,6 +28,27 @@ export interface Guide {
   slug: string;
   title: string;
   blocks: GuideBlock[];
+  /** Its `##` headings, for the list of sections beside it. */
+  sections: { id: string; title: string }[];
+}
+
+// A heading's anchor: its words, lower case, joined by dashes.
+function anchorOf(text: string): string {
+  return text
+    .replace(/<[^>]+>/g, '')
+    .toLowerCase()
+    .replace(/&[a-z]+;|&#\d+;/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+// Each `##` gets an id, so the list beside the guide can lead to it.
+function withAnchors(html: string): string {
+  return html.replace(
+    /<h2>(.*?)<\/h2>/g,
+    (_, text: string) =>
+      `<h2 id="${anchorOf(text)}" tabindex="-1">${text}</h2>`,
+  );
 }
 
 function slugOf(path: string): string {
@@ -36,7 +57,7 @@ function slugOf(path: string): string {
 
 // `[Icons](icons.md)` between guides becomes a playground route.
 function toRoutes(html: string): string {
-  return html.replace(/href="([a-z-]+)\.md"/g, 'href="#/guide/$1"');
+  return html.replace(/href="([a-z-]+)\.md"/g, 'href="/guide/$1"');
 }
 
 const LANGUAGES: Record<string, CodeLanguage> = {
@@ -62,7 +83,10 @@ function blocksOf(tokens: Token[]): GuideBlock[] {
     if (prose.length) {
       const list = Object.assign([...prose], { links: {} }) as TokensList;
 
-      blocks.push({ kind: 'html', html: toRoutes(marked.parser(list)) });
+      blocks.push({
+        kind: 'html',
+        html: withAnchors(toRoutes(marked.parser(list))),
+      });
       prose = [];
     }
   };
@@ -118,6 +142,19 @@ export const GUIDES: Guide[] = Object.entries(files)
       // The title goes to the page header; the rest is the body.
       title: heading?.text ?? slugOf(path),
       blocks: blocksOf(tokens.filter((token) => token !== heading)),
+      sections: tokens
+        .filter(
+          (token): token is Tokens.Heading =>
+            token.type === 'heading' && (token as Tokens.Heading).depth === 2,
+        )
+        .map((token) => {
+          const html = marked.parseInline(token.text, { async: false });
+
+          return {
+            id: anchorOf(html),
+            title: html.replace(/<[^>]+>/g, ''),
+          };
+        }),
     };
   })
   .sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));

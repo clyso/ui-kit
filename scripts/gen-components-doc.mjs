@@ -81,14 +81,12 @@ function cleanType(type) {
 
 /**
  * The string literals of a union type, so the playground can offer a select
- * instead of a free-text box. Returns null for anything that is not a union of
- * quoted literals.
+ * instead of a free-text box. A member that names a library alias
+ * (`FormValidateOn`, `LogLevelFilter`) stands for that alias's members.
+ * Returns null for anything that is not a union of quoted literals.
  */
 function literalValues(type) {
-  const parts = type
-    .split('|')
-    .map((part) => part.trim())
-    .filter((part) => part !== 'undefined');
+  const parts = unionMembers(type).filter((part) => part !== 'undefined');
 
   if (parts.length < 2 || !parts.every((part) => /^["'].*["']$/.test(part))) {
     return null;
@@ -121,6 +119,19 @@ const typeSources = [
   resolve(root, 'src/icons/registry.ts'),
 ];
 
+// The composables' own interfaces (`Viewport`, `LayoutContext`…): only the
+// ones the package exports, which the composables' signatures name.
+const composablesIndexSource = readFileSync(
+  resolve(root, 'src/composables/index.ts'),
+  'utf8',
+);
+const composableTypeNames = new Set(
+  [...composablesIndexSource.matchAll(/\btype (\w+)/g)].map(([, name]) => name),
+);
+const composableTypeSources = [
+  ...composablesIndexSource.matchAll(/from '\.\/(\w+)'/g),
+].map(([, file]) => resolve(root, 'src/composables', `${file}.ts`));
+
 // Named, but not opened up: an icon name is one of the set listed under
 // Icons, not a structure.
 const OPAQUE = new Set(['IconName']);
@@ -139,7 +150,8 @@ function docOf(node) {
 
 const TYPES = new Map();
 
-for (const path of typeSources) {
+for (const path of [...typeSources, ...composableTypeSources]) {
+  const onlyExported = composableTypeSources.includes(path);
   const source = ts.createSourceFile(
     path,
     readFileSync(path, 'utf8'),
@@ -178,6 +190,17 @@ for (const path of typeSources) {
     );
 
     if (!exported) {
+      continue;
+    }
+
+    if (
+      onlyExported &&
+      !(
+        (ts.isInterfaceDeclaration(statement) ||
+          ts.isTypeAliasDeclaration(statement)) &&
+        composableTypeNames.has(statement.name.text)
+      )
+    ) {
       continue;
     }
 
@@ -228,6 +251,22 @@ for (const path of typeSources) {
       }
     }
   }
+}
+
+// The members of a union, each library alias it names written out as its own.
+function unionMembers(type, seen = new Set()) {
+  return type
+    .split('|')
+    .map((part) => part.trim())
+    .flatMap((part) => {
+      const alias = TYPES.get(part)?.alias;
+
+      if (!alias || seen.has(part)) {
+        return [part];
+      }
+
+      return unionMembers(alias, new Set([...seen, part]));
+    });
 }
 
 function namesIn(text) {
@@ -402,6 +441,18 @@ function slotProps(type) {
     : text.replace(/\s+/g, ' ');
 }
 
+// The JSDoc of a function declared in a component's script.
+function functionDoc(path, name) {
+  const source = readFileSync(path, 'utf8');
+  const match = source.match(
+    new RegExp(
+      `/\\*\\*((?:(?!\\*/)[\\s\\S])*?)\\*/\\s*(?:async\\s+)?function\\s+${name}\\b`,
+    ),
+  );
+
+  return match ? oneLine(match[1].replace(/^\s*\*\s?/gm, ' ')) : '';
+}
+
 const sections = componentFiles.map(({ name, path }) => {
   const meta = checker.getComponentMeta(path);
   const describeEvent = eventDocs(path);
@@ -479,9 +530,30 @@ const sections = componentFiles.map(({ name, path }) => {
     }
   }
 
+  // What `defineExpose` hands a template ref: methods such as a form's
+  // `validate()`. The JSDoc on the key, else on the function it names.
+  const exposed = meta.exposed.map((member) => ({
+    ...member,
+    description: member.description || functionDoc(path, member.name),
+  }));
+
+  if (exposed.length) {
+    lines.push('| Exposed | Type | Description |');
+    lines.push('|---|---|---|');
+
+    for (const member of exposed) {
+      lines.push(
+        `| \`${member.name}\` | \`${cell(member.type.replace(/ \| undefined/g, ''))}\` | ${cell(member.description)} |`,
+      );
+    }
+
+    lines.push('');
+  }
+
   const types = typesFor([
     ...props.map((prop) => prop.type),
     ...meta.events.map((event) => event.type),
+    ...exposed.map((member) => member.type),
   ]);
 
   if (types.length) {
@@ -558,6 +630,114 @@ registerIcons({ 'crush-osd': '<path d="M6 3h12v18H6z" />' });
 ${iconNames.join(', ')}
 `;
 
+// The composables the package exports (`useToast`, `useDialog`…): what
+// they take and give, with the JSDoc of the function, read through the
+// type checker so an inferred return type is written out too.
+const composablesIndex = resolve(root, 'src/composables/index.ts');
+const composableNames = [
+  ...readFileSync(composablesIndex, 'utf8').matchAll(/\b(use[A-Z]\w*)\b/g),
+]
+  .map(([, name]) => name)
+  .filter((name, index, all) => all.indexOf(name) === index);
+const composablesProgram = ts.createProgram([composablesIndex], {
+  strict: true,
+  target: ts.ScriptTarget.ESNext,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  noEmit: true,
+});
+const composablesChecker = composablesProgram.getTypeChecker();
+const composablesModule = composablesChecker.getSymbolAtLocation(
+  composablesProgram.getSourceFile(composablesIndex),
+);
+const composableExports = composablesModule
+  ? composablesChecker.getExportsOfModule(composablesModule)
+  : [];
+
+// A signature as the checker writes it, with a member typed `typeof
+// setTheme` written out as its own signature: the name says nothing.
+function writeSignature(signature, at, flags) {
+  let text = composablesChecker.signatureToString(signature, at, flags);
+
+  for (const member of signature.getReturnType().getProperties()) {
+    const call = composablesChecker
+      .getTypeOfSymbolAtLocation(member, at)
+      .getCallSignatures()[0];
+
+    if (call) {
+      text = text.replace(
+        new RegExp(`\\b${member.name}: typeof \\w+`),
+        `${member.name}: ${composablesChecker.signatureToString(
+          call,
+          at,
+          flags | ts.TypeFormatFlags.WriteArrowStyleSignature,
+        )}`,
+      );
+    }
+  }
+
+  return text.replace(/\s+/g, ' ');
+}
+
+const composables = composableNames.flatMap((name) => {
+  const exported = composableExports.find((symbol) => symbol.name === name);
+
+  if (!exported) {
+    return [];
+  }
+
+  const symbol =
+    exported.flags & ts.SymbolFlags.Alias
+      ? composablesChecker.getAliasedSymbol(exported)
+      : exported;
+  const declaration = symbol.declarations?.[0];
+
+  if (!declaration) {
+    return [];
+  }
+
+  const signature = composablesChecker
+    .getTypeOfSymbolAtLocation(symbol, declaration)
+    .getCallSignatures()[0];
+  const flags =
+    ts.TypeFormatFlags.NoTruncation |
+    ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
+  const signatureText = signature
+    ? writeSignature(signature, declaration, flags)
+    : '';
+
+  return [
+    {
+      name,
+      signature: signatureText,
+      description: docOf(declaration)
+        .replace(/```[\s\S]*?```/g, '')
+        .trim()
+        .replace(/:$/, '.')
+        .trim(),
+    },
+  ];
+});
+
+typesFor(composables.map((composable) => composable.signature)).forEach(
+  (type) => usedTypes.add(type.name),
+);
+
+const COMPOSABLES_SECTION = `## Composables
+
+Functions to call from a component's \`setup\` (or, for \`useToast\` and
+\`useDialog\`, from anywhere). Import them from \`@clyso/ui-kit\`.
+
+| Composable | Signature | Description |
+|---|---|---|
+${composables
+  .map(
+    (composable) =>
+      `| \`${composable.name}\` | \`${cell(composable.signature)}\` | ${cell(composable.description)} |`,
+  )
+  .join('\n')}
+`;
+
 const TYPES_SECTION = `## Types
 
 The library's own types that the components above take. Import them from
@@ -568,7 +748,7 @@ ${[...usedTypes]
   .map((name) => typeSection(TYPES.get(name)))
   .join('\n')}`;
 
-const content = `${PREAMBLE}\n${sections.join('\n')}\n${TYPES_SECTION}\n${ICONS_SECTION}`;
+const content = `${PREAMBLE}\n${sections.join('\n')}\n${COMPOSABLES_SECTION}\n${TYPES_SECTION}\n${ICONS_SECTION}`;
 const apiContent = `${JSON.stringify(api, null, 2)}\n`;
 
 function isStale(path, expected) {

@@ -15,7 +15,7 @@
   import { API, defaultState, isDefault } from '../api';
   import { displayName, slugOf } from '../names';
   import { DEMOS, MENU } from '../registry';
-  import { buildSnippet, sourceCode } from '../snippet';
+  import { buildSnippet, isUnbound, sourceCode } from '../snippet';
   import type { DemoItem } from '../types';
   import ApiTable from './ApiTable.vue';
   import DemoCard from './DemoCard.vue';
@@ -172,13 +172,27 @@
     };
   }
 
+  /** The props a component takes with `v-model`: it emits `update:<name>`. */
+  function twoWayProps(name: string | undefined): string[] {
+    return (name ? (API[name]?.events ?? []) : [])
+      .map((event) => event.name.match(/^update:(\w+)$/)?.[1])
+      .filter((prop): prop is string => prop !== undefined);
+  }
+
   // Every `v-model` the component has (`modelValue`, `show`) writes back to
   // the playground's state, so the panel follows a modal closed with Esc.
+  // One the component keeps itself while unbound (the theme picker sets the
+  // page's theme) is left unbound until the panel gives it a value, as the
+  // code then shows.
   const playgroundBindings = computed(() => {
+    const unbound = twoWayProps(props.name).filter((name) => {
+      const prop = api.value?.props.find((each) => each.name === name);
+
+      return !!prop && isUnbound(prop, state.value[name]);
+    });
     const listeners = Object.fromEntries(
-      (api.value?.events ?? [])
-        .map((event) => event.name.match(/^update:(\w+)$/)?.[1])
-        .filter((prop): prop is string => prop !== undefined)
+      twoWayProps(props.name)
+        .filter((prop) => !unbound.includes(prop))
         .map((prop) => [
           `onUpdate:${prop}`,
           (value: unknown) => {
@@ -186,8 +200,11 @@
           },
         ]),
     );
+    const bound = Object.fromEntries(
+      Object.entries(state.value).filter(([name]) => !unbound.includes(name)),
+    );
 
-    return { ...state.value, ...listeners };
+    return { ...bound, ...listeners };
   });
 
   function controlBindings(
@@ -218,6 +235,8 @@
         ...control.props,
         ...item?.controlProps,
       },
+      // The playground's control is typed into: its code binds the value.
+      models: item ? [] : twoWayProps(control.name),
     });
   }
 
@@ -243,6 +262,7 @@
         controlCode() ?? demo.value?.slotCode ?? playgroundChildren.value,
       slots: playgroundSlots.value,
       names: demo.value?.playgroundNames,
+      models: twoWayProps(props.name),
     }),
   );
 
@@ -460,7 +480,7 @@
           v-for="(item, index) in example.items"
           :key="index"
           class="page__item"
-          :class="{ 'page__item--block': item.props?.block }"
+          :class="{ 'page__item--block': item.block || item.props?.block }"
         >
           <span
             class="page__context"
@@ -550,7 +570,6 @@
       <CAnchor
         :items="sections"
         :offset="24"
-        :hash="false"
       />
     </aside>
   </article>
@@ -623,10 +642,9 @@
     color: var(--fg-2);
   }
 
-  /* The controls are the playground's, not the component's: a sunken strip
-     under the preview, set apart from the card by its ground. */
+  /* The controls are the playground's, not the component's: under the
+     preview on the card's own ground, set apart by a hairline only. */
   .page__controls {
-    background: var(--bg-deep);
     border-top: var(--bw-hair) solid var(--border);
     border-radius: 0 0 var(--card-radius) var(--card-radius);
   }

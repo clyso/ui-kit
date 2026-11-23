@@ -1,11 +1,15 @@
 // Turns the current control state back into the markup a consumer would write.
 // Only values that differ from the default appear, so the snippet reads like
 // something a person would type rather than a dump of every prop.
-import { isDefault, type PropMeta } from './api';
+import { isDefault, parseDefault, type PropMeta } from './api';
 
 function attribute(prop: PropMeta, value: unknown): string | null {
   if (value === undefined || value === '') {
     return null;
+  }
+
+  if (value === null) {
+    return `:${prop.name}="null"`;
   }
 
   if (typeof value === 'boolean') {
@@ -85,6 +89,35 @@ export interface SnippetInput {
   slotText?: Record<string, string>;
   /** Props written as a name, not their value: `:rows="buckets"`. */
   names?: Record<string, string>;
+  /**
+   * Two-way props (the component emits `update:<name>`): written as
+   * `v-model` bound to a variable, never as a value that would not change.
+   */
+  models?: string[];
+}
+
+/**
+ * A two-way prop the component keeps itself while it is not bound (declared
+ * default `undefined`, none given): the picker that sets the page's theme.
+ */
+export function isUnbound(prop: PropMeta, value: unknown): boolean {
+  return value === undefined && parseDefault(prop.default) === undefined;
+}
+
+// The variable a `v-model` is bound to: `checked` for a box's yes or no,
+// `value` for any other model, the prop's own name for the rest.
+function modelVariable(prop: PropMeta): string {
+  if (prop.name !== 'modelValue') {
+    return prop.name;
+  }
+
+  return prop.type === 'boolean' ? 'checked' : 'value';
+}
+
+function vModel(prop: PropMeta, variable: string): string {
+  return prop.name === 'modelValue'
+    ? `v-model="${variable}"`
+    : `v-model:${prop.name}="${variable}"`;
 }
 
 export function buildSnippet({
@@ -95,14 +128,31 @@ export function buildSnippet({
   slots = [],
   slotText = {},
   names = {},
+  models = [],
 }: SnippetInput): string {
   const attributes = props
-    .filter((prop) => !isDefault(state[prop.name], prop.default))
-    .map((prop) =>
-      prop.name in names
+    .map((prop) => {
+      const value = state[prop.name];
+
+      // The model is the component's value: bound even while it is empty.
+      if (models.includes(prop.name)) {
+        const shown =
+          !isUnbound(prop, value) &&
+          (prop.name === 'modelValue' || !isDefault(value, prop.default));
+
+        return shown
+          ? vModel(prop, names[prop.name] ?? modelVariable(prop))
+          : null;
+      }
+
+      if (isDefault(value, prop.default)) {
+        return null;
+      }
+
+      return prop.name in names
         ? `:${prop.name}="${names[prop.name]}"`
-        : attribute(prop, state[prop.name]),
-    )
+        : attribute(prop, value);
+    })
     .filter((attr): attr is string => attr !== null);
 
   const inner = [

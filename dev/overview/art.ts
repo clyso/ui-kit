@@ -29,6 +29,15 @@ export const ART: Record<string, string> = {
     bar(103, 45, 24),
   ].join(''),
 
+  CCopyButton: [
+    box(20, 34, 56, 28),
+    `<rect class="ln-sm" x="29" y="43" width="7" height="8" rx="1.5"/><path class="ln-sm" d="M32 43v-2.5h7v8h-3"/>`,
+    bar(44, 45, 24),
+    box(84, 34, 56, 28),
+    `<path class="po" d="M92 48l3 3 5-6"/>`,
+    bar(106, 45, 26, 't1'),
+  ].join(''),
+
   CIcon: [
     `<circle class="ln" cx="30" cy="46" r="8"/><path class="ln" d="M36 52l6 6"/>`,
     `<path class="ln" d="M58 50l12-10 12 10v12H58z"/><path class="ln" d="M67 62v-7h6v7"/>`,
@@ -61,6 +70,17 @@ export const ART: Record<string, string> = {
     box(28, 32, 104, 26),
     bar(37, 42, 52),
     bar(28, 66, 74, 'tsm'),
+  ].join(''),
+
+  CForm: [
+    bar(28, 10, 34, 't1'),
+    box(28, 20, 104, 18),
+    bar(36, 26, 44),
+    bar(28, 46, 26, 't1'),
+    box(28, 56, 104, 18),
+    bar(36, 62, 30),
+    box(66, 80, 30, 14),
+    `<rect class="p" x="100" y="80" width="32" height="14" rx="3"/>`,
   ].join(''),
 
   CInput: [
@@ -163,6 +183,34 @@ export const ART: Record<string, string> = {
     bar(71, 45, 16, 't1'),
     `<path class="ln-sm" d="M92 45.5l5 5M97 45.5l-5 5"/>`,
     `<path class="po" d="M106 41v14"/>`,
+  ].join(''),
+
+  CKeyValueInput: [
+    bar(22, 14, 22, 't1'),
+    bar(72, 14, 26, 't1'),
+    ...[24, 50].flatMap((y) => [
+      box(20, y, 46, 22),
+      bar(27, y + 8, 26),
+      box(70, y, 52, 22),
+      bar(77, y + 8, 32),
+      `<path class="ln-sm" d="M129 ${y + 8}l6 6M135 ${y + 8}l-6 6"/>`,
+    ]),
+    `<path class="po" d="M22 84h6M25 81v6"/>`,
+    bar(32, 81, 18, 't1'),
+  ].join(''),
+
+  CTreeSelect: [
+    box(28, 8, 104, 22),
+    bar(37, 16, 46),
+    `<path class="ln" d="M116 17l4 4 4-4"/>`,
+    `<rect class="shadow" x="28" y="36" width="104" height="54" rx="4"/>`,
+    box(28, 34, 104, 54),
+    `<path class="ln-sm" d="M36 44l3 3 3-3"/>`,
+    bar(46, 43, 40, 't1'),
+    `<path class="ln-sm" d="M47 57l3 3-3 3"/>`,
+    bar(56, 57, 34),
+    `<rect class="hl" x="32" y="68" width="96" height="14" rx="3"/>`,
+    bar(56, 72, 30, 't1'),
   ].join(''),
 
   CDateTimePicker: [
@@ -399,6 +447,41 @@ export const ART: Record<string, string> = {
     `<text class="txs txs-on" x="105" y="52" text-anchor="middle">12</text>`,
   ].join(''),
 
+  CAvatar: [
+    `<circle class="p" cx="46" cy="48" r="18"/>`,
+    `<text class="txs txs-on" x="46" y="52" text-anchor="middle">CO</text>`,
+    `<circle class="f" cx="90" cy="48" r="14"/>`,
+    `<text class="txs" x="90" y="52" text-anchor="middle">TW</text>`,
+    `<circle class="b" cx="124" cy="48" r="9"/>`,
+    bar(119, 45, 10, 'tsm'),
+  ].join(''),
+
+  CBooleanIndicator: [
+    `<circle class="po" cx="44" cy="28" r="7"/><path class="po" d="M40.5 28l2.5 2.5 4.5-5"/>`,
+    bar(58, 25, 30, 't1'),
+    `<circle class="ln" cx="44" cy="48" r="7"/><path class="ln" d="M41 45l6 6M47 45l-6 6"/>`,
+    bar(58, 45, 22, 't1'),
+    `<circle class="ln" cx="44" cy="68" r="7"/><path class="ln" d="M40.5 68h7"/>`,
+    bar(58, 65, 46, 'tsm'),
+  ].join(''),
+
+  CTime: [
+    `<rect class="p" x="30" y="12" width="100" height="24" rx="4"/>`,
+    `<path class="p" d="M74 35.5l6 6 6-6z"/>`,
+    bar(40, 21, 80, 'on'),
+    `<circle class="ln" cx="56" cy="62" r="8"/><path class="ln" d="M56 57.5v4.5l3 2"/>`,
+    bar(70, 59, 44, 't1'),
+  ].join(''),
+
+  CEllipsis: [
+    `<rect class="p" x="22" y="12" width="116" height="24" rx="4"/>`,
+    `<path class="p" d="M74 35.5l6 6 6-6z"/>`,
+    bar(32, 21, 96, 'on'),
+    box(40, 50, 80, 28),
+    bar(48, 61, 50, 't1'),
+    `<circle class="t1" cx="103" cy="64" r="1.5"/><circle class="t1" cx="108" cy="64" r="1.5"/><circle class="t1" cx="113" cy="64" r="1.5"/>`,
+  ].join(''),
+
   CCard: [
     box(30, 14, 100, 68),
     bar(40, 24, 42, 't1'),
@@ -526,6 +609,100 @@ export const ART: Record<string, string> = {
     }),
   ].join(''),
 
+  CGreetingBanner: [
+    box(14, 26, 132, 44, 'f'),
+    `<path class="s1a" d="M96 70c10-22 22-30 36-30 6 0 10 2 14 4v26z"/>`,
+    `<path class="s1l" d="M96 70c10-22 22-30 36-30 6 0 10 2 14 4"/>`,
+    bar(24, 36, 30, 'tsm'),
+    bar(24, 46, 56, 't1'),
+    bar(24, 56, 44),
+  ].join(''),
+
+  CCopyAs: [
+    box(22, 36, 88, 26),
+    `<rect class="ln-sm" x="31" y="44" width="8" height="9" rx="1.5"/>`,
+    bar(45, 46, 50),
+    box(108, 36, 28, 26),
+    `<path class="ln-sm" d="M118 47l4 4 4-4"/>`,
+    box(64, 66, 72, 22, 'f'),
+    bar(72, 74, 40, 'tsm'),
+  ].join(''),
+
+  CConfigSurface: [
+    box(16, 10, 72, 14, 'f'),
+    `<rect class="p" x="17" y="11" width="24" height="12" rx="3"/>`,
+    box(16, 30, 128, 42),
+    bar(24, 38, 40, 'tsm'),
+    box(24, 46, 50, 10),
+    box(82, 46, 54, 10),
+    `<rect class="ok" x="16" y="78" width="128" height="12" rx="3" opacity="0.5"/>`,
+    `<rect class="p" x="116" y="80" width="24" height="8" rx="2"/>`,
+  ].join(''),
+
+  CEmbedCard: [
+    box(16, 8, 128, 80),
+    bar(24, 16, 30, 'tsm'),
+    bar(24, 26, 64, 't1'),
+    `<circle class="ok" cx="122" cy="20" r="3"/>`,
+    bar(102, 26, 34, 'tsm'),
+    ...[0, 1, 2, 3].map(
+      (i) => bar(24 + i * 30, 42, 22, 't1') + bar(24 + i * 30, 52, 16, 'tsm'),
+    ),
+    `<path class="sep" d="M24 66h112"/>`,
+    bar(24, 72, 70, 'tx'),
+    bar(24, 80, 50, 'tsm'),
+  ].join(''),
+
+  CLedger: [
+    box(12, 8, 136, 80),
+    bar(20, 14, 50, 'tsm'),
+    `<path class="sep" d="M13 24h134"/>`,
+    ...[
+      ['st-err', 'err'],
+      ['st-warn', 'warnf'],
+      ['', ''],
+    ].map(([tint, rail], i) => {
+      const y = 25 + i * 21;
+
+      return (
+        (tint
+          ? `<rect class="${tint}" x="13" y="${y}" width="134" height="20"/>` +
+            `<rect class="${rail}" x="13" y="${y}" width="2.5" height="20"/>`
+          : '') +
+        bar(20, y + 5, 18, 't1') +
+        bar(46, y + 4, 30, 't1') +
+        bar(46, y + 12, 58, 'tsm') +
+        `<circle class="b" cx="122" cy="${y + 10}" r="4.5"/>` +
+        bar(130, y + 8, 12, 'tsm')
+      );
+    }),
+  ].join(''),
+
+  CLedgerEntry: [
+    `<rect class="st-err" x="12" y="22" width="136" height="52"/>`,
+    `<rect class="err" x="12" y="22" width="3" height="52"/>`,
+    bar(22, 32, 22, 't1'),
+    bar(22, 42, 18, 'tsm'),
+    `<rect class="err" x="52" y="30" width="36" height="8" rx="2"/>`,
+    bar(52, 44, 50, 't1'),
+    bar(52, 54, 56, 'tsm'),
+    bar(52, 62, 40, 'tsm'),
+    `<circle class="b" cx="120" cy="36" r="6"/>`,
+    bar(112, 48, 26, 'tsm'),
+  ].join(''),
+
+  CLedgerMention: [
+    bar(16, 30, 30),
+    `<rect class="f" x="50" y="25" width="56" height="16" rx="8"/>`,
+    `<circle class="t1" cx="58" cy="33" r="5"/>`,
+    bar(67, 30, 32, 't1'),
+    bar(110, 30, 34),
+    bar(16, 54, 60),
+    `<rect class="f" x="80" y="49" width="48" height="16" rx="8"/>`,
+    `<circle class="warnf" cx="88" cy="57" r="5"/>`,
+    bar(97, 54, 24, 't1'),
+  ].join(''),
+
   CCodeBlock: [
     `<rect class="code" x="16.5" y="12.5" width="127" height="71" rx="4"/>`,
     `<rect class="ln-code" x="124" y="19" width="9" height="10" rx="2"/>`,
@@ -641,6 +818,18 @@ export const ART: Record<string, string> = {
     `<path class="arcp thin" d="M80 32a16 16 0 0116 16"/>`,
   ].join(''),
 
+  CLoading: [
+    box(22, 14, 116, 68),
+    `<g class="faded">`,
+    bar(34, 24, 44, 't1'),
+    bar(34, 36, 92),
+    bar(34, 70, 84),
+    `</g>`,
+    `<circle class="trk thin" cx="80" cy="47" r="8"/>`,
+    `<path class="arcp thin" d="M80 39a8 8 0 018 8"/>`,
+    bar(66, 60, 28, 't1'),
+  ].join(''),
+
   CSkeleton: [
     `<circle class="sk" cx="38" cy="32" r="12"/>`,
     `<rect class="sk" x="58" y="24" width="64" height="7" rx="3.5"/>`,
@@ -697,6 +886,17 @@ export const ART: Record<string, string> = {
     bar(38, 48, 66),
     box(70, 62, 26, 12),
     `<rect class="p" x="100" y="62" width="24" height="12" rx="3"/>`,
+  ].join(''),
+
+  CDialog: [
+    `<rect class="scrim" x="0" y="0" width="160" height="96"/>`,
+    `<rect class="shadow" x="32" y="22" width="96" height="54" rx="6"/>`,
+    box(32, 20, 96, 54),
+    `<circle class="po" cx="46" cy="34" r="6"/>`,
+    bar(58, 31, 50, 't1'),
+    bar(58, 43, 56),
+    box(68, 56, 26, 12),
+    `<rect class="p" x="98" y="56" width="24" height="12" rx="3"/>`,
   ].join(''),
 
   CPopconfirm: [

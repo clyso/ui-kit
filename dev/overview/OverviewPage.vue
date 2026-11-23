@@ -116,7 +116,7 @@
               <a
                 v-if="item.hasDemo"
                 class="ov__card"
-                :href="`#/${item.name}`"
+                :href="`/${item.name}`"
               >
                 <CCard
                   variant="strip"

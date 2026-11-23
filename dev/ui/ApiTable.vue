@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CDataTable, type TableColumn } from '../../src';
+  import { CBooleanIndicator, CDataTable, type TableColumn } from '../../src';
   import type {
     ComponentApi,
     EventMeta,
@@ -143,7 +143,10 @@
           <code class="api__code">{{ row.type }}</code>
         </template>
         <template #cell-required="{ row }">
-          {{ row.required ? 'yes' : 'no' }}
+          <CBooleanIndicator
+            :value="!!row.required"
+            size="sm"
+          />
         </template>
         <template #cell-description="{ row }">
           <DevText :text="row.description" />

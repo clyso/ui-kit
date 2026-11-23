@@ -101,9 +101,53 @@ export function defaultState(name: string): Record<string, unknown> {
   return state;
 }
 
-export type ControlKind = 'select' | 'switch' | 'number' | 'text' | 'none';
+export type ControlKind =
+  'select' | 'switch' | 'tristate' | 'number' | 'text' | 'none';
 
-const OBJECT_TYPES = new Set(['TableSort']);
+const OBJECT_TYPES = new Set(['TableSort', 'object', 'RegExp']);
+
+// Every library type a component's API names, by name.
+const TYPES = new Map(
+  Object.values(API).flatMap((api) =>
+    api.types.map((type) => [type.name, type] as const),
+  ),
+);
+
+/** `A | Record<string, B | C>` -> `A`, `Record<string, B | C>`. */
+function splitUnion(type: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+
+  for (let at = 0; at < type.length; at += 1) {
+    const char = type[at];
+
+    if ('<([{'.includes(char)) {
+      depth += 1;
+    } else if ('>)]}'.includes(char) && type[at - 1] !== '=') {
+      depth -= 1;
+    } else if (char === '|' && depth === 0) {
+      parts.push(type.slice(start, at).trim());
+      start = at + 1;
+    }
+  }
+
+  return [...parts, type.slice(start).trim()];
+}
+
+// The members of a prop's type, a library alias written out as its own and
+// an interface (`LedgerRecord`) as the object it is.
+function membersOf(type: string, seen: string[] = []): string[] {
+  return splitUnion(type).flatMap((part) => {
+    const named = seen.includes(part) ? undefined : TYPES.get(part);
+
+    if (named?.fields) {
+      return ['{}'];
+    }
+
+    return named?.alias ? membersOf(named.alias, [...seen, part]) : [part];
+  });
+}
 // Named types that are functions.
 const FUNCTION_TYPES = new Set(['ChartFormat']);
 
@@ -117,7 +161,7 @@ export function controlKind(prop: PropMeta): ControlKind {
   }
 
   // A list or an object has no field to type it in; the examples show it.
-  const members = prop.type.split('|').map((part) => part.trim());
+  const members = membersOf(prop.type);
   // Named types that are objects; `null` beside one adds nothing to type.
   const isStructure = (part: string) =>
     part === 'null' ||
@@ -125,7 +169,8 @@ export function controlKind(prop: PropMeta): ControlKind {
     part.endsWith('[]') ||
     part.startsWith('{') ||
     part.startsWith('Record<') ||
-    part.startsWith('Partial<');
+    part.startsWith('Partial<') ||
+    part.includes('=>');
 
   // A function (a check, a message) cannot be typed in a field either.
   if (
@@ -134,6 +179,15 @@ export function controlKind(prop: PropMeta): ControlKind {
     prop.type.trim().endsWith('[]')
   ) {
     return 'none';
+  }
+
+  // `boolean | null`: null (unknown) is a value of its own.
+  if (
+    members.length === 2 &&
+    members.includes('boolean') &&
+    members.includes('null')
+  ) {
+    return 'tristate';
   }
 
   // `string | boolean` (a field's error) is typed: the text is the value
