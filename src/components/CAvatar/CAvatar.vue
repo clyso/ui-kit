@@ -2,6 +2,7 @@
   import { computed, ref, warn, watch } from 'vue';
   import { initialsOf } from '../../helpers/initials';
   import type { AvatarShape, AvatarSize } from '../../types/avatar';
+  import CIcon from '../CIcon/CIcon.vue';
 
   interface Props {
     /**
@@ -123,10 +124,18 @@
     :aria-hidden="named || interactive ? undefined : 'true'"
   >
     <span
+      v-if="letters"
       class="c-avatar__letters"
       aria-hidden="true"
       >{{ letters }}</span
     >
+    <!-- No name and no initials: someone not known yet, as Ant's default. -->
+    <CIcon
+      v-else
+      class="c-avatar__icon"
+      name="user"
+      size="inherit"
+    />
     <img
       v-if="src && !failed"
       class="c-avatar__image"
@@ -221,5 +230,10 @@
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
+  }
+
+  /* The person glyph in place of letters, as large as they read. */
+  .c-avatar__icon {
+    font-size: 1.6em;
   }
 </style>

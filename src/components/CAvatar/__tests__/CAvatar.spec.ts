@@ -134,4 +134,11 @@ describe('CAvatar', () => {
     expect(round.classes()).not.toContain('c-avatar--square');
     expect(square.classes()).toContain('c-avatar--square');
   });
+
+  it('shows a person glyph with no name and no initials', () => {
+    const wrapper = mount(CAvatar);
+
+    expect(wrapper.find('.c-avatar__letters').exists()).toBe(false);
+    expect(wrapper.find('.c-avatar__icon').exists()).toBe(true);
+  });
 });

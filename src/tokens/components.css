@@ -793,6 +793,9 @@
   --ledger-bot-avatar-fg: #ffffff;
   --ledger-bot-avatar-bg: var(--clyso-olive);
   --avatar-square-radius: 28%;
+  /* A group's avatars overlap, each ringed in the app's ground. */
+  --avatar-group-ring: var(--bg);
+  --avatar-group-ring-w: 2px;
   --avatar-hover-ring: 0 0 0 2px var(--line);
   --avatar-focus-ring: var(--ring-out);
   /* Yes/no indicator: the word carries it, the icon's colour reinforces. */

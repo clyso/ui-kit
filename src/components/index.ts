@@ -87,3 +87,4 @@ export { default as CEllipsis } from './CEllipsis/CEllipsis.vue';
 export { default as CCopyButton } from './CCopyButton/CCopyButton.vue';
 export { default as CBooleanIndicator } from './CBooleanIndicator/CBooleanIndicator.vue';
 export { default as CAvatar } from './CAvatar/CAvatar.vue';
+export { default as CAvatarGroup } from './CAvatarGroup/CAvatarGroup.vue';

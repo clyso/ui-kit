@@ -10,3 +10,15 @@ export type AvatarSize = (typeof AVATAR_SIZES)[number];
 export const AVATAR_SHAPES = ['circle', 'square'] as const;
 
 export type AvatarShape = (typeof AVATAR_SHAPES)[number];
+
+/** One person (or bot) in an avatar group. */
+export interface AvatarGroupItem {
+  /** Their name: the letters come from it, and the tooltip of `+N` lists it. */
+  name: string;
+  /** A picture; the letters show while it loads and if it fails. */
+  src?: string;
+  /** The letters, in place of those taken from `name`. */
+  initials?: string;
+  /** Their own shape: a bot square among people. */
+  shape?: AvatarShape;
+}

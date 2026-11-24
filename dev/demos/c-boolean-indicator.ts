@@ -25,12 +25,16 @@ export const cBooleanIndicatorDemo: ComponentDemo = {
       description:
         '`labels` for what the value means or for another language. `sm` in a table row.',
       items: [
-        { props: { value: true, labels: { yes: 'On', no: 'Off' } } },
+        {
+          props: { value: true, labels: { yes: 'On', no: 'Off' } },
+          label: 'on / off',
+        },
         {
           props: {
             value: false,
             labels: { yes: 'Ja', no: 'Nein', unknown: 'Unbekannt' },
           },
+          label: 'German',
         },
         { props: { value: true, size: 'sm' }, label: 'sm' },
       ],
