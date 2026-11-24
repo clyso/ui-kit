@@ -22,6 +22,7 @@
 <template>
   <div class="form-states">
     <CSegmented
+      block
       v-model="state"
       label="State of the form"
       :options="[

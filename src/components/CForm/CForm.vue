@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Model extends object">
   import {
     computed,
     nextTick,
@@ -8,6 +8,7 @@
     ref,
     toRaw,
     useSlots,
+    warn,
     watch,
   } from 'vue';
   import { provideFormState } from '../../composables/useFormState';
@@ -24,69 +25,74 @@
     FORM_INJECTION_KEY,
     cloneValue,
     getPath,
+    hasPath,
     runRules,
     type FormItemEntry,
   } from './formContext';
 
-  interface Props {
-    /**
-     * The values the fields edit, as one `reactive` object: each
-     * `CField` reads its value at its `name`. `reset()` puts back what it
-     * held when the form was set up, or when another object replaced it
-     * (the record loaded again).
-     */
-    model: object;
+  const props = withDefaults(
+    defineProps<{
+      /**
+       * The values the fields edit, as one `reactive` object. The form does
+       * not bind them: each control keeps its own `v-model="model.bucket"`,
+       * and the `CField` around it with `name="bucket"` tells the form which
+       * value to check there. `reset()` puts back what the model held when
+       * the form was set up; after loading a record, `reset(record)`.
+       */
+      model: Model;
 
-    /**
-     * The checks, by the `name` of the field: `{ bucket: [{ required: true },
-     * { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. A field's own `rules`
-     * run after these. Only the fields on screen are checked.
-     */
-    rules?: FormRules;
+      /**
+       * The checks, by the `name` of the field: `{ bucket: [{ required: true },
+       * { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as
+       * `FormRules<typeof model>`, a misspelt name is an error. A field's own
+       * `rules` run after these. Only the fields on screen are checked: a rule
+       * with no `CField` of its name checks nothing.
+       */
+      rules?: NoInfer<FormRules<Model>>;
 
-    /**
-     * When a field is first checked: `submit` (nothing turns red before the
-     * first submit), `blur` (from the first time the field is left) or
-     * `change` (from the first change). After a submit, each change and
-     * blur checks the field again.
-     */
-    validateOn?: FormValidateOn;
+      /**
+       * When a field is first checked: `submit` (nothing turns red before the
+       * first submit), `blur` (from the first time the field is left) or
+       * `change` (from the first change). After a submit, each change and
+       * blur checks the field again.
+       */
+      validateOn?: FormValidateOn;
 
-    /**
-     * Every control and button in the form is disabled, however deep, and
-     * it cannot be sent: while it is saved, or for a user who may not change
-     * it. The form wins over a control's own `disabled="false"`. A modal, a
-     * drawer or a popover written inside is drawn apart from the form and
-     * keeps its own state.
-     */
-    disabled?: boolean;
+      /**
+       * Every control and button in the form is disabled, however deep, and
+       * it cannot be sent: while it is saved, or for a user who may not change
+       * it. The form wins over a control's own `disabled="false"`. A modal, a
+       * drawer or a popover written inside is drawn apart from the form and
+       * keeps its own state.
+       */
+      disabled?: boolean;
 
-    /**
-     * Every control shows its value, stays focusable but takes no change,
-     * and the form cannot be sent (its `type="submit"` buttons are off): a
-     * settings page before Edit is pressed. As with `disabled`, a modal, a
-     * drawer or a popover inside keeps its own state.
-     */
-    readonly?: boolean;
+      /**
+       * Every control shows its value, stays focusable but takes no change,
+       * and the form cannot be sent (its `type="submit"` buttons are off): a
+       * settings page before Edit is pressed. As with `disabled`, a modal, a
+       * drawer or a popover inside keeps its own state.
+       */
+      readonly?: boolean;
 
-    /** The messages of the built-in checks, for another language. */
-    labels?: Partial<FormLabels>;
-  }
-
-  const props = withDefaults(defineProps<Props>(), {
-    rules: () => ({}),
-    validateOn: 'submit',
-    disabled: false,
-    readonly: false,
-    labels: undefined,
-  });
+      /** The messages of the built-in checks, for another language. */
+      labels?: Partial<FormLabels>;
+    }>(),
+    {
+      rules: () => ({}),
+      validateOn: 'submit',
+      disabled: false,
+      readonly: false,
+      labels: undefined,
+    },
+  );
 
   const emit = defineEmits<{
     /**
      * Sent and every check passed (Enter in a field, or a `type="submit"`
      * button): the model, to save.
      */
-    submit: [model: object];
+    submit: [model: Model];
     /**
      * Sent with a check failing: the messages by name. The first wrong field
      * already has the focus.
@@ -153,7 +159,9 @@
   }
 
   function rulesOf(name: string, own: FormRule[]): FormRule[] {
-    return [...asList(props.rules[name]), ...own];
+    const all = props.rules as Record<string, FormRule | FormRule[]>;
+
+    return [...asList(all[name]), ...own];
   }
 
   function itemOf(name: string): FormItemEntry | undefined {
@@ -208,10 +216,32 @@
    * messages; from then on each change checks its field again. Resolves
    * whether all passed.
    */
+  // Each misspelt name is told once, not on every submit.
+  const told = new Set<string>();
+
+  // A name the model does not have checks `undefined`: "required" on a
+  // field that is filled in. Asked at the check, not at set-up, so a
+  // record loaded into the model in the meantime counts.
+  function warnUnknownNames(names: string[]): void {
+    for (const name of names) {
+      if (told.has(name) || hasPath(props.model, name)) {
+        continue;
+      }
+
+      told.add(name);
+      warn(
+        `CForm: the model has no "${name}", so the field or rule of that name checks an empty value. Check the spelling, or start "${name}" in the model.`,
+      );
+    }
+  }
+
   async function validate(names?: string[]): Promise<boolean> {
     if (!names) {
       submitted.value = true;
     }
+
+    // Vue's `warn` says nothing in a production build.
+    warnUnknownNames([...fieldNames(), ...Object.keys(props.rules)]);
 
     const results = await Promise.all((names ?? fieldNames()).map(check));
 
@@ -241,9 +271,15 @@
 
   /**
    * Puts back the values the model held when the form was set up, and
-   * clears every message: the form is as if never sent.
+   * clears every message: the form is as if never sent. Given `values` (a
+   * record just loaded), puts those in instead and keeps them as what a
+   * later reset goes back to.
    */
-  function reset(): void {
+  function reset(values?: Model): void {
+    if (values) {
+      initial = cloneValue({ ...toRaw(values) }) as Record<string, unknown>;
+    }
+
     const target = model();
 
     for (const key of Object.keys(target)) {
@@ -437,8 +473,9 @@
     /** Checks one field and shows its message. Resolves whether it passed. */
     validateField,
     /**
-     * Puts back the values the model held when the form was set up (or was
-     * last replaced), and clears every message.
+     * Puts back the values the model held when the form was set up, and
+     * clears every message. Given `values` (the record just loaded), puts
+     * those in the model and makes them what a later reset goes back to.
      */
     reset,
     /**
@@ -460,7 +497,7 @@
     novalidate
     :aria-busy="validating || undefined"
     @submit.prevent="onSubmit"
-    @reset.prevent="reset"
+    @reset.prevent="reset()"
   >
     <!-- A disabled fieldset disables every native control and button in
          it, however deep, the Submit button too. -->

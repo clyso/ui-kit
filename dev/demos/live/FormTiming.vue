@@ -6,11 +6,12 @@
     CField,
     CInput,
     CSegmented,
+    type FormExpose,
     type FormValidateOn,
   } from '../../../src';
 
   const validateOn = ref<FormValidateOn>('submit');
-  const form = ref<InstanceType<typeof CForm> | null>(null);
+  const form = ref<FormExpose | null>(null);
   const model = reactive({ cluster: '', endpoint: '' });
 
   const rules = {
@@ -34,6 +35,7 @@
 <template>
   <div class="form-timing">
     <CSegmented
+      block
       :model-value="validateOn"
       label="When the checks start"
       :options="[

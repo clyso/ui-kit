@@ -6,6 +6,7 @@
     CField,
     CInput,
     CSelect,
+    useToast,
     type FormRules,
   } from '../../../src';
   import { CITIES } from '../select-data';
@@ -15,19 +16,34 @@
   defineOptions({ inheritAttrs: false });
   defineProps<{ text?: string }>();
 
-  const model = reactive({ bucket: '', region: null });
+  interface Bucket {
+    bucket: string;
+    region: string | null;
+  }
 
-  const rules: FormRules = {
+  const model = reactive<Bucket>({ bucket: '', region: null });
+
+  const rules: FormRules<Bucket> = {
     bucket: [
       { required: true },
       { pattern: /^[a-z0-9-]+$/, message: 'Lowercase, digits and hyphens.' },
     ],
     region: { required: true },
   };
+
+  // Comes only when every check passes.
+  const toast = useToast();
+
+  function save(bucket: Bucket): void {
+    toast.success({ title: 'Bucket created', description: bucket.bucket });
+  }
 </script>
 
 <template>
-  <CForm v-bind="{ ...$attrs, model, rules }">
+  <CForm
+    v-bind="{ ...$attrs, model, rules }"
+    @submit="save"
+  >
     <CField
       name="bucket"
       label="Bucket name"

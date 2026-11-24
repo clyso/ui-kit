@@ -1,4 +1,4 @@
-import type { ComputedRef, InjectionKey } from 'vue';
+import { type ComputedRef, type InjectionKey, warn } from 'vue';
 import type { FormLabels, FormRule } from '../../types/form';
 
 /** One `CField` with a `name`, as the form knows it. */
@@ -71,6 +71,21 @@ export function getPath(model: unknown, path: string): unknown {
   }
 
   return value;
+}
+
+/** Whether the model has the dotted path, even holding `null`. */
+export function hasPath(model: unknown, path: string): boolean {
+  let value = model;
+
+  for (const key of segments(path)) {
+    if (value === null || typeof value !== 'object' || !(key in value)) {
+      return false;
+    }
+
+    value = (value as Record<string, unknown>)[key];
+  }
+
+  return true;
 }
 
 /** A copy of plain objects and arrays; anything else kept as it is. */
@@ -158,9 +173,15 @@ async function runRule(
   try {
     result = await rule.validator(value, model);
   } catch (error) {
-    return error instanceof Error && error.message
-      ? error.message
-      : (rule.message ?? labels.invalid);
+    // A check that broke (the server is down) is no word for the user:
+    // the field fails with the rule's message, the error goes to the
+    // console for the developer.
+    warn(
+      'CForm: a validator threw; the field shows its rule’s message.',
+      error,
+    );
+
+    return rule.message ?? labels.invalid;
   }
 
   if (typeof result === 'string' && result !== '') {

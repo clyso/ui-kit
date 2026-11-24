@@ -36,7 +36,7 @@
       : undefined;
   }
 
-  const rules: FormRules = {
+  const rules: FormRules<typeof model> = {
     bucket: [
       { required: true, message: 'Give the bucket a name.' },
       { min: 3, max: 63 },

@@ -1,7 +1,11 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, reactive, ref } from 'vue';
-import type { FormRules, FormValidateOn } from '../../../types/form';
+import type {
+  FormExpose,
+  FormRules,
+  FormValidateOn,
+} from '../../../types/form';
 import CButton from '../../CButton/CButton.vue';
 import CField from '../../CField/CField.vue';
 import CInput from '../../CInput/CInput.vue';
@@ -22,7 +26,7 @@ function setup(options: Setup = {}) {
   const model = reactive(
     options.model ?? { bucket: '', region: 'eu', quota: 10 },
   );
-  const form = ref<InstanceType<typeof CForm> | null>(null);
+  const form = ref<FormExpose | null>(null);
 
   const Host = defineComponent({
     setup() {
@@ -127,7 +131,9 @@ describe('CForm', () => {
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(wrapper.findComponent(CForm).emitted('invalid')?.[0]?.[0]).toEqual({
+    expect(
+      wrapper.findComponent({ name: 'CForm' }).emitted('invalid')?.[0]?.[0],
+    ).toEqual({
       bucket: 'Bucket name is required.',
     });
 
@@ -234,7 +240,9 @@ describe('CForm', () => {
     expect(model.bucket).toBe('');
     expect(wrapper.text()).not.toContain('Lowercase only.');
     expect(wrapper.text()).not.toContain('required');
-    expect(wrapper.findComponent(CForm).emitted('reset')).toBeTruthy();
+    expect(
+      wrapper.findComponent({ name: 'CForm' }).emitted('reset'),
+    ).toBeTruthy();
   });
 
   it('clearValidate takes messages away without changing a value', async () => {
@@ -322,5 +330,67 @@ describe('CForm', () => {
     await flushPromises();
     expect(wrapper.text()).toContain('Server said no.');
     expect(wrapper.text()).not.toContain('Name is required.');
+  });
+
+  it('reset(values) puts a loaded record in and keeps it for the next reset', async () => {
+    const { wrapper, model, form } = setup();
+
+    form.value?.reset({ bucket: 'loaded', region: 'us', quota: 50 });
+    await flushPromises();
+    expect(model).toEqual({ bucket: 'loaded', region: 'us', quota: 50 });
+
+    model.bucket = 'edited';
+    await wrapper.find('form').trigger('reset');
+    await flushPromises();
+    expect(model.bucket).toBe('loaded');
+  });
+
+  it('a Reset button resets, not to the event', async () => {
+    const { wrapper, model } = setup();
+
+    model.bucket = 'edited';
+    await wrapper.find('button[type="reset"]').trigger('click');
+    await flushPromises();
+    expect(model.bucket).toBe('');
+  });
+
+  it('a validator that throws shows the rule’s message, not the error', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { wrapper } = setup({
+      model: { bucket: 'logs', region: 'eu', quota: 10 },
+      rules: {
+        bucket: {
+          validator: () => {
+            throw new TypeError('Failed to fetch');
+          },
+          message: 'Could not check the name.',
+        },
+      },
+    });
+
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.text()).toContain('Could not check the name.');
+    expect(wrapper.text()).not.toContain('Failed to fetch');
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('warns once about a name the model does not have', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { wrapper } = setup({
+      model: { bucket: 'x', region: 'eu', quota: 10 },
+      rules: { buket: { required: true } },
+    });
+
+    await wrapper.find('form').trigger('submit');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    const calls = warn.mock.calls.filter(([text]) =>
+      String(text).includes('the model has no "buket"'),
+    );
+
+    expect(calls).toHaveLength(1);
+    warn.mockRestore();
   });
 });

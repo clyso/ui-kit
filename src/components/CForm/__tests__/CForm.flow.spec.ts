@@ -9,7 +9,7 @@ import {
   shallowRef,
   type VNode,
 } from 'vue';
-import type { FormValidateOn } from '../../../types/form';
+import type { FormExpose, FormValidateOn } from '../../../types/form';
 import CButton from '../../CButton/CButton.vue';
 import CCheckbox from '../../CCheckbox/CCheckbox.vue';
 import CField from '../../CField/CField.vue';
@@ -84,7 +84,7 @@ describe('CForm checks over time', () => {
     let answer: (value: string | undefined) => void = () => {};
     const model = reactive({ bucket: 'logs' });
     const onSubmit = vi.fn();
-    const form = ref<InstanceType<typeof CForm> | null>(null);
+    const form = ref<FormExpose | null>(null);
     const wrapper = mount(
       defineComponent({
         setup: () => () =>
@@ -120,7 +120,7 @@ describe('CForm checks over time', () => {
     'shows nothing after a reset with validateOn=%s',
     async (validateOn) => {
       const model = reactive({ bucket: '' });
-      const form = ref<InstanceType<typeof CForm> | null>(null);
+      const form = ref<FormExpose | null>(null);
       const wrapper = mount(
         defineComponent({
           setup: () => () =>
@@ -219,7 +219,7 @@ describe('CForm checks over time', () => {
 
   it('resets to the values of a model that replaced the first', async () => {
     const model = shallowRef<Record<string, unknown>>({ bucket: 'old' });
-    const form = ref<InstanceType<typeof CForm> | null>(null);
+    const form = ref<FormExpose | null>(null);
 
     mount(
       defineComponent({
@@ -353,7 +353,7 @@ describe('CForm disabled and read-only reach every control', () => {
 
     expect(changes).not.toHaveBeenCalled();
     expect(tags.attributes('readonly')).toBeDefined();
-    expect(wrapper.find('.c-tag-input__remove').exists()).toBe(false);
+    expect(wrapper.find('.c-token__remove').exists()).toBe(false);
   });
 
   it('stops at a modal written inside the form', async () => {

@@ -19,7 +19,7 @@
 // without the index being regenerated fails before the push, the same way
 // `tokens:check` guards the vendored token copy. Nothing regenerates the file
 // silently: a stale index is a visible failure, not a surprise rewrite.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -474,6 +474,14 @@ const sections = componentFiles.map(({ name, path }) => {
     }
   });
   const lines = [`## ${name}`, ''];
+
+  // How the parts fit together, where a table of props cannot say it: a
+  // `usage.md` beside the component.
+  const usage = resolve(dirname(path), 'usage.md');
+
+  if (existsSync(usage)) {
+    lines.push(readFileSync(usage, 'utf8').trim(), '');
+  }
 
   // `global: true` is every inherited HTML attribute — hundreds of them, and
   // none of them ours.
