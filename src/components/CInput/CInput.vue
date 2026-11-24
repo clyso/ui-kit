@@ -460,8 +460,8 @@
 
   /* Glyphs side by side at the end (spinner or clear, then reveal) touch:
      each is already a 24 px target, so the inset between them would read as
-     a gap. */
-  .c-input__affix--end + .c-input__affix--end {
+     a gap. A text suffix (a unit) is not a target and keeps the inset. */
+  .c-input__affix--end:not(.c-input__affix--text) + .c-input__affix--end {
     margin-left: calc(-1 * var(--inp-affix-inset));
   }
 
