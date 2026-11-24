@@ -5,13 +5,9 @@
   const retries = ref(3);
   const scrub = ref<[number, number]>([1, 5]);
 
-  const hours: Record<number, string> = {
-    0: '00:00',
-    6: '06:00',
-    12: '12:00',
-    18: '18:00',
-    24: '24:00',
-  };
+  // One way to read an hour, for the marks, the label and a screen reader.
+  const hour = (h: number): string => `${String(h).padStart(2, '0')}:00`;
+  const hours = Object.fromEntries([0, 6, 12, 18, 24].map((h) => [h, hour(h)]));
 </script>
 
 <template>
@@ -28,7 +24,7 @@
     </CField>
 
     <CField
-      :label="`Scrub window, Frankfurt · ${hours[scrub[0]] ?? `${scrub[0]}:00`}–${hours[scrub[1]] ?? `${scrub[1]}:00`}`"
+      :label="`Scrub window, Frankfurt · ${hour(scrub[0])}–${hour(scrub[1])}`"
       hint="Marks name the values that matter instead of the two ends."
     >
       <CSlider
@@ -36,7 +32,7 @@
         range
         :max="24"
         :marks="hours"
-        :format="(h) => `${h}:00`"
+        :format="hour"
       />
     </CField>
   </div>

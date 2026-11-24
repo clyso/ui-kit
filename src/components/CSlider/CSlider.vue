@@ -583,12 +583,15 @@
     }
   }
 
+  /* Half a thumb in from each side: a thumb at either end stays inside
+     the field's width instead of hanging over its edge, as Ant's does. */
   .c-slider__body {
     display: flex;
     flex: 1;
     flex-direction: column;
     gap: var(--d-field-gap);
     min-width: 0;
+    padding-inline: calc(var(--_thumb) / 2);
   }
 
   .c-slider__track {

@@ -1,5 +1,8 @@
 import { CSlider } from '../../src';
 import SliderBasic from './live/SliderBasic.vue';
+import SliderChange from './live/SliderChange.vue';
+import sliderChangeSource from './live/SliderChange.vue?raw';
+import SliderScene from './live/SliderScene.vue';
 import sliderBasicSource from './live/SliderBasic.vue?raw';
 import SliderExact from './live/SliderExact.vue';
 import sliderExactSource from './live/SliderExact.vue?raw';
@@ -14,6 +17,14 @@ export const cSliderDemo: ComponentDemo = {
   summary:
     'A value picked roughly, in one gesture: a level, a share, a band. One thumb, or two with `range`. Each thumb is its own tab stop: arrows step, [[shift]] or [[pageup]] / [[pagedown]] by ten, [[home]] and [[end]] to the ends; a press on the track moves the nearer thumb. Anything known exactly (a port, a byte count) is a `CInputNumber`.',
   component: CSlider,
+  scene: SliderScene,
+  playgroundModelShape: ({ range, modelValue, min }) => {
+    if (range && typeof modelValue === 'number') {
+      return [typeof min === 'number' ? min : 0, modelValue];
+    }
+
+    return !range && Array.isArray(modelValue) ? modelValue[1] : undefined;
+  },
   playgroundProps: { modelValue: 40, label: 'Share' },
   playgroundStyle: 'width: min(420px, 100%)',
   examples: [
@@ -36,6 +47,13 @@ export const cSliderDemo: ComponentDemo = {
       description:
         "Where both roughly and exactly matter, the `#end` slot puts a `CInputNumber` on the track's line, bound to the same value.",
       live: { component: SliderExact, source: sliderExactSource },
+      items: [],
+    },
+    {
+      title: 'Save when let go',
+      description:
+        '`v-model` follows the thumb on every move of a drag, so the label keeps up. `change` comes once, when the thumb is let go or a key has moved it: save there, not on every move. A `step` of 0.1 stays clean (no 0.30000000000000004).',
+      live: { component: SliderChange, source: sliderChangeSource },
       items: [],
     },
     {

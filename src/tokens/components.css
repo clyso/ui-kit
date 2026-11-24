@@ -889,8 +889,9 @@
   --slider-rail-radius: 2px;
   --slider-rail-bg: var(--track-bg);
   --slider-rail-ring: none;
-  --slider-fill: var(--clyso-olive);
-  --slider-thumb-bg: var(--clyso-olive);
+  /* The accent, as the DS draws it: lime on dark, the slate on light. */
+  --slider-fill: var(--accent);
+  --slider-thumb-bg: var(--accent);
   --slider-thumb-radius: 50%;
   --slider-thumb-ring: 0 0 0 0 transparent;
   /* Hover and focus are one halo at two strengths: a border on a 14 px
