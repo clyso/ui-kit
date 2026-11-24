@@ -901,7 +901,7 @@
   /* Hover and focus are one halo at two strengths: a border on a 14 px
      thumb reads as a change of size, not of state. */
   --slider-hover-ring: 0 0 0 var(--slider-hover-halo)
-    color-mix(in oklab, var(--clyso-olive) 24%, transparent);
+    color-mix(in oklab, var(--accent) 24%, transparent);
   --slider-error: var(--error);
   --slider-invalid-fill: var(--slider-error);
   --slider-invalid-thumb-bg: var(--slider-error);
@@ -1464,7 +1464,11 @@ body.color-scheme-dark,
   /* Dark tooltip: light, as the DS inverts it, but its bone mixed with
      30% navy-600, a cool blue-grey of the dark theme instead of a white
      flash; navy-900 text on it is about 9 : 1. */
-  --tooltip-bg: color-mix(in srgb, var(--clyso-bone) 70%, var(--clyso-navy-600));
+  --tooltip-bg: color-mix(
+    in srgb,
+    var(--clyso-bone) 70%,
+    var(--clyso-navy-600)
+  );
   --tooltip-fg: var(--clyso-navy-900);
   --tooltip-shadow: var(--shadow-md);
 
