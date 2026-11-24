@@ -1,6 +1,9 @@
 <script setup lang="ts">
-  import { useSlots, type VNode } from 'vue';
+  import { computed, useSlots, type VNode } from 'vue';
   import { hasContent } from '../../helpers/slots';
+  import type { RouteTo } from '../../types/route';
+  import CSkeleton from '../CSkeleton/CSkeleton.vue';
+  import ItemLink from '../link/ItemLink.vue';
 
   interface Props {
     /**
@@ -23,15 +26,39 @@
 
     /** The content runs to the card's edges, with no padding: a table. */
     flush?: boolean;
+
+    /** `md`; `sm` a lower strip and less padding, for a dense dashboard. */
+    size?: 'md' | 'sm';
+
+    /**
+     * The whole card leads to a page of the app (vue-router): its frame
+     * firms and it lifts on hover, and it takes the focus. Nothing inside it
+     * may be a control then.
+     */
+    to?: RouteTo;
+
+    /** The whole card is a link to an address, as `to` outside the app. */
+    href?: string;
+
+    /** The content is on its way: skeleton lines in its place. */
+    loading?: boolean;
   }
 
-  withDefaults(defineProps<Props>(), {
+  const props = withDefaults(defineProps<Props>(), {
     variant: 'strip',
     title: undefined,
     meta: undefined,
     description: undefined,
     flush: false,
+    size: 'md',
+    to: undefined,
+    href: undefined,
+    loading: false,
   });
+
+  const isLink = computed(
+    () => props.to !== undefined || props.href !== undefined,
+  );
 
   defineSlots<{
     /** The payload: a table, a list, a chart, a row of facts. */
@@ -42,19 +69,29 @@
     extra?: () => unknown;
     /** The description with markup of its own: a name in code, a link. */
     description?: () => unknown;
+    /** Under the content, behind a rule: actions, a "View all", a last-checked note. */
+    footer?: () => unknown;
   }>();
 
   const slots = useSlots();
 
   // Slots are not reactive: asked on every render.
-  const has = (name: 'default' | 'title' | 'extra' | 'description') =>
-    hasContent(slots[name]?.() as VNode[] | undefined);
+  const has = (
+    name: 'default' | 'title' | 'extra' | 'description' | 'footer',
+  ) => hasContent(slots[name]?.() as VNode[] | undefined);
 </script>
 
 <template>
-  <div
+  <ItemLink
+    :to="to"
+    :href="href"
     class="c-card"
-    :class="`c-card--${variant}`"
+    :class="[
+      `c-card--${variant}`,
+      `c-card--${size}`,
+      { 'c-card--link': isLink },
+    ]"
+    :aria-busy="loading || undefined"
   >
     <div
       v-if="title || meta || has('title') || has('extra')"
@@ -89,24 +126,104 @@
     </div>
 
     <div
-      v-if="has('default')"
+      v-if="loading || has('default')"
       class="c-card__content"
-      :class="{ 'c-card__content--flush': flush }"
+      :class="{ 'c-card__content--flush': flush && !loading }"
     >
-      <slot></slot>
+      <CSkeleton
+        v-if="loading"
+        :repeat="3"
+      />
+      <slot v-else></slot>
     </div>
-  </div>
+
+    <div
+      v-if="has('footer')"
+      class="c-card__footer"
+    >
+      <slot name="footer"></slot>
+    </div>
+  </ItemLink>
 </template>
 
 <style scoped>
   .c-card {
+    --_head-h: var(--card-head-h);
+    --_px: var(--card-px);
+    --_pad: var(--card-pad);
+
+    display: block;
     box-sizing: border-box;
     min-width: 0;
     font-family: var(--font-sans);
     color: var(--card-fg);
+    text-decoration: none;
     background: var(--card-surface);
     border: var(--card-frame);
     border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    transition:
+      border-color var(--dur-base) var(--ease-precise),
+      box-shadow var(--dur-base) var(--ease-precise),
+      transform var(--dur-base) var(--ease-precise);
+  }
+
+  .c-card--sm {
+    --_head-h: var(--card-head-h-sm);
+    --_px: var(--card-px-sm);
+    --_pad: var(--card-pad-sm);
+  }
+
+  /* A card that leads somewhere: its frame firms and it lifts on hover. */
+  .c-card--link {
+    cursor: pointer;
+  }
+
+  .c-card--link:hover {
+    border-color: var(--card-frame-hover);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-1px);
+  }
+
+  .c-card--link:active {
+    box-shadow: var(--card-shadow);
+    transform: none;
+  }
+
+  .c-card--link:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-out);
+  }
+
+  /* Under the content, behind the card's own rule: as tall as the strip
+     whatever it holds, its words as quiet as the head's meta, and at the
+     card's foot, so the feet of cards side by side line up. */
+  .c-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    box-sizing: border-box;
+    min-height: var(--_head-h);
+    padding: 0 var(--_px);
+    margin-top: auto;
+    font-size: 12px;
+    color: var(--card-meta-fg);
+    border-top: var(--card-frame);
+  }
+
+  .c-card--plain > .c-card__footer {
+    margin: var(--_pad) calc(-1 * var(--_pad)) calc(-1 * var(--_pad));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-card {
+      transition: none;
+    }
+
+    .c-card--link:hover {
+      transform: none;
+    }
   }
 
   .c-card__head {
@@ -162,8 +279,8 @@
 
   .c-card--strip > .c-card__head {
     box-sizing: border-box;
-    min-height: var(--card-head-h);
-    padding: 0 var(--card-px);
+    min-height: var(--_head-h);
+    padding: 0 var(--_px);
     border-bottom: var(--card-frame);
   }
 
@@ -183,12 +300,12 @@
   }
 
   .c-card--strip > .c-card__description {
-    padding: 14px var(--card-px) 0;
+    padding: 14px var(--_px) 0;
   }
 
   .c-card--strip > .c-card__content {
     min-width: 0;
-    padding: var(--card-px);
+    padding: var(--_px);
   }
 
   .c-card--strip > .c-card__content--flush {
@@ -198,7 +315,7 @@
   /* ── Plain: docs and marketing ── */
 
   .c-card--plain {
-    padding: var(--card-pad);
+    padding: var(--_pad);
   }
 
   .c-card--plain > .c-card__head {
@@ -228,8 +345,8 @@
   }
 
   .c-card--plain > .c-card__content--flush {
-    margin-right: calc(-1 * var(--card-pad));
-    margin-bottom: calc(-1 * var(--card-pad));
-    margin-left: calc(-1 * var(--card-pad));
+    margin-right: calc(-1 * var(--_pad));
+    margin-bottom: calc(-1 * var(--_pad));
+    margin-left: calc(-1 * var(--_pad));
   }
 </style>

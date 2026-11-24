@@ -10,7 +10,7 @@ import type { ComponentDemo } from '../types';
 export const cStatCardDemo: ComponentDemo = {
   name: 'CStatCard',
   summary:
-    'One number that matters, in a card: what it is, the number, how it moved. The number is set as Ant’s `Statistic`, naive-ui’s `NStatistic` and Element’s `el-statistic` set theirs — `label`, `value`, `precision`, `unit` after it, `loading` — in the design system’s card. One number a card: a second number is a second card.',
+    'One number that matters, in a card: a dashboard’s headline figure. Give it a `label`, a `value` (grouped and rounded to `precision`) and its `unit`; `delta` with `trend` and `sentiment` says how it moved, `footnote` against what. `type` colours a state worth looking at, `to` makes the card a link, `loading` waits for the number. One number a card: a second number is a second card.',
   component: CStatCard,
   playgroundProps: {
     label: 'Replication lag',

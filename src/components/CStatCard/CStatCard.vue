@@ -1,16 +1,11 @@
 <script setup lang="ts">
-  import {
-    computed,
-    provide,
-    resolveComponent,
-    useSlots,
-    warn,
-    type FunctionalComponent,
-  } from 'vue';
-  import { firstNode, hasContent } from '../../helpers/slots';
+  import { computed, provide, useSlots } from 'vue';
+  import { hasContent } from '../../helpers/slots';
   import type { RouteTo } from '../../types/route';
   import CIcon from '../CIcon/CIcon.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
+  // A link through the kit's one link part: a RouterLink for `to`.
+  import ItemLink from '../link/ItemLink.vue';
   import { STAT_CARD_TYPE_KEY } from './context';
 
   interface Props {
@@ -129,121 +124,86 @@
       maximumFractionDigits: digits.value ?? 20,
     });
   });
-
-  // ── A card that is a link ──
-
-  const NoRouterLink: FunctionalComponent = (_, { slots: linkSlots }) =>
-    firstNode(linkSlots.default?.({}));
-
-  const routerLink = computed(() => {
-    if (props.to === undefined) {
-      return null;
-    }
-
-    const resolved = resolveComponent('RouterLink');
-
-    if (typeof resolved === 'string') {
-      warn(
-        'CStatCard: `to` needs vue-router installed; drawn as a plain link.',
-      );
-
-      return null;
-    }
-
-    return resolved;
-  });
-
-  const plainHref = computed(() =>
-    typeof props.to === 'string' ? props.to : undefined,
-  );
 </script>
 
 <template>
-  <component
-    :is="routerLink ?? NoRouterLink"
-    v-slot="{ href, navigate }"
-    v-bind="routerLink ? { to, custom: true } : {}"
+  <ItemLink
+    :to="to"
+    class="c-stat-card"
+    :class="[
+      `c-stat-card--${size}`,
+      `c-stat-card--${type}`,
+      {
+        'c-stat-card--link': to !== undefined,
+        'c-stat-card--empty': !loading && isEmpty,
+        'c-stat-card--stale': stale,
+      },
+    ]"
+    :aria-busy="loading || undefined"
   >
-    <component
-      :is="to !== undefined ? 'a' : 'div'"
-      class="c-stat-card"
-      :class="[
-        `c-stat-card--${size}`,
-        `c-stat-card--${type}`,
-        {
-          'c-stat-card--link': to !== undefined,
-          'c-stat-card--empty': !loading && isEmpty,
-          'c-stat-card--stale': stale,
-        },
-      ]"
-      :href="to !== undefined ? (href ?? plainHref) : undefined"
-      :aria-busy="loading || undefined"
-      @click="navigate?.($event)"
+    <span class="c-stat-card__label">
+      <slot name="label">{{ label }}</slot>
+    </span>
+
+    <span class="c-stat-card__value">
+      <CSkeleton
+        v-if="loading"
+        type="text"
+        width="5ch"
+      />
+      <template v-else-if="isEmpty">—</template>
+      <template v-else>
+        {{ shownValue
+        }}<span
+          v-if="unit"
+          class="c-stat-card__unit"
+          >{{ unit }}</span
+        >
+      </template>
+    </span>
+
+    <span
+      v-if="has('chart') && size !== 'sm' && !loading"
+      class="c-stat-card__chart"
     >
-      <span class="c-stat-card__label">
-        <slot name="label">{{ label }}</slot>
-      </span>
+      <slot name="chart"></slot>
+    </span>
 
-      <span class="c-stat-card__value">
-        <CSkeleton
-          v-if="loading"
-          type="text"
-          width="5ch"
-        />
-        <template v-else-if="isEmpty">—</template>
-        <template v-else>
-          {{ shownValue
-          }}<span
-            v-if="unit"
-            class="c-stat-card__unit"
-            >{{ unit }}</span
-          >
-        </template>
-      </span>
-
+    <span
+      v-if="!loading && (delta || footnote || stale || has('footer'))"
+      class="c-stat-card__foot"
+    >
       <span
-        v-if="has('chart') && size !== 'sm' && !loading"
-        class="c-stat-card__chart"
+        v-if="stale"
+        class="c-stat-card__stale"
+        >{{ stale }}</span
       >
-        <slot name="chart"></slot>
-      </span>
-
       <span
-        v-if="!loading && (delta || footnote || stale || has('footer'))"
-        class="c-stat-card__foot"
+        v-if="delta"
+        class="c-stat-card__delta"
+        :class="[
+          trend && `c-stat-card__delta--${trend}`,
+          sentiment && `c-stat-card__delta--${sentiment}`,
+        ]"
+        >{{ delta }}</span
       >
+      <slot name="footer">
         <span
-          v-if="stale"
-          class="c-stat-card__stale"
-          >{{ stale }}</span
+          v-if="footnote"
+          class="c-stat-card__footnote"
+          >{{ footnote }}</span
         >
-        <span
-          v-if="delta"
-          class="c-stat-card__delta"
-          :class="[
-            trend && `c-stat-card__delta--${trend}`,
-            sentiment && `c-stat-card__delta--${sentiment}`,
-          ]"
-          >{{ delta }}</span
-        >
-        <slot name="footer">
-          <span
-            v-if="footnote"
-            class="c-stat-card__footnote"
-            >{{ footnote }}</span
-          >
-        </slot>
-      </span>
+      </slot>
+    </span>
 
-      <span
-        v-if="to !== undefined"
-        class="c-stat-card__go"
-        aria-hidden="true"
-      >
-        <CIcon name="arrow-right" />
-      </span>
-    </component>
-  </component>
+    <span
+      v-if="to !== undefined"
+      class="c-stat-card__go"
+      aria-hidden="true"
+    >
+      <CIcon name="arrow-right" />
+    </span>
+  </ItemLink>
 </template>
 
 <style scoped>
@@ -479,7 +439,8 @@
   .c-stat-card--link:hover {
     border-color: var(--stat-frame-hover);
     box-shadow: var(--stat-shadow-hover);
-    transform: var(--stat-lift, translateY(-3px));
+    /* A pixel: the card answers the pointer without jumping. */
+    transform: var(--stat-lift, translateY(-1px));
   }
 
   /* The rail keeps its colour; only high contrast lights it. */
@@ -499,8 +460,9 @@
     animation: c-stat-go 240ms var(--ease-precise);
   }
 
+  /* Pressed, it settles back to rest: no sinking in. */
   .c-stat-card--link:active {
-    box-shadow: var(--stat-shadow-press, none);
+    box-shadow: var(--stat-shadow);
     transform: none;
   }
 

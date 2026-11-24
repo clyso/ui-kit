@@ -238,6 +238,9 @@
   --card-head-h: 44px;
   --card-px: 16px;
   --card-pad: 18px;
+  --card-head-h-sm: 36px;
+  --card-px-sm: 12px;
+  --card-pad-sm: 14px;
 
   /* ── Tag ── a pill of small capitals; colours come from the palette in
      the component, so they follow every theme scope. */
@@ -604,7 +607,6 @@
   --stat-shadow:
     0 1px 2px rgba(7, 11, 24, 0.06), 0 8px 20px -14px rgba(7, 11, 24, 0.3);
   --stat-shadow-hover: var(--shadow-md);
-  --stat-shadow-press: inset 0 1px 3px rgba(7, 11, 24, 0.16);
   --stat-frame-hover: var(--input-border-hover);
   --stat-sheen: linear-gradient(
     90deg,
@@ -1073,6 +1075,11 @@
   --dropdown-group-gap: var(--space-3);
   --card-frame: var(--bw-hair) solid var(--border);
   --card-radius: var(--radius-md);
+  /* The DS's small shadow under every card, each theme its own: on light
+     it is what makes a white card read on the near-white page. */
+  --card-shadow: var(--shadow-sm);
+  --card-frame-hover: var(--input-border-hover);
+  --card-shadow-hover: var(--shadow-md);
   /* The chosen segment is filled solid in the primary, as a pressed key:
      it reads at a glance on every surface. */
   --seg-border: var(--bw-hair) solid var(--input-border);
@@ -1610,6 +1617,9 @@ body.color-scheme-dark,
   --select-token-bg-disabled: var(--press-overlay);
   --tag-brand-fg: var(--primary);
   --card-frame: var(--bw-hair) solid var(--line);
+  /* The DS has no small shadow of its own on dark: the stat card's
+     closest layer, just enough to set the card off the ground. */
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   /* Badges fill with the light semantic value and navy ink on dark. */
   --badge-success-bg: var(--success);
   --badge-warning-bg: var(--warning);
@@ -1818,6 +1828,9 @@ body.color-scheme-hc,
   --seg-disabled-opacity: 1;
   --card-frame: var(--bw-base) solid #ffffff;
   --card-radius: 0;
+  --card-shadow: none;
+  --card-frame-hover: var(--accent);
+  --card-shadow-hover: none;
   /* HC tags: a white outline; yellow only for warning and error, error
      filled; neutral dashed. Colour is not a signal here, the dot and the
      word are. */
@@ -1959,7 +1972,6 @@ body.color-scheme-hc,
   --stat-radius: 0;
   --stat-shadow: none;
   --stat-shadow-hover: none;
-  --stat-shadow-press: none;
   --stat-frame-hover: var(--accent);
   --stat-sheen: none;
   --stat-rail: #ffffff;
