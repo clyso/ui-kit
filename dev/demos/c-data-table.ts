@@ -1,6 +1,8 @@
 import type { Component } from 'vue';
 import { CDataTable } from '../../src';
 import { BUCKETS } from './table-data';
+import TablePages from './live/TablePages.vue';
+import tablePagesSource from './live/TablePages.vue?raw';
 import TableActions from './live/TableActions.vue';
 import tableActionsSource from './live/TableActions.vue?raw';
 import TableBasic from './live/TableBasic.vue';
@@ -41,7 +43,7 @@ const live = (component: Component, source: string) => ({
 export const cDataTableDemo: ComponentDemo = {
   name: 'CDataTable',
   summary:
-    'The working table: columns as data, cells and headings with markup in slots named after their column (`#cell-status`, `#head-size`), state through `v-model`. It is generic over the row, so a slot’s `row` is typed. The playground holds a few buckets to try the switches on (density, selection, loading, the empty and failed results); each example below shows one thing, from the least a table needs to the parts an app adds.',
+    'A table of records: buckets, users, tasks. Give it `columns` as data and `rows`; draw a cell or a heading of your own in a slot named after its column (`#cell-status`, `#head-size`). Sorting, selection and opened rows are `v-model`s; `clickable` rows open a record; `loading`, `error` and an empty list show their own states. The examples go from the least a table needs to what an app adds.',
   // Generic over the row, which the demo type cannot carry.
   component: CDataTable as Component,
   playgroundProps: {
@@ -147,6 +149,13 @@ export const cDataTableDemo: ComponentDemo = {
       description:
         'A column’s `minWidth` is the narrowest it gets; past that the table scrolls inside its frame, not the page. `sticky: "start"` keeps the name in view and `sticky: "end"` the actions; a seam shows while something is under them, a fade where no column sticks. `max-height` makes the table scroll on its own with the header in place.',
       ...live(TableWide, tableWideSource),
+    },
+    {
+      title: 'Pages',
+      description:
+        'A long table split into pages: a `CPagination` in the row under it, the count on the left. The app slices the rows for the page, or asks the server for it. For a list that grows as it scrolls instead, see the next example.',
+      items: [],
+      live: { component: TablePages, source: tablePagesSource },
     },
     {
       title: 'More rows as it scrolls',

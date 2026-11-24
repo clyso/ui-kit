@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 export const cColumnPickerDemo: ComponentDemo = {
   name: 'CColumnPicker',
   summary:
-    'The Columns button over a table: a dropdown of toggles, one per column, that shows and hides them. It takes the table’s own columns through `v-model:columns` and flips their `hidden`, so the same array goes to the table. One look in every app.',
+    'The Columns button over a table: a dropdown of toggles, one per column, that shows and hides them. It takes the table’s own columns through `v-model:columns` and flips their `hidden`, so the same array goes to the table. The first column cannot be hidden; Reset brings the table back to how it was.',
   // Generic over the row, which the demo type cannot carry.
   component: CColumnPicker as Component,
   scene: ColumnPickerScene,
