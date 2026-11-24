@@ -38,7 +38,7 @@ export interface KeyValueLabels {
   remove: (key: string, index: number) => string;
   /** The message under a row with a value and no key. */
   required: string;
-  /** The message under a row whose key an earlier row has. */
+  /** The message under each row whose key another row has too. */
   duplicate: (key: string) => string;
   /** The message under a row whose key does not match `keyPattern`. */
   pattern: (key: string) => string;

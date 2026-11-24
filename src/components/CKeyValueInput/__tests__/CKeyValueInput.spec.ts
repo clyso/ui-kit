@@ -166,7 +166,7 @@ describe('CKeyValueInput', () => {
     await leave(3);
 
     expect(messages()).toEqual([
-      '“env” is already used above.',
+      '“env” is in another row too.',
       'Enter a key.',
     ]);
 
@@ -178,6 +178,21 @@ describe('CKeyValueInput', () => {
       message.attributes('id'),
     );
     expect(inputs('key')[0]!.attributes('aria-invalid')).toBeUndefined();
+  });
+
+  it('marks the row typed into when its key repeats an earlier one', async () => {
+    mountKv({
+      modelValue: [
+        { key: 'team', value: 'billing' },
+        { key: 'env', value: 'prod' },
+      ],
+    });
+
+    await inputs('key')[0]!.setValue('env');
+    await leave(0);
+
+    expect(messages()).toEqual(['“env” is in another row too.']);
+    expect(inputs('key')[0]!.attributes('aria-invalid')).toBe('true');
   });
 
   it('allows repeats with allowDuplicates', async () => {
@@ -349,7 +364,7 @@ describe('CKeyValueInput', () => {
     expect(document.activeElement).toBe(second);
     // The message stayed with its row.
     expect(rows[2]!.find('.c-kv__message').text()).toBe(
-      '“a” is already used above.',
+      '“a” is in another row too.',
     );
 
     pairs.value.splice(0, 1);

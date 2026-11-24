@@ -272,7 +272,6 @@
   --kv-message-size: var(--fs-2xs);
   --kv-message-gap: var(--space-1);
   --kv-empty-size: var(--fs-sm);
-  --kv-add-inset: var(--btn-pad-md);
 
   /* ── Tree select ── the filter's match: weight, in every theme. */
 

@@ -102,6 +102,11 @@
   });
 
   // The form's disabled and read-only states reach the control here.
+  // The row's buttons a step smaller than its fields, so they read as
+  // actions beside them, not as a third field; a finger keeps its size.
+  const SMALLER = { sm: 'xs', md: 'sm', lg: 'md', touch: 'touch' } as const;
+  const buttonSize = computed(() => SMALLER[props.size]);
+
   const { isDisabled, isReadonly } = useFormState(() => ({
     disabled: props.disabled,
     readonly: props.readonly,
@@ -138,7 +143,7 @@
     valueName: (index) => `Value ${index + 1}`,
     remove: (key, index) => `Remove ${key || `row ${index + 1}`}`,
     required: 'Enter a key.',
-    duplicate: (key) => `“${key}” is already used above.`,
+    duplicate: (key) => `“${key}” is in another row too.`,
     pattern: (key) => `“${key}” is not a valid key.`,
     limit: (count, max) => `${count} of ${max}`,
   };
@@ -212,11 +217,23 @@
     return typeof result === 'string' && result !== '' ? result : undefined;
   }
 
-  /** Every issue, shown or not, at most one per row: the key's first. */
+  /**
+   * Every issue, shown or not, at most one per row: the key's first. A
+   * repeated key marks every row that holds it, so the row just typed in
+   * says so, whichever of the two came first.
+   */
   const issues = computed<KeyValueIssue[]>(() => {
     const pairs = model.value;
-    const seen = new Set<string>();
+    const count = new Map<string, number>();
     const found: KeyValueIssue[] = [];
+
+    for (const pair of pairs) {
+      const key = pair.key.trim();
+
+      if (key !== '') {
+        count.set(key, (count.get(key) ?? 0) + 1);
+      }
+    }
 
     pairs.forEach((pair, index) => {
       const key = pair.key.trim();
@@ -230,7 +247,7 @@
 
       if (key === '') {
         message = text.value.required;
-      } else if (!props.allowDuplicates && seen.has(key)) {
+      } else if (!props.allowDuplicates && (count.get(key) ?? 0) > 1) {
         message = text.value.duplicate(key);
       } else {
         // The app's own check first: it says more than "not a valid key".
@@ -244,8 +261,6 @@
           message = text.value.pattern(key);
         }
       }
-
-      seen.add(key);
 
       if (!message) {
         message = verdict(props.validateValue?.(pair.value, pair));
@@ -534,8 +549,8 @@
               v-if="!isReadonly"
               class="c-kv__remove"
               variant="ghost"
-              icon="trash"
-              :size="size"
+              icon="x"
+              :size="buttonSize"
               :disabled="isDisabled"
               :label="text.remove(pair.key.trim(), index)"
               @click="remove(index)"
@@ -567,9 +582,9 @@
         <CButton
           v-if="!isFull"
           class="c-kv__add"
-          variant="ghost"
+          variant="secondary"
           icon="plus"
-          :size="size"
+          :size="buttonSize"
           :disabled="isDisabled"
           @click="add()"
         >
@@ -588,8 +603,10 @@
 <style scoped>
   /* The root is the container the rows measure: a phone, a narrow drawer
      or a side panel stacks each key over its value. */
+  /* The remove column is as wide as its button, a step smaller than the
+     fields, so the head's Key and Value stay over their fields. */
   .c-kv {
-    --_remove-w: var(--d-input-h);
+    --_remove-w: var(--btn-h-sm);
 
     container-type: inline-size;
     min-width: 0;
@@ -611,15 +628,15 @@
   }
 
   .c-kv--sm {
-    --_remove-w: var(--inp-h-sm);
+    --_remove-w: var(--btn-h-xs);
   }
 
   .c-kv--lg {
-    --_remove-w: var(--inp-h-lg);
+    --_remove-w: var(--d-input-h);
   }
 
   .c-kv--touch {
-    --_remove-w: var(--inp-h-touch);
+    --_remove-w: var(--btn-h-touch);
   }
 
   .c-kv--readonly .c-kv__head,
@@ -652,8 +669,9 @@
     min-width: 0;
   }
 
+  /* Right beside the value, the gap between the two fields away. */
   .c-kv__remove {
-    justify-self: center;
+    justify-self: start;
   }
 
   .c-kv__message {
@@ -673,11 +691,6 @@
   .c-kv__foot {
     display: flex;
     align-items: center;
-  }
-
-  /* The add button lines up with the inputs' text, not its own padding. */
-  .c-kv__add {
-    margin-left: calc(-1 * var(--kv-add-inset));
   }
 
   .c-kv__limit {

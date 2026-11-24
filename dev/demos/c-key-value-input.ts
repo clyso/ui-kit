@@ -26,7 +26,6 @@ export const cKeyValueInputDemo: ComponentDemo = {
     valuePlaceholder: 'production',
     label: 'Bucket labels',
   },
-  playgroundNames: { modelValue: 'labels' },
   examples: [
     {
       title: 'States',
