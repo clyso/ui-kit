@@ -32,6 +32,13 @@
      */
     multiple?: boolean;
 
+    /**
+     * A click opens the system's folder chooser, not its file chooser: every
+     * file in the folder picked is taken, each with its path. As Ant's and
+     * naive's `directory`. A drop still takes files and folders alike.
+     */
+    directory?: boolean;
+
     /** The largest file taken, in bytes. */
     maxSize?: number;
 
@@ -77,6 +84,7 @@
   const props = withDefaults(defineProps<Props>(), {
     accept: undefined,
     multiple: false,
+    directory: false,
     maxSize: undefined,
     maxCount: undefined,
     text: undefined,
@@ -171,18 +179,23 @@
     return parts.join(' · ');
   });
 
+  // A folder holds many files: `directory` takes them all, as `multiple`.
+  const takesMany = computed(() => props.multiple || props.directory);
+
   const restText = computed(
     () =>
       props.text ??
-      (props.multiple
-        ? 'Drag and drop your files or folders here'
-        : 'Drag and drop your file here'),
+      (props.directory
+        ? 'Drag and drop a folder here, or click to choose one'
+        : takesMany.value
+          ? 'Drag and drop your files or folders here'
+          : 'Drag and drop your file here'),
   );
 
   const dropLine = computed(
     () =>
       props.dropText ??
-      (props.multiple
+      (takesMany.value
         ? 'Drop your files or folders here'
         : 'Drop your file here'),
   );
@@ -221,7 +234,7 @@
       return 'No more files can be added.';
     }
 
-    return props.multiple
+    return takesMany.value
       ? `“${path}” is one file too many.`
       : 'Only one file can be added.';
   }
@@ -264,7 +277,7 @@
     }
 
     const room = Math.min(
-      props.multiple ? Infinity : 1,
+      takesMany.value ? Infinity : 1,
       props.maxCount ?? Infinity,
     );
     const taken: Picked[] = [];
@@ -471,7 +484,8 @@
       class="c-upload-drop__input"
       type="file"
       :accept="accept"
-      :multiple="multiple"
+      :multiple="takesMany"
+      :webkitdirectory="directory || undefined"
       :disabled="isDisabled"
       :required="
         field.fieldRequired.value || ($attrs.required as boolean | undefined)

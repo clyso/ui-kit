@@ -270,4 +270,28 @@ describe('CUploadDrop', () => {
       wrapper.find('.c-upload-drop__content').attributes('aria-hidden'),
     ).toBeUndefined();
   });
+
+  it('with directory, a click chooses a folder and its files keep their paths', async () => {
+    const wrapper = mount(CUploadDrop, { props: { directory: true } });
+    const input = wrapper.find('input');
+
+    expect(input.attributes('webkitdirectory')).toBeDefined();
+    expect(input.attributes('multiple')).toBeDefined();
+    expect(wrapper.text()).toContain('click to choose one');
+
+    const a = file('a.jpg');
+    const b = file('b.jpg');
+
+    Object.defineProperty(a, 'webkitRelativePath', { value: 'photos/a.jpg' });
+    Object.defineProperty(b, 'webkitRelativePath', {
+      value: 'photos/2026/b.jpg',
+    });
+    Object.defineProperty(input.element, 'files', { value: [a, b] });
+    await input.trigger('change');
+
+    expect(wrapper.emitted('select')?.[0]).toEqual([
+      [a, b],
+      ['photos/a.jpg', 'photos/2026/b.jpg'],
+    ]);
+  });
 });
