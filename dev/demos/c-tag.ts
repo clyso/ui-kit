@@ -1,4 +1,6 @@
 import { CTag } from '../../src';
+import TagInContext from './live/TagInContext.vue';
+import tagInContextSource from './live/TagInContext.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cTagDemo: ComponentDemo = {
@@ -22,6 +24,18 @@ export const cTagDemo: ComponentDemo = {
       ],
     },
     {
+      title: 'Without a dot',
+      description:
+        'The word on its tint alone, for a tag that names a kind rather than a state (a role, a region) or where a dot beside every row would be noise. A state keeps its `dot`: colour alone tells nothing to someone who does not see it.',
+      items: [
+        { props: { type: 'neutral' }, children: 'Read-only' },
+        { props: { type: 'info' }, children: 'Frankfurt' },
+        { props: { type: 'success' }, children: 'Owner' },
+        { props: { type: 'warning' }, children: 'Trial' },
+        { props: { type: 'error' }, children: 'Blocked' },
+      ],
+    },
+    {
       title: 'With an icon',
       description:
         'An `icon` takes the dot’s place; never both, never at the end.',
@@ -40,6 +54,13 @@ export const cTagDemo: ComponentDemo = {
         { props: { type: 'success', live: true }, children: 'Live' },
         { props: { type: 'brand' }, children: 'Clyso' },
       ],
+    },
+    {
+      title: 'Beside its thing',
+      description:
+        'A tag sits after what it is about, on the same line: a cluster’s name, a row of a table, a page’s title. Never floating on its own, never in place of the name.',
+      items: [],
+      live: { component: TagInContext, source: tagInContextSource },
     },
   ],
 };
