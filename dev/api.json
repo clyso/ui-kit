@@ -348,6 +348,106 @@
     "slots": [],
     "types": []
   },
+  "CAvatarGroup": {
+    "props": [
+      {
+        "name": "items",
+        "type": "AvatarGroupItem[]",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "The people, in order: the first ones are shown."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The most avatars shown; past it, the rest are one `+N` whose tooltip names them. Left out, all are shown."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\"",
+        "values": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "Every avatar's size."
+      },
+      {
+        "name": "shape",
+        "type": "\"circle\" | \"square\"",
+        "values": [
+          "circle",
+          "square"
+        ],
+        "default": "\"circle\"",
+        "required": false,
+        "description": "The shape of those that do not give their own."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "What the group is, for a screen reader: \"Reviewers\"."
+      },
+      {
+        "name": "moreLabel",
+        "type": "((count: number, names: string[]) => string)",
+        "values": null,
+        "default": "`${count} more: ${names.join(\", \")}`",
+        "required": false,
+        "description": "The `+N`'s accessible name: \"3 more: Anna, Ben, Chloe\"."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "types": [
+      {
+        "name": "AvatarGroupItem",
+        "description": "One person (or bot) in an avatar group.",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "Their name: the letters come from it, and the tooltip of `+N` lists it."
+          },
+          {
+            "name": "src",
+            "type": "string",
+            "required": false,
+            "description": "A picture; the letters show while it loads and if it fails."
+          },
+          {
+            "name": "initials",
+            "type": "string",
+            "required": false,
+            "description": "The letters, in place of those taken from `name`."
+          },
+          {
+            "name": "shape",
+            "type": "AvatarShape",
+            "required": false,
+            "description": "Their own shape: a bot square among people."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "AvatarShape",
+        "description": "One of these values.",
+        "alias": "\"circle\" | \"square\""
+      }
+    ]
+  },
   "CBadge": {
     "props": [
       {
@@ -1083,6 +1183,41 @@
         "default": "false",
         "required": false,
         "description": "The content runs to the card's edges, with no padding: a table."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "values": [
+          "md",
+          "sm"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`md`; `sm` a lower strip and less padding, for a dense dashboard."
+      },
+      {
+        "name": "to",
+        "type": "RouteTo",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The whole card leads to a page of the app (vue-router): its frame firms and it lifts on hover, and it takes the focus. Nothing inside it may be a control then."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The whole card is a link to an address, as `to` outside the app."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The content is on its way: skeleton lines in its place."
       }
     ],
     "events": [],
@@ -1103,12 +1238,23 @@
         "description": "At the end of the head: buttons in a strip, one tag or button in a plain card."
       },
       {
+        "name": "footer",
+        "props": null,
+        "description": "Under the content, behind a rule: actions, a \"View all\", a last-checked note."
+      },
+      {
         "name": "title",
         "props": null,
         "description": "The title with markup of its own, in place of `title`: an `<h2>` where the card is a section of the page."
       }
     ],
-    "types": []
+    "types": [
+      {
+        "name": "RouteTo",
+        "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
+        "alias": "string | Record<string, unknown>"
+      }
+    ]
   },
   "CCheckbox": {
     "props": [
@@ -1519,6 +1665,49 @@
         "description": "How many rows match, of all, at the field's end. On by default: the palette is for long lists."
       },
       {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "values": [
+          "md",
+          "sm"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "`md` rows for pages and commands, with their icons; `sm` for a long list of things (clusters, buckets). Every row takes it, the recent ones too."
+      },
+      {
+        "name": "recent",
+        "type": "SelectOption[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Shown while nothing is typed, as their own group over the options: the pages or items opened lately, newest first. The app keeps them, and drops one on `remove-recent`: its button, or Delete on the lit row."
+      },
+      {
+        "name": "recentLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Recent\"",
+        "required": false,
+        "description": "The recent group's heading."
+      },
+      {
+        "name": "recentEmptyLabel",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "In the recent group when it is empty. Left out, the group is not shown."
+      },
+      {
+        "name": "removeRecentLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Remove from recent\"",
+        "required": false,
+        "description": "Accessible name of a recent row's remove button."
+      },
+      {
         "name": "show",
         "type": "boolean",
         "values": null,
@@ -1563,6 +1752,11 @@
         "name": "update:query",
         "payload": "[value: string]",
         "description": "`v-model:query`: the new value."
+      },
+      {
+        "name": "remove-recent",
+        "payload": "[value: SelectValue, option: SelectOption]",
+        "description": "A recent row's remove button was pressed: drop it from `recent`."
       }
     ],
     "slots": [
@@ -1616,6 +1810,18 @@
             "type": "boolean",
             "required": false,
             "description": "Shown but not picked; the arrow keys pass over it."
+          },
+          {
+            "name": "icon",
+            "type": "IconName",
+            "required": false,
+            "description": "An icon before the label, in a select, a menu and a command palette: the page a row opens, as the app's menu draws it."
+          },
+          {
+            "name": "shortcut",
+            "type": "string",
+            "required": false,
+            "description": "A keyboard shortcut at the row's end in a command palette, as `CKbd` takes it (`mod+r`, `g d`). Shown only: the app binds it."
           }
         ],
         "alias": null
@@ -1654,6 +1860,11 @@
             "description": "The group's options."
           }
         ],
+        "alias": null
+      },
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
     ]
@@ -3064,7 +3275,7 @@
         "values": null,
         "default": "1",
         "required": false,
-        "description": "How many pairs stand in a row. Fewer when the list is narrow, so the same list fits a drawer and a wide page: a pair with its label to the left needs about 320 px, one with its label on top 170 px."
+        "description": "How many pairs stand in a row. Fewer when the list is narrow, so the same list fits a drawer and a wide page: a pair with its label to the left needs about 260 px, one with its label on top 170 px."
       },
       {
         "name": "labelPlacement",
@@ -4015,7 +4226,7 @@
       },
       {
         "name": "rules",
-        "type": "FormRule | FormRule[]",
+        "type": "FormRule<unknown, Record<string, unknown>> | FormRule<unknown, Record<string, unknown>>[]",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -4080,12 +4291,6 @@
             "description": "The text must match it: `/^[a-z0-9-]+$/`."
           },
           {
-            "name": "validator",
-            "type": "FormValidator",
-            "required": false,
-            "description": "A check of the app's own, sync or async: returns the message, or nothing when the value passes. An async one that a newer check overtakes is ignored."
-          },
-          {
             "name": "message",
             "type": "string",
             "required": false,
@@ -4093,16 +4298,6 @@
           }
         ],
         "alias": null
-      },
-      {
-        "name": "FormValidator",
-        "description": "A custom check on one value: \"Name taken\". Gets the value and the whole model, for a check that compares two fields.",
-        "alias": "( value: unknown, model: Record<string, unknown>, ) => FormValidatorResult | Promise<FormValidatorResult>"
-      },
-      {
-        "name": "FormValidatorResult",
-        "description": "What a custom check returns: a message says what is wrong, anything else (`undefined`, `''`, `true`) passes. `false` fails with the rule's `message`. A Promise of any of these for a check that asks a server.",
-        "alias": "string | boolean | undefined | null | void"
       }
     ]
   },
@@ -4215,15 +4410,15 @@
         "values": null,
         "default": null,
         "required": true,
-        "description": "The values the fields edit, as one `reactive` object: each `CField` reads its value at its `name`. `reset()` puts back what it held when the form was set up, or when another object replaced it (the record loaded again)."
+        "description": "The values the fields edit, as one `reactive` object. The form does not bind them: each control keeps its own `v-model=\"model.bucket\"`, and the `CField` around it with `name=\"bucket\"` tells the form which value to check there. `reset()` puts back what the model held when the form was set up; after loading a record, `reset(record)`."
       },
       {
         "name": "rules",
-        "type": "FormRules",
+        "type": "NoInfer<FormRules<Model>>",
         "values": null,
         "default": "{}",
         "required": false,
-        "description": "The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. A field's own `rules` run after these. Only the fields on screen are checked."
+        "description": "The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as `FormRules<typeof model>`, a misspelt name is an error. A field's own `rules` run after these. Only the fields on screen are checked: a rule with no `CField` of its name checks nothing."
       },
       {
         "name": "validateOn",
@@ -4265,7 +4460,7 @@
     "events": [
       {
         "name": "submit",
-        "payload": "[model: object]",
+        "payload": "[model: Model]",
         "description": "Sent and every check passed (Enter in a field, or a `type=\"submit\"` button): the model, to save."
       },
       {
@@ -4294,8 +4489,8 @@
     "types": [
       {
         "name": "FormRules",
-        "description": "The rules of a form, by the `name` of the field (`'bucket'`, `'quota.size'`).",
-        "alias": "Record<string, FormRule | FormRule[]>"
+        "description": "The rules of a form, by the `name` of the field (`'bucket'`, `'quota.size'`). Give it the model's type, `FormRules<Bucket>`, and a misspelt name is an error and each `validator` gets its field's type.",
+        "alias": "{ [Path in FormPath<Model>]?: | FormRule<FormPathValue<Model, Path>, Model> | FormRule<FormPathValue<Model, Path>, Model>[]; }"
       },
       {
         "name": "FormValidateOn",
@@ -4397,12 +4592,6 @@
             "description": "The text must match it: `/^[a-z0-9-]+$/`."
           },
           {
-            "name": "validator",
-            "type": "FormValidator",
-            "required": false,
-            "description": "A check of the app's own, sync or async: returns the message, or nothing when the value passes. An async one that a newer check overtakes is ignored."
-          },
-          {
             "name": "message",
             "type": "string",
             "required": false,
@@ -4412,14 +4601,14 @@
         "alias": null
       },
       {
-        "name": "FormValidator",
-        "description": "A custom check on one value: \"Name taken\". Gets the value and the whole model, for a check that compares two fields.",
-        "alias": "( value: unknown, model: Record<string, unknown>, ) => FormValidatorResult | Promise<FormValidatorResult>"
+        "name": "FormPath",
+        "description": "Every field name of a model, dotted: `'bucket'`, `'quota.size'`, `'tags.0'`. A plain `Record<string, unknown>` gives any string.",
+        "alias": "[Depth] extends [never] ? never : Model extends readonly (infer Item)[] ? `${number}` | `${number}.${FormPath<NonNullable<Item>, Down[Depth]>}` : Model extends object ? { [Key in keyof Model & string]: | Key | (NonNullable<Model[Key]> extends Leaf ? never : NonNullable<Model[Key]> extends object ? `${Key}.${FormPath<NonNullable<Model[Key]>, Down[Depth]>}` : never); }[keyof Model & string] : never"
       },
       {
-        "name": "FormValidatorResult",
-        "description": "What a custom check returns: a message says what is wrong, anything else (`undefined`, `''`, `true`) passes. `false` fails with the rule's `message`. A Promise of any of these for a check that asks a server.",
-        "alias": "string | boolean | undefined | null | void"
+        "name": "FormPathValue",
+        "description": "The value at a dotted field name of a model.",
+        "alias": "Path extends `${infer Key}.${infer Rest}` ? Key extends keyof Model ? FormPathValue<NonNullable<Model[Key]>, Rest> : Model extends readonly (infer Item)[] ? FormPathValue<NonNullable<Item>, Rest> : unknown : Path extends keyof Model ? Model[Path] : Model extends readonly (infer Item)[] ? Item : unknown"
       }
     ]
   },
@@ -5594,7 +5783,7 @@
             "name": "duplicate",
             "type": "(key: string) => string",
             "required": true,
-            "description": "The message under a row whose key an earlier row has."
+            "description": "The message under each row whose key another row has too."
           },
           {
             "name": "pattern",
@@ -7238,6 +7427,30 @@
         "description": "Accessible name of the next-page arrow."
       },
       {
+        "name": "earlierPagesLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Earlier pages\"",
+        "required": false,
+        "description": "Accessible name of the gap before the pages shown, which opens the list of the pages it hides."
+      },
+      {
+        "name": "laterPagesLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Later pages\"",
+        "required": false,
+        "description": "Accessible name of the gap after the pages shown, which opens the list of the pages it hides."
+      },
+      {
+        "name": "hiddenPagesLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Go to page\"",
+        "required": false,
+        "description": "Accessible name of the list of the pages a gap hides."
+      },
+      {
         "name": "pageSizeLabel",
         "type": "((size: number) => string)",
         "values": null,
@@ -7880,183 +8093,6 @@
       }
     ]
   },
-  "CSearchList": {
-    "props": [
-      {
-        "name": "options",
-        "type": "SelectEntry[]",
-        "values": null,
-        "default": null,
-        "required": true,
-        "description": "The rows, as a select's options: `value`, `label`, `description`, `disabled`; groups with a heading."
-      },
-      {
-        "name": "placeholder",
-        "type": "string",
-        "values": null,
-        "default": "\"Search\"",
-        "required": false,
-        "description": "The search field's placeholder; it also names the field."
-      },
-      {
-        "name": "filter",
-        "type": "((option: SelectOption, query: string) => boolean)",
-        "values": null,
-        "default": "undefined",
-        "required": false,
-        "description": "Whether a row matches what was typed. Left out, the label and the description are searched, ignoring case. Return `true` always for a list the app narrows itself, through `v-model:query`."
-      },
-      {
-        "name": "maxHeight",
-        "type": "number",
-        "values": null,
-        "default": "320",
-        "required": false,
-        "description": "The tallest the rows get before they scroll, in pixels."
-      },
-      {
-        "name": "autofocus",
-        "type": "boolean",
-        "values": null,
-        "default": "false",
-        "required": false,
-        "description": "Puts the caret in the search field when the list appears: in a popover or a dialog."
-      },
-      {
-        "name": "showCount",
-        "type": "boolean",
-        "values": null,
-        "default": "false",
-        "required": false,
-        "description": "How many rows match, of all, at the field's end (\"2/122\"): for a long list."
-      },
-      {
-        "name": "modelValue",
-        "type": "SelectValue | null",
-        "values": null,
-        "default": "null",
-        "required": false,
-        "description": "The value that carries a tick: where the user is now."
-      },
-      {
-        "name": "query",
-        "type": "string",
-        "values": null,
-        "default": "\"\"",
-        "required": false,
-        "description": "What is typed. Bind it to search on the server."
-      }
-    ],
-    "events": [
-      {
-        "name": "update:modelValue",
-        "payload": "[value: SelectValue | null]",
-        "description": "`v-model`: the new value."
-      },
-      {
-        "name": "select",
-        "payload": "[value: SelectValue, option: SelectOption]",
-        "description": "A row was chosen, by click or Enter. Not emitted for a disabled one."
-      },
-      {
-        "name": "update:query",
-        "payload": "[value: string]",
-        "description": "`v-model:query`: the new value."
-      }
-    ],
-    "slots": [
-      {
-        "name": "empty",
-        "props": "{ query: string; }",
-        "description": "Shown when nothing matches."
-      },
-      {
-        "name": "option",
-        "props": "{ option: SelectOption; selected: boolean; active: boolean; }",
-        "description": "A row's content in place of its label and description."
-      }
-    ],
-    "types": [
-      {
-        "name": "SelectEntry",
-        "description": "One entry of a select's `options`.",
-        "alias": "SelectOption | SelectGroup"
-      },
-      {
-        "name": "SelectOption",
-        "description": "One value to pick.",
-        "fields": [
-          {
-            "name": "type",
-            "type": "'option'",
-            "required": false,
-            "description": "Left out: every entry without a `type` is an option."
-          },
-          {
-            "name": "value",
-            "type": "SelectValue",
-            "required": true,
-            "description": "What `v-model` carries; unique within the select."
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "required": true,
-            "description": "The value's name, as shown in the list and in the field. The filter and typing match it."
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "required": false,
-            "description": "Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too."
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "required": false,
-            "description": "Shown but not picked; the arrow keys pass over it."
-          }
-        ],
-        "alias": null
-      },
-      {
-        "name": "SelectValue",
-        "description": "What a `CSelect` option stands for in its `v-model`: an id, a name, a number.",
-        "alias": "string | number"
-      },
-      {
-        "name": "SelectGroup",
-        "description": "Options under a heading.",
-        "fields": [
-          {
-            "name": "type",
-            "type": "'group'",
-            "required": true,
-            "description": "Marks a group."
-          },
-          {
-            "name": "key",
-            "type": "string",
-            "required": true,
-            "description": "Unique within the select."
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "required": true,
-            "description": "The heading, also the group's accessible name."
-          },
-          {
-            "name": "children",
-            "type": "SelectOption[]",
-            "required": true,
-            "description": "The group's options."
-          }
-        ],
-        "alias": null
-      }
-    ]
-  },
   "CSegmented": {
     "props": [
       {
@@ -8388,6 +8424,18 @@
             "type": "boolean",
             "required": false,
             "description": "Shown but not picked; the arrow keys pass over it."
+          },
+          {
+            "name": "icon",
+            "type": "IconName",
+            "required": false,
+            "description": "An icon before the label, in a select, a menu and a command palette: the page a row opens, as the app's menu draws it."
+          },
+          {
+            "name": "shortcut",
+            "type": "string",
+            "required": false,
+            "description": "A keyboard shortcut at the row's end in a command palette, as `CKbd` takes it (`mod+r`, `g d`). Shown only: the app binds it."
           }
         ],
         "alias": null
@@ -8421,6 +8469,11 @@
             "description": "The group's options."
           }
         ],
+        "alias": null
+      },
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
     ]
@@ -8853,6 +8906,17 @@
         "default": "\"Loading\"",
         "required": false,
         "description": "Read out instead of the shapes, which screen readers skip."
+      },
+      {
+        "name": "tag",
+        "type": "\"div\" | \"span\"",
+        "values": [
+          "div",
+          "span"
+        ],
+        "default": "\"div\"",
+        "required": false,
+        "description": "`span` stands in a line of text or inside a button, where a block is not allowed: a count still loading beside a tab's label. The skeleton is then as wide as its shapes, not its row."
       }
     ],
     "events": [],
@@ -10943,6 +11007,14 @@
         "default": "false",
         "required": false,
         "description": "Several files at once, and whole folders dropped on the zone (every file in them, at any depth). Off, the first file is taken."
+      },
+      {
+        "name": "directory",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A click opens the system's folder chooser, not its file chooser: every file in the folder picked is taken, each with its path. As Ant's and naive's `directory`. A drop still takes files and folders alike."
       },
       {
         "name": "maxSize",

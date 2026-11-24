@@ -25,6 +25,13 @@ the open questions — and wait. Do not edit files to "get started".
 - **The status table in `DEVELOPMENT.md` §5** is updated when a component lands,
   and design-system questions go to §6 — never into a code comment.
 
+## Reuse, never copy
+
+No copy-paste and no crutches. A style, an animation or a behaviour that a
+kit component already has is reused from that component, never copied into
+another. When the component does not fit (a `div` root where only inline
+content is allowed), make it flexible — a prop, a slot, a token — and use it.
+
 ## The layer rule
 
 Components read component tokens (`--btn-*`, in `src/tokens/components.css`) and

@@ -118,6 +118,19 @@ Types: [`AnchorItem`](#anchoritem)
 | `href` | `string` | `undefined` | no | Where it leads, a profile page: the avatar becomes a link. |
 | `decorative` | `boolean` | `false` | no | The name is written beside it: hidden from assistive technology, so the name is not read twice. |
 
+## CAvatarGroup
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `items` | `AvatarGroupItem[]` | — | yes | The people, in order: the first ones are shown. |
+| `max` | `number` | `undefined` | no | The most avatars shown; past it, the rest are one `+N` whose tooltip names them. Left out, all are shown. |
+| `size` | `"md" \| "xs" \| "sm" \| "lg"` | `"md"` | no | Every avatar's size. |
+| `shape` | `"circle" \| "square"` | `"circle"` | no | The shape of those that do not give their own. |
+| `label` | `string` | `undefined` | no | What the group is, for a screen reader: "Reviewers". |
+| `moreLabel` | `((count: number, names: string[]) => string)` | ``${count} more: ${names.join(", ")}`` | no | The `+N`'s accessible name: "3 more: Anna, Ben, Chloe". |
+
+Types: [`AvatarGroupItem`](#avatargroupitem), [`AvatarShape`](#avatarshape)
+
 ## CBadge
 
 | Prop | Type | Default | Required | Description |
@@ -222,13 +235,20 @@ Types: [`IconName`](#iconname), [`RouteTo`](#routeto)
 | `meta` | `string` | `undefined` | no | A quiet fact beside the title, in normal letters: a count, "last 24 h". |
 | `description` | `string` | `undefined` | no | One or two lines saying what the card is about. The payload goes in the content. |
 | `flush` | `boolean` | `false` | no | The content runs to the card's edges, with no padding: a table. |
+| `size` | `"md" \| "sm"` | `"md"` | no | `md`; `sm` a lower strip and less padding, for a dense dashboard. |
+| `to` | `RouteTo` | `undefined` | no | The whole card leads to a page of the app (vue-router): its frame firms and it lifts on hover, and it takes the focus. Nothing inside it may be a control then. |
+| `href` | `string` | `undefined` | no | The whole card is a link to an address, as `to` outside the app. |
+| `loading` | `boolean` | `false` | no | The content is on its way: skeleton lines in its place. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | The payload: a table, a list, a chart, a row of facts. |
 | `description` | — | The description with markup of its own: a name in code, a link. |
 | `extra` | — | At the end of the head: buttons in a strip, one tag or button in a plain card. |
+| `footer` | — | Under the content, behind a rule: actions, a "View all", a last-checked note. |
 | `title` | — | The title with markup of its own, in place of `title`: an `<h2>` where the card is a section of the page. |
+
+Types: [`RouteTo`](#routeto)
 
 ## CCheckbox
 
@@ -323,6 +343,11 @@ Types: [`TableColumn`](#tablecolumn)
 | `filter` | `((option: SelectOption, query: string) => boolean)` | `undefined` | no | Whether a row matches what was typed. Left out, the label and the description are searched. |
 | `hotkey` | `boolean` | `true` | no | ⌘K or Ctrl+K opens and closes it from anywhere on the page. Off where the app binds its own key. |
 | `showCount` | `boolean` | `true` | no | How many rows match, of all, at the field's end. On by default: the palette is for long lists. |
+| `size` | `"md" \| "sm"` | `"md"` | no | `md` rows for pages and commands, with their icons; `sm` for a long list of things (clusters, buckets). Every row takes it, the recent ones too. |
+| `recent` | `SelectOption[]` | `undefined` | no | Shown while nothing is typed, as their own group over the options: the pages or items opened lately, newest first. The app keeps them, and drops one on `remove-recent`: its button, or Delete on the lit row. |
+| `recentLabel` | `string` | `"Recent"` | no | The recent group's heading. |
+| `recentEmptyLabel` | `string` | `undefined` | no | In the recent group when it is empty. Left out, the group is not shown. |
+| `removeRecentLabel` | `string` | `"Remove from recent"` | no | Accessible name of a recent row's remove button. |
 | `show` | `boolean` | `false` | no | Open or closed. |
 | `modelValue` | `SelectValue \| null` | `null` | no | The value that carries a tick: where the user is now. |
 | `query` | `string` | `""` | no | What is typed; it starts empty each time the palette opens. |
@@ -333,13 +358,14 @@ Types: [`TableColumn`](#tablecolumn)
 | `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
 | `select` | `[value: SelectValue, option: SelectOption]` | A row was chosen; the palette has closed. |
 | `update:query` | `[value: string]` | `v-model:query`: the new value. |
+| `remove-recent` | `[value: SelectValue, option: SelectOption]` | A recent row's remove button was pressed: drop it from `recent`. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `empty` | `{ query: string; }` | Shown when nothing matches. |
 | `option` | `{ option: SelectOption; selected: boolean; active: boolean; }` | A row's content in place of its label and description. |
 
-Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectValue`](#selectvalue), [`SelectGroup`](#selectgroup)
+Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectValue`](#selectvalue), [`SelectGroup`](#selectgroup), [`IconName`](#iconname)
 
 ## CConfigProvider
 
@@ -544,7 +570,7 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `column` | `number` | `1` | no | How many pairs stand in a row. Fewer when the list is narrow, so the same list fits a drawer and a wide page: a pair with its label to the left needs about 320 px, one with its label on top 170 px. |
+| `column` | `number` | `1` | no | How many pairs stand in a row. Fewer when the list is narrow, so the same list fits a drawer and a wide page: a pair with its label to the left needs about 260 px, one with its label on top 170 px. |
 | `labelPlacement` | `"left" \| "top"` | `"left"` | no | `left`: each label in a column of its own, the values sharing one left edge beside them. `top`: the label over its value. A list too narrow for labels on the left (under 400 px) puts them on top. |
 | `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | The space between pairs: `sm` in a side panel, `lg` on a page with room. |
 | `title` | `string` | `undefined` | no | A heading over the list: the section it is ("Details"). |
@@ -701,7 +727,7 @@ Types: [`EmbedState`](#embedstate), [`EmbedMetric`](#embedmetric), [`EmbedEvent`
 | `required` | `boolean` | `undefined` | no | Marks the field as required: an asterisk after the label (hidden from screen readers, which hear the control's own `required` instead). |
 | `id` | `string` | `undefined` | no | Id of the control; one is made up when left out. |
 | `name` | `string` | `undefined` | no | Inside a `CForm`: where the value sits in the form's `model` (`bucket`, or a path, `quota.size`). The form's rules for it apply, its message shows here (an `error` set on the field wins), and a change or a blur checks it. Outside a form it does nothing. |
-| `rules` | `FormRule \| FormRule[]` | `undefined` | no | Inside a `CForm`: rules of this field alone, checked after the form's for its `name`. |
+| `rules` | `FormRule<unknown, Record<string, unknown>> \| FormRule<unknown, Record<string, unknown>>[]` | `undefined` | no | Inside a `CForm`: rules of this field alone, checked after the form's for its `name`. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -711,7 +737,7 @@ Types: [`EmbedState`](#embedstate), [`EmbedMetric`](#embedmetric), [`EmbedEvent`
 | `label` | — | In place of the `label` text, for rich content. |
 | `label-end` | — | At the end of the label's line, outside the label: an action about the field, such as "Generate" or "Forgot password?". |
 
-Types: [`FormRule`](#formrule), [`FormValidator`](#formvalidator), [`FormValidatorResult`](#formvalidatorresult)
+Types: [`FormRule`](#formrule)
 
 ## CFooter
 
@@ -736,10 +762,99 @@ Types: [`FooterLink`](#footerlink), [`RouteTo`](#routeto)
 
 ## CForm
 
+The form checks values; it does not bind them. Each control keeps its own
+`v-model`, and the `CField` around it carries the `name` of that value in the
+model, which is the key of its rules. Give the rules the model's type: a
+misspelt name is then an error, and each `validator` gets its field's type.
+
+```vue
+<script setup lang="ts">
+  import { onMounted, reactive, ref } from 'vue';
+  import {
+    CButton,
+    CField,
+    CForm,
+    CInput,
+    CInputNumber,
+    type FormExpose,
+    type FormRules,
+  } from '@clyso/ui-kit';
+
+  interface Bucket {
+    name: string;
+    quota: number | null;
+  }
+
+  const model = reactive<Bucket>({ name: '', quota: 100 });
+  const rules: FormRules<Bucket> = {
+    name: [
+      { required: true },
+      { pattern: /^[a-z0-9-]+$/, message: 'Lowercase, digits and hyphens.' },
+      {
+        validator: async (name) =>
+          (await api.taken(name)) ? 'Taken.' : undefined,
+      },
+    ],
+    quota: { required: true, min: 1 },
+  };
+
+  const form = ref<FormExpose<Bucket> | null>(null);
+  const saving = ref(false);
+
+  // A record loaded later goes in through reset(record), so Reset goes
+  // back to it, not to the empty form.
+  onMounted(async () => form.value?.reset(await api.load()));
+
+  async function save(bucket: Bucket): Promise<void> {
+    saving.value = true;
+    await api.save(bucket);
+    saving.value = false;
+  }
+</script>
+
+<template>
+  <CForm
+    ref="form"
+    :model="model"
+    :rules="rules"
+    :disabled="saving"
+    @submit="save"
+  >
+    <CField
+      name="name"
+      label="Bucket name"
+    >
+      <CInput v-model="model.name" />
+    </CField>
+    <CField
+      name="quota"
+      label="Quota"
+    >
+      <CInputNumber v-model="model.quota" />
+    </CField>
+    <template #actions>
+      <CButton type="reset">Reset</CButton>
+      <CButton
+        type="submit"
+        variant="primary"
+        >Create bucket</CButton
+      >
+    </template>
+  </CForm>
+</template>
+```
+
+- A rule whose name has no `CField` on screen checks nothing: a control
+  outside a `CField` is not checked.
+- `submit` comes only when every check passes; a `validator` that throws
+  fails with its rule's `message` and logs the error.
+- An error from the server after the save goes on the field: `CField`'s
+  `error`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `model` | `object` | — | yes | The values the fields edit, as one `reactive` object: each `CField` reads its value at its `name`. `reset()` puts back what it held when the form was set up, or when another object replaced it (the record loaded again). |
-| `rules` | `FormRules` | `{}` | no | The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. A field's own `rules` run after these. Only the fields on screen are checked. |
+| `model` | `object` | — | yes | The values the fields edit, as one `reactive` object. The form does not bind them: each control keeps its own `v-model="model.bucket"`, and the `CField` around it with `name="bucket"` tells the form which value to check there. `reset()` puts back what the model held when the form was set up; after loading a record, `reset(record)`. |
+| `rules` | `NoInfer<FormRules<Model>>` | `{}` | no | The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as `FormRules<typeof model>`, a misspelt name is an error. A field's own `rules` run after these. Only the fields on screen are checked: a rule with no `CField` of its name checks nothing. |
 | `validateOn` | `FormValidateOn` | `"submit"` | no | When a field is first checked: `submit` (nothing turns red before the first submit), `blur` (from the first time the field is left) or `change` (from the first change). After a submit, each change and blur checks the field again. |
 | `disabled` | `boolean` | `false` | no | Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled="false"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state. |
 | `readonly` | `boolean` | `false` | no | Every control shows its value, stays focusable but takes no change, and the form cannot be sent (its `type="submit"` buttons are off): a settings page before Edit is pressed. As with `disabled`, a modal, a drawer or a popover inside keeps its own state. |
@@ -747,7 +862,7 @@ Types: [`FooterLink`](#footerlink), [`RouteTo`](#routeto)
 
 | Event | Payload | Description |
 |---|---|---|
-| `submit` | `[model: object]` | Sent and every check passed (Enter in a field, or a `type="submit"` button): the model, to save. |
+| `submit` | `[model: Model]` | Sent and every check passed (Enter in a field, or a `type="submit"` button): the model, to save. |
 | `reset` | `[]` | `reset()` ran, or a `type="reset"` button was pressed. |
 | `invalid` | `[errors: FormErrors]` | Sent with a check failing: the messages by name. The first wrong field already has the focus. |
 
@@ -756,15 +871,7 @@ Types: [`FooterLink`](#footerlink), [`RouteTo`](#routeto)
 | `actions` | — | The buttons at the end, in a row: Reset (`type="reset"`), then Submit (`type="submit"`) last. Disabled with the form. |
 | `default` | — | The fields: `CField`s with a `name`, and anything around them. |
 
-| Exposed | Type | Description |
-|---|---|---|
-| `validate` | `(names?: string[]) => Promise<boolean>` | Checks every field on screen, or the `names` given, and shows the messages; from then on each change checks its field again. Resolves whether all passed. |
-| `validateField` | `(name: string) => Promise<boolean>` | Checks one field and shows its message. Resolves whether it passed. |
-| `reset` | `() => void` | Puts back the values the model held when the form was set up (or was last replaced), and clears every message. |
-| `clearValidate` | `(names?: string[]) => void` | Takes the messages away, of the `names` given or of every field, without changing a value. |
-| `errors` | `Readonly<FormErrors>` | The messages on screen, by name. |
-
-Types: [`FormRules`](#formrules), [`FormValidateOn`](#formvalidateon), [`FormLabels`](#formlabels), [`FormErrors`](#formerrors), [`FormRule`](#formrule), [`FormValidator`](#formvalidator), [`FormValidatorResult`](#formvalidatorresult)
+Types: [`FormRules`](#formrules), [`FormValidateOn`](#formvalidateon), [`FormLabels`](#formlabels), [`FormErrors`](#formerrors), [`FormRule`](#formrule), [`FormPath`](#formpath), [`FormPathValue`](#formpathvalue)
 
 ## CGauge
 
@@ -1199,6 +1306,9 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | `label` | `string` | `"Pages"` | no | Accessible name of the navigation: what is paged. |
 | `previousLabel` | `string` | `"Previous page"` | no | Accessible name of the previous-page arrow. |
 | `nextLabel` | `string` | `"Next page"` | no | Accessible name of the next-page arrow. |
+| `earlierPagesLabel` | `string` | `"Earlier pages"` | no | Accessible name of the gap before the pages shown, which opens the list of the pages it hides. |
+| `laterPagesLabel` | `string` | `"Later pages"` | no | Accessible name of the gap after the pages shown, which opens the list of the pages it hides. |
+| `hiddenPagesLabel` | `string` | `"Go to page"` | no | Accessible name of the list of the pages a gap hides. |
 | `pageSizeLabel` | `((size: number) => string)` | ``${size} / page`` | no | A page size as the select shows it. |
 | `pageSizeSelectLabel` | `string` | `"Rows per page"` | no | Accessible name of the page size select. |
 | `page` | `number` | `1` | no | The page shown, from 1. When rows go and it is past the last page, it moves to the last one. |
@@ -1340,36 +1450,6 @@ Types: [`ChoiceValue`](#choicevalue)
 
 Types: [`IconName`](#iconname)
 
-## CSearchList
-
-| Prop | Type | Default | Required | Description |
-|---|---|---|---|---|
-| `options` | `SelectEntry[]` | — | yes | The rows, as a select's options: `value`, `label`, `description`, `disabled`; groups with a heading. |
-| `placeholder` | `string` | `"Search"` | no | The search field's placeholder; it also names the field. |
-| `filter` | `((option: SelectOption, query: string) => boolean)` | `undefined` | no | Whether a row matches what was typed. Left out, the label and the description are searched, ignoring case. Return `true` always for a list the app narrows itself, through `v-model:query`. |
-| `maxHeight` | `number` | `320` | no | The tallest the rows get before they scroll, in pixels. |
-| `autofocus` | `boolean` | `false` | no | Puts the caret in the search field when the list appears: in a popover or a dialog. |
-| `showCount` | `boolean` | `false` | no | How many rows match, of all, at the field's end ("2/122"): for a long list. |
-| `modelValue` | `SelectValue \| null` | `null` | no | The value that carries a tick: where the user is now. |
-| `query` | `string` | `""` | no | What is typed. Bind it to search on the server. |
-
-| Event | Payload | Description |
-|---|---|---|
-| `update:modelValue` | `[value: SelectValue \| null]` | `v-model`: the new value. |
-| `select` | `[value: SelectValue, option: SelectOption]` | A row was chosen, by click or Enter. Not emitted for a disabled one. |
-| `update:query` | `[value: string]` | `v-model:query`: the new value. |
-
-| Slot | Props | Description |
-|---|---|---|
-| `empty` | `{ query: string; }` | Shown when nothing matches. |
-| `option` | `{ option: SelectOption; selected: boolean; active: boolean; }` | A row's content in place of its label and description. |
-
-| Exposed | Type | Description |
-|---|---|---|
-| `focus` | `() => void` | Puts the caret in the search field. |
-
-Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectValue`](#selectvalue), [`SelectGroup`](#selectgroup)
-
 ## CSegmented
 
 | Prop | Type | Default | Required | Description |
@@ -1421,7 +1501,7 @@ Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 | `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
 | `option` | `{ option: SelectOption; selected: boolean; }` | Content of a row in place of its label and description: a status dot, an icon. |
 
-Types: [`SelectEntry`](#selectentry), [`SelectValue`](#selectvalue), [`SelectOption`](#selectoption), [`SelectGroup`](#selectgroup)
+Types: [`SelectEntry`](#selectentry), [`SelectValue`](#selectvalue), [`SelectOption`](#selectoption), [`SelectGroup`](#selectgroup), [`IconName`](#iconname)
 
 ## CShortcutOverlay
 
@@ -1483,6 +1563,7 @@ Types: [`SidebarGroup`](#sidebargroup), [`SidebarItem`](#sidebaritem), [`IconNam
 | `gap` | `SkeletonLength` | `undefined` | no | `block` and `round`: the space between bars, the same as between the rows that will arrive. `text` ignores it: the line height decides. |
 | `radius` | `SkeletonLength` | `undefined` | no | `block`: the corner radius, such as a pill's for a tag. |
 | `label` | `string` | `"Loading"` | no | Read out instead of the shapes, which screen readers skip. |
+| `tag` | `"div" \| "span"` | `"div"` | no | `span` stands in a line of text or inside a button, where a block is not allowed: a count still loading beside a tab's label. The skeleton is then as wide as its shapes, not its row. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -1869,6 +1950,7 @@ Types: [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`Tre
 |---|---|---|---|---|
 | `accept` | `string` | `undefined` | no | The file types taken, as the input's `accept`: extensions and MIME types, comma-separated (`.pem,.crt`, `image/*`). A dropped file is checked against it too, which the browser does not do. |
 | `multiple` | `boolean` | `false` | no | Several files at once, and whole folders dropped on the zone (every file in them, at any depth). Off, the first file is taken. |
+| `directory` | `boolean` | `false` | no | A click opens the system's folder chooser, not its file chooser: every file in the folder picked is taken, each with its path. As Ant's and naive's `directory`. A drop still takes files and folders alike. |
 | `maxSize` | `number` | `undefined` | no | The largest file taken, in bytes. |
 | `maxCount` | `number` | `undefined` | no | How many more files may be added: the list's room left, not the total. Files past it are turned down with `count`. |
 | `text` | `string` | `undefined` | no | The line in the zone. |
@@ -1953,6 +2035,23 @@ One entry of `CAnchor`: a section of the page.
 | `id` | `string` | yes | The `id` of the section's heading (or of the section itself). |
 | `title` | `string` | yes | What the entry says: the heading's text, or a shorter one. |
 | `children` | `Omit<AnchorItem, 'children'>[]` | no | The sections under it, one level deeper; the list goes no deeper. |
+
+### `AvatarGroupItem`
+
+One person (or bot) in an avatar group.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | yes | Their name: the letters come from it, and the tooltip of `+N` lists it. |
+| `src` | `string` | no | A picture; the letters show while it loads and if it fails. |
+| `initials` | `string` | no | The letters, in place of those taken from `name`. |
+| `shape` | `AvatarShape` | no | Their own shape: a bot square among people. |
+
+### `AvatarShape`
+
+One of these values.
+
+`"circle" \| "square"`
 
 ### `BarItem`
 
@@ -2277,6 +2376,18 @@ The messages of the built-in checks, for another language.
 | `pattern` | `string` | yes | A text that does not match `pattern`. |
 | `invalid` | `string` | yes | A `validator` that returned `false`, with no `message` on its rule. |
 
+### `FormPath`
+
+Every field name of a model, dotted: `'bucket'`, `'quota.size'`, `'tags.0'`. A plain `Record<string, unknown>` gives any string.
+
+`[Depth] extends [never] ? never : Model extends readonly (infer Item)[] ? `${number}` \| `${number}.${FormPath<NonNullable<Item>, Down[Depth]>}` : Model extends object ? { [Key in keyof Model & string]: \| Key \| (NonNullable<Model[Key]> extends Leaf ? never : NonNullable<Model[Key]> extends object ? `${Key}.${FormPath<NonNullable<Model[Key]>, Down[Depth]>}` : never); }[keyof Model & string] : never`
+
+### `FormPathValue`
+
+The value at a dotted field name of a model.
+
+`Path extends `${infer Key}.${infer Rest}` ? Key extends keyof Model ? FormPathValue<NonNullable<Model[Key]>, Rest> : Model extends readonly (infer Item)[] ? FormPathValue<NonNullable<Item>, Rest> : unknown : Path extends keyof Model ? Model[Path] : Model extends readonly (infer Item)[] ? Item : unknown`
+
 ### `FormRule`
 
 One rule of a field. The checks of a rule run in this order: `required`, `min`/`max`, `pattern`, `validator`; the first that fails gives the message. `min`, `max` and `pattern` pass an empty value: only `required` asks for one.
@@ -2287,32 +2398,19 @@ One rule of a field. The checks of a rule run in this order: `required`, `min`/`
 | `min` | `number` | no | The least it may be: characters of a text, items of an array, the value of a number. |
 | `max` | `number` | no | The most it may be: characters of a text, items of an array, the value of a number. |
 | `pattern` | `RegExp` | no | The text must match it: `/^[a-z0-9-]+$/`. |
-| `validator` | `FormValidator` | no | A check of the app's own, sync or async: returns the message, or nothing when the value passes. An async one that a newer check overtakes is ignored. |
 | `message` | `string` | no | The message when this rule fails, over the form's `labels`: "Lowercase letters, digits and hyphens only." |
 
 ### `FormRules`
 
-The rules of a form, by the `name` of the field (`'bucket'`, `'quota.size'`).
+The rules of a form, by the `name` of the field (`'bucket'`, `'quota.size'`). Give it the model's type, `FormRules<Bucket>`, and a misspelt name is an error and each `validator` gets its field's type.
 
-`Record<string, FormRule \| FormRule[]>`
+`{ [Path in FormPath<Model>]?: \| FormRule<FormPathValue<Model, Path>, Model> \| FormRule<FormPathValue<Model, Path>, Model>[]; }`
 
 ### `FormValidateOn`
 
 When a field is checked before the form is first sent. After the first submit (or `validate()`), every field is checked on each change and blur, whatever this says. - `submit` — not before the first submit: nothing turns red while the form is filled in for the first time. - `blur` — from the first time the field is left, then on each change: the timing `CField` recommends. - `change` — from the first change.
 
 `'submit' \| 'blur' \| 'change'`
-
-### `FormValidator`
-
-A custom check on one value: "Name taken". Gets the value and the whole model, for a check that compares two fields.
-
-`( value: unknown, model: Record<string, unknown>, ) => FormValidatorResult \| Promise<FormValidatorResult>`
-
-### `FormValidatorResult`
-
-What a custom check returns: a message says what is wrong, anything else (`undefined`, `''`, `true`) passes. `false` fails with the rule's `message`. A Promise of any of these for a check that asks a server.
-
-`string \| boolean \| undefined \| null \| void`
 
 ### `GaugeDetail`
 
@@ -2351,7 +2449,7 @@ The words a key–value input shows or reads out, for translation.
 | `valueName` | `(index: number) => string` | yes | Accessible name of a row's value input: "Value 2". |
 | `remove` | `(key: string, index: number) => string` | yes | Accessible name of a row's remove button, by its key (or its number). |
 | `required` | `string` | yes | The message under a row with a value and no key. |
-| `duplicate` | `(key: string) => string` | yes | The message under a row whose key an earlier row has. |
+| `duplicate` | `(key: string) => string` | yes | The message under each row whose key another row has too. |
 | `pattern` | `(key: string) => string` | yes | The message under a row whose key does not match `keyPattern`. |
 | `limit` | `(count: number, max: number) => string` | yes | In the add button's place at `max`: "10 of 10", or "12 of 10" when the rows came in over it. |
 
@@ -2562,6 +2660,8 @@ One value to pick.
 | `label` | `string` | yes | The value's name, as shown in the list and in the field. The filter and typing match it. |
 | `description` | `string` | no | Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too. |
 | `disabled` | `boolean` | no | Shown but not picked; the arrow keys pass over it. |
+| `icon` | `IconName` | no | An icon before the label, in a select, a menu and a command palette: the page a row opens, as the app's menu draws it. |
+| `shortcut` | `string` | no | A keyboard shortcut at the row's end in a command palette, as `CKbd` takes it (`mod+r`, `g d`). Shown only: the app binds it. |
 
 ### `SelectValue`
 

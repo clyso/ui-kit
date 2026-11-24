@@ -13,7 +13,6 @@ import { cModalDemo } from './demos/c-modal';
 import { cDialogDemo } from './demos/c-dialog';
 import { cPopoverDemo } from './demos/c-popover';
 import { cResultDemo } from './demos/c-result';
-import { cSearchListDemo } from './demos/c-search-list';
 import { cBreadcrumbsDemo } from './demos/c-breadcrumbs';
 import { cButtonDemo } from './demos/c-button';
 import { cAlertDemo } from './demos/c-alert';
@@ -140,7 +139,6 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CModal: cModalDemo,
   CDialog: cDialogDemo,
   CPopover: cPopoverDemo,
-  CSearchList: cSearchListDemo,
   CCommandPalette: cCommandPaletteDemo,
   CCodeBlock: cCodeBlockDemo,
   CResult: cResultDemo,
@@ -288,7 +286,6 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CColumnPicker',
       'CTooltip',
       'CPopover',
-      'CSearchList',
       'CAccordion',
       'CTree',
       'CCodeBlock',
@@ -348,12 +345,6 @@ const GROUPS: { title: string; names: string[] }[] = [
  * so the newest work is not lost among the older yellow ones.
  */
 const NEW_TO_REVIEW = new Set<string>([
-  'CTime',
-  'CBooleanIndicator',
-  'CAvatar',
-  'CKeyValueInput',
-  'CTreeSelect',
-  'CForm',
   'CDialog',
   'CLoading',
   'CGreetingBanner',
@@ -379,31 +370,14 @@ const NEW_TO_REVIEW = new Set<string>([
 const TO_REVIEW = new Set([
   'CLogViewer',
   'CPopconfirm',
-  'CUploadDrop',
-  'CSlider',
-  'CDateTimePicker',
-  'CTagInput',
-  'CTag',
-  'CCard',
   'CAlert',
   'CModal',
-  'CPopover',
-  'CSearchList',
-  'CCommandPalette',
   'CCodeBlock',
   'CResult',
-  'CDataTable',
-  'CColumnPicker',
-  'CPagination',
-  'CTabs',
   'CDrawer',
-  'CDescriptionList',
   'CToast',
-  'CStatCard',
   'CProgress',
   'CSparkline',
-  'CSteps',
-  'CAnchor',
 ]);
 
 function item(name: string): MenuItem {
