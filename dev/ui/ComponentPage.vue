@@ -9,6 +9,7 @@
     CPageHeader,
     CSwitch,
     CTag,
+    ICON_NAMES,
     useDensity,
     useTheme,
   } from '../../src';
@@ -68,6 +69,20 @@
 
   const state = ref<Record<string, unknown>>(initialState(props.name));
 
+  // A prop that changes what the model holds (a range, several values)
+  // turns the model into that shape, so the component and the code agree.
+  watch(
+    state,
+    (now) => {
+      const next = demo.value?.playgroundModelShape?.(now);
+
+      if (next !== undefined) {
+        state.value = { ...now, modelValue: next };
+      }
+    },
+    { deep: true },
+  );
+
   // A whole-screen component is played with in a frame like its first
   // example's; the props set here travel in the frame's address.
   const playgroundFrame = computed(() => demo.value?.frames?.[0]);
@@ -107,9 +122,12 @@
     return `${window.location.pathname}?${params}`;
   }
 
+  // An icon prop is picked from the sprite, never typed from memory.
   const panelProps = computed(() =>
     (api.value?.props ?? []).map((prop) => {
-      const options = demo.value?.propOptions?.[prop.name];
+      const options =
+        demo.value?.propOptions?.[prop.name] ??
+        (/\bIconName\b/.test(prop.type) ? ICON_NAMES : undefined);
 
       return options ? { ...prop, values: [...options] } : prop;
     }),
@@ -256,12 +274,17 @@
   const snippet = computed(() =>
     buildSnippet({
       name: props.name,
+      shownModels: demo.value?.playgroundModels,
       props: api.value?.props ?? [],
       state: state.value,
       children:
         controlCode() ?? demo.value?.slotCode ?? playgroundChildren.value,
       slots: playgroundSlots.value,
       names: demo.value?.playgroundNames,
+      script: demo.value?.playgroundScript,
+      events: demo.value?.playgroundEvents,
+      after: demo.value?.playgroundAfter,
+      wrap: demo.value?.playgroundWrap,
       models: twoWayProps(props.name),
     }),
   );

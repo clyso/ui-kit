@@ -94,6 +94,19 @@ export interface SnippetInput {
    * `v-model` bound to a variable, never as a value that would not change.
    */
   models?: string[];
+  /** Models written even at their default, where the code would not say how the component opens without them (`show`). */
+  shownModels?: string[];
+  /**
+   * The body of `<script setup>` that defines the named data, so the code
+   * says where each name comes from. With it, every named prop is written.
+   */
+  script?: string;
+  /** Listeners written after the props: `{ submit: 'save' }` is `@submit="save"`. */
+  events?: Record<string, string>;
+  /** Markup the code shows after the component: the list it feeds. */
+  after?: string;
+  /** An element the code shows the component inside: `<CField label="Files">`. */
+  wrap?: string;
 }
 
 /**
@@ -129,7 +142,16 @@ export function buildSnippet({
   slotText = {},
   names = {},
   models = [],
+  shownModels = [],
+  script,
+  events = {},
+  after,
+  wrap,
 }: SnippetInput): string {
+  // Each bound model's variable and the value it holds now: written as a
+  // `ref` over the markup, so the code says what the playground shows.
+  const refs: string[] = [];
+
   const attributes = props
     .map((prop) => {
       const value = state[prop.name];
@@ -138,22 +160,41 @@ export function buildSnippet({
       if (models.includes(prop.name)) {
         const shown =
           !isUnbound(prop, value) &&
-          (prop.name === 'modelValue' || !isDefault(value, prop.default));
+          (prop.name === 'modelValue' ||
+            shownModels.includes(prop.name) ||
+            !isDefault(value, prop.default));
 
-        return shown
-          ? vModel(prop, names[prop.name] ?? modelVariable(prop))
-          : null;
+        if (!shown) {
+          return null;
+        }
+
+        const variable = names[prop.name] ?? modelVariable(prop);
+
+        if (!(prop.name in names)) {
+          refs.push(
+            `const ${variable} = ref(${value === undefined ? '' : literal(value, 1)});`,
+          );
+        }
+
+        return vModel(prop, variable);
       }
 
-      if (isDefault(value, prop.default)) {
+      const named = prop.name in names;
+
+      if (isDefault(value, prop.default) && !(named && script)) {
         return null;
       }
 
-      return prop.name in names
+      return named
         ? `:${prop.name}="${names[prop.name]}"`
         : attribute(prop, value);
     })
-    .filter((attr): attr is string => attr !== null);
+    .filter((attr): attr is string => attr !== null)
+    .concat(
+      Object.entries(events).map(
+        ([event, handler]) => `@${event}="${handler}"`,
+      ),
+    );
 
   const inner = [
     ...slots.map((slot) => `  <template #${slot}><IconStar /></template>`),
@@ -168,13 +209,36 @@ export function buildSnippet({
       ? `<${name}\n  ${attributes.join('\n  ')}\n>`
       : `<${name}${attributes.length ? ` ${attributes[0]}` : ''}>`;
 
-  if (!inner.length) {
-    return attributes.length > 1
+  const own = !inner.length
+    ? attributes.length > 1
       ? `<${name}\n  ${attributes.join('\n  ')}\n/>`
-      : `<${name}${attributes.length ? ` ${attributes[0]}` : ''} />`;
+      : `<${name}${attributes.length ? ` ${attributes[0]}` : ''} />`
+    : `${open}\n${inner.join('\n')}\n</${name}>`;
+  const tag = wrap?.match(/^<([\w-]+)/)?.[1];
+  const wrapped =
+    wrap && tag ? `${wrap}\n${own.replace(/^/gm, '  ')}\n</${tag}>` : own;
+  const markup = after ? `${wrapped}\n${after.trim()}` : wrapped;
+
+  if (!refs.length && !script) {
+    return markup;
   }
 
-  return `${open}\n${inner.join('\n')}\n</${name}>`;
+  const head = [
+    '<script setup lang="ts">',
+    ...(script ? [script.trim().replace(/^(?=.)/gm, '  ')] : []),
+    ...(refs.length
+      ? [
+          ...(script ? [''] : []),
+          "  import { ref } from 'vue';",
+          '',
+          ...refs.map((line) => `  ${line}`),
+        ]
+      : []),
+    '</script>',
+    '',
+  ].join('\n');
+
+  return `${head}\n<template>\n${markup.replace(/^/gm, '  ')}\n</template>`;
 }
 
 /** A single-file component as a reader wants it: the script and the markup. */

@@ -20,7 +20,7 @@
   } from '../src';
   import { GUIDES, GUIDE_PREFIX } from './guides';
   import { displayName } from './names';
-  import { DEMOS, MENU, PROGRESS } from './registry';
+  import { DEMOS, MENU, REVIEWED } from './registry';
   import { navigate, route } from './router';
   import ComponentPage from './ui/ComponentPage.vue';
   import GuidePage from './ui/GuidePage.vue';
@@ -217,12 +217,12 @@
             <div class="shell__progress">
               <CProgress
                 size="xs"
-                :percentage="(PROGRESS.done / PROGRESS.total) * 100"
-                :aria-label="`${PROGRESS.done} of ${PROGRESS.total} components done`"
+                :percentage="(REVIEWED.done / REVIEWED.total) * 100"
+                :aria-label="`${REVIEWED.done} of ${REVIEWED.total} components reviewed`"
               />
               <span
-                >{{ PROGRESS.done }} of {{ PROGRESS.total }} components
-                done</span
+                >{{ REVIEWED.done }} of {{ REVIEWED.total }} components
+                reviewed</span
               >
             </div>
           </template>

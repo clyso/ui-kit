@@ -438,3 +438,10 @@ export const PROGRESS = {
     .length,
   total: MENU.flatMap((group) => group.items).length,
 };
+
+// How many menu components the owner has looked over: no review dot.
+export const REVIEWED = {
+  done: MENU.flatMap((group) => group.items).filter((entry) => !entry.toReview)
+    .length,
+  total: MENU.flatMap((group) => group.items).length,
+};

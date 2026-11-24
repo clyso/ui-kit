@@ -23,6 +23,14 @@
     state.value = { ...state.value, [name]: value };
   }
 
+  // A prop that takes a number as well as a string gets a number when one
+  // is typed, as an app would pass it: `:value="1204331"`, grouped.
+  function typed(prop: PropMeta, text: string): string | number {
+    return /\bnumber\b/.test(prop.type) && /^-?\d+(\.\d+)?$/.test(text.trim())
+      ? Number(text)
+      : text;
+  }
+
   function optionsOf(prop: PropMeta): SelectOption[] {
     return (prop.values ?? []).map((value) => ({ value, label: value }));
   }
@@ -113,7 +121,7 @@
         v-else
         size="sm"
         :model-value="String(state[prop.name] ?? '')"
-        @update:model-value="set(prop.name, $event)"
+        @update:model-value="set(prop.name, typed(prop, $event))"
       />
     </CField>
   </div>

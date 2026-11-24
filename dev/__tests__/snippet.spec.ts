@@ -29,12 +29,34 @@ describe('playground code', () => {
   });
 
   it('binds the model even while it is empty', () => {
-    expect(playground('CInput', {})).toBe('<CInput v-model="value" />');
+    expect(playground('CInput', {})).toBe(
+      [
+        '<script setup lang="ts">',
+        "  import { ref } from 'vue';",
+        '',
+        `  const value = ref('');`,
+        '</script>',
+        '',
+        '<template>',
+        '  <CInput v-model="value" />',
+        '</template>',
+      ].join('\n'),
+    );
   });
 
   it('names a yes-or-no model `checked`', () => {
     expect(playground('CSwitch', { modelValue: true })).toBe(
-      '<CSwitch v-model="checked" />',
+      [
+        '<script setup lang="ts">',
+        "  import { ref } from 'vue';",
+        '',
+        `  const checked = ref(true);`,
+        '</script>',
+        '',
+        '<template>',
+        '  <CSwitch v-model="checked" />',
+        '</template>',
+      ].join('\n'),
     );
   });
 
@@ -63,13 +85,32 @@ describe('playground code', () => {
   it('leaves a picker that sets the page unbound, as the card does', () => {
     expect(playground('CThemePicker', {})).toBe('<CThemePicker />');
     expect(playground('CThemePicker', { modelValue: 'dark' })).toBe(
-      '<CThemePicker v-model="value" />',
+      [
+        '<script setup lang="ts">',
+        "  import { ref } from 'vue';",
+        '',
+        `  const value = ref('dark');`,
+        '</script>',
+        '',
+        '<template>',
+        '  <CThemePicker v-model="value" />',
+        '</template>',
+      ].join('\n'),
     );
   });
 
   it('writes null as a value, not as text', () => {
     expect(playground('CBooleanIndicator', { value: null })).toBe(
       '<CBooleanIndicator :value="null" />',
+    );
+  });
+
+  it('says the value a model holds, so the code matches the preview', () => {
+    expect(playground('CTabs', { modelValue: 'pools' })).toContain(
+      "const value = ref('pools');",
+    );
+    expect(playground('CSteps', { current: 2 })).toContain(
+      'const current = ref(2);',
     );
   });
 });

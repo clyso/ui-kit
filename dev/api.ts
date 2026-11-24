@@ -170,6 +170,8 @@ export function controlKind(prop: PropMeta): ControlKind {
     part.startsWith('{') ||
     part.startsWith('Record<') ||
     part.startsWith('Partial<') ||
+    // A generic type (`FormRules<Model>`) is a structure, never a word.
+    /^[A-Z]\w*</.test(part) ||
     part.includes('=>');
 
   // A function (a check, a message) cannot be typed in a field either.

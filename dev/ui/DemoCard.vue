@@ -87,11 +87,16 @@
     font: inherit;
   }
 
+  /* The example on the page's own ground, not the card's: a component
+     is drawn where an app puts it, so a card or a panel shows its edge. */
   .card__preview {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-4);
     align-items: flex-end;
+    padding: var(--space-5);
+    background: var(--bg);
+    border-radius: var(--radius-md);
   }
 
   .card__preview--top {

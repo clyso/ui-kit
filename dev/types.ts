@@ -76,6 +76,32 @@ export interface ComponentDemo {
    */
   playgroundNames?: Record<string, string>;
   /**
+   * The playground code's `<script setup>` body that defines those names,
+   * where the scene holds them and the reader needs to see them: a form's
+   * `model` and `rules`.
+   */
+  playgroundScript?: string;
+  /**
+   * Listeners the playground's code writes on the component, defined in
+   * `playgroundScript`: `{ submit: 'save' }`.
+   */
+  playgroundEvents?: Record<string, string>;
+  /** Markup the playground's code shows after the component. */
+  playgroundAfter?: string;
+  /** The element the playground's code shows the component inside. */
+  playgroundWrap?: string;
+  /**
+   * Two-way props the playground's code always binds, even at their
+   * default: `show` of a palette opened from a button.
+   */
+  playgroundModels?: string[];
+  /**
+   * Keeps `modelValue` the shape the other props ask for, as the playground
+   * changes them: a slider's number becomes `[from, to]` when `range` is
+   * switched on. Returns the value to put in, or `undefined` when it fits.
+   */
+  playgroundModelShape?: (props: Record<string, unknown>) => unknown;
+  /**
    * The control a wrapper is shown around, in its default slot: the input
    * inside a field.
    */
