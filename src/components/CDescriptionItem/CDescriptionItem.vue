@@ -100,6 +100,13 @@
     grid-column: 2 / -1;
   }
 
+  /* The small label and its value read as one line: on one baseline, not
+     both hung from the top, where the smaller label sits higher. */
+  .c-description-item--left > .c-description-item__label,
+  .c-description-item--left > .c-description-item__value {
+    align-self: baseline;
+  }
+
   .c-description-item--top {
     display: flex;
     flex-direction: column;

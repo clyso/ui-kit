@@ -14,7 +14,7 @@
     /**
      * How many pairs stand in a row. Fewer when the list is narrow, so
      * the same list fits a drawer and a wide page: a pair with its label
-     * to the left needs about 320 px, one with its label on top 170 px.
+     * to the left needs about 260 px, one with its label on top 170 px.
      */
     column?: number;
 
@@ -84,7 +84,7 @@
   onBeforeUnmount(() => observer?.disconnect());
 
   const STACK_BELOW = 400;
-  const PAIR_WIDTH = { left: 320, top: 170 };
+  const PAIR_WIDTH = { left: 260, top: 170 };
 
   const placement = computed(() =>
     props.labelPlacement === 'left' && width.value < STACK_BELOW

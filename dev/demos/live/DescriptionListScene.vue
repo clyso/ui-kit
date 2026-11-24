@@ -23,8 +23,8 @@
 </template>
 
 <style scoped>
+  /* The whole width, so `column` has room for every pair it asks. */
   .description-scene {
-    width: 620px;
-    max-width: 100%;
+    width: 100%;
   }
 </style>

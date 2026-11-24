@@ -9,6 +9,8 @@
 
   const column = ref(1);
   const loading = ref(false);
+  // The last pair across every column, or in one like the rest.
+  const span = ref<'all' | 1>('all');
 </script>
 
 <template>
@@ -22,6 +24,15 @@
           { value: 1, label: '1 column' },
           { value: 2, label: '2 columns' },
           { value: 3, label: '3 columns' },
+        ]"
+      />
+      <CSegmented
+        v-model="span"
+        size="sm"
+        label="The description's span"
+        :options="[
+          { value: 'all', label: 'span=&quot;all&quot;' },
+          { value: 1, label: 'span 1' },
         ]"
       />
       <CButton
@@ -57,7 +68,7 @@
       <CDescriptionItem label="Lifecycle rule"></CDescriptionItem>
       <CDescriptionItem
         label="Description"
-        span="all"
+        :span="span"
         >Holiday photos from the shops, kept for seven years under the retention
         policy of the marketing team.</CDescriptionItem
       >
