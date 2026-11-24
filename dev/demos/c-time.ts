@@ -7,6 +7,9 @@ import type { ComponentDemo } from '../types';
 
 // One moment for the static examples: the page's open, less a few minutes.
 const AT = new Date(Date.now() - 5 * 60_000).toISOString();
+// Ahead of the page's open: a scrub scheduled, a certificate expiring.
+const SOON = new Date(Date.now() + 3 * 3_600_000).toISOString();
+const NEXT_WEEK = new Date(Date.now() + 8 * 86_400_000).toISOString();
 
 export const cTimeDemo: ComponentDemo = {
   name: 'CTime',
@@ -26,6 +29,22 @@ export const cTimeDemo: ComponentDemo = {
         { props: { value: AT, format: 'datetime' }, label: 'datetime' },
         { props: { value: AT, format: 'utc' }, label: 'utc' },
       ],
+    },
+    {
+      title: 'Ahead',
+      description:
+        'A moment still to come reads forward: a scrub scheduled, a certificate that expires. It moves on too, towards now.',
+      items: [
+        { props: { value: SOON }, label: 'in hours' },
+        { props: { value: NEXT_WEEK }, label: 'next week' },
+        { props: { value: NEXT_WEEK, format: 'date' }, label: 'date' },
+      ],
+    },
+    {
+      title: 'Without the tooltip',
+      description:
+        '`tooltip` off where the exact time is written beside it already, so it is not said twice; the `datetime` stays for machines.',
+      items: [{ props: { value: AT, tooltip: false }, label: 'tooltip off' }],
     },
     {
       title: 'Moving on',

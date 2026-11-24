@@ -67,10 +67,7 @@ describe('CTime', () => {
 
     expect(at('utc')).toBe('14:26:00 UTC');
     expect(at('time')).toBe(
-      new Intl.DateTimeFormat('en-GB', {
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(local),
+      new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(local),
     );
     expect(at('date')).toBe(
       new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(local),

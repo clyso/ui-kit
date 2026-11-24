@@ -63,7 +63,8 @@
     Intl.DateTimeFormatOptions
   > = {
     date: { dateStyle: 'medium' },
-    time: { hour: '2-digit', minute: '2-digit' },
+    // The clock as `datetime` writes it: "3:56 PM", not "03:56 PM".
+    time: { timeStyle: 'short' },
     datetime: { dateStyle: 'medium', timeStyle: 'short' },
   };
 
