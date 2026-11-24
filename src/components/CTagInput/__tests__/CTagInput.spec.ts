@@ -39,7 +39,7 @@ async function key(name: string) {
 }
 
 function tags(): string[] {
-  return wrapper!.findAll('.c-tag-input__tag-text').map((tag) => tag.text());
+  return wrapper!.findAll('.c-token__text').map((tag) => tag.text());
 }
 
 afterEach(() => {
@@ -119,16 +119,16 @@ describe('CTagInput', () => {
     await key('ArrowLeft');
     await key('ArrowLeft');
 
-    expect(wrapper!.find('.c-tag-input__tag--cursor').text()).toContain('Oslo');
+    expect(wrapper!.find('.c-token--cursor').text()).toContain('Oslo');
 
     await key('Delete');
 
     expect(prop('modelValue')).toEqual(['Lisbon', 'Rome']);
-    expect(wrapper!.find('.c-tag-input__tag--cursor').text()).toContain('Rome');
+    expect(wrapper!.find('.c-token--cursor').text()).toContain('Rome');
 
     await key('ArrowRight');
 
-    expect(wrapper!.find('.c-tag-input__tag--cursor').exists()).toBe(false);
+    expect(wrapper!.find('.c-token--cursor').exists()).toBe(false);
   });
 
   it('removes a tag by its button', async () => {
@@ -216,7 +216,7 @@ describe('CTagInput', () => {
     await key('ArrowLeft');
     await key('Shift');
 
-    expect(wrapper!.find('.c-tag-input__tag--cursor').exists()).toBe(true);
+    expect(wrapper!.find('.c-token--cursor').exists()).toBe(true);
   });
 
   it('leaves the tags alone while text is typed', async () => {
@@ -226,7 +226,7 @@ describe('CTagInput', () => {
     await key('ArrowLeft');
     await key('Backspace');
 
-    expect(wrapper!.find('.c-tag-input__tag--cursor').exists()).toBe(false);
+    expect(wrapper!.find('.c-token--cursor').exists()).toBe(false);
     expect(prop('modelValue')).toEqual(['Lisbon']);
   });
 });
@@ -238,7 +238,7 @@ describe('CTagInput readonly', () => {
     expect(input().attributes('readonly')).toBeDefined();
     expect(input().attributes('aria-readonly')).toBe('true');
     expect(input().attributes('disabled')).toBeUndefined();
-    expect(wrapper!.find('.c-tag-input__remove').exists()).toBe(false);
+    expect(wrapper!.find('.c-token__remove').exists()).toBe(false);
     expect(wrapper!.find('.c-tag-input__clear').exists()).toBe(false);
     await type('Paris');
     await key('Enter');

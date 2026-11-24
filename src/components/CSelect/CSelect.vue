@@ -10,6 +10,8 @@
     SelectValue,
   } from '../../types/select';
   import CIcon from '../CIcon/CIcon.vue';
+  import FieldToken from './FieldToken.vue';
+  import MatchText from './MatchText.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
   import { useFormState } from '../../composables/useFormState';
@@ -790,24 +792,17 @@
       v-if="multiple"
       class="c-select__tokens"
     >
-      <span
+      <FieldToken
         v-for="(token, index) in shownTokens"
         :key="token.value"
-        class="c-select__token"
-        :class="{ 'c-select__token--cursor': index === tokenCursor }"
+        :cursor="index === tokenCursor"
+        :removable="!isLocked"
+        :remove-label="`${removeLabel} ${token.label}`"
+        :disabled="isDisabled"
+        :shrink="maxTagCount !== undefined"
+        @remove="remove(token.value)"
+        >{{ token.label }}</FieldToken
       >
-        <span class="c-select__token-text">{{ token.label }}</span>
-        <button
-          v-if="!isLocked"
-          type="button"
-          class="c-select__token-remove"
-          tabindex="-1"
-          :aria-label="`${removeLabel} ${token.label}`"
-          @click="remove(token.value)"
-        >
-          <CIcon name="x" />
-        </button>
-      </span>
 
       <CTooltip
         v-if="hiddenCount > 0"
@@ -1002,6 +997,7 @@
       >
         <div
           v-if="isGroup(entry)"
+          class="c-select__section"
           role="group"
           :aria-labelledby="`${listId}-group-${entry.key}`"
         >
@@ -1029,22 +1025,31 @@
             @pointermove="option.disabled || (active = option)"
             @click="pick(option)"
           >
-            <CIcon
-              class="c-select__tick"
-              name="check"
-            />
             <slot
               name="option"
               :option="option"
               :selected="isSelected(option)"
             >
-              <span class="c-select__label">{{ option.label }}</span>
+              <CIcon
+                v-if="option.icon"
+                class="c-select__icon"
+                :name="option.icon"
+              />
+              <span class="c-select__label"
+                ><MatchText
+                  :text="option.label"
+                  :query="query"
+              /></span>
               <span
                 v-if="option.description"
                 class="c-select__desc"
                 >{{ option.description }}</span
               >
             </slot>
+            <CIcon
+              class="c-select__tick"
+              name="check"
+            />
           </div>
         </div>
 
@@ -1063,22 +1068,31 @@
           @pointermove="entry.disabled || (active = entry)"
           @click="pick(entry)"
         >
-          <CIcon
-            class="c-select__tick"
-            name="check"
-          />
           <slot
             name="option"
             :option="entry"
             :selected="isSelected(entry)"
           >
-            <span class="c-select__label">{{ entry.label }}</span>
+            <CIcon
+              v-if="entry.icon"
+              class="c-select__icon"
+              :name="entry.icon"
+            />
+            <span class="c-select__label"
+              ><MatchText
+                :text="entry.label"
+                :query="query"
+            /></span>
             <span
               v-if="entry.description"
               class="c-select__desc"
               >{{ entry.description }}</span
             >
           </slot>
+          <CIcon
+            class="c-select__tick"
+            name="check"
+          />
         </div>
       </template>
     </div>
@@ -1209,69 +1223,15 @@
     align-self: center;
   }
 
+  /* The text typed after the tags stands a little apart from them. */
+  .c-select__tokens .c-select__filter:not(:first-child) {
+    margin-left: calc(var(--select-token-text-gap) - var(--select-token-gap));
+  }
+
   /* On one line a long query scrolls inside the filter. */
   .c-select--one-line .c-select__tokens .c-select__filter {
     flex: 1 1 0;
     min-width: 4ch;
-  }
-
-  .c-select__token {
-    --icon-size: var(--select-token-icon);
-
-    display: inline-flex;
-    box-sizing: border-box;
-    flex: none;
-    gap: var(--space-1);
-    align-items: center;
-    max-width: 100%;
-    height: var(--select-token-h);
-    padding: 0 6px;
-    font-size: var(--d-tag-fs);
-    line-height: 1;
-    color: var(--select-token-fg);
-    cursor: default;
-    background: var(--select-token-bg);
-    border-radius: 2px;
-    box-shadow: var(--select-token-shadow);
-  }
-
-  .c-select--one-line .c-select__token {
-    flex-shrink: 1;
-    min-width: 0;
-  }
-
-  .c-select__token-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* The token ← and → reached: an outline, which reads on every surface. */
-  .c-select__token--cursor {
-    box-shadow: var(--ring-in);
-  }
-
-  .c-select__token-remove {
-    display: grid;
-    flex: none;
-    place-items: center;
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    background: none;
-    border: none;
-    opacity: 0.7;
-    transition:
-      opacity 120ms,
-      transform 120ms;
-  }
-
-  .c-select__token-remove:hover {
-    opacity: 1;
-  }
-
-  .c-select__token-remove:active {
-    transform: scale(0.88);
   }
 
   .c-select__more {
@@ -1412,8 +1372,17 @@
     visibility: hidden;
   }
 
+  /* A group after rows or another group stands apart, so the groups read
+     as groups. */
+  .c-select__option + .c-select__section,
+  .c-select__section + .c-select__section {
+    margin-top: var(--dropdown-group-gap);
+  }
+
+  /* In line with the rows' text, which stands past their cursor rule. */
   .c-select__group {
-    padding: var(--space-2) var(--d-input-px) var(--space-1);
+    padding: var(--space-2) var(--d-input-px) var(--space-1)
+      calc(var(--d-input-px) + var(--bw-base));
     font-size: var(--fs-tiny);
     font-weight: 600;
     letter-spacing: var(--tracking-loose);
@@ -1464,13 +1433,23 @@
     opacity: var(--dropdown-disabled-opacity, 1);
   }
 
+  /* At the row's end, as the palette's, whatever the option slot holds. */
   .c-select__tick {
     flex: none;
+    margin-left: auto;
     visibility: hidden;
   }
 
   .c-select__option--selected .c-select__tick {
     visibility: visible;
+  }
+
+  /* An option's icon before its label, in the row's ink: the picked row's
+     takes the accent with its text, as in a menu and the palette. */
+  .c-select__icon {
+    --icon-size: var(--dropdown-icon);
+
+    flex: none;
   }
 
   .c-select__plus {

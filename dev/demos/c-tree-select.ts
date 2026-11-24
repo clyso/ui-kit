@@ -26,11 +26,20 @@ export const cTreeSelectDemo: ComponentDemo = {
     label: 'Prefix',
   },
   playgroundNames: { data: 'buckets' },
+  playgroundModelShape: ({ multiple, modelValue }) => {
+    if (multiple && !Array.isArray(modelValue)) {
+      return modelValue == null ? [] : [modelValue];
+    }
+
+    return !multiple && Array.isArray(modelValue)
+      ? (modelValue[0] ?? null)
+      : undefined;
+  },
   examples: [
     {
       title: 'States',
       description:
-        'Empty, picked, an OSD of the CRUSH map with `showPath`, `invalid` for a select outside a field, and `disabled`. `legacy-archive` is a `disabled` node: shown, not picked.',
+        'Empty, picked, an OSD of the CRUSH map with `showPath`, `invalid` for a select outside a field, `readonly` (focusable, not opened), `disabled`, and `loading` while the nodes are on their way. `legacy-archive` is a `disabled` node: shown, not picked.',
       alignTop: true,
       items: [
         {
@@ -81,6 +90,88 @@ export const cTreeSelectDemo: ComponentDemo = {
           },
           label: 'disabled',
           context: { style: BOX },
+        },
+        {
+          props: {
+            data: BUCKETS,
+            modelValue: 'backups-stockholm',
+            readonly: true,
+            label: 'Prefix',
+          },
+          label: 'readonly',
+          context: { style: BOX },
+        },
+        {
+          props: {
+            data: [],
+            loading: true,
+            placeholder: 'Choose a prefix',
+            label: 'Prefix',
+          },
+          slotText: { loading: 'Loading the buckets…' },
+          label: 'loading, #loading',
+          context: { style: BOX },
+        },
+      ],
+    },
+    {
+      title: 'Many picks on one line',
+      description:
+        '`maxTagCount` keeps a `multiple` field to one line, for a filter in a toolbar: the picks past it are a `+N` count, and hovering it names them.',
+      items: [
+        {
+          props: {
+            data: BUCKETS,
+            modelValue: [
+              'photos-frankfurt/2026/05/',
+              'photos-frankfurt/thumbs/',
+              'backups-stockholm/postgres/',
+            ],
+            multiple: true,
+            maxTagCount: 1,
+            clearable: true,
+            size: 'sm',
+            placeholder: 'Any prefix',
+            label: 'Prefixes',
+          },
+          label: 'maxTagCount 1, sm',
+          context: { style: 'display: block; width: 260px' },
+        },
+      ],
+    },
+    {
+      title: 'Sizes',
+      description:
+        'The select’s sizes: `sm` for a filter in a toolbar, `md` follows the density, `lg` for a prominent field, `touch` where a finger is the input. The tree’s rows keep their own height.',
+      items: [
+        {
+          props: {
+            data: BUCKETS,
+            modelValue: 'backups-stockholm',
+            size: 'sm',
+            label: 'Prefix',
+          },
+          label: 'sm · 30',
+          context: { style: 'display: block; width: 200px' },
+        },
+        {
+          props: {
+            data: BUCKETS,
+            modelValue: 'backups-stockholm',
+            label: 'Prefix',
+          },
+          label: 'md · 36',
+          context: { style: 'display: block; width: 220px' },
+        },
+        {
+          props: {
+            data: BUCKETS,
+            modelValue: 'backups-stockholm',
+            size: 'lg',
+            label: 'Prefix',
+          },
+          label: 'lg · 44',
+          context: { style: 'display: block; width: 240px' },
         },
       ],
     },

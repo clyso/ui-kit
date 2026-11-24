@@ -10,6 +10,8 @@
   import CSpinner from '../CSpinner/CSpinner.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
   import CTree from '../CTree/CTree.vue';
+  import FieldToken from '../CSelect/FieldToken.vue';
+  import MatchText from '../CSelect/MatchText.vue';
   import { useFormState } from '../../composables/useFormState';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
@@ -1138,22 +1140,6 @@
     );
   }
 
-  // The label slot marks what the filter matched.
-  function parts(label: string): { text: string; match: boolean }[] {
-    const needle = filterText.value;
-    const at = needle ? label.toLowerCase().indexOf(needle) : -1;
-
-    if (at < 0) {
-      return [{ text: label, match: false }];
-    }
-
-    return [
-      { text: label.slice(0, at), match: false },
-      { text: label.slice(at, at + needle.length), match: true },
-      { text: label.slice(at + needle.length), match: false },
-    ].filter((part) => part.text !== '');
-  }
-
   defineExpose({
     /** Puts the focus in the select. */
     focus: () => control.value?.focus(),
@@ -1183,24 +1169,17 @@
       v-if="multiple"
       class="c-tree-select__tokens"
     >
-      <span
+      <FieldToken
         v-for="(token, at) in shownTokens"
         :key="token.key"
-        class="c-tree-select__token"
-        :class="{ 'c-tree-select__token--cursor': at === tokenCursor }"
+        :cursor="at === tokenCursor"
+        :removable="!isLocked"
+        :remove-label="`${removeLabel} ${token.label}`"
+        :disabled="isDisabled"
+        :shrink="maxTagCount !== undefined"
+        @remove="remove(token.key)"
+        >{{ token.label }}</FieldToken
       >
-        <span class="c-tree-select__token-text">{{ token.label }}</span>
-        <button
-          v-if="!isLocked"
-          type="button"
-          class="c-tree-select__token-remove"
-          tabindex="-1"
-          :aria-label="`${removeLabel} ${token.label}`"
-          @click="remove(token.key)"
-        >
-          <CIcon name="x" />
-        </button>
-      </span>
 
       <CTooltip
         v-if="hiddenCount > 0"
@@ -1383,17 +1362,10 @@
         @update:checked-keys="onTreeChecked"
       >
         <template #label="{ node }">
-          <template
-            v-for="(part, at) in parts(node.label)"
-            :key="at"
-          >
-            <mark
-              v-if="part.match"
-              class="c-tree-select__match"
-              >{{ part.text }}</mark
-            >
-            <template v-else>{{ part.text }}</template>
-          </template>
+          <MatchText
+            :text="node.label"
+            :query="filterText"
+          />
         </template>
 
         <template
@@ -1534,67 +1506,14 @@
     align-self: center;
   }
 
+  /* The text typed after the tags stands a little apart from them. */
+  .c-tree-select__tokens .c-tree-select__filter:not(:first-child) {
+    margin-left: calc(var(--select-token-text-gap) - var(--select-token-gap));
+  }
+
   .c-tree-select--one-line .c-tree-select__tokens .c-tree-select__filter {
     flex: 1 1 0;
     min-width: 4ch;
-  }
-
-  .c-tree-select__token {
-    --icon-size: var(--select-token-icon);
-
-    display: inline-flex;
-    box-sizing: border-box;
-    flex: none;
-    gap: var(--space-1);
-    align-items: center;
-    max-width: 100%;
-    height: var(--select-token-h);
-    padding: 0 6px;
-    font-size: var(--d-tag-fs);
-    line-height: 1;
-    color: var(--select-token-fg);
-    cursor: default;
-    background: var(--select-token-bg);
-    border-radius: 2px;
-    box-shadow: var(--select-token-shadow);
-  }
-
-  .c-tree-select--one-line .c-tree-select__token {
-    flex-shrink: 1;
-    min-width: 0;
-  }
-
-  .c-tree-select__token-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .c-tree-select__token--cursor {
-    box-shadow: var(--ring-in);
-  }
-
-  .c-tree-select__token-remove {
-    display: grid;
-    flex: none;
-    place-items: center;
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    background: none;
-    border: none;
-    opacity: 0.7;
-    transition:
-      opacity 120ms,
-      transform 120ms;
-  }
-
-  .c-tree-select__token-remove:hover {
-    opacity: 1;
-  }
-
-  .c-tree-select__token-remove:active {
-    transform: scale(0.88);
   }
 
   .c-tree-select__more {
@@ -1738,21 +1657,9 @@
     color: var(--dropdown-meta-fg);
   }
 
-  /* What the filter matched: weight and a rule, never a colour alone. */
-  .c-tree-select__match {
-    font-weight: var(--tsel-match-weight);
-    color: var(--tsel-match-fg);
-    text-decoration: var(--tsel-match-decoration);
-    background: none;
-  }
-
   @media (forced-colors: active) {
     .c-tree-select:focus-within {
       outline: 2px solid Highlight;
-    }
-
-    .c-tree-select__match {
-      text-decoration: underline;
     }
   }
 </style>

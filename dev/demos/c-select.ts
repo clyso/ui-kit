@@ -3,7 +3,7 @@ import ClusterSelect from './live/ClusterSelect.vue';
 import clusterSelectSource from './live/ClusterSelect.vue?raw';
 import RegionField from './live/RegionField.vue';
 import regionFieldSource from './live/RegionField.vue?raw';
-import { CITIES, PEOPLE } from './select-data';
+import { CITIES, CITIES_IN_COUNTRIES, PEOPLE, STORAGE } from './select-data';
 import type { ComponentDemo } from '../types';
 
 const BOX = 'display: block; width: 260px';
@@ -25,7 +25,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        'Empty, picked, `invalid` for a select outside a field, and `disabled`. The grey text at a row’s end is its `description`; São Paulo is `disabled`.',
+        'Empty, picked, `invalid` for a select outside a field, and `disabled`. In the list São Paulo is a `disabled` option.',
       items: [
         {
           props: {
@@ -66,7 +66,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Clear and filter',
       description:
-        '`clearable`: point at the field, or tab into it, and the chevron gives its place to a clear button; on a touch screen the button stays. `filterable`: the field itself takes the typing, so the list has no second search box. Type `swe` to find Stockholm by its country; [[esc]] gives the picked value back.',
+        '`clearable`: point at the field, or tab into it, and the chevron gives its place to a clear button; on a touch screen the button stays. `filterable`: the field itself takes the typing, so the list has no second search box. Type `sto` to find Stockholm; [[esc]] gives the picked value back.',
       items: [
         {
           props: {
@@ -155,6 +155,39 @@ export const cSelectDemo: ComponentDemo = {
           },
           label: 'allowCreate, multiple',
           context: { style: WIDE },
+        },
+      ],
+    },
+    {
+      title: 'Icons',
+      description:
+        'An option’s `icon` stands before its label. The picked row takes the accent in its text, its icon and its tick, as in a menu and the command palette.',
+      items: [
+        {
+          props: {
+            options: STORAGE,
+            modelValue: 'disk-ssd',
+            label: 'Storage',
+          },
+          label: 'icon',
+          context: { style: BOX },
+        },
+      ],
+    },
+    {
+      title: 'Text at the row’s end',
+      description:
+        'An option’s `description` is grey text at its row’s end, for what tells like rows apart: a city’s country, a person’s team. The field shows only the label. A `filterable` select matches it too: type `swe` to find Stockholm.',
+      items: [
+        {
+          props: {
+            options: CITIES_IN_COUNTRIES,
+            modelValue: 'frankfurt',
+            filterable: true,
+            label: 'City',
+          },
+          label: 'description, filterable',
+          context: { style: BOX },
         },
       ],
     },

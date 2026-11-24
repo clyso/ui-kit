@@ -20,7 +20,7 @@ export const cTagInputDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        'Empty, with tags, `invalid` for a tag input outside a field, and `disabled`: the tags stay readable and lose their ×.',
+        'Empty, with tags, `invalid` for a tag input outside a field, `readonly` (focusable, the tags read and copied but not changed, no caret) and `disabled` (dimmed, takes neither the focus nor a caret); both drop the tags’ ×.',
       alignTop: true,
       items: [
         {
@@ -52,6 +52,15 @@ export const cTagInputDemo: ComponentDemo = {
             label: 'Cities',
           },
           label: 'disabled',
+          context: { style: BOX },
+        },
+        {
+          props: {
+            modelValue: ['Lisbon', 'Oslo'],
+            readonly: true,
+            label: 'Cities',
+          },
+          label: 'readonly',
           context: { style: BOX },
         },
       ],
@@ -87,6 +96,15 @@ export const cTagInputDemo: ComponentDemo = {
           },
           label: 'clearable, sm',
           context: { style: 'display: block; width: 240px' },
+        },
+        {
+          props: {
+            modelValue: ['Lisbon', 'Oslo'],
+            size: 'lg',
+            label: 'Cities',
+          },
+          label: 'lg',
+          context: { style: BOX },
         },
       ],
     },

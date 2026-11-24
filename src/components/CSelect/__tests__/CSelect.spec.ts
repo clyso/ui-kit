@@ -184,6 +184,16 @@ describe('CSelect', () => {
     expect(wrapper!.emitted('update:modelValue')).toEqual([['eu-west-2']]);
   });
 
+  it('marks what was typed in the rows, as the palette does', async () => {
+    mountSelect({ filterable: true });
+
+    const input = wrapper!.get<HTMLInputElement>('input');
+
+    input.element.value = 'west';
+    await input.trigger('input');
+    expect(list()!.querySelector('mark.c-match')?.textContent).toBe('west');
+  });
+
   it('says when nothing matches', async () => {
     mountSelect({ filterable: true });
 
@@ -346,7 +356,7 @@ describe('CSelect', () => {
     }
 
     function tokens(): string[] {
-      return wrapper!.findAll('.c-select__token-text').map((t) => t.text());
+      return wrapper!.findAll('.c-token__text').map((t) => t.text());
     }
 
     function last() {
@@ -381,7 +391,7 @@ describe('CSelect', () => {
       mountMulti({ modelValue: ['dr', 'archive', 'prod'], maxTagCount: 2 });
 
       await key('ArrowLeft');
-      expect(wrapper!.find('.c-select__token--cursor').text()).toBe(
+      expect(wrapper!.find('.c-token--cursor').text()).toBe(
         'mcb-archive-eu-north',
       );
 
@@ -401,9 +411,9 @@ describe('CSelect', () => {
 
       await key('ArrowLeft');
       await key('ArrowLeft');
-      expect(
-        wrapper!.get('.c-select__token--cursor .c-select__token-text').text(),
-      ).toBe('mcb-archive-eu-north');
+      expect(wrapper!.get('.c-token--cursor .c-token__text').text()).toBe(
+        'mcb-archive-eu-north',
+      );
 
       await key('Delete');
       expect(last()).toEqual([['dr', 'prod']]);
@@ -436,7 +446,7 @@ describe('CSelect', () => {
       mountMulti({ modelValue: ['dr'], disabled: true });
 
       expect(tokens()).toEqual(['mcb-dr-us-east']);
-      expect(wrapper!.find('.c-select__token button').exists()).toBe(false);
+      expect(wrapper!.find('.c-token button').exists()).toBe(false);
     });
   });
 

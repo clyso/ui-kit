@@ -640,10 +640,12 @@
     overscroll-behavior: contain;
   }
 
+  /* In line with the rows' text, past their cursor rule. */
   .c-dropdown__header,
   .c-dropdown__footer {
     flex: none;
-    padding: var(--space-2) var(--d-cell-px);
+    padding: var(--space-2) var(--d-cell-px) var(--space-2)
+      calc(var(--d-cell-px) + var(--bw-base));
   }
 
   .c-dropdown__header {
@@ -662,8 +664,17 @@
     background: var(--dropdown-sep);
   }
 
+  /* A group after rows or another group stands apart; after a divider the
+     line already parts them. */
+  .c-dropdown-row + .c-dropdown__group,
+  .c-dropdown__group + .c-dropdown__group {
+    margin-top: var(--dropdown-group-gap);
+  }
+
+  /* In line with the rows' text, which stands past their cursor rule. */
   .c-dropdown__head {
-    padding: var(--space-2) var(--d-cell-px) 6px;
+    padding: var(--space-2) var(--d-cell-px) 6px
+      calc(var(--d-cell-px) + var(--bw-base));
     font-size: var(--fs-tiny);
     font-weight: 600;
     letter-spacing: var(--tracking-loose);

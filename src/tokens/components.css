@@ -259,6 +259,9 @@
   --select-option-gap: 8px;
   --select-token-h: 18px;
   --select-token-gap: 4px;
+  /* From the last tag to the text typed after it: wider than between two
+     tags, so the text does not read as one more tag. */
+  --select-token-text-gap: var(--space-2);
   --select-token-icon: 10px;
 
   /* ── Key–value input ── rows of two inputs; a field's rhythm. */
@@ -272,7 +275,6 @@
   --kv-add-inset: var(--btn-pad-md);
 
   /* ── Tree select ── the filter's match: weight, in every theme. */
-  --tsel-match-weight: 700;
 
   /* ── Bottom bar (phone) ── */
   --bottom-bar-h: 62px;
@@ -956,7 +958,8 @@
   --tree-icon-fg-hover: initial;
   --tree-icon-fg-selected: var(--fg-1);
   --tree-aux-fg-selected: initial;
-  --tree-ring-selected: var(--ring-in);
+  /* The cursor rule on the selected row: the accent, or what shows on it. */
+  --tree-rule-selected: var(--select-option-rule-active);
   --tree-check-border-selected: var(--choice-border);
   --tree-check-on-selected: var(--choice-on-bg);
   --tree-check-mark-selected: var(--choice-mark);
@@ -1062,6 +1065,9 @@
   --dropdown-danger-fg: var(--error-ink);
   --dropdown-disabled-fg: var(--fg-disabled);
   --dropdown-meta-fg: var(--fg-3);
+  /* A group after rows or another group stands apart by this much above
+     its heading, as the palette's groups do. */
+  --dropdown-group-gap: var(--space-3);
   --card-frame: var(--bw-hair) solid var(--border);
   --card-radius: var(--radius-md);
   /* The chosen segment is filled solid in the primary, as a pressed key:
@@ -1078,10 +1084,19 @@
   --seg-disabled-opacity: 0.55;
   /* The keyboard cursor: a ground and a rule, legible on a selected row. */
   --select-option-bg-active: var(--hover-overlay);
+  /* What was typed, marked in a row on the design system's swath for
+     search hits: a select's filter and the palette's search. */
+  --match-bg: var(--row-highlight);
+  --match-fg: inherit;
   --select-option-fg-active: var(--dropdown-item-fg);
   --select-option-rule-active: var(--accent);
   --select-option-fg-selected: var(--primary);
-  --select-token-bg: var(--row-zebra);
+  /* A tag in a field is a neutral CTag's ground: darker than the field on
+     dark, grey on white on light, so it reads as a tag. */
+  --select-token-bg: var(--tag-neutral-bg);
+  /* In a disabled field, whose ground is the tag's own grey on light: the
+     tag turns white so it still reads. */
+  --select-token-bg-disabled: var(--bg-elev);
   --select-token-fg: var(--fg-1);
   --select-token-shadow: none;
   /* Key–value input: the headings as a field's label, the messages as its
@@ -1091,8 +1106,6 @@
   --kv-error-fg: var(--error);
   --kv-stack-rule: var(--bw-hair) solid var(--border);
   /* Tree select: the filter's match in the strongest ink. */
-  --tsel-match-fg: var(--fg-1);
-  --tsel-match-decoration: none;
   /* Date and time picker: today a ring, the picked day a fill, the
      keyboard cursor a ring in the accent that shows on the fill too. */
   --picker-cell-radius: var(--radius-sm);
@@ -1388,7 +1401,6 @@ body.color-scheme-dark,
   --notif-title-fg: #ffffff;
   /* Key–value input and tree select. */
   --kv-empty-fg: rgba(255, 255, 255, 0.52);
-  --tsel-match-fg: #ffffff;
   /* Avatar: a person a lighter navy, a bot olive with dark letters. */
   --avatar-bg: var(--clyso-navy-600);
   /* No lighter navy in the DS, and navy-600 is 1.02 : 1 on a card: a ring
@@ -1589,6 +1601,10 @@ body.color-scheme-dark,
   --dropdown-item-fg-hover: #ffffff;
   --dropdown-danger-fg: var(--error);
   --select-option-fg-active: #ffffff;
+  /* On dark a field's tag is a grey a step lighter than the field, as
+     Ant's: the DS's pressed overlay (white 10%) over the field's own 4%. */
+  --select-token-bg: var(--press-overlay);
+  --select-token-bg-disabled: var(--press-overlay);
   --tag-brand-fg: var(--primary);
   --card-frame: var(--bw-hair) solid var(--line);
   /* Badges fill with the light semantic value and navy ink on dark. */
@@ -1601,7 +1617,6 @@ body.color-scheme-dark,
   --badge-ring: var(--bg);
   --seg-on-bg: var(--primary);
   --seg-on-fg: var(--on-primary);
-  --select-token-bg: var(--hover-overlay);
 
   --fld-hint-fg: rgba(255, 255, 255, 0.52);
   --inp-bg: var(--input-bg-subtle);
@@ -1777,10 +1792,13 @@ body.color-scheme-hc,
   --dropdown-disabled-opacity: 0.5;
   --dropdown-disabled-decoration: line-through;
   --dropdown-meta-fg: #ffffff;
+  /* HC: a hit on the yellow swath takes its ink. */
+  --match-fg: var(--on-highlight);
   --select-option-bg-active: transparent;
   --select-option-fg-active: var(--accent);
   --select-option-fg-selected: var(--accent);
   --select-token-bg: transparent;
+  --select-token-bg-disabled: transparent;
   /* HC: a white frame; hover a yellow outline, chosen a yellow block,
      disabled a dash, since grey reads as white here. */
   --seg-border: var(--bw-base) solid #ffffff;
@@ -2017,10 +2035,6 @@ body.color-scheme-hc,
   --kv-head-fg: #ffffff;
   --kv-empty-fg: #ffffff;
   --kv-stack-rule: var(--bw-hair) solid #ffffff;
-  /* Tree select: the match keeps the row's ink (black on the yellow
-     selected row) and is underlined, since colour tells nothing here. */
-  --tsel-match-fg: currentColor;
-  --tsel-match-decoration: underline;
   /* Avatar: a person black in a white frame, a bot the accent with black
      letters. */
   --avatar-fg: #ffffff;
@@ -2208,8 +2222,7 @@ body.color-scheme-hc,
   --tree-icon-fg-hover: var(--accent);
   --tree-icon-fg-selected: var(--clyso-navy-900);
   --tree-aux-fg-selected: var(--clyso-navy-900);
-  --tree-ring-selected: inset 0 0 0 var(--focus-ring-width)
-    var(--clyso-navy-900);
+  --tree-rule-selected: var(--clyso-navy-900);
   --tree-check-border-selected: var(--clyso-navy-900);
   --tree-check-on-selected: var(--clyso-navy-900);
   --tree-check-mark-selected: var(--accent);

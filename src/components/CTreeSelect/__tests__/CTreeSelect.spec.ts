@@ -253,9 +253,9 @@ describe('CTreeSelect', () => {
       // thumbs/ is empty, so the bucket is now full.
       expect(model()).toEqual(['photos']);
       expect(tree()).not.toBeNull();
-      expect(
-        wrapper!.findAll('.c-tree-select__token-text').map((t) => t.text()),
-      ).toEqual(['photos']);
+      expect(wrapper!.findAll('.c-token__text').map((t) => t.text())).toEqual([
+        'photos',
+      ]);
     });
 
     it('child lists only what holds nothing; all lists everything', async () => {
@@ -404,7 +404,7 @@ describe('CTreeSelect', () => {
       modelValue: ['legacy', 'gone'],
     });
 
-    await wrapper!.findAll('.c-tree-select__token-remove')[1]!.trigger('click');
+    await wrapper!.findAll('.c-token__remove')[1]!.trigger('click');
     expect(model()).toEqual(['legacy']);
 
     await control().trigger('keydown', { key: 'Backspace' });

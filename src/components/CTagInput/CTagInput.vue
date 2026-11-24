@@ -2,6 +2,7 @@
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import CIcon from '../CIcon/CIcon.vue';
+  import FieldToken from '../CSelect/FieldToken.vue';
   import { useFormState } from '../../composables/useFormState';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
@@ -367,7 +368,7 @@
     }
 
     // A tag's × takes it out and leaves the focus where it was.
-    if (target.closest('.c-tag-input__remove')) {
+    if (target.closest('.c-token__remove')) {
       event.preventDefault();
 
       return;
@@ -412,31 +413,22 @@
     @focusout="onFocusOut"
   >
     <div class="c-tag-input__tags">
-      <span
+      <FieldToken
         v-for="(tag, index) in model"
         :key="`${index}:${tag}`"
-        class="c-tag-input__tag"
-        :class="{ 'c-tag-input__tag--cursor': index === cursor }"
+        :cursor="index === cursor"
+        :removable="!isLocked"
+        :remove-label="`${removeLabel} ${tag}`"
+        :disabled="isDisabled"
+        @remove="removeAt(index)"
       >
-        <span class="c-tag-input__tag-text">
-          <slot
-            name="tag"
-            :tag="tag"
-            :index="index"
-            >{{ tag }}</slot
-          >
-        </span>
-        <button
-          v-if="!isLocked"
-          type="button"
-          class="c-tag-input__remove"
-          tabindex="-1"
-          :aria-label="`${removeLabel} ${tag}`"
-          @click="removeAt(index)"
+        <slot
+          name="tag"
+          :tag="tag"
+          :index="index"
+          >{{ tag }}</slot
         >
-          <CIcon name="x" />
-        </button>
-      </span>
+      </FieldToken>
 
       <input
         :id="fieldId"
@@ -452,6 +444,7 @@
         :value="text"
         :placeholder="shownPlaceholder"
         :disabled="isDisabled"
+        :tabindex="isDisabled ? -1 : undefined"
         :readonly="isFull || isReadonly"
         :aria-readonly="isReadonly || undefined"
         :style="{ width: inputWidth }"
@@ -579,68 +572,27 @@
     outline: none;
   }
 
-  /* Full at `max`: no more typing, so no text caret either. */
+  /* The text typed after the tags stands a little apart from them. */
+  .c-token + .c-tag-input__input {
+    margin-left: calc(var(--select-token-text-gap) - var(--select-token-gap));
+  }
+
+  /* Read-only, or full at `max`: nothing can be typed, so no text caret
+     blinks in the field, though it keeps the focus for the arrow keys. */
   .c-tag-input__input[readonly] {
     cursor: default;
+    caret-color: transparent;
+  }
+
+  /* Disabled: the field takes neither a click nor a caret. */
+  .c-tag-input--disabled .c-tag-input__input {
+    pointer-events: none;
+    caret-color: transparent;
   }
 
   .c-tag-input__input::placeholder {
     color: var(--inp-placeholder-fg);
     opacity: 1;
-  }
-
-  .c-tag-input__tag {
-    --icon-size: var(--select-token-icon);
-
-    display: inline-flex;
-    box-sizing: border-box;
-    flex: none;
-    gap: var(--space-1);
-    align-items: center;
-    max-width: 100%;
-    height: var(--select-token-h);
-    padding: 0 6px;
-    font-size: var(--d-tag-fs);
-    line-height: 1;
-    color: var(--select-token-fg);
-    cursor: default;
-    background: var(--select-token-bg);
-    border-radius: 2px;
-    box-shadow: var(--select-token-shadow);
-  }
-
-  .c-tag-input__tag-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* The tag ← and → reached: an outline, which reads on every surface. */
-  .c-tag-input__tag--cursor {
-    box-shadow: var(--ring-in);
-  }
-
-  .c-tag-input__remove {
-    display: grid;
-    flex: none;
-    place-items: center;
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    background: none;
-    border: none;
-    opacity: 0.7;
-    transition:
-      opacity 120ms,
-      transform 120ms;
-  }
-
-  .c-tag-input__remove:hover {
-    opacity: 1;
-  }
-
-  .c-tag-input__remove:active {
-    transform: scale(0.88);
   }
 
   /* The select's clear: one 20 px slot at the end. */

@@ -10,7 +10,7 @@
     /** `menuitemradio` in a dropdown with a value, `menuitemcheckbox` for a toggle. */
     role: 'menuitem' | 'menuitemradio' | 'menuitemcheckbox';
     checked: boolean;
-    /** A column for the tick, kept for every row so the labels line up. */
+    /** A column for the tick at the row's end, kept for every row so the ends line up. */
     tickColumn: boolean;
   }>();
 
@@ -113,7 +113,10 @@
   >
     <a
       class="c-dropdown-row"
-      :class="{ 'c-dropdown-row--danger': item.danger }"
+      :class="{
+        'c-dropdown-row--danger': item.danger,
+        'c-dropdown-row--checked': checked,
+      }"
       :href="href"
       :role="role"
       :aria-checked="ariaChecked"
@@ -123,14 +126,6 @@
       @auxclick="onLinkAuxClick"
       @pointermove="onPointerMove"
     >
-      <span
-        v-if="tickColumn"
-        class="c-dropdown-row__tick"
-        aria-hidden="true"
-        ><CIcon
-          v-if="checked"
-          name="check"
-      /></span>
       <CIcon
         v-if="item.icon"
         class="c-dropdown-row__icon"
@@ -143,6 +138,14 @@
         plain
         :keys="item.shortcut"
       />
+      <span
+        v-if="tickColumn"
+        class="c-dropdown-row__tick"
+        aria-hidden="true"
+        ><CIcon
+          v-if="checked"
+          name="check"
+      /></span>
     </a>
   </component>
 
@@ -151,6 +154,7 @@
     class="c-dropdown-row"
     :class="{
       'c-dropdown-row--danger': item.danger,
+      'c-dropdown-row--checked': checked,
       'c-dropdown-row--disabled': item.disabled,
     }"
     :role="role"
@@ -161,14 +165,6 @@
     @click="emit('activate', item, $event)"
     @pointermove="onPointerMove"
   >
-    <span
-      v-if="tickColumn"
-      class="c-dropdown-row__tick"
-      aria-hidden="true"
-      ><CIcon
-        v-if="checked"
-        name="check"
-    /></span>
     <CIcon
       v-if="item.icon"
       class="c-dropdown-row__icon"
@@ -181,6 +177,14 @@
       plain
       :keys="item.shortcut"
     />
+    <span
+      v-if="tickColumn"
+      class="c-dropdown-row__tick"
+      aria-hidden="true"
+      ><CIcon
+        v-if="checked"
+        name="check"
+    /></span>
   </div>
 </template>
 
@@ -200,6 +204,8 @@
     cursor: pointer;
     user-select: none;
     outline: none;
+    /* Room for the keyboard's cursor rule, as a select's row. */
+    border-left: var(--bw-base) solid transparent;
   }
 
   .c-dropdown-row:hover {
@@ -215,9 +221,12 @@
     outline: none;
   }
 
-  /* The keyboard's highlight: the focused row. */
+  /* The keyboard's cursor, drawn as a select's and the palette's: the lit
+     row and a rule in the accent at its left. */
   .c-dropdown-row:focus-visible {
-    box-shadow: var(--ring-in);
+    color: var(--select-option-fg-active);
+    background: var(--select-option-bg-active);
+    border-left-color: var(--select-option-rule-active);
   }
 
   .c-dropdown-row--danger {
@@ -235,16 +244,32 @@
     opacity: var(--dropdown-disabled-opacity, 1);
   }
 
+  /* The tick in the colour of a select's and the palette's tick. */
   .c-dropdown-row__tick {
     --icon-size: var(--dropdown-icon);
 
+    color: var(--select-option-fg-selected);
     display: inline-flex;
     flex: none;
+    margin-left: auto;
     width: var(--dropdown-icon);
+  }
+
+  .c-dropdown-row--disabled .c-dropdown-row__tick {
+    color: inherit;
   }
 
   .c-dropdown-row__icon {
     flex: none;
+  }
+
+  /* The picked item, as a select's and the palette's: its text and icon
+     in the accent, the text bold, beside the tick. One that cannot be
+     changed keeps the disabled look, tick and all. */
+  .c-dropdown-row--checked:not(.c-dropdown-row--disabled),
+  .c-dropdown-row--checked:not(.c-dropdown-row--disabled):hover {
+    font-weight: 600;
+    color: var(--select-option-fg-selected);
   }
 
   .c-dropdown-row__body {

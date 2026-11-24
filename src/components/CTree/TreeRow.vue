@@ -176,6 +176,8 @@
     color: var(--tree-fg);
     cursor: pointer;
     user-select: none;
+    /* Room for the keyboard's cursor rule, as a select's row. */
+    border-left: var(--bw-base) solid transparent;
     border-radius: var(--tree-radius);
     transition:
       background-color 120ms,
@@ -203,13 +205,18 @@
     outline: 0;
   }
 
+  /* The keyboard's cursor, drawn as a select's, the palette's and a
+     menu's: the lit row and a rule in the accent at its left. */
   .c-tree__item:focus-visible > .c-tree__row {
-    box-shadow: var(--ring-in);
+    color: var(--select-option-fg-active);
+    background: var(--select-option-bg-active);
+    border-left-color: var(--select-option-rule-active);
   }
 
-  /* On the selected fill the ring takes a colour that shows on it. */
   .c-tree__item:focus-visible > .c-tree__row--selected {
-    box-shadow: var(--tree-ring-selected);
+    color: var(--tree-fg-selected);
+    background: var(--tree-bg-selected);
+    border-left-color: var(--tree-rule-selected);
   }
 
   .c-tree__row--disabled,
