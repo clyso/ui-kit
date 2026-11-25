@@ -4,13 +4,13 @@ import type { ComponentDemo } from '../types';
 export const cHeaderDemo: ComponentDemo = {
   name: 'CHeader',
   summary:
-    "The bar across the top of the app: the brand at the start, the app's switches and buttons at the end. Inside the app it has no fill and no rule; the menu card under it does the framing. Its slots hold whatever the app needs there; it brings only the phone's menu button and ⋮.",
+    "The bar across the top of the app. Put it in `CLayout`'s `header` slot; `brand` holds the logo, `start` and `end` the app's switches and buttons, `sheet` what does not fit on a phone. It brings only the phone's menu button and ⋮.",
   component: CHeader,
   frames: [
     {
       title: 'Desktop',
       description:
-        'Brand at the start, the `end` slot pushed to the end. The bar scrolls away with the page.',
+        '`brand` at the start, the `end` slot at the end. The bar scrolls away with the page.',
       height: 280,
       query: 'breakpoint=600',
     },
@@ -24,7 +24,7 @@ export const cHeaderDemo: ComponentDemo = {
     {
       title: 'Minimal',
       description:
-        'For signed-out pages: taller, the wordmark alone, and only what the `end` slot holds (here a language switch).',
+        '`minimal` for signed-out pages: the wordmark alone, and only what the `end` slot holds (here a language switch).',
       height: 280,
       query: 'bar=minimal&sidebar=off&breakpoint=600',
     },

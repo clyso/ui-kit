@@ -21,7 +21,7 @@ export const cTextareaDemo: ComponentDemo = {
     {
       title: 'Prose and pasted config',
       description:
-        'Plain text is set in the body font. `mono` sets it in the code font and turns off spellcheck, which would underline every key of a YAML file.',
+        'Leave it plain for prose. `mono` for pasted YAML and commands: the code font, and no spellcheck.',
       items: [
         {
           props: {
@@ -41,7 +41,7 @@ export const cTextareaDemo: ComponentDemo = {
     {
       title: 'Growing with the text',
       description:
-        'With `maxRows` the box starts at `rows` and grows as lines are added, then scrolls. The resize handle goes, since the height is no longer the user’s to set. Type a few lines.',
+        'With `maxRows` the box starts at `rows` and grows as lines are added, then scrolls; the user cannot resize it. Type a few lines.',
       items: [
         {
           props: {
@@ -57,6 +57,8 @@ export const cTextareaDemo: ComponentDemo = {
     },
     {
       title: 'States',
+      description:
+        '`invalid` marks a textarea outside a field; inside one, the field’s `error` does it. `readonly` can be focused, scrolled and copied. `disabled` takes no focus.',
       items: [
         {
           props: { modelValue: 'mcb-prod', invalid: true, label: 'Error' },

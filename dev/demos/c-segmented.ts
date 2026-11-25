@@ -19,7 +19,7 @@ const VIEWS = [
 export const cSegmentedDemo: ComponentDemo = {
   name: 'CSegmented',
   summary:
-    'One choice of two to four short ones, all in view, that takes effect at once: a chart’s time range, a list or a board. It is a radio group drawn as one bar, so it is one Tab stop, the arrow keys move the choice, and a screen reader says “2 of 4”. Choices applied on Save, more than four, or labels of unknown length are radios. Switching what is shown below is tabs.',
+    'One choice of two to four short ones, all in view, that takes effect at once: a chart’s time range, a list or a board. Pass `options`; `v-model` is the chosen value. For choices applied on Save, more than four, or labels of unknown length, use `CRadioGroup`; to switch what is shown below, `CTabs`.',
   component: CSegmented,
   playgroundProps: { options: RANGES, modelValue: '24h', label: 'Time range' },
   // A width for `block` to fill: the stage itself shrinks to its content.
@@ -28,7 +28,7 @@ export const cSegmentedDemo: ComponentDemo = {
     {
       title: 'A time range',
       description:
-        'The chosen segment comes forward in the accent’s edge, tint and ink. [[tab]] into the bar and press [[left]] or [[right]].',
+        'Click a segment, or [[tab]] into the bar and press [[left]] or [[right]].',
       items: [
         {
           props: { options: RANGES, modelValue: '24h', label: 'Time range' },
@@ -87,7 +87,7 @@ export const cSegmentedDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        'The input’s heights, so a bar lines up with the field beside it: `sm` 30, `md` follows the density, `lg` 44, `touch` 44 with wider segments.',
+        'The same `size` as the input beside it: `sm`, `md` (follows the density), `lg`, and `touch` with wider segments.',
       items: [
         {
           props: {

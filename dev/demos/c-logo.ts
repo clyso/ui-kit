@@ -10,7 +10,7 @@ export const cLogoDemo: ComponentDemo = {
     {
       title: 'CLYSO and a product',
       description:
-        "The wordmark small and grey, a rule, the product's short name in capitals in the display face. A 24 px product mark can go before the name (`mark` slot). Below 360 px the name stands alone.",
+        "`product` is the product's short name after the wordmark. A 24 px product mark can go before the name in the `mark` slot. Below 360 px the name stands alone.",
       items: [{ props: { product: 'CES' } }],
     },
     {
@@ -21,8 +21,7 @@ export const cLogoDemo: ComponentDemo = {
     },
     {
       title: 'CLYSO alone',
-      description:
-        'Without a product the wordmark stands larger, in the brand colour: navy on light, lime on dark, white in high contrast.',
+      description: 'Without a `product`, the CLYSO wordmark stands alone.',
       items: [{ props: {} }],
     },
   ],

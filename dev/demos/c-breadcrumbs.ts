@@ -4,7 +4,7 @@ import type { ComponentDemo } from '../types';
 export const cBreadcrumbsDemo: ComponentDemo = {
   name: 'CBreadcrumbs',
   summary:
-    'The trail to the current page, given as data. Each step is a `RouterLink` to its page: `to` takes a path or a route by name, as vue-router does. The last step is the current page and never a link. It sits above the title, as the first line of the page (`CPageHeader` places it).',
+    'The trail to the current page. Give it `items`, each a `label` and a `to`: a path or a named route, which makes the step a link. The last step is the current page and never a link. It sits above the title, as the first line of the page (`CPageHeader` places it).',
   component: CBreadcrumbs,
   playgroundProps: {
     items: [
@@ -23,7 +23,7 @@ export const cBreadcrumbsDemo: ComponentDemo = {
     {
       title: 'A trail',
       description:
-        'Links in the muted ink, lighting on hover; the current page in the strong ink. The slashes are drawn, not read out.',
+        'Each step but the last has a `to`, a path or a named route; the last is the page the user is on.',
       items: [
         {
           props: {
@@ -55,7 +55,7 @@ export const cBreadcrumbsDemo: ComponentDemo = {
     {
       title: 'The thing the page is about',
       description:
-        '`pill` draws a step as a pill, with its icon: the cluster in scope, found at a glance. The line keeps its height, so the page does not move when the pill appears.',
+        '`pill` with an `icon` marks the step the page is about, such as the cluster in scope, so it is found at a glance.',
       items: [
         {
           props: {
@@ -77,7 +77,7 @@ export const cBreadcrumbsDemo: ComponentDemo = {
     {
       title: 'Still loading',
       description:
-        'A step whose name is not known yet (an id still resolving) is a placeholder, read out as loading, until `loading` turns off.',
+        'A step with `loading` shows a placeholder while its name is not known yet (an id still resolving). Set its `label` and drop `loading` once it is.',
       items: [
         {
           props: {

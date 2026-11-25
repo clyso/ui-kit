@@ -15,7 +15,7 @@ import type { ComponentDemo } from '../types';
 export const cUploadDropDemo: ComponentDemo = {
   name: 'CUploadDrop',
   summary:
-    'Three components, as the design system splits them: `CUploadDrop` is the zone (click, [[enter]] or drop, all on one file input), `CUploadList` lays out the files, `CUploadItem` is one file and the only one with state. The kit sends nothing: the zone hands over the files it took, the app uploads them and sets each item’s `status`. A form that already has its files uses the list without the zone.',
+    'Uploads take three components: `CUploadDrop` is the zone (click, [[enter]] or drop), `CUploadList` lays out the files, `CUploadItem` is one file. The kit sends nothing: the zone hands over the files in `@select`, the app uploads them and sets each item’s `status`. A form that already has its files uses the list without the zone.',
   component: CUploadDrop,
   parts: ['CUploadList', 'CUploadItem'],
   // Any file, several at once, folders dragged in: what anyone can try.
@@ -61,28 +61,28 @@ function add(picked: File[], paths: string[]): void {
     {
       title: 'Choosing a folder',
       description:
-        '`directory`: a click opens the folder chooser instead of the file chooser, and every file in the folder comes with its path. A drop takes files and folders alike. As Ant’s and naive’s `directory`.',
+        '`directory`: a click opens the folder chooser instead of the file chooser, and every file in the folder comes with its path. A drop takes files and folders alike.',
       items: [],
       live: { component: UploadFolder, source: uploadFolderSource },
     },
     {
       title: 'Only some files',
       description:
-        '`accept` and `maxSize` are checked on a drop as on a pick (the browser checks neither on a drop), and the reason a file was turned down goes to `v-model:error`, bound to the field.',
+        '`accept` and `maxSize` are checked on a drop as on a pick, and the reason a file was turned down goes to `v-model:error`, bound to the field.',
       items: [],
       live: { component: UploadImages, source: uploadImagesSource },
     },
     {
       title: 'One item per status',
       description:
-        'An item has one of six statuses, and its buttons follow: remove while not uploaded, cancel while uploading, retry and delete on error, delete when stored. A button that does not apply is not drawn. Success and error both keep the bar full, so the outcome stays. `href` makes the name a link to the stored file.',
+        'An item’s `status` is one of six, and its buttons follow: remove while not uploaded, cancel while uploading, retry and delete on error, delete when stored. `href` makes the name a link to the stored file.',
       items: [],
       live: { component: UploadStatuses, source: uploadStatusesSource },
     },
     {
       title: 'Zone states',
       description:
-        'Hover and a file dragged over are one look. In error the border turns red; disabled takes neither a click nor a drop.',
+        'In a `CField` with an `error` the zone is marked invalid (`invalid` outside a field); `disabled` takes neither a click nor a drop.',
       items: [],
       live: { component: UploadZones, source: uploadZonesSource },
     },

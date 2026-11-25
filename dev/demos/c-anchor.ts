@@ -11,7 +11,7 @@ import type { ComponentDemo } from '../types';
 export const cAnchorDemo: ComponentDemo = {
   name: 'CAnchor',
   summary:
-    'Where you are on a long page: its sections in a list beside it, the one in view lit on a rail. A click scrolls there. As Ant’s `Anchor`, naive-ui’s `NAnchor` and Element’s `el-anchor`: `items` with an `id` and a `title`, `children` one level deeper, `offset` for a sticky header, `container` for a box that scrolls on its own.',
+    'Where you are on a long page: its sections in a list beside it, the one in view lit on a rail. A click scrolls there. `items` with an `id` and a `title`, `children` one level deeper, `offset` for a sticky header, `container` for a box that scrolls on its own.',
   component: CAnchor,
   scene: AnchorScene,
   playgroundProps: {
@@ -27,14 +27,14 @@ export const cAnchorDemo: ComponentDemo = {
     {
       title: 'Beside a report',
       description:
-        'The section whose heading has passed the top is lit; at the very bottom, the last one, however short. A click scrolls the section to the top — smoothly, unless the system asks for less motion — and moves the focus there for the keyboard (give the headings `tabindex="-1"`). `v-model:active` reads the section in view. A clicked section stays lit while the page scrolls to it, even a short last one. On a narrow screen the app hides it.',
+        'Here the report scrolls in its own box, passed as `container`; `children` nest Placement groups and Drives under Health. The section whose heading has passed the top is lit. A click scrolls the section to the top and moves the focus there, so give the headings `tabindex="-1"`. `v-model:active` reads the section in view. Hide the anchor on a narrow screen.',
       items: [],
       live: { component: AnchorReport, source: anchorReportSource },
     },
     {
       title: 'Under a sticky header',
       description:
-        '`offset` is the height of what sticks over the sections, a header or a toolbar, and a little more: a section lands under it, not behind it, and is lit as it reaches it.',
+        'Set `offset` to the height of what sticks over the sections, a header or a toolbar, plus a little: a section then lands under it, not behind it.',
       items: [],
       live: { component: AnchorSticky, source: anchorStickySource },
     },

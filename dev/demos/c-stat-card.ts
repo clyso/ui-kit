@@ -26,14 +26,14 @@ export const cStatCardDemo: ComponentDemo = {
     {
       title: 'A row of numbers',
       description:
-        'Cards capped at 300 px, left aligned. A number is grouped and rounded to `precision`; it never truncates — it scales with the card and shrinks before it breaks. `trend` draws the arrow, `sentiment` colours it: lag falling is down and good, failures rising up and bad. `type` colours the rail and a faint wash, only when the number is a state worth looking at. With `to` the card is a link: it lifts on hover and its corner arrow fills.',
+        'A row of cards. `value` is grouped and rounded to `precision`. `trend` sets the arrow, `sentiment` whether the move is good: lag falling is down and good, failures rising up and bad. Set `type` only when the number is a state worth looking at. With `to` the card is a link.',
       items: [],
       live: { component: StatRow, source: statRowSource },
     },
     {
       title: 'With a trend line',
       description:
-        'The `#chart` slot puts a `CSparkline` under the number: how it got there, at a glance. The line takes the card’s colour from its `type` (success, warning), or follows the page’s ink on a neutral card; a `type` on the sparkline itself overrides it (Error rate). `area` fills under the line. A gap in `data` (`null`) breaks the line where readings are missing. Not on a `sm` card: a 28 px line is decoration at that size. On `lg`, the one number a page is about, the line grows with the card.',
+        'The `#chart` slot puts a `CSparkline` under the number: how it got there, at a glance. The line takes the card’s `type`; a `type` on the sparkline itself overrides it (Error rate). `area` fills under the line; a `null` in `data` breaks it. A `sm` card shows no line.',
       items: [],
       live: { component: StatTrend, source: statTrendSource },
     },

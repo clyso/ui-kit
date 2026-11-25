@@ -4,7 +4,7 @@ import type { ComponentDemo } from '../types';
 export const cDropdownDemo: ComponentDemo = {
   name: 'CDropdown',
   summary:
-    "A list of commands opened from a button: a row's actions, the account menu, a sort order. The trigger is any element in the default slot; the dropdown gives it the ARIA and the keys. [[up]] [[down]] move, [[home]] and [[end]] jump, typing a label's first letters finds it, [[enter]] or [[space]] runs it, [[esc]] and [[tab]] close and give the focus back to the trigger.",
+    "A list of commands opened from a button: a row's actions, the account menu, a sort order. Put the trigger, any element, in the default slot and the items in `options`; `select` gives the one picked. [[up]] [[down]] move, [[home]] and [[end]] jump, typing a label's first letters finds it, [[enter]] or [[space]] runs it, [[esc]] and [[tab]] close and give the focus back to the trigger.",
   component: DropdownDemo,
   // The playground draws its own trigger; the code shows it.
   slotCode: '<CButton>Actions</CButton>',
@@ -25,7 +25,7 @@ export const cDropdownDemo: ComponentDemo = {
     {
       title: 'Commands',
       description:
-        'Related items together, a leading icon where it helps, a shortcut at the end (shown only: the app binds it), a divider before the destructive item, which goes last and in red. A disabled item is shown and passed over by the keys.',
+        'Related items together, an `icon` where it helps, a `shortcut` at the end (shown only: the app binds it). A `{ type: "divider" }` before the `danger` item, which goes last. A `disabled` item is shown and passed over by the keys.',
       items: [
         {
           // The trigger, shown in the code; the example draws its own.
@@ -123,7 +123,7 @@ export const cDropdownDemo: ComponentDemo = {
     {
       title: 'Groups and toggles',
       description:
-        'A group has a heading that also names it for a screen reader. An item with `checked` is a toggle: it shows a tick while on and the menu stays open, so several can be flipped. A note can go under the items (`footer` slot).',
+        'A `{ type: "group" }` has a heading over its `children`. An item with `checked` is a toggle: it shows a tick while on and the menu stays open, so several can be flipped. The `footer` slot puts a note under the items.',
       items: [
         {
           // The trigger, shown in the code; the example draws its own.

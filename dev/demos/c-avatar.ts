@@ -92,14 +92,14 @@ export const cAvatarDemo: ComponentDemo = {
     {
       title: 'Online, away',
       description:
-        'A status on an avatar is a `CBadge` `dot` around it, not a prop of the avatar: the same dot as anywhere else. The dot is drawn only, so the avatar’s `name` says the status too: “Camila Ortega, online”.',
+        'For a status, wrap the avatar in a `CBadge` with `dot`. The dot is not read out, so put the status in the avatar’s `name` too: “Camila Ortega, online”.',
       items: [],
       live: { component: AvatarStatus, source: avatarStatusSource },
     },
     {
       title: 'A group',
       description:
-        '`CAvatarGroup`: people as data, overlapping, each in a ring of the ground. `max` keeps a row short: the rest are one `+N` whose tooltip names them, reached by Tab too. A bot keeps its own `shape` among people.',
+        '`CAvatarGroup` takes the people as `items` and overlaps them. `max` keeps a row short: the rest are one `+N` whose tooltip names them, reached by Tab too. A bot keeps its own `shape` among people.',
       items: [],
       live: { component: AvatarGroups, source: avatarGroupsSource },
     },

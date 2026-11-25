@@ -11,7 +11,7 @@ import type { ComponentDemo } from '../types';
 export const cConfigProviderDemo: ComponentDemo = {
   name: 'CConfigProvider',
   summary:
-    'The theme and the density of everything inside it. One wraps the whole app, in `App.vue`, with no props: it puts `data-theme` and `data-density` on `<html>`, so modals, drawers, tooltips and toasts, which render outside the app’s tree, follow too, and it restores the visitor’s stored choice or follows the system. `useTheme()` / `useDensity()` change them from anywhere; `CThemePicker` and `CDensityPicker` are the header buttons that do. A second provider with `target="self"` gives one part of a page a theme or a density of its own. Every app needs exactly one at its root, as the guide The app shell shows; without props it is the visitor’s theme and density, and setting `theme` or `density` there fixes them for the whole app, which is rarely wanted.',
+    'The theme and the density of everything inside it. Every app needs exactly one at its root, in `App.vue`, with no props (see the guide The app shell): modals, drawers, tooltips and toasts follow it too, and it takes the visitor’s stored choice or follows the system. `useTheme()` / `useDensity()` change them from anywhere; `CThemePicker` and `CDensityPicker` are the header buttons that do. A second provider with `target="self"` gives one part of a page a theme or a density of its own. Setting `theme` or `density` on the root provider fixes them for the whole app, which is rarely wanted.',
   component: CConfigProvider,
   scene: ConfigProviderScene,
   slotCode:
@@ -28,14 +28,14 @@ export const cConfigProviderDemo: ComponentDemo = {
     {
       title: 'A part of the page in another theme',
       description:
-        '`target="self"` puts the attributes on the provider’s own element (`as` names it, a `div` by default), so only what is inside takes its `theme`: a dark preview on a light page, or a widget embedded where the host page’s `<html>` is not yours to touch. Switch the panel’s theme; the page around it keeps its own. What floats out of the panel — the select’s list, a tooltip, a modal or a drawer opened from inside — opens inside it too, so it takes the panel’s theme. A provider that only sets `density` keeps the ground it sits on.',
+        'With `target="self"` only what is inside the provider takes its `theme`: a dark preview on a light page, or a widget embedded in a page whose `<html>` is not yours. `as` names its element, a `div` by default. Switch the panel’s theme; the page around it keeps its own. What opens from inside — a select’s list, a tooltip, a modal, a drawer — takes the panel’s theme too.',
       items: [],
       live: { component: ConfigScoped, source: configScopedSource },
     },
     {
       title: 'A part of the page in another density',
       description:
-        'The same for `density`: the controls inside size by the provider’s, the page by its own. A `compact` table in a `cozy` app, a `comfortable` sign-in form.',
+        'The same for `density`: here an input and a button in `compact`, `cozy` and `comfortable`, while the page keeps its own. Use it for a `compact` table in a `cozy` app, or a `comfortable` sign-in form.',
       items: [],
       live: { component: ConfigDensity, source: configDensitySource },
     },

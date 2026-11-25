@@ -7,13 +7,13 @@ const PARAGRAPH =
 export const cSkeletonDemo: ComponentDemo = {
   name: 'CSkeleton',
   summary:
-    'Grey shapes standing in for content still arriving, on a page whose layout is known, sized like that content so nothing moves when it lands. For an action the user just took, use a spinner instead. A wait under 300 ms shows nothing, and the space is held.',
+    'Shapes standing in for content still arriving, on a page whose layout is known. Size them like that content so nothing moves when it lands. For an action the user just took, use `CSpinner`, or `CLoading` over a block already there. A wait under 300 ms shows nothing, and the space is held.',
   component: CSkeleton,
   examples: [
     {
       title: 'Text that matches its type',
       description:
-        '`type="text"` takes the font size and line height of where it stands. Put it where the text will be: four skeleton lines are exactly as tall as four lines of that text, the bars sit on the letters and the gaps are the leading. Left, 13/20 body text; right, a 20/28 heading. Each beside the real text.',
+        '`type="text"` takes the font size and line height of where it stands. Put it where the text will be: four skeleton lines are as tall as four lines of that text. Left, body text; right, a heading. Each beside the real text.',
       items: [
         {
           props: { type: 'text', repeat: 4, width: 260 },

@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cDensityPickerDemo: ComponentDemo = {
   name: 'CDensityPicker',
   summary:
-    'The density button: its icon is the table as the density lays its rows out — low and close, as usual, tall — and it opens the kit’s dropdown of the three. Left unbound it changes the page’s density and remembers it; bind `v-model` to keep the choice yourself.',
+    'The density button for a header: it opens a menu of `compact`, `cozy` and `comfortable`, and its icon shows the one in use. Left unbound it changes the page’s density and remembers it; bind `v-model` to keep the choice yourself.',
   component: CDensityPicker,
   examples: [
     {

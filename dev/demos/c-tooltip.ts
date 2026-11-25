@@ -20,7 +20,7 @@ import type { ComponentDemo } from '../types';
 export const cTooltipDemo: ComponentDemo = {
   name: 'CTooltip',
   summary:
-    'A short label on hover or keyboard focus: the exact value behind a rounded one, a full date, the name of an icon button, why a button is off. Light on dark and dark on light, so it stands off the page. A line or two of text, never the only place for something the user needs. The trigger is drawn as it is, with no wrapper.',
+    'A short label on hover or keyboard focus: the exact value behind a rounded one, a full date, the name of an icon button, why a button is off. Wrap the trigger and give the text in `content`. A line or two of text, never the only place for something the user needs; for anything to click, `CPopover`.',
   component: CTooltip,
   control: {
     name: 'CButton',
@@ -46,7 +46,7 @@ export const cTooltipDemo: ComponentDemo = {
     {
       title: 'Placement',
       description:
-        'Twelve places: a side, and along it the start, the middle or the end. Above the middle by default. It flips to the other side when there is no room, and slides along the edge of the window with its arrow still on the trigger.',
+        '`placement` takes twelve places: a side, and along it the start, the middle or the end. Above the middle by default. With no room it flips to the other side.',
       items: [],
       live: { component: TooltipPlacement, source: tooltipPlacementSource },
     },
@@ -60,7 +60,7 @@ export const cTooltipDemo: ComponentDemo = {
     {
       title: 'Long text',
       description:
-        'Wraps at `--tooltip-max-width` (320 px). A tooltip that needs more than two lines is a sign the text belongs on the page.',
+        'Long text wraps. A tooltip that needs more than two lines is a sign the text belongs on the page.',
       items: [],
       live: { component: TooltipLong, source: tooltipLongSource },
     },

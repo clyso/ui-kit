@@ -31,7 +31,7 @@ export const cSliderDemo: ComponentDemo = {
     {
       title: 'One value and a band',
       description:
-        'The field label reads the value, so the operator sees the result of the gesture. A range reads "from–to" in that one label.',
+        'Put the value in the field’s label, so the user sees the result of the drag. With `range`, `v-model` is a pair and the label reads "from–to".',
       live: { component: SliderBasic, source: sliderBasicSource },
       items: [],
     },
@@ -52,14 +52,14 @@ export const cSliderDemo: ComponentDemo = {
     {
       title: 'Save when let go',
       description:
-        '`v-model` follows the thumb on every move of a drag, so the label keeps up. `change` comes once, when the thumb is let go or a key has moved it: save there, not on every move. A `step` of 0.1 stays clean (no 0.30000000000000004).',
+        '`v-model` follows the thumb on every move of a drag, so the label keeps up. `change` comes once, when the thumb is let go or a key has moved it: save there, not on every move.',
       live: { component: SliderChange, source: sliderChangeSource },
       items: [],
     },
     {
       title: 'States',
       description:
-        'Error reddens the fill, as the switch reddens its track: the slider has no border to colour. Drag below 13 to clear it. Disabled keeps its value legible. `touch` is a 20 px thumb in a 44 px band, and any coarse pointer gets it on its own.',
+        'A `CField` error marks the slider (`invalid` outside a field): drag below 13 to clear it. `disabled` keeps its value readable. `size="touch"` gives a bigger thumb, and any touch screen gets it on its own.',
       live: { component: SliderStates, source: sliderStatesSource },
       items: [],
     },

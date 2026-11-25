@@ -4,13 +4,13 @@ import type { ComponentDemo } from '../types';
 export const cLayoutDemo: ComponentDemo = {
   name: 'CLayout',
   summary:
-    'The frame of the app: a header over a body of side menu and page, the footer at the bottom, and on a phone a bar floating at the foot of the screen. It only places what it is given; the bars and the menu are their own components.',
+    'The frame of the app. It places what its slots get: `header` (a `CHeader`), `sidebar` (a `CSidebar`), the page in the default slot, `footer` (a `CFooter`) and, on a phone, `bottombar` (a `CBottomBar`).',
   component: CLayout,
   frames: [
     {
       title: 'Desktop',
       description:
-        'The header scrolls away with the page; the menu sticks and grows up into the room it frees, its foot always 12 px off the bottom. The page keeps 24 px from the menu and the edge, and the footer sits at the bottom of a short page. The page is the one scroll container. Scroll inside the frame.',
+        'The header scrolls away with the page; the menu stays in view. The footer sits at the bottom of a short page. Scroll inside the frame.',
       height: 560,
       query: 'breakpoint=600',
     },

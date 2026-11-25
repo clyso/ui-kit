@@ -10,14 +10,14 @@ export const cFooterDemo: ComponentDemo = {
     {
       title: 'At the foot of a short page',
       description:
-        'Links (`links`: an `href` opens in a new tab, a `to` is a page of the app, neither makes a button that emits `select`), the meta row under them (`meta` slot: each child one item, the hairlines drawn for you), the wordmark at the end (`markHref` makes it a link).',
+        'Links (`links`: an `href` opens in a new tab, a `to` is a page of the app, neither makes a button that emits `select`), the meta row under them (`meta` slot: each child is one item), the wordmark at the end (`markHref` makes it a link).',
       height: 460,
       query: 'short=1&breakpoint=600',
     },
     {
       title: 'Phone',
       description:
-        "One centred column, the wordmark on top. An app that has no room for a footer on a phone can leave it out there and put the same links in the menu drawer's `drawer-foot`.",
+        "One centred column, the wordmark on top. An app that has no room for a footer on a phone can leave it out there and put the same links in `CSidebar`'s `drawer-foot` slot.",
       width: 390,
       height: 760,
       query: 'short=1',

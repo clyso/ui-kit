@@ -17,7 +17,7 @@ export const cCheckboxDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        'Indeterminate is a real third value, "some of the children are on": filled, with a dash. Disabled keeps its value legible: a box that is ticked and cannot change still reads as ticked.',
+        '`indeterminate` is a third value: "some of the children are on". A `disabled` box still shows whether it is ticked. `invalid` marks a box outside a `CField`; inside one, the field’s `error` does it.',
       alignTop: true,
       items: [
         { children: 'Enable replication', label: 'off' },
@@ -50,7 +50,7 @@ export const cCheckboxDemo: ComponentDemo = {
     {
       title: 'In a form',
       description:
-        'A checkbox, a radio group and a switch in their fields. Press Start migration with the box unticked: each field says what is wrong under itself, and its control turns red.',
+        'A checkbox, a radio group and a switch in their fields. Press Start migration with the box unticked: each `CField` says what is wrong under its control.',
       items: [],
       live: { component: ChoiceFields, source: choiceFieldsSource },
     },

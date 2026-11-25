@@ -7,7 +7,7 @@ const BOX = 'display: block; width: 280px';
 export const cInputDemo: ComponentDemo = {
   name: 'CInput',
   summary:
-    'One line of text. The input owns the box and what sits inside it: the value, the placeholder, an icon or short text at either end, a clear or reveal button. The label above and the hint or error below belong to the `CField` around it. Search and password are this input with its ends filled in, not components of their own; numbers have their own input.',
+    'One line of text: the value, the placeholder, an `icon` or short text at either end, a clear or reveal button. The label above and the hint or error below come from the `CField` around it. Search and password are `type`s of this input; a number takes `CInputNumber`.',
   component: CInput,
   playgroundStyle: 'width: 320px',
   playgroundProps: {
@@ -58,7 +58,7 @@ export const cInputDemo: ComponentDemo = {
     {
       title: 'At either end',
       description:
-        'An `icon` at the start; short text in the `prefix` or `suffix` slot, inert and never looking pressable. `clearable` adds a button that empties the field while it has a value.',
+        'An `icon` at the start; short text in the `prefix` or `suffix` slot, which is not clickable. `clearable` adds a button that empties the field while it has a value.',
       items: [
         {
           props: {

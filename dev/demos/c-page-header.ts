@@ -4,13 +4,13 @@ import type { ComponentDemo } from '../types';
 export const cPageHeaderDemo: ComponentDemo = {
   name: 'CPageHeader',
   summary:
-    "The top of every page: the trail, the title (the page's one h1), one grey line saying what the page is for, and the page's buttons on their own row under it, never to the right of the title.",
+    "The top of every page: the trail (`breadcrumbs`), the `title` (the page's one h1), one line of `description` saying what the page is for, and the page's buttons in `#actions`, on a row under the title.",
   component: CPageHeader,
   frames: [
     {
       title: 'In the app',
       description:
-        'A detail page: the trail with the cluster as a pill, an avatar before the title (`media` slot), a status tag after it (`status`), the description, and the buttons on a row below (`actions`). Why below: on a wide screen buttons right of the title end up a screen away from it, and on a laptop they wrap in odd places.',
+        'A detail page: the trail with the cluster as a pill, an avatar before the title (`media` slot), a status tag after it (`status`), the description, and the buttons on a row below (`actions`).',
       height: 520,
       query: 'path=/clusters/7&breakpoint=600',
     },
@@ -18,6 +18,7 @@ export const cPageHeaderDemo: ComponentDemo = {
   examples: [
     {
       title: 'Title alone',
+      description: 'Only `title`: a top-level page with nothing above it.',
       items: [{ props: { title: 'Clusters' } }],
     },
     {

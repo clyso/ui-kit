@@ -4,7 +4,7 @@ import type { ComponentDemo } from '../types';
 export const cSpinnerDemo: ComponentDemo = {
   name: 'CSpinner',
   summary:
-    'The one mark for a short wait with no known total. It takes the colour of whatever it sits in and never has its own. Work with a known total gets a progress bar instead.',
+    'A short wait with no known total. It takes the text colour of whatever it sits in. For work with a known total use `CProgress`; over a block that is already there, `CLoading`.',
   component: CSpinner,
   examples: [
     {
@@ -20,7 +20,7 @@ export const cSpinnerDemo: ComponentDemo = {
     {
       title: 'In place of an icon',
       description:
-        '`inherit` is 1em, so the spinner is exactly as big as the icon or text it stands in for and nothing around it moves.',
+        '`size="inherit"` makes the spinner as big as the icon or text it stands in for, so nothing around it moves.',
       items: [
         {
           props: { size: 'inherit' },
@@ -39,7 +39,7 @@ export const cSpinnerDemo: ComponentDemo = {
     {
       title: 'Beside a label',
       description:
-        'The text says what is happening, so the spinner stays decorative. It inherits the ink of the line: here the muted metadata colour, then the accent.',
+        'When text beside it says what is happening, leave out `label`. The spinner takes the colour of its line.',
       items: [
         {
           props: { size: 'sm' },

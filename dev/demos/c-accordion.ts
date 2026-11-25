@@ -7,7 +7,7 @@ import type { ComponentDemo } from '../types';
 export const cAccordionDemo: ComponentDemo = {
   name: 'CAccordion',
   summary:
-    'Sections that open in place: grouped settings, a list of findings, questions and answers. `CAccordion` holds `CAccordionItem`s, as Ant’s `Collapse`, naive-ui’s `NCollapse` and Element’s `el-collapse` hold their panels: `v-model` is the `name`s of the open ones.',
+    'Sections that open in place: grouped settings, a list of findings, questions and answers. `CAccordion` holds `CAccordionItem`s; `v-model` is the `name`s of the open ones.',
   component: CAccordion,
   scene: AccordionScene,
   slotCode:
@@ -18,7 +18,7 @@ export const cAccordionDemo: ComponentDemo = {
     {
       title: 'Settings in sections',
       description:
-        'Sections open on their own; `single` keeps one open at a time. The whole row is the button and fills on hover, from frame to frame. `extra` sits at the row’s end — a count, a state — or `#extra` for a tag, and the chevron after it turns over as the section opens. A `disabled` section shows but does not open. The body opens with the kit’s collapse, a little below the row.',
+        'Sections open on their own; `single` keeps one open at a time. A click anywhere on the row opens it. `extra` puts short text at the row’s end — a count, a state — and `#extra` a tag. A `disabled` section shows but does not open.',
       items: [],
       live: { component: AccordionSettings, source: accordionSettingsSource },
     },

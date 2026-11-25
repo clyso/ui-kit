@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cTagDemo: ComponentDemo = {
   name: 'CTag',
   summary:
-    'A label on a thing: its state, in one or two words. The word and the dot carry the meaning; the colour reinforces it. Never clickable: one that filters or navigates is a button, one you remove is a token in a select.',
+    'A label on a thing: its state, in one or two words. `type` sets the state, `dot` puts a dot before the word. Never clickable: one that filters or navigates is a `CButton`, one you remove is a token in a `CSelect`.',
   component: CTag,
   children: 'Healthy',
   playgroundProps: { type: 'success', dot: true },
@@ -26,7 +26,7 @@ export const cTagDemo: ComponentDemo = {
     {
       title: 'Without a dot',
       description:
-        'The word on its tint alone, for a tag that names a kind rather than a state (a role, a region) or where a dot beside every row would be noise. A state keeps its `dot`: colour alone tells nothing to someone who does not see it.',
+        'Leave out `dot` for a tag that names a kind rather than a state (a role, a region), or where a dot beside every row would be noise. A state keeps its `dot`.',
       items: [
         { props: { type: 'neutral' }, children: 'Read-only' },
         { props: { type: 'info' }, children: 'Frankfurt' },
@@ -49,7 +49,7 @@ export const cTagDemo: ComponentDemo = {
     {
       title: 'Live, and Clyso’s own',
       description:
-        '`live` pulses the dot slowly, for something really connected right now. `brand` marks what is Clyso’s own, such as a built-in profile; it is never a state.',
+        '`live` pulses the dot, for something connected right now. `type="brand"` marks what is Clyso’s own, such as a built-in profile; it is never a state.',
       items: [
         { props: { type: 'success', live: true }, children: 'Live' },
         { props: { type: 'brand' }, children: 'Clyso' },

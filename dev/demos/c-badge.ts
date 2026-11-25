@@ -20,21 +20,21 @@ export const cBadgeDemo: ComponentDemo = {
     {
       title: 'Counts and dots',
       description:
-        'Past `max` (99) the count reads `99+`: a bigger number is noise. At 0 the badge is gone unless `showZero`. `dot` says something changed, with no number.',
+        'Past `max` (99) the count reads `99+`. At 0 the badge is gone unless `showZero`. `dot` says something changed, with no number.',
       items: [],
       live: { component: BadgeCounts, source: badgeCountsSource },
     },
     {
       title: 'Types',
       description:
-        'The tag’s names, filled solid: at this size a tint would not read. `error` is the default, since the usual reason to badge something is that it needs attention; `neutral` is for a count with no urgency.',
+        '`type` takes the tag’s names. `error`, the default, for what needs attention; `neutral` for a count with no urgency.',
       items: [],
       live: { component: BadgeTypes, source: badgeTypesSource },
     },
     {
       title: 'In the line',
       description:
-        'With nothing in its slot the badge stands where it is written, with no ring: a dot beside a host, a count beside a heading. The words beside it still say the state.',
+        'With nothing in its slot the badge stands where it is written: a dot beside a host, a count beside a heading. Write the state in words beside it too.',
       items: [],
       live: { component: BadgeInline, source: badgeInlineSource },
     },

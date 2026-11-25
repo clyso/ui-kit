@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cIconDemo: ComponentDemo = {
   name: 'CIcon',
   summary:
-    'One line icon set on a 24-unit grid, 1.5 stroke, drawn in the colour of the text around it. Icons sit before a label, never after it.',
+    'An icon from the kit’s set, by `name`, in the colour of the text around it; `size` sets how big. Put it before a label, never after it.',
   component: CIcon,
   playgroundProps: { name: 'cluster' },
   propOptions: { name: ICON_NAMES },
@@ -14,7 +14,7 @@ export const cIconDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        '`sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows and lists, `xl` 24 standalone. `2xl`, `3xl` and `4xl` (32, 40, 48) are for the result icon of a card, a section and a whole page. Smaller sizes scale the same 24-unit artwork; nothing is redrawn.',
+        '`sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows and lists, `xl` 24 standalone. `2xl`, `3xl` and `4xl` (32, 40, 48) are for the result icon of a card, a section and a whole page.',
       items: (['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'] as const).map(
         (size) => ({
           props: { name: 'cluster', size },
@@ -57,7 +57,7 @@ export const cIconDemo: ComponentDemo = {
     {
       title: `The set · ${ICON_NAMES.length} icons`,
       description:
-        'Every icon of the design system, by the `name` to pass. Type to find one. An application adds its own with `registerIcons` (see COMPONENTS.md).',
+        'Every icon in the set, by the `name` to pass. Type to find one. An application adds its own with `registerIcons` (see COMPONENTS.md).',
       items: [],
       live: { component: IconSet, source: iconSetSource },
     },
