@@ -2,6 +2,7 @@
   import { computed, nextTick, ref, watch } from 'vue';
   import type { CodeLanguage } from '../../types/code';
   import { highlightLines } from '../CCodeBlock/highlight';
+  import CResult from '../CResult/CResult.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import {
     changesInEnglish,
@@ -205,12 +206,13 @@
       >
     </div>
 
-    <p
+    <CResult
       v-if="changes === 0"
       class="c-diff-view__empty"
-    >
-      {{ before === after ? emptyText : breaksText }}
-    </p>
+      size="sm"
+      :icon="before === after ? 'check-circle' : 'info'"
+      :title="before === after ? emptyText : breaksText"
+    />
 
     <div
       v-else
@@ -306,7 +308,7 @@
     display: flex;
     gap: var(--space-3);
     align-items: center;
-    min-height: var(--codeblock-head-h);
+    min-height: var(--diff-head-h);
     padding: 0 var(--space-3);
     background: var(--diff-head-bg);
     border-bottom: var(--diff-rule);
@@ -328,13 +330,6 @@
     letter-spacing: var(--tracking-loose);
     color: var(--diff-muted);
     text-transform: uppercase;
-  }
-
-  .c-diff-view__empty {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--fs-xs);
-    color: var(--diff-muted);
   }
 
   .c-diff-view__body {

@@ -1329,6 +1329,16 @@
   --codeblock-rail: var(--primary);
   --codeblock-title-fg: var(--fg-2);
   --codeblock-fg: var(--code-fg);
+  /* Syntax colours of the code block and the diff view (hljs.css). */
+  --hl-punctuation: var(--code-punctuation);
+  --hl-keyword: var(--code-keyword);
+  --hl-type: var(--code-type);
+  --hl-string: var(--code-string);
+  --hl-string-escape: var(--code-string-escape);
+  --hl-function: var(--code-function);
+  --hl-number: var(--code-number);
+  --hl-operator: var(--code-operator);
+  --hl-comment: var(--code-comment);
   --crumbs-bg-press: initial;
   --dropdown-disabled-decoration: initial;
   --dropdown-disabled-opacity: initial;

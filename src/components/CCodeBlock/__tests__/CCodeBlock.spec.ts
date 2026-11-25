@@ -99,16 +99,16 @@ describe('CCodeBlock', () => {
     const wrapper = mount(CCodeBlock, {
       props: {
         code: 'ceph -s',
-        copyLabel: 'Kopieren',
-        copiedLabel: 'Kopiert',
+        copyLabel: 'Copy command',
+        copiedLabel: 'Command copied',
         failedLabel: 'Nicht kopiert',
       },
     });
 
     const copy = wrapper.findComponent(CCopyButton);
 
-    expect(copy.props('label')).toBe('Kopieren');
-    expect(copy.props('copiedLabel')).toBe('Kopiert');
+    expect(copy.props('label')).toBe('Copy command');
+    expect(copy.props('copiedLabel')).toBe('Command copied');
     expect(copy.props('failedLabel')).toBe('Nicht kopiert');
   });
 });

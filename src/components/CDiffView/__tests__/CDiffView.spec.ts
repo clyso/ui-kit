@@ -34,10 +34,10 @@ describe('CDiffView', () => {
 
   it('says so when nothing changed', () => {
     const wrapper = mount(CDiffView, {
-      props: { before: BEFORE, after: BEFORE, emptyText: 'Keine Änderungen' },
+      props: { before: BEFORE, after: BEFORE, emptyText: 'Nothing to apply' },
     });
 
-    expect(wrapper.get('.c-diff-view__empty').text()).toBe('Keine Änderungen');
+    expect(wrapper.get('.c-diff-view__empty').text()).toBe('Nothing to apply');
     expect(wrapper.find('.c-diff-view__body').exists()).toBe(false);
   });
 
