@@ -174,6 +174,8 @@
 
   // Enter anywhere in the dialog but on a control (which Enter presses
   // itself) confirms: the dialog's own surface after a click on its text.
+  // Never in a `danger` dialog: there only the confirm button itself
+  // destroys, so a stray Enter after a click on the text does nothing.
   // The modal draws the dialog elsewhere, so the key is heard on the window
   // and kept to this one dialog.
   const actions = ref<HTMLElement | null>(null);
@@ -184,6 +186,7 @@
 
     if (
       event.key !== 'Enter' ||
+      props.danger ||
       event.defaultPrevented ||
       event.isComposing ||
       !own ||
@@ -250,7 +253,7 @@
       v-if="hasContent(slots.default?.())"
       :id="bodyId"
       ref="body"
-      class="c-dialog__body"
+      class="c-dialog__body c-modal__flow"
     >
       <slot></slot>
     </div>
@@ -304,14 +307,6 @@
   /* Only there to find the dialog: the buttons sit in the modal's footer. */
   .c-dialog__actions {
     display: contents;
-  }
-
-  .c-dialog__body > :deep(*) {
-    margin: 0;
-  }
-
-  .c-dialog__body > :deep(* + *) {
-    margin-top: var(--space-4);
   }
 
   /* Room for the field's focus ring: the modal's body scrolls and would

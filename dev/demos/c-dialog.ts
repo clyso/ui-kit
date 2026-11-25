@@ -5,12 +5,13 @@ import DialogDestructive from './live/DialogDestructive.vue';
 import dialogDestructiveSource from './live/DialogDestructive.vue?raw';
 import DialogInPlace from './live/DialogInPlace.vue';
 import dialogInPlaceSource from './live/DialogInPlace.vue?raw';
+import DialogScene from './live/DialogScene.vue';
 import type { ComponentDemo } from '../types';
 
 export const cDialogDemo: ComponentDemo = {
   name: 'CDialog',
   summary:
-    'A question asked from code: `await dialog.confirm({ … })` is `true` or `false`, with nothing to place in the app and no `show` to keep, as Element’s `ElMessageBox.confirm` and naive-ui’s `useDialog` do. A `CModal` with Cancel and the confirm button: Enter confirms, [[esc]] cancels, the focus goes back where it was. One at a time; a second call waits its turn. `CDialog` is the dialog itself, for a page that keeps it in place.',
+    'A question asked from code: `await dialog.confirm({ … })` is `true` or `false`, with nothing to place in the app and no `show` to keep. It has Cancel and the confirm button: Enter confirms, [[esc]] cancels, the focus goes back where it was. One at a time; a second call waits its turn. `CDialog` is the dialog itself, for a page that keeps it in place.',
   component: CDialog,
   playgroundProps: {
     title: 'Pause replication?',
@@ -18,6 +19,9 @@ export const cDialogDemo: ComponentDemo = {
     confirmText: 'Pause replication',
     show: false,
   },
+  scene: DialogScene,
+  playgroundModels: ['show'],
+  playgroundEvents: { confirm: 'pause' },
   examples: [
     {
       title: 'From code',

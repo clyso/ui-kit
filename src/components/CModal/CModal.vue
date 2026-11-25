@@ -332,7 +332,7 @@
 
   /* The page stays in view but out of focus. */
   .c-modal::backdrop {
-    background: var(--modal-scrim, rgba(7, 11, 24, 0.24));
+    background: var(--modal-scrim);
     backdrop-filter: blur(var(--modal-blur, 4px));
     animation: c-modal-fade var(--dur-base) var(--ease-precise);
   }
@@ -435,11 +435,15 @@
     color: var(--modal-strong-fg);
   }
 
-  .c-modal__body > :deep(*) {
+  /* The body's blocks, a space apart; a wrapper with `c-modal__flow`
+     (CDialog's message) spaces its own blocks the same way. */
+  .c-modal__body > :deep(*),
+  .c-modal__body :deep(.c-modal__flow > *) {
     margin: 0;
   }
 
-  .c-modal__body > :deep(* + *) {
+  .c-modal__body > :deep(* + *),
+  .c-modal__body :deep(.c-modal__flow > * + *) {
     margin-top: var(--space-4);
   }
 

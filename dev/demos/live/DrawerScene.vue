@@ -6,6 +6,8 @@
     CDrawer,
   } from '../../../src';
 
+  // The playground's drawer, opened from a button; Done in the footer
+  // shuts even a `persistent` one.
   defineOptions({ inheritAttrs: false });
 
   // `text` is the playground's default-slot field: the drawer takes no text.
@@ -25,5 +27,12 @@
       <CDescriptionItem label="Raw capacity">2.4 PiB</CDescriptionItem>
       <CDescriptionItem label="Owner">Anna Berg</CDescriptionItem>
     </CDescriptionList>
+    <template #footer>
+      <CButton
+        variant="secondary"
+        @click="emit('update:show', false)"
+        >Done</CButton
+      >
+    </template>
   </CDrawer>
 </template>

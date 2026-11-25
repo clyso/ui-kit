@@ -134,7 +134,7 @@
     await nextTick();
 
     if (dialog.value?.open && document.activeElement === focused) {
-      dialogFocusDelegate(dialog.value)?.focus();
+      (dialogFocusDelegate(dialog.value) ?? dialog.value).focus();
     }
   }
 
@@ -317,6 +317,7 @@
       :id="dialogId"
       ref="dialog"
       class="c-drawer"
+      tabindex="-1"
       :class="{ 'c-drawer--leaving': leaving }"
       :aria-labelledby="title || has('title') ? titleId : undefined"
       :aria-describedby="

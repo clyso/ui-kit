@@ -135,6 +135,20 @@ describe('CDialog', () => {
     expect(wrapper.emitted('cancel')).toHaveLength(1);
   });
 
+  it('never confirms a danger dialog on Enter outside its buttons', async () => {
+    const wrapper = mount(CDialog, {
+      props: { show: true, title: 'Delete the rule?', danger: true },
+      attachTo: document.body,
+    });
+
+    await settle();
+
+    dialogElements()[0]!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    expect(wrapper.emitted('confirm')).toBeUndefined();
+  });
+
   it('keeps the dialog while loading', async () => {
     const wrapper = mount(CDialog, {
       props: { show: true, title: 'Pause replication?', loading: true },

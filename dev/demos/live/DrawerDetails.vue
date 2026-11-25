@@ -99,7 +99,7 @@
           icon="edit"
           >Edit bucket</CButton
         >
-        <CButton @click="open = false">Close</CButton>
+        <CButton @click="open = false">Done</CButton>
       </template>
     </CDrawer>
   </div>

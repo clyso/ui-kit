@@ -553,8 +553,8 @@
   --tooltip-frame: none;
   --tooltip-shadow: var(--shadow-sm);
 
-  /* Modal: the page behind under a light scrim, blurred. */
-  --modal-scrim: rgba(7, 11, 24, 0.24);
+  /* Modal: the page behind under the DS scrim, blurred. */
+  --modal-scrim: var(--scrim);
   --modal-frame: none;
   --modal-shadow: var(--shadow-modal);
   --palette-frame: var(--bw-hair) solid var(--border);
@@ -599,7 +599,7 @@
   --tabs-disabled-opacity: initial;
   --tabs-radius: var(--radius-sm);
   --tabs-fg-disabled: var(--fg-disabled);
-  --drawer-scrim: rgba(7, 11, 24, 0.24);
+  --drawer-scrim: var(--modal-scrim);
   --drawer-bg: var(--bg-elev);
   --drawer-frame: none;
   --drawer-shadow: -4px 0 16px rgba(7, 11, 24, 0.08);
@@ -1509,7 +1509,7 @@ body.color-scheme-dark,
   --tooltip-fg: var(--clyso-navy-900);
   --tooltip-shadow: var(--shadow-md);
 
-  --modal-scrim: rgba(0, 0, 0, 0.4);
+  --modal-scrim: var(--scrim);
   --modal-frame: var(--bw-hair) solid var(--card-border);
   --modal-title-fg: #ffffff;
   --modal-strong-fg: #ffffff;
@@ -1527,7 +1527,7 @@ body.color-scheme-dark,
   --tabs-fg-hover: #ffffff;
   --tabs-active-fg: #ffffff;
   --tabs-active-rule: 2px solid var(--clyso-lime);
-  --drawer-scrim: rgba(0, 0, 0, 0.4);
+  --drawer-scrim: var(--modal-scrim);
   --drawer-bg: var(--card-bg);
   --drawer-frame: var(--bw-hair) solid var(--card-border);
   --drawer-shadow: -4px 0 16px rgba(0, 0, 0, 0.24);
@@ -1934,7 +1934,7 @@ body.color-scheme-hc,
   --tooltip-radius: 0;
   --tooltip-arrow-inset: -6px;
   /* HC modal: a solid backdrop, a black panel in a white frame, square. */
-  --modal-scrim: var(--bg);
+  --modal-scrim: var(--scrim);
   --modal-blur: 0;
   --modal-frame: var(--bw-base) solid #ffffff;
   --modal-radius: 0;
@@ -1989,7 +1989,8 @@ body.color-scheme-hc,
   --tabs-disabled-decoration: line-through;
   --tabs-disabled-opacity: 0.5;
   --tabs-radius: 0;
-  --drawer-scrim: rgba(0, 0, 0, 0.72);
+  /* HC: a solid backdrop, no transparency, as the modal's. */
+  --drawer-scrim: var(--modal-scrim);
   --drawer-bg: var(--bg);
   --drawer-frame: var(--bw-base) solid #ffffff;
   --drawer-shadow: none;
