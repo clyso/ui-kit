@@ -6,6 +6,7 @@
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import type { TreeKey, TreeNode } from '../../types/tree';
   import type { TreeCheckStrategy } from '../../types/tree-select';
+  import CResult from '../CResult/CResult.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
@@ -1332,15 +1333,19 @@
       <div
         v-else-if="filtered.nodes.length === 0"
         :id="treeId"
-        class="c-tree-select__note"
+        class="c-tree-select__note c-tree-select__note--empty"
       >
         <slot
           name="empty"
           :query="query.trim()"
         >
-          {{
-            query.trim() ? `Nothing matches “${query.trim()}”` : 'No options'
-          }}
+          <CResult
+            size="xs"
+            icon="search"
+            :title="
+              query.trim() ? `Nothing matches “${query.trim()}”` : 'No options'
+            "
+          />
         </slot>
       </div>
 
@@ -1655,6 +1660,12 @@
     align-items: center;
     padding: var(--space-3) var(--d-input-px);
     color: var(--dropdown-meta-fg);
+  }
+
+  /* An empty tree: the result brings its own room. */
+  .c-tree-select__note--empty {
+    display: block;
+    padding: 0;
   }
 
   @media (forced-colors: active) {

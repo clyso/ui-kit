@@ -90,3 +90,11 @@ export const BUCKETS: TreeNode[] = [
     ],
   },
 ];
+
+// Who runs each bucket above, and on which cluster.
+export const BUCKET_OWNERS: Record<string, { owner: string; cluster: string }> =
+  {
+    'photos-frankfurt': { owner: 'Anna Berg', cluster: 'ceph-fra-01' },
+    'backups-stockholm': { owner: 'Jonas Weber', cluster: 'ceph-sto-02' },
+    'legacy-archive': { owner: 'Jonas Weber', cluster: 'ceph-fra-01' },
+  };

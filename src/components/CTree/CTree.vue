@@ -938,6 +938,7 @@
     <CResult
       class="c-tree-empty"
       size="sm"
+      icon="folder"
       :title="emptyText"
     />
   </slot>
@@ -958,11 +959,14 @@
     padding: 0;
     margin: 0;
     list-style: none;
-    transition: opacity var(--loading-fade) var(--ease-precise);
+    transition:
+      opacity var(--loading-fade) var(--ease-precise),
+      filter var(--loading-fade) var(--ease-precise);
   }
 
   .c-tree--busy {
     opacity: var(--loading-dim);
+    filter: blur(var(--loading-blur));
     user-select: none;
   }
 

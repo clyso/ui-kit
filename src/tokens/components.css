@@ -976,6 +976,13 @@
   --tree-aux-fg-selected: initial;
   /* The cursor rule on the selected row: the accent, or what shows on it. */
   --tree-rule-selected: var(--select-option-rule-active);
+  /* The keyboard's cursor: a select's lit row and its rule. */
+  --tree-cursor-fg: var(--select-option-fg-active);
+  --tree-cursor-bg: var(--select-option-bg-active);
+  --tree-cursor-rule: var(--select-option-rule-active);
+  /* A row's hover and press; the chevron's turn. */
+  --tree-motion: var(--dur-fast);
+  --tree-chevron-motion: var(--dur-slow) var(--ease-out-soft);
   --tree-check-border-selected: var(--choice-border);
   --tree-check-on-selected: var(--choice-on-bg);
   --tree-check-mark-selected: var(--choice-mark);

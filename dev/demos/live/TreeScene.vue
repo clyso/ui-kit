@@ -10,7 +10,12 @@
   const attrs = useAttrs();
 
   const props = computed(() => {
-    const { selectedKey: _selected, text: _text, ...rest } = attrs;
+    const {
+      selectedKey: _selected,
+      'onUpdate:selectedKey': _update,
+      text: _text,
+      ...rest
+    } = attrs;
 
     return rest;
   });
@@ -23,6 +28,26 @@
     () => attrs.selectedKey,
     (key) => {
       selected.value = (key as TreeKey | null | undefined) ?? null;
+    },
+  );
+
+  // A click writes back to the panel, so the code shows the row picked.
+  watch(selected, (key) => {
+    (
+      attrs['onUpdate:selectedKey'] as
+        ((key: TreeKey | null) => void) | undefined
+    )?.(key);
+  });
+
+  // `defaultExpandAll` counts only while `expandedKeys` is unbound: a change
+  // gives the open folders back to the tree, and the code drops the model.
+  watch(
+    () => attrs.defaultExpandAll,
+    () => {
+      (
+        attrs['onUpdate:expandedKeys'] as
+          ((keys: TreeKey[] | undefined) => void) | undefined
+      )?.(undefined);
     },
   );
 
@@ -49,9 +74,5 @@
     box-sizing: border-box;
     width: 420px;
     max-width: 100%;
-    padding: var(--space-2);
-    background: var(--card-bg);
-    border: var(--card-frame);
-    border-radius: var(--card-radius);
   }
 </style>

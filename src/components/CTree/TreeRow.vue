@@ -180,8 +180,8 @@
     border-left: var(--bw-base) solid transparent;
     border-radius: var(--tree-radius);
     transition:
-      background-color 120ms,
-      color 120ms;
+      background-color var(--tree-motion),
+      color var(--tree-motion);
   }
 
   .c-tree__row:hover {
@@ -208,9 +208,9 @@
   /* The keyboard's cursor, drawn as a select's, the palette's and a
      menu's: the lit row and a rule in the accent at its left. */
   .c-tree__item:focus-visible > .c-tree__row {
-    color: var(--select-option-fg-active);
-    background: var(--select-option-bg-active);
-    border-left-color: var(--select-option-rule-active);
+    color: var(--tree-cursor-fg);
+    background: var(--tree-cursor-bg);
+    border-left-color: var(--tree-cursor-rule);
   }
 
   .c-tree__item:focus-visible > .c-tree__row--selected {
@@ -236,7 +236,7 @@
     height: var(--tree-chevron);
     font-size: var(--tree-chevron);
     color: var(--tree-chevron-fg);
-    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--tree-chevron-motion);
   }
 
   .c-tree__chevron--open {

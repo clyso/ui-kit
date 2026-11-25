@@ -505,7 +505,7 @@ describe('CTree loading with rows', () => {
           { key: 'b', label: 'b' },
         ],
         loading: true,
-        loadingText: 'Lädt',
+        loadingText: 'Fetching buckets',
       },
       attrs: { id: 'buckets', 'aria-labelledby': 'buckets-label' },
     });
@@ -522,7 +522,7 @@ describe('CTree loading with rows', () => {
 
     expect(tree().attributes('inert')).toBeDefined();
     expect(tree().classes()).toContain('c-tree--busy');
-    expect(wrapper.get('[role="status"]').text()).toBe('Lädt');
+    expect(wrapper.get('[role="status"]').text()).toBe('Fetching buckets');
 
     await wrapper.setProps({ loading: false });
     await vi.advanceTimersByTimeAsync(400);

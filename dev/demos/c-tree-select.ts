@@ -16,7 +16,7 @@ const BOX = 'display: block; width: 280px';
 export const cTreeSelectDemo: ComponentDemo = {
   name: 'CTreeSelect',
   summary:
-    'A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRUSH map. The field is the select’s box, token for token, and the panel the dropdown’s frame with a `CTree` inside. [[down]] or [[enter]] opens it and puts the focus in the tree: the arrows walk it, [[right]] opens a folder, [[enter]] picks, [[esc]] closes and gives the focus back, [[up]] on the first row goes back to the field. With `filterable` typing narrows the tree; with `multiple` the rows get checkboxes and the picks are tokens.',
+    'A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRUSH map. Pass the nodes as `data`, as for `CTree`; `v-model` is the picked key. [[down]] or [[enter]] opens it and puts the focus in the tree: the arrows walk it, [[right]] opens a folder, [[enter]] picks, [[esc]] closes and gives the focus back, [[up]] on the first row goes back to the field. With `filterable` typing narrows the tree; with `multiple` the rows get checkboxes and the picks are tokens.',
   component: CTreeSelect,
   playgroundStyle: 'width: 300px',
   playgroundProps: {
@@ -178,7 +178,7 @@ export const cTreeSelectDemo: ComponentDemo = {
     {
       title: 'Several, with checkboxes',
       description:
-        '`multiple`: `v-model` is an array of keys, the tree gets checkboxes and stays open while you pick. [[space]] or [[enter]] checks the focused row, a click on a file checks it, a click on a folder opens it. Checking a folder checks all it holds. `checkStrategy` says what goes into `v-model`: `parent` (the default) keeps a full folder instead of its contents, `child` only what holds nothing, `all` every one. In the field, the tokens are the multiple select’s: [[backspace]] takes the last, [[left]] walks into them.',
+        '`multiple`: `v-model` is an array of keys, the tree gets checkboxes and stays open while you pick. [[space]] or [[enter]] checks the focused row, a click on a file checks it, a click on a folder opens it. Checking a folder checks all it holds. `checkStrategy` says what goes into `v-model`: `parent` (the default) keeps a full folder instead of its contents, `child` only what holds nothing, `all` every one. In the field, [[backspace]] takes the last, [[left]] walks into them.',
       items: [],
       live: {
         component: TreeSelectReplication,
@@ -188,21 +188,21 @@ export const cTreeSelectDemo: ComponentDemo = {
     {
       title: 'The CRUSH map',
       description:
-        '`leafOnly`: only a node that holds nothing can be picked, and [[enter]] on a host opens it. `showPath` puts the racks and the host before the OSD in the field. `filterable`: type `osd.1` and the tree keeps the matches and the folders on the way to them, opened, the match in bold. Inside a `CField` its label names the field and the tree, and its error reddens the box.',
+        '`leafOnly`: only a node that holds nothing can be picked, and [[enter]] on a host opens it. `showPath` puts the racks and the host before the OSD in the field. `filterable`: type `osd.1` and the tree keeps the matches and the folders on the way to them, opened. Inside a `CField` its label names the field and the tree, and its error marks the box.',
       items: [],
       live: { component: TreeSelectCrush, source: treeSelectCrushSource },
     },
     {
       title: 'Loading on opening',
       description:
-        'As the tree’s `onLoad`: a node with `isLeaf: false` and no `children` is fetched the first time it opens, a spinner in its chevron’s place. The select keeps what came back, so the next opening asks no more, and the filter searches it.',
+        '`onLoad`, as on `CTree`: a node with `isLeaf: false` and no `children` is fetched the first time it opens. What came back is kept, so the next opening asks no more, and the filter searches it.',
       items: [],
       live: { component: TreeSelectLazy, source: treeSelectLazySource },
     },
     {
       title: 'In a panel of another theme',
       description:
-        'The panel opens on the overlay layer of the nearest scoped `CConfigProvider`, so it takes the panel’s theme, not the page’s.',
+        'Inside a `CConfigProvider` with `target="self"`, the open list takes that provider’s theme, not the page’s.',
       items: [],
       live: { component: TreeSelectScoped, source: treeSelectScopedSource },
     },
