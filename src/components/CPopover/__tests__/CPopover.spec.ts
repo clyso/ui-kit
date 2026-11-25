@@ -92,6 +92,18 @@ describe('CPopover', () => {
     expect(panel()).toBeNull();
   });
 
+  it('keeps the body from scrolling with `scrollable` off', async () => {
+    const wrapper = mountPopover({ show: true });
+
+    await settle();
+
+    expect(panel()?.classList).not.toContain('c-popover--fixed-body');
+
+    await wrapper.setProps({ scrollable: false });
+
+    expect(panel()?.classList).toContain('c-popover--fixed-body');
+  });
+
   it('keeps the trigger’s own id', async () => {
     const wrapper = mount(CPopover, {
       slots: { default: '<button id="display">Display</button>', content: 'x' },

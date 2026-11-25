@@ -12,8 +12,6 @@ import PopoverTitle from './live/PopoverTitle.vue';
 import popoverTitleSource from './live/PopoverTitle.vue?raw';
 import PopoverPeople from './live/PopoverPeople.vue';
 import popoverPeopleSource from './live/PopoverPeople.vue?raw';
-import PopoverRecent from './live/PopoverRecent.vue';
-import popoverRecentSource from './live/PopoverRecent.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cPopoverDemo: ComponentDemo = {
@@ -33,14 +31,14 @@ export const cPopoverDemo: ComponentDemo = {
     {
       title: 'Placement',
       description:
-        'Twelve places, as naive, Ant and Element have: a side, and along it the trigger’s start, middle or end. Above the middle by default. The arrow points at the trigger (`showArrow`, on by default) and follows it when the panel shifts to stay in the window; with no room it turns to the other side (`flip`). `offset` sets the gap.',
+        '`placement` takes twelve places: a side, and along it the trigger’s start, middle or end. Above the middle by default. `showArrow` (on by default) points the arrow at the trigger; with no room the panel turns to the other side (`flip`). `offset` sets the gap.',
       items: [],
       live: { component: PopoverPlacements, source: popoverPlacementsSource },
     },
     {
       title: 'Title and footer',
       description:
-        '`title` (or `#header`) puts a heading over a line and names the panel; `#footer` holds its own actions under a line, with `close`.',
+        '`title` (or `#header`) puts a heading over the panel and names it; `#footer` holds the panel’s actions, and its `close` closes it.',
       items: [],
       live: { component: PopoverTitle, source: popoverTitleSource },
     },
@@ -64,13 +62,6 @@ export const cPopoverDemo: ComponentDemo = {
         '`placement="bottom-start"` under a toolbar button. Click toggles it. Opened from the keyboard, the focus goes into the panel; [[tab]] past its last control comes back to the trigger. `width` fixes the panel’s width.',
       items: [],
       live: { component: PopoverDisplay, source: popoverDisplaySource },
-    },
-    {
-      title: 'A list to the edges',
-      description:
-        '`flush` and no arrow, as a select’s list: the content runs to the panel’s edges. The content slot’s `close` closes the popover and gives the focus back to the trigger when a row is picked.',
-      items: [],
-      live: { component: PopoverRecent, source: popoverRecentSource },
     },
     {
       title: 'On hover',

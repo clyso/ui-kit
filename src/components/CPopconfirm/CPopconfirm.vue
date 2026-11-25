@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { ref, useId, type VNode } from 'vue';
+  import { ref, useId, useSlots, type VNode } from 'vue';
+  import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CPopover from '../CPopover/CPopover.vue';
@@ -23,29 +24,18 @@
     cancelText?: string;
 
     /**
-     * An action that destroys: a red confirm button (and a red icon, unless
-     * `iconColor` says otherwise), and Cancel holds the focus, so a stray
-     * Enter does nothing. The same `danger` as `CModal` and `CDialog`.
+     * An action that destroys: a red confirm button (and a red icon), and
+     * Cancel holds the focus, so a stray Enter does nothing. The same
+     * `danger` as `CModal` and `CDialog`.
      */
     danger?: boolean;
 
     /**
-     * The icon before the question. Off by default: the question and the
-     * confirm button usually say it already.
-     */
-    showIcon?: boolean;
-
-    /**
-     * Which icon `showIcon` draws: a name of the set, as `CIcon` takes it
-     * (`warning`, `check-circle`, `info`…). `#icon` for art outside the set.
+     * An icon before the question, by name (`warning`, `info`…); left out,
+     * none: the question and the button usually say it already. Amber, red
+     * with `danger`. `#icon` for art outside the set.
      */
     icon?: IconName;
-
-    /**
-     * The icon's colour, any CSS colour: `var(--success)` for a green check
-     * before "Create bucket?". Without it: amber, red with `danger`.
-     */
-    iconColor?: string;
 
     /**
      * Where it opens: above the button's middle by default, `top-end` for a
@@ -76,9 +66,7 @@
     confirmText: 'Confirm',
     cancelText: 'Cancel',
     danger: false,
-    showIcon: false,
-    icon: 'warning',
-    iconColor: undefined,
+    icon: undefined,
     placement: 'top',
     showArrow: true,
     disabled: false,
@@ -93,10 +81,7 @@
   defineSlots<{
     /** The trigger: one button, usually a delete. */
     default?: () => VNode[];
-    /**
-     * Before the question, in place of `icon`, when `showIcon` is on: any
-     * art, in `iconColor` unless it sets its own.
-     */
+    /** Before the question, in place of `icon`: any art, in the icon's colour. */
     icon?: () => unknown;
     /** In place of the description, for a line with markup. */
     description?: () => unknown;
@@ -152,6 +137,11 @@
   function cancel(): void {
     setShow(false);
   }
+
+  // A slot passed but empty (a wrapper that always forwards it) does not
+  // count. Slots are not reactive: read on every render.
+  const slots = useSlots();
+  const ownDescription = (): boolean => hasContent(slots.description?.());
 </script>
 
 <template>
@@ -162,7 +152,7 @@
     :show-arrow="showArrow"
     :label="title"
     :aria-describedby="
-      description || $slots.description ? descriptionId : undefined
+      description || ownDescription() ? descriptionId : undefined
     "
     class="c-popconfirm"
     @update:show="setShow"
@@ -174,25 +164,21 @@
         class="c-popconfirm__body"
         :class="{ 'c-popconfirm--danger': danger }"
       >
-        <template v-if="showIcon">
-          <span
-            v-if="$slots.icon"
-            class="c-popconfirm__icon"
-            :style="iconColor ? { color: iconColor } : undefined"
-            ><slot name="icon"
-          /></span>
-          <CIcon
-            v-else
-            class="c-popconfirm__icon"
-            :style="iconColor ? { color: iconColor } : undefined"
-            :name="icon"
-            size="inherit"
-          />
-        </template>
+        <span
+          v-if="$slots.icon"
+          class="c-popconfirm__icon"
+          ><slot name="icon"
+        /></span>
+        <CIcon
+          v-else-if="icon"
+          class="c-popconfirm__icon"
+          :name="icon"
+          size="inherit"
+        />
         <div class="c-popconfirm__text">
           <p class="c-popconfirm__title">{{ title }}</p>
           <p
-            v-if="description || $slots.description"
+            v-if="description || ownDescription()"
             :id="descriptionId"
             class="c-popconfirm__description"
           >

@@ -1,5 +1,7 @@
 import { CPopconfirm, POPOVER_PLACEMENTS } from '../../src';
 import PopconfirmScene from './live/PopconfirmScene.vue';
+import PopconfirmParts from './live/PopconfirmParts.vue';
+import popconfirmPartsSource from './live/PopconfirmParts.vue?raw';
 import PopconfirmAsync from './live/PopconfirmAsync.vue';
 import popconfirmAsyncSource from './live/PopconfirmAsync.vue?raw';
 import PopconfirmKeys from './live/PopconfirmKeys.vue';
@@ -11,7 +13,7 @@ import type { ComponentDemo } from '../types';
 export const cPopconfirmDemo: ComponentDemo = {
   name: 'CPopconfirm',
   summary:
-    'A question asked right at the button, before an action that is small but hard to take back: revoke a key, delete a stored file, remove a tag. Wrap the button; `@confirm` does the work. Ant’s `Popconfirm`, naive’s `NPopconfirm`, Element’s `el-popconfirm`.',
+    'A question asked right at the button, before an action that is small but hard to take back: revoke a key, delete a stored file, remove a tag. Wrap the button; `@confirm` does the work. For a bigger loss, `CDialog`.',
   component: CPopconfirm,
   scene: PopconfirmScene,
   slotCode:
@@ -27,21 +29,28 @@ export const cPopconfirmDemo: ComponentDemo = {
     {
       title: 'At the button',
       description:
-        'The question names the thing ("Revoke key AKIA4F2KX7Q?"), one line under it says what follows, and the confirm button is the verb. `danger` makes the button (and the icon, with `showIcon`) red and puts the focus on Cancel, so a stray [[enter]] does nothing; an action that loses nothing keeps the default, with the focus on the verb. Escape or a click elsewhere cancels. `showIcon` puts an icon before the question: `icon` picks it from the set like `CIcon`, `iconColor` takes any CSS colour (the restart here: `info` in `var(--info)`).',
+        '`title` names the thing ("Revoke key AKIA4F2KX7Q?"), `description` says what follows, and `confirmText` is the verb. `danger` for an action that loses something: the button turns red and the focus starts on Cancel, so a stray [[enter]] does nothing. [[esc]] or a click elsewhere cancels. `icon` puts an icon before the question, by name as in `CIcon`: amber, red with `danger`; `#icon` takes art of your own.',
       items: [],
       live: { component: PopconfirmKeys, source: popconfirmKeysSource },
     },
     {
       title: 'Waiting for the server',
       description:
-        'A `@confirm` handler that returns a Promise keeps the panel open with the button spinning; it closes once the Promise resolves, and stays when it rejects, so the operator can try again. This one fails the first time.',
+        'Return a Promise from `@confirm` and the panel stays open with the button spinning; it closes when the Promise resolves and stays when it rejects, so the user can try again. This one fails the first time.',
       items: [],
       live: { component: PopconfirmAsync, source: popconfirmAsyncSource },
     },
     {
+      title: 'Words, markup, placement, off',
+      description:
+        '`cancelText` names the way out (“Keep it”). The `#description` slot takes markup. `placement` puts the panel on any side; `:show-arrow="false"` drops its arrow. `disabled` asks nothing: the button’s own click does the work, for a question asked only sometimes (turn Ask before deleting off).',
+      items: [],
+      live: { component: PopconfirmParts, source: popconfirmPartsSource },
+    },
+    {
       title: 'Popconfirm or modal',
       description:
-        'A popconfirm for one thing, small, asked in one line where it was clicked: a key, a tag, a file, a session. A dialog when much is lost for good, the consequences need reading, the name must be typed (`CDialog` with `confirmName`, as here), there are options (also delete the data), or the action covers many selected rows. Undoable actions ask nothing: do them and offer Undo in a toast.',
+        'A popconfirm for one small thing: a key, a tag, a file, a session. A `CDialog` when much is lost for good, the consequences need reading, the name must be typed (`confirmName`, as here), there are options, or the action covers many selected rows. Undoable actions ask nothing: do them and offer Undo in a toast.',
       items: [],
       live: { component: PopconfirmOrModal, source: popconfirmOrModalSource },
     },

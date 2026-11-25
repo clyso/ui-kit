@@ -11,6 +11,7 @@
     type VNode,
   } from 'vue';
   import { useCloseWhenBusy } from '../CLoading/busy';
+  import { FOCUSABLE, tabbables } from '../../helpers/focus';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import { firstNode, hasContent } from '../../helpers/slots';
@@ -79,6 +80,13 @@
     flush?: boolean;
 
     /**
+     * The body scrolls when the content is taller than the panel. Off, the
+     * body is a column that does not scroll: the content fills it and
+     * scrolls its own part, a list under a head and tabs that stay.
+     */
+    scrollable?: boolean;
+
+    /**
      * The panel's width: pixels, a CSS length, or `trigger` for as wide as
      * the trigger. Left out, it fits the content.
      */
@@ -105,6 +113,7 @@
     hideDelay: 150,
     title: undefined,
     flush: false,
+    scrollable: true,
     width: undefined,
     label: undefined,
     disabled: false,
@@ -220,11 +229,8 @@
   const hasFooter = (): boolean =>
     hasContent(slots.footer?.({ close: () => undefined }));
 
-  const FOCUSABLE =
-    'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
-
   function focusables(): HTMLElement[] {
-    return [...(panel.value?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+    return panel.value ? tabbables(panel.value) : [];
   }
 
   // ── Opening and closing ──
@@ -526,6 +532,7 @@
       class="c-popover"
       :class="{
         'c-popover--flush': flush,
+        'c-popover--fixed-body': !scrollable,
         'c-popover--arrow': showArrow,
         'c-popover--trigger-width': width === 'trigger',
       }"
@@ -634,6 +641,12 @@
 
   .c-popover--flush .c-popover__body {
     padding: 0;
+  }
+
+  .c-popover--fixed-body .c-popover__body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 
   .c-popover__header {

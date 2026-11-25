@@ -47,7 +47,7 @@ describe('CPopconfirm', () => {
     ).toContain('Gateways stop trusting it.');
   });
 
-  it('draws an icon only with showIcon: the named one, a slot, a colour', async () => {
+  it('draws an icon only when given: the named one, or a slot', async () => {
     const plain = mountConfirm();
 
     await plain.get('button').trigger('click');
@@ -55,22 +55,17 @@ describe('CPopconfirm', () => {
     expect(panel()?.querySelector('.c-popconfirm__icon')).toBeNull();
     plain.unmount();
 
-    const named = mountConfirm({
-      showIcon: true,
-      icon: 'info',
-      iconColor: 'rgb(0, 128, 0)',
-    });
+    const named = mountConfirm({ icon: 'info' });
 
     await named.get('button').trigger('click');
     await settle();
     const svg = panel()?.querySelector<SVGElement>('svg.c-popconfirm__icon');
 
     expect(svg).not.toBeNull();
-    expect(svg?.style.color).toBe('rgb(0, 128, 0)');
     named.unmount();
 
     const slotted = mount(CPopconfirm, {
-      props: { title: 'Delete ca.pem?', showIcon: true },
+      props: { title: 'Delete ca.pem?' },
       slots: {
         default: '<button>Delete</button>',
         icon: () => h('b', { class: 'art' }, '!'),
