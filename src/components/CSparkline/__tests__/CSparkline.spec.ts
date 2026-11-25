@@ -31,6 +31,15 @@ describe('CSparkline', () => {
     expect(lines(wrapper)).toEqual(['M0 50 L100 50']);
   });
 
+  it('draws readings below `min` on the bottom, above `max` on the top', () => {
+    expect(
+      lines(mount(CSparkline, { props: { data: [1, 2, 3], min: 10 } })),
+    ).toEqual(['M0 100 L50 100 L100 100']);
+    expect(
+      lines(mount(CSparkline, { props: { data: [5, 6, 7], max: 1 } })),
+    ).toEqual(['M0 0 L50 0 L100 0']);
+  });
+
   it('draws a level line for flat readings, and nothing for none', () => {
     expect(lines(mount(CSparkline, { props: { data: [3, 3, 3] } }))).toEqual([
       'M0 50 L50 50 L100 50',

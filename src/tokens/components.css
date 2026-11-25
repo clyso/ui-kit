@@ -926,7 +926,9 @@
   --spark-good-fill: var(--clyso-olive);
   --spark-good-fill-opacity: initial;
   --spark-info: var(--info);
-  --spark-warn: var(--warning);
+  /* A line needs 3:1 on the page: the ink of warning, as good uses its
+     ink, not the fill (2.1:1 on light). */
+  --spark-warn: var(--warning-ink);
   --spark-bad: var(--error);
   --spark-width: initial;
   --spark-area-display: initial;
@@ -1555,7 +1557,7 @@ body.color-scheme-dark,
   --upload-act-hover-bg: var(--hover-overlay);
   --upload-item-border: var(--bw-hair) solid var(--line);
   --progress-default: var(--clyso-lime);
-  --spark-neutral: rgba(255, 255, 255, 0.5);
+  --spark-neutral: var(--lag-fine);
   --spark-good: var(--clyso-lime);
   --spark-good-fill: var(--clyso-lime);
   --spark-good-fill-opacity: 0.12;

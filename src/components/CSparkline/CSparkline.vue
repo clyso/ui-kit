@@ -67,7 +67,8 @@
     }
 
     const low = props.min ?? lowest;
-    const high = props.max ?? highest;
+    // Never under `min`: readings all below it sit on the bottom.
+    const high = props.max ?? Math.max(highest, low);
     const span = high - low || 1;
     const step = props.data.length > 1 ? BOX / (props.data.length - 1) : 0;
     const y = (value: number) =>
@@ -88,7 +89,11 @@
         return;
       }
 
-      run.push([index * step, high === low ? BOX / 2 : y(value)]);
+      // Flat readings with no floor given: a level line across the middle.
+      run.push([
+        index * step,
+        high === low && props.min === undefined ? BOX / 2 : y(value),
+      ]);
     });
 
     if (run.length) {
