@@ -52,8 +52,10 @@
     <CTerminal
       title="chorus replicate · ~/clyso"
       :lines="lines"
-      :cursor="!running"
-      :max-height="180"
+      :max-rows="8"
+      searchable
+      copyable
+      downloadable="chorus-replicate.log"
     />
     <CButton
       size="sm"

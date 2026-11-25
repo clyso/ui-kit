@@ -218,6 +218,9 @@
   --codeblock-radius: var(--radius-md);
   --codeblock-rail-width: var(--bw-accent);
   --codeblock-head-h: 32px;
+  /* The diff's and the terminal's heads: as tall as a code block's. */
+  --diff-head-h: var(--codeblock-head-h);
+  --term-head-h: var(--codeblock-head-h);
 
   /* ── Tabs ── room each side of a tab's name. */
   --tabs-pad-x: var(--space-3);
@@ -704,7 +707,7 @@
   --term-frame: var(--bw-hair) solid var(--code-border);
   --term-rule: var(--bw-hair) solid var(--code-border);
   --term-radius: var(--radius-md);
-  --term-dot: color-mix(in oklab, var(--code-gutter-fg) 55%, transparent);
+  --term-dot: var(--scrollbar-thumb);
   --term-prompt: var(--code-string);
   --term-cursor: var(--code-string);
   --term-ok: var(--code-string);
@@ -714,6 +717,11 @@
   --term-error-pad: 0;
   --term-info: var(--code-function);
   --term-dim: var(--code-comment);
+  --term-selection: var(--code-selection-bg);
+  --term-selection-fg: transparent;
+  --term-match: var(--code-find-match-bg);
+  --term-match-active: var(--code-selection-bg);
+  --term-match-border: transparent;
   /* Notification center: the panel's rows, the event's colour on its icon. */
   --notif-w: 380px;
   /* Greeting banner: the design system's wave art behind live copy. */
@@ -2028,6 +2036,11 @@ body.color-scheme-hc,
   --term-error-pad: 3px;
   --term-info: #ffffff;
   --term-dim: #ffffff;
+  --term-selection-fg: #000000;
+  /* A yellow ground would hide the white text: matches are framed. */
+  --term-match: transparent;
+  --term-match-active: transparent;
+  --term-match-border: var(--accent);
   /* One accent: every icon a yellow outline, the event told by its shape. */
   --notif-title-fg: var(--accent);
   --notif-row-fg: #ffffff;
