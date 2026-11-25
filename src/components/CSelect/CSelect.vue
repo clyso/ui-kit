@@ -9,6 +9,7 @@
     SelectOption,
     SelectValue,
   } from '../../types/select';
+  import CResult from '../CResult/CResult.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import FieldToken from './FieldToken.vue';
   import MatchText from './MatchText.vue';
@@ -959,15 +960,19 @@
 
       <div
         v-else-if="shown.length === 0 && !created"
-        class="c-select__note"
+        class="c-select__note c-select__note--empty"
       >
         <slot
           name="empty"
           :query="query.trim()"
         >
-          {{
-            query.trim() ? `Nothing matches “${query.trim()}”` : 'No options'
-          }}
+          <CResult
+            size="xs"
+            icon="search"
+            :title="
+              query.trim() ? `Nothing matches “${query.trim()}”` : 'No options'
+            "
+          />
         </slot>
       </div>
 
@@ -1478,6 +1483,12 @@
     align-items: center;
     padding: var(--space-3) var(--d-input-px);
     color: var(--dropdown-meta-fg);
+  }
+
+  /* An empty list: the result brings its own room. */
+  .c-select__note--empty {
+    display: block;
+    padding: 0;
   }
 
   @media (forced-colors: active) {

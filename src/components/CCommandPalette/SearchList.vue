@@ -5,6 +5,7 @@
     SelectOption,
     SelectValue,
   } from '../../types/select';
+  import CResult from '../CResult/CResult.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CKbd from '../CKbd/CKbd.vue';
   import MatchText from '../CSelect/MatchText.vue';
@@ -511,12 +512,17 @@
         <slot
           name="empty"
           :query="query"
-          >{{
-            query.trim() === ''
-              ? 'Nothing here yet.'
-              : `Nothing matches “${query.trim()}”.`
-          }}</slot
         >
+          <CResult
+            size="xs"
+            icon="search"
+            :title="
+              query.trim() === ''
+                ? 'Nothing here yet'
+                : `Nothing matches “${query.trim()}”`
+            "
+          />
+        </slot>
       </div>
     </div>
   </div>
@@ -737,9 +743,8 @@
     margin-left: 0;
   }
 
+  /* The result brings its own room. */
   .c-search-list__empty {
-    padding: var(--space-4) var(--d-input-px);
-    color: var(--search-list-meta-fg);
-    text-align: center;
+    padding: 0;
   }
 </style>

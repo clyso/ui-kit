@@ -74,7 +74,7 @@ describe('CSearchList', () => {
     expect(wrapper.emitted('select')).toBeUndefined();
 
     await wrapper.get('input').setValue('tokyo');
-    expect(wrapper.text()).toContain('Nothing matches “tokyo”.');
+    expect(wrapper.text()).toContain('Nothing matches “tokyo”');
   });
 
   it('takes a filter of the app’s own', async () => {
@@ -143,7 +143,7 @@ describe('CSearchList', () => {
     const wrapper = mount(CSearchList, { props: { options: [] } });
 
     expect(wrapper.get('.c-search-list__empty').text()).toBe(
-      'Nothing here yet.',
+      'Nothing here yet',
     );
   });
 

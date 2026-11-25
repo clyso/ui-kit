@@ -14,7 +14,7 @@ import type { ComponentDemo } from '../types';
 export const cCommandPaletteDemo: ComponentDemo = {
   name: 'CCommandPalette',
   summary:
-    'Search over everything of one kind, from anywhere: [[mod+k]]. A dialog held high on the screen, so the list grows down from where the eye already is: pages to go to, things to switch to, commands to run, or all of them at once. What was typed is marked in each name. Picking a row closes it; [[esc]] and a click outside close it too, and the focus goes back where it was.',
+    'Search over everything of one kind, from anywhere: [[mod+k]] opens it (`hotkey`). `options` are pages to go to, things to switch to, commands to run, or all of them at once; `select` gives the one picked. Picking a row closes it; [[esc]] and a click outside close it too, and the focus goes back where it was.',
   component: CCommandPalette,
   scene: PaletteScene,
   playgroundProps: {
@@ -29,7 +29,7 @@ export const cCommandPaletteDemo: ComponentDemo = {
     {
       title: 'Go to a page',
       description:
-        'Pages with their `icon`. While nothing is typed, `recent` shows the pages opened lately, newest first, each with a button to drop it, or [[delete]] on the lit one (`remove-recent`); the app keeps the list. `recent-empty-label` says so when there is none yet. `v-model` is the page the user is on: its row is ticked, its icon and name in the accent, as a select’s picked option.',
+        'Pages with their `icon`. While nothing is typed, `recent` shows the pages opened lately, newest first, each with a button to drop it, or [[delete]] on the lit one (`remove-recent`); the app keeps the list. `recent-empty-label` says so when there is none yet. `v-model` is the page the user is on: its row is ticked.',
       items: [],
       live: { component: PaletteNavigate, source: paletteNavigateSource },
     },
@@ -50,7 +50,7 @@ export const cCommandPaletteDemo: ComponentDemo = {
     {
       title: 'Everything at once',
       description:
-        'The recent items while nothing is typed, then pages, clusters and buckets in their own groups. `sm` rows, as the groups run long.',
+        'Options with `type: "group"` put pages, clusters and buckets under their own headings; the `recent` items show while nothing is typed. `size="sm"` rows, as the groups run long.',
       items: [],
       live: { component: PaletteEverything, source: paletteEverythingSource },
     },
