@@ -7,6 +7,8 @@ import CardPlain from './live/CardPlain.vue';
 import cardPlainSource from './live/CardPlain.vue?raw';
 import CardRecent from './live/CardRecent.vue';
 import cardRecentSource from './live/CardRecent.vue?raw';
+import CardSnapshot from './live/CardSnapshot.vue';
+import cardSnapshotSource from './live/CardSnapshot.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cCardDemo: ComponentDemo = {
@@ -21,7 +23,7 @@ export const cCardDemo: ComponentDemo = {
     {
       title: 'The console’s card',
       description:
-        '`strip`, the default: a 44 px strip with the name in small capitals, a `meta` fact beside it, and tools in `#extra` at its end. A page holds a dozen of these, so the name stays small and the content leads; the fixed strip lines neighbours up. `flush` runs a table to the edges.',
+        '`strip`, the default, for the console: the `title` in a strip, a `meta` fact beside it and tools in `#extra` at its end. `flush` runs a table to the card’s edges.',
       items: [],
       live: { component: CardRecent, source: cardRecentSource },
     },
@@ -35,16 +37,23 @@ export const cCardDemo: ComponentDemo = {
     {
       title: 'A card that leads somewhere',
       description:
-        '`to` (a page of the app) or `href` makes the whole card a link: its frame firms and it lifts on hover, and it takes the focus. Nothing inside it may be a button then. `size="sm"` for a dense grid.',
+        '`to` (a page of the app) or `href` makes the whole card a link. Nothing inside it may be a button then. `size="sm"` for a dense grid.',
       items: [],
       live: { component: CardLinks, source: cardLinksSource },
     },
     {
       title: 'For docs and marketing',
       description:
-        '`plain`: padded, the title in the display font, one tag or button in `#extra`. The description is one or two lines; `#description` takes markup.',
+        '`variant="plain"` for docs and marketing: one tag or button in `#extra`, a `description` under the title. The description is one or two lines; `#description` takes markup.',
       items: [],
       live: { component: CardPlain, source: cardPlainSource },
+    },
+    {
+      title: 'A snapshot of a cluster',
+      description:
+        'A card to paste into a postmortem or a chat: the cluster as `title`, its version in `meta`, its state as a `CTag` in `#extra`, the numbers in a `CDescriptionList`, and in `#footer` the command that made the view and when it was captured, in UTC.',
+      items: [],
+      live: { component: CardSnapshot, source: cardSnapshotSource },
     },
   ],
 };

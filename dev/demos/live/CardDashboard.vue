@@ -1,6 +1,13 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CBooleanIndicator, CButton, CCard, CTag } from '../../../src';
+  import {
+    CBooleanIndicator,
+    CButton,
+    CCard,
+    CDescriptionItem,
+    CDescriptionList,
+    CTag,
+  } from '../../../src';
 
   const loading = ref(false);
 
@@ -23,19 +30,19 @@
           >Healthy</CTag
         >
       </template>
-      <dl class="card-dashboard__facts">
-        <dt>Version</dt>
-        <dd>Ceph 18.2.4</dd>
-        <dt>Nodes</dt>
-        <dd>12</dd>
-        <dt>Replication</dt>
-        <dd>
+      <CDescriptionList
+        size="sm"
+        label-placement="left"
+      >
+        <CDescriptionItem label="Version">Ceph 18.2.4</CDescriptionItem>
+        <CDescriptionItem label="Nodes">12</CDescriptionItem>
+        <CDescriptionItem label="Replication">
           <CBooleanIndicator
             :value="true"
             size="sm"
           />
-        </dd>
-      </dl>
+        </CDescriptionItem>
+      </CDescriptionList>
       <template #footer>Checked 2 min ago</template>
     </CCard>
 
@@ -54,14 +61,14 @@
           @click="refresh"
         />
       </template>
-      <dl class="card-dashboard__facts">
-        <dt>rbd</dt>
-        <dd>412 TiB</dd>
-        <dt>cephfs</dt>
-        <dd>128 TiB</dd>
-        <dt>rgw</dt>
-        <dd>847 TiB</dd>
-      </dl>
+      <CDescriptionList
+        size="sm"
+        label-placement="left"
+      >
+        <CDescriptionItem label="rbd">412 TiB</CDescriptionItem>
+        <CDescriptionItem label="cephfs">128 TiB</CDescriptionItem>
+        <CDescriptionItem label="rgw">847 TiB</CDescriptionItem>
+      </CDescriptionList>
       <template #footer>
         <CButton
           variant="tertiary"
@@ -85,24 +92,6 @@
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: var(--space-4);
     width: 100%;
-  }
-
-  .card-dashboard__facts {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-2) var(--space-4);
-    margin: 0;
-    font-size: var(--fs-sm);
-  }
-
-  .card-dashboard__facts dt {
-    color: var(--fg-3);
-  }
-
-  .card-dashboard__facts dd {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-    color: var(--fg-1);
   }
 
   .card-dashboard__end {
