@@ -93,17 +93,18 @@
     "props": [
       {
         "name": "type",
-        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\"",
+        "type": "\"info\" | \"neutral\" | \"primary\" | \"success\" | \"warning\" | \"error\"",
         "values": [
           "info",
           "neutral",
+          "primary",
           "success",
           "warning",
           "error"
         ],
         "default": "\"info\"",
         "required": false,
-        "description": "`neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read."
+        "description": "`neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. `primary` is news in the product's own colour that is none of these: a new version, a feature to try. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read."
       },
       {
         "name": "title",
@@ -114,12 +115,12 @@
         "description": "What happened, in one line. Often the whole alert."
       },
       {
-        "name": "showIcon",
-        "type": "boolean",
+        "name": "icon",
+        "type": "false | IconName",
         "values": null,
-        "default": "true",
+        "default": "undefined",
         "required": false,
-        "description": "The type's icon before the text. Off where the alert is a frame for content of its own."
+        "description": "The icon before the text, by name. Left out, the type's own (a bell for `primary`); `false` shows none, where the alert is a frame for content of its own."
       },
       {
         "name": "closable",
@@ -162,7 +163,7 @@
       {
         "name": "actions",
         "props": null,
-        "description": "Small buttons under the text: what to do about it."
+        "description": "Small buttons under the text: what to do about it (`sm`, `tertiary` and `ghost`)."
       },
       {
         "name": "default",
@@ -175,7 +176,13 @@
         "description": "The title with markup of its own: a name in bold, a link."
       }
     ],
-    "types": []
+    "types": [
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
+      }
+    ]
   },
   "CAnchor": {
     "props": [
@@ -658,7 +665,7 @@
             "name": "loading",
             "type": "string",
             "required": true,
-            "description": "Read while the skeleton stands in: \"Loading chart\"."
+            "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
@@ -770,7 +777,7 @@
         "values": null,
         "default": "{}",
         "required": false,
-        "description": "The words, for translation or for what the value means: `{ yes: 'On', no: 'Off' }`, `{ yes: 'Ja', no: 'Nein', unknown: 'Unbekannt' }`. The word is always shown: the icon and the colour only reinforce it."
+        "description": "The words, for what the value means: `{ yes: 'On', no: 'Off' }`. The word is always shown: the icon and the colour only reinforce it."
       },
       {
         "name": "size",
@@ -1010,19 +1017,20 @@
     "props": [
       {
         "name": "variant",
-        "type": "\"secondary\" | \"primary\" | \"tertiary\" | \"ghost\" | \"link\" | \"danger\" | \"danger-outline\"",
+        "type": "\"primary\" | \"link\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"link-accent\" | \"danger\" | \"danger-outline\"",
         "values": [
-          "secondary",
           "primary",
+          "link",
+          "secondary",
           "tertiary",
           "ghost",
-          "link",
+          "link-accent",
           "danger",
           "danger-outline"
         ],
         "default": "\"secondary\"",
         "required": false,
-        "description": "Visual role. `secondary` is the default: most buttons on a screen are not the main action, and there is one `primary` per visible region. `tertiary` is a soft fill with no edge: less than `secondary`, still a button and not a link (Copy beside a value, a toolbar's commands). `ghost` is for dense rows and toolbars, `link` for an action that should read as a link: inline, with no padding, so it sits in a line of text; an `<a>` with `href` or `to`, a `<button>` without. `danger` is the final \"delete it forever\" step, at most one in view; `danger-outline` is the quiet destructive button (\"Remove\", a row's delete)."
+        "description": "Visual role. `secondary` is the default: most buttons on a screen are not the main action, and there is one `primary` per visible region. `tertiary` is a soft fill with no edge: less than `secondary`, still a button and not a link (Copy beside a value, a toolbar's commands). `ghost` is for dense rows and toolbars. `link` is a quiet grey action beside other content (\"Show details\", \"View all\"); `link-accent` is a link in a sentence, in the link colour. Both are inline, with no padding; an `<a>` with `href` or `to`, a `<button>` without. `danger` is the final \"delete it forever\" step, at most one in view; `danger-outline` is the quiet destructive button (\"Remove\", a row's delete)."
       },
       {
         "name": "size",
@@ -1034,9 +1042,9 @@
           "lg",
           "touch"
         ],
-        "default": "\"md\"",
+        "default": "undefined",
         "required": false,
-        "description": "`md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`."
+        "description": "`md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`. Left out, a button takes the size its place gives (a result's actions), or `md`."
       },
       {
         "name": "disabled",
@@ -1105,6 +1113,17 @@
         "default": "undefined",
         "required": false,
         "description": "Like `to`, for an address outside the app: a plain `<a>`."
+      },
+      {
+        "name": "disclosure",
+        "type": "\"down\" | \"up\"",
+        "values": [
+          "down",
+          "up"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "A toggle that shows and hides something under it (\"Show details\"): a chevron after the label points `down` while it is closed and turns `up` while it is open, and `aria-expanded` follows. Pair it with the `aria-controls` of what it opens."
       }
     ],
     "events": [
@@ -1925,238 +1944,6 @@
     ],
     "types": []
   },
-  "CConfigSurface": {
-    "props": [
-      {
-        "name": "yaml",
-        "type": "string",
-        "values": null,
-        "default": null,
-        "required": true,
-        "description": "The YAML the form stands for now: the canonical text, made by the app from the form's values. What Apply writes."
-      },
-      {
-        "name": "applied",
-        "type": "string",
-        "values": null,
-        "default": null,
-        "required": true,
-        "description": "The YAML as applied: what the diff and the pending count compare with."
-      },
-      {
-        "name": "file",
-        "type": "string",
-        "values": null,
-        "default": "undefined",
-        "required": false,
-        "description": "The file, as the repository names it: \"replication/eu-central__eu-west.yaml\"."
-      },
-      {
-        "name": "source",
-        "type": "string",
-        "values": null,
-        "default": "undefined",
-        "required": false,
-        "description": "A quiet line beside the switch: where it is synced from."
-      },
-      {
-        "name": "drift",
-        "type": "DriftEntry[]",
-        "values": null,
-        "default": "[]",
-        "required": false,
-        "description": "Keys whose live value is not Git's. While there are any the form is read-only and Apply waits: adopt the live values or reconcile first."
-      },
-      {
-        "name": "driftNote",
-        "type": "string",
-        "values": null,
-        "default": "undefined",
-        "required": false,
-        "description": "A line under the drift's title: when it was found."
-      },
-      {
-        "name": "loading",
-        "type": "boolean",
-        "values": null,
-        "default": "false",
-        "required": false,
-        "description": "Apply is running: its button spins, the others wait."
-      },
-      {
-        "name": "labels",
-        "type": "Partial<ConfigSurfaceLabels>",
-        "values": null,
-        "default": "{}",
-        "required": false,
-        "description": "The words, for translation."
-      },
-      {
-        "name": "view",
-        "type": "\"yaml\" | \"form\" | \"diff\"",
-        "values": [
-          "yaml",
-          "form",
-          "diff"
-        ],
-        "default": "\"form\"",
-        "required": false,
-        "description": "The view shown: `v-model:view`."
-      }
-    ],
-    "events": [
-      {
-        "name": "discard",
-        "payload": "[]",
-        "description": "Throw the pending changes away: the app resets the form to `applied`."
-      },
-      {
-        "name": "apply",
-        "payload": "[yaml: string]",
-        "description": "Write `yaml`; the app re-renders the form from what was written."
-      },
-      {
-        "name": "adopt",
-        "payload": "[]",
-        "description": "Make the live values canonical (a commit to Git)."
-      },
-      {
-        "name": "reconcile",
-        "payload": "[]",
-        "description": "Put Git's values back on the cluster."
-      },
-      {
-        "name": "update:view",
-        "payload": "[value: \"yaml\" | \"form\" | \"diff\"]",
-        "description": "`v-model:view`: the new value."
-      }
-    ],
-    "slots": [
-      {
-        "name": "form",
-        "props": "{ readonly: boolean; }",
-        "description": "The form: the app's own fields, each one key of the YAML. `readonly` while there is drift."
-      }
-    ],
-    "types": [
-      {
-        "name": "DriftEntry",
-        "description": "A key whose live value is not the one in Git.",
-        "fields": [
-          {
-            "name": "key",
-            "type": "string",
-            "required": true,
-            "description": "The key's path: \"spec.interval\"."
-          },
-          {
-            "name": "git",
-            "type": "string",
-            "required": true,
-            "description": "The value in Git, the canonical one."
-          },
-          {
-            "name": "live",
-            "type": "string",
-            "required": true,
-            "description": "The value on the cluster now."
-          }
-        ],
-        "alias": null
-      },
-      {
-        "name": "ConfigSurfaceLabels",
-        "description": "The words of a config surface, for translation.",
-        "fields": [
-          {
-            "name": "form",
-            "type": "string",
-            "required": true,
-            "description": "The view switch's form choice."
-          },
-          {
-            "name": "yaml",
-            "type": "string",
-            "required": true,
-            "description": "The view switch's YAML choice."
-          },
-          {
-            "name": "diff",
-            "type": "string",
-            "required": true,
-            "description": "The view switch's diff choice."
-          },
-          {
-            "name": "discard",
-            "type": "string",
-            "required": true,
-            "description": "The apply bar's button that throws the changes away."
-          },
-          {
-            "name": "showDiff",
-            "type": "string",
-            "required": true,
-            "description": "The apply bar's button that opens the diff."
-          },
-          {
-            "name": "apply",
-            "type": "string",
-            "required": true,
-            "description": "The apply bar's main button."
-          },
-          {
-            "name": "pending",
-            "type": "(count: number) => string",
-            "required": true,
-            "description": "The apply bar's summary: \"1 change pending\"."
-          },
-          {
-            "name": "drifted",
-            "type": "(count: number) => string",
-            "required": true,
-            "description": "The drift alert's title: \"3 keys have drifted from Git\"."
-          },
-          {
-            "name": "key",
-            "type": "string",
-            "required": true,
-            "description": "The drift table's key column, read by screen readers only."
-          },
-          {
-            "name": "git",
-            "type": "string",
-            "required": true,
-            "description": "The drift table's Git column."
-          },
-          {
-            "name": "live",
-            "type": "string",
-            "required": true,
-            "description": "The drift table's live column."
-          },
-          {
-            "name": "adopt",
-            "type": "string",
-            "required": true,
-            "description": "The drift's button that keeps the live values."
-          },
-          {
-            "name": "reconcile",
-            "type": "string",
-            "required": true,
-            "description": "The drift's button that restores Git's values."
-          },
-          {
-            "name": "viewLabel",
-            "type": "string",
-            "required": true,
-            "description": "Accessible name of the view switch."
-          }
-        ],
-        "alias": null
-      }
-    ]
-  },
   "CCopyAs": {
     "props": [
       {
@@ -2173,7 +1960,7 @@
         "values": null,
         "default": "\"Copy as\"",
         "required": false,
-        "description": "Before the format's name on the button: \"Copy as chorusctl\"."
+        "description": "The button's text: \"Copy as\"."
       },
       {
         "name": "copiedLabel",
@@ -2184,12 +1971,12 @@
         "description": "The tooltip for a moment once the code is on the clipboard."
       },
       {
-        "name": "menuLabel",
+        "name": "failedLabel",
         "type": "string",
         "values": null,
-        "default": "\"Choose a format\"",
+        "default": "\"Couldn’t copy\"",
         "required": false,
-        "description": "Accessible name of the arrow that opens the formats."
+        "description": "The tooltip for a moment when the browser refused the clipboard (no permission, not a secure page)."
       },
       {
         "name": "size",
@@ -2209,14 +1996,6 @@
         "default": "false",
         "required": false,
         "description": "Shown, not usable: the form is not valid yet."
-      },
-      {
-        "name": "format",
-        "type": "string",
-        "values": null,
-        "default": null,
-        "required": false,
-        "description": "The format the button copies: the last one chosen. Left out, the first."
       }
     ],
     "events": [
@@ -2224,11 +2003,6 @@
         "name": "copy",
         "payload": "[format: CopyFormat]",
         "description": "The format's code was put on the clipboard."
-      },
-      {
-        "name": "update:format",
-        "payload": "[value: string | undefined]",
-        "description": "`v-model:format`: the new value."
       }
     ],
     "slots": [],
@@ -2241,25 +2015,19 @@
             "name": "key",
             "type": "string",
             "required": true,
-            "description": "Unique among the formats; `v-model:format` carries it."
+            "description": "Unique among the formats."
           },
           {
             "name": "label",
             "type": "string",
             "required": true,
-            "description": "Its name in the menu and on the button: \"chorusctl\", \"curl\"."
+            "description": "Its name in the menu: \"chorusctl\", \"curl\"."
           },
           {
             "name": "code",
             "type": "string",
             "required": true,
             "description": "What is put on the clipboard: the action, filled in with the form's values."
-          },
-          {
-            "name": "language",
-            "type": "CodeLanguage",
-            "required": false,
-            "description": "How the code is coloured where it is shown."
           },
           {
             "name": "description",
@@ -2269,11 +2037,6 @@
           }
         ],
         "alias": null
-      },
-      {
-        "name": "CodeLanguage",
-        "description": "One of these values.",
-        "alias": "\"text\" | \"shell\" | \"json\" | \"yaml\" | \"ini\" | \"typescript\" | \"html\" | \"vue\""
       }
     ]
   },
@@ -3987,193 +3750,6 @@
     ],
     "types": []
   },
-  "CEmbedCard": {
-    "props": [
-      {
-        "name": "kind",
-        "type": "string",
-        "values": null,
-        "default": null,
-        "required": true,
-        "description": "What the card is about, small above it: \"Cluster · Chorus\"."
-      },
-      {
-        "name": "identity",
-        "type": "string",
-        "values": null,
-        "default": null,
-        "required": true,
-        "description": "The resource's full path, region and name, in mono: \"eu-central · ceph-prod-03\". No abbreviation the reader has to expand."
-      },
-      {
-        "name": "meta",
-        "type": "string",
-        "values": null,
-        "default": "undefined",
-        "required": false,
-        "description": "A line under it: the version and the parts (\"v 18.2.4 · 36 OSD · 5 MON\")."
-      },
-      {
-        "name": "state",
-        "type": "EmbedState",
-        "values": null,
-        "default": null,
-        "required": true,
-        "description": "The state chip, and the rate that made it its colour."
-      },
-      {
-        "name": "metrics",
-        "type": "EmbedMetric[]",
-        "values": null,
-        "default": "[]",
-        "required": false,
-        "description": "The numbers: four, each with its qualifier. In the compact card they become a row of pills."
-      },
-      {
-        "name": "timeline",
-        "type": "EmbedEvent[]",
-        "values": null,
-        "default": "[]",
-        "required": false,
-        "description": "An incident's timeline, in place of the numbers."
-      },
-      {
-        "name": "command",
-        "type": "string",
-        "values": null,
-        "default": null,
-        "required": true,
-        "description": "The command that produced the view: anyone can run it again."
-      },
-      {
-        "name": "capturedAt",
-        "type": "string | number | Date",
-        "values": null,
-        "default": null,
-        "required": true,
-        "description": "When the card was captured: shown in UTC, ISO 8601, as a postmortem asks first. A string is shown as it is."
-      },
-      {
-        "name": "capturedBy",
-        "type": "string",
-        "values": null,
-        "default": "undefined",
-        "required": false,
-        "description": "Who or what captured it: \"capture · t.weber@example\", \"auto · alert\"."
-      },
-      {
-        "name": "compact",
-        "type": "boolean",
-        "values": null,
-        "default": "false",
-        "required": false,
-        "description": "The chat unfurl: one line of identity, a summary, metric pills."
-      },
-      {
-        "name": "copyLabel",
-        "type": "string",
-        "values": null,
-        "default": "\"Copy\"",
-        "required": false,
-        "description": "The copy button's label."
-      },
-      {
-        "name": "copiedLabel",
-        "type": "string",
-        "values": null,
-        "default": "\"Copied\"",
-        "required": false,
-        "description": "What the copy button says once the command is on the clipboard."
-      },
-      {
-        "name": "failedLabel",
-        "type": "string",
-        "values": null,
-        "default": "\"Couldn’t copy\"",
-        "required": false,
-        "description": "What the copy button announces for a moment when the browser refused the clipboard."
-      }
-    ],
-    "events": [],
-    "slots": [
-      {
-        "name": "default",
-        "props": null,
-        "description": "The compact card's summary: a sentence or two, names in bold."
-      }
-    ],
-    "types": [
-      {
-        "name": "EmbedState",
-        "description": "The state an embed card stamps: its chip, and its border.",
-        "fields": [
-          {
-            "name": "label",
-            "type": "string",
-            "required": true,
-            "description": "In one or two words: \"Healthy\", \"Degraded\", \"Critical\"."
-          },
-          {
-            "name": "type",
-            "type": "'success' | 'info' | 'warning' | 'error' | 'neutral'",
-            "required": true,
-            "description": "Its colour; with `warning` and `error` the card's border takes it too."
-          },
-          {
-            "name": "detail",
-            "type": "string",
-            "required": false,
-            "description": "The rate that made it that colour: \"142 ops/s · 38 ms p50\"."
-          }
-        ],
-        "alias": null
-      },
-      {
-        "name": "EmbedMetric",
-        "description": "One of an embed card's four numbers: never naked, always with its qualifier.",
-        "fields": [
-          {
-            "name": "label",
-            "type": "string",
-            "required": true,
-            "description": "What it measures: \"Capacity\"."
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "required": true,
-            "description": "The number with its unit: \"68 %\"."
-          },
-          {
-            "name": "sub",
-            "type": "string",
-            "required": false,
-            "description": "Its trend or qualifier: \"↑ 2.1% / wk\", \"0 stale · 0 degraded\"."
-          }
-        ],
-        "alias": null
-      },
-      {
-        "name": "EmbedEvent",
-        "description": "A line of an incident's timeline.",
-        "fields": [
-          {
-            "name": "time",
-            "type": "string",
-            "required": true,
-            "description": "When, as it reads in the timeline: \"02:14 UTC\"."
-          },
-          {
-            "name": "text",
-            "type": "string",
-            "required": true,
-            "description": "What happened."
-          }
-        ],
-        "alias": null
-      }
-    ]
-  },
   "CField": {
     "props": [
       {
@@ -4717,7 +4293,7 @@
             "name": "loading",
             "type": "string",
             "required": true,
-            "description": "Read while the skeleton stands in: \"Loading chart\"."
+            "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
@@ -5051,7 +4627,7 @@
             "name": "loading",
             "type": "string",
             "required": true,
-            "description": "Read while the skeleton stands in: \"Loading chart\"."
+            "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
@@ -5940,7 +5516,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Gives each entry an id, this and the record's: `ledger-` makes `ledger-l-1`, the anchor a `CLedgerMention`'s `href` can point to."
+        "description": "Gives each entry an id, this and the record's: `ledger-` makes `ledger-l-1`, the anchor a `CPersona`'s `href` can point to."
       },
       {
         "name": "filter",
@@ -6318,59 +5894,6 @@
       }
     ]
   },
-  "CLedgerMention": {
-    "props": [
-      {
-        "name": "name",
-        "type": "string",
-        "values": null,
-        "default": null,
-        "required": true,
-        "description": "Who: the actor's name, or the bot's (\"Camila Ortega\", \"flux-cd\")."
-      },
-      {
-        "name": "initials",
-        "type": "string",
-        "values": null,
-        "default": "undefined",
-        "required": false,
-        "description": "The avatar's letters; left out, taken from the name."
-      },
-      {
-        "name": "bot",
-        "type": "boolean",
-        "values": null,
-        "default": "false",
-        "required": false,
-        "description": "An automation: the avatar takes the bot's colour."
-      },
-      {
-        "name": "href",
-        "type": "string",
-        "values": null,
-        "default": "undefined",
-        "required": false,
-        "description": "The full record in the ledger: the chip becomes a link to it."
-      },
-      {
-        "name": "botLabel",
-        "type": "string",
-        "values": null,
-        "default": "\"bot\"",
-        "required": false,
-        "description": "Read after a bot's name, so it is never taken for a person."
-      }
-    ],
-    "events": [],
-    "slots": [
-      {
-        "name": "default",
-        "props": null,
-        "description": "The text of the chip, in place of the name."
-      }
-    ],
-    "types": []
-  },
   "CLineChart": {
     "props": [
       {
@@ -6379,7 +5902,7 @@
         "values": null,
         "default": null,
         "required": true,
-        "description": "One to three lines, in a fixed colour order. More: one chart each."
+        "description": "One to three lines, in a fixed colour order. More: one chart each — past the third, series are not drawn and a dev warning says so."
       },
       {
         "name": "xLabels",
@@ -6460,9 +5983,39 @@
         "default": "\"No data for this range\"",
         "required": false,
         "description": "Shown in the chart's place when no series has a reading."
+      },
+      {
+        "name": "threshold",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A limit drawn across the plot as a dashed line: a quota, a link's capacity, an alert level. In the series' unit."
+      },
+      {
+        "name": "thresholdLabel",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Names the threshold beside its value at the line's end (\"Quota\")."
+      },
+      {
+        "name": "hidden",
+        "type": "string[]",
+        "values": null,
+        "default": "[]",
+        "required": false,
+        "description": "The names of the series hidden from the legend. With two series or more, a click on a legend entry hides or shows its series; the last one shown stays."
       }
     ],
-    "events": [],
+    "events": [
+      {
+        "name": "update:hidden",
+        "payload": "[value: string[]]",
+        "description": "`v-model:hidden`: the new value."
+      }
+    ],
     "slots": [],
     "types": [
       {
@@ -6497,7 +6050,7 @@
             "name": "loading",
             "type": "string",
             "required": true,
-            "description": "Read while the skeleton stands in: \"Loading chart\"."
+            "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
@@ -6604,7 +6157,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "What is happening, in a word or two (\"Refreshing\", \"Saving\"): read out politely when the spinner appears, and shown under it in a block at least 90 px tall (a shorter one shows the spinner alone). Without it a screen reader hears \"Loading\"."
+        "description": "What is happening, in a word or two (\"Refreshing\", \"Saving\"): read out politely when the spinner appears, and shown under it in a block at least 90 px tall (a shorter one shows the spinner alone). Left out, nothing is written and a screen reader hears \"Loading\"."
       },
       {
         "name": "delay",
@@ -6613,6 +6166,18 @@
         "default": "200",
         "required": false,
         "description": "Milliseconds before the overlay appears: an answer faster than this shows nothing. Once shown, it stays at least 300 ms. `0` shows it at once."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\" | \"lg\"",
+        "values": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "The spinner and its label: `sm` for a small card or a row of fields, `md` (the default), `lg` for a whole page or panel. A short block makes them smaller still."
       }
     ],
     "events": [],
@@ -6751,7 +6316,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Skeleton rows while the first lines load."
+        "description": "Loading: skeleton rows while the first lines load; with lines shown, a spinner and \"Loading…\" in place of the count while more are fetched (older lines on `load-older`)."
       },
       {
         "name": "format",
@@ -6768,6 +6333,14 @@
         "default": "\"Log\"",
         "required": false,
         "description": "Accessible name of the log."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<LogViewerLabels>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The words the viewer says, for translation."
       },
       {
         "name": "follow",
@@ -6868,6 +6441,97 @@
             "type": "string",
             "required": true,
             "description": "The text."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "LogViewerLabels",
+        "description": "The words the log viewer says, for translation, through its `labels`. The functions build the count; they get plain numbers to format.",
+        "fields": [
+          {
+            "name": "loading",
+            "type": "string",
+            "required": true,
+            "description": "In the head while lines load, and while older lines are fetched: \"Loading…\"."
+          },
+          {
+            "name": "count",
+            "type": "(total: number) => string",
+            "required": true,
+            "description": "The count: \"12,448 lines\"."
+          },
+          {
+            "name": "countFiltered",
+            "type": "(shown: number, total: number) => string",
+            "required": true,
+            "description": "The count while the filter or the search hides lines: \"3 of 12,448 lines\"."
+          },
+          {
+            "name": "levelFilter",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the level filter: \"Log level\"."
+          },
+          {
+            "name": "all",
+            "type": "string",
+            "required": true,
+            "description": "The filter's option for every line: \"all\"."
+          },
+          {
+            "name": "debug",
+            "type": "string",
+            "required": true,
+            "description": "The filter's option for `debug` lines: \"debug\"."
+          },
+          {
+            "name": "info",
+            "type": "string",
+            "required": true,
+            "description": "The filter's option for `info` lines: \"info\"."
+          },
+          {
+            "name": "warn",
+            "type": "string",
+            "required": true,
+            "description": "The filter's option for `warn` lines: \"warn\"."
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "required": true,
+            "description": "The filter's option for `error` lines: \"error\"."
+          },
+          {
+            "name": "search",
+            "type": "string",
+            "required": true,
+            "description": "The search field's placeholder and accessible name: \"Search the log\"."
+          },
+          {
+            "name": "tailing",
+            "type": "string",
+            "required": true,
+            "description": "Beside the dot while the view follows the newest line: \"tailing\"."
+          },
+          {
+            "name": "latest",
+            "type": "string",
+            "required": true,
+            "description": "The button back to the newest line: \"Latest\"."
+          },
+          {
+            "name": "noMatch",
+            "type": "string",
+            "required": true,
+            "description": "In the body when the filter or the search leaves no line: \"No lines match.\"."
+          },
+          {
+            "name": "empty",
+            "type": "string",
+            "required": true,
+            "description": "In the body when there are no lines: \"No lines yet.\"."
           }
         ],
         "alias": null
@@ -7498,6 +7162,59 @@
     "slots": [],
     "types": []
   },
+  "CPersona": {
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "values": null,
+        "default": null,
+        "required": true,
+        "description": "Who: a person's name, or a bot's (\"Camila Ortega\", \"flux-cd\")."
+      },
+      {
+        "name": "initials",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The avatar's letters; left out, taken from the name."
+      },
+      {
+        "name": "bot",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "An automation, not a person: the avatar takes the bot colour."
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Where the name leads (their profile, the record they made): the chip becomes a link."
+      },
+      {
+        "name": "botLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"bot\"",
+        "required": false,
+        "description": "Read after a bot's name, so it is never taken for a person."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The text of the chip, in place of the name."
+      }
+    ],
+    "types": []
+  },
   "CPopconfirm": {
     "props": [
       {
@@ -7538,31 +7255,15 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "An action that destroys: a red confirm button (and a red icon, unless `iconColor` says otherwise), and Cancel holds the focus, so a stray Enter does nothing. The same `danger` as `CModal` and `CDialog`."
-      },
-      {
-        "name": "showIcon",
-        "type": "boolean",
-        "values": null,
-        "default": "false",
-        "required": false,
-        "description": "The icon before the question. Off by default: the question and the confirm button usually say it already."
+        "description": "An action that destroys: a red confirm button (and a red icon), and Cancel holds the focus, so a stray Enter does nothing. The same `danger` as `CModal` and `CDialog`."
       },
       {
         "name": "icon",
         "type": "IconName",
         "values": null,
-        "default": "\"warning\"",
-        "required": false,
-        "description": "Which icon `showIcon` draws: a name of the set, as `CIcon` takes it (`warning`, `check-circle`, `info`…). `#icon` for art outside the set."
-      },
-      {
-        "name": "iconColor",
-        "type": "string",
-        "values": null,
         "default": "undefined",
         "required": false,
-        "description": "The icon's colour, any CSS colour: `var(--success)` for a green check before \"Create bucket?\". Without it: amber, red with `danger`."
+        "description": "An icon before the question, by name (`warning`, `info`…); left out, none: the question and the button usually say it already. Amber, red with `danger`. `#icon` for art outside the set."
       },
       {
         "name": "placement",
@@ -7631,7 +7332,7 @@
       {
         "name": "icon",
         "props": null,
-        "description": "Before the question, in place of `icon`, when `showIcon` is on: any art, in `iconColor` unless it sets its own."
+        "description": "Before the question, in place of `icon`: any art, in the icon's colour."
       }
     ],
     "types": [
@@ -7741,6 +7442,14 @@
         "default": "false",
         "required": false,
         "description": "The content runs to the panel's edges, with no padding: a list, a search."
+      },
+      {
+        "name": "scrollable",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The body scrolls when the content is taller than the panel. Off, the body is a column that does not scroll: the content fills it and scrolls its own part, a list under a head and tabs that stay."
       },
       {
         "name": "width",
@@ -8015,15 +7724,16 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\"",
+        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\"",
         "values": [
           "md",
+          "xs",
           "sm",
           "lg"
         ],
         "default": "\"md\"",
         "required": false,
-        "description": "`sm` inside a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font."
+        "description": "Fits the height of the block it stands in: `xs` a dropdown's list or a small widget (the title alone reads best there); `sm` a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font."
       },
       {
         "name": "type",
@@ -8056,7 +7766,15 @@
         ],
         "default": "undefined",
         "required": false,
-        "description": "A picture in place of the icon, for a `lg` result only: the first screen of a new user (`empty`), a page that failed (`error`)."
+        "description": "A picture in place of the icon, sized with the result: the first screen of a new user (`empty`), a page that failed (`error`)."
+      },
+      {
+        "name": "level",
+        "type": "2 | 3 | 4 | 5 | 6",
+        "values": null,
+        "default": "3",
+        "required": false,
+        "description": "The title's heading level, as the page's outline needs it."
       },
       {
         "name": "meta",
@@ -8072,7 +7790,7 @@
       {
         "name": "actions",
         "props": null,
-        "description": "The next step: one button, or two. `size=\"sm\"` buttons in a `sm` result."
+        "description": "The next step: the main button first, then at most one more, as a `link` button. Side by side in a `xs` or `sm` result, one under the other in `md` and `lg`. A button with no `size` takes the result's (`md` on `lg`)."
       },
       {
         "name": "default",
@@ -9290,7 +9008,7 @@
             "name": "loading",
             "type": "string",
             "required": true,
-            "description": "Read while the skeleton stands in: \"Loading chart\"."
+            "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
@@ -9439,11 +9157,11 @@
       },
       {
         "name": "trend",
-        "type": "\"flat\" | \"up\" | \"down\"",
+        "type": "\"flat\" | \"down\" | \"up\"",
         "values": [
           "flat",
-          "up",
-          "down"
+          "down",
+          "up"
         ],
         "default": "undefined",
         "required": false,
@@ -9652,6 +9370,14 @@
         "default": "false",
         "required": false,
         "description": "Dimmed and not switchable; it keeps its state."
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Shown at full strength and focusable, but its state cannot change."
       },
       {
         "name": "invalid",
@@ -9995,9 +9721,9 @@
         "name": "lines",
         "type": "(string | TerminalLine)[]",
         "values": null,
-        "default": null,
-        "required": true,
-        "description": "What the session shows, oldest first. A string is a line of output; `{ kind: 'command', text }` is typed at the prompt."
+        "default": "[]",
+        "required": false,
+        "description": "Output to show, oldest first: a string is a line as a CLI prints it, `{ kind: 'command', text }` a command typed at the prompt. Lines added at the end are printed as they come; any other change prints them again. With `interactive`, they come before the first prompt."
       },
       {
         "name": "title",
@@ -10005,7 +9731,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "The title bar: the command or the place (\"chorus replicate · ~/clyso\")."
+        "description": "The title bar: the command or the place (\"ceph · stockholm-1\")."
       },
       {
         "name": "prompt",
@@ -10016,39 +9742,127 @@
         "description": "The prompt before a command."
       },
       {
-        "name": "cursor",
+        "name": "interactive",
         "type": "boolean",
         "values": null,
         "default": "false",
         "required": false,
-        "description": "A last, empty prompt with a blinking cursor: the session is waiting for the next command."
+        "description": "The user types at a prompt: Enter runs the command through `run`, ↑ and ↓ go through the commands run before, Ctrl+C stops the running one, Ctrl+L clears the screen, Tab completes through `complete`."
       },
       {
-        "name": "maxHeight",
-        "type": "string | number",
+        "name": "run",
+        "type": "TerminalRunHandler",
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "The body's greatest height (px, or any CSS length); past it the output scrolls and stays on the newest line until the operator scrolls up."
+        "description": "Runs a command typed at the prompt (with `interactive`). Return its output — a string or lines — or a promise of it; while the promise is pending the prompt waits. `context.write` prints output as it arrives; `context.signal` is aborted by Ctrl+C."
       },
       {
-        "name": "wrap",
-        "type": "boolean",
+        "name": "complete",
+        "type": "((input: string) => string[])",
         "values": null,
-        "default": "true",
+        "default": "undefined",
         "required": false,
-        "description": "Long lines break, as a terminal wraps them (the default); `false` scrolls them sideways, as the code block and the log do unless told."
+        "description": "Tab at the prompt: the whole commands that could finish what is typed before the caret (\"ceph osd t\" → `['ceph osd tree', 'ceph osd tier']`). One fills the line; several are listed under it."
+      },
+      {
+        "name": "connection",
+        "type": "TerminalConnection",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A live shell on a server: every key goes to it and it prints all the output, its prompt and the echo of the keys included. Takes the place of `interactive`, `run` and `lines`."
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A fixed height in lines. Left out, the terminal grows with its output up to `maxRows`, then scrolls; with a `connection`, it is `maxRows`."
+      },
+      {
+        "name": "maxRows",
+        "type": "number",
+        "values": null,
+        "default": "20",
+        "required": false,
+        "description": "The tallest it grows, in lines, before the output scrolls."
       },
       {
         "name": "label",
         "type": "string",
         "values": null,
-        "default": "\"Terminal output\"",
+        "default": "\"Terminal\"",
         "required": false,
-        "description": "Accessible name of the output when there is no `title`."
+        "description": "Accessible name of the terminal when there is no `title`."
+      },
+      {
+        "name": "inputLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Terminal input\"",
+        "required": false,
+        "description": "Accessible name of the field the user types in."
+      },
+      {
+        "name": "searchable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A search button in the bar, and Ctrl+F: find text in the output."
+      },
+      {
+        "name": "copyable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A button in the bar that copies the whole output."
+      },
+      {
+        "name": "downloadable",
+        "type": "string | boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A button in the bar that saves the output as a text file; a string is the file's name (left out: the title, or \"terminal\", with `.txt`)."
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A Clear button in the bar, as Ctrl+L."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<TerminalLabels>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The tools' words, for translation; each one left out stays English."
       }
     ],
-    "events": [],
+    "events": [
+      {
+        "name": "clear",
+        "payload": "[]",
+        "description": "Ctrl+L, or `clear()`: the screen was cleared."
+      },
+      {
+        "name": "command",
+        "payload": "[command: string]",
+        "description": "A command was entered at the prompt (with `interactive`)."
+      },
+      {
+        "name": "interrupt",
+        "payload": "[]",
+        "description": "Ctrl+C: the running command was stopped, or the line dropped."
+      }
+    ],
     "slots": [],
     "types": [
       {
@@ -10071,7 +9885,7 @@
             "name": "text",
             "type": "string",
             "required": true,
-            "description": "The text. ANSI colour codes in it (`\\u001b[32m`) are drawn in the design system's colours: green as `ok`, yellow `warn`, red `error`, blue and cyan `info`, grey and faint `dim`; other escape codes are dropped. A carriage return, a backspace, erasing (`\\u001b[K`) and column moves act as in a terminal, so a progress bar shows its last state. A line break in it starts a new line."
+            "description": "The text, as a CLI prints it: ANSI colours (`\\u001b[32m`) are drawn in the design system's colours (green as `ok`, yellow `warn`, red `error`, blue, cyan and magenta `info`, grey `dim`), and every other terminal code acts as in a terminal — a carriage return rewrites the line, so a progress bar shows its last state. A line break starts a new line."
           },
           {
             "name": "tone",
@@ -10083,9 +9897,111 @@
         "alias": null
       },
       {
+        "name": "TerminalRunHandler",
+        "description": "A command typed at an interactive terminal: print its output and return when it is done. While its promise is pending the prompt waits.",
+        "alias": "( command: string, context: TerminalRunContext, ) => TerminalRunResult | Promise<TerminalRunResult>"
+      },
+      {
+        "name": "TerminalLabels",
+        "description": "The words a terminal's tools say, for translation.",
+        "fields": [
+          {
+            "name": "search",
+            "type": "string",
+            "required": true,
+            "description": "The search button and field: \"Search the output\"."
+          },
+          {
+            "name": "previous",
+            "type": "string",
+            "required": true,
+            "description": "The previous match."
+          },
+          {
+            "name": "next",
+            "type": "string",
+            "required": true,
+            "description": "The next match."
+          },
+          {
+            "name": "closeSearch",
+            "type": "string",
+            "required": true,
+            "description": "Closes the search."
+          },
+          {
+            "name": "matches",
+            "type": "(current: number, total: number) => string",
+            "required": true,
+            "description": "Where the match is among them: \"3 of 12\"."
+          },
+          {
+            "name": "noMatches",
+            "type": "string",
+            "required": true,
+            "description": "The search found nothing."
+          },
+          {
+            "name": "copy",
+            "type": "string",
+            "required": true,
+            "description": "Copies the whole output."
+          },
+          {
+            "name": "copied",
+            "type": "string",
+            "required": true,
+            "description": "After copying."
+          },
+          {
+            "name": "copyFailed",
+            "type": "string",
+            "required": true,
+            "description": "The browser refused the clipboard."
+          },
+          {
+            "name": "download",
+            "type": "string",
+            "required": true,
+            "description": "Saves the output as a file."
+          },
+          {
+            "name": "clear",
+            "type": "string",
+            "required": true,
+            "description": "Clears the screen."
+          },
+          {
+            "name": "latest",
+            "type": "string",
+            "required": true,
+            "description": "Back to the newest output, shown once the user scrolled up."
+          }
+        ],
+        "alias": null
+      },
+      {
         "name": "TerminalTone",
         "description": "One of these values.",
         "alias": "\"ok\" | \"warn\" | \"error\" | \"info\" | \"dim\""
+      },
+      {
+        "name": "TerminalRunContext",
+        "description": "What a `run` handler gets besides the command.",
+        "fields": [
+          {
+            "name": "signal",
+            "type": "AbortSignal",
+            "required": true,
+            "description": "Aborted when the user presses Ctrl+C: stop the work."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "TerminalRunResult",
+        "description": "What a command printed when it ended: a string (line breaks start new lines), the lines, or nothing.",
+        "alias": "string | (string | TerminalLine)[] | void"
       }
     ]
   },
@@ -10283,9 +10199,10 @@
     "props": [
       {
         "name": "type",
-        "type": "\"info\" | \"success\" | \"warning\" | \"error\"",
+        "type": "\"info\" | \"primary\" | \"success\" | \"warning\" | \"error\"",
         "values": [
           "info",
+          "primary",
           "success",
           "warning",
           "error"
@@ -10351,6 +10268,14 @@
         "description": "How far the work has got, 0 to 100: a bar along the foot, no timer."
       },
       {
+        "name": "icon",
+        "type": "false | IconName",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The icon before the title, by name. Left out, the type's own (a bell for `primary`); `false` shows none."
+      },
+      {
         "name": "closable",
         "type": "boolean",
         "values": null,
@@ -10393,6 +10318,11 @@
             "description": "What it does; the toast closes after it. Left out, it only closes the toast."
           }
         ],
+        "alias": null
+      },
+      {
+        "name": "IconName",
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
     ]

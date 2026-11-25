@@ -69,9 +69,9 @@ Wrap the application once so theme and density reach every component:
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `"info" \| "neutral" \| "success" \| "warning" \| "error"` | `"info"` | no | `neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read. |
+| `type` | `"info" \| "neutral" \| "primary" \| "success" \| "warning" \| "error"` | `"info"` | no | `neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. `primary` is news in the product's own colour that is none of these: a new version, a feature to try. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read. |
 | `title` | `string` | `undefined` | no | What happened, in one line. Often the whole alert. |
-| `showIcon` | `boolean` | `true` | no | The type's icon before the text. Off where the alert is a frame for content of its own. |
+| `icon` | `false \| IconName` | `undefined` | no | The icon before the text, by name. Left out, the type's own (a bell for `primary`); `false` shows none, where the alert is a frame for content of its own. |
 | `closable` | `boolean` | `false` | no | A close button: the alert folds away and `close` is emitted. Bind `v-model:show` to bring it back when there is news. |
 | `closeLabel` | `string` | `"Dismiss"` | no | Accessible name of the close button. |
 | `show` | `boolean` | `true` | no | Shown or folded away. The close button sets it to `false`. |
@@ -83,9 +83,11 @@ Wrap the application once so theme and density reach every component:
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | Small buttons under the text: what to do about it. |
+| `actions` | — | Small buttons under the text: what to do about it (`sm`, `tertiary` and `ghost`). |
 | `default` | — | Why, and what happens next: a sentence or two, or a list. |
 | `title` | — | The title with markup of its own: a name in bold, a link. |
+
+Types: [`IconName`](#iconname)
 
 ## CAnchor
 
@@ -172,7 +174,7 @@ Types: [`BarItem`](#baritem), [`ChartFormat`](#chartformat), [`ChartLabels`](#ch
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `boolean \| null` | — | yes | Yes, no, or `null` when it is not known (not loaded, does not apply). |
-| `labels` | `Partial<BooleanLabels>` | `{}` | no | The words, for translation or for what the value means: `{ yes: 'On', no: 'Off' }`, `{ yes: 'Ja', no: 'Nein', unknown: 'Unbekannt' }`. The word is always shown: the icon and the colour only reinforce it. |
+| `labels` | `Partial<BooleanLabels>` | `{}` | no | The words, for what the value means: `{ yes: 'On', no: 'Off' }`. The word is always shown: the icon and the colour only reinforce it. |
 | `size` | `"md" \| "sm"` | `"md"` | no | `sm` in a table row or a dense list, `md` beside body text. |
 
 Types: [`BooleanLabels`](#booleanlabels)
@@ -204,8 +206,8 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `variant` | `"secondary" \| "primary" \| "tertiary" \| "ghost" \| "link" \| "danger" \| "danger-outline"` | `"secondary"` | no | Visual role. `secondary` is the default: most buttons on a screen are not the main action, and there is one `primary` per visible region. `tertiary` is a soft fill with no edge: less than `secondary`, still a button and not a link (Copy beside a value, a toolbar's commands). `ghost` is for dense rows and toolbars, `link` for an action that should read as a link: inline, with no padding, so it sits in a line of text; an `<a>` with `href` or `to`, a `<button>` without. `danger` is the final "delete it forever" step, at most one in view; `danger-outline` is the quiet destructive button ("Remove", a row's delete). |
-| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`. |
+| `variant` | `"primary" \| "link" \| "secondary" \| "tertiary" \| "ghost" \| "link-accent" \| "danger" \| "danger-outline"` | `"secondary"` | no | Visual role. `secondary` is the default: most buttons on a screen are not the main action, and there is one `primary` per visible region. `tertiary` is a soft fill with no edge: less than `secondary`, still a button and not a link (Copy beside a value, a toolbar's commands). `ghost` is for dense rows and toolbars. `link` is a quiet grey action beside other content ("Show details", "View all"); `link-accent` is a link in a sentence, in the link colour. Both are inline, with no padding; an `<a>` with `href` or `to`, a `<button>` without. `danger` is the final "delete it forever" step, at most one in view; `danger-outline` is the quiet destructive button ("Remove", a row's delete). |
+| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "touch"` | `undefined` | no | `md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`. Left out, a button takes the size its place gives (a result's actions), or `md`. |
 | `disabled` | `boolean` | `false` | no | Blocks interaction and dims the button. `click` is not emitted. |
 | `loading` | `boolean` | `false` | no | Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable. |
 | `icon` | `IconName` | `undefined` | no | Leading icon by name. For artwork outside the icon set, use the `icon` slot instead; the slot wins when both are given. |
@@ -214,6 +216,7 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | no | The native `type`. Means what it means in HTML. A `submit` button in a read-only `CForm` is disabled: the form sends nothing. |
 | `to` | `RouteTo` | `undefined` | no | Navigation drawn as a button: rendered as vue-router's `RouterLink`, so it opens in a new tab on cmd/middle click and its address can be copied. Needs the router installed. Disabled, it is a plain disabled button. |
 | `href` | `string` | `undefined` | no | Like `to`, for an address outside the app: a plain `<a>`. |
+| `disclosure` | `"down" \| "up"` | `undefined` | no | A toggle that shows and hides something under it ("Show details"): a chevron after the label points `down` while it is closed and turns `up` while it is open, and `aria-expanded` follows. Pair it with the `aria-controls` of what it opens. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -380,52 +383,22 @@ Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectV
 |---|---|---|
 | `default` | — | The app, or the part of it that takes this theme and density. |
 
-## CConfigSurface
-
-| Prop | Type | Default | Required | Description |
-|---|---|---|---|---|
-| `yaml` | `string` | — | yes | The YAML the form stands for now: the canonical text, made by the app from the form's values. What Apply writes. |
-| `applied` | `string` | — | yes | The YAML as applied: what the diff and the pending count compare with. |
-| `file` | `string` | `undefined` | no | The file, as the repository names it: "replication/eu-central__eu-west.yaml". |
-| `source` | `string` | `undefined` | no | A quiet line beside the switch: where it is synced from. |
-| `drift` | `DriftEntry[]` | `[]` | no | Keys whose live value is not Git's. While there are any the form is read-only and Apply waits: adopt the live values or reconcile first. |
-| `driftNote` | `string` | `undefined` | no | A line under the drift's title: when it was found. |
-| `loading` | `boolean` | `false` | no | Apply is running: its button spins, the others wait. |
-| `labels` | `Partial<ConfigSurfaceLabels>` | `{}` | no | The words, for translation. |
-| `view` | `"yaml" \| "form" \| "diff"` | `"form"` | no | The view shown: `v-model:view`. |
-
-| Event | Payload | Description |
-|---|---|---|
-| `discard` | `[]` | Throw the pending changes away: the app resets the form to `applied`. |
-| `apply` | `[yaml: string]` | Write `yaml`; the app re-renders the form from what was written. |
-| `adopt` | `[]` | Make the live values canonical (a commit to Git). |
-| `reconcile` | `[]` | Put Git's values back on the cluster. |
-| `update:view` | `[value: "yaml" \| "form" \| "diff"]` | `v-model:view`: the new value. |
-
-| Slot | Props | Description |
-|---|---|---|
-| `form` | `{ readonly: boolean; }` | The form: the app's own fields, each one key of the YAML. `readonly` while there is drift. |
-
-Types: [`DriftEntry`](#driftentry), [`ConfigSurfaceLabels`](#configsurfacelabels)
-
 ## CCopyAs
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `formats` | `CopyFormat[]` | — | yes | The same action written for other tools, already filled in with the form's values: chorusctl, curl, kubectl, Terraform. |
-| `label` | `string` | `"Copy as"` | no | Before the format's name on the button: "Copy as chorusctl". |
+| `label` | `string` | `"Copy as"` | no | The button's text: "Copy as". |
 | `copiedLabel` | `string` | `"Copied"` | no | The tooltip for a moment once the code is on the clipboard. |
-| `menuLabel` | `string` | `"Choose a format"` | no | Accessible name of the arrow that opens the formats. |
+| `failedLabel` | `string` | `"Couldn’t copy"` | no | The tooltip for a moment when the browser refused the clipboard (no permission, not a secure page). |
 | `size` | `"md" \| "sm"` | `"md"` | no | The size of the buttons it sits beside, as `CButton`'s. |
 | `disabled` | `boolean` | `false` | no | Shown, not usable: the form is not valid yet. |
-| `format` | `string` | — | no | The format the button copies: the last one chosen. Left out, the first. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `copy` | `[format: CopyFormat]` | The format's code was put on the clipboard. |
-| `update:format` | `[value: string \| undefined]` | `v-model:format`: the new value. |
 
-Types: [`CopyFormat`](#copyformat), [`CodeLanguage`](#codelanguage)
+Types: [`CopyFormat`](#copyformat)
 
 ## CCopyButton
 
@@ -692,30 +665,6 @@ Types: [`DropdownOption`](#dropdownoption), [`DropdownItem`](#dropdownitem), [`D
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | The text: plain, or with inline markup. The tooltip shows it whole, as plain text, and only when it is cut. |
-
-## CEmbedCard
-
-| Prop | Type | Default | Required | Description |
-|---|---|---|---|---|
-| `kind` | `string` | — | yes | What the card is about, small above it: "Cluster · Chorus". |
-| `identity` | `string` | — | yes | The resource's full path, region and name, in mono: "eu-central · ceph-prod-03". No abbreviation the reader has to expand. |
-| `meta` | `string` | `undefined` | no | A line under it: the version and the parts ("v 18.2.4 · 36 OSD · 5 MON"). |
-| `state` | `EmbedState` | — | yes | The state chip, and the rate that made it its colour. |
-| `metrics` | `EmbedMetric[]` | `[]` | no | The numbers: four, each with its qualifier. In the compact card they become a row of pills. |
-| `timeline` | `EmbedEvent[]` | `[]` | no | An incident's timeline, in place of the numbers. |
-| `command` | `string` | — | yes | The command that produced the view: anyone can run it again. |
-| `capturedAt` | `string \| number \| Date` | — | yes | When the card was captured: shown in UTC, ISO 8601, as a postmortem asks first. A string is shown as it is. |
-| `capturedBy` | `string` | `undefined` | no | Who or what captured it: "capture · t.weber@example", "auto · alert". |
-| `compact` | `boolean` | `false` | no | The chat unfurl: one line of identity, a summary, metric pills. |
-| `copyLabel` | `string` | `"Copy"` | no | The copy button's label. |
-| `copiedLabel` | `string` | `"Copied"` | no | What the copy button says once the command is on the clipboard. |
-| `failedLabel` | `string` | `"Couldn’t copy"` | no | What the copy button announces for a moment when the browser refused the clipboard. |
-
-| Slot | Props | Description |
-|---|---|---|
-| `default` | — | The compact card's summary: a sentence or two, names in bold. |
-
-Types: [`EmbedState`](#embedstate), [`EmbedMetric`](#embedmetric), [`EmbedEvent`](#embedevent)
 
 ## CField
 
@@ -1101,7 +1050,7 @@ Types: [`KeyValuePair`](#keyvaluepair), [`KeyValueLabels`](#keyvaluelabels), [`K
 | `locale` | `string` | `undefined` | no | The language of "4 minutes ago"; left out, the browser's. |
 | `level` | `2 \| 3 \| 4 \| 5` | `3` | no | The level of each entry's heading, as the page's outline needs it. |
 | `labels` | `Partial<LedgerLabels>` | `{}` | no | The words, for translation. |
-| `idPrefix` | `string` | `undefined` | no | Gives each entry an id, this and the record's: `ledger-` makes `ledger-l-1`, the anchor a `CLedgerMention`'s `href` can point to. |
+| `idPrefix` | `string` | `undefined` | no | Gives each entry an id, this and the record's: `ledger-` makes `ledger-l-1`, the anchor a `CPersona`'s `href` can point to. |
 | `filter` | `"all" \| "destructive" \| "config" \| "bots"` | `"all"` | no | The filter shown: `v-model:filter`. |
 | `selected` | `string \| null` | `null` | no | The id of the entry whose detail is open: `v-model:selected`. |
 
@@ -1132,25 +1081,11 @@ Types: [`LedgerRecord`](#ledgerrecord), [`LedgerLabels`](#ledgerlabels), [`Ledge
 
 Types: [`LedgerRecord`](#ledgerrecord), [`LedgerImpact`](#ledgerimpact), [`LedgerActor`](#ledgeractor)
 
-## CLedgerMention
-
-| Prop | Type | Default | Required | Description |
-|---|---|---|---|---|
-| `name` | `string` | — | yes | Who: the actor's name, or the bot's ("Camila Ortega", "flux-cd"). |
-| `initials` | `string` | `undefined` | no | The avatar's letters; left out, taken from the name. |
-| `bot` | `boolean` | `false` | no | An automation: the avatar takes the bot's colour. |
-| `href` | `string` | `undefined` | no | The full record in the ledger: the chip becomes a link to it. |
-| `botLabel` | `string` | `"bot"` | no | Read after a bot's name, so it is never taken for a person. |
-
-| Slot | Props | Description |
-|---|---|---|
-| `default` | — | The text of the chip, in place of the name. |
-
 ## CLineChart
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `series` | `LineSeries[]` | — | yes | One to three lines, in a fixed colour order. More: one chart each. |
+| `series` | `LineSeries[]` | — | yes | One to three lines, in a fixed colour order. More: one chart each — past the third, series are not drawn and a dev warning says so. |
 | `xLabels` | `string[]` | — | yes | The x axis: one label per reading, as the reader knows the time ("14:00"). |
 | `title` | `string` | `undefined` | no | The header: what, over what span, in what unit ("Throughput · 24 h · MiB/s"). |
 | `summary` | `string` | `undefined` | no | One sentence for screen readers: what the lines do. Left out, one is written from the first and last readings of each series. |
@@ -1161,6 +1096,13 @@ Types: [`LedgerRecord`](#ledgerrecord), [`LedgerImpact`](#ledgerimpact), [`Ledge
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
 | `loading` | `boolean` | `false` | no | Waiting for data: a skeleton at the chart's height, the header in place. |
 | `emptyText` | `string` | `"No data for this range"` | no | Shown in the chart's place when no series has a reading. |
+| `threshold` | `number` | `undefined` | no | A limit drawn across the plot as a dashed line: a quota, a link's capacity, an alert level. In the series' unit. |
+| `thresholdLabel` | `string` | `undefined` | no | Names the threshold beside its value at the line's end ("Quota"). |
+| `hidden` | `string[]` | `[]` | no | The names of the series hidden from the legend. With two series or more, a click on a legend entry hides or shows its series; the last one shown stays. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:hidden` | `[value: string[]]` | `v-model:hidden`: the new value. |
 
 Types: [`LineSeries`](#lineseries), [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
@@ -1169,8 +1111,9 @@ Types: [`LineSeries`](#lineseries), [`ChartFormat`](#chartformat), [`ChartLabels
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `loading` | `boolean` | `false` | no | The content is busy: being refreshed, saved, recomputed. It stays in place, dimmed and out of reach (no clicks, no focus; a menu opened from it closes), with a spinner over its middle; `aria-busy` is set at once. For content that is not there yet, draw a `CSkeleton` instead. Inside a `CLoading` that is busy, this one draws no spinner of its own. |
-| `label` | `string` | `undefined` | no | What is happening, in a word or two ("Refreshing", "Saving"): read out politely when the spinner appears, and shown under it in a block at least 90 px tall (a shorter one shows the spinner alone). Without it a screen reader hears "Loading". |
+| `label` | `string` | `undefined` | no | What is happening, in a word or two ("Refreshing", "Saving"): read out politely when the spinner appears, and shown under it in a block at least 90 px tall (a shorter one shows the spinner alone). Left out, nothing is written and a screen reader hears "Loading". |
 | `delay` | `number` | `200` | no | Milliseconds before the overlay appears: an answer faster than this shows nothing. Once shown, it stays at least 300 ms. `0` shows it at once. |
+| `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | The spinner and its label: `sm` for a small card or a row of fields, `md` (the default), `lg` for a whole page or panel. A short block makes them smaller still. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -1203,9 +1146,10 @@ Types: [`RouteTo`](#routeto)
 | `total` | `number` | `undefined` | no | How many lines the log holds in all, when `lines` is only the part loaded (`12,448 lines`). Left out, the lines given are counted. |
 | `height` | `string \| number` | `360` | no | The box's height: pixels or a CSS length. The rows scroll inside it. |
 | `wrap` | `boolean` | `false` | no | Long lines wrap, and every line is drawn. Off (the default), a line is cut with an ellipsis, its whole text on hover, and only the lines in view are drawn, so a log of a hundred thousand lines scrolls as one of ten. |
-| `loading` | `boolean` | `false` | no | Skeleton rows while the first lines load. |
+| `loading` | `boolean` | `false` | no | Loading: skeleton rows while the first lines load; with lines shown, a spinner and "Loading…" in place of the count while more are fetched (older lines on `load-older`). |
 | `format` | `((time: Date) => string)` | `undefined` | no | How a `Date` or epoch-milliseconds time reads. Left out, `14:08:22.184` in local time. |
 | `label` | `string` | `"Log"` | no | Accessible name of the log. |
+| `labels` | `Partial<LogViewerLabels>` | `{}` | no | The words the viewer says, for translation. |
 | `follow` | `boolean` | `true` | no | Following the newest line: the view stays on it as lines arrive. Scrolling away turns it off; scrolling back, or the button, on again. |
 | `level` | `LogLevelFilter` | `"all"` | no | The level shown: one level, or `all`. |
 | `search` | `string` | `""` | no | The search text. |
@@ -1226,7 +1170,7 @@ Types: [`RouteTo`](#routeto)
 |---|---|---|
 | `scrollToNewest` | `() => void` | Scrolls to the newest line and follows again. |
 
-Types: [`LogLine`](#logline), [`LogLevelFilter`](#loglevelfilter), [`LogLevel`](#loglevel)
+Types: [`LogLine`](#logline), [`LogViewerLabels`](#logviewerlabels), [`LogLevelFilter`](#loglevelfilter), [`LogLevel`](#loglevel)
 
 ## CModal
 
@@ -1319,6 +1263,20 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | `update:page` | `[value: number]` | `v-model:page`: the new value. |
 | `update:pageSize` | `[value: number]` | `v-model:pageSize`: the new value. |
 
+## CPersona
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `name` | `string` | — | yes | Who: a person's name, or a bot's ("Camila Ortega", "flux-cd"). |
+| `initials` | `string` | `undefined` | no | The avatar's letters; left out, taken from the name. |
+| `bot` | `boolean` | `false` | no | An automation, not a person: the avatar takes the bot colour. |
+| `href` | `string` | `undefined` | no | Where the name leads (their profile, the record they made): the chip becomes a link. |
+| `botLabel` | `string` | `"bot"` | no | Read after a bot's name, so it is never taken for a person. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The text of the chip, in place of the name. |
+
 ## CPopconfirm
 
 | Prop | Type | Default | Required | Description |
@@ -1327,10 +1285,8 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 | `description` | `string` | `undefined` | no | One line on what follows: "The gateways stop trusting it." |
 | `confirmText` | `string` | `"Confirm"` | no | The confirm button: a verb ("Delete", "Revoke"), not "OK". |
 | `cancelText` | `string` | `"Cancel"` | no | The cancel button. |
-| `danger` | `boolean` | `false` | no | An action that destroys: a red confirm button (and a red icon, unless `iconColor` says otherwise), and Cancel holds the focus, so a stray Enter does nothing. The same `danger` as `CModal` and `CDialog`. |
-| `showIcon` | `boolean` | `false` | no | The icon before the question. Off by default: the question and the confirm button usually say it already. |
-| `icon` | `IconName` | `"warning"` | no | Which icon `showIcon` draws: a name of the set, as `CIcon` takes it (`warning`, `check-circle`, `info`…). `#icon` for art outside the set. |
-| `iconColor` | `string` | `undefined` | no | The icon's colour, any CSS colour: `var(--success)` for a green check before "Create bucket?". Without it: amber, red with `danger`. |
+| `danger` | `boolean` | `false` | no | An action that destroys: a red confirm button (and a red icon), and Cancel holds the focus, so a stray Enter does nothing. The same `danger` as `CModal` and `CDialog`. |
+| `icon` | `IconName` | `undefined` | no | An icon before the question, by name (`warning`, `info`…); left out, none: the question and the button usually say it already. Amber, red with `danger`. `#icon` for art outside the set. |
 | `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room. |
 | `showArrow` | `boolean` | `true` | no | The arrow pointing at the button. |
 | `disabled` | `boolean` | `false` | no | No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger. |
@@ -1344,7 +1300,7 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 |---|---|---|
 | `default` | — | The trigger: one button, usually a delete. |
 | `description` | — | In place of the description, for a line with markup. |
-| `icon` | — | Before the question, in place of `icon`, when `showIcon` is on: any art, in `iconColor` unless it sets its own. |
+| `icon` | — | Before the question, in place of `icon`: any art, in the icon's colour. |
 
 Types: [`IconName`](#iconname)
 
@@ -1362,6 +1318,7 @@ Types: [`IconName`](#iconname)
 | `hideDelay` | `number` | `150` | no | Milliseconds before a `hover` popover closes once the pointer leaves: the grace to cross the gap to the panel. |
 | `title` | `string` | `undefined` | no | A heading on top, over a line. Also the panel's accessible name. |
 | `flush` | `boolean` | `false` | no | The content runs to the panel's edges, with no padding: a list, a search. |
+| `scrollable` | `boolean` | `true` | no | The body scrolls when the content is taller than the panel. Off, the body is a column that does not scroll: the content fills it and scrolls its own part, a list under a head and tabs that stay. |
 | `width` | `string \| number` | `undefined` | no | The panel's width: pixels, a CSS length, or `trigger` for as wide as the trigger. Left out, it fits the content. |
 | `label` | `string` | `undefined` | no | Accessible name of the panel. Left out, the title or the trigger names it. |
 | `disabled` | `boolean` | `false` | no | Does not open: the trigger is left as it is, its own click working. For a popover needed only sometimes, without re-creating the trigger. |
@@ -1436,15 +1393,16 @@ Types: [`ChoiceValue`](#choicevalue)
 |---|---|---|---|---|
 | `title` | `string` | `undefined` | no | What happened, in a few words: "No buckets match these filters". |
 | `description` | `string` | `undefined` | no | The cause the user can act on, and the next step. The body slot takes markup. |
-| `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | `sm` inside a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font. |
+| `size` | `"md" \| "xs" \| "sm" \| "lg"` | `"md"` | no | Fits the height of the block it stands in: `xs` a dropdown's list or a small widget (the title alone reads best there); `sm` a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font. |
 | `type` | `"info" \| "neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | Colours the icon. `neutral` for empty and no results, `error` for something that failed, `info`, `warning` and `success` for the rest. |
 | `icon` | `IconName` | `undefined` | no | The icon over the title. Left out, the type's own: none for `neutral`. |
-| `illustration` | `"error" \| "empty"` | `undefined` | no | A picture in place of the icon, for a `lg` result only: the first screen of a new user (`empty`), a page that failed (`error`). |
+| `illustration` | `"error" \| "empty"` | `undefined` | no | A picture in place of the icon, sized with the result: the first screen of a new user (`empty`), a page that failed (`error`). |
+| `level` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | no | The title's heading level, as the page's outline needs it. |
 | `meta` | `string` | `undefined` | no | A line to quote to support: a request ID. Every error carries one. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | The next step: one button, or two. `size="sm"` buttons in a `sm` result. |
+| `actions` | — | The next step: the main button first, then at most one more, as a `link` button. Side by side in a `xs` or `sm` result, one under the other in `md` and `lg`. A button with no `size` takes the result's (`md` on `lg`). |
 | `default` | — | The description with markup of its own: the filters in bold. |
 | `title` | — | The title with markup of its own. |
 
@@ -1648,7 +1606,7 @@ Types: [`StackItem`](#stackitem), [`ChartFormat`](#chartformat), [`ChartLabels`]
 | `unit` | `string` | `undefined` | no | After the number, on its baseline: "s", "TB", "%". |
 | `type` | `"info" \| "neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | What the number says about the thing measured: the rail and a faint wash take its colour. Only for a state worth looking at. |
 | `delta` | `string` | `undefined` | no | The change since the last reading: "0.6 s", "12%". |
-| `trend` | `"flat" \| "up" \| "down"` | `undefined` | no | Which way it moved: draws the arrow before `delta`. |
+| `trend` | `"flat" \| "down" \| "up"` | `undefined` | no | Which way it moved: draws the arrow before `delta`. |
 | `sentiment` | `"good" \| "bad"` | `undefined` | no | Whether the move is good news: colours the delta. Separate from the direction — lag falling is down and good, errors rising up and bad. |
 | `footnote` | `string` | `undefined` | no | A line under it: what the delta compares to ("vs 1 h ago"), how it is made up. |
 | `stale` | `string` | `undefined` | no | The value is old: its age ("12 min old"). The last good value stays, marked, rather than an hour-old number shown as current. |
@@ -1692,6 +1650,7 @@ Types: [`StepItem`](#stepitem)
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `disabled` | `boolean` | `false` | no | Dimmed and not switchable; it keeps its state. |
+| `readonly` | `boolean` | `false` | no | Shown at full strength and focusable, but its state cannot change. |
 | `invalid` | `boolean` | `false` | no | A red track and `aria-invalid`, for a switch outside a `CField`. Inside one, the field's `error` does this. |
 | `label` | `string` | `undefined` | no | Accessible name for a switch with no text beside it. |
 | `modelValue` | `boolean` | `false` | no | On or off. A switch takes effect at once; a choice applied by a Save button is a checkbox. |
@@ -1776,15 +1735,36 @@ Types: [`IconName`](#iconname)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `lines` | `(string \| TerminalLine)[]` | — | yes | What the session shows, oldest first. A string is a line of output; `{ kind: 'command', text }` is typed at the prompt. |
-| `title` | `string` | `undefined` | no | The title bar: the command or the place ("chorus replicate · ~/clyso"). |
+| `lines` | `(string \| TerminalLine)[]` | `[]` | no | Output to show, oldest first: a string is a line as a CLI prints it, `{ kind: 'command', text }` a command typed at the prompt. Lines added at the end are printed as they come; any other change prints them again. With `interactive`, they come before the first prompt. |
+| `title` | `string` | `undefined` | no | The title bar: the command or the place ("ceph · stockholm-1"). |
 | `prompt` | `string` | `"$"` | no | The prompt before a command. |
-| `cursor` | `boolean` | `false` | no | A last, empty prompt with a blinking cursor: the session is waiting for the next command. |
-| `maxHeight` | `string \| number` | `undefined` | no | The body's greatest height (px, or any CSS length); past it the output scrolls and stays on the newest line until the operator scrolls up. |
-| `wrap` | `boolean` | `true` | no | Long lines break, as a terminal wraps them (the default); `false` scrolls them sideways, as the code block and the log do unless told. |
-| `label` | `string` | `"Terminal output"` | no | Accessible name of the output when there is no `title`. |
+| `interactive` | `boolean` | `false` | no | The user types at a prompt: Enter runs the command through `run`, ↑ and ↓ go through the commands run before, Ctrl+C stops the running one, Ctrl+L clears the screen, Tab completes through `complete`. |
+| `run` | `TerminalRunHandler` | `undefined` | no | Runs a command typed at the prompt (with `interactive`). Return its output — a string or lines — or a promise of it; while the promise is pending the prompt waits. `context.write` prints output as it arrives; `context.signal` is aborted by Ctrl+C. |
+| `complete` | `((input: string) => string[])` | `undefined` | no | Tab at the prompt: the whole commands that could finish what is typed before the caret ("ceph osd t" → `['ceph osd tree', 'ceph osd tier']`). One fills the line; several are listed under it. |
+| `connection` | `TerminalConnection` | `undefined` | no | A live shell on a server: every key goes to it and it prints all the output, its prompt and the echo of the keys included. Takes the place of `interactive`, `run` and `lines`. |
+| `rows` | `number` | `undefined` | no | A fixed height in lines. Left out, the terminal grows with its output up to `maxRows`, then scrolls; with a `connection`, it is `maxRows`. |
+| `maxRows` | `number` | `20` | no | The tallest it grows, in lines, before the output scrolls. |
+| `label` | `string` | `"Terminal"` | no | Accessible name of the terminal when there is no `title`. |
+| `inputLabel` | `string` | `"Terminal input"` | no | Accessible name of the field the user types in. |
+| `searchable` | `boolean` | `false` | no | A search button in the bar, and Ctrl+F: find text in the output. |
+| `copyable` | `boolean` | `false` | no | A button in the bar that copies the whole output. |
+| `downloadable` | `string \| boolean` | `false` | no | A button in the bar that saves the output as a text file; a string is the file's name (left out: the title, or "terminal", with `.txt`). |
+| `clearable` | `boolean` | `false` | no | A Clear button in the bar, as Ctrl+L. |
+| `labels` | `Partial<TerminalLabels>` | `{}` | no | The tools' words, for translation; each one left out stays English. |
 
-Types: [`TerminalLine`](#terminalline), [`TerminalTone`](#terminaltone)
+| Event | Payload | Description |
+|---|---|---|
+| `clear` | `[]` | Ctrl+L, or `clear()`: the screen was cleared. |
+| `command` | `[command: string]` | A command was entered at the prompt (with `interactive`). |
+| `interrupt` | `[]` | Ctrl+C: the running command was stopped, or the line dropped. |
+
+| Exposed | Type | Description |
+|---|---|---|
+| `write` | `(text: string) => void` | Prints text (ANSI codes act as in a terminal) above the prompt. |
+| `clear` | `() => void` | Clears the screen and its scrollback; the prompt stays. |
+| `focus` | `() => void` | Puts the caret in the terminal. |
+
+Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandler), [`TerminalLabels`](#terminallabels), [`TerminalTone`](#terminaltone), [`TerminalRunContext`](#terminalruncontext), [`TerminalRunResult`](#terminalrunresult)
 
 ## CTextarea
 
@@ -1836,7 +1816,7 @@ Types: [`TerminalLine`](#terminalline), [`TerminalTone`](#terminaltone)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `"info" \| "success" \| "warning" \| "error"` | `"info"` | no | What happened to the action. |
+| `type` | `"info" \| "primary" \| "success" \| "warning" \| "error"` | `"info"` | no | What happened to the action. |
 | `title` | `string` | — | yes | What happened, in a few words. |
 | `description` | `string \| (() => VNodeChild)` | `undefined` | no | The detail. A render function for markup. |
 | `meta` | `string` | `undefined` | no | A small line under it: "just now", a request ID. |
@@ -1844,6 +1824,7 @@ Types: [`TerminalLine`](#terminalline), [`TerminalTone`](#terminaltone)
 | `duration` | `number` | `undefined` | no | How long it stays, in ms; `0` stays until closed. Left out: 8 s, and an error, a toast with actions and a working one stay. |
 | `loading` | `boolean` | `false` | no | Work under way: a spinner in place of the icon, no timer. |
 | `progress` | `number` | `undefined` | no | How far the work has got, 0 to 100: a bar along the foot, no timer. |
+| `icon` | `false \| IconName` | `undefined` | no | The icon before the title, by name. Left out, the type's own (a bell for `primary`); `false` shows none. |
 | `closable` | `boolean` | `true` | no | Shows a × that closes the toast; off for one that closes itself when the work ends. |
 | `closeLabel` | `string` | `"Dismiss"` | no | Accessible name of the close button. |
 
@@ -1851,7 +1832,7 @@ Types: [`TerminalLine`](#terminalline), [`TerminalTone`](#terminaltone)
 |---|---|---|
 | `close` | `[]` | Its time ran out, or it was dismissed, or an action was pressed. |
 
-Types: [`ToastAction`](#toastaction)
+Types: [`ToastAction`](#toastaction), [`IconName`](#iconname)
 
 ## CTooltip
 
@@ -2017,7 +1998,7 @@ Functions to call from a component's `setup` (or, for `useToast` and
 | `useFieldControl` | `(options?: { group?: boolean; claimId?: boolean; }): { fieldId: ComputedRef<string \| undefined>; fieldInvalid: ComputedRef<boolean>; fieldDescribedBy: ComputedRef<string \| undefined>; fieldRequired: ComputedRef<boolean>; fieldLabelId: ComputedRef<string \| undefined>; fieldLabelled: ComputedRef<boolean>; fieldFormChecked: ComputedRef<boolean>; reportError: (message: string \| undefined) => void; }` | Read from a control. Returns nulls when the control is used standalone — a control outside a field is a supported case, not an error. |
 | `useViewport` | `(): Viewport` | The window's width and whether the app is in its phone layout. One shared listener however many components ask. Replaces kit v1's injected `navMeta` (`isMobile`, `viewportWidth`), and works outside a layout too. |
 | `useLayout` | `(): LayoutContext \| null` | The context of the enclosing `CLayout`, or `null` outside one. The menu button in the header and the menu drawer use it to open and close the menu without knowing about each other. |
-| `useToast` | `(): { info: (options: ToastOptions \| string) => ToastHandle; success: (options: ToastOptions \| string) => ToastHandle; warning: (options: ToastOptions \| string) => ToastHandle; error: (options: ToastOptions \| string) => ToastHandle; loading: (options: ToastOptions \| string) => ToastHandle; closeAll: () => void; }` | Short confirmations of what the user just did, top right under the header, gone after 8 s. Call it anywhere — a page, a store. |
+| `useToast` | `(): { info: (options: ToastOptions \| string) => ToastHandle; success: (options: ToastOptions \| string) => ToastHandle; warning: (options: ToastOptions \| string) => ToastHandle; error: (options: ToastOptions \| string) => ToastHandle; primary: (options: ToastOptions \| string) => ToastHandle; loading: (options: ToastOptions \| string) => ToastHandle; closeAll: () => void; }` | Short confirmations of what the user just did, top right under the header, gone after 8 s. Call it anywhere — a page, a store. |
 | `useDialog` | `(): DialogApi` | Asks or tells from code, as Element's `ElMessageBox.confirm` and naive-ui's `useDialog`: no modal to place, no `show` to keep. One at a time; a call made while one is open waits its turn, except one made from a dialog's running `onConfirm`, which opens in front of it. |
 | `useFormState` | `(own: () => { disabled?: boolean; readonly?: boolean; }): { isDisabled: ComputedRef<boolean>; isReadonly: ComputedRef<boolean>; }` | A control's own `disabled` and `readonly`, or its form's: a control in a disabled `CForm` is disabled whatever its own prop says. Outside a form it is the control's own. |
 
@@ -2117,7 +2098,7 @@ The words the charts say, for translation; each chart takes the ones it uses thr
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `loading` | `string` | yes | Read while the skeleton stands in: "Loading chart". |
+| `loading` | `string` | yes | Read while the skeleton stands in: "Loading". |
 | `noReading` | `string` | yes | A point or cell with no value, in a readout: "no reading". |
 | `noData` | `string` | yes | A gauge with no value: "no data". |
 | `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger starts, read after its value: "limit 80 %". |
@@ -2139,43 +2120,15 @@ What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a m
 
 `string \| number \| boolean`
 
-### `CodeLanguage`
-
-One of these values.
-
-`"text" \| "shell" \| "json" \| "yaml" \| "ini" \| "typescript" \| "html" \| "vue"`
-
-### `ConfigSurfaceLabels`
-
-The words of a config surface, for translation.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `form` | `string` | yes | The view switch's form choice. |
-| `yaml` | `string` | yes | The view switch's YAML choice. |
-| `diff` | `string` | yes | The view switch's diff choice. |
-| `discard` | `string` | yes | The apply bar's button that throws the changes away. |
-| `showDiff` | `string` | yes | The apply bar's button that opens the diff. |
-| `apply` | `string` | yes | The apply bar's main button. |
-| `pending` | `(count: number) => string` | yes | The apply bar's summary: "1 change pending". |
-| `drifted` | `(count: number) => string` | yes | The drift alert's title: "3 keys have drifted from Git". |
-| `key` | `string` | yes | The drift table's key column, read by screen readers only. |
-| `git` | `string` | yes | The drift table's Git column. |
-| `live` | `string` | yes | The drift table's live column. |
-| `adopt` | `string` | yes | The drift's button that keeps the live values. |
-| `reconcile` | `string` | yes | The drift's button that restores Git's values. |
-| `viewLabel` | `string` | yes | Accessible name of the view switch. |
-
 ### `CopyFormat`
 
 One way to write an action down: as a chorusctl call, a curl, a manifest.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `string` | yes | Unique among the formats; `v-model:format` carries it. |
-| `label` | `string` | yes | Its name in the menu and on the button: "chorusctl", "curl". |
+| `key` | `string` | yes | Unique among the formats. |
+| `label` | `string` | yes | Its name in the menu: "chorusctl", "curl". |
 | `code` | `string` | yes | What is put on the clipboard: the action, filled in with the form's values. |
-| `language` | `CodeLanguage` | no | How the code is coloured where it is shown. |
 | `description` | `string` | no | A second line in the menu: what it is for ("for a runbook"). |
 
 ### `DateTimeLabels`
@@ -2261,16 +2214,6 @@ What `useDialog().confirm()` asks.
 | `confirmName` | `string` | no | The resource's name, typed to confirm: the confirm button waits until it matches. For an action that cannot be undone. |
 | `confirmNameLabel` | `string` | no | Above the name field: "Type the name to confirm" when left out. |
 
-### `DriftEntry`
-
-A key whose live value is not the one in Git.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `key` | `string` | yes | The key's path: "spec.interval". |
-| `git` | `string` | yes | The value in Git, the canonical one. |
-| `live` | `string` | yes | The value on the cluster now. |
-
 ### `DropdownDivider`
 
 A line between groups of items.
@@ -2313,35 +2256,6 @@ A command in a dropdown.
 One entry of a dropdown's `options`.
 
 `DropdownItem \| DropdownGroup \| DropdownDivider`
-
-### `EmbedEvent`
-
-A line of an incident's timeline.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `time` | `string` | yes | When, as it reads in the timeline: "02:14 UTC". |
-| `text` | `string` | yes | What happened. |
-
-### `EmbedMetric`
-
-One of an embed card's four numbers: never naked, always with its qualifier.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `label` | `string` | yes | What it measures: "Capacity". |
-| `value` | `string` | yes | The number with its unit: "68 %". |
-| `sub` | `string` | no | Its trend or qualifier: "↑ 2.1% / wk", "0 stale · 0 degraded". |
-
-### `EmbedState`
-
-The state an embed card stamps: its chip, and its border.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `label` | `string` | yes | In one or two words: "Healthy", "Degraded", "Critical". |
-| `type` | `'success' \| 'info' \| 'warning' \| 'error' \| 'neutral'` | yes | Its colour; with `warning` and `error` the card's border takes it too. |
-| `detail` | `string` | no | The rate that made it that colour: "142 ops/s · 38 ms p50". |
 
 ### `FooterLink`
 
@@ -2556,6 +2470,27 @@ One line of a log.
 | `level` | `LogLevel` | no | Its level; left out, the line has no level column of its own. |
 | `source` | `string` | no | What wrote it: a daemon, a worker, a host (`osd.12`, `worker-3`). |
 | `message` | `string` | yes | The text. |
+
+### `LogViewerLabels`
+
+The words the log viewer says, for translation, through its `labels`. The functions build the count; they get plain numbers to format.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `loading` | `string` | yes | In the head while lines load, and while older lines are fetched: "Loading…". |
+| `count` | `(total: number) => string` | yes | The count: "12,448 lines". |
+| `countFiltered` | `(shown: number, total: number) => string` | yes | The count while the filter or the search hides lines: "3 of 12,448 lines". |
+| `levelFilter` | `string` | yes | Accessible name of the level filter: "Log level". |
+| `all` | `string` | yes | The filter's option for every line: "all". |
+| `debug` | `string` | yes | The filter's option for `debug` lines: "debug". |
+| `info` | `string` | yes | The filter's option for `info` lines: "info". |
+| `warn` | `string` | yes | The filter's option for `warn` lines: "warn". |
+| `error` | `string` | yes | The filter's option for `error` lines: "error". |
+| `search` | `string` | yes | The search field's placeholder and accessible name: "Search the log". |
+| `tailing` | `string` | yes | Beside the dot while the view follows the newest line: "tailing". |
+| `latest` | `string` | yes | The button back to the newest line: "Latest". |
+| `noMatch` | `string` | yes | In the body when the filter or the search leaves no line: "No lines match.". |
+| `empty` | `string` | yes | In the body when there are no lines: "No lines yet.". |
 
 ### `NotificationFilter`
 
@@ -2788,6 +2723,25 @@ The column a table is sorted by, and which way.
 | `key` | `string` | yes | The `key` of the sorted column. |
 | `order` | `SortOrder` | yes | Which way it is sorted. |
 
+### `TerminalLabels`
+
+The words a terminal's tools say, for translation.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `search` | `string` | yes | The search button and field: "Search the output". |
+| `previous` | `string` | yes | The previous match. |
+| `next` | `string` | yes | The next match. |
+| `closeSearch` | `string` | yes | Closes the search. |
+| `matches` | `(current: number, total: number) => string` | yes | Where the match is among them: "3 of 12". |
+| `noMatches` | `string` | yes | The search found nothing. |
+| `copy` | `string` | yes | Copies the whole output. |
+| `copied` | `string` | yes | After copying. |
+| `copyFailed` | `string` | yes | The browser refused the clipboard. |
+| `download` | `string` | yes | Saves the output as a file. |
+| `clear` | `string` | yes | Clears the screen. |
+| `latest` | `string` | yes | Back to the newest output, shown once the user scrolled up. |
+
 ### `TerminalLine`
 
 One line in a terminal: a command typed at the prompt, or what it printed.
@@ -2796,8 +2750,28 @@ One line in a terminal: a command typed at the prompt, or what it printed.
 |---|---|---|---|
 | `id` | `string \| number` | no | A stable key, unique among the lines (`1` and `'1'` are two); left out, the line's place is its key. |
 | `kind` | `'command' \| 'output'` | no | `command` is drawn after the prompt; `output` (the default) is printed text. |
-| `text` | `string` | yes | The text. ANSI colour codes in it (`\u001b[32m`) are drawn in the design system's colours: green as `ok`, yellow `warn`, red `error`, blue and cyan `info`, grey and faint `dim`; other escape codes are dropped. A carriage return, a backspace, erasing (`\u001b[K`) and column moves act as in a terminal, so a progress bar shows its last state. A line break in it starts a new line. |
+| `text` | `string` | yes | The text, as a CLI prints it: ANSI colours (`\u001b[32m`) are drawn in the design system's colours (green as `ok`, yellow `warn`, red `error`, blue, cyan and magenta `info`, grey `dim`), and every other terminal code acts as in a terminal — a carriage return rewrites the line, so a progress bar shows its last state. A line break starts a new line. |
 | `tone` | `TerminalTone` | no | The whole line's colour, over any in its text. |
+
+### `TerminalRunContext`
+
+What a `run` handler gets besides the command.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `signal` | `AbortSignal` | yes | Aborted when the user presses Ctrl+C: stop the work. |
+
+### `TerminalRunHandler`
+
+A command typed at an interactive terminal: print its output and return when it is done. While its promise is pending the prompt waits.
+
+`( command: string, context: TerminalRunContext, ) => TerminalRunResult \| Promise<TerminalRunResult>`
+
+### `TerminalRunResult`
+
+What a command printed when it ended: a string (line breaks start new lines), the lines, or nothing.
+
+`string \| (string \| TerminalLine)[] \| void`
 
 ### `TerminalTone`
 
@@ -2836,19 +2810,21 @@ What `useToast()` shows.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `title` | `string` | yes | What happened, in a few words: "Bucket deleted". |
+| `key` | `string \| number` | no | Names the message: a toast with the key of one still on screen takes its place, so "Settings saved" twice is one toast, shown afresh. |
 | `description` | `string \| (() => VNodeChild)` | no | The detail: what it was, what to do next. A render function for markup. |
 | `meta` | `string` | no | A small line under it: "just now", a request ID. |
 | `actions` | `ToastAction[]` | no | At most two, right-aligned; the last is the main one ("Retry"), the other plain ("Dismiss"). A toast with actions stays until closed. |
 | `duration` | `number` | no | How long it stays, in ms; `0` stays until closed. Left out: 8 s, and an error, a toast with actions and one still working stay. |
 | `progress` | `number` | no | How far the work it reports has got, 0 to 100: a bar along its foot, moved with `update`. A toast with progress stays until it is done. |
+| `icon` | `IconName \| false` | no | The icon before the title, by name. Left out, the type's own (a bell for `primary`); `false` shows none. |
 | `closable` | `boolean` | no | The close button. |
 | `onClose` | `() => void` | no | Called once it is gone, however it was closed. |
 
 ### `ToastType`
 
-The alert intents a toast takes: what happened to the action.
+What happened to the action: the four alert intents, and `primary` for news in the product's own colour that is none of them ("A new version is out").
 
-`"info" \| "success" \| "warning" \| "error"`
+`"info" \| "success" \| "warning" \| "error" \| "primary"`
 
 ### `TreeCheckStrategy`
 

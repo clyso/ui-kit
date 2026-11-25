@@ -11,6 +11,37 @@ wraps Naive UI and is being replaced. Do not copy patterns from it: its
 `CButton` passes 30 Naive UI props straight through, and undoing exactly that
 is why v2 exists.
 
+## The owner's rules (read before any task, and pass them to every agent)
+
+- **Do only what the owner asked.** Review reports, agents' findings and
+  "nice to have" ideas are material, not tasks: list them for the owner in
+  one line each and wait for a yes. No new props, refactors or extra
+  examples on your own.
+- **Never an example in another language.** Translation will be shown by a
+  language switch at the top of the playground that translates the whole
+  page; no example, demo or test carries other-language text.
+- **Temporary — until the owner starts the translation stage:** translations
+  come last, for the whole kit at once. Until then nothing language-related:
+  no new `labels` / `*Label` work.
+  The owner removes this line when that stage starts.
+
+## The backlog
+
+the backlog notes lists what was left for a later version. Add an item there the
+moment something is deferred. When a change builds a backlog item, remove it
+in the same change. Before a commit, check the backlog against what the
+commit builds, so nothing done stays listed.
+
+## Empty states
+
+Every empty state, in the kit and in every app built on it, is a `CResult`:
+a chart, a tree, a list, a log, a dropdown, a table, a page. Never a bare line
+of text. It has an icon and a title; a button goes in its `#actions` only when
+there is something to add, otherwise none. Its `size` fits the height of the
+block it stands in: a short block takes a small result, a whole page `lg`. A
+component's own empty text (`emptyText`) is that result's title; its `#empty`
+slot replaces the whole result.
+
 ## Before writing code
 
 Present the plan first — the files you will add or change, the design decisions,
