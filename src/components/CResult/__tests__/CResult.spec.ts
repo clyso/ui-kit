@@ -1,5 +1,7 @@
 import { mount } from '@vue/test-utils';
+import { h } from 'vue';
 import { describe, expect, it } from 'vitest';
+import CButton from '../../CButton/CButton.vue';
 import CResult from '../CResult.vue';
 
 describe('CResult', () => {
@@ -36,17 +38,15 @@ describe('CResult', () => {
     expect(wrapper.get('.c-result__actions button').text()).toBe('Retry');
   });
 
-  it('draws an illustration only at the large size', () => {
-    const large = mount(CResult, {
-      props: { size: 'lg', illustration: 'empty', title: 'No clusters yet' },
-    });
-    const small = mount(CResult, {
-      props: { size: 'sm', illustration: 'empty', title: 'No clusters yet' },
-    });
+  it('draws an illustration in place of the icon, at any size', () => {
+    for (const size of ['sm', 'lg'] as const) {
+      const wrapper = mount(CResult, {
+        props: { size, illustration: 'empty', title: 'No clusters yet' },
+      });
 
-    expect(large.findAll('img')).toHaveLength(2);
-    expect(large.find('.c-result__icon').exists()).toBe(false);
-    expect(small.find('img').exists()).toBe(false);
+      expect(wrapper.findAll('img')).toHaveLength(2);
+      expect(wrapper.find('.c-result__icon').exists()).toBe(false);
+    }
   });
 
   it('takes the description with markup', () => {
@@ -65,5 +65,49 @@ describe('CResult', () => {
 
     expect(wrapper.classes()).toContain('c-result--info');
     expect(wrapper.find('.c-result__icon').exists()).toBe(true);
+  });
+
+  it('takes the heading level the page needs', () => {
+    const wrapper = mount(CResult, {
+      props: { title: 'No buckets', level: 2 },
+    });
+
+    expect(wrapper.find('h2.c-result__title').text()).toBe('No buckets');
+  });
+
+  it('draws its illustration at every size, a small one at xs', () => {
+    const wrapper = mount(CResult, {
+      props: { title: 'No alerts', size: 'xs', illustration: 'empty' },
+    });
+
+    expect(wrapper.classes()).toContain('c-result--xs');
+    expect(wrapper.findAll('.c-result__illustration')).toHaveLength(2);
+  });
+
+  it('keeps the description when the slot is passed empty', () => {
+    const wrapper = mount(CResult, {
+      props: { title: 'No tasks yet', description: 'Tasks show up here.' },
+      slots: { default: '' },
+    });
+
+    expect(wrapper.get('.c-result__description').text()).toBe(
+      'Tasks show up here.',
+    );
+  });
+
+  it('gives its size to the buttons in its actions, unless they set one', () => {
+    const wrapper = mount(CResult, {
+      props: { title: 'No buckets', size: 'xs' },
+      slots: {
+        actions: () => [
+          h(CButton, null, () => 'Add bucket'),
+          h(CButton, { size: 'md' }, () => 'Import'),
+        ],
+      },
+    });
+    const [own, fixed] = wrapper.findAll('.c-button');
+
+    expect(own.classes()).toContain('c-button--xs');
+    expect(fixed.classes()).toContain('c-button--md');
   });
 });

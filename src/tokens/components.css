@@ -1353,6 +1353,17 @@
   --result-illo-dark: none;
   --result-illo-filter: none;
   --result-illo-light: block;
+  /* The icon grows faster than the title: about twice its size on a
+     small result, three times on a page (64 on lg; the DS says 48). */
+  --result-icon-xs: var(--ico-xl);
+  --result-icon-sm: var(--ico-2xl);
+  --result-icon-md: var(--ico-3xl);
+  --result-icon-lg: 64px;
+  /* The picture's side, by the result's size. */
+  --result-illo-xs: 48px;
+  --result-illo-sm: 80px;
+  --result-illo-md: 120px;
+  --result-illo-lg: 160px;
   --result-meta-bg: var(--hover-overlay);
   --result-meta-frame: initial;
   --result-strong-fg: var(--fg-1);

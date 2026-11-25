@@ -5,8 +5,10 @@
   import errorDark from '../../assets/illustrations/error-dark.svg';
   import errorLight from '../../assets/illustrations/error-light.svg';
   import { hasContent } from '../../helpers/slots';
+  import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
   import CIcon from '../CIcon/CIcon.vue';
+  import ResultActions from './ResultActions.vue';
 
   interface Props {
     /** What happened, in a few words: "No buckets match these filters". */
@@ -16,10 +18,12 @@
     description?: string;
 
     /**
-     * `sm` inside a table, a card or a panel; `md` a section of a page;
-     * `lg` a page that is empty as a whole, its title in the display font.
+     * Fits the height of the block it stands in: `xs` a dropdown's list or
+     * a small widget (the title alone reads best there); `sm` a table, a
+     * card or a panel; `md` a section of a page; `lg` a page that is empty
+     * as a whole, its title in the display font.
      */
-    size?: 'sm' | 'md' | 'lg';
+    size?: 'xs' | 'sm' | 'md' | 'lg';
 
     /**
      * Colours the icon. `neutral` for empty and no results, `error` for
@@ -31,10 +35,13 @@
     icon?: IconName;
 
     /**
-     * A picture in place of the icon, for a `lg` result only: the first
+     * A picture in place of the icon, sized with the result: the first
      * screen of a new user (`empty`), a page that failed (`error`).
      */
     illustration?: 'empty' | 'error';
+
+    /** The title's heading level, as the page's outline needs it. */
+    level?: 2 | 3 | 4 | 5 | 6;
 
     /** A line to quote to support: a request ID. Every error carries one. */
     meta?: string;
@@ -48,6 +55,7 @@
     icon: undefined,
     illustration: undefined,
     meta: undefined,
+    level: 3,
   });
 
   defineSlots<{
@@ -55,7 +63,12 @@
     default?: () => unknown;
     /** The title with markup of its own. */
     title?: () => unknown;
-    /** The next step: one button, or two. `size="sm"` buttons in a `sm` result. */
+    /**
+     * The next step: the main button first, then at most one more, as a
+     * `link` button. Side by side in a `xs` or `sm` result, one under the
+     * other in `md` and `lg`. A button with no `size` takes the result's
+     * (`md` on `lg`).
+     */
     actions?: () => unknown;
   }>();
 
@@ -65,12 +78,12 @@
   const has = (name: 'default' | 'title' | 'actions') =>
     hasContent(slots[name]?.());
 
-  const TYPE_ICONS: Partial<Record<NonNullable<Props['type']>, IconName>> = {
-    info: 'info',
-    error: 'x-circle',
-    warning: 'warning',
-    success: 'check-circle',
-  };
+  // `neutral` has no icon of its own.
+  const TYPE_ICONS: Partial<Record<NonNullable<Props['type']>, IconName>> =
+    STATUS_ICONS;
+
+  // The buttons in `#actions` take the result's size: `md` on a page.
+  const buttonSize = computed(() => (props.size === 'lg' ? 'md' : props.size));
 
   const shownIcon = computed(() => props.icon ?? TYPE_ICONS[props.type]);
 
@@ -80,9 +93,7 @@
   };
 
   const picture = computed(() =>
-    props.illustration && props.size === 'lg'
-      ? ILLUSTRATIONS[props.illustration]
-      : undefined,
+    props.illustration ? ILLUSTRATIONS[props.illustration] : undefined,
   );
 </script>
 
@@ -111,18 +122,26 @@
       :name="shownIcon"
     />
 
-    <h3
+    <component
+      :is="`h${level}`"
       v-if="title || has('title')"
       class="c-result__title"
     >
-      <slot name="title">{{ title }}</slot>
-    </h3>
+      <slot
+        v-if="has('title')"
+        name="title"
+      ></slot>
+      <template v-else>{{ title }}</template>
+    </component>
 
     <div
       v-if="description || has('default')"
       class="c-result__description"
     >
-      <slot>{{ description }}</slot>
+      <!-- A slot passed but empty (a wrapper that always forwards it)
+           leaves the description in place. -->
+      <slot v-if="has('default')"></slot>
+      <template v-else>{{ description }}</template>
     </div>
 
     <span
@@ -131,26 +150,35 @@
       >{{ meta }}</span
     >
 
-    <div
+    <ResultActions
       v-if="has('actions')"
-      class="c-result__actions"
+      :size="buttonSize"
     >
       <slot name="actions"></slot>
-    </div>
+    </ResultActions>
   </div>
 </template>
 
 <style scoped>
-  /* A quiet message, not a headline: the title is the sans at 15 px, so an
-     empty table never shouts louder than the page's own title. Only a page
-     that is empty as a whole (lg) takes the display font. */
+  /* One rhythm for every size: the icon apart from the message, the title
+     and the text close together (one thought), the actions furthest away,
+     and the second action a clear step under the first. Each size sets
+     the steps; the parts read them. Only a page that is empty as a whole
+     (lg) takes the display font. */
   .c-result {
-    --icon-size: 32px;
+    --icon-size: var(--result-icon-md);
     --icon-stroke: 1.25;
+    --_illo: var(--result-illo-md);
+    --_title: var(--fs-xl);
+    --_text: var(--fs-base);
+    --_icon-gap: var(--space-5);
+    --_text-gap: var(--space-2);
+    --_meta-gap: var(--space-3);
+    --_actions-gap: var(--space-6);
+    --_buttons-gap: var(--space-5);
 
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
@@ -165,8 +193,12 @@
     flex: none;
   }
 
+  .c-result__icon,
+  .c-result__illustration {
+    margin-bottom: var(--_icon-gap);
+  }
+
   .c-result__icon {
-    margin-bottom: var(--space-3);
     color: var(--result-icon-fg);
   }
 
@@ -188,9 +220,8 @@
 
   .c-result__illustration {
     display: var(--result-illo-light, block);
-    width: 160px;
-    height: 160px;
-    margin-bottom: var(--space-4);
+    width: var(--_illo);
+    height: var(--_illo);
     filter: var(--result-illo-filter, none);
   }
 
@@ -201,7 +232,7 @@
   .c-result__title {
     margin: 0;
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: var(--_title);
     font-weight: 600;
     line-height: 1.3;
     text-wrap: balance;
@@ -210,8 +241,8 @@
 
   .c-result__description {
     max-width: 48ch;
-    margin: 0;
-    font-size: 13px;
+    margin: var(--_text-gap) 0 0;
+    font-size: var(--_text);
     line-height: 1.55;
     text-wrap: pretty;
     color: var(--result-text-fg);
@@ -224,7 +255,7 @@
 
   .c-result__meta {
     padding: 6px 10px;
-    margin-top: var(--space-1);
+    margin-top: var(--_meta-gap);
     font-size: var(--fs-2xs);
     color: var(--result-muted-fg);
     background: var(--result-meta-bg);
@@ -232,60 +263,81 @@
     border-radius: var(--radius-sm);
   }
 
+  /* One under the other: the main step, then a quiet one under it. */
   .c-result__actions {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    justify-content: center;
-    margin-top: var(--space-3);
+    flex-direction: column;
+    gap: var(--_buttons-gap);
+    align-items: center;
+    margin-top: var(--_actions-gap);
+  }
+
+  /* A dropdown's list, a small widget: a small icon and the title. */
+  .c-result--xs {
+    --icon-size: var(--result-icon-xs);
+    --icon-stroke: 1.5;
+    --_illo: var(--result-illo-xs);
+    --_title: var(--fs-base);
+    --_text: var(--fs-xs);
+    --_icon-gap: var(--space-3);
+    --_text-gap: var(--space-1);
+    --_meta-gap: var(--space-2);
+    --_actions-gap: var(--space-4);
+    --_buttons-gap: var(--space-3);
+
+    padding: var(--space-4) var(--space-3);
   }
 
   /* Inside a table, a card or a panel. */
   .c-result--sm {
+    --icon-size: var(--result-icon-sm);
     --icon-stroke: 1.5;
+    --_illo: var(--result-illo-sm);
+    --_title: var(--fs-lg);
+    --_text: var(--d-text-base);
+    --_icon-gap: var(--space-4);
+    --_text-gap: var(--space-1);
+    --_meta-gap: var(--space-3);
+    --_actions-gap: var(--space-5);
+    --_buttons-gap: var(--space-4);
 
-    gap: 6px;
     padding: var(--space-8) var(--space-6);
   }
 
-  .c-result--sm .c-result__icon {
-    margin-bottom: var(--space-2);
+  /* Little room: the steps side by side. */
+  .c-result--xs .c-result__actions,
+  .c-result--sm .c-result__actions {
+    flex-flow: row wrap;
+    justify-content: center;
   }
 
+  .c-result--xs .c-result__description,
   .c-result--sm .c-result__description {
     max-width: 42ch;
-    font-size: var(--d-text-base);
     color: var(--result-muted-fg);
-  }
-
-  .c-result--sm .c-result__actions {
-    margin-top: 6px;
   }
 
   /* A page that is empty as a whole. */
   .c-result--lg {
-    --icon-size: var(--ico-4xl, 64px);
+    --icon-size: var(--result-icon-lg);
+    --_illo: var(--result-illo-lg);
+    --_title: var(--fs-h3);
+    --_text: var(--fs-md);
+    --_icon-gap: var(--space-7);
+    --_text-gap: var(--space-3);
+    --_meta-gap: var(--space-4);
+    --_actions-gap: var(--space-7);
+    --_buttons-gap: var(--space-6);
 
-    gap: var(--space-3);
     padding: 96px var(--space-6);
-  }
-
-  .c-result--lg .c-result__icon {
-    margin-bottom: var(--space-4);
   }
 
   .c-result--lg .c-result__title {
     font-family: var(--font-display);
-    font-size: var(--fs-h4);
     font-weight: 500;
   }
 
   .c-result--lg .c-result__description {
     max-width: 56ch;
-    font-size: var(--fs-base);
-  }
-
-  .c-result--lg .c-result__actions {
-    margin-top: var(--space-5);
   }
 </style>

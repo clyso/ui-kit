@@ -1,5 +1,20 @@
 <script setup lang="ts">
-  import { CButton, CCopyButton, CResult } from '../../../src';
+  import { ref } from 'vue';
+  import { CButton, CCopyButton, CResult, useToast } from '../../../src';
+
+  const toast = useToast();
+  const retrying = ref(false);
+
+  function retry(): void {
+    retrying.value = true;
+    setTimeout(() => {
+      retrying.value = false;
+      toast.error({
+        title: 'Still no answer from Production',
+        description: 'It returned a 503 again. Try in a minute.',
+      });
+    }, 1200);
+  }
 </script>
 
 <template>
@@ -11,7 +26,12 @@
       meta="req-7b4e2f9a-3c1d"
     >
       <template #actions>
-        <CButton variant="primary">Retry</CButton>
+        <CButton
+          variant="primary"
+          :loading="retrying"
+          @click="retry"
+          >Retry</CButton
+        >
         <CCopyButton
           value="req-7b4e2f9a-3c1d"
           label="Copy request ID"
