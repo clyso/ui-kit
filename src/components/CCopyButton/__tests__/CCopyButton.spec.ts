@@ -53,14 +53,14 @@ describe('CCopyButton', () => {
     const wrapper = mount(CCopyButton, {
       props: {
         value: 'x',
-        label: 'Kopieren',
+        label: 'Copy command',
         size: 'xs',
         variant: 'ghost',
       },
     });
     const button = wrapper.get('button');
 
-    expect(button.text()).toBe('Kopieren');
+    expect(button.text()).toBe('Copy command');
     expect(button.classes()).toContain('c-button--xs');
     expect(button.classes()).toContain('c-button--ghost');
   });

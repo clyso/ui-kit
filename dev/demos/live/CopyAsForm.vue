@@ -1,10 +1,8 @@
 <script setup lang="ts">
-  import { ref } from 'vue';
   import { CButton, CCopyAs, useToast } from '../../../src';
   import { DRAIN_FORMATS } from '../patterns-data';
 
   // Beside the form's own action: the same drain, written for the runbook.
-  const format = ref('chorusctl');
   const toast = useToast();
 </script>
 
@@ -12,7 +10,6 @@
   <div class="copy-as-form">
     <CButton variant="primary">Drain node</CButton>
     <CCopyAs
-      v-model:format="format"
       :formats="DRAIN_FORMATS"
       @copy="
         (chosen) =>

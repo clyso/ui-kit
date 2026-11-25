@@ -5,7 +5,6 @@ export const DRAIN_FORMATS: CopyFormat[] = [
   {
     key: 'chorusctl',
     label: 'chorusctl',
-    language: 'shell',
     description: 'for a runbook',
     code: `chorusctl cluster drain \\
   --cluster frankfurt-1 \\
@@ -16,7 +15,6 @@ export const DRAIN_FORMATS: CopyFormat[] = [
   {
     key: 'curl',
     label: 'curl',
-    language: 'shell',
     description: 'the API call',
     code: `curl -X POST https://chorus.example/api/v1/clusters/frankfurt-1/nodes/node-rack-7-09/drain \\
   -H "Authorization: Bearer $CHORUS_TOKEN" \\
@@ -25,7 +23,6 @@ export const DRAIN_FORMATS: CopyFormat[] = [
   {
     key: 'kubectl',
     label: 'kubectl',
-    language: 'yaml',
     description: 'as a resource',
     code: `apiVersion: chorus.clyso.com/v1
 kind: NodeDrain

@@ -1,6 +1,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
+import CDropdown from '../../CDropdown/CDropdown.vue';
 import CCopyAs from '../CCopyAs.vue';
 
 enableAutoUnmount(afterEach);
@@ -10,8 +11,10 @@ const FORMATS = [
   { key: 'curl', label: 'curl', code: 'curl -X POST /drain' },
 ];
 
-function clipboard() {
-  const writeText = vi.fn().mockResolvedValue(undefined);
+function clipboard(refuse = false) {
+  const writeText = refuse
+    ? vi.fn().mockRejectedValue(new Error('denied'))
+    : vi.fn().mockResolvedValue(undefined);
 
   Object.assign(navigator, { clipboard: { writeText } });
 
@@ -23,58 +26,63 @@ async function settle() {
   await nextTick();
 }
 
-describe('CCopyAs', () => {
-  it('names the first format when none is chosen', () => {
-    const wrapper = mount(CCopyAs, { props: { formats: FORMATS } });
+// Picking a format from the menu, as the user does.
+async function pick(wrapper: ReturnType<typeof mount>, key: string) {
+  wrapper.getComponent(CDropdown).vm.$emit('select', key);
+  await settle();
+}
 
-    expect(wrapper.get('.c-copy-as__main').text()).toBe('Copy as chorusctl');
+describe('CCopyAs', () => {
+  it('is one button that says “Copy as” and opens the formats', () => {
+    const wrapper = mount(CCopyAs, { props: { formats: FORMATS } });
+    const button = wrapper.get('button');
+
+    expect(button.text()).toBe('Copy as');
+    expect(button.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.getComponent(CDropdown).props('options')).toHaveLength(2);
   });
 
-  it('copies the chosen format and emits it', async () => {
+  it('copies the format picked and emits it', async () => {
     const writeText = clipboard();
-    const wrapper = mount(CCopyAs, {
-      props: { formats: FORMATS, format: 'curl' },
-    });
+    const wrapper = mount(CCopyAs, { props: { formats: FORMATS } });
 
-    await wrapper.get('.c-copy-as__main').trigger('click');
-    await settle();
+    await pick(wrapper, 'curl');
 
     expect(writeText).toHaveBeenCalledWith('curl -X POST /drain');
     expect(wrapper.emitted('copy')?.[0]).toEqual([FORMATS[1]]);
-    // The label stays, so the arrow beside it does not move.
-    expect(wrapper.get('.c-copy-as__main').text()).toBe('Copy as curl');
-    expect(wrapper.get('[role="status"]').text()).toBe('Copied');
   });
 
-  it('says it copied in a tooltip, and goes back', async () => {
+  it('says it copied in the status for a moment, the button unchanged', async () => {
     vi.useFakeTimers();
     clipboard();
 
     const wrapper = mount(CCopyAs, {
       props: { formats: FORMATS, copiedLabel: 'Copied to clipboard' },
-      attachTo: document.body,
     });
 
-    await wrapper.get('.c-copy-as__main').trigger('click');
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(document.querySelector('[role="tooltip"]')?.textContent).toContain(
-      'Copied to clipboard',
+    await pick(wrapper, 'cli');
+    await vi.waitFor(() =>
+      expect(wrapper.get('[role="status"]').text()).toBe('Copied to clipboard'),
     );
+    expect(wrapper.get('button').text()).toBe('Copy as');
 
-    await vi.advanceTimersByTimeAsync(1500);
+    vi.advanceTimersByTime(2000);
+    await settle();
 
-    expect(document.querySelector('[role="tooltip"]')).toBeNull();
     expect(wrapper.get('[role="status"]').text()).toBe('');
     vi.useRealTimers();
   });
 
-  it('falls back to the first format when the chosen one is gone', () => {
-    const wrapper = mount(CCopyAs, {
-      props: { formats: FORMATS, format: 'terraform' },
-    });
+  it('says so when the browser refuses the clipboard', async () => {
+    clipboard(true);
 
-    expect(wrapper.get('.c-copy-as__main').text()).toBe('Copy as chorusctl');
+    const wrapper = mount(CCopyAs, { props: { formats: FORMATS } });
+
+    await pick(wrapper, 'cli');
+    await vi.waitFor(() =>
+      expect(wrapper.get('[role="status"]').text()).toBe('Couldn’t copy'),
+    );
+    expect(wrapper.emitted('copy')).toBeUndefined();
   });
 
   it('copies nothing while disabled', async () => {
@@ -83,18 +91,20 @@ describe('CCopyAs', () => {
       props: { formats: FORMATS, disabled: true },
     });
 
-    await wrapper.get('.c-copy-as__main').trigger('click');
-    await settle();
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+
+    await pick(wrapper, 'cli');
 
     expect(writeText).not.toHaveBeenCalled();
-    expect(wrapper.emitted('copy')).toBeUndefined();
   });
 
-  it('gives the arrow an accessible name, disabled with one format', () => {
-    const wrapper = mount(CCopyAs, { props: { formats: [FORMATS[0]] } });
-    const more = wrapper.get('.c-copy-as__more');
+  it('ticks nothing in the menu: the formats are actions', async () => {
+    clipboard();
+    const wrapper = mount(CCopyAs, { props: { formats: FORMATS } });
 
-    expect(more.attributes('aria-label')).toBe('Choose a format');
-    expect(more.attributes('disabled')).toBeDefined();
+    await pick(wrapper, 'curl');
+
+    expect(wrapper.getComponent(CDropdown).props('value')).toBeUndefined();
+    expect(wrapper.find('[role="menuitemradio"]').exists()).toBe(false);
   });
 });

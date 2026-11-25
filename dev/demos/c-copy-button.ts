@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cCopyButtonDemo: ComponentDemo = {
   name: 'CCopyButton',
   summary:
-    'Puts a value on the clipboard: a command, a key, an id. Its label never changes: the icon turns to a tick that draws itself and a “Copied” tooltip shows for a moment, and a screen reader hears it. With its words or as an icon alone. Works on a page that is not secure and inside a modal, where the clipboard API alone does not.',
+    'Puts `value` on the clipboard: a command, a key, an id. With its words, or as an icon alone with `iconOnly`. After a click a tick and a “Copied” tooltip show for a moment, and a screen reader hears it. Works on a page that is not secure and inside a modal too.',
   component: CCopyButton,
   playgroundProps: { value: 'ceph osd set noout' },
   examples: [
@@ -25,7 +25,7 @@ export const cCopyButtonDemo: ComponentDemo = {
     {
       title: 'Looks',
       description:
-        '`tertiary`, a soft fill, by default; `secondary` framed, on a plain ground; `ghost`, nothing until the pointer is on it, in a strip or a row.',
+        '`variant`: `tertiary` by default; `secondary` on a plain background; `ghost` in a strip or a row.',
       items: [
         { props: { value: 'ceph -s' }, label: 'tertiary' },
         {
@@ -60,19 +60,11 @@ export const cCopyButtonDemo: ComponentDemo = {
     {
       title: 'Sizes, and its words',
       description:
-        'The sizes of `CButton`: `xs` in a table row, `sm` (the default) beside a value, `md` with the density. `label`, `copiedLabel` and `failedLabel` translate it.',
+        'The sizes of `CButton`: `xs` in a table row, `sm` (the default) beside a value, `md` with the density.',
       items: [
         { props: { value: 'ceph -s', size: 'xs' }, label: 'xs' },
         { props: { value: 'ceph -s', size: 'sm' }, label: 'sm' },
         { props: { value: 'ceph -s', size: 'md' }, label: 'md' },
-        {
-          props: {
-            value: 'ceph -s',
-            label: 'Kopieren',
-            copiedLabel: 'Kopiert',
-          },
-          label: 'translated',
-        },
       ],
     },
     {

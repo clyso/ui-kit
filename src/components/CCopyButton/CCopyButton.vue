@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref } from 'vue';
-  import { copyText } from '../../helpers/clipboard';
+  import { computed } from 'vue';
   import type { ButtonSize } from '../../types/button';
   import type { CopyButtonVariant } from '../../types/copy-button';
   import CButton from '../CButton/CButton.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
   import CopyGlyph from './CopyGlyph.vue';
+  import { useCopyState } from './useCopyState';
 
   interface Props {
     /** What goes on the clipboard: a command, a key, an id. */
@@ -60,9 +60,7 @@
     copy: [value: string];
   }>();
 
-  const SHOWN_MS = 1500;
-  const state = ref<'idle' | 'copied' | 'failed'>('idle');
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const { state, copy: copyNow } = useCopyState();
 
   // The tooltip: the label on hover of an icon alone, the result after a
   // click. A button with words says nothing on hover: the words are there.
@@ -80,18 +78,11 @@
     // The fallback's hidden field goes next to the button, not into the
     // body: under an open modal the body is inert.
     const host = (event.currentTarget as HTMLElement | null)?.parentElement;
-    const done = await copyText(props.value, host);
 
-    state.value = done ? 'copied' : 'failed';
-    clearTimeout(timer);
-    timer = setTimeout(() => (state.value = 'idle'), SHOWN_MS);
-
-    if (done) {
+    if (await copyNow(props.value, host)) {
       emit('copy', props.value);
     }
   }
-
-  onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>

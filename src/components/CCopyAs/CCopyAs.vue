@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref } from 'vue';
-  import { copyText } from '../../helpers/clipboard';
+  import { computed, ref } from 'vue';
   import type { CopyFormat } from '../../types/copy-as';
   import type { DropdownOption } from '../../types/dropdown';
   import CButton from '../CButton/CButton.vue';
   import CopyGlyph from '../CCopyButton/CopyGlyph.vue';
+  import { useCopyState } from '../CCopyButton/useCopyState';
   import CDropdown from '../CDropdown/CDropdown.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
 
@@ -15,14 +15,17 @@
      */
     formats: CopyFormat[];
 
-    /** Before the format's name on the button: "Copy as chorusctl". */
+    /** The button's text: "Copy as". */
     label?: string;
 
     /** The tooltip for a moment once the code is on the clipboard. */
     copiedLabel?: string;
 
-    /** Accessible name of the arrow that opens the formats. */
-    menuLabel?: string;
+    /**
+     * The tooltip for a moment when the browser refused the clipboard (no
+     * permission, not a secure page).
+     */
+    failedLabel?: string;
 
     /** The size of the buttons it sits beside, as `CButton`'s. */
     size?: 'sm' | 'md';
@@ -34,7 +37,7 @@
   const props = withDefaults(defineProps<Props>(), {
     label: 'Copy as',
     copiedLabel: 'Copied',
-    menuLabel: 'Choose a format',
+    failedLabel: 'Couldn’t copy',
     size: 'md',
     disabled: false,
   });
@@ -44,15 +47,6 @@
     copy: [format: CopyFormat];
   }>();
 
-  /** The format the button copies: the last one chosen. Left out, the first. */
-  const format = defineModel<string>('format');
-
-  const current = computed(
-    () =>
-      props.formats.find((each) => each.key === format.value) ??
-      props.formats[0],
-  );
-
   const options = computed<DropdownOption[]>(() =>
     props.formats.map((each) => ({
       key: each.key,
@@ -61,96 +55,74 @@
     })),
   );
 
-  const name = computed(() => `${props.label} ${current.value?.label ?? ''}`);
-
   const root = ref<HTMLElement | null>(null);
-  const state = ref<'idle' | 'copied'>('idle');
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  // The outcome in a tooltip for a moment, as `CCopyButton` says it.
+  const { state, copy: copyNow } = useCopyState();
+  const open = ref(false);
+
+  const tip = computed(() =>
+    state.value === 'failed' ? props.failedLabel : props.copiedLabel,
+  );
 
   async function copy(chosen: CopyFormat | undefined): Promise<void> {
     if (!chosen || props.disabled) {
       return;
     }
 
-    if (!(await copyText(chosen.code, root.value))) {
-      return;
+    if (await copyNow(chosen.code, root.value)) {
+      emit('copy', chosen);
     }
-
-    state.value = 'copied';
-    emit('copy', chosen);
-    clearTimeout(timer);
-    timer = setTimeout(() => (state.value = 'idle'), 1500);
   }
 
-  // Picking from the menu copies at once and becomes the button's format.
+  // Picking a format copies it at once; nothing stays chosen.
   function pick(key: string): void {
-    format.value = key;
     void copy(props.formats.find((each) => each.key === key));
   }
-
-  onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
   <span
     ref="root"
     class="c-copy-as"
-    role="group"
-    :aria-label="label"
   >
-    <!-- The label never changes, so the arrow beside it stays put: the
-         result is a tick and a tooltip. -->
+    <!-- One button and a menu of the formats: picking one copies it; the
+         icon and a tooltip say so, as on `CCopyButton`. -->
     <CTooltip
-      :content="copiedLabel"
-      :open="state === 'copied'"
+      :content="tip"
+      :open="state !== 'idle'"
       :disabled="state === 'idle'"
     >
-      <CButton
-        class="c-copy-as__main"
-        :size="size"
-        :disabled="disabled || !current"
-        @click="copy(current)"
+      <CDropdown
+        v-model:show="open"
+        :options="options"
+        placement="bottom-start"
+        @select="pick"
       >
-        <template #icon>
-          <CopyGlyph :state="state" />
-        </template>
-        {{ name }}
-      </CButton>
+        <CButton
+          class="c-copy-as__button"
+          :size="size"
+          :disabled="disabled || formats.length === 0"
+        >
+          <template #icon>
+            <CopyGlyph :state="state" />
+          </template>
+          {{ label }}
+        </CButton>
+      </CDropdown>
     </CTooltip>
     <span
       class="c-copy-as__status"
       role="status"
-      >{{ state === 'copied' ? copiedLabel : '' }}</span
+      >{{ state === 'idle' ? '' : tip }}</span
     >
-    <CDropdown
-      :options="options"
-      :value="current?.key ?? null"
-      placement="bottom-end"
-      @select="pick"
-    >
-      <CButton
-        class="c-copy-as__more"
-        :size="size"
-        icon="chevron-down"
-        :label="menuLabel"
-        :disabled="disabled || formats.length < 2"
-      />
-    </CDropdown>
   </span>
 </template>
 
 <style scoped>
-  /* One control in two parts: the copy, and the arrow to choose a format. */
   .c-copy-as {
     position: relative;
     display: inline-flex;
     max-width: 100%;
-  }
-
-  .c-copy-as__main {
-    min-width: 0;
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
   }
 
   .c-copy-as__status {
@@ -160,18 +132,5 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  .c-copy-as__more {
-    margin-inline-start: calc(-1 * var(--bw-hair));
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-  }
-
-  /* The focused part's ring is drawn over its neighbour's edge. */
-  .c-copy-as__main:focus-visible,
-  .c-copy-as__more:focus-visible {
-    position: relative;
-    z-index: 1;
   }
 </style>
