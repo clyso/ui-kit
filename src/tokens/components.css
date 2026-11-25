@@ -18,6 +18,10 @@
   /* ── Button: geometry, the same in every theme ── */
   --btn-radius: var(--radius-sm);
   --btn-gap: var(--space-2);
+  /* A disclosure's chevron: smaller than the text, close to it. */
+  --btn-disclosure-icon: 12px;
+  --btn-disclosure-stroke: 2;
+  --btn-disclosure-gap: var(--space-1);
   --btn-pad-md: 14px;
   --btn-icon-md: var(--ico-md);
   /* Inside a table row only. */
@@ -433,6 +437,10 @@
   --btn-link-fg: var(--fg-3);
   --btn-link-fg-hover: var(--primary);
   --btn-link-fg-active: var(--primary-pressed);
+  /* A link in a sentence: the DS `a` colour. */
+  --btn-link-accent-fg: var(--primary);
+  --btn-link-accent-fg-hover: var(--primary-hover);
+  --btn-link-accent-fg-active: var(--primary-pressed);
 
   --btn-danger-fg: #ffffff;
   --btn-danger-bg: var(--error);
@@ -1693,6 +1701,9 @@ body.color-scheme-hc,
   --btn-link-fg: #ffffff;
   --btn-link-fg-hover: var(--accent);
   --btn-link-fg-active: var(--accent);
+  --btn-link-accent-fg: var(--accent);
+  --btn-link-accent-fg-hover: #ffffff;
+  --btn-link-accent-fg-active: #ffffff;
 
   --btn-danger-fg: var(--clyso-navy-900);
   --btn-danger-bg: var(--accent);

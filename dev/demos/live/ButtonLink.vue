@@ -9,13 +9,13 @@
   <p class="button-link">
     Replication to Stockholm is paused.
     <CButton
-      variant="link"
+      variant="link-accent"
       @click="shown = !shown"
       >{{ shown ? 'Hide details' : 'Show details' }}</CButton
     >
     or read the
     <CButton
-      variant="link"
+      variant="link-accent"
       href="https://docs.ceph.com/"
       >runbook</CButton
     >.

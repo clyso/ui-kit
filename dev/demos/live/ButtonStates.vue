@@ -9,6 +9,7 @@
     'tertiary',
     'ghost',
     'link',
+    'link-accent',
     'danger',
     'danger-outline',
   ];

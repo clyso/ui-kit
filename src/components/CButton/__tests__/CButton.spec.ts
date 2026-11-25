@@ -293,4 +293,27 @@ describe('CButton', () => {
     expect(event.defaultPrevented).toBe(true);
     expect(wrapper.emitted('click')).toBeUndefined();
   });
+
+  it('turns its chevron as what it discloses opens', async () => {
+    const wrapper = mount(CButton, {
+      props: { variant: 'link', disclosure: 'down' },
+      slots: { default: 'Show details' },
+    });
+
+    expect(wrapper.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.find('.c-button__disclosure--up').exists()).toBe(false);
+
+    await wrapper.setProps({ disclosure: 'up' });
+
+    expect(wrapper.attributes('aria-expanded')).toBe('true');
+    expect(wrapper.find('.c-button__disclosure--up').exists()).toBe(true);
+  });
+
+  it('takes the text’s size as a link in a line, not with a size of its own', () => {
+    const inText = mount(CButton, { props: { variant: 'link' } });
+    const sized = mount(CButton, { props: { variant: 'link', size: 'sm' } });
+
+    expect(inText.classes()).toContain('c-button--in-text');
+    expect(sized.classes()).not.toContain('c-button--in-text');
+  });
 });

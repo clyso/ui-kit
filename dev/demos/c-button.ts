@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 export const cButtonDemo: ComponentDemo = {
   name: 'CButton',
   summary:
-    'Sentence-case verbs, never a noun phrase. One primary per visible region; most buttons are secondary. The icon leads or is absent, never trails.',
+    'An action the user takes. Label it with a sentence-case verb, never a noun phrase. One `primary` per visible region; most buttons are `secondary`. An `icon` goes before the label, or there is none.',
   component: CButton,
   children: 'Add cluster',
   // A width to fill, so `block` shows; a button without it keeps its own.
@@ -18,13 +18,14 @@ export const cButtonDemo: ComponentDemo = {
     {
       title: 'Variants',
       description:
-        '`primary` is the main action of a region. `secondary` is the default. `tertiary` is a soft fill with no edge: quieter than `secondary`, still a button (Copy beside a value). `ghost` sits in dense rows and toolbars. `link` reads as a link: inline, with no box of its own. `danger` is the final "delete it forever" step, never more than one in view; `danger-outline` is the quiet destructive button, red at rest so a phone, which has no hover, still warns.',
+        '`primary` is the main action of a region. `secondary` is the default. `tertiary` is quieter than `secondary`, still a button (Copy beside a value). `ghost` for dense rows and toolbars. `link` is a quiet grey action beside other content (Show details, View all); `link-accent` is a link in a sentence, in the link colour. `danger` is the final "delete it forever" step, never more than one in view; `danger-outline` is the quieter destructive button.',
       items: [
         { props: { variant: 'primary' }, children: 'Add cluster' },
         { props: { variant: 'secondary' }, children: 'Cancel' },
         { props: { variant: 'tertiary' }, children: 'Copy' },
         { props: { variant: 'ghost' }, children: 'Details' },
         { props: { variant: 'link' }, children: 'Show all' },
+        { props: { variant: 'link-accent' }, children: 'runbook' },
         { props: { variant: 'danger' }, children: 'Delete' },
         { props: { variant: 'danger-outline' }, children: 'Remove' },
       ],
@@ -32,21 +33,21 @@ export const cButtonDemo: ComponentDemo = {
     {
       title: 'A link in a sentence',
       description:
-        '`link` is inline: no padding and no fixed height, so it sits in a line of text. With `href` or `to` it is an `<a>`, without them a `<button>`.',
+        '`link-accent` sits in a line of text and takes its size. With `href` or `to` it is an `<a>`, without them a `<button>`.',
       items: [],
       live: { component: ButtonLink, source: buttonLinkSource },
     },
     {
       title: 'Every variant in every state',
       description:
-        'One line per variant: at rest, loading, disabled. Hover and press change colour only: nothing moves and no shadow appears. Loading keeps the label and puts a spinner where the icon goes; the button is busy, not unavailable, so it is not dimmed. Disabled is dimmed to 40%. In HC every colour is one yellow, so both danger variants also show a cross.',
+        'One line per variant: at rest, `loading`, `disabled`. Set `loading` while the action runs: the label stays, a spinner takes the icon’s place and clicks are ignored. `disabled` for an action that cannot run now.',
       items: [],
       live: { component: ButtonStates, source: buttonStatesSource },
     },
     {
       title: 'Sizes',
       description:
-        '`md` follows the density chosen in the header; the others are fixed. `xs` (26) is for table rows only. `sm` (30) and `md` are for a mouse; where a finger is the input use `touch`, at least 44 high. Icons grow with the button: 13, 14, 16.',
+        '`md` follows the density chosen in the header; the others are fixed. `xs` (26) is for table rows only. `sm` (30) and `md` are for a mouse; `lg` (44) for a prominent action; where a finger is the input use `touch`, at least 44 high.',
       items: [
         {
           props: { size: 'xs', icon: 'refresh' },
@@ -78,7 +79,7 @@ export const cButtonDemo: ComponentDemo = {
     {
       title: 'Icon-only',
       description:
-        'Pass an `icon` by name (or fill the `icon` slot with your own artwork) and leave the default slot empty: the button becomes a square. It has no text to read, so `label` is required: it names the button for a screen reader and shows as its tooltip.',
+        'Pass an `icon` by name (or fill the `icon` slot with your own artwork) and leave the default slot empty: the button becomes a square. `label` is then required: it names the button for a screen reader and shows as its tooltip.',
       items: [
         {
           props: { size: 'xs', label: 'Export', icon: 'export' },
@@ -113,7 +114,7 @@ export const cButtonDemo: ComponentDemo = {
     {
       title: 'Navigation',
       description:
-        "A button that goes somewhere is a link underneath: `to` renders vue-router's RouterLink, `href` a plain `<a>`. It opens in a new tab on cmd-click and its address can be copied. Disabled, it becomes a plain disabled button, because there is nowhere to go.",
+        'For a button that goes somewhere, give `to` (a page of the app) or `href` (an address outside it): it becomes a link, so cmd-click opens a new tab and its address can be copied. `disabled` turns it into a plain disabled button.',
       items: [
         {
           props: { href: '/CButton', variant: 'secondary' },
@@ -134,7 +135,8 @@ export const cButtonDemo: ComponentDemo = {
     },
     {
       title: 'Block',
-      description: 'Fills its row: form footers, drawers, narrow columns.',
+      description:
+        '`block` fills its row: form footers, drawers, narrow columns.',
       items: [{ props: { variant: 'primary', block: true }, children: 'Save' }],
     },
   ],

@@ -1,11 +1,22 @@
 <script setup lang="ts">
-  import { computed, resolveComponent, useAttrs, useSlots, warn } from 'vue';
+  import {
+    computed,
+    inject,
+    resolveComponent,
+    useAttrs,
+    useSlots,
+    warn,
+  } from 'vue';
   import type { FunctionalComponent, VNode } from 'vue';
   import { useFormState } from '../../composables/useFormState';
   import { firstNode, hasContent } from '../../helpers/slots';
   import type { IconName } from '../../icons/registry';
   import type { ButtonSize, ButtonVariant } from '../../types/button';
   import type { RouteTo } from '../../types/route';
+  import {
+    BUTTON_SIZE_INJECTION_KEY,
+    useButtonSize,
+  } from '../../composables/useButtonSize';
   import CIcon from '../CIcon/CIcon.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
 
@@ -19,9 +30,10 @@
      * not the main action, and there is one `primary` per visible region.
      * `tertiary` is a soft fill with no edge: less than `secondary`, still a
      * button and not a link (Copy beside a value, a toolbar's commands).
-     * `ghost` is for dense rows and toolbars, `link` for an action that should
-     * read as a link: inline, with no padding, so it sits in a line of text;
-     * an `<a>` with `href` or `to`, a `<button>` without. `danger` is the final
+     * `ghost` is for dense rows and toolbars. `link` is a quiet grey action
+     * beside other content ("Show details", "View all"); `link-accent` is a
+     * link in a sentence, in the link colour. Both are inline, with no
+     * padding; an `<a>` with `href` or `to`, a `<button>` without. `danger` is the final
      * "delete it forever" step, at most one in view; `danger-outline` is the
      * quiet destructive button ("Remove", a row's delete).
      */
@@ -30,7 +42,8 @@
     /**
      * `md` follows the ambient density. `xs` (26) is for table rows only, `sm`
      * (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px
-     * touch target: where a finger is the input, use `touch`.
+     * touch target: where a finger is the input, use `touch`. Left out, a
+     * button takes the size its place gives (a result's actions), or `md`.
      */
     size?: ButtonSize;
 
@@ -75,11 +88,19 @@
 
     /** Like `to`, for an address outside the app: a plain `<a>`. */
     href?: string;
+
+    /**
+     * A toggle that shows and hides something under it ("Show details"):
+     * a chevron after the label points `down` while it is closed and turns
+     * `up` while it is open, and `aria-expanded` follows. Pair it with the
+     * `aria-controls` of what it opens.
+     */
+    disclosure?: 'down' | 'up';
   }
 
   const props = withDefaults(defineProps<Props>(), {
     variant: 'secondary',
-    size: 'md',
+    size: undefined,
     disabled: false,
     loading: false,
     icon: undefined,
@@ -88,7 +109,22 @@
     type: 'button',
     to: undefined,
     href: undefined,
+    disclosure: undefined,
   });
+
+  // Its own size, or the one its place gives.
+  const shownSize = useButtonSize(() => props.size);
+
+  const isLink = computed(
+    () => props.variant === 'link' || props.variant === 'link-accent',
+  );
+
+  // A link with no size of its own, and none from its place, is a link in a
+  // line of text: it takes the text's size.
+  const placeSize = inject(BUTTON_SIZE_INJECTION_KEY, undefined);
+  const inText = computed(
+    () => isLink.value && props.size === undefined && !placeSize,
+  );
 
   const emit = defineEmits<{
     /** The button was pressed. Not emitted while `disabled` or `loading`. */
@@ -215,17 +251,22 @@
       class="c-button"
       :class="[
         `c-button--${variant}`,
-        `c-button--${size}`,
+        `c-button--${shownSize}`,
         {
           'c-button--block': block,
           'c-button--icon-only': iconOnly(),
           'c-button--loading': loading,
+          'c-button--disclosure': disclosure,
+          'c-button--in-text': inText,
         },
       ]"
       :href="href ?? plainHref"
       :aria-current="isExactActive ? 'page' : $attrs['aria-current']"
       :aria-disabled="loading || $attrs['aria-disabled']"
       :aria-busy="loading || $attrs['aria-busy']"
+      :aria-expanded="
+        disclosure ? disclosure === 'up' : $attrs['aria-expanded']
+      "
       :aria-label="iconOnlyName() ?? $attrs['aria-label']"
       :title="iconOnlyName() ?? $attrs['title']"
       @click="onClick($event, navigate)"
@@ -260,6 +301,16 @@
       </span>
 
       <slot v-if="!iconOnly()"></slot>
+
+      <!-- A disclosure's chevron, after the label: it turns as it opens. -->
+      <span
+        v-if="disclosure && !iconOnly()"
+        class="c-button__icon c-button__disclosure"
+        :class="{ 'c-button__disclosure--up': disclosure === 'up' }"
+        aria-hidden="true"
+      >
+        <CIcon name="chevron-down" />
+      </span>
     </component>
   </component>
 </template>
@@ -415,7 +466,8 @@
     --_overlay-active: var(--btn-ghost-overlay-active, transparent);
   }
 
-  .c-button--link {
+  .c-button--link,
+  .c-button--link-accent {
     --_fg: var(--btn-link-fg);
     --_bg: transparent;
     --_border: transparent;
@@ -427,6 +479,13 @@
     --_bg-active: transparent;
     --_border-active: transparent;
     --_overlay-active: transparent;
+  }
+
+  /* A link in a sentence: the link colour of the design system. */
+  .c-button--link-accent {
+    --_fg: var(--btn-link-accent-fg);
+    --_fg-hover: var(--btn-link-accent-fg-hover);
+    --_fg-active: var(--btn-link-accent-fg-active);
   }
 
   .c-button--danger {
@@ -510,6 +569,28 @@
 
   /* ── Icon box: the slot's icon, the spinner or the danger cross ── */
 
+  .c-button--disclosure {
+    gap: var(--btn-disclosure-gap);
+  }
+
+  /* Two classes: over `.c-button__icon`'s size and stroke. */
+  .c-button__icon.c-button__disclosure {
+    --_icon: var(--btn-disclosure-icon);
+    --icon-stroke: var(--btn-disclosure-stroke);
+
+    transition: transform var(--dur-slow) var(--ease-out-soft);
+  }
+
+  .c-button__disclosure--up {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-button__disclosure {
+      transition: none;
+    }
+  }
+
   .c-button__icon {
     --icon-size: var(--_icon);
     --icon-stroke: var(--btn-icon-stroke);
@@ -539,10 +620,16 @@
 
   /* A link is inline: no padding and no fixed height, so it sits in a
      line of text. Its size, colours and states are as before. */
-  .c-button.c-button--link {
+  .c-button.c-button--link,
+  .c-button.c-button--link-accent {
     height: auto;
     padding: 0;
     vertical-align: baseline;
+  }
+
+  .c-button.c-button--in-text {
+    font-size: inherit;
+    line-height: inherit;
   }
 
   .c-button__marker {

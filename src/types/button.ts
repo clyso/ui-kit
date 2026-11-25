@@ -4,6 +4,7 @@ export const BUTTON_VARIANTS = [
   'tertiary',
   'ghost',
   'link',
+  'link-accent',
   'danger',
   'danger-outline',
 ] as const;
