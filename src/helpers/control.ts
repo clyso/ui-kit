@@ -18,7 +18,15 @@ const CONTROL = [
   '[role="radio"]',
 ].join(', ');
 
-/** Whether `element` sits inside a link, a button or another control. */
+/**
+ * Whether `element` sits inside a link, a button or another control, or
+ * inside a part hidden from assistive technology (`aria-hidden`, a chart's
+ * drawn legend): there a tab stop would land on something not announced.
+ */
 export function insideControl(element: Element | null | undefined): boolean {
-  return !!element?.parentElement?.closest(CONTROL);
+  const parent = element?.parentElement;
+
+  return (
+    !!parent?.closest(CONTROL) || !!parent?.closest('[aria-hidden="true"]')
+  );
 }

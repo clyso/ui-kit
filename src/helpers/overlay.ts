@@ -1,3 +1,4 @@
+import { tabbables } from './focus';
 // Something already has the page: a modal or a drawer open (not one fading
 // out), a popover's panel, a menu, a select's list or
 // a date picker's panel. A global key (⌘K, ?) waits for it.
@@ -12,17 +13,13 @@ export function isPageHeld(): boolean {
 
 // What `showModal()` focuses in a dialog: the first `autofocus` control,
 // else the first control. For a dialog whose body is drawn after it opened.
-const FOCUSABLE =
-  'button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
-
+// A resize edge (a separator) is never where opening lands: with nothing
+// else, null, and the dialog takes the focus itself.
 export function dialogFocusDelegate(
   dialog: HTMLDialogElement,
 ): HTMLElement | null {
-  const controls = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (element) =>
-      !element.matches(':disabled') &&
-      element.tabIndex >= 0 &&
-      !element.closest('[hidden], [inert]'),
+  const controls = tabbables(dialog).filter(
+    (element) => element.getAttribute('role') !== 'separator',
   );
 
   return (
