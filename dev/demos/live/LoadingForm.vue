@@ -1,9 +1,8 @@
 <script setup lang="ts">
-  import { ref } from 'vue';
-  import { CButton, CField, CInput, CLoading } from '../../../src';
+  import { reactive, ref } from 'vue';
+  import { CButton, CField, CForm, CInput, CLoading } from '../../../src';
 
-  const name = ref('photos');
-  const quota = ref('500 GiB');
+  const model = reactive({ name: 'photos', quota: '500 GiB' });
   const saving = ref(false);
   const saved = ref(false);
 
@@ -25,37 +24,36 @@
     :loading="saving"
     label="Saving"
   >
-    <form
-      class="loading-form__fields"
-      @submit.prevent="save"
+    <CForm
+      :model="model"
+      @submit="save"
     >
-      <CField label="Bucket name">
-        <CInput v-model="name" />
+      <CField
+        name="name"
+        label="Bucket name"
+      >
+        <CInput v-model="model.name" />
       </CField>
       <CField
+        name="quota"
         label="Quota"
         :hint="saved ? 'Saved.' : 'Writes stop at the quota.'"
       >
-        <CInput v-model="quota" />
+        <CInput v-model="model.quota" />
       </CField>
-      <div>
+      <template #actions>
         <CButton
           type="submit"
           variant="primary"
           >Save</CButton
         >
-      </div>
-    </form>
+      </template>
+    </CForm>
   </CLoading>
 </template>
 
 <style scoped>
   .loading-form {
     width: min(360px, 100%);
-  }
-
-  .loading-form__fields {
-    display: grid;
-    gap: var(--space-4);
   }
 </style>

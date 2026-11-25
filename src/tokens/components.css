@@ -315,15 +315,23 @@
 
   /* ── Loading overlay ── */
   --loading-gap: var(--space-2);
-  --loading-inset: var(--space-4);
-  --loading-indicator-pad: var(--space-2) var(--space-3);
+  --loading-inset: var(--space-8);
+  /* The busy content, softened: text under the label does not fight it. */
+  --loading-blur: 0.5px;
+  --loading-indicator-pad: 0;
   /* In a block under 60 px tall. */
-  --loading-indicator-pad-sm: var(--space-1) var(--space-2);
+  --loading-indicator-pad-sm: 0;
+  /* The spinner and its label by `size`: small by default. */
+  --loading-spinner-sm: var(--spin-sm);
+  --loading-spinner-md: var(--spin-md);
+  --loading-spinner-lg: var(--spin-lg);
+  --loading-label-sm: var(--fs-2xs);
+  --loading-label-md: var(--fs-xs);
+  --loading-label-lg: var(--fs-sm);
   --loading-label-weight: 600;
   --loading-label-lh: var(--lh-snug);
   --loading-fade: var(--dur-base);
   /* The spinner stays in the middle of this much of a tall block. */
-  --loading-frame-max-h: 100vh;
 
   /* ── Slider ── */
   --slider-thumb: 14px;
@@ -519,10 +527,10 @@
   /* Loading overlay: content that is there but busy fades back (opacity),
      the spinner takes the accent ink. A veil of the card's own ground under
      the spinner and its label keeps the words clear of the text below. */
-  --loading-dim: 0.45;
+  --loading-dim: 0.25;
   --loading-fg: var(--primary);
   --loading-label-fg: var(--fg-1);
-  --loading-indicator-bg: color-mix(in srgb, var(--card-bg) 85%, transparent);
+  --loading-indicator-bg: transparent;
   --loading-indicator-frame: none;
   --loading-indicator-radius: var(--radius-md);
   --page-title-fg: var(--fg-1);
@@ -1436,7 +1444,7 @@ body.color-scheme-dark,
   --avatar-bot-fg: var(--clyso-navy-900);
   /* Loading overlay: light text on a dark ground stays legible longer as it
      fades, so it goes further back. */
-  --loading-dim: 0.35;
+  --loading-dim: 0.2;
   --ledger-selected-ring: var(--clyso-lime);
   --ledger-hover-shadow: inset 0 0 0 9999px
     color-mix(in srgb, #ffffff 4%, transparent);
@@ -2097,9 +2105,10 @@ body.color-scheme-hc,
      far back and the spinner and its label sit on black in a white frame. */
   --loading-dim: 0.25;
   --loading-fg: var(--accent);
+  --loading-blur: 0px;
   --loading-label-fg: #ffffff;
-  --loading-indicator-bg: #000000;
-  --loading-indicator-frame: var(--bw-base) solid #ffffff;
+  --loading-indicator-bg: transparent;
+  --loading-indicator-frame: none;
   --loading-indicator-radius: 0;
   --ledger-frame: var(--bw-base) solid #ffffff;
   --ledger-radius: 0;

@@ -134,9 +134,12 @@ describe('CLoading', () => {
     expect(wrapper.find('.c-loading-veil').attributes('aria-hidden')).toBe(
       'true',
     );
-    expect(wrapper.find('.c-loading-veil svg.c-spinner--lg').exists()).toBe(
-      true,
-    );
+    // `md` by default; `size` sets it.
+    expect(wrapper.find('.c-loading-veil--md').exists()).toBe(true);
+
+    await wrapper.setProps({ size: 'lg' });
+
+    expect(wrapper.find('.c-loading-veil--lg').exists()).toBe(true);
   });
 
   it('says "Loading" with no label, and draws no text', async () => {

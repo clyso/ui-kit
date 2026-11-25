@@ -18,8 +18,8 @@
     /**
      * What is happening, in a word or two ("Refreshing", "Saving"): read
      * out politely when the spinner appears, and shown under it in a block
-     * at least 90 px tall (a shorter one shows the spinner alone). Without
-     * it a screen reader hears "Loading".
+     * at least 90 px tall (a shorter one shows the spinner alone). Left
+     * out, nothing is written and a screen reader hears "Loading".
      */
     label?: string;
 
@@ -29,12 +29,20 @@
      * once.
      */
     delay?: number;
+
+    /**
+     * The spinner and its label: `sm` for a small card or a row of
+     * fields, `md` (the default), `lg` for a whole page or panel. A short
+     * block makes them smaller still.
+     */
+    size?: 'sm' | 'md' | 'lg';
   }
 
   const props = withDefaults(defineProps<Props>(), {
     loading: false,
     label: undefined,
     delay: 200,
+    size: 'md',
   });
 
   defineSlots<{
@@ -81,6 +89,7 @@
     <LoadingVeil
       :shown="drawn"
       :label="label"
+      :size="size"
     />
   </div>
 </template>
@@ -101,11 +110,14 @@
 
   .c-loading__content {
     min-width: 0;
-    transition: opacity var(--loading-fade) var(--ease-precise);
+    transition:
+      opacity var(--loading-fade) var(--ease-precise),
+      filter var(--loading-fade) var(--ease-precise);
   }
 
   .c-loading--shown > .c-loading__content {
     opacity: var(--loading-dim);
+    filter: blur(var(--loading-blur));
     user-select: none;
   }
 </style>
