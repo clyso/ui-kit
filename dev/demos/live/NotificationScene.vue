@@ -27,8 +27,18 @@
     },
   );
 
+  // The bell opens it: the playground's `show` follows.
+  watch(show, (value) => {
+    (attrs['onUpdate:show'] as ((open: boolean) => void) | undefined)?.(value);
+  });
+
   const props = computed(() => {
-    const { show: _show, items: _items, ...rest } = attrs;
+    const {
+      show: _show,
+      'onUpdate:show': _update,
+      items: _items,
+      ...rest
+    } = attrs;
 
     return rest;
   });

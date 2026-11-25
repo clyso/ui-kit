@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue';
+  import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
   import type {
     NotificationFilter,
@@ -105,10 +106,7 @@
   }));
 
   const ICONS: Record<NotificationType, IconName> = {
-    success: 'check-circle',
-    info: 'info',
-    warning: 'warning',
-    error: 'x-circle',
+    ...STATUS_ICONS,
     mention: 'at',
   };
 
@@ -365,6 +363,7 @@
       :placement="placement"
       :flip="false"
       flush
+      :scrollable="false"
       :width="'var(--notif-w)'"
       :label="text.title"
     >
@@ -523,7 +522,13 @@
 
 <style scoped>
   /* The head, the tabs and the foot stay; only the list scrolls. */
+  /* The row's inset, icon column and gap: the day headings line up with
+     the rows' titles from the same numbers. */
   .c-notif {
+    --_row-inset: 16px;
+    --_icon-col: 28px;
+    --_row-gap: 12px;
+
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -582,9 +587,11 @@
     padding-block: var(--space-8);
   }
 
+  /* In line with the rows' titles. */
   .c-notif__day-title {
     margin: 0;
-    padding: 12px 16px 4px;
+    padding: 12px var(--_row-inset) 4px
+      calc(var(--_row-inset) + var(--_icon-col) + var(--_row-gap));
     font-size: var(--fs-tiny);
     font-weight: 600;
     letter-spacing: var(--tracking-loose);
@@ -605,13 +612,13 @@
     --_icon: var(--_icon-rest);
 
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-    gap: 12px;
+    grid-template-columns: var(--_icon-col) minmax(0, 1fr) auto;
+    gap: var(--_row-gap);
     align-items: start;
     box-sizing: border-box;
     width: 100%;
     margin: 0;
-    padding: 10px 16px;
+    padding: 10px var(--_row-inset);
     font: inherit;
     color: var(--_title);
     text-align: left;
@@ -746,14 +753,5 @@
   .c-notif__note {
     font-size: var(--fs-2xs);
     color: var(--notif-meta-fg);
-  }
-</style>
-
-<style>
-  /* The panel's body does not scroll around the center: the list does. */
-  .c-popover__body:has(> .c-notif) {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
   }
 </style>

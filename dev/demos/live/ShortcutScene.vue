@@ -17,8 +17,19 @@
     },
   );
 
+  // Opened by the button or the key, the playground's `show` follows.
+  watch(show, (value) => {
+    (attrs['onUpdate:show'] as ((open: boolean) => void) | undefined)?.(value);
+  });
+
   const props = computed(() => {
-    const { show: _show, groups: _groups, text: _text, ...rest } = attrs;
+    const {
+      show: _show,
+      'onUpdate:show': _update,
+      groups: _groups,
+      text: _text,
+      ...rest
+    } = attrs;
 
     return rest;
   });
@@ -27,7 +38,7 @@
 <template>
   <div class="shortcut-scene">
     <CButton
-      icon="selector"
+      icon="help-circle"
       @click="show = true"
       >Show shortcuts</CButton
     >

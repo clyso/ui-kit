@@ -77,7 +77,7 @@ describe('CShortcutOverlay', () => {
         groups: GROUPS,
         show: true,
         note: 'Sequences time out after 1.2 s',
-        countLabel: (n: number) => `${n} Tastenkürzel`,
+        countLabel: (n: number) => `${n} keys`,
       },
       attachTo: document.body,
     });
@@ -94,7 +94,7 @@ describe('CShortcutOverlay', () => {
     expect(document.querySelectorAll('.c-kbd').length).toBeGreaterThanOrEqual(
       3,
     );
-    expect(text).toContain('3 Tastenkürzel');
+    expect(text).toContain('3 keys');
     expect(text).toContain('Sequences time out after 1.2 s');
     wrapper.unmount();
   });
