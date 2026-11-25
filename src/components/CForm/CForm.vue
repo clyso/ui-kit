@@ -11,6 +11,7 @@
     warn,
     watch,
   } from 'vue';
+  import { FOCUSABLE } from '../../helpers/focus';
   import { provideFormState } from '../../composables/useFormState';
   import { hasContent } from '../../helpers/slots';
   import type {
@@ -299,9 +300,6 @@
     clearValidate();
     emit('reset');
   }
-
-  const FOCUSABLE =
-    'input:not([type="hidden"]), select, textarea, button, [tabindex]:not([tabindex="-1"])';
 
   // The wrong field highest in the page takes the focus, and the browser
   // scrolls it into view.

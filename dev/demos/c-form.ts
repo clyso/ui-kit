@@ -13,7 +13,7 @@ import type { ComponentDemo } from '../types';
 export const cFormDemo: ComponentDemo = {
   name: 'CForm',
   summary:
-    'Checks, sends and resets a set of fields, as Ant’s `Form`, naive-ui’s `NForm` and Element’s `ElForm`, kept small. A native `<form>`: Enter in a field sends it. `model` holds the values, `rules` the checks by field name; the form checks values but does not bind them: each control keeps its own `v-model`, and the `CField` around it names that value (`name="bucket"` for `model.bucket`) and shows its message the field’s way. `submit` comes only when every check passes; otherwise the first wrong field takes the focus.',
+    'Checks, sends and resets a set of fields. [[enter]] in a field sends it. `model` holds the values, `rules` the checks by field name; the form checks values but does not bind them: each control keeps its own `v-model`, and the `CField` around it names that value (`name="bucket"` for `model.bucket`) and shows its message the field’s way. `submit` comes only when every check passes; otherwise the first wrong field takes the focus.',
   component: CForm,
   scene: FormScene,
   slotCode: `<CField name="bucket" label="Bucket name">

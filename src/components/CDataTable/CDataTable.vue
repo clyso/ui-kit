@@ -1187,11 +1187,14 @@
   }
 
   .c-data-table__body {
-    transition: opacity var(--loading-fade) var(--ease-precise);
+    transition:
+      opacity var(--loading-fade) var(--ease-precise),
+      filter var(--loading-fade) var(--ease-precise);
   }
 
   .c-data-table__body--busy {
     opacity: var(--loading-dim);
+    filter: blur(var(--loading-blur));
     user-select: none;
   }
 

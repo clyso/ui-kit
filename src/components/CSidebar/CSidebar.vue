@@ -8,6 +8,7 @@
     warn,
     watch,
   } from 'vue';
+  import { tabbables } from '../../helpers/focus';
   import { useLayout } from '../../composables/useLayout';
   import { useScrollLock } from '../../composables/useScrollLock';
   import type { SidebarGroup, SidebarItem } from '../../types/sidebar';
@@ -207,17 +208,12 @@
   const isDrawerOpen = computed(() => isDrawer.value && isOpen.value);
   let returnFocusTo: HTMLElement | null = null;
 
-  const FOCUSABLE =
-    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
   function isShown(element: HTMLElement): boolean {
     return element.isConnected && (element.checkVisibility?.() ?? true);
   }
 
   function focusableInMenu(): HTMLElement[] {
-    return [
-      ...(menu.value?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []),
-    ].filter(isShown);
+    return menu.value ? tabbables(menu.value).filter(isShown) : [];
   }
 
   // A list opened from the drawer's head is teleported out of it: Tab

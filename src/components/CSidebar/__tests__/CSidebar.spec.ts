@@ -110,11 +110,13 @@ describe('CSidebar', () => {
   it('is a named navigation landmark with titled lists', async () => {
     const router = await makeRouter();
     const wrapper = mount(CSidebar, {
-      props: { groups, label: 'Hauptmenü' },
+      props: { groups, label: 'Main navigation' },
       global: { plugins: [router] },
     });
 
-    expect(wrapper.find('nav').attributes('aria-label')).toBe('Hauptmenü');
+    expect(wrapper.find('nav').attributes('aria-label')).toBe(
+      'Main navigation',
+    );
 
     const title = wrapper.find('.c-sidebar__title');
 
@@ -486,7 +488,7 @@ describe('CSidebar', () => {
           sidebar: () =>
             h(
               CSidebar,
-              { groups, closeLabel: 'Menü schließen' },
+              { groups, closeLabel: 'Hide the menu' },
               { brand: () => 'CLYSO' },
             ),
         },
@@ -520,7 +522,7 @@ describe('CSidebar', () => {
       expect(nav.classes()).toContain('c-sidebar--drawer');
       expect(nav.attributes('inert')).toBeDefined();
       expect(wrapper.find('.c-sidebar__close').attributes('aria-label')).toBe(
-        'Menü schließen',
+        'Hide the menu',
       );
       expect(wrapper.find('.c-sidebar__brand').text()).toBe('CLYSO');
       expect(wrapper.find('.c-sidebar__toggle').exists()).toBe(false);

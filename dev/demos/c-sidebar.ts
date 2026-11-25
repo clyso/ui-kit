@@ -4,20 +4,20 @@ import type { ComponentDemo } from '../types';
 export const cSidebarDemo: ComponentDemo = {
   name: 'CSidebar',
   summary:
-    'The side menu, given as data: groups of rows with an icon, an address and an optional count. It folds to a rail of icons, and on a phone it is a drawer. It holds no text of its own: every label comes in through props, ready to translate.',
+    'The side menu, given as data in `groups`: rows with an icon, an address and an optional count. It folds to a rail of icons (`v-model:collapsed`), and on a phone it is a drawer. Every label comes in through props, ready to translate.',
   component: CSidebar,
   frames: [
     {
       title: 'Open',
       description:
-        'The current page is lit (here Clusters, and it stays lit on every page below `/clusters`). A grey number is a total; a filled chip counts what waits for you and disappears at 0. The Console group is `pinned` to the foot: pages that belong to no scope. Docs opens in a new tab.',
+        "The current page is marked (here Clusters, and it stays marked on every page below `/clusters`). A row’s `count` is a total; with `countStyle: 'chip'` it counts what waits for you and hides at 0. A group with `pinned` goes to the foot: here Console, pages that belong to no scope. Docs opens in a new tab.",
       height: 640,
       query: 'path=/clusters/7&breakpoint=600',
     },
     {
       title: 'Folded',
       description:
-        'The fold control at the foot narrows the menu to 66 px. Only the width moves: the icons keep their place, the words fade, and each group title keeps its first letters. Point at the rail, or [[tab]] into it, and it opens over the page without moving it. The app stores the choice (`v-model:collapsed`).',
+        'The fold control at the foot narrows the menu to its icons. Point at the rail, or [[tab]] into it, and it opens over the page. The app stores the choice (`v-model:collapsed`).',
       height: 640,
       query: 'collapsed=1&path=/servers&breakpoint=600',
     },

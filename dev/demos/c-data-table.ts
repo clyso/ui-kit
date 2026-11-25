@@ -87,7 +87,7 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Sorting',
       description:
-        '`sortable: true` sorts a column by its value; a function sorts by your own order (Status: worst first). A click on a heading goes none → ascending → descending → none; the arrow is always drawn, dim at rest. `v-model:sort` holds the column and the order: here the table opens sorted by size, largest first. With rows sorted on the server, `manual-sort` only reports the change.',
+        '`sortable: true` sorts a column by its value; a function sorts by your own order (Status: worst first). A click on a heading goes none → ascending → descending → none. `v-model:sort` holds the column and the order: here the table opens sorted by size, largest first. With rows sorted on the server, `manual-sort` only reports the change.',
       ...live(TableSort, tableSortSource),
     },
     {
@@ -117,7 +117,7 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Actions on the selected rows',
       description:
-        'There is no selection bar: the actions are plain buttons in the row above the table, those on the selected rows on the left, the list’s own (Add) on the right. They are disabled, not hidden, while nothing is selected, so nothing moves when a row is. Each carries the count of rows it would touch in a neutral `CBadge` on its corner, counted from `v-model:selected` (Pause skips the offline ones); the badge goes at 0, and the button’s name says the count to a screen reader.',
+        'Put the actions in the row above the table: those on the selected rows on the left, the list’s own (Add) on the right. Disable them, rather than hide them, while nothing is selected. Each shows the count of rows it would touch in a neutral `CBadge` on its corner, counted from `v-model:selected` (Pause skips the offline ones), and says the count in its `aria-label`.',
       ...live(TableBulk, tableBulkSource),
     },
     {
@@ -135,19 +135,19 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Refreshing',
       description:
-        '`loading` while rows are there: they stay in place, dimmed and out of reach, with a spinner over the body (as `CLoading`); the header stays live. The spinner waits 200 ms, so a fast answer shows nothing, and once shown stays at least 300 ms. `loading-label` is what a screen reader hears.',
+        '`loading` while rows are there keeps them in place, dimmed and out of reach, under a spinner; the header stays live. A fast answer shows no spinner at all. `loading-label` is what a screen reader hears.',
       ...live(TableRefresh, tableRefreshSource),
     },
     {
       title: 'A table that is the whole page',
       description:
-        'When the table is all a page shows, its empty and failed results are the page’s: `result-size="lg"` makes them as big as an empty page’s, the title in the display font, with the empty and failed illustrations in the built-in ones. Here `#empty` puts a result of its own in, with the illustration, a line on what a bucket is and the button that adds the first.',
+        'When the table is all a page shows, `result-size="lg"` makes its empty and failed results page-sized, with their illustrations. Here `#empty` puts in a `CResult` of its own: a line on what a bucket is and the button that adds the first.',
       ...live(TablePage, tablePageSource),
     },
     {
       title: 'Narrow: scrolls sideways, the name and the actions stay',
       description:
-        'A column’s `minWidth` is the narrowest it gets; past that the table scrolls inside its frame, not the page. `sticky: "start"` keeps the name in view and `sticky: "end"` the actions; a seam shows while something is under them, a fade where no column sticks. `max-height` makes the table scroll on its own with the header in place.',
+        'A column’s `minWidth` is the narrowest it gets; past that the table scrolls inside its frame, not the page. `sticky: "start"` keeps the name in view and `sticky: "end"` the actions. `max-height` makes the table scroll on its own with the header in place.',
       ...live(TableWide, tableWideSource),
     },
     {
@@ -160,7 +160,7 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'More rows as it scrolls',
       description:
-        '`has-more` says more rows wait past the last one: near the end the table emits `load-more`, and `loading-more` puts skeleton rows under the last row while the next page comes. It asks again on its own when a page is too short to scroll. Here the table scrolls inside `max-height`; without it, the page’s scroll does. The table never sorts what it has not read: with more on the server, sort there (`manual-sort`).',
+        '`has-more` says more rows wait past the last one: near the end the table emits `load-more`, and `loading-more` puts skeleton rows under the last row while the next page comes. It asks again on its own when a page is too short to scroll. Here the table scrolls inside `max-height`; without it, the page’s scroll does. With more rows on the server, sort there too (`manual-sort`).',
       ...live(TableMore, tableMoreSource),
     },
   ],
