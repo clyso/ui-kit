@@ -5,6 +5,7 @@
     LedgerLabels,
     LedgerRecord,
   } from '../../types/ledger';
+  import CResult from '../CResult/CResult.vue';
   import CLedgerEntry from '../CLedgerEntry/CLedgerEntry.vue';
   import { toDate } from '../../helpers/time';
   import CSegmented from '../CSegmented/CSegmented.vue';
@@ -175,12 +176,13 @@
         />
       </li>
     </ol>
-    <p
+    <CResult
       v-else
       class="c-ledger__empty"
-    >
-      {{ text.empty }}
-    </p>
+      size="sm"
+      icon="audit"
+      :title="text.empty"
+    />
   </section>
 </template>
 
@@ -214,10 +216,6 @@
     color: var(--ledger-head-fg);
   }
 
-  .c-ledger__title::before {
-    content: '— ';
-  }
-
   .c-ledger__list {
     padding: 0;
     margin: 0;
@@ -226,13 +224,5 @@
 
   .c-ledger__item + .c-ledger__item {
     border-top: var(--ledger-rule);
-  }
-
-  .c-ledger__empty {
-    padding: var(--space-7) var(--space-6);
-    margin: 0;
-    font-size: var(--fs-sm);
-    text-align: center;
-    color: var(--ledger-meta-fg);
   }
 </style>

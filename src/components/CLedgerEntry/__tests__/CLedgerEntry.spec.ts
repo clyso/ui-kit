@@ -130,6 +130,26 @@ describe('CLedgerEntry', () => {
     expect(b.emitted('select')).toHaveLength(2);
   });
 
+  it('keeps the waiting click when an earlier-clicked entry unmounts', () => {
+    vi.useFakeTimers();
+
+    const other = { ...RECORD, id: 'l-2', target: 'policy' };
+    const a = mount(CLedgerEntry, {
+      props: { record: other, selectable: true },
+    });
+    const b = mount(CLedgerEntry, {
+      props: { record: RECORD, selectable: true },
+    });
+
+    // A filter hides A while B's click still waits.
+    click(a.element, 1);
+    click(b.element, 1);
+    a.unmount();
+    vi.advanceTimersByTime(500);
+
+    expect(b.emitted('select')).toEqual([[RECORD]]);
+  });
+
   it('names its class in words, which the colour alone does not say', async () => {
     const wrapper = mount(CLedgerEntry, { props: { record: RECORD } });
     const said = () => wrapper.get('.c-ledger-entry__sr').text();

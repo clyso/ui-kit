@@ -16,13 +16,31 @@
   // The playground's props, over the scene's own.
   const attrs = useAttrs();
   const props = computed(() => {
-    const { text: _text, ...rest } = attrs;
+    const {
+      text: _text,
+      selected: _selected,
+      'onUpdate:selected': _update,
+      ...rest
+    } = attrs;
 
     return rest;
   });
 
-  // Clicking an entry opens its full record on the right.
-  const selected = ref<string | null>(null);
+  // Clicking an entry opens its full record on the right. The playground's
+  // `selected`, once it has one, is the one shown and written back.
+  const picked = ref<string | null>(null);
+  const selected = computed<string | null>({
+    get: () =>
+      'selected' in attrs
+        ? ((attrs.selected as string | null) ?? null)
+        : picked.value,
+    set: (value) => {
+      picked.value = value;
+      (
+        attrs['onUpdate:selected'] as ((id: string | null) => void) | undefined
+      )?.(value);
+    },
+  });
   const open = ref(false);
   const record = ref<LedgerRecord | null>(null);
   const detail = computed(() =>

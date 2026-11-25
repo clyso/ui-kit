@@ -97,19 +97,19 @@
   // A click opens a moment later: a double click selects a word (an IP, a
   // hash) instead, and a click that ends a drag-selection copies, not opens.
   // One click waits at a time, page-wide: the last one clicked wins.
-  let waiting = false;
+  // This entry's own click, so unmounting drops only it, never a newer one.
+  let mine: ReturnType<typeof later> | undefined;
 
   function onClick(event: MouseEvent): void {
     cancel();
-    waiting = false;
+    mine = undefined;
 
     if (!props.selectable || event.detail > 1) {
       return;
     }
 
-    waiting = true;
-    later(() => {
-      waiting = false;
+    mine = later(() => {
+      mine = undefined;
 
       if (!window.getSelection?.()?.toString()) {
         select();
@@ -120,7 +120,7 @@
   // The title opens at once, and drops any row click still waiting.
   function onTitle(event: MouseEvent): void {
     cancel();
-    waiting = false;
+    mine = undefined;
 
     if (event.detail <= 1) {
       select();
@@ -128,8 +128,8 @@
   }
 
   onBeforeUnmount(() => {
-    if (waiting) {
-      cancel();
+    if (mine !== undefined) {
+      cancel(mine);
     }
   });
 
@@ -145,7 +145,7 @@
       `c-ledger-entry--${record.impact}`,
       {
         'c-ledger-entry--selectable': selectable,
-        'c-ledger-entry--selected': selected,
+        'c-ledger-entry--selected': selectable && selected,
       },
     ]"
     @click="onClick"
@@ -342,7 +342,7 @@
     min-width: 0;
   }
 
-  /* The class in words, not in colour only: "— DELETE · BUCKET". */
+  /* The class in words, not in colour only: "DELETE · BUCKET". */
   .c-ledger-entry__action {
     max-width: 100%;
     padding: 2px var(--space-2);
@@ -355,10 +355,6 @@
     background: var(--ledger-verb-routine-bg);
     border: var(--ledger-verb-frame);
     border-radius: var(--radius-sm);
-  }
-
-  .c-ledger-entry__action::before {
-    content: '— ';
   }
 
   .c-ledger-entry--destructive .c-ledger-entry__action {
@@ -407,7 +403,7 @@
   .c-ledger-entry__facts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-1) var(--space-2);
     padding: 0;
     margin: var(--space-1) 0 0;
     font-size: var(--fs-tiny);
@@ -420,8 +416,10 @@
     overflow-wrap: anywhere;
   }
 
-  .c-ledger-entry__facts li::before {
-    content: '— ';
+  /* The facts in a line, a dot between them; a wrapped line starts clean. */
+  .c-ledger-entry__facts li:not(:last-child)::after {
+    margin-inline-start: var(--space-2);
+    content: '·';
   }
 
   .c-ledger-entry__who {
