@@ -10,7 +10,7 @@ import type { ComponentDemo } from '../types';
 export const cKbdDemo: ComponentDemo = {
   name: 'CKbd',
   summary:
-    'A keyboard shortcut, drawn as key caps: `keys="mod+k"` is ⌘ K on a Mac and Ctrl K on Windows and Linux, found out by the browser. `+` joins keys pressed together, a space separates steps (`g c`). A screen reader hears the key names ("Command K"), not the glyphs. Sized in em, so a key follows the text it sits in.',
+    'A keyboard shortcut, shown as keys: `keys="mod+k"` is ⌘ K on a Mac and Ctrl K on Windows and Linux. `+` joins keys pressed together, a space separates steps (`g c`). A screen reader hears the key names ("Command K"), not the glyphs. A key takes the size of the text it sits in.',
   component: CKbd,
   playgroundProps: { keys: 'mod+k' },
   propOptions: { platform: ['auto', 'mac', 'other'] },
@@ -32,7 +32,7 @@ export const cKbdDemo: ComponentDemo = {
     {
       title: 'In a field, a tooltip, a row of hints',
       description:
-        'In a field’s `#suffix` as an inert hint, in a tooltip after the action’s name. `plain` draws the keys as text, with no plates, for a row of hints or a menu, where frames would be noise; the default slot takes keys of your own (`↑ ↓`).',
+        'In a field’s `#suffix` as an inert hint, in a tooltip after the action’s name. `plain` shows the keys as text, for a row of hints or a menu; the default slot takes keys of your own (`↑ ↓`).',
       items: [],
       live: { component: KbdInPlace, source: kbdInPlaceSource },
     },

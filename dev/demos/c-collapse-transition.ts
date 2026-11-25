@@ -9,7 +9,7 @@ import type { ComponentDemo } from '../types';
 export const cCollapseTransitionDemo: ComponentDemo = {
   name: 'CCollapseTransition',
   summary:
-    'Opens and closes a block by sliding its height, so what is below moves smoothly instead of jumping. It draws nothing of its own: the toggle, the label and the frame belong to whatever uses it. Closed, the content is not rendered. In the playground the block sits between two rows; switch `show` under Props.',
+    'Wrap a block that opens and closes in the flow of the page: `show` slides it open or shut, so what is below moves instead of jumping. Bring your own toggle, label and frame. Closed, the content is not rendered. In the playground the block sits between two rows; switch `show` under Props.',
   component: CCollapseTransition,
   scene: CollapseScene,
   children:
@@ -19,14 +19,14 @@ export const cCollapseTransitionDemo: ComponentDemo = {
     {
       title: 'Show details',
       description:
-        'A short summary with the rest behind a link. The toggle is an ordinary button with `aria-expanded` and `aria-controls`; the transition takes the `id` and the margin, and the margin folds with the height.',
+        'A short summary, the rest opening above the toggle: a `link` button with `disclosure`, which sets `aria-expanded` and turns its chevron, and `aria-controls` with the transition’s `id`. Put the block’s margin on the transition, so it folds away too.',
       items: [],
       live: { component: CollapseDetails, source: detailsSource },
     },
     {
       title: 'Rows that open one at a time',
       description:
-        'A list of findings, each opening in place to say what to do. Opening one closes the one before, so the list never grows past one open row.',
+        'A list of findings, each opening in place to say what to do. Keep one open key, so opening a row closes the one before.',
       items: [],
       live: { component: CollapseRows, source: rowsSource },
     },

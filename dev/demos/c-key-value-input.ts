@@ -17,7 +17,7 @@ const LABELS = [
 export const cKeyValueInputDemo: ComponentDemo = {
   name: 'CKeyValueInput',
   summary:
-    'Pairs of a key and a value the user types: bucket labels, tags, an object’s S3 metadata. `v-model` is an array of `{ key, value }`, so the order holds and a key typed twice stays visible, marked, until it is fixed. [[enter]] in a key goes to its value; [[enter]] in a value adds a row under it; [[backspace]] in an empty row takes it out. A row’s message shows once the focus leaves it, and `validate()` shows them all on submit (in a `CForm`, from a rule’s `validator`). Narrower than 440 px, each key stands over its value. For bare words, use the tag input.',
+    'Pairs of a key and a value the user types: bucket labels, tags, an object’s S3 metadata. `v-model` is an array of `{ key, value }` in the order typed; a key typed twice is marked until it is fixed. [[enter]] in a key goes to its value; [[enter]] in a value adds a row under it; [[backspace]] in an empty row takes it out. A row’s message shows once the focus leaves it, and `validate()` shows them all on submit (in a `CForm`, from a rule’s `validator`). Narrower than 440 px, each key stands over its value. For bare words, use `CTagInput`.',
   component: CKeyValueInput,
   playgroundStyle: 'width: 460px; max-width: 100%',
   playgroundProps: {
@@ -70,21 +70,21 @@ export const cKeyValueInputDemo: ComponentDemo = {
     {
       title: 'S3 object metadata',
       description:
-        '`keyPrefix` shows the `x-amz-meta-` every key is sent with, outside the key. `keyPattern` and `validateKey` check the key: try `X-Amz-Meta-Owner`. `validateValue` checks the value: try `Grüße`. `max` stops at ten rows. Inside a `CField` the label names the group, and Save calls `validate()`.',
+        '`keyPrefix` shows the `x-amz-meta-` every key is sent with, outside the key. `keyPattern` and `validateKey` check the key: try `X-Amz-Meta-Owner`. `validateValue` checks the value: try `✓ approved`. `max` stops at ten rows. Inside a `CField` the label names the group, and Save calls `validate()`.',
       items: [],
       live: { component: KeyValueMetadata, source: keyValueMetadataSource },
     },
     {
       title: 'In a form',
       description:
-        'The rows check themselves, so a `CForm` asks them: the `CField` gets a rule whose `validator` calls `validate()` on a template ref and returns a message while it finds issues. A submit then marks every wrong row, the item says what to do, and the form is not sent; each change checks again. Press Save labels: the repeated `env` is marked.',
+        'In a `CForm`, give the `CField` a rule whose `validator` calls `validate()` on a template ref and returns a message while it finds issues. A submit then marks every wrong row, the item says what to do, and the form is not sent; each change checks again. Press Save labels: the repeated `env` is marked.',
       items: [],
       live: { component: KeyValueForm, source: keyValueFormSource },
     },
     {
       title: 'Narrow and small',
       description:
-        'In a side panel or on a phone the key stands over its value, a rule between the pairs. `size="sm"` for a dense panel.',
+        'In a side panel or on a phone the key stands over its value. `size="sm"` for a dense panel.',
       alignTop: true,
       items: [
         {

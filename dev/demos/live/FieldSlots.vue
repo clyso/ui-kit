@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CField, CInput } from '../../../src';
+  import { CButton, CField, CInput } from '../../../src';
 
   const quota = ref('512');
   const retention = ref('');
@@ -17,7 +17,11 @@
 
       <template #hint>
         Set to <code>0</code> for no limit. See
-        <a href="/CField">how quotas are counted</a>.
+        <CButton
+          variant="link-accent"
+          href="/CField"
+          >how quotas are counted</CButton
+        >.
       </template>
     </CField>
 

@@ -9,16 +9,6 @@
   <div class="details">
     <p class="details__lead">Rebalancing 14 placement groups.</p>
 
-    <CButton
-      variant="link"
-      size="sm"
-      aria-controls="recovery-details"
-      :aria-expanded="open"
-      @click="open = !open"
-    >
-      {{ open ? 'Hide details' : 'Show details' }}
-    </CButton>
-
     <CCollapseTransition
       id="recovery-details"
       :show="open"
@@ -29,6 +19,16 @@
         disks. Expected to finish in about 40 minutes.
       </p>
     </CCollapseTransition>
+
+    <CButton
+      variant="link"
+      size="sm"
+      :disclosure="open ? 'up' : 'down'"
+      aria-controls="recovery-details"
+      @click="open = !open"
+    >
+      {{ open ? 'Hide details' : 'Show details' }}
+    </CButton>
   </div>
 </template>
 
@@ -48,7 +48,7 @@
   }
 
   .details__body {
-    margin-top: var(--space-2);
+    margin-bottom: var(--space-2);
   }
 
   .details__body p {

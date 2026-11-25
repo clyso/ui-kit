@@ -1,23 +1,26 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
+  import { computed, reactive, ref } from 'vue';
   import {
     CButton,
     CField,
+    CForm,
     CKeyValueInput,
     type KeyValuePair,
   } from '../../../src';
 
   // An object's user metadata, sent as x-amz-meta-* headers: lower-case
   // names, US-ASCII values, at most ten here.
-  const metadata = ref<KeyValuePair[]>([
-    { key: 'project', value: 'atlas' },
-    { key: 'retention', value: '7y' },
-  ]);
+  const model = reactive({
+    metadata: [
+      { key: 'project', value: 'atlas' },
+      { key: 'retention', value: '7y' },
+    ] as KeyValuePair[],
+  });
   const editor = ref<InstanceType<typeof CKeyValueInput> | null>(null);
   const saved = ref('');
 
   const count = computed(
-    () => metadata.value.filter((pair) => pair.key || pair.value).length,
+    () => model.metadata.filter((pair) => pair.key || pair.value).length,
   );
 
   function validateKey(key: string): string | undefined {
@@ -43,17 +46,19 @@
 </script>
 
 <template>
-  <form
+  <CForm
     class="kv-metadata"
-    @submit.prevent="save"
+    :model="model"
+    @submit="save"
   >
     <CField
+      name="metadata"
       label="Object metadata"
       hint="Lower-case letters, digits and dashes in a key."
     >
       <CKeyValueInput
         ref="editor"
-        v-model="metadata"
+        v-model="model.metadata"
         key-prefix="x-amz-meta-"
         key-placeholder="project"
         value-placeholder="atlas"
@@ -64,37 +69,28 @@
       />
     </CField>
 
-    <div class="kv-metadata__foot">
-      <CButton
-        type="submit"
-        variant="primary"
-        >Save metadata</CButton
-      >
+    <template #actions>
       <span
         class="kv-metadata__note"
         role="status"
         >{{ saved }}</span
       >
-    </div>
-  </form>
+      <CButton
+        type="submit"
+        variant="primary"
+        >Save metadata</CButton
+      >
+    </template>
+  </CForm>
 </template>
 
 <style scoped>
   .kv-metadata {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
     width: min(560px, 100%);
   }
 
-  .kv-metadata__foot {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
-  }
-
   .kv-metadata__note {
+    align-self: center;
     font-size: var(--fs-sm);
     color: var(--fg-3);
   }

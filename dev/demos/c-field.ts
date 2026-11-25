@@ -13,7 +13,7 @@ const BOX = 'display: block; width: 320px';
 export const cFieldDemo: ComponentDemo = {
   name: 'CField',
   summary:
-    'The label, the hint and the error of one control; the control inside owns only its box. The label names the control, the hint and error describe it, and `required` marks it. An error does the same three things for every control: the label, the message and the frame turn red. It replaces the hint under the control and the space animates to its height.',
+    'The `label`, the `hint` and the `error` of one control: put the control in the default slot. The label names the control, the hint and the error describe it, and `required` marks it. An `error` replaces the hint under the control and marks the label and the control as wrong, the same way for every control.',
   component: CField,
   control: { name: 'CInput', component: CInput },
   playgroundStyle: 'width: 320px',
@@ -26,21 +26,21 @@ export const cFieldDemo: ComponentDemo = {
     {
       title: 'How the message changes',
       description:
-        'Step through the states. A message coming or going slides the field open or shut and the field below moves with it; an error as tall as the hint takes its place without moving anything; a longer one grows by the difference.',
+        'Step through the states. A message coming or going opens or closes the space under the control; an error as tall as the hint takes its place without moving anything.',
       items: [],
       live: { component: FieldStates, source: fieldStatesSource },
     },
     {
       title: 'Checked when you leave the field',
       description:
-        'Type a name with a capital or a space, then press [[tab]]. The error shows from the first blur and goes as soon as the value is fixed, never on the first keystroke.',
+        'Type a name with a capital or a space, then press [[tab]]. The app sets `error` from the first blur and clears it as soon as the value is fixed, never on the first keystroke.',
       items: [],
       live: { component: FieldValidation, source: fieldValidationSource },
     },
     {
       title: 'Hint and error',
       description:
-        'The error takes the hint’s place right under the control, never at the bottom of the form: an error far from its field makes people hunt for it. The label turns red too, because people scan labels, not the small text.',
+        '`error` takes the hint’s place right under the control, and the label shows the error too. Keep each message on its own field, never in a list at the bottom of the form.',
       items: [
         {
           props: {
@@ -83,9 +83,13 @@ export const cFieldDemo: ComponentDemo = {
             error: {
               render: () => [
                 'A cluster with this name exists. ',
-                h('a', { href: '/CField' }, 'Open it'),
+                h(
+                  CButton,
+                  { variant: 'link-accent', href: '/CField' },
+                  () => 'Open it',
+                ),
               ],
-              code: 'A cluster with this name exists. <RouterLink to="/clusters/mcb-prod">Open it</RouterLink>',
+              code: 'A cluster with this name exists. <CButton variant="link-accent" to="/clusters/mcb-prod">Open it</CButton>',
             },
           },
           label: '#error',
@@ -112,7 +116,7 @@ export const cFieldDemo: ComponentDemo = {
     {
       title: 'Required',
       description:
-        'An asterisk after the label. Screen readers skip it and hear the control’s own `required` instead.',
+        '`required` puts an asterisk after the label. Screen readers hear the control’s own `required` instead.',
       items: [
         {
           props: {
