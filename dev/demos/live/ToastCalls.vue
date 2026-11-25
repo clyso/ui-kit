@@ -20,7 +20,7 @@
           h('b', 'rgw.frankfurt.example.io'),
           ' timed out after 30 s. Check TLS and the firewall.',
         ]),
-      actions: [{ label: 'Dismiss' }, { label: 'Retry', onClick: failed }],
+      actions: [{ label: 'Ignore' }, { label: 'Retry', onClick: failed }],
     });
   }
 
@@ -32,7 +32,7 @@
   }
 
   function update(): void {
-    toast.info('A new version is ready: your session stays open');
+    toast.primary('A new version is ready: your session stays open');
   }
 
   function upload(): void {
@@ -61,6 +61,11 @@
     }, 400);
   }
 
+  // Pressed again and again: one toast, shown afresh, never a pile.
+  function copied(): void {
+    toast.success({ key: 'endpoint-copied', title: 'Endpoint copied' });
+  }
+
   function save(): void {
     const saving = toast.loading({
       title: 'Saving the lifecycle rule',
@@ -86,6 +91,7 @@
     <CButton @click="quota">Fill a quota</CButton>
     <CButton @click="update">New version</CButton>
     <CButton @click="save">Save, then report</CButton>
+    <CButton @click="copied">Copy, twice</CButton>
     <CButton @click="upload">Upload with progress</CButton>
     <CButton
       variant="ghost"

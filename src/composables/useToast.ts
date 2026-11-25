@@ -1,10 +1,35 @@
 import { createApp, h } from 'vue';
 import CToastRegion from '../components/CToast/CToastRegion.vue';
 import type { ToastHandle, ToastOptions, ToastType } from '../types/toast';
-import { removeToast, toasts, type ToastEntry } from './toastStore';
+import {
+  removeToast,
+  toastLifetime,
+  toasts,
+  type ToastEntry,
+} from './toastStore';
 
-/** More than this, and the oldest goes: a stack taller than that is not read. */
-const MAX_TOASTS = 5;
+// More than this, and the oldest goes: a stack taller than that is not
+// read. A phone has room for fewer.
+const limits = { max: 5, maxOnPhone: 3 };
+
+/**
+ * How many toasts show at once, set once for the app (in `main.ts`):
+ * `max` on a wide screen (5 by default), `maxOnPhone` under 768 px (3).
+ */
+export function configureToasts(options: {
+  max?: number;
+  maxOnPhone?: number;
+}): void {
+  Object.assign(limits, options);
+}
+
+function limit(): number {
+  const phone =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(max-width: 767px)').matches;
+
+  return Math.max(1, phone ? limits.maxOnPhone : limits.max);
+}
 
 let nextId = 1;
 let host: HTMLElement | undefined;
@@ -77,14 +102,31 @@ function show(
     loading,
   };
 
+  // A toast with the `key` of one still on screen takes its place: the
+  // same message twice is one toast, shown afresh.
+  if (entry.key !== undefined) {
+    const same = toasts.findIndex((toast) => toast.key === entry.key);
+
+    if (same !== -1) {
+      toasts.splice(same, 1);
+    }
+  }
+
   toasts.unshift(entry);
 
-  while (toasts.length > MAX_TOASTS) {
-    const oldest = toasts.at(-1);
+  // Too many: the oldest that would go by itself gives way. An error, a
+  // toast with actions or one still working stays until it is closed, so
+  // the page may hold more than the limit while those wait.
+  while (toasts.length > limit()) {
+    const passing = [...toasts]
+      .reverse()
+      .find((toast) => toast !== entry && toastLifetime(toast) > 0);
 
-    if (oldest) {
-      removeToast(oldest.id);
+    if (!passing) {
+      break;
     }
+
+    removeToast(passing.id);
   }
 
   return {
@@ -129,6 +171,8 @@ export function useToast() {
     success: (options: ToastOptions | string) => show('success', options),
     warning: (options: ToastOptions | string) => show('warning', options),
     error: (options: ToastOptions | string) => show('error', options),
+    /** News in the product's own colour, none of the four statuses. */
+    primary: (options: ToastOptions | string) => show('primary', options),
     /** Work under way: a spinner and no timer until `update` gives the result. */
     loading: (options: ToastOptions | string) => show('info', options, true),
     /** Closes every toast. */

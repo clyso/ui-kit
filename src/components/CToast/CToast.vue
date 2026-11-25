@@ -7,12 +7,15 @@
     watch,
     type VNodeChild,
   } from 'vue';
+  import { keepFocusPast } from '../../helpers/focus';
+  import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
   import type { ToastAction, ToastType } from '../../types/toast';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CProgress from '../CProgress/CProgress.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
+  import { toastLifetime } from '../../composables/toastStore';
 
   interface Props {
     /** What happened to the action. */
@@ -42,6 +45,12 @@
     /** How far the work has got, 0 to 100: a bar along the foot, no timer. */
     progress?: number;
 
+    /**
+     * The icon before the title, by name. Left out, the type's own (a bell
+     * for `primary`); `false` shows none.
+     */
+    icon?: IconName | false;
+
     /** Shows a × that closes the toast; off for one that closes itself when the work ends. */
     closable?: boolean;
 
@@ -57,6 +66,7 @@
     duration: undefined,
     loading: false,
     progress: undefined,
+    icon: undefined,
     closable: true,
     closeLabel: 'Dismiss',
   });
@@ -66,28 +76,15 @@
     close: [];
   }>();
 
-  const ICONS: Record<ToastType, IconName> = {
-    info: 'info',
-    success: 'check-circle',
-    warning: 'warning',
-    error: 'x-circle',
+  const lifetime = computed(() => toastLifetime(props));
+
+  const TYPE_ICONS: Record<ToastType, IconName> = {
+    ...STATUS_ICONS,
+    primary: 'bell',
   };
-
-  const DEFAULT_DURATION = 8000;
-
-  const lifetime = computed(() => {
-    if (props.loading || props.progress !== undefined) {
-      return 0;
-    }
-
-    if (props.duration !== undefined) {
-      return Math.max(0, props.duration);
-    }
-
-    return props.type === 'error' || props.actions?.length
-      ? 0
-      : DEFAULT_DURATION;
-  });
+  const shownIcon = computed(() =>
+    props.icon === false ? undefined : (props.icon ?? TYPE_ICONS[props.type]),
+  );
 
   // ── Time left, paused while pointed at or focused ──
 
@@ -153,20 +150,30 @@
     lifetime.value > 0 ? (left.value / lifetime.value) * 100 : 0,
   );
 
+  const box = ref<HTMLElement | null>(null);
+
+  // Closed from the keyboard, the focus goes on to the next toast or the
+  // next control, not to the start of the page.
+  function close(): void {
+    keepFocusPast(box.value);
+    emit('close');
+  }
+
   function runAction(action: ToastAction): void {
     action.onClick?.();
-    emit('close');
+    close();
   }
 </script>
 
 <template>
   <div
+    ref="box"
     class="c-toast"
     :class="[
       `c-toast--${type}`,
       { 'c-toast--line': !description && !meta && !actions?.length },
     ]"
-    :role="type === 'error' ? 'alert' : undefined"
+    :role="type === 'error' || type === 'warning' ? 'alert' : undefined"
     @pointerenter="hovered = true"
     @pointerleave="hovered = false"
     @focusin="focused = true"
@@ -178,9 +185,9 @@
       size="inherit"
     />
     <CIcon
-      v-else
+      v-else-if="shownIcon"
       class="c-toast__icon"
-      :name="ICONS[type]"
+      :name="shownIcon"
     />
 
     <div class="c-toast__body">
@@ -203,21 +210,6 @@
       >
         {{ meta }}
       </div>
-      <div
-        v-if="actions?.length"
-        class="c-toast__actions"
-      >
-        <CButton
-          v-for="(action, index) in actions.slice(0, 2)"
-          :key="index"
-          size="sm"
-          :variant="
-            index === Math.min(actions.length, 2) - 1 ? 'secondary' : 'ghost'
-          "
-          @click="runAction(action)"
-          >{{ action.label }}</CButton
-        >
-      </div>
     </div>
 
     <CButton
@@ -227,8 +219,25 @@
       size="sm"
       icon="x"
       :label="closeLabel"
-      @click="emit('close')"
+      @click="close"
     />
+
+    <!-- A row of its own: the last button ends under the × icon. -->
+    <div
+      v-if="actions?.length"
+      class="c-toast__actions"
+    >
+      <CButton
+        v-for="(action, index) in actions.slice(0, 2)"
+        :key="index"
+        size="sm"
+        :variant="
+          index === Math.min(actions.length, 2) - 1 ? 'secondary' : 'ghost'
+        "
+        @click="runAction(action)"
+        >{{ action.label }}</CButton
+      >
+    </div>
 
     <CProgress
       v-if="progress !== undefined"
@@ -255,7 +264,8 @@
   .c-toast {
     position: relative;
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 0 12px;
     align-items: flex-start;
     box-sizing: border-box;
     width: 100%;
@@ -299,6 +309,10 @@
     --_tone: var(--toast-warning);
   }
 
+  .c-toast--primary {
+    --_tone: var(--toast-primary);
+  }
+
   .c-toast--error {
     --_tone: var(--toast-error);
   }
@@ -327,9 +341,12 @@
 
   .c-toast__actions {
     display: flex;
+    flex-basis: 100%;
     gap: 8px;
     justify-content: flex-end;
+    /* The last button ends where the × icon does, not its button. */
     margin-top: 10px;
+    margin-right: var(--toast-close-inset);
   }
 
   .c-toast__close {

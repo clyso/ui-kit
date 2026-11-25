@@ -1,6 +1,10 @@
 <script setup lang="ts">
   import { onBeforeUnmount, onMounted, ref } from 'vue';
-  import { removeToast, toasts } from '../../composables/toastStore';
+  import {
+    removeToast,
+    toasts,
+    type ToastEntry,
+  } from '../../composables/toastStore';
   import CToast from './CToast.vue';
 
   // The stack hangs 12 px under the page's header while the header is in
@@ -22,6 +26,15 @@
 
   function schedule(): void {
     frame ||= requestAnimationFrame(place);
+  }
+
+  // What a toast takes as props: not its id, key or close callback.
+  function propsOf(
+    toast: ToastEntry,
+  ): Omit<ToastEntry, 'id' | 'key' | 'onClose'> {
+    const { id: _id, key: _key, onClose: _onClose, ...rest } = toast;
+
+    return rest;
   }
 
   onMounted(() => {
@@ -53,7 +66,7 @@
       <CToast
         v-for="toast in toasts"
         :key="toast.id"
-        v-bind="{ ...toast, id: undefined, onClose: undefined }"
+        v-bind="propsOf(toast)"
         @close="removeToast(toast.id)"
       />
     </TransitionGroup>

@@ -2,7 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { toasts } from '../../../composables/toastStore';
-import { useToast } from '../../../composables/useToast';
+import { configureToasts, useToast } from '../../../composables/useToast';
+import CIcon from '../../CIcon/CIcon.vue';
 import CToast from '../CToast.vue';
 
 beforeEach(() => {
@@ -119,6 +120,21 @@ describe('CToast', () => {
 });
 
 describe('useToast', () => {
+  it('lets an error stay when newer short toasts overflow the stack', () => {
+    const toast = useToast();
+
+    toast.error('Couldn’t reach the endpoint');
+
+    for (let i = 1; i <= 6; i += 1) {
+      toast.success(`Saved ${i}`);
+    }
+
+    expect(toasts).toHaveLength(5);
+    expect(toasts.map((entry) => entry.title)).toContain(
+      'Couldn’t reach the endpoint',
+    );
+  });
+
   it('stacks the newest on top, five at most, and calls onClose', async () => {
     const toast = useToast();
     const onClose = vi.fn();
@@ -184,5 +200,58 @@ describe('useToast', () => {
 
     expect(document.body.querySelectorAll('.c-toast-region')).toHaveLength(1);
     expect(document.body.querySelectorAll('.c-toast')).toHaveLength(2);
+  });
+
+  it('rings a bell for primary, takes another icon, or none', () => {
+    const icon = (props: Record<string, unknown>) =>
+      mount(CToast, {
+        props: { title: 'Version 2.4 is out', ...props },
+      }).findComponent<typeof CIcon>('.c-toast__icon');
+
+    expect(icon({ type: 'primary' }).props('name')).toBe('bell');
+    expect(icon({ type: 'primary', icon: 'star' }).props('name')).toBe('star');
+    expect(icon({ type: 'primary', icon: false }).exists()).toBe(false);
+    expect(icon({ type: 'error' }).props('name')).toBe('x-circle');
+  });
+
+  it('shows a message with the same key once, afresh', () => {
+    const toast = useToast();
+
+    toast.success({ key: 'saved', title: 'Settings saved' });
+    toast.info('Replication resumed');
+    toast.success({ key: 'saved', title: 'Settings saved' });
+
+    expect(toasts.map((each) => each.title)).toEqual([
+      'Settings saved',
+      'Replication resumed',
+    ]);
+  });
+
+  it('keeps to the limit set for the app, and a phone’s', () => {
+    const toast = useToast();
+
+    configureToasts({ max: 2 });
+    ['a', 'b', 'c'].forEach((title) => toast.info(title));
+    expect(toasts).toHaveLength(2);
+
+    toast.closeAll();
+    configureToasts({ max: 5 });
+
+    // jsdom has no matchMedia: a phone's width, for this test.
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('767'),
+    }));
+
+    ['a', 'b', 'c', 'd'].forEach((title) => toast.info(title));
+    expect(toasts).toHaveLength(3);
+    vi.unstubAllGlobals();
+  });
+
+  it('reads a warning out at once, as an error', () => {
+    const warning = mount(CToast, {
+      props: { type: 'warning', title: 'Quota at 90%' },
+    });
+
+    expect(warning.attributes('role')).toBe('alert');
   });
 });

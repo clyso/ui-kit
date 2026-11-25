@@ -125,6 +125,8 @@
      under it does the framing. On a phone the layout sticks it and gives it
      the page's ground and a hairline. */
   --header-h: 56px;
+  /* The × icon's inset in its button: the action buttons end at the icon. */
+  --toast-close-inset: calc((var(--btn-h-sm) - var(--btn-icon-sm)) / 2);
   --toast-top: calc(var(--header-h) + 12px);
   --header-pad-x: var(--space-6);
   --header-gap: var(--space-4);
@@ -612,6 +614,7 @@
   --toast-meta-fg: var(--fg-3);
   --toast-success: var(--success);
   --toast-warning: var(--warning);
+  --toast-primary: var(--accent);
   --stat-bg: linear-gradient(180deg, #ffffff, #fcfcfd);
   --stat-frame: var(--bw-hair) solid var(--border);
   --stat-radius: var(--radius-md);

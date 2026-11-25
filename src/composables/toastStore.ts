@@ -8,6 +8,34 @@ export interface ToastEntry extends ToastOptions {
   loading: boolean;
 }
 
+/** How long a toast stays by default, in ms. */
+export const DEFAULT_TOAST_DURATION = 8000;
+
+/**
+ * How long a toast stays, in ms; 0 until it is closed. One rule for the
+ * toast's own timer and for which toast gives way when there are too many:
+ * an error, one with actions, one still working or with progress stays.
+ */
+export function toastLifetime(toast: {
+  type?: ToastType;
+  loading?: boolean;
+  progress?: number;
+  duration?: number;
+  actions?: unknown[];
+}): number {
+  if (toast.loading || toast.progress !== undefined) {
+    return 0;
+  }
+
+  if (toast.duration !== undefined) {
+    return Math.max(0, toast.duration);
+  }
+
+  return toast.type === 'error' || toast.actions?.length
+    ? 0
+    : DEFAULT_TOAST_DURATION;
+}
+
 /** The toasts on screen, newest first. One list for the whole page. */
 export const toasts = shallowReactive<ToastEntry[]>([]);
 

@@ -1,9 +1,23 @@
 import type { VNodeChild } from 'vue';
+import type { IconName } from '../icons/registry';
 
-export const TOAST_TYPES = ['info', 'success', 'warning', 'error'] as const;
+export const TOAST_TYPES = [
+  'info',
+  'success',
+  'warning',
+  'error',
+  'primary',
+] as const;
 
-/** The alert intents a toast takes: what happened to the action. */
+/**
+ * What happened to the action: the four alert intents, and `primary` for
+ * news in the product's own colour that is none of them ("A new version is
+ * out").
+ */
 export type ToastType = (typeof TOAST_TYPES)[number];
+
+/** The four statuses, shared by alerts, toasts, results and notifications. */
+export type ToastStatus = Exclude<ToastType, 'primary'>;
 
 /** A button on a toast. Pressing it closes the toast. */
 export interface ToastAction {
@@ -17,6 +31,12 @@ export interface ToastAction {
 export interface ToastOptions {
   /** What happened, in a few words: "Bucket deleted". */
   title: string;
+
+  /**
+   * Names the message: a toast with the key of one still on screen takes
+   * its place, so "Settings saved" twice is one toast, shown afresh.
+   */
+  key?: string | number;
 
   /** The detail: what it was, what to do next. A render function for markup. */
   description?: string | (() => VNodeChild);
@@ -41,6 +61,12 @@ export interface ToastOptions {
    * moved with `update`. A toast with progress stays until it is done.
    */
   progress?: number;
+
+  /**
+   * The icon before the title, by name. Left out, the type's own (a bell
+   * for `primary`); `false` shows none.
+   */
+  icon?: IconName | false;
 
   /** The close button. */
   closable?: boolean;

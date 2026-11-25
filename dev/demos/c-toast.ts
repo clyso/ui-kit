@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cToastDemo: ComponentDemo = {
   name: 'CToast',
   summary:
-    'Confirms what the user just did, top right under the header. Shown from code with `useToast()` — from a page or a store, with nothing to place in the app — as Ant’s `notification`, naive-ui’s `useNotification` and Element’s `ElNotification` do. `CToast` is the toast itself, for a page that draws one in place.',
+    'Confirms what the user just did, top right under the header. Show it from code with `useToast()` — from a page or a store, with nothing to place in the app: `toast.success(…)`, `error`, `warning`, `info`, `primary`, `loading`. `CToast` is the toast itself, for a page that draws one in place.',
   component: CToast,
   playgroundProps: {
     type: 'success',
@@ -20,14 +20,14 @@ export const cToastDemo: ComponentDemo = {
     {
       title: 'From code',
       description:
-        '`toast.success`, `error`, `warning`, `info` take a title, or the options: `description` (a render function for markup), `meta`, `actions`, `duration`, `closable`, `onClose`. 8 s on screen, the time left drawn along the bottom; pointing at it or focusing it pauses it. An error and a toast with actions stay until closed. `toast.loading` shows a spinner and no timer; the handle it returns turns it into the result with `update`. With `progress` (0–100) a bar runs along its foot — the same `CProgress` as everywhere — and `update` moves it. Newest on top, 12 px apart, five at most; on a phone, full width. Over an open modal or drawer they show and can be pressed too.',
+        '`toast.success`, `error`, `warning`, `info`, `primary` take a title, or the options: `description` (a render function for markup), `meta`, `actions`, `duration`, `icon`, `closable`, `onClose`. A `key` makes the same message one toast: calling it again replaces it, shown afresh. A toast stays 8 s (`duration`; `0` keeps it); pointing at it or focusing it pauses the time. An error and a toast with actions stay until closed. `toast.loading` shows a spinner and no timer; the handle it returns turns it into the result with `update`. With `progress` (0–100) a bar runs along its foot — the same `CProgress` as everywhere — and `update` moves it. At most five show at once, three on a phone (`configureToasts({ max, maxOnPhone })` changes it), newest on top; they work over an open modal or drawer too. An error or a warning is read out at once, the rest in turn.',
       items: [],
       live: { component: ToastCalls, source: toastCallsSource },
     },
     {
-      title: 'The four types',
+      title: 'The types',
       description:
-        'The alert intents for what happened to an action. At most two actions, right-aligned: the last is the main one (secondary), the other plain.',
+        '`success`, `error`, `warning` and `info` for what happened to an action; `primary` for news in the product’s colour that is none of them, with a bell. `icon` puts another icon, `false` none. At most two actions, right-aligned: the last is the main one (secondary), the other plain.',
       items: [
         {
           props: {
@@ -43,7 +43,7 @@ export const cToastDemo: ComponentDemo = {
             type: 'error',
             title: 'Couldn’t reach the endpoint',
             description: 'rgw.frankfurt.example.io timed out after 30 s.',
-            actions: [{ label: 'Dismiss' }, { label: 'Retry' }],
+            actions: [{ label: 'Ignore' }, { label: 'Retry' }],
           },
         },
         {
@@ -62,12 +62,27 @@ export const cToastDemo: ComponentDemo = {
             loading: true,
           },
         },
+        {
+          props: {
+            type: 'primary',
+            title: 'Version 2.4 is out',
+            description: 'Replication now resumes where it stopped.',
+            duration: 0,
+          },
+        },
+        {
+          props: {
+            type: 'primary',
+            title: 'Maintenance window starts at 22:00',
+            icon: false,
+            duration: 0,
+          },
+        },
       ],
     },
     {
       title: 'One line',
-      description:
-        'A title alone still makes a toast: it keeps a minimum height of 56 px, the line, the icon and the × in its middle. The room in a toast does not follow the density, since it is a message, not a row.',
+      description: 'A `title` alone is enough for a short confirmation.',
       items: [
         {
           props: { type: 'success', title: 'Settings saved', duration: 0 },
