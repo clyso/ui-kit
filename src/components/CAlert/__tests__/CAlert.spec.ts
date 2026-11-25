@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import CIcon from '../../CIcon/CIcon.vue';
 import CAlert from '../CAlert.vue';
 
 describe('CAlert', () => {
@@ -23,7 +24,7 @@ describe('CAlert', () => {
 
   it('shows only the parts it is given', () => {
     const wrapper = mount(CAlert, {
-      props: { showIcon: false },
+      props: { icon: false },
       slots: { default: 'Writes are failing.' },
     });
 
@@ -60,6 +61,28 @@ describe('CAlert', () => {
     expect(wrapper.find('.c-alert').exists()).toBe(false);
   });
 
+  it('hands the focus on to the next control when closed', async () => {
+    const host = document.createElement('div');
+
+    document.body.append(host);
+    const after = document.createElement('button');
+
+    document.body.append(after);
+    const wrapper = mount(CAlert, {
+      props: { title: 'Saved', closable: true },
+      global: { stubs: { transition: false } },
+      attachTo: host,
+    });
+    const button = wrapper.get<HTMLButtonElement>('.c-alert__close');
+
+    button.element.focus();
+    await button.trigger('click');
+
+    expect(document.activeElement).toBe(after);
+    wrapper.unmount();
+    after.remove();
+  });
+
   it('has no close button unless closable', () => {
     const wrapper = mount(CAlert, { props: { title: 'Saved' } });
 
@@ -93,5 +116,16 @@ describe('CAlert', () => {
     expect(alert.attributes('data-testid')).toBe('saved');
     expect(wrapper.get('.c-collapse-transition').classes()).toContain('spaced');
     expect(alert.classes()).not.toContain('spaced');
+  });
+
+  it('rings a bell for primary, takes another icon, or none', () => {
+    const icon = (props: Record<string, unknown>) =>
+      mount(CAlert, {
+        props: { title: 'Version 2.4 is out', ...props },
+      }).findComponent<typeof CIcon>('.c-alert__icon');
+
+    expect(icon({ type: 'primary' }).props('name')).toBe('bell');
+    expect(icon({ type: 'error', icon: 'lock' }).props('name')).toBe('lock');
+    expect(icon({ icon: false }).exists()).toBe(false);
   });
 });

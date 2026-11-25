@@ -3,6 +3,10 @@ import AlertActions from './live/AlertActions.vue';
 import alertActionsSource from './live/AlertActions.vue?raw';
 import AlertInCard from './live/AlertInCard.vue';
 import alertInCardSource from './live/AlertInCard.vue?raw';
+import AlertCustom from './live/AlertCustom.vue';
+import alertCustomSource from './live/AlertCustom.vue?raw';
+import AlertDetails from './live/AlertDetails.vue';
+import alertDetailsSource from './live/AlertDetails.vue?raw';
 import AlertTypes from './live/AlertTypes.vue';
 import alertTypesSource from './live/AlertTypes.vue?raw';
 import type { ComponentDemo } from '../types';
@@ -10,7 +14,7 @@ import type { ComponentDemo } from '../types';
 export const cAlertDemo: ComponentDemo = {
   name: 'CAlert',
   summary:
-    'A message in the flow of the page about the page or a section of it: it stays until the state changes or the user closes it. A tint and a straight stripe on the left. Use few: plain information is grey text, and a confirmation of what the user just did is a toast.',
+    'A message in the flow of the page about the page or a section of it: it stays until the state changes or the user closes it. Use few: plain information is ordinary text, and a confirmation of what the user just did is a `CToast`.',
   component: CAlert,
   children: 'Production is 86% full and will fill up in about 9 days.',
   playgroundStyle: 'width: min(520px, 100%)',
@@ -19,23 +23,37 @@ export const cAlertDemo: ComponentDemo = {
     {
       title: 'Types',
       description:
-        'Least urgent first; pick the lowest one that is true. `neutral` for something off on purpose, `info` for context, `success` for a result the user waited for, `warning` for something degraded or that can’t run here, `error` for something that failed. A warning and an error are announced to screen readers as they appear.',
+        'Least urgent first; pick the lowest one that is true. `neutral` for something off on purpose, `primary` for news in the product’s colour, `info` for context, `success` for a result the user waited for, `warning` for something degraded or that can’t run here, `error` for something that failed. A warning and an error are announced to screen readers as they appear.',
       items: [],
       live: { component: AlertTypes, source: alertTypesSource },
     },
     {
       title: 'Actions, and closing',
       description:
-        'Small buttons in `#actions`, under the text. `closable` adds a close button: the alert folds away and emits `close`. `v-model:show` brings it back when there is news.',
+        'Small buttons in `#actions`, under the text: `size="sm"`, `tertiary` for the main one and `ghost` for the other, so they take no accent colour from the alert’s. `closable` adds a close button: the alert folds away and emits `close`. `v-model:show` brings it back when there is news. Space alerts with a margin on the alert (its `class`), not a `gap` on the list: the margin folds away with it.',
       items: [],
       live: { component: AlertActions, source: alertActionsSource },
     },
     {
       title: 'Where something failed',
       description:
-        'An error goes inside the card whose content failed, so the rest of the page keeps working. A title alone is an alert.',
+        'Put an error inside the card whose content failed, so the rest of the page keeps working. A `title` alone is enough; a Retry goes in `#actions`.',
       items: [],
       live: { component: AlertInCard, source: alertInCardSource },
+    },
+    {
+      title: 'An icon and a title of its own',
+      description:
+        '`icon` puts another icon by name; `:icon="false"` drops it, for an alert that frames content of its own. The `#title` slot takes markup: a name as a link.',
+      items: [],
+      live: { component: AlertCustom, source: alertCustomSource },
+    },
+    {
+      title: 'Details on demand',
+      description:
+        'For a cause too long to show at once: the details in a `CCollapseTransition`, and under them a `link` button with `disclosure`. Its chevron turns as it opens, and it stays last, under the details, to hide them again.',
+      items: [],
+      live: { component: AlertDetails, source: alertDetailsSource },
     },
   ],
 };

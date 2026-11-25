@@ -12,6 +12,13 @@
     </CAlert>
 
     <CAlert
+      type="primary"
+      title="Version 2.4 is out"
+    >
+      Replication now resumes where it stopped after a restart.
+    </CAlert>
+
+    <CAlert
       type="info"
       title="Read-only mode"
     >

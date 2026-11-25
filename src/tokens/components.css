@@ -265,6 +265,10 @@
      the palette in the component. */
   --alert-radius: var(--radius-md);
   --alert-stripe-width: 3px;
+  /* Not set: the title takes the alert's own text colour. */
+  --alert-neutral-title: initial;
+  --alert-info-title: initial;
+  --alert-success-title: initial;
 
   /* ── Select ── the list shares the dropdown's frame and row height. */
   --select-tick: 14px;
@@ -1250,6 +1254,11 @@
   --alert-neutral-bg: var(--bg-deep);
   --alert-neutral-stripe: var(--fg-3);
   --alert-neutral-icon: var(--fg-2);
+  --alert-primary-bg: var(--lag-good-tint);
+  --alert-primary-stripe: var(--clyso-lime);
+  --alert-primary-icon: var(--accent);
+  --alert-primary-border: initial;
+  --alert-primary-title: initial;
   --alert-info-bg: var(--info-tint);
   --alert-info-stripe: var(--info);
   --alert-info-icon: var(--info);
@@ -1893,6 +1902,7 @@ body.color-scheme-hc,
   --alert-info-border: var(--bw-base) solid #ffffff;
   --alert-success-border: var(--bw-base) solid #ffffff;
   --alert-warning-border: var(--bw-base) solid var(--accent);
+  --alert-primary-border: var(--bw-base) solid var(--accent);
   --alert-warning-title: var(--accent);
   --alert-error-border: var(--bw-heavy) double var(--accent);
   --alert-error-title: var(--accent);

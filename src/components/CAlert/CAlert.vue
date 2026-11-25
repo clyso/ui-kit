@@ -1,6 +1,8 @@
 <script setup lang="ts">
-  import { computed, useAttrs, useSlots } from 'vue';
+  import { computed, ref, useAttrs, useSlots } from 'vue';
+  import { keepFocusPast } from '../../helpers/focus';
   import { hasContent } from '../../helpers/slots';
+  import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
   import type { AlertType } from '../../types/alert';
   import CButton from '../CButton/CButton.vue';
@@ -16,16 +18,22 @@
      * `neutral` states a fact that is no problem: something paused on
      * purpose. `info` is context the user may ignore, `success` a result
      * they waited for, `warning` something degraded or that can't run here,
-     * `error` something that failed. Plain information is grey text, not an
-     * alert: when every hint is a box, the boxes stop being read.
+     * `error` something that failed. `primary` is news in the product's
+     * own colour that is none of these: a new version, a feature to try.
+     * Plain information is grey text, not an alert: when every hint is a
+     * box, the boxes stop being read.
      */
     type?: AlertType;
 
     /** What happened, in one line. Often the whole alert. */
     title?: string;
 
-    /** The type's icon before the text. Off where the alert is a frame for content of its own. */
-    showIcon?: boolean;
+    /**
+     * The icon before the text, by name. Left out, the type's own (a bell
+     * for `primary`); `false` shows none, where the alert is a frame for
+     * content of its own.
+     */
+    icon?: IconName | false;
 
     /**
      * A close button: the alert folds away and `close` is emitted. Bind
@@ -40,7 +48,7 @@
   const props = withDefaults(defineProps<Props>(), {
     type: 'info',
     title: undefined,
-    showIcon: true,
+    icon: undefined,
     closable: false,
     closeLabel: 'Dismiss',
   });
@@ -55,17 +63,19 @@
     default?: () => unknown;
     /** The title with markup of its own: a name in bold, a link. */
     title?: () => unknown;
-    /** Small buttons under the text: what to do about it. */
+    /** Small buttons under the text: what to do about it (`sm`, `tertiary` and `ghost`). */
     actions?: () => unknown;
   }>();
 
   const ICONS: Record<AlertType, IconName> = {
     neutral: 'info',
-    info: 'info',
-    success: 'check-circle',
-    warning: 'warning',
-    error: 'x-circle',
+    primary: 'bell',
+    ...STATUS_ICONS,
   };
+
+  const shownIcon = computed(() =>
+    props.icon === false ? undefined : (props.icon ?? ICONS[props.type]),
+  );
 
   const slots = useSlots();
 
@@ -92,7 +102,12 @@
     props.type === 'error' || props.type === 'warning' ? 'alert' : 'status',
   );
 
+  const box = ref<HTMLElement | null>(null);
+
+  // Closed from the keyboard, the focus goes on to the next control, not
+  // to the start of the page.
   function close(): void {
+    keepFocusPast(box.value);
     shown.value = false;
     emit('close');
   }
@@ -100,19 +115,21 @@
 
 <template>
   <CCollapseTransition
+    class="c-alert__fold"
     :show="shown"
     v-bind="outerAttrs()"
   >
     <div
       v-bind="innerAttrs()"
+      ref="box"
       class="c-alert"
       :class="`c-alert--${type}`"
       :role="role"
     >
       <CIcon
-        v-if="showIcon"
+        v-if="shownIcon"
         class="c-alert__icon"
-        :name="ICONS[type]"
+        :name="shownIcon"
       />
 
       <div class="c-alert__body">
@@ -154,6 +171,12 @@
 <style scoped>
   /* The stripe is a straight line drawn inside the box: as a border it
      would bend round the corners. */
+  /* In a grid or a flex row, wide content (a code block) scrolls inside
+     the alert rather than widening the page. */
+  .c-alert__fold {
+    min-width: 0;
+  }
+
   .c-alert {
     --icon-size: 18px;
     --icon-stroke: 1.5;
@@ -231,6 +254,14 @@
     --_icon: var(--alert-neutral-icon);
     --_border: var(--alert-neutral-border);
     --_title: var(--alert-neutral-title);
+  }
+
+  .c-alert--primary {
+    --_bg: var(--alert-primary-bg);
+    --_stripe: var(--alert-primary-stripe);
+    --_icon: var(--alert-primary-icon);
+    --_border: var(--alert-primary-border);
+    --_title: var(--alert-primary-title);
   }
 
   .c-alert--info {

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-  import { CAlert, CButton, CCard } from '../../../src';
+  import { ref } from 'vue';
+  import { CAlert, CButton, CCard, CLoading } from '../../../src';
+
+  const state = ref<'failed' | 'reading' | 'read'>('failed');
+
+  function retry(): void {
+    state.value = 'reading';
+    setTimeout(() => (state.value = 'read'), 1200);
+  }
 </script>
 
 <template>
@@ -8,18 +16,31 @@
     title="Usage by bucket"
     meta="last 7 days"
   >
-    <CAlert
-      type="error"
-      title="The usage could not be read: the cluster did not answer in 30 s."
+    <CLoading
+      :loading="state === 'reading'"
+      label="Reading the usage"
     >
-      <template #actions>
-        <CButton
-          size="sm"
-          icon="refresh"
-          >Retry</CButton
-        >
-      </template>
-    </CAlert>
+      <CAlert
+        v-if="state === 'read'"
+        type="success"
+        title="Usage read: 42 buckets, 18.4 TB in the last 7 days."
+      />
+      <CAlert
+        v-else
+        type="error"
+        title="The usage could not be read: the cluster did not answer in 30 s."
+      >
+        <template #actions>
+          <CButton
+            size="sm"
+            variant="tertiary"
+            icon="refresh"
+            @click="retry"
+            >Retry</CButton
+          >
+        </template>
+      </CAlert>
+    </CLoading>
   </CCard>
 </template>
 
