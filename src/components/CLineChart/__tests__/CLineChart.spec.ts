@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import CLineChart from '../CLineChart.vue';
 
 enableAutoUnmount(afterEach);
@@ -132,5 +132,79 @@ describe('CLineChart, a third look', () => {
         },
       }),
     ).not.toThrow();
+  });
+
+  it('warns in development when given more than three series', () => {
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mountChart({
+      series: ['a', 'b', 'c', 'd'].map((name) => ({
+        name,
+        data: [1, 2, 3, 4, 5],
+      })),
+    });
+
+    expect(wrapper.findAll('.c-line-chart__line')).toHaveLength(3);
+    expect(spy.mock.calls.flat().join(' ')).toContain(
+      'CLineChart: shows at most 3 series; 4 given.',
+    );
+    spy.mockRestore();
+  });
+
+  it('keeps the last reading inside the plot', () => {
+    const wrapper = mountChart();
+    const width = Number(wrapper.get('svg').attributes('width'));
+    const ends = wrapper
+      .findAll('.c-line-chart__line')
+      .map((line) =>
+        Number(line.attributes('d')?.match(/([\d.]+) [\d.]+$/)?.[1]),
+      );
+
+    // The dot (r 3.5 with its ring) at the last reading stays in the box.
+    for (const end of ends) {
+      expect(end + 4.25).toBeLessThanOrEqual(width);
+    }
+  });
+
+  it('draws a threshold across the plot, named and valued', () => {
+    const wrapper = mountChart({ threshold: 800, thresholdLabel: 'Link' });
+    const line = wrapper.get('.c-line-chart__threshold line');
+
+    expect(line.attributes('y1')).toBe(line.attributes('y2'));
+    expect(wrapper.get('.c-line-chart__threshold text').text()).toBe(
+      'Link · 800',
+    );
+    // The axis reaches the threshold above the highest reading (680).
+    expect(
+      wrapper.findAll('.c-line-chart__axis text').map((t) => t.text()),
+    ).toContain('800');
+  });
+
+  it('hides a series from its legend entry, keeping the others’ colours', async () => {
+    const wrapper = mountChart();
+    const entries = wrapper.findAll('.c-chart-head__item');
+
+    expect(entries[0].attributes('aria-pressed')).toBe('true');
+
+    await entries[0].trigger('click');
+
+    expect(wrapper.emitted('update:hidden')).toEqual([[['Frankfurt']]]);
+
+    const lines = wrapper.findAll('.c-line-chart__line');
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0].classes()).toContain('c-line-chart__line--s2');
+    expect(wrapper.find('.c-line-chart__area').exists()).toBe(false);
+    expect(
+      wrapper.findAll('.c-chart-head__item')[0].attributes('aria-pressed'),
+    ).toBe('false');
+  });
+
+  it('keeps the last series shown', async () => {
+    const wrapper = mountChart({ hidden: ['Frankfurt'] });
+
+    await wrapper.findAll('.c-chart-head__item')[1].trigger('click');
+
+    expect(wrapper.emitted('update:hidden')).toBeUndefined();
+    expect(wrapper.findAll('.c-line-chart__line')).toHaveLength(1);
   });
 });

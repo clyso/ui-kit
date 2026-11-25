@@ -1,7 +1,16 @@
 <script setup lang="ts">
   // A chart's header: its label (with the unit) and, for two series or
-  // more, the legend. The headline number belongs in a stat card above.
-  defineProps<{ title?: string; legend?: string[] }>();
+  // more, the legend. With `toggle` each legend entry is a button that
+  // hides or shows its series. The headline number belongs in a stat card
+  // above.
+  defineProps<{
+    title?: string;
+    legend?: string[];
+    toggle?: boolean;
+    hidden?: string[];
+  }>();
+
+  defineEmits<{ toggle: [name: string] }>();
 </script>
 
 <template>
@@ -18,10 +27,18 @@
       v-if="legend && legend.length > 1"
       class="c-chart-head__legend"
     >
-      <span
+      <component
+        :is="toggle ? 'button' : 'span'"
         v-for="(name, index) in legend"
         :key="name + index"
         class="c-chart-head__item"
+        :class="{
+          'c-chart-head__item--toggle': toggle,
+          'c-chart-head__item--off': hidden?.includes(name),
+        }"
+        :type="toggle ? 'button' : undefined"
+        :aria-pressed="toggle ? !hidden?.includes(name) : undefined"
+        @click="toggle && $emit('toggle', name)"
       >
         <span
           class="c-chart-key"
@@ -29,7 +46,7 @@
           aria-hidden="true"
         ></span>
         {{ name }}
-      </span>
+      </component>
     </span>
   </div>
 </template>
@@ -69,6 +86,26 @@
     display: inline-flex;
     gap: 6px;
     align-items: center;
+  }
+
+  /* A legend entry that hides its series: a plain button, the text as is. */
+  .c-chart-head__item--toggle {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .c-chart-head__item--toggle:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  .c-chart-head__item--off {
+    opacity: var(--chart-legend-off-opacity);
   }
 </style>
 

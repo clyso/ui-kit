@@ -2,7 +2,7 @@ import type { ChartLabels } from '../../types/chart';
 
 /** The charts' words in English, each replaced by a chart's `labels`. */
 export const CHART_LABELS: ChartLabels = {
-  loading: 'Loading chart',
+  loading: 'Loading',
   noReading: 'no reading',
   noData: 'no data',
   gaugeLimit: (percent) => `limit ${percent}`,

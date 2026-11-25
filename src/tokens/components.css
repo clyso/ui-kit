@@ -998,6 +998,9 @@
   --chart-dot-ring: var(--card-bg);
   --chart-head-gap: 14px;
   --chart-readout-head-opacity: 0.7;
+  --chart-threshold: var(--error);
+  --chart-threshold-fg: var(--error-ink);
+  --chart-legend-off-opacity: 0.45;
   --bars-label-fg: var(--fg-2);
   --bars-value-fg: var(--fg-1);
   --bars-radius: var(--radius-1);
@@ -2274,6 +2277,8 @@ body.color-scheme-hc,
   --chart-key-w: 3px;
   --chart-s3-dash: 6 4;
   --chart-s3-key-style: dashed;
+  --chart-threshold: var(--accent);
+  --chart-threshold-fg: var(--accent);
   --chart-area-opacity: 0;
   --chart-cross: #ffffff;
   --chart-dot-ring: #000000;

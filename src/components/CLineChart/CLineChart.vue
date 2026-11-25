@@ -1,8 +1,10 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+  import { computed, onBeforeUnmount, ref, useId, warn, watch } from 'vue';
+  import { usableLocale } from '../../helpers/locale';
   import type { ChartFormat, ChartLabels, LineSeries } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
   import ChartReadout from '../charts/ChartReadout.vue';
+  import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
   import { CHART_LABELS } from '../charts/labels';
   import { largest, niceRange, smallest, stepFormat } from '../charts/scale';
   import { useWidth } from '../charts/useWidth';
@@ -10,7 +12,10 @@
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
 
   interface Props {
-    /** One to three lines, in a fixed colour order. More: one chart each. */
+    /**
+     * One to three lines, in a fixed colour order. More: one chart each —
+     * past the third, series are not drawn and a dev warning says so.
+     */
     series: LineSeries[];
 
     /** The x axis: one label per reading, as the reader knows the time ("14:00"). */
@@ -52,6 +57,15 @@
 
     /** Shown in the chart's place when no series has a reading. */
     emptyText?: string;
+
+    /**
+     * A limit drawn across the plot as a dashed line: a quota, a link's
+     * capacity, an alert level. In the series' unit.
+     */
+    threshold?: number;
+
+    /** Names the threshold beside its value at the line's end ("Quota"). */
+    thresholdLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -64,7 +78,19 @@
     labels: () => ({}),
     loading: false,
     emptyText: 'No data for this range',
+    threshold: undefined,
+    thresholdLabel: undefined,
   });
+
+  /**
+   * The names of the series hidden from the legend. With two series or
+   * more, a click on a legend entry hides or shows its series; the last
+   * one shown stays.
+   */
+  const hidden = defineModel<string[]>('hidden', { default: () => [] });
+
+  // A tag the browser does not take reads in its own language.
+  const lang = computed(() => usableLocale(props.locale));
 
   // The chart's own box, there while loading too: the plot is drawn at
   // its width.
@@ -73,6 +99,30 @@
   const readoutId = useId();
 
   const shown = computed(() => props.series.slice(0, 3));
+  // The series drawn: each keeps its place, so its colour stays.
+  const visible = computed(() =>
+    shown.value
+      .map((s, index) => ({ ...s, index }))
+      .filter((s) => !hidden.value.includes(s.name)),
+  );
+
+  function toggleSeries(name: string): void {
+    if (hidden.value.includes(name)) {
+      hidden.value = hidden.value.filter((each) => each !== name);
+    } else if (visible.value.length > 1) {
+      hidden.value = [...hidden.value, name];
+    }
+  }
+
+  watch(
+    () => props.series.length,
+    (given) => {
+      if (given > 3) {
+        warn(`CLineChart: shows at most 3 series; ${given} given.`);
+      }
+    },
+    { immediate: true },
+  );
   const count = computed(() =>
     Math.max(props.xLabels.length, ...shown.value.map((s) => s.data.length), 0),
   );
@@ -88,12 +138,13 @@
   // From 0, or below it for negative readings, to a round number over the
   // highest (or `max`).
   const ticks = computed(() => {
-    const values = shown.value.flatMap((s) => s.data);
-
-    const highest = largest(values);
+    const values = visible.value.flatMap((s) => s.data);
+    // The threshold stays in view, above or below the readings.
+    const limit = props.threshold;
+    const highest = Math.max(largest(values), limit ?? -Infinity);
 
     return niceRange(
-      smallest(values),
+      Math.min(smallest(values), limit ?? Infinity),
       props.max !== undefined && props.max > highest ? props.max : highest,
     );
   });
@@ -107,7 +158,7 @@
   // Three significant digits: a 1.25M gridline reads 1.25M, not 1.3M.
   const compact = computed(
     () =>
-      new Intl.NumberFormat(props.locale, {
+      new Intl.NumberFormat(lang.value, {
         notation: 'compact',
         maximumSignificantDigits: 3,
       }),
@@ -118,7 +169,7 @@
     }
 
     const step = ticks.value[1] - ticks.value[0];
-    const plain = stepFormat(step, 0, props.locale);
+    const plain = stepFormat(step, 0, lang.value);
 
     return Math.max(...ticks.value.map(Math.abs)) >= 1e6
       ? (value: number) => compact.value.format(value)
@@ -131,7 +182,7 @@
       return props.format;
     }
 
-    const base = stepFormat(ticks.value[1] - ticks.value[0], 1, props.locale);
+    const base = stepFormat(ticks.value[1] - ticks.value[0], 1, lang.value);
 
     return (value: number) => {
       const size = Math.abs(value);
@@ -139,7 +190,7 @@
       if (size > 0 && size < 1) {
         const places = Math.min(10, 1 - Math.floor(Math.log10(size)));
 
-        return new Intl.NumberFormat(props.locale, {
+        return new Intl.NumberFormat(lang.value, {
           maximumFractionDigits: places,
         }).format(value);
       }
@@ -149,7 +200,8 @@
   });
 
   // Room for the widest y label on the left (mono, 10px: about 6px a
-  // character), the x labels below, half a line's width on top.
+  // character), the x labels below, half a line's width on top; on the
+  // right, room for the last reading's dot and its ring.
   const PAD = computed(() => ({
     left: Math.max(
       28,
@@ -158,15 +210,20 @@
           6.2,
       ) + 12,
     ),
+    right: 6,
     top: 10,
     bottom: 26,
   }));
+  // The run from the first reading to the last.
+  const plotWidth = computed(
+    () => width.value - PAD.value.left - PAD.value.right,
+  );
 
   const x = (index: number) =>
     PAD.value.left +
     (count.value > 1
-      ? (index / (count.value - 1)) * (width.value - PAD.value.left)
-      : (width.value - PAD.value.left) / 2);
+      ? (index / (count.value - 1)) * plotWidth.value
+      : plotWidth.value / 2);
   const y = (value: number) => {
     const bottom = plotHeight.value - PAD.value.bottom;
     const span = high.value - low.value || 1;
@@ -204,9 +261,10 @@
     );
   }
 
-  // The area under series 1, closed down to the axis run by run.
+  // The area under series 1, closed down to the axis run by run; none
+  // while series 1 is hidden.
   const area = computed(() => {
-    const data = shown.value[0]?.data ?? [];
+    const data = visible.value[0]?.index === 0 ? visible.value[0].data : [];
     const base = zero.value.toFixed(1);
     const runs: string[] = [];
     let run: number[] = [];
@@ -265,7 +323,7 @@
     // The first label starts at its point and the next is centred on its
     // own: they need a width and a half between them.
     const room = Math.max(96, labelWidth * 1.5 + 12);
-    const gap = (width.value - PAD.value.left) / (n - 1);
+    const gap = plotWidth.value / (n - 1);
     const every =
       [1, 2, 3, 6, 12, 24, 48, 96].find((step) => step * gap >= room) ??
       Math.ceil(room / gap);
@@ -276,15 +334,28 @@
     }
 
     // The last reading is labelled, in place of a label too close to it.
+    // The last label ends at its point: beside the first, which starts at
+    // its own, the two need two widths; beside a centred one, a width and a
+    // half.
+    const roomBefore = (pick: number) =>
+      (pick === 0 ? labelWidth * 2 : labelWidth * 1.5) + 12;
+
     if (picks[picks.length - 1] !== n - 1) {
       if (
-        (n - 1 - picks[picks.length - 1]) * gap < labelWidth * 1.5 + 12 &&
-        picks.length > 1
+        picks.length > 1 &&
+        (n - 1 - picks[picks.length - 1]) * gap <
+          roomBefore(picks[picks.length - 1])
       ) {
         picks.pop();
       }
 
-      picks.push(n - 1);
+      // Too narrow for the first and the last side by side: the first only.
+      if (
+        (n - 1 - picks[picks.length - 1]) * gap >=
+        roomBefore(picks[picks.length - 1])
+      ) {
+        picks.push(n - 1);
+      }
     }
 
     return picks;
@@ -303,7 +374,7 @@
       return props.summary;
     }
 
-    const parts = shown.value.map((s) => {
+    const parts = visible.value.map((s) => {
       const values = s.data.filter(finite);
 
       return values.length
@@ -335,7 +406,7 @@
   function nearest(event: PointerEvent): number {
     const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
     const px = ((event.clientX - rect.left) / rect.width) * width.value;
-    const span = width.value - PAD.value.left;
+    const span = plotWidth.value;
     const step = count.value > 1 ? span / (count.value - 1) : span;
 
     return Math.min(
@@ -421,9 +492,9 @@
       return null;
     }
 
-    const points = shown.value.map((s, i) => ({
+    const points = visible.value.map((s) => ({
       name: s.name,
-      series: i + 1,
+      series: s.index + 1,
       value: finite(s.data[index]) ? (s.data[index] as number) : null,
     }));
     const values = points
@@ -493,6 +564,9 @@
     <ChartHead
       :title="title"
       :legend="shown.map((s) => s.name)"
+      toggle
+      :hidden="hidden"
+      @toggle="toggleSeries"
     />
 
     <CSkeleton
@@ -506,6 +580,7 @@
       class="c-line-chart__empty"
       :style="{ minHeight: `${plotHeight}px` }"
       size="sm"
+      icon="activity"
       :title="emptyText"
     />
 
@@ -569,20 +644,42 @@
           class="c-line-chart__area"
           :d="area"
         />
+        <g
+          v-if="threshold !== undefined"
+          class="c-line-chart__threshold"
+        >
+          <line
+            :x1="PAD.left"
+            :x2="PAD.left + plotWidth"
+            :y1="y(threshold)"
+            :y2="y(threshold)"
+          />
+          <text
+            :x="PAD.left + plotWidth"
+            :y="y(threshold) - 5"
+            text-anchor="end"
+          >
+            {{
+              thresholdLabel
+                ? `${thresholdLabel} · ${valueFormat(threshold)}`
+                : valueFormat(threshold)
+            }}
+          </text>
+        </g>
         <template
-          v-for="(s, index) in shown"
-          :key="index"
+          v-for="s in visible"
+          :key="s.index"
         >
           <path
             class="c-line-chart__line"
-            :class="`c-line-chart__line--s${index + 1}`"
+            :class="`c-line-chart__line--s${s.index + 1}`"
             :d="path(s.data)"
           />
           <circle
             v-for="at in singles(s.data)"
             :key="`p${at}`"
             class="c-line-chart__point"
-            :class="`c-line-chart__dot--s${index + 1}`"
+            :class="`c-line-chart__dot--s${s.index + 1}`"
             :cx="x(at)"
             :cy="y(s.data[at] as number)"
             r="2.5"
@@ -621,7 +718,7 @@
         :width="width"
         :height="plotHeight"
       >
-        <span class="c-chart-readout__head">{{ readout.label }}</span>
+        <ChartReadoutHead>{{ readout.label }}</ChartReadoutHead>
         <span
           v-for="point in readout.points"
           :key="point.series"
@@ -703,6 +800,19 @@
     fill: var(--chart-series-1);
     stroke: none;
     opacity: var(--chart-area-opacity);
+  }
+
+  /* A limit across the plot: dashed, its value at the end. */
+  .c-line-chart__threshold line {
+    stroke: var(--chart-threshold);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+
+  .c-line-chart__threshold text {
+    font-family: var(--font-mono);
+    font-size: var(--fs-tiny);
+    fill: var(--chart-threshold-fg);
   }
 
   .c-line-chart__cross {

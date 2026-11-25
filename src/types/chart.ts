@@ -49,7 +49,7 @@ export type ChartFormat = (value: number) => string;
  * uses through `labels`. The functions build the screen-reader sentences.
  */
 export interface ChartLabels {
-  /** Read while the skeleton stands in: "Loading chart". */
+  /** Read while the skeleton stands in: "Loading". */
   loading: string;
   /** A point or cell with no value, in a readout: "no reading". */
   noReading: string;

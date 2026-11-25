@@ -68,3 +68,26 @@ export const REPLICATION: number[][] = Array.from({ length: 7 }, (_, d) =>
     return Math.round(level * (40 + ((d * 7 + h * 3) % 9) * 6));
   }),
 );
+
+/** Objects written per day over the last eight weeks, in millions. */
+export const WEEKS: number[][] = Array.from({ length: 8 }, (_, w) =>
+  Array.from({ length: 7 }, (_day, d) =>
+    d >= 5 ? (w + d) % 3 : 6 + ((w * 5 + d * 3) % 7) + (w === 5 ? 9 : 0),
+  ),
+);
+
+export const WEEK_LABELS = Array.from(
+  { length: 8 },
+  (_, w) => `Wk ${String(41 + w)}`,
+);
+
+/** Every bucket of the tenant, more than a chart shows. */
+export const ALL_BUCKETS: BarItem[] = [
+  ...BUCKET_SIZES,
+  { label: 'ml-datasets', value: 290 },
+  { label: 'archive-2025', value: 205 },
+  { label: 'cdn-assets', value: 96 },
+  { label: 'mail-backups', value: 51 },
+  { label: 'ci-artifacts', value: 38 },
+  { label: 'tmp-uploads', value: 0 },
+];

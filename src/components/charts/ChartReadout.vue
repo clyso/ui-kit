@@ -116,11 +116,6 @@
     box-shadow: var(--tooltip-shadow);
   }
 
-  .c-chart-readout__head {
-    font-size: var(--fs-2xs);
-    opacity: var(--chart-readout-head-opacity);
-  }
-
   .c-chart-readout__row {
     display: grid;
     grid-template-columns: 14px minmax(0, 1fr) auto;
