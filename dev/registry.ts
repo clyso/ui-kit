@@ -333,41 +333,10 @@ const GROUPS: { title: string; names: string[] }[] = [
  * Built lately and not yet looked over by the owner: a red dot in the menu,
  * so the newest work is not lost among the older yellow ones.
  */
-const NEW_TO_REVIEW = new Set<string>([
-  'CDialog',
-  'CLoading',
-  'CGreetingBanner',
-  'CCopyAs',
-  'CConfigSurface',
-  'CEmbedCard',
-  'CLedger',
-  'CLedgerEntry',
-  'CLedgerMention',
-  'CDiffView',
-  'CTerminal',
-  'CNotificationCenter',
-  'CShortcutOverlay',
-  'CTree',
-  'CLineChart',
-  'CBarChart',
-  'CStackedBar',
-  'CGauge',
-  'CHeatmap',
-]);
+const NEW_TO_REVIEW = new Set<string>([]);
 
 /** Built but not yet looked over by the owner: a yellow dot in the menu. */
-const TO_REVIEW = new Set([
-  'CLogViewer',
-  'CPopconfirm',
-  'CAlert',
-  'CModal',
-  'CCodeBlock',
-  'CResult',
-  'CDrawer',
-  'CToast',
-  'CProgress',
-  'CSparkline',
-]);
+const TO_REVIEW = new Set<string>([]);
 
 function item(name: string): MenuItem {
   const isNew = NEW_TO_REVIEW.has(name);
@@ -398,13 +367,6 @@ export const MENU: MenuGroup[] = GROUPS.map((group) => ({
 /** How many components have a page, of all planned. */
 export const PROGRESS = {
   done: MENU.flatMap((group) => group.items).filter((entry) => entry.hasDemo)
-    .length,
-  total: MENU.flatMap((group) => group.items).length,
-};
-
-// How many menu components the owner has looked over: no review dot.
-export const REVIEWED = {
-  done: MENU.flatMap((group) => group.items).filter((entry) => !entry.toReview)
     .length,
   total: MENU.flatMap((group) => group.items).length,
 };

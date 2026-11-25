@@ -91,8 +91,9 @@ export interface ComponentDemo {
   /** The element the playground's code shows the component inside. */
   playgroundWrap?: string;
   /**
-   * Two-way props the playground's code always binds, even at their
-   * default: `show` of a palette opened from a button.
+   * Two-way props the playground follows from the start and its code
+   * always binds, even at their default: `show` of a palette opened from a
+   * button, a tree's `checkedKeys` once a box is ticked.
    */
   playgroundModels?: string[];
   /**
@@ -101,6 +102,8 @@ export interface ComponentDemo {
    * switched on. Returns the value to put in, or `undefined` when it fits.
    */
   playgroundModelShape?: (props: Record<string, unknown>) => unknown;
+  /** Text props typed in a textarea while they are still empty (YAML). */
+  playgroundMultiline?: string[];
   /**
    * The control a wrapper is shown around, in its default slot: the input
    * inside a field.

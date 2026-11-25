@@ -170,7 +170,12 @@ export function buildSnippet({
 
         const variable = names[prop.name] ?? modelVariable(prop);
 
-        if (!(prop.name in names)) {
+        // A variable the demo's own script declares is not declared again.
+        const declared = new RegExp(`\\b(const|let) ${variable}\\b`).test(
+          script ?? '',
+        );
+
+        if (!(prop.name in names) && !declared) {
           refs.push(
             `const ${variable} = ref(${value === undefined ? '' : literal(value, 1)});`,
           );
@@ -229,8 +234,9 @@ export function buildSnippet({
     ...(refs.length
       ? [
           ...(script ? [''] : []),
-          "  import { ref } from 'vue';",
-          '',
+          ...(/import \{[^}]*\bref\b[^}]*\} from 'vue'/.test(script ?? '')
+            ? []
+            : ["  import { ref } from 'vue';", '']),
           ...refs.map((line) => `  ${line}`),
         ]
       : []),

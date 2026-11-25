@@ -155,8 +155,17 @@ function isFunction(prop: PropMeta): boolean {
   return prop.type.includes('=>') || FUNCTION_TYPES.has(prop.type.trim());
 }
 
+/** `2 | 3 | 4` -> `[2, 3, 4]`: a heading level, picked from a list. */
+export function numberValues(prop: PropMeta): number[] | undefined {
+  const members = membersOf(prop.type);
+
+  return members.every((part) => /^-?\d+(\.\d+)?$/.test(part))
+    ? members.map(Number)
+    : undefined;
+}
+
 export function controlKind(prop: PropMeta): ControlKind {
-  if (prop.values) {
+  if (prop.values || numberValues(prop)) {
     return 'select';
   }
 

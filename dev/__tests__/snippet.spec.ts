@@ -44,6 +44,20 @@ describe('playground code', () => {
     );
   });
 
+  it('declares nothing twice that the demo’s own script declares', () => {
+    const code = buildSnippet({
+      name: 'CSwitch',
+      props: API.CSwitch.props,
+      state: { ...defaultState('CSwitch'), modelValue: true },
+      models: ['modelValue'],
+      script: "import { ref } from 'vue';\n\nconst checked = ref(false);",
+    });
+
+    expect(code.match(/import \{ ref \}/g)).toHaveLength(1);
+    expect(code.match(/const checked/g)).toHaveLength(1);
+    expect(code).toContain('v-model="checked"');
+  });
+
   it('names a yes-or-no model `checked`', () => {
     expect(playground('CSwitch', { modelValue: true })).toBe(
       [

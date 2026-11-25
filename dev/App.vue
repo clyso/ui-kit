@@ -10,7 +10,6 @@
     CHeader,
     CLayout,
     CLogo,
-    CProgress,
     CResult,
     CSidebar,
     CThemePicker,
@@ -20,7 +19,7 @@
   } from '../src';
   import { GUIDES, GUIDE_PREFIX } from './guides';
   import { displayName } from './names';
-  import { DEMOS, MENU, REVIEWED } from './registry';
+  import { DEMOS, MENU } from './registry';
   import { navigate, route } from './router';
   import ComponentPage from './ui/ComponentPage.vue';
   import GuidePage from './ui/GuidePage.vue';
@@ -213,20 +212,6 @@
             />
           </template>
 
-          <template #head>
-            <div class="shell__progress">
-              <CProgress
-                size="xs"
-                :percentage="(REVIEWED.done / REVIEWED.total) * 100"
-                :aria-label="`${REVIEWED.done} of ${REVIEWED.total} components reviewed`"
-              />
-              <span
-                >{{ REVIEWED.done }} of {{ REVIEWED.total }} components
-                reviewed</span
-              >
-            </div>
-          </template>
-
           <template #item-end="{ item }">
             <CBadge
               v-if="review.has(item.key)"
@@ -312,14 +297,6 @@
 
   .shell__search .shell__kbd {
     margin-left: auto;
-  }
-
-  .shell__progress {
-    display: grid;
-    gap: 6px;
-    padding: var(--space-2) var(--space-3) var(--space-3);
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 
   .shell__main {

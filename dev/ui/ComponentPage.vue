@@ -201,12 +201,16 @@
   // the playground's state, so the panel follows a modal closed with Esc.
   // One the component keeps itself while unbound (the theme picker sets the
   // page's theme) is left unbound until the panel gives it a value, as the
-  // code then shows.
+  // code then shows; one in `playgroundModels` is followed from the start.
   const playgroundBindings = computed(() => {
     const unbound = twoWayProps(props.name).filter((name) => {
       const prop = api.value?.props.find((each) => each.name === name);
 
-      return !!prop && isUnbound(prop, state.value[name]);
+      return (
+        !!prop &&
+        !demo.value?.playgroundModels?.includes(name) &&
+        isUnbound(prop, state.value[name])
+      );
     });
     const listeners = Object.fromEntries(
       twoWayProps(props.name)
@@ -450,6 +454,7 @@
                   <PropsPanel
                     v-model="state"
                     :props="panelProps"
+                    :multiline="demo.playgroundMultiline"
                   />
                 </div>
               </CAccordionItem>

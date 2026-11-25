@@ -1,23 +1,39 @@
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, reactive, watchEffect } from 'vue';
   import {
     CField,
     CInput,
     CInputNumber,
     CSelect,
     CSwitch,
+    CTextarea,
     type SelectOption,
   } from '../../src';
-  import { controlKind, type PropMeta } from '../api';
+  import { controlKind, numberValues, type PropMeta } from '../api';
   import DevText from './DevText.vue';
 
-  const properties = defineProps<{ props: PropMeta[] }>();
+  const properties = defineProps<{
+    props: PropMeta[];
+    multiline?: string[];
+  }>();
 
   const editable = computed(() =>
     properties.props.filter((prop) => controlKind(prop) !== 'none'),
   );
 
   const state = defineModel<Record<string, unknown>>({ required: true });
+
+  // Text with a line break (code, YAML) gets a textarea, and keeps it while
+  // it is edited down to one line.
+  const multiline = reactive(new Set<string>(properties.multiline));
+
+  watchEffect(() => {
+    for (const [name, value] of Object.entries(state.value)) {
+      if (typeof value === 'string' && value.includes('\n')) {
+        multiline.add(name);
+      }
+    }
+  });
 
   function set(name: string, value: unknown): void {
     state.value = { ...state.value, [name]: value };
@@ -31,8 +47,12 @@
       : text;
   }
 
+  // A number's option keeps the number: `:level="4"`, not `level="4"`.
   function optionsOf(prop: PropMeta): SelectOption[] {
-    return (prop.values ?? []).map((value) => ({ value, label: value }));
+    return (prop.values ?? numberValues(prop) ?? []).map((value) => ({
+      value,
+      label: String(value),
+    }));
   }
 
   // `true`, `false` and `null` (not known) as the select's three options.
@@ -86,7 +106,7 @@
         v-if="controlKind(prop) === 'select'"
         size="sm"
         :options="optionsOf(prop)"
-        :model-value="(state[prop.name] as string | undefined) ?? null"
+        :model-value="(state[prop.name] as string | number | undefined) ?? null"
         @update:model-value="set(prop.name, $event ?? undefined)"
       />
 
@@ -115,6 +135,15 @@
             $event ?? (/\bnull\b/.test(prop.type) ? null : undefined),
           )
         "
+      />
+
+      <CTextarea
+        v-else-if="multiline.has(prop.name)"
+        mono
+        :rows="4"
+        :max-rows="12"
+        :model-value="String(state[prop.name] ?? '')"
+        @update:model-value="set(prop.name, $event)"
       />
 
       <CInput
