@@ -7,11 +7,19 @@
     ref,
     watch,
   } from 'vue';
-  import type { LogLevelFilter, LogLine } from '../../types/log';
+  import type {
+    LogLevelFilter,
+    LogLine,
+    LogViewerLabels,
+  } from '../../types/log';
+  import CResult from '../CResult/CResult.vue';
   import CButton from '../CButton/CButton.vue';
   import CInput from '../CInput/CInput.vue';
+  import MatchText from '../CSelect/MatchText.vue';
   import CSegmented from '../CSegmented/CSegmented.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
+  import CSpinner from '../CSpinner/CSpinner.vue';
+  import { LOG_VIEWER_LABELS } from './labels';
 
   interface Props {
     /** The lines, oldest first, as a log is written. */
@@ -46,7 +54,11 @@
      */
     wrap?: boolean;
 
-    /** Skeleton rows while the first lines load. */
+    /**
+     * Loading: skeleton rows while the first lines load; with lines shown,
+     * a spinner and "Loading…" in place of the count while more are
+     * fetched (older lines on `load-older`).
+     */
     loading?: boolean;
 
     /** How a `Date` or epoch-milliseconds time reads. Left out, `14:08:22.184` in local time. */
@@ -54,6 +66,9 @@
 
     /** Accessible name of the log. */
     label?: string;
+
+    /** The words the viewer says, for translation. */
+    labels?: Partial<LogViewerLabels>;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -66,7 +81,10 @@
     loading: false,
     format: undefined,
     label: 'Log',
+    labels: () => ({}),
   });
+
+  const text = computed(() => ({ ...LOG_VIEWER_LABELS, ...props.labels }));
 
   /**
    * Following the newest line: the view stays on it as lines arrive.
@@ -97,13 +115,12 @@
 
   // ── What is shown ──
 
-  const levels = [
-    { value: 'all' as const, label: 'all' },
-    { value: 'info' as const, label: 'info' },
-    { value: 'warn' as const, label: 'warn' },
-    { value: 'error' as const, label: 'error' },
-    { value: 'debug' as const, label: 'debug' },
-  ];
+  const levels = computed(() =>
+    (['all', 'info', 'warn', 'error', 'debug'] as const).map((value) => ({
+      value,
+      label: text.value[value],
+    })),
+  );
 
   const query = computed(() => search.value.trim().toLowerCase());
 
@@ -178,17 +195,11 @@
   }
 
   const countText = computed(() => {
-    if (props.loading && !props.lines.length) {
-      return 'Loading…';
-    }
-
     const all = props.total ?? props.lines.length;
-    const lines = (n: number): string =>
-      `${n.toLocaleString('en')} ${n === 1 ? 'line' : 'lines'}`;
 
     return !filtering.value
-      ? lines(all)
-      : `${shownCount.value.toLocaleString('en')} of ${lines(all)}`;
+      ? text.value.count(all)
+      : text.value.countFiltered(shownCount.value, all);
   });
 
   function pad(value: number, size = 2): string {
@@ -209,34 +220,6 @@
     }
 
     return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
-  }
-
-  /** The message cut round the matches, for <mark>. */
-  function pieces(text: string): { text: string; match: boolean }[] {
-    if (!query.value) {
-      return [{ text, match: false }];
-    }
-
-    const out: { text: string; match: boolean }[] = [];
-    const lower = text.toLowerCase();
-    let from = 0;
-    let at = lower.indexOf(query.value);
-
-    while (at !== -1) {
-      if (at > from) {
-        out.push({ text: text.slice(from, at), match: false });
-      }
-
-      out.push({ text: text.slice(at, at + query.value.length), match: true });
-      from = at + query.value.length;
-      at = lower.indexOf(query.value, from);
-    }
-
-    if (from < text.length) {
-      out.push({ text: text.slice(from), match: false });
-    }
-
-    return out;
   }
 
   // ── Scrolling: only the rows in view, unless they wrap ──
@@ -553,17 +536,26 @@
         class="c-log__levels"
         :options="levels"
         size="sm"
-        label="Log level"
+        :label="text.levelFilter"
       />
-      <span class="c-log__count">{{ countText }}</span>
+      <span
+        v-if="loading"
+        class="c-log__count c-log__count--loading"
+        ><CSpinner size="inherit" />{{ text.loading }}</span
+      >
+      <span
+        v-else
+        class="c-log__count"
+        >{{ countText }}</span
+      >
       <CInput
         v-if="searchable"
         v-model="search"
         class="c-log__search"
         type="search"
         size="sm"
-        placeholder="Search the log"
-        label="Search the log"
+        :placeholder="text.search"
+        :label="text.search"
         clearable
       />
       <span class="c-log__tail">
@@ -574,7 +566,7 @@
             class="c-log__dot"
             aria-hidden="true"
           ></span
-          >tailing</span
+          >{{ text.tailing }}</span
         >
         <CButton
           v-else
@@ -582,7 +574,7 @@
           variant="ghost"
           :icon="newest === 'top' ? 'chevron-up' : 'chevron-down'"
           @click="resume"
-          >Latest</CButton
+          >{{ text.latest }}</CButton
         >
       </span>
       <span
@@ -641,9 +633,13 @@
         v-else-if="!shownCount"
         class="c-log__empty"
       >
-        <slot name="empty">{{
-          lines.length ? 'No lines match.' : 'No lines yet.'
-        }}</slot>
+        <slot name="empty">
+          <CResult
+            size="sm"
+            :icon="lines.length ? 'search' : 'logs'"
+            :title="lines.length ? text.noMatch : text.empty"
+          />
+        </slot>
       </div>
 
       <template v-else>
@@ -664,27 +660,17 @@
             >{{ row.line.level ?? '' }}</span
           >
           <span class="c-log__source"
-            ><template
-              v-for="(piece, p) in pieces(row.line.source ?? '')"
-              :key="p"
-              ><mark
-                v-if="piece.match"
-                class="c-log__match"
-                >{{ piece.text }}</mark
-              ><template v-else>{{ piece.text }}</template></template
-            ></span
-          >
+            ><MatchText
+              :text="row.line.source ?? ''"
+              :query="query"
+              all
+          /></span>
           <span class="c-log__message"
-            ><template
-              v-for="(piece, p) in pieces(row.line.message)"
-              :key="p"
-              ><mark
-                v-if="piece.match"
-                class="c-log__match"
-                >{{ piece.text }}</mark
-              ><template v-else>{{ piece.text }}</template></template
-            ></span
-          >
+            ><MatchText
+              :text="row.line.message"
+              :query="query"
+              all
+          /></span>
         </div>
         <div
           :style="{ height: `${padBottom}px` }"
@@ -696,9 +682,10 @@
 </template>
 
 <style scoped>
-  /* No container query here: a size container in a box that fits its
-     content shrinks to nothing (a flex row, a grid cell of auto width). */
   .c-log {
+    /* The search's marks are the kit's, on the log's own find swath. */
+    --match-bg: var(--log-match-bg);
+
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
@@ -728,6 +715,12 @@
   .c-log__count {
     color: var(--log-muted);
     white-space: nowrap;
+  }
+
+  .c-log__count--loading {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
   }
 
   .c-log__search {
@@ -760,8 +753,12 @@
     gap: var(--space-1);
   }
 
+  /* The body, not the root, is the size container: the head still gives
+     the viewer a width in a box that fits its content, where a contained
+     root would shrink to nothing. */
   .c-log__body {
     box-sizing: border-box;
+    container: c-log / inline-size;
     padding: 6px 0;
     overflow: auto;
     overscroll-behavior: contain;
@@ -847,17 +844,9 @@
     overflow-wrap: anywhere;
   }
 
-  .c-log__match {
-    color: inherit;
-    background: var(--log-match-bg);
-    border-radius: 2px;
-  }
-
+  /* The result brings its own room. */
   .c-log__empty {
-    padding: var(--space-6) var(--space-4);
-    font-family: var(--font-sans);
-    color: var(--log-muted);
-    text-align: center;
+    padding: 0;
   }
 
   @keyframes c-log-pulse {
@@ -872,8 +861,9 @@
     }
   }
 
-  /* On a phone the source goes: time, level and message fit. */
-  @media (max-width: 600px) {
+  /* In a narrow viewer (a phone, a side panel) the source goes: time,
+     level and message fit. */
+  @container c-log (max-width: 600px) {
     .c-log__row {
       grid-template-columns: 13ch 6ch minmax(0, 1fr);
     }

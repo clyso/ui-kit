@@ -1,30 +1,45 @@
 <script setup lang="ts">
   import { computed } from 'vue';
 
-  // A row's label with the first match of what was typed marked: a
-  // select's filter and the command palette's search show it one way.
+  // A text with what was typed marked: the first match in a row's label (a
+  // select's filter, the command palette, a tree select), every match in a
+  // log line. Every search in the kit marks it one way.
   const props = defineProps<{
     /** The label. */
     text: string;
     /** What was typed; nothing is marked while it is empty. */
     query: string;
+    /** Every match marked, not the first only: a log line. */
+    all?: boolean;
   }>();
 
   const pieces = computed(() => {
-    const typed = props.query.trim();
-    const at = typed
-      ? props.text.toLowerCase().indexOf(typed.toLowerCase())
-      : -1;
+    const typed = props.query.trim().toLowerCase();
+    const out: { text: string; match: boolean }[] = [];
 
-    if (at < 0) {
+    if (!typed) {
       return [{ text: props.text, match: false }];
     }
 
-    return [
-      { text: props.text.slice(0, at), match: false },
-      { text: props.text.slice(at, at + typed.length), match: true },
-      { text: props.text.slice(at + typed.length), match: false },
-    ].filter((piece) => piece.text !== '');
+    const lower = props.text.toLowerCase();
+    let from = 0;
+    let at = lower.indexOf(typed);
+
+    while (at !== -1) {
+      if (at > from) {
+        out.push({ text: props.text.slice(from, at), match: false });
+      }
+
+      out.push({ text: props.text.slice(at, at + typed.length), match: true });
+      from = at + typed.length;
+      at = props.all ? lower.indexOf(typed, from) : -1;
+    }
+
+    if (from < props.text.length) {
+      out.push({ text: props.text.slice(from), match: false });
+    }
+
+    return out;
   });
 </script>
 

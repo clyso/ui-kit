@@ -685,7 +685,7 @@
   --log-frame: var(--bw-hair) solid var(--code-border);
   --log-rule: var(--bw-hair) solid var(--code-border);
   --log-radius: var(--radius-md);
-  --log-muted: color-mix(in oklab, var(--code-fg) 55%, transparent);
+  --log-muted: var(--code-comment);
   /* The level is the only colour in a row. */
   --log-info: var(--code-string);
   --log-warn: var(--code-keyword);

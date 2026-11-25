@@ -217,4 +217,58 @@ describe('CLogViewer', () => {
 
     expect(wrapper.findAll('.c-log__row')).toHaveLength(300);
   });
+
+  it('says its words from labels', () => {
+    const labels = {
+      count: (total: number) => `${total} entries`,
+      countFiltered: (shown: number, total: number) =>
+        `${shown} of ${total} entries`,
+      levelFilter: 'Severity',
+      all: 'everything',
+      error: 'failures',
+      search: 'Find in the log',
+      latest: 'Newest',
+      noMatch: 'Nothing found.',
+    };
+    const wrapper = mount(CLogViewer, {
+      props: { lines: LINES, total: 12448, follow: false, labels },
+    });
+
+    expect(wrapper.find('.c-log__count').text()).toBe('12448 entries');
+    expect(wrapper.find('.c-log__levels').text()).toContain('failures');
+    expect(wrapper.find('.c-log__levels').text()).toContain('everything');
+    expect(wrapper.find('.c-log__search input').attributes('placeholder')).toBe(
+      'Find in the log',
+    );
+    expect(wrapper.find('.c-log__head button').text()).toContain('Newest');
+
+    const filtered = mount(CLogViewer, {
+      props: { lines: LINES, total: 12448, level: 'error', labels },
+    });
+
+    expect(filtered.find('.c-log__count').text()).toBe('1 of 12448 entries');
+    expect(
+      mount(CLogViewer, {
+        props: { lines: LINES, search: 'nothing', labels },
+      }).text(),
+    ).toContain('Nothing found.');
+  });
+
+  it('says it is loading, with a spinner, while lines are shown', () => {
+    const wrapper = mount(CLogViewer, {
+      props: { lines: LINES, wrap: true, loading: true },
+    });
+    const count = wrapper.find('.c-log__count');
+
+    expect(count.text()).toBe('Loading…');
+    expect(count.find('.c-spinner').exists()).toBe(true);
+    expect(wrapper.findAll('.c-log__row--skeleton')).toHaveLength(0);
+    expect(rows(wrapper)).toHaveLength(4);
+
+    const named = mount(CLogViewer, {
+      props: { lines: LINES, loading: true, labels: { loading: 'Fetching…' } },
+    });
+
+    expect(named.find('.c-log__count').text()).toBe('Fetching…');
+  });
 });

@@ -1,4 +1,8 @@
 import { CLogViewer } from '../../src';
+import LogDates from './live/LogDates.vue';
+import logDatesSource from './live/LogDates.vue?raw';
+import LogEmpty from './live/LogEmpty.vue';
+import logEmptySource from './live/LogEmpty.vue?raw';
 import LogFeed from './live/LogFeed.vue';
 import logFeedSource from './live/LogFeed.vue?raw';
 import LogHistory from './live/LogHistory.vue';
@@ -13,7 +17,7 @@ import type { ComponentDemo } from '../types';
 export const cLogViewerDemo: ComponentDemo = {
   name: 'CLogViewer',
   summary:
-    'Structured logs as they are written: time, level, source and message in fixed columns, so a stream reads down. The level is the only colour in a row; a stream of identical events does not shout. A level filter and a search over it; it follows the newest line until the operator scrolls away (naive’s `NLog`; Ant and Element have none).',
+    'Structured logs as they are written: time, level, source and message in columns. Pass `lines` and name the log with `label`. The user filters by level (`v-model:level`) and searches (`v-model:search`); the view follows the newest line until they scroll away.',
   component: CLogViewer,
   playgroundProps: { lines: logLines(30), height: 260 },
   playgroundNames: { lines: 'lines' },
@@ -29,23 +33,37 @@ export const cLogViewerDemo: ComponentDemo = {
     {
       title: 'A long history, loaded as it is read',
       description:
-        'Only the rows in view are drawn, so a hundred thousand lines scroll as ten. `load-older` fires when the oldest loaded line comes into view: prepend the page before it and the view keeps its place. `total` counts the whole log.',
+        'Load a long log page by page as it is read: `load-older` fires when the oldest loaded line comes into view: prepend the page before it and the view keeps its place. Set `loading` while the page is fetched: the head shows a spinner in place of the count. `total` counts the whole log.',
       items: [],
       live: { component: LogHistory, source: logHistorySource },
     },
     {
       title: 'Newest on top, whole lines',
       description:
-        '`newest="top"` for a feed read from the latest down; `wrap` shows long messages whole (every line is then drawn, so keep it for short logs). Times given as text are shown as they are.',
+        '`newest="top"` for a feed read from the latest down; `wrap` shows long messages whole; keep it for short logs. Times given as text are shown as they are.',
       items: [],
       live: { component: LogFeed, source: logFeedSource },
     },
     {
       title: 'Loading and empty',
       description:
-        'Skeleton rows while the first lines load; "No lines yet." before any, "No lines match." when the filter or the search leaves none (`#empty` for your own).',
+        '`loading` shows skeleton rows while the first lines load. With no lines the log says "No lines yet.", and "No lines match." when the filter or the search leaves none; `#empty` puts your own text there.',
       items: [],
       live: { component: LogStates, source: logStatesSource },
+    },
+    {
+      title: 'Dates in UTC, no level filter',
+      description:
+        'A `Date` or epoch-milliseconds `time` reads as local `HH:mm:ss.SSS`; pass `format` to show it another way, here with the date in UTC. The time column is 13 characters wide; a longer text is cut. `:filter="false"` leaves out the level filter, for a log whose lines have no level.',
+      items: [],
+      live: { component: LogDates, source: logDatesSource },
+    },
+    {
+      title: 'Your own empty state',
+      description:
+        'The `#empty` slot replaces "No lines yet." and "No lines match.": here a small `CResult` whose button clears the search through `v-model:search`.',
+      items: [],
+      live: { component: LogEmpty, source: logEmptySource },
     },
   ],
 };
