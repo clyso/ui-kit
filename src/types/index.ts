@@ -33,8 +33,6 @@ export * from './key-value';
 export * from './upload';
 export * from './greeting';
 export * from './copy-as';
-export * from './config-surface';
-export * from './embed';
 export * from './ledger';
 export * from './time';
 export * from './avatar';

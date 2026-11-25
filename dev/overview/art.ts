@@ -616,31 +616,6 @@ export const ART: Record<string, string> = {
     bar(72, 74, 40, 'tsm'),
   ].join(''),
 
-  CConfigSurface: [
-    box(16, 10, 72, 14, 'f'),
-    `<rect class="p" x="17" y="11" width="24" height="12" rx="3"/>`,
-    box(16, 30, 128, 42),
-    bar(24, 38, 40, 'tsm'),
-    box(24, 46, 50, 10),
-    box(82, 46, 54, 10),
-    `<rect class="ok" x="16" y="78" width="128" height="12" rx="3" opacity="0.5"/>`,
-    `<rect class="p" x="116" y="80" width="24" height="8" rx="2"/>`,
-  ].join(''),
-
-  CEmbedCard: [
-    box(16, 8, 128, 80),
-    bar(24, 16, 30, 'tsm'),
-    bar(24, 26, 64, 't1'),
-    `<circle class="ok" cx="122" cy="20" r="3"/>`,
-    bar(102, 26, 34, 'tsm'),
-    ...[0, 1, 2, 3].map(
-      (i) => bar(24 + i * 30, 42, 22, 't1') + bar(24 + i * 30, 52, 16, 'tsm'),
-    ),
-    `<path class="sep" d="M24 66h112"/>`,
-    bar(24, 72, 70, 'tx'),
-    bar(24, 80, 50, 'tsm'),
-  ].join(''),
-
   CLedger: [
     box(12, 8, 136, 80),
     bar(20, 14, 50, 'tsm'),

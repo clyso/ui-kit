@@ -32,7 +32,6 @@ describe('playground props panel', () => {
     ['CForm', 'rules'],
     ['CForm', 'labels'],
     ['CThemePicker', 'labels'],
-    ['CEmbedCard', 'state'],
     ['CLedgerEntry', 'record'],
     ['CKeyValueInput', 'keyPattern'],
     ['CBarChart', 'format'],

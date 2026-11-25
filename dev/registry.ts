@@ -65,8 +65,6 @@ import { cTreeDemo } from './demos/c-tree';
 import { cTreeSelectDemo } from './demos/c-tree-select';
 import { cGreetingBannerDemo } from './demos/c-greeting-banner';
 import { cCopyAsDemo } from './demos/c-copy-as';
-import { cConfigSurfaceDemo } from './demos/c-config-surface';
-import { cEmbedCardDemo } from './demos/c-embed-card';
 import { cLedgerDemo } from './demos/c-ledger';
 import { cLedgerEntryDemo } from './demos/c-ledger-entry';
 import { cLedgerMentionDemo } from './demos/c-ledger-mention';
@@ -109,8 +107,6 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CTree: cTreeDemo,
   CGreetingBanner: cGreetingBannerDemo,
   CCopyAs: cCopyAsDemo,
-  CConfigSurface: cConfigSurfaceDemo,
-  CEmbedCard: cEmbedCardDemo,
   CLedger: cLedgerDemo,
   CLedgerEntry: cLedgerEntryDemo,
   CLedgerMention: cLedgerMentionDemo,
@@ -327,8 +323,6 @@ const GROUPS: { title: string; names: string[] }[] = [
     names: [
       'CGreetingBanner',
       'CCopyAs',
-      'CConfigSurface',
-      'CEmbedCard',
       'CLedger',
       'CLedgerEntry',
       'CLedgerMention',

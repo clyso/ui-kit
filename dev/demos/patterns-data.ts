@@ -1,9 +1,4 @@
-import type {
-  CopyFormat,
-  EmbedEvent,
-  EmbedMetric,
-  LedgerRecord,
-} from '../../src';
+import type { CopyFormat, LedgerRecord } from '../../src';
 
 // The same node drain, as a CLI, an API call, a manifest and Terraform.
 export const DRAIN_FORMATS: CopyFormat[] = [
@@ -59,56 +54,6 @@ export const BUCKET_FACTS: { label: string; value: string; kind?: 'id' }[] = [
   { label: 'Replicas', value: '3 clusters · Frankfurt, Stockholm, Vienna' },
   { label: 'Last write', value: '2026-04-12 (221 days ago)' },
 ];
-
-export const CLUSTER_METRICS: EmbedMetric[] = [
-  { label: 'Capacity', value: '54 %', sub: '↑ 0.4% / wk' },
-  { label: 'PGs active', value: '4,096', sub: '0 stale · 0 degraded' },
-  { label: 'OSDs up', value: '36 / 36', sub: 'all in' },
-  { label: 'Last write', value: '0.2 s', sub: '09:42:14 UTC' },
-];
-
-export const DEGRADED_METRICS: EmbedMetric[] = [
-  { label: 'Capacity', value: '82 %', sub: '↑ 4.2% / wk' },
-  { label: 'PGs active', value: '2,040 / 2,048', sub: '8 backfilling' },
-  { label: 'OSDs up', value: '23 / 24', sub: 'osd.17 out 14 min' },
-  { label: 'Repl lag', value: '3.8 s', sub: '→ vienna-1' },
-];
-
-export const INCIDENT: EmbedEvent[] = [
-  { time: '02:14 UTC', text: 'Quorum lost: mon.b unreachable, mon.c stale' },
-  { time: '02:16 UTC', text: 'Writes paused by quiesce-on-quorum-loss' },
-  { time: '02:31 UTC', text: 'mon.b restarted by Jonas Weber: quorum 2/3' },
-  { time: '02:47 UTC', text: 'mon.c rejoined: fully quorate' },
-];
-
-// A replication policy, as Git holds it.
-export const POLICY = {
-  mode: 'async',
-  interval: '60s',
-  batchSize: '512MiB',
-  retries: 5,
-  compress: true,
-  pauseOnLag: false,
-};
-
-export type Policy = typeof POLICY;
-
-export function policyYaml(policy: Policy): string {
-  return `apiVersion: chorus.clyso.com/v1
-kind: ReplicationPolicy
-metadata:
-  name: frankfurt__stockholm
-spec:
-  source: frankfurt-1
-  target: stockholm-1
-  mode: ${policy.mode}
-  interval: ${policy.interval}
-  batchSize: ${policy.batchSize}
-  retries: ${policy.retries}
-  compress: ${policy.compress}
-  pauseOnLag: ${policy.pauseOnLag}
-`;
-}
 
 // The trust ledger: the last few hours of one platform, newest first.
 const MINUTE = 60_000;
