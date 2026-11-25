@@ -63,6 +63,7 @@
   // it). Slots are not reactive: read on every render.
   const slots = useSlots();
   const ownSlot = (): boolean => hasContent(slots.default?.());
+  const ownActions = (): boolean => hasContent(slots.actions?.());
 </script>
 
 <template>
@@ -107,7 +108,7 @@
         <template v-else>{{ subtitle }}</template>
       </p>
       <div
-        v-if="$slots.actions"
+        v-if="ownActions()"
         class="c-greeting__actions"
       >
         <slot name="actions"></slot>
@@ -183,10 +184,11 @@
     max-width: min(60%, 640px);
   }
 
+  /* The same eyebrow as a modal's and a drawer's. */
   .c-greeting__eyebrow {
     font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10px;
+    font-weight: 700;
     line-height: 1.3;
     letter-spacing: var(--tracking-loose);
     text-transform: uppercase;

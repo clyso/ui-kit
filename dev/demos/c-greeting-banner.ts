@@ -1,4 +1,6 @@
 import { CGreetingBanner } from '../../src';
+import GreetingStatus from './live/GreetingStatus.vue';
+import greetingStatusSource from './live/GreetingStatus.vue?raw';
 import GreetingActions from './live/GreetingActions.vue';
 import greetingActionsSource from './live/GreetingActions.vue?raw';
 import type { ComponentDemo } from '../types';
@@ -12,7 +14,7 @@ const COPY = {
 export const cGreetingBannerDemo: ComponentDemo = {
   name: 'CGreetingBanner',
   summary:
-    'The greeting at the top of a dashboard: one per dashboard, never stacked or under the page header. The design system’s wave art in three colourways, picked by theme and never recoloured; the copy is live text, with one useful status line. High contrast drops the art for a black ground in a white frame.',
+    'The greeting at the top of a dashboard: one per dashboard, never stacked or under the page header. `title` greets, `eyebrow` above it gives the date, `subtitle` one useful status line; `color` picks the art.',
   component: CGreetingBanner,
   playgroundStyle: 'width: 100%',
   playgroundProps: { ...COPY, color: 'green' },
@@ -20,7 +22,7 @@ export const cGreetingBannerDemo: ComponentDemo = {
     {
       title: 'Three colourways',
       description:
-        '`blue`, `green` and `grey`: pick one per product and keep it, so the consoles tell themselves apart.',
+        '`color`: `blue`, `green` or `grey`. Pick one per product and keep it, so the consoles tell themselves apart.',
       alignTop: true,
       items: [
         {
@@ -43,6 +45,13 @@ export const cGreetingBannerDemo: ComponentDemo = {
         '`tall` for a hero dashboard; `#actions` holds one or two buttons, the next thing to do.',
       items: [],
       live: { component: GreetingActions, source: greetingActionsSource },
+    },
+    {
+      title: 'A status line with markup, the page’s heading',
+      description:
+        'The default slot takes the status line with markup of its own, in place of `subtitle`: a count in bold, a link to the cluster. `level` sets the greeting’s heading level: `1` when the banner is the dashboard’s only heading, `2` (the default) under a page header.',
+      items: [],
+      live: { component: GreetingStatus, source: greetingStatusSource },
     },
   ],
 };
