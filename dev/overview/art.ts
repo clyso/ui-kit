@@ -654,7 +654,7 @@ export const ART: Record<string, string> = {
     bar(112, 48, 26, 'tsm'),
   ].join(''),
 
-  CLedgerMention: [
+  CPersona: [
     bar(16, 30, 30),
     `<rect class="f" x="50" y="25" width="56" height="16" rx="8"/>`,
     `<circle class="t1" cx="58" cy="33" r="5"/>`,

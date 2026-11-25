@@ -79,7 +79,7 @@ export { default as CGreetingBanner } from './CGreetingBanner/CGreetingBanner.vu
 export { default as CCopyAs } from './CCopyAs/CCopyAs.vue';
 export { default as CLedger } from './CLedger/CLedger.vue';
 export { default as CLedgerEntry } from './CLedgerEntry/CLedgerEntry.vue';
-export { default as CLedgerMention } from './CLedgerMention/CLedgerMention.vue';
+export { default as CPersona } from './CPersona/CPersona.vue';
 export { default as CTime } from './CTime/CTime.vue';
 export { default as CEllipsis } from './CEllipsis/CEllipsis.vue';
 export { default as CCopyButton } from './CCopyButton/CCopyButton.vue';

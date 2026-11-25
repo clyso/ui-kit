@@ -727,7 +727,7 @@
   );
   --greeting-scrim-narrow: color-mix(in srgb, var(--bg-deep) 78%, transparent);
   /* Destructive confirm: the operator's reason, quoted. */
-  /* Trust ledger: the stream, its entries, the mention in prose. */
+  /* Trust ledger: the stream and its entries. */
   --ledger-bg: var(--card-bg);
   --ledger-frame: var(--card-frame);
   --ledger-radius: var(--card-radius);
@@ -755,21 +755,23 @@
     color-mix(in srgb, var(--fg-1) 4%, transparent);
   --ledger-selected-ring: var(--primary);
   --ledger-selected-w: 2px;
-  --ledger-mention-fg: var(--fg-1);
-  --ledger-mention-bg: var(--lag-fine-tint);
-  --ledger-mention-hover-bg: var(--line);
-  --ledger-mention-frame: 0 solid transparent;
-  --ledger-mention-hover-frame: 0 solid transparent;
   --ledger-fg: var(--fg-1);
-  /* Avatar: navy; the `square` shape's corners. The ledger's bot
-     avatar is olive, set by the ledger over the avatar's own tokens. */
+  /* Persona: a person or a bot named inline, as a chip. */
+  --persona-fg: var(--fg-1);
+  --persona-bg: var(--lag-fine-tint);
+  --persona-hover-bg: var(--line);
+  --persona-frame: 0 solid transparent;
+  --persona-hover-frame: 0 solid transparent;
+  --persona-radius: var(--radius-pill);
+  /* Avatar: navy; the `square` shape's corners. A bot's avatar
+     is olive, set by the ledger and the persona over the avatar's tokens. */
   --avatar-fg: #ffffff;
   --avatar-bg: var(--clyso-navy-900);
   --avatar-frame: 0 solid transparent;
   --avatar-ring: none;
   --avatar-weight: 600;
-  --ledger-bot-avatar-fg: #ffffff;
-  --ledger-bot-avatar-bg: var(--clyso-olive);
+  --avatar-bot-fg: #ffffff;
+  --avatar-bot-bg: var(--clyso-olive);
   --avatar-square-radius: 28%;
   /* A group's avatars overlap, each ringed in the app's ground. */
   --avatar-group-ring: var(--bg);
@@ -1392,7 +1394,7 @@ body.color-scheme-dark,
   /* No lighter navy in the DS, and navy-600 is 1.02 : 1 on a card: a ring
      inside the edge, as strong as a field's border, keeps the circle. */
   --avatar-ring: inset 0 0 0 var(--bw-hair) var(--input-border);
-  --ledger-bot-avatar-fg: var(--clyso-navy-900);
+  --avatar-bot-fg: var(--clyso-navy-900);
   /* Loading overlay: light text on a dark ground stays legible longer as it
      fades, so it goes further back. */
   --loading-dim: 0.35;
@@ -2035,8 +2037,8 @@ body.color-scheme-hc,
   --avatar-fg: #ffffff;
   --avatar-bg: #000000;
   --avatar-frame: var(--bw-base) solid #ffffff;
-  --ledger-bot-avatar-fg: #000000;
-  --ledger-bot-avatar-bg: var(--accent);
+  --avatar-bot-fg: #000000;
+  --avatar-bot-bg: var(--accent);
   --avatar-hover-ring: 0 0 0 2px var(--accent);
   /* Yes/no: white words, the glyph tells yes from no. */
   --bool-yes-icon: var(--accent);
@@ -2071,11 +2073,11 @@ body.color-scheme-hc,
   --ledger-hover-shadow: inset 0 0 0 1px #ffffff;
   --ledger-selected-ring: var(--accent);
   --ledger-selected-w: 3px;
-  --ledger-mention-fg: #ffffff;
-  --ledger-mention-bg: #000000;
-  --ledger-mention-hover-bg: #000000;
-  --ledger-mention-hover-frame: var(--bw-base) solid var(--accent);
-  --ledger-mention-frame: var(--bw-base) solid #ffffff;
+  --persona-fg: #ffffff;
+  --persona-bg: #000000;
+  --persona-hover-bg: #000000;
+  --persona-hover-frame: var(--bw-base) solid var(--accent);
+  --persona-frame: var(--bw-base) solid #ffffff;
   /* No wave art: a black ground in a white frame, the eyebrow yellow. */
   --greeting-fg: #ffffff;
   --greeting-eyebrow-fg: var(--accent);

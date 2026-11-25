@@ -67,7 +67,7 @@ import { cGreetingBannerDemo } from './demos/c-greeting-banner';
 import { cCopyAsDemo } from './demos/c-copy-as';
 import { cLedgerDemo } from './demos/c-ledger';
 import { cLedgerEntryDemo } from './demos/c-ledger-entry';
-import { cLedgerMentionDemo } from './demos/c-ledger-mention';
+import { cPersonaDemo } from './demos/c-persona';
 import { cDiffViewDemo } from './demos/c-diff-view';
 import { cTerminalDemo } from './demos/c-terminal';
 import { cNotificationCenterDemo } from './demos/c-notification-center';
@@ -109,7 +109,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CCopyAs: cCopyAsDemo,
   CLedger: cLedgerDemo,
   CLedgerEntry: cLedgerEntryDemo,
-  CLedgerMention: cLedgerMentionDemo,
+  CPersona: cPersonaDemo,
   CDiffView: cDiffViewDemo,
   CTerminal: cTerminalDemo,
   CNotificationCenter: cNotificationCenterDemo,
@@ -272,6 +272,7 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CTag',
       'CBadge',
       'CAvatar',
+      'CPersona',
       'CBooleanIndicator',
       'CTime',
       'CEllipsis',
@@ -320,13 +321,7 @@ const GROUPS: { title: string; names: string[] }[] = [
   },
   {
     title: 'Patterns',
-    names: [
-      'CGreetingBanner',
-      'CCopyAs',
-      'CLedger',
-      'CLedgerEntry',
-      'CLedgerMention',
-    ],
+    names: ['CGreetingBanner', 'CCopyAs', 'CLedger', 'CLedgerEntry'],
   },
   {
     title: 'Other',

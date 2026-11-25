@@ -36,7 +36,7 @@
 
     /**
      * Gives each entry an id, this and the record's: `ledger-` makes
-     * `ledger-l-1`, the anchor a `CLedgerMention`'s `href` can point to.
+     * `ledger-l-1`, the anchor a `CPersona`'s `href` can point to.
      */
     idPrefix?: string;
   }

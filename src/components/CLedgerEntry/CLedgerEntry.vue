@@ -251,8 +251,8 @@
 <style scoped>
   /* A bot's avatar in the ledger's bot colour, over the avatar's tokens. */
   .c-ledger-entry__avatar--bot {
-    --avatar-fg: var(--ledger-bot-avatar-fg);
-    --avatar-bg: var(--ledger-bot-avatar-bg);
+    --avatar-fg: var(--avatar-bot-fg);
+    --avatar-bg: var(--avatar-bot-bg);
   }
 
   /* Four facets, equal weight: when · what and why · who. */

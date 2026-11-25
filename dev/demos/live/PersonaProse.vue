@@ -1,18 +1,18 @@
 <script setup lang="ts">
-  import { CLedgerMention } from '../../../src';
+  import { CPersona } from '../../../src';
 </script>
 
 <template>
-  <div class="ledger-prose">
+  <div class="persona-prose">
     <p>
-      <span class="ledger-prose__ts">[2026-11-19 14:22]</span> Bucket
+      <span class="persona-prose__ts">[2026-11-19 14:22]</span> Bucket
       <code>mcb-archive-2024-q3</code> was deleted by
-      <CLedgerMention
+      <CPersona
         name="Camila Ortega"
         href="/CLedger"
       />
       following the Q1 archive runbook. The change was reconciled by
-      <CLedgerMention
+      <CPersona
         name="flux-cd"
         initials="FX"
         bot
@@ -21,9 +21,9 @@
       at 13:00 UTC under PR #4421.
     </p>
     <p>
-      <span class="ledger-prose__ts">[2026-11-19 13:48]</span> The async
+      <span class="persona-prose__ts">[2026-11-19 13:48]</span> The async
       interval on the eu-central → eu-west pair went from 60s to 15s, by
-      <CLedgerMention
+      <CPersona
         name="Camila Ortega"
         href="/CLedger"
       />, for the Black Friday peak.
@@ -32,7 +32,7 @@
 </template>
 
 <style scoped>
-  .ledger-prose {
+  .persona-prose {
     display: grid;
     gap: var(--space-3);
     max-width: 70ch;
@@ -41,11 +41,11 @@
     color: var(--fg-1);
   }
 
-  .ledger-prose p {
+  .persona-prose p {
     margin: 0;
   }
 
-  .ledger-prose code {
+  .persona-prose code {
     padding: 1px 5px;
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
@@ -53,7 +53,7 @@
     border-radius: var(--radius-sm);
   }
 
-  .ledger-prose__ts {
+  .persona-prose__ts {
     margin-inline-end: var(--space-1);
     font-size: var(--fs-tiny);
     color: var(--fg-3);
