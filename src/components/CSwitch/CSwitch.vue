@@ -12,6 +12,9 @@
     /** Dimmed and not switchable; it keeps its state. */
     disabled?: boolean;
 
+    /** Shown at full strength and focusable, but its state cannot change. */
+    readonly?: boolean;
+
     /**
      * A red track and `aria-invalid`, for a switch outside a `CField`.
      * Inside one, the field's `error` does this.
@@ -24,6 +27,7 @@
 
   const props = withDefaults(defineProps<Props>(), {
     disabled: false,
+    readonly: false,
     invalid: false,
     label: undefined,
   });
@@ -31,9 +35,10 @@
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
     disabled: props.disabled,
+    readonly: props.readonly,
   }));
 
-  // Read-only (in a read-only form): the click that would change it is
+  // Read-only (its own `readonly`, or a read-only form): the click that would change it is
   // refused, so the browser keeps the old state; it stays focusable.
   function refuseInReadonly(event: Event): void {
     if (isReadonly.value) {

@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cSwitchDemo: ComponentDemo = {
   name: 'CSwitch',
   summary:
-    'A setting that takes effect the moment it flips: no Save. A choice applied by a Save button is a `CCheckbox`. It is a real checkbox announced as a switch, so [[space]] flips it and [[enter]] is left to the form.',
+    'A setting that takes effect the moment it flips: no Save. A choice applied by a Save button is a `CCheckbox`. `v-model` is on or off; [[space]] flips it.',
   component: CSwitch,
   children: 'TLS',
   playgroundProps: { modelValue: true },
@@ -14,7 +14,7 @@ export const cSwitchDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        'On takes the accent. Disabled keeps its value legible: a switch that is on and cannot change still reads as on.',
+        'On, off, `disabled` (still reads as on or off), and `invalid` for a switch outside a field.',
       alignTop: true,
       items: [
         { props: { modelValue: true }, children: 'TLS', label: 'on' },

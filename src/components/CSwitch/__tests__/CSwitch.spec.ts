@@ -42,6 +42,19 @@ describe('CSwitch', () => {
     );
   });
 
+  it('refuses a change when readonly, still focusable', async () => {
+    const wrapper = mount(CSwitch, {
+      props: { modelValue: false, readonly: true },
+    });
+    const input = wrapper.get('input');
+
+    await input.trigger('click');
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(input.attributes('aria-readonly')).toBe('true');
+    expect(input.attributes('disabled')).toBeUndefined();
+  });
+
   it('is disabled natively', () => {
     expect(
       mount(CSwitch, { props: { disabled: true } })
