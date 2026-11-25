@@ -667,6 +667,8 @@
   --stat-success: var(--success);
   --stat-warning: var(--warning);
   --stat-error: var(--error);
+  --progress-speed: 600ms;
+  --progress-ease: linear;
   --progress-track: var(--track-bg);
   --progress-default: var(--clyso-olive);
   --progress-success: var(--success);

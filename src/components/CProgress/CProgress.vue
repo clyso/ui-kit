@@ -62,13 +62,18 @@
 
   const known = computed(() => props.percentage !== undefined);
 
-  const value = computed(() => {
+  // The bar's fill, exact: a whole percent is a 4 px step on a wide bar,
+  // and a countdown would move in jumps.
+  const fill = computed(() => {
     const percentage = Number(props.percentage);
 
     return Number.isFinite(percentage)
-      ? Math.min(100, Math.max(0, Math.round(percentage)))
+      ? Math.min(100, Math.max(0, percentage))
       : 0;
   });
+
+  // What a screen reader hears: a whole percent.
+  const value = computed(() => Math.round(fill.value));
 </script>
 
 <template>
@@ -112,7 +117,7 @@
       :aria-valuenow="known ? value : undefined"
       :aria-labelledby="label ? labelId : undefined"
     >
-      <i :style="known ? { width: `${value}%` } : undefined"></i>
+      <i :style="known ? { width: `${fill}%` } : undefined"></i>
     </div>
 
     <div
@@ -187,7 +192,9 @@
     width: 0;
     height: 100%;
     background: var(--progress-fill, var(--progress-default));
-    transition: width var(--progress-speed, 250ms);
+    /* Longer than the usual step between updates, at an even pace: a bar
+       fed every half second moves on, never stop and go. */
+    transition: width var(--progress-speed) var(--progress-ease);
   }
 
   .c-progress__track--success > i {
@@ -253,9 +260,13 @@
       animation: none;
     }
 
+    /* A bar that stops reads as a value (a still 30% fill). It keeps going,
+       slower and in steps, as the spinner does; the !important beats the
+       blanket freeze in density.css. */
     .c-progress__track--indeterminate > i {
-      animation-duration: 3s;
-      animation-timing-function: steps(6, end);
+      animation-duration: 3s !important;
+      animation-timing-function: steps(6, end) !important;
+      animation-iteration-count: infinite !important;
     }
   }
 </style>

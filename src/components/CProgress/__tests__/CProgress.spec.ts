@@ -11,7 +11,8 @@ describe('CProgress', () => {
     const bar = wrapper.find('[role="progressbar"]');
 
     expect(bar.attributes('aria-valuenow')).toBe('48');
-    expect(bar.find('i').attributes('style')).toContain('width: 48%');
+    // The fill is exact; the number read out is whole.
+    expect(bar.find('i').attributes('style')).toContain('width: 48.4%');
     expect(wrapper.find(`#${bar.attributes('aria-labelledby')}`).text()).toBe(
       'Migrating',
     );
