@@ -36,12 +36,12 @@ describe('CFooter', () => {
 
   it('is the contentinfo landmark with a named list of links', async () => {
     const wrapper = mount(CFooter, {
-      props: { links, linksLabel: 'Fußzeile' },
+      props: { links, linksLabel: 'Site links' },
       global: { plugins: [await makeRouter()] },
     });
 
     expect(wrapper.find('footer').exists()).toBe(true);
-    expect(wrapper.find('nav').attributes('aria-label')).toBe('Fußzeile');
+    expect(wrapper.find('nav').attributes('aria-label')).toBe('Site links');
     expect(wrapper.findAll('nav li')).toHaveLength(4);
   });
 

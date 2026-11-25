@@ -151,7 +151,7 @@ describe('CBreadcrumbs', () => {
           { label: '', loading: true, to: '/clusters/7' },
           { label: 'Overview' },
         ],
-        loadingLabel: 'Lädt',
+        loadingLabel: 'Resolving',
       },
       global: { plugins: [await makeRouter()] },
     });
@@ -161,7 +161,7 @@ describe('CBreadcrumbs', () => {
     expect(crumb?.find('.c-skeleton__shape').attributes('aria-hidden')).toBe(
       'true',
     );
-    expect(crumb?.text()).toBe('Lädt');
+    expect(crumb?.text()).toBe('Resolving');
     expect(wrapper.find('nav').attributes('aria-busy')).toBe('true');
   });
 

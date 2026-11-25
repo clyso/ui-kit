@@ -60,10 +60,10 @@ describe('CHeader', () => {
   it('opens and closes the menu drawer from its menu button on a phone', async () => {
     vi.useFakeTimers();
     await resizeTo(400);
-    const wrapper = inLayout({ menuLabel: 'Menü öffnen' });
+    const wrapper = inLayout({ menuLabel: 'Show the menu' });
     const button = wrapper.find('.c-header__menu');
 
-    expect(button.attributes('aria-label')).toBe('Menü öffnen');
+    expect(button.attributes('aria-label')).toBe('Show the menu');
     expect(button.attributes('aria-expanded')).toBe('false');
 
     await button.trigger('click');

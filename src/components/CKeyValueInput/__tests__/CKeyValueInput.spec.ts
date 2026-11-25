@@ -218,7 +218,7 @@ describe('CKeyValueInput', () => {
       modelValue: [
         { key: 'Bad Key', value: '' },
         { key: 'x-amz-meta-a', value: '' },
-        { key: 'lang', value: 'Grüße' },
+        { key: 'status', value: '✓ approved' },
         { key: 'fine', value: 'ok' },
       ],
     });
@@ -296,19 +296,19 @@ describe('CKeyValueInput', () => {
     expect(wrapper!.get('.c-kv__add').attributes('disabled')).toBeDefined();
   });
 
-  it('translates its words', () => {
+  it('takes words of its own', () => {
     mountKv({
       modelValue: [{ key: 'a', value: '1' }],
       labels: {
-        key: 'Schlüssel',
-        keyName: (index: number) => `Schlüssel ${index + 1}`,
-        add: 'Hinzufügen',
+        key: 'Label name',
+        keyName: (index: number) => `Label name ${index + 1}`,
+        add: 'Add a label',
       },
     });
 
-    expect(wrapper!.get('.c-kv__head').text()).toContain('Schlüssel');
-    expect(inputs('key')[0]!.attributes('aria-label')).toBe('Schlüssel 1');
-    expect(wrapper!.get('.c-kv__add').text()).toBe('Hinzufügen');
+    expect(wrapper!.get('.c-kv__head').text()).toContain('Label name');
+    expect(inputs('key')[0]!.attributes('aria-label')).toBe('Label name 1');
+    expect(wrapper!.get('.c-kv__add').text()).toBe('Add a label');
   });
 
   it('keeps each row through in-place changes of the array', async () => {

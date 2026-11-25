@@ -11,8 +11,7 @@
     value: boolean | null;
 
     /**
-     * The words, for translation or for what the value means: `{ yes: 'On',
-     * no: 'Off' }`, `{ yes: 'Ja', no: 'Nein', unknown: 'Unbekannt' }`. The
+     * The words, for what the value means: `{ yes: 'On', no: 'Off' }`. The
      * word is always shown: the icon and the colour only reinforce it.
      */
     labels?: Partial<BooleanLabels>;

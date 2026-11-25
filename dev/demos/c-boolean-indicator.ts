@@ -6,14 +6,14 @@ import type { ComponentDemo } from '../types';
 export const cBooleanIndicatorDemo: ComponentDemo = {
   name: 'CBooleanIndicator',
   summary:
-    'Yes, no, or not known, as a word with an icon: never a colour alone, never a bare check mark. The name of the old kit’s component, kept so a migration finds it. For a setting the user changes, use a switch; this one only reports.',
+    'Yes, no, or not known, as a word with an icon, to report a setting or a fact. Set `value`; `labels` changes the words. For a setting the user changes, use a `CSwitch`.',
   component: CBooleanIndicator,
   playgroundProps: { value: true },
   examples: [
     {
       title: 'Three states',
       description:
-        '`true`, `false`, and `null` for a value that is not known (not loaded, does not apply). The word carries it; the icon’s colour only reinforces it.',
+        '`true`, `false`, and `null` for a value that is not known (not loaded, does not apply).',
       items: [
         { props: { value: true } },
         { props: { value: false } },
@@ -22,26 +22,19 @@ export const cBooleanIndicatorDemo: ComponentDemo = {
     },
     {
       title: 'Words of its own',
-      description:
-        '`labels` for what the value means or for another language. `sm` in a table row.',
+      description: '`labels` for what the value means. `sm` in a table row.',
       items: [
         {
           props: { value: true, labels: { yes: 'On', no: 'Off' } },
           label: 'on / off',
-        },
-        {
-          props: {
-            value: false,
-            labels: { yes: 'Ja', no: 'Nein', unknown: 'Unbekannt' },
-          },
-          label: 'German',
         },
         { props: { value: true, size: 'sm' }, label: 'sm' },
       ],
     },
     {
       title: 'In a table',
-      description: 'A column of settings, one of them not known.',
+      description:
+        'Columns of settings at `size="sm"`; one lock is `null`, not known.',
       items: [],
       live: { component: BooleanSettings, source: booleanSettingsSource },
     },

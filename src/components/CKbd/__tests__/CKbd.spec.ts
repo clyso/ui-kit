@@ -73,7 +73,7 @@ describe('CKbd', () => {
     expect(names('mod++')).toEqual([['Ctrl', '+']]);
     expect(names('mod+ctrl+k')).toEqual([['Ctrl', 'K']]);
     expect(names('  ')).toEqual([]);
-    expect(names('ß')).toEqual([['ß']]);
+    expect(names('§')).toEqual([['§']]);
   });
 
   it('names punctuation keys', () => {

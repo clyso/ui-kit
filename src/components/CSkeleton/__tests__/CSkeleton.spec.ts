@@ -13,11 +13,11 @@ describe('CSkeleton', () => {
   });
 
   it('draws one bar, hidden from screen readers, and reads out a label', () => {
-    const wrapper = mount(CSkeleton, { props: { label: 'Lädt' } });
+    const wrapper = mount(CSkeleton, { props: { label: 'Loading buckets' } });
 
     expect(shapes(wrapper)).toHaveLength(1);
     expect(shapes(wrapper)[0]?.attributes('aria-hidden')).toBe('true');
-    expect(wrapper.find('.c-skeleton__sr').text()).toBe('Lädt');
+    expect(wrapper.find('.c-skeleton__sr').text()).toBe('Loading buckets');
     expect(wrapper.classes()).toContain('c-skeleton--block');
   });
 

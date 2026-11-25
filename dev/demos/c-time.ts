@@ -1,8 +1,6 @@
 import { CTime } from '../../src';
 import TimeActivity from './live/TimeActivity.vue';
 import timeActivitySource from './live/TimeActivity.vue?raw';
-import TimeLocales from './live/TimeLocales.vue';
-import timeLocalesSource from './live/TimeLocales.vue?raw';
 import type { ComponentDemo } from '../types';
 
 // One moment for the static examples: the page's open, less a few minutes.
@@ -14,7 +12,7 @@ const NEXT_WEEK = new Date(Date.now() + 8 * 86_400_000).toISOString();
 export const cTimeDemo: ComponentDemo = {
   name: 'CTime',
   summary:
-    'A moment in time: how long ago ("5 minutes ago", in the reader’s language, moving on by itself), or the date and the clock, or UTC. The exact time, in the reader’s zone with its name, in a tooltip on hover and keyboard focus. A real `<time datetime>`, so the moment can be read by a machine too.',
+    'A moment in time: how long ago ("5 minutes ago", in the reader’s language, moving on by itself), or the date and the clock, or UTC. Pass `value` and pick the `format`. The exact time, in the reader’s zone with its name, shows in a tooltip on hover and keyboard focus.',
   component: CTime,
   playgroundProps: { value: AT },
   examples: [
@@ -43,27 +41,20 @@ export const cTimeDemo: ComponentDemo = {
     {
       title: 'Without the tooltip',
       description:
-        '`tooltip` off where the exact time is written beside it already, so it is not said twice; the `datetime` stays for machines.',
+        '`tooltip` off where the exact time is written beside it already, so it is not said twice.',
       items: [{ props: { value: AT, tooltip: false }, label: 'tooltip off' }],
     },
     {
       title: 'Moving on',
       description:
-        'A relative time counts from the moment it is drawn and moves on by itself: every second under a minute, less often as it gets older. A long list can pass one `now` to every row instead.',
+        'A relative time moves on by itself. A long list can pass one `now` to every row instead.',
       items: [],
       live: { component: TimeActivity, source: timeActivitySource },
     },
     {
-      title: 'Languages',
-      description:
-        '`locale` takes a BCP 47 tag. A tag the browser does not know (`en_US`) falls back to the browser’s language rather than breaking.',
-      items: [],
-      live: { component: TimeLocales, source: timeLocalesSource },
-    },
-    {
       title: 'Not a date',
       description:
-        'A string that is no date is shown as it is: no `datetime`, no tooltip.',
+        'A `value` that is no date is shown as it is, with no tooltip.',
       items: [{ props: { value: 'pending' } }],
     },
   ],
