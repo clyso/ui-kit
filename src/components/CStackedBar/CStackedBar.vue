@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+  import { usableLocale } from '../../helpers/locale';
   import type { ChartFormat, ChartLabels, StackItem } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
   import CEllipsis from '../CEllipsis/CEllipsis.vue';
@@ -61,6 +62,9 @@
     emptyText: 'Nothing to break down yet',
   });
 
+  // A tag the browser does not take reads in its own language.
+  const lang = computed(() => usableLocale(props.locale));
+
   interface Part extends StackItem {
     /** Its colour slot, 1 to 5. */
     slot: number;
@@ -114,22 +118,22 @@
   // anything else to show reads ">99%": never a 0 or 100 that is not so.
   function shareText(part: Part): string {
     if (part.value > 0 && part.share === 0) {
-      return `<${percentText(1, props.locale)}`;
+      return `<${percentText(1, lang.value)}`;
     }
 
     if (
       part.share === 100 &&
       parts.value.some((each) => each !== part && each.value > 0)
     ) {
-      return `>${percentText(99, props.locale)}`;
+      return `>${percentText(99, lang.value)}`;
     }
 
-    return percentText(part.share, props.locale);
+    return percentText(part.share, lang.value);
   }
 
   const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
   // Left out, numbers in the chart's language.
-  const format = computed(() => props.format ?? localeFormat(props.locale));
+  const format = computed(() => props.format ?? localeFormat(lang.value));
 
   defineSlots<{
     /** In place of the bar when the total is nothing: a result with an action. */
@@ -336,6 +340,7 @@
     >
       <CResult
         size="sm"
+        icon="activity"
         :title="emptyText"
       />
     </slot>
@@ -563,8 +568,6 @@
     box-shadow: var(--ring-out);
   }
 
-  /* Forced colours would paint every part the page's ground: they keep
-     their own colours, each in a frame. */
   .c-stacked-bar__spoken {
     position: absolute;
     width: 1px;

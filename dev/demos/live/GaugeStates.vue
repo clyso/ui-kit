@@ -30,6 +30,11 @@
       label="Network · Vienna"
       :value="null"
     />
+    <CGauge
+      label="Network · Oslo"
+      :value="null"
+      loading
+    />
   </div>
 </template>
 

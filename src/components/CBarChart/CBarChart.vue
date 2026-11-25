@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, ref, watch } from 'vue';
+  import { usableLocale } from '../../helpers/locale';
   import type { BarItem, ChartFormat, ChartLabels } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
   import CEllipsis from '../CEllipsis/CEllipsis.vue';
@@ -63,6 +64,9 @@
     emptyText: 'Nothing to compare yet',
   });
 
+  // A tag the browser does not take reads in its own language.
+  const lang = computed(() => usableLocale(props.locale));
+
   const rows = computed(() => {
     const list = props.items.filter((item) => Number.isFinite(item.value));
     const ordered = props.sort
@@ -113,6 +117,21 @@
 
   const keyOf = (item: BarItem) => item.key ?? item.label;
 
+  // Two rows of the same name (a bucket in two clusters) still get keys of
+  // their own: the second takes its place in the list.
+  const rowKeys = computed(() => {
+    const seen = new Set<string | number>();
+
+    return rows.value.map((item, index) => {
+      const key = keyOf(item);
+      const unique = seen.has(key) ? `${key}#${index}` : key;
+
+      seen.add(key);
+
+      return unique;
+    });
+  });
+
   defineSlots<{
     /** In place of the rows when there are none: a result with an action. */
     empty?: () => unknown;
@@ -120,7 +139,7 @@
 
   const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
   // Left out, numbers in the chart's language.
-  const show = computed(() => props.format ?? localeFormat(props.locale));
+  const show = computed(() => props.format ?? localeFormat(lang.value));
 
   // The bars grow on first show only: a row that moves up the ranking or a
   // reload eases to its new length instead of starting from nothing.
@@ -160,6 +179,7 @@
     >
       <CResult
         size="sm"
+        icon="activity"
         :title="emptyText"
       />
     </slot>
@@ -171,8 +191,8 @@
       :aria-label="title"
     >
       <li
-        v-for="item in rows"
-        :key="keyOf(item)"
+        v-for="(item, index) in rows"
+        :key="rowKeys[index]"
         :class="{ 'c-bar-chart__item--focus': focusing && isFocus(item) }"
       >
         <ItemLink

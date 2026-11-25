@@ -1,9 +1,11 @@
 <script setup lang="ts">
   import { computed, ref, useId, watch } from 'vue';
+  import { usableLocale } from '../../helpers/locale';
   import type { ChartFormat, ChartLabels } from '../../types/chart';
   import { CHART_LABELS } from '../charts/labels';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import ChartHead from '../charts/ChartHead.vue';
+  import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
   import ChartReadout from '../charts/ChartReadout.vue';
   import CResult from '../CResult/CResult.vue';
   import { largest, localeFormat } from '../charts/scale';
@@ -68,15 +70,18 @@
     moreText: 'More',
   });
 
+  // A tag the browser does not take reads in its own language.
+  const lang = computed(() => usableLocale(props.locale));
+
   const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
-  const format = computed(() => props.format ?? localeFormat(props.locale));
+  const format = computed(() => props.format ?? localeFormat(lang.value));
 
   // Monday to Sunday in the chart's language: 5 Jan 2026 is a Monday.
   const rowNames = computed(
     () =>
       props.rowLabels ??
       Array.from({ length: 7 }, (_, day) =>
-        new Intl.DateTimeFormat(props.locale, { weekday: 'short' }).format(
+        new Intl.DateTimeFormat(lang.value, { weekday: 'short' }).format(
           new Date(2026, 0, 5 + day),
         ),
       ),
@@ -192,6 +197,20 @@
 
     return Math.max(1, Math.ceil((longest + 6) / (cell.value * 1.12)));
   });
+
+  // Every `every`th column is named; the last named one only when it fits
+  // in the columns left, so it never runs out of the chart.
+  function columnLabel(index: number): string {
+    const label = props.columnLabels[index] ?? '';
+
+    if (index % every.value !== 0) {
+      return '';
+    }
+
+    const room = (columns.value - index) * cell.value * 1.12;
+
+    return textWidth(label) <= room ? label : '';
+  }
 
   // ── The pointed cell ──
 
@@ -378,6 +397,7 @@
     >
       <CResult
         size="sm"
+        icon="activity"
         :title="emptyText"
       />
     </slot>
@@ -405,9 +425,7 @@
           v-for="col in columns"
           :key="`h${col}`"
           class="c-heatmap__hour"
-          >{{
-            (col - 1) % every === 0 ? (columnLabels[col - 1] ?? '') : ''
-          }}</span
+          >{{ columnLabel(col - 1) }}</span
         >
 
         <template
@@ -445,7 +463,7 @@
         :offset="readout.offset"
         :height="readout.height"
       >
-        <span class="c-chart-readout__head">{{ readout.title }}</span>
+        <ChartReadoutHead>{{ readout.title }}</ChartReadoutHead>
         <span class="c-chart-readout__val c-heatmap__value">{{
           readout.value
         }}</span>

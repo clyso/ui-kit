@@ -1,5 +1,7 @@
 import { CStackedBar } from '../../src';
 import { POOLS } from './chart-data';
+import StackStates from './live/StackStates.vue';
+import stackStatesSource from './live/StackStates.vue?raw';
 import StackKinds from './live/StackKinds.vue';
 import stackKindsSource from './live/StackKinds.vue?raw';
 import type { ComponentDemo } from '../types';
@@ -19,9 +21,16 @@ export const cStackedBarDemo: ComponentDemo = {
     {
       title: 'Ordered ranges',
       description:
-        '`kind="sequence"` keeps the parts in their natural order — sizes, ages — in one colour from strong to light. The default `category` sorts largest first in the three series colours and folds the rest into one grey "Other", always last.',
+        '`kind="sequence"` for parts with a natural order (sizes, ages): they stay in the order given, shaded from strong to light. The default `category` sorts largest first and folds the rest into "Other" (`otherLabel`), always last.',
       items: [],
       live: { component: StackKinds, source: stackKindsSource },
+    },
+    {
+      title: 'Many parts, loading, empty',
+      description:
+        'With many parts the three largest keep their colours and the rest fold into one, last, named by `otherLabel`. `loading` shows a skeleton bar while the totals load (press Reload). With no `items` it shows `emptyText`, or the `#empty` slot with the action that adds the first.',
+      items: [],
+      live: { component: StackStates, source: stackStatesSource },
     },
   ],
 };

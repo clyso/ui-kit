@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+  import { usableLocale } from '../../helpers/locale';
   import type { ChartLabels, GaugeDetail } from '../../types/chart';
+  import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
   import { CHART_LABELS } from '../charts/labels';
   import { percentText } from '../charts/scale';
   import CTooltip from '../CTooltip/CTooltip.vue';
@@ -46,6 +48,9 @@
     locale: undefined,
     labels: () => ({}),
   });
+
+  // A tag the browser does not take reads in its own language.
+  const lang = computed(() => usableLocale(props.locale));
 
   const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
 
@@ -131,7 +136,7 @@
   // sign for a screen reader ("79,6 %").
   const number = computed(() =>
     shown.value.replace(/[\d.]+/, (digits) =>
-      new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }).format(
+      new Intl.NumberFormat(lang.value, { maximumFractionDigits: 2 }).format(
         Number(digits),
       ),
     ),
@@ -140,7 +145,7 @@
     const sign = /^[<>]/.test(shown.value) ? shown.value[0] : '';
 
     return (
-      sign + percentText(Number(shown.value.replace(/^[<>]/, '')), props.locale)
+      sign + percentText(Number(shown.value.replace(/^[<>]/, '')), lang.value)
     );
   });
   const missing = computed(() =>
@@ -179,7 +184,7 @@
           : [
               spokenPercent,
               sub,
-              zone < 100 ? text.gaugeLimit(percentText(limit, locale)) : '',
+              zone < 100 ? text.gaugeLimit(percentText(limit, lang)) : '',
             ]
               .filter(Boolean)
               .join(', ')
@@ -245,7 +250,7 @@
 
     <template #content>
       <span class="c-gauge__tip">
-        <span class="c-gauge__tip-head">{{ label }}</span>
+        <ChartReadoutHead>{{ label }}</ChartReadoutHead>
         <span
           v-for="detail in details"
           :key="detail.label"
@@ -390,11 +395,6 @@
     display: grid;
     gap: 4px;
     min-width: 150px;
-  }
-
-  .c-gauge__tip-head {
-    font-size: var(--fs-2xs);
-    opacity: var(--chart-readout-head-opacity);
   }
 
   .c-gauge__tip-row {
