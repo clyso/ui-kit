@@ -9,6 +9,7 @@
   } from 'vue';
   import type { CodeLanguage } from '../../types/code';
   import CCopyButton from '../CCopyButton/CCopyButton.vue';
+  import CText from '../CText/CText.vue';
   import { highlight } from './highlight';
 
   interface Props {
@@ -116,7 +117,11 @@
       v-if="title"
       class="c-code-block__head"
     >
-      <span class="c-code-block__title">{{ title }}</span>
+      <CText
+        class="c-code-block__title"
+        size="sm"
+        >{{ title }}</CText
+      >
     </div>
 
     <!-- eslint-disable-next-line vue/no-v-html -->
@@ -182,11 +187,9 @@
   .c-code-block__title {
     min-width: 0;
     overflow: hidden;
-    font-size: var(--fs-xs);
-    font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--codeblock-title-fg);
+    --text-fg: var(--codeblock-title-fg);
   }
 
   .c-code-block__code {

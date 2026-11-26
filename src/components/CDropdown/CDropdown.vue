@@ -20,6 +20,7 @@
     DropdownPlacement,
   } from '../../types/dropdown';
   import DropdownRow from './DropdownRow.vue';
+  import CText from '../CText/CText.vue';
 
   // Attributes (a class, a test id) go to the menu panel: the trigger is the
   // app's own element in the default slot.
@@ -530,13 +531,15 @@
             role="group"
             :aria-labelledby="`${menuId}-${option.key}`"
           >
-            <div
+            <CText
               :id="`${menuId}-${option.key}`"
               class="c-dropdown__head"
               role="presentation"
+              tag="div"
+              eyebrow
             >
               {{ option.label }}
-            </div>
+            </CText>
 
             <DropdownRow
               v-for="child in option.children"
@@ -672,14 +675,12 @@
   }
 
   /* In line with the rows' text, which stands past their cursor rule. */
+  /* A CText eyebrow in the theme's colour. */
   .c-dropdown__head {
+    --text-eyebrow-fg: var(--dropdown-meta-fg);
+
     padding: var(--space-2) var(--d-cell-px) 6px
       calc(var(--d-cell-px) + var(--bw-base));
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--dropdown-meta-fg);
   }
 
   .c-dropdown__label {

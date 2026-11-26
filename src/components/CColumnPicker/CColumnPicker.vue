@@ -5,6 +5,7 @@
   import CButton from '../CButton/CButton.vue';
   import CDropdown from '../CDropdown/CDropdown.vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import CText from '../CText/CText.vue';
 
   const props = withDefaults(
     defineProps<{
@@ -118,17 +119,18 @@
     </CButton>
 
     <template #header>
-      <span class="c-column-picker__title">{{ props.label }}</span>
+      <CText
+        class="c-column-picker__title"
+        eyebrow
+        >{{ props.label }}</CText
+      >
     </template>
   </CDropdown>
 </template>
 
 <style scoped>
+  /* A CText eyebrow in the theme's colour. */
   .c-column-picker__title {
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--dropdown-meta-fg);
+    --text-eyebrow-fg: var(--dropdown-meta-fg);
   }
 </style>

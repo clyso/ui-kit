@@ -17,6 +17,8 @@
   import { dialogFocusDelegate } from '../../helpers/overlay';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
+  import CText from '../CText/CText.vue';
+  import CTitle from '../CTitle/CTitle.vue';
 
   interface Props {
     /** The resource it shows: "ceph-prod-1". */
@@ -335,26 +337,31 @@
       >
         <div class="c-drawer__head">
           <div class="c-drawer__heading">
-            <p
+            <CText
               v-if="eyebrow"
               class="c-drawer__eyebrow"
+              tag="p"
+              eyebrow
             >
               {{ eyebrow }}
-            </p>
-            <h2
+            </CText>
+            <CTitle
               v-if="title || has('title')"
               :id="titleId"
               class="c-drawer__title"
+              :level="4"
+              tag="h2"
             >
               <slot name="title">{{ title }}</slot>
-            </h2>
-            <div
+            </CTitle>
+            <CText
               v-if="description || has('description')"
               :id="descriptionId"
               class="c-drawer__description"
+              tag="div"
             >
               <slot name="description">{{ description }}</slot>
-            </div>
+            </CText>
           </div>
 
           <CButton
@@ -533,36 +540,29 @@
     min-width: 0;
   }
 
+  /* CText eyebrow, CTitle level 4 and CText md, in the theme's colours;
+     a status tag in `#title` or `#description` sits beside the text. */
   .c-drawer__eyebrow {
-    margin: 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--drawer-eyebrow-fg);
+    --text-eyebrow-fg: var(--drawer-eyebrow-fg);
   }
 
   .c-drawer__title {
+    --title-fg: var(--drawer-title-fg);
+
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     align-items: center;
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 500;
-    line-height: 1.3;
     overflow-wrap: anywhere;
-    color: var(--drawer-title-fg);
   }
 
   .c-drawer__description {
+    --text-fg: var(--drawer-text-fg);
+
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     align-items: center;
-    font-size: var(--fs-sm);
-    color: var(--drawer-text-fg);
   }
 
   .c-drawer__close {

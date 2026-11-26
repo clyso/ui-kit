@@ -4,6 +4,7 @@
   import type { RouteTo } from '../../types/route';
   import CIcon from '../CIcon/CIcon.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
+  import CText from '../CText/CText.vue';
   // A link through the kit's one link part: a RouterLink for `to`.
   import ItemLink from '../link/ItemLink.vue';
   import { STAT_CARD_TYPE_KEY } from './context';
@@ -141,9 +142,12 @@
     ]"
     :aria-busy="loading || undefined"
   >
-    <span class="c-stat-card__label">
+    <CText
+      class="c-stat-card__label"
+      eyebrow
+    >
       <slot name="label">{{ label }}</slot>
-    </span>
+    </CText>
 
     <span class="c-stat-card__value">
       <CSkeleton
@@ -302,15 +306,13 @@
     background-size: 100% 70%;
   }
 
+  /* A CText eyebrow in the theme's colour. */
   .c-stat-card__label {
+    --text-eyebrow-fg: var(--stat-label-fg);
+
     overflow: hidden;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
     text-overflow: ellipsis;
-    text-transform: uppercase;
     white-space: nowrap;
-    color: var(--stat-label-fg);
   }
 
   /* Mono 700: every digit one width, so a row of cards lines up and a
@@ -489,11 +491,6 @@
     padding: 12px 14px 11px;
   }
 
-  .c-stat-card--sm .c-stat-card__label {
-    font-size: 9px;
-    letter-spacing: 0.12em;
-  }
-
   .c-stat-card--sm .c-stat-card__value {
     font-size: clamp(15px, 13cqw, 24px);
   }
@@ -508,10 +505,6 @@
   .c-stat-card--lg {
     gap: 14px;
     padding: 24px 26px 22px;
-  }
-
-  .c-stat-card--lg .c-stat-card__label {
-    font-size: 11px;
   }
 
   .c-stat-card--lg .c-stat-card__value {

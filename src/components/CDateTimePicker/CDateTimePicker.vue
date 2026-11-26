@@ -12,6 +12,7 @@
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CInput from '../CInput/CInput.vue';
+  import CText from '../CText/CText.vue';
   import {
     addDays,
     addMonths,
@@ -2203,10 +2204,11 @@
           v-if="hasTimeList"
           class="c-dtp__time"
         >
-          <span
+          <CText
             class="c-dtp__time-label"
             aria-hidden="true"
-            >{{ text.time }}</span
+            eyebrow
+            >{{ text.time }}</CText
           >
           <div
             ref="slotList"
@@ -2696,7 +2698,7 @@
     display: grid;
     place-items: center;
     height: 22px;
-    font-size: 9px;
+    font-size: var(--fs-tiny);
     font-weight: 600;
     color: var(--picker-week-fg);
     text-transform: uppercase;
@@ -2860,13 +2862,11 @@
     border-left: 0;
   }
 
+  /* A CText eyebrow in the theme's colour. */
   .c-dtp__time-label {
+    --text-eyebrow-fg: var(--picker-week-fg);
+
     padding: 8px 10px 4px;
-    font-size: 9px;
-    font-weight: 600;
-    color: var(--picker-week-fg);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
   }
 
   .c-dtp__slots {

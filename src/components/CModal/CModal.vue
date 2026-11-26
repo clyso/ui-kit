@@ -10,6 +10,8 @@
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import CText from '../CText/CText.vue';
+  import CTitle from '../CTitle/CTitle.vue';
 
   interface Props {
     /** What the user is asked, as a question or a command: "Pause replication?". */
@@ -250,26 +252,32 @@
           </span>
 
           <div class="c-modal__heading">
-            <p
+            <CText
               v-if="eyebrow"
               class="c-modal__eyebrow"
+              tag="p"
+              eyebrow
             >
               {{ eyebrow }}
-            </p>
-            <h2
+            </CText>
+            <CTitle
               v-if="title || has('title')"
               :id="titleId"
               class="c-modal__title"
+              :level="5"
+              tag="h2"
+              font="sans"
             >
               <slot name="title">{{ title }}</slot>
-            </h2>
-            <p
+            </CTitle>
+            <CText
               v-if="description"
               :id="descriptionId"
               class="c-modal__description"
+              tag="p"
             >
               {{ description }}
-            </p>
+            </CText>
           </div>
 
           <CButton
@@ -372,30 +380,21 @@
     min-width: 0;
   }
 
+  /* CText eyebrow, CTitle level 5 and CText md, in the theme's colours. */
   .c-modal__eyebrow {
-    margin: 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--modal-eyebrow-fg);
+    --text-eyebrow-fg: var(--modal-eyebrow-fg);
   }
 
   .c-modal__title {
-    margin: 0;
-    font-family: var(--font-sans);
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.35;
+    --title-fg: var(--modal-title-fg);
+
     text-wrap: balance;
-    color: var(--modal-title-fg);
   }
 
   .c-modal__description {
-    margin: 0;
-    font-size: var(--fs-sm);
+    --text-fg: var(--modal-text-fg);
+
     line-height: 1.5;
-    color: var(--modal-text-fg);
   }
 
   .c-modal__icon {

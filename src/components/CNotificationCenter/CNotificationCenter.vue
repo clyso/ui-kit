@@ -18,7 +18,9 @@
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import CTabs from '../CTabs/CTabs.vue';
   import CTag from '../CTag/CTag.vue';
+  import CText from '../CText/CText.vue';
   import CTime from '../CTime/CTime.vue';
+  import CTitle from '../CTitle/CTitle.vue';
   import ItemLink from '../link/ItemLink.vue';
 
   interface Props {
@@ -379,7 +381,13 @@
           class="c-notif"
         >
           <div class="c-notif__head">
-            <h2 class="c-notif__title">{{ text.title }}</h2>
+            <CTitle
+              class="c-notif__title"
+              :level="5"
+              tag="h2"
+              font="sans"
+              >{{ text.title }}</CTitle
+            >
             <CTag
               v-if="unread.length"
               type="error"
@@ -437,7 +445,7 @@
                 class="c-notif__day"
               >
                 <h3 class="c-notif__day-title">
-                  {{ group.label }}
+                  <CText eyebrow>{{ group.label }}</CText>
                 </h3>
                 <ul class="c-notif__rows">
                   <li
@@ -546,13 +554,12 @@
 
   /* A long single word ("Benachrichtigungen") breaks rather than push
      Mark all read off the panel. */
+  /* CTitle level 5 in the theme's colour. */
   .c-notif__title {
+    --title-fg: var(--notif-title-fg);
+
     min-width: 0;
-    margin: 0;
     overflow-wrap: anywhere;
-    font-size: var(--fs-md);
-    font-weight: 600;
-    color: var(--notif-title-fg);
   }
 
   .c-notif__actions {
@@ -592,11 +599,8 @@
     margin: 0;
     padding: 12px var(--_row-inset) 4px
       calc(var(--_row-inset) + var(--_icon-col) + var(--_row-gap));
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    color: var(--notif-meta-fg);
-    text-transform: uppercase;
+    font-size: var(--text-eyebrow-size);
+    --text-eyebrow-fg: var(--notif-meta-fg);
   }
 
   .c-notif__rows {

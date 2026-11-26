@@ -5,6 +5,7 @@
   import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
   import { CHART_LABELS } from '../charts/labels';
   import { percentText } from '../charts/scale';
+  import CText from '../CText/CText.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
 
   interface Props {
@@ -245,7 +246,9 @@
         </div>
       </div>
 
-      <figcaption class="c-gauge__label">{{ label }}</figcaption>
+      <figcaption class="c-gauge__label">
+        <CText eyebrow>{{ label }}</CText>
+      </figcaption>
     </figure>
 
     <template #content>
@@ -380,14 +383,13 @@
     color: var(--gauge-sub-fg);
   }
 
+  /* A caption that reads as a CText eyebrow, in the theme's colour. */
   .c-gauge__label {
+    --text-eyebrow-fg: var(--gauge-sub-fg);
+
     max-width: 144px;
-    font-family: var(--font-sans);
-    font-size: var(--fs-tiny);
+    font-size: var(--text-eyebrow-size);
     text-align: center;
-    letter-spacing: var(--tracking-strong);
-    text-transform: uppercase;
-    color: var(--gauge-sub-fg);
   }
 
   /* The tooltip's list: name and exact value per line. */

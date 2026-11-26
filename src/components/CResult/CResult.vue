@@ -8,6 +8,8 @@
   import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
   import CIcon from '../CIcon/CIcon.vue';
+  import CText from '../CText/CText.vue';
+  import CTitle from '../CTitle/CTitle.vue';
   import ResultActions from './ResultActions.vue';
 
   interface Props {
@@ -85,6 +87,10 @@
   // The buttons in `#actions` take the result's size: `md` on a page.
   const buttonSize = computed(() => (props.size === 'lg' ? 'md' : props.size));
 
+  // The title and the text on the kit's scale, by the result's size.
+  const TITLE_LEVELS = { xs: 6, sm: 4, md: 3, lg: 1 } as const;
+  const TEXT_SIZES = { xs: 'sm', sm: 'md', md: 'md', lg: 'lg' } as const;
+
   const shownIcon = computed(() => props.icon ?? TYPE_ICONS[props.type]);
 
   const ILLUSTRATIONS = {
@@ -122,27 +128,31 @@
       :name="shownIcon"
     />
 
-    <component
-      :is="`h${level}`"
+    <CTitle
       v-if="title || has('title')"
       class="c-result__title"
+      :level="TITLE_LEVELS[size]"
+      :tag="`h${level}`"
+      :font="size === 'lg' ? 'accent' : 'sans'"
     >
       <slot
         v-if="has('title')"
         name="title"
       ></slot>
       <template v-else>{{ title }}</template>
-    </component>
+    </CTitle>
 
-    <div
+    <CText
       v-if="description || has('default')"
       class="c-result__description"
+      tag="div"
+      :size="TEXT_SIZES[size]"
     >
       <!-- A slot passed but empty (a wrapper that always forwards it)
            leaves the description in place. -->
       <slot v-if="has('default')"></slot>
       <template v-else>{{ description }}</template>
-    </div>
+    </CText>
 
     <span
       v-if="meta"
@@ -169,8 +179,6 @@
     --icon-size: var(--result-icon-md);
     --icon-stroke: 1.25;
     --_illo: var(--result-illo-md);
-    --_title: var(--fs-xl);
-    --_text: var(--fs-base);
     --_icon-gap: var(--space-5);
     --_text-gap: var(--space-2);
     --_meta-gap: var(--space-3);
@@ -229,23 +237,21 @@
     display: var(--result-illo-dark, none);
   }
 
+  /* CTitle and CText on the scale, by the result's size, in the theme's
+     colours. */
   .c-result__title {
-    margin: 0;
-    font-family: var(--font-sans);
-    font-size: var(--_title);
-    font-weight: 600;
-    line-height: 1.3;
+    --title-fg: var(--result-title-fg);
+
     text-wrap: balance;
-    color: var(--result-title-fg);
   }
 
-  .c-result__description {
+  .c-result .c-result__description {
+    --text-fg: var(--result-text-fg);
+
     max-width: 48ch;
     margin: var(--_text-gap) 0 0;
-    font-size: var(--_text);
     line-height: 1.55;
     text-wrap: pretty;
-    color: var(--result-text-fg);
   }
 
   .c-result__description :deep(b),
@@ -277,8 +283,6 @@
     --icon-size: var(--result-icon-xs);
     --icon-stroke: 1.5;
     --_illo: var(--result-illo-xs);
-    --_title: var(--fs-base);
-    --_text: var(--fs-xs);
     --_icon-gap: var(--space-3);
     --_text-gap: var(--space-1);
     --_meta-gap: var(--space-2);
@@ -293,8 +297,6 @@
     --icon-size: var(--result-icon-sm);
     --icon-stroke: 1.5;
     --_illo: var(--result-illo-sm);
-    --_title: var(--fs-lg);
-    --_text: var(--d-text-base);
     --_icon-gap: var(--space-4);
     --_text-gap: var(--space-1);
     --_meta-gap: var(--space-3);
@@ -313,16 +315,15 @@
 
   .c-result--xs .c-result__description,
   .c-result--sm .c-result__description {
+    --text-fg: var(--result-muted-fg);
+
     max-width: 42ch;
-    color: var(--result-muted-fg);
   }
 
   /* A page that is empty as a whole. */
   .c-result--lg {
     --icon-size: var(--result-icon-lg);
     --_illo: var(--result-illo-lg);
-    --_title: var(--fs-h3);
-    --_text: var(--fs-md);
     --_icon-gap: var(--space-7);
     --_text-gap: var(--space-3);
     --_meta-gap: var(--space-4);
@@ -330,11 +331,6 @@
     --_buttons-gap: var(--space-6);
 
     padding: 96px var(--space-6);
-  }
-
-  .c-result--lg .c-result__title {
-    font-family: var(--font-display);
-    font-weight: 500;
   }
 
   .c-result--lg .c-result__description {

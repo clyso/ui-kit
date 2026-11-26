@@ -15,6 +15,7 @@
   import CIcon from '../CIcon/CIcon.vue';
   import CProgress from '../CProgress/CProgress.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
+  import CText from '../CText/CText.vue';
   import { toastLifetime } from '../../composables/toastStore';
 
   interface Props {
@@ -191,10 +192,16 @@
     />
 
     <div class="c-toast__body">
-      <div class="c-toast__title">{{ title }}</div>
-      <div
+      <CText
+        class="c-toast__title"
+        tag="div"
+        strong
+        >{{ title }}</CText
+      >
+      <CText
         v-if="description"
         class="c-toast__description"
+        tag="div"
       >
         <template v-if="typeof description === 'string'">{{
           description
@@ -203,13 +210,15 @@
           :is="description"
           v-else
         />
-      </div>
-      <div
+      </CText>
+      <CText
         v-if="meta"
         class="c-toast__meta"
+        tag="div"
+        size="xs"
       >
         {{ meta }}
-      </div>
+      </CText>
     </div>
 
     <CButton
@@ -322,21 +331,23 @@
     min-width: 0;
   }
 
-  .c-toast__title {
+  /* CText: the title bold, the meta `xs`, in the theme's colours. */
+  .c-toast__body .c-toast__title {
+    --text-fg: var(--toast-title-fg);
+
     margin-bottom: 2px;
-    font-weight: 600;
-    color: var(--toast-title-fg);
   }
 
   .c-toast__description {
+    --text-fg: var(--toast-text-fg);
+
     text-wrap: pretty;
-    color: var(--toast-text-fg);
   }
 
-  .c-toast__meta {
+  .c-toast__body .c-toast__meta {
+    --text-fg: var(--toast-meta-fg);
+
     margin-top: var(--space-1);
-    font-size: var(--fs-2xs);
-    color: var(--toast-meta-fg);
   }
 
   .c-toast__actions {

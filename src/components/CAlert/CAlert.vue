@@ -8,6 +8,7 @@
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import CText from '../CText/CText.vue';
 
   // The alert takes the attributes (an id, a test id, aria-*); a class and
   // a style go to the block that folds, so a margin folds with it.
@@ -133,12 +134,14 @@
       />
 
       <div class="c-alert__body">
-        <div
+        <CText
           v-if="title || has('title')"
           class="c-alert__title"
+          tag="div"
+          strong
         >
           <slot name="title">{{ title }}</slot>
-        </div>
+        </CText>
 
         <div
           v-if="has('default')"
@@ -219,9 +222,9 @@
     text-wrap: pretty;
   }
 
+  /* CText bold, in the tone's title colour or the alert's own. */
   .c-alert__title {
-    font-weight: 600;
-    color: var(--_title, inherit);
+    --text-fg: var(--_title, currentColor);
   }
 
   .c-alert__title + .c-alert__text {

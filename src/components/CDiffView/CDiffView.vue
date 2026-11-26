@@ -4,6 +4,7 @@
   import { highlightLines } from '../CCodeBlock/highlight';
   import CResult from '../CResult/CResult.vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import CText from '../CText/CText.vue';
   import {
     changesInEnglish,
     diffLines,
@@ -193,11 +194,13 @@
       v-if="title || meta"
       class="c-diff-view__head"
     >
-      <span
+      <CText
         v-if="title"
         class="c-diff-view__title"
         :title="title"
-        >{{ title }}</span
+        size="xs"
+        mono
+        >{{ title }}</CText
       >
       <span
         v-if="meta"
@@ -317,10 +320,9 @@
   .c-diff-view__title {
     min-width: 0;
     overflow: hidden;
-    font-family: var(--font-mono);
-    font-size: var(--fs-2xs);
     text-overflow: ellipsis;
     white-space: nowrap;
+    --text-fg: currentColor;
   }
 
   .c-diff-view__meta {

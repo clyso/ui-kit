@@ -4,6 +4,7 @@
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CPopover from '../CPopover/CPopover.vue';
+  import CText from '../CText/CText.vue';
   import type { PopoverPlacement } from '../../types/popover';
   import type { IconName } from '../../icons/registry';
 
@@ -176,14 +177,20 @@
           size="inherit"
         />
         <div class="c-popconfirm__text">
-          <p class="c-popconfirm__title">{{ title }}</p>
-          <p
+          <CText
+            class="c-popconfirm__title"
+            tag="p"
+            strong
+            >{{ title }}</CText
+          >
+          <CText
             v-if="description || ownDescription()"
             :id="descriptionId"
             class="c-popconfirm__description"
+            tag="p"
           >
             <slot name="description">{{ description }}</slot>
-          </p>
+          </CText>
         </div>
       </div>
 
@@ -233,24 +240,18 @@
     min-width: 0;
   }
 
-  /* The panel's size and leading, not a page paragraph's: the question
-     sits at the size of the buttons under it. */
-  .c-popconfirm__title,
-  .c-popconfirm__description {
-    font-size: inherit;
-    line-height: inherit;
-  }
-
+  /* CText at the panel's size: the question sits at the size of the
+     buttons under it, the title bold, in the theme's colours. */
   .c-popconfirm__title {
-    margin: 0;
-    font-weight: 600;
-    color: var(--popconfirm-title-fg);
+    --text-fg: var(--popconfirm-title-fg);
+
     overflow-wrap: anywhere;
   }
 
-  .c-popconfirm__description {
+  .c-popconfirm__text .c-popconfirm__description {
+    --text-fg: var(--popconfirm-text-fg);
+
     margin: var(--popconfirm-line-gap) 0 0;
-    color: var(--popconfirm-text-fg);
   }
 
   .c-popconfirm__actions {

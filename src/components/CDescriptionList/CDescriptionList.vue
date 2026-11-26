@@ -8,6 +8,7 @@
     useSlots,
   } from 'vue';
   import { hasContent } from '../../helpers/slots';
+  import CText from '../CText/CText.vue';
   import { DESCRIPTION_LIST_KEY } from './context';
 
   interface Props {
@@ -123,7 +124,9 @@
         v-if="title || has('title')"
         class="c-description-list__title"
       >
-        <slot name="title">{{ title }}</slot>
+        <CText eyebrow
+          ><slot name="title">{{ title }}</slot></CText
+        >
       </h3>
       <div
         v-if="has('extra')"
@@ -176,13 +179,12 @@
     min-height: 20px;
   }
 
+  /* A heading that reads as a CText eyebrow, in the theme's colour. */
   .c-description-list__title {
+    --text-eyebrow-fg: var(--desc-title-fg);
+
     margin: 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--desc-title-fg);
+    font-size: var(--text-eyebrow-size);
   }
 
   .c-description-list__extra {

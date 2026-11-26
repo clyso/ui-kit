@@ -16,6 +16,7 @@
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CCopyButton from '../CCopyButton/CCopyButton.vue';
   import CInput from '../CInput/CInput.vue';
+  import CText from '../CText/CText.vue';
   import type {
     TerminalConnection,
     TerminalLabels,
@@ -853,11 +854,12 @@
         aria-hidden="true"
         ><span></span><span></span><span></span
       ></span>
-      <span
+      <CText
         v-if="title"
         class="c-terminal__title"
         :title="title"
-        >{{ title }}</span
+        size="xs"
+        >{{ title }}</CText
       >
       <span class="c-terminal__tools">
         <CButton
@@ -1013,10 +1015,9 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    font-size: var(--fs-2xs);
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--term-dim);
+    --text-fg: var(--term-dim);
   }
 
   .c-terminal__tools {

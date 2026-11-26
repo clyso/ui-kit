@@ -14,6 +14,7 @@
   import FieldToken from './FieldToken.vue';
   import MatchText from './MatchText.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
+  import CText from '../CText/CText.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
   import { useFormState } from '../../composables/useFormState';
 
@@ -1006,13 +1007,15 @@
           role="group"
           :aria-labelledby="`${listId}-group-${entry.key}`"
         >
-          <div
+          <CText
             :id="`${listId}-group-${entry.key}`"
             class="c-select__group"
             role="presentation"
+            tag="div"
+            eyebrow
           >
             {{ entry.label }}
-          </div>
+          </CText>
 
           <div
             v-for="option in entry.children"
@@ -1385,14 +1388,12 @@
   }
 
   /* In line with the rows' text, which stands past their cursor rule. */
+  /* A CText eyebrow in the theme's colour. */
   .c-select__group {
+    --text-eyebrow-fg: var(--dropdown-meta-fg);
+
     padding: var(--space-2) var(--d-input-px) var(--space-1)
       calc(var(--d-input-px) + var(--bw-base));
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--dropdown-meta-fg);
   }
 
   .c-select__option {

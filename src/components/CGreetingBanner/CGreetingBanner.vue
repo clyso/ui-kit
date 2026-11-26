@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, useSlots } from 'vue';
   import { hasContent } from '../../helpers/slots';
+  import CText from '../CText/CText.vue';
+  import CTitle from '../CTitle/CTitle.vue';
   import blueDark from '../../assets/banners/greeting-blue-dark.svg';
   import blueLight from '../../assets/banners/greeting-blue-light.svg';
   import greenDark from '../../assets/banners/greeting-green-dark.svg';
@@ -57,7 +59,7 @@
   };
 
   const art = computed(() => ART[props.color] ?? ART.green);
-  const heading = computed(() => `h${props.level}`);
+  const heading = computed(() => `h${props.level}` as const);
 
   // A slot passed but empty does not count (a wrapper that always forwards
   // it). Slots are not reactive: read on every render.
@@ -90,23 +92,27 @@
     ></span>
 
     <div class="c-greeting__copy">
-      <span
+      <CText
         v-if="eyebrow"
         class="c-greeting__eyebrow"
-        >{{ eyebrow }}</span
+        eyebrow
+        >{{ eyebrow }}</CText
       >
-      <component
-        :is="heading"
+      <CTitle
         class="c-greeting__title"
-        >{{ title }}</component
+        :level="1"
+        :tag="heading"
+        >{{ title }}</CTitle
       >
-      <p
+      <CText
         v-if="ownSlot() || subtitle"
         class="c-greeting__sub"
+        tag="p"
+        size="lg"
       >
         <slot v-if="ownSlot()"></slot>
         <template v-else>{{ subtitle }}</template>
-      </p>
+      </CText>
       <div
         v-if="ownActions()"
         class="c-greeting__actions"
@@ -184,39 +190,31 @@
     max-width: min(60%, 640px);
   }
 
-  /* The same eyebrow as a modal's and a drawer's. */
+  /* CText eyebrow, CTitle level 1 at a hero's size and CText lg, in the
+     banner's colours. */
   .c-greeting__eyebrow {
-    font-family: var(--font-sans);
-    font-size: 10px;
-    font-weight: 700;
+    --text-eyebrow-fg: var(--greeting-eyebrow-fg);
+
     line-height: 1.3;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--greeting-eyebrow-fg);
   }
 
   .c-greeting__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 32px;
-    font-weight: 600;
+    --title-1-size: 32px;
+    --title-fg: currentColor;
+
     line-height: 1.15;
-    letter-spacing: -0.01em;
     text-wrap: balance;
-    color: inherit;
   }
 
   .c-greeting--tall .c-greeting__title {
-    font-size: 36px;
+    --title-1-size: 36px;
   }
 
   .c-greeting__sub {
-    margin: 0;
-    font-family: var(--font-sans);
-    font-size: 14px;
+    --text-fg: var(--greeting-sub-fg);
+
     line-height: 1.5;
     text-wrap: pretty;
-    color: var(--greeting-sub-fg);
   }
 
   .c-greeting__actions {
@@ -238,7 +236,7 @@
 
     .c-greeting__title,
     .c-greeting--tall .c-greeting__title {
-      font-size: 26px;
+      --title-1-size: 26px;
     }
   }
 </style>

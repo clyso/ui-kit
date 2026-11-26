@@ -9,6 +9,7 @@
   import CLedgerEntry from '../CLedgerEntry/CLedgerEntry.vue';
   import { toDate } from '../../helpers/time';
   import CSegmented from '../CSegmented/CSegmented.vue';
+  import CText from '../CText/CText.vue';
 
   interface Props {
     /** The records, in any order: shown newest first. */
@@ -134,10 +135,11 @@
       v-if="title || filterable"
       class="c-ledger__head"
     >
-      <span
+      <CText
         v-if="title"
         class="c-ledger__title"
-        >{{ title }}</span
+        eyebrow
+        >{{ title }}</CText
       >
       <CSegmented
         v-if="filterable"
@@ -206,14 +208,12 @@
     border-bottom: var(--ledger-rule);
   }
 
+  /* A CText eyebrow in the theme's colour. */
   .c-ledger__title {
+    --text-eyebrow-fg: var(--ledger-head-fg);
+
     min-width: 0;
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
     overflow-wrap: anywhere;
-    color: var(--ledger-head-fg);
   }
 
   .c-ledger__list {

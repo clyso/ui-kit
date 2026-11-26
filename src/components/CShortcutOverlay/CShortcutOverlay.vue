@@ -9,6 +9,7 @@
   import type { ShortcutGroup } from '../../types/shortcut';
   import CKbd from '../CKbd/CKbd.vue';
   import CModal from '../CModal/CModal.vue';
+  import CText from '../CText/CText.vue';
   import { isPageHeld } from '../../helpers/overlay';
   import { shortcutsInEnglish } from './labels';
 
@@ -126,7 +127,9 @@
         :key="g"
         class="c-shortcuts__group"
       >
-        <h3 class="c-shortcuts__group-title">{{ group.title }}</h3>
+        <h3 class="c-shortcuts__group-title">
+          <CText eyebrow>{{ group.title }}</CText>
+        </h3>
         <dl class="c-shortcuts__list">
           <div
             v-for="(item, i) in group.items"
@@ -169,13 +172,12 @@
     padding-bottom: var(--space-4);
   }
 
+  /* A heading that reads as a CText eyebrow, in the theme's colour. */
   .c-shortcuts__group-title {
+    --text-eyebrow-fg: var(--shortcuts-group-fg);
+
     margin: 0 0 var(--space-2);
-    font-size: var(--fs-tiny);
-    font-weight: 700;
-    letter-spacing: var(--tracking-loose);
-    color: var(--shortcuts-group-fg);
-    text-transform: uppercase;
+    font-size: var(--text-eyebrow-size);
   }
 
   .c-shortcuts__list {

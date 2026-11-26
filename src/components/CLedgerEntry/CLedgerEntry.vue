@@ -3,6 +3,7 @@
   import { relativeTime, toDate, utcStamp } from '../../helpers/time';
   import type { LedgerImpact, LedgerRecord } from '../../types/ledger';
   import CAvatar from '../CAvatar/CAvatar.vue';
+  import CText from '../CText/CText.vue';
   import { cancel, later } from './pending';
 
   interface Props {
@@ -197,12 +198,14 @@
           </button>
           <template v-else>{{ record.target }}</template>
         </component>
-        <p
+        <CText
           v-if="record.reason"
           class="c-ledger-entry__why"
+          tag="p"
+          size="sm"
         >
           <q>{{ record.reason }}</q>
-        </p>
+        </CText>
         <ul
           v-if="record.facts?.length"
           class="c-ledger-entry__facts"
@@ -392,12 +395,11 @@
   }
 
   .c-ledger-entry__why {
-    margin: 0;
-    font-size: var(--fs-xs);
+    --text-fg: var(--ledger-why-fg);
+
     font-style: italic;
     line-height: 1.5;
     overflow-wrap: anywhere;
-    color: var(--ledger-why-fg);
   }
 
   .c-ledger-entry__facts {

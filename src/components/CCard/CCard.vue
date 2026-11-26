@@ -3,6 +3,8 @@
   import { hasContent } from '../../helpers/slots';
   import type { RouteTo } from '../../types/route';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
+  import CText from '../CText/CText.vue';
+  import CTitle from '../CTitle/CTitle.vue';
   import ItemLink from '../link/ItemLink.vue';
 
   interface Props {
@@ -97,12 +99,24 @@
       v-if="title || meta || has('title') || has('extra')"
       class="c-card__head"
     >
-      <div
-        v-if="title || has('title')"
+      <!-- A strip card's title is a capital label, a plain card's a heading
+           at level 6; a heading in `#title` sits inside. -->
+      <CTitle
+        v-if="(title || has('title')) && variant === 'plain'"
         class="c-card__title"
+        :level="6"
+        tag="div"
       >
         <slot name="title">{{ title }}</slot>
-      </div>
+      </CTitle>
+      <CText
+        v-else-if="title || has('title')"
+        class="c-card__title"
+        tag="div"
+        eyebrow
+      >
+        <slot name="title">{{ title }}</slot>
+      </CText>
 
       <span
         v-if="meta"
@@ -118,12 +132,13 @@
       </div>
     </div>
 
-    <div
+    <CText
       v-if="description || has('description')"
       class="c-card__description"
+      tag="div"
     >
       <slot name="description">{{ description }}</slot>
-    </div>
+    </CText>
 
     <div
       v-if="loading || has('default')"
@@ -261,11 +276,10 @@
   }
 
   .c-card__description {
-    margin: 0;
-    font-size: var(--fs-sm);
+    --text-fg: var(--card-text-fg);
+
     line-height: var(--lh-base);
     text-wrap: pretty;
-    color: var(--card-text-fg);
   }
 
   /* ── Strip: the console's card ──
@@ -290,13 +304,9 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 10px;
-    font-weight: 700;
     line-height: 1.2;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
     white-space: nowrap;
-    color: var(--card-strip-title-fg);
+    --text-eyebrow-fg: var(--card-strip-title-fg);
   }
 
   .c-card--strip > .c-card__description {
@@ -326,10 +336,6 @@
 
   .c-card--plain > .c-card__head > .c-card__title {
     min-width: 0;
-    font-family: var(--font-display);
-    font-size: var(--fs-base);
-    font-weight: 600;
-    letter-spacing: var(--tracking-tight);
   }
 
   .c-card--plain > .c-card__head + .c-card__description {

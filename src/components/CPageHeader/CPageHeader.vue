@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import type { BreadcrumbItem } from '../../types/breadcrumbs';
   import CBreadcrumbs from '../CBreadcrumbs/CBreadcrumbs.vue';
+  import CText from '../CText/CText.vue';
+  import CTitle from '../CTitle/CTitle.vue';
 
   interface Props {
     /** The page's name: the one `<h1>` of the page. */
@@ -60,7 +62,11 @@
         <slot name="media"></slot>
       </div>
 
-      <h1 class="c-page-header__title">{{ title }}</h1>
+      <CTitle
+        class="c-page-header__title"
+        :level="1"
+        >{{ title }}</CTitle
+      >
 
       <div
         v-if="$slots.status"
@@ -70,12 +76,13 @@
       </div>
     </div>
 
-    <div
+    <CText
       v-if="description || $slots.description"
       class="c-page-header__desc"
+      tag="div"
     >
       <slot name="description">{{ description }}</slot>
-    </div>
+    </CText>
 
     <div
       v-if="$slots.actions"
@@ -114,16 +121,12 @@
 
   /* The display face has one weight; anything bolder is faked by the
      browser and smudges the letters. */
+  /* CTitle level 1; the theme's colour for it. */
   .c-page-header__title {
+    --title-fg: var(--page-title-fg);
+
     min-width: 0;
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--page-title-size);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: normal;
     overflow-wrap: anywhere;
-    color: var(--page-title-fg);
   }
 
   .c-page-header__status {
@@ -133,12 +136,12 @@
     align-items: center;
   }
 
+  /* CText md; the theme's colour for it. */
   .c-page-header__desc {
+    --text-fg: var(--page-desc-fg);
+
     max-width: var(--page-desc-max-w);
-    margin: 0;
-    font-size: var(--fs-sm);
     line-height: 1.5;
-    color: var(--page-desc-fg);
   }
 
   .c-page-header__actions {

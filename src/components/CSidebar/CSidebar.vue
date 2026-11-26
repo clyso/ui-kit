@@ -14,6 +14,7 @@
   import type { SidebarGroup, SidebarItem } from '../../types/sidebar';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import CText from '../CText/CText.vue';
   import SidebarRow from './SidebarRow.vue';
 
   // Two roots on a phone (the scrim and the menu): attributes go to the menu.
@@ -353,13 +354,15 @@
         class="c-sidebar__group"
         :class="{ 'c-sidebar__group--pinned': group.pinned }"
       >
-        <div
+        <CText
           v-if="group.title"
           :id="`${idPrefix}-${group.key}`"
           class="c-sidebar__title"
+          tag="div"
+          eyebrow
         >
           {{ group.title }}
-        </div>
+        </CText>
 
         <ul
           class="c-sidebar__list"
@@ -510,17 +513,14 @@
     margin-top: auto;
   }
 
+  /* A CText eyebrow in the theme's colour. */
   .c-sidebar__title {
+    --text-eyebrow-fg: var(--sidebar-title-fg);
+
     position: relative;
     padding: 0 var(--sidebar-item-pad) 6px;
     overflow: hidden;
-    font-family: var(--font-sans);
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
     white-space: nowrap;
-    color: var(--sidebar-title-fg);
   }
 
   .c-sidebar__list {
