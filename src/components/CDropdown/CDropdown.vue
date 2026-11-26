@@ -13,6 +13,7 @@
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
+  import { isOnToast } from '../../helpers/overlay';
   import { firstNode } from '../../helpers/slots';
   import type {
     DropdownItem,
@@ -247,7 +248,11 @@
   function onDocumentPointer(event: PointerEvent): void {
     const target = event.target as Node;
 
-    if (!menu.value?.contains(target) && !trigger.value?.contains(target)) {
+    if (
+      !menu.value?.contains(target) &&
+      !trigger.value?.contains(target) &&
+      !isOnToast(target)
+    ) {
       close(false);
     }
   }

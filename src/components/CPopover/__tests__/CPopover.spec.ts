@@ -308,4 +308,46 @@ describe('CPopover', () => {
 
     expect(wrapper.emitted('update:show')?.some(([open]) => open)).toBeFalsy();
   });
+
+  it('leaves the keys of a modal opened from the panel to the modal', async () => {
+    const wrapper = mount(CPopover, {
+      slots: {
+        default: '<button>Open</button>',
+        content: '<dialog open><button class="inner">Save</button></dialog>',
+      },
+      attachTo: document.body,
+    });
+
+    click(wrapper.get('button').element, 1);
+    await settle();
+
+    const inner = panel()!.querySelector('.inner')!;
+
+    inner.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    inner.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }),
+    );
+    await settle();
+
+    expect(panel()).not.toBeNull();
+  });
+
+  it('stays open on a press on a toast', async () => {
+    const wrapper = mountPopover();
+
+    click(wrapper.get('button').element, 1);
+    await settle();
+
+    const host = document.createElement('div');
+
+    host.className = 'c-toast-host';
+    document.body.append(host);
+    host.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await settle();
+
+    expect(panel()).not.toBeNull();
+    host.remove();
+  });
 });

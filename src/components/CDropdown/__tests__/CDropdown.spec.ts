@@ -526,4 +526,22 @@ describe('CDropdown', () => {
 
     expect(document.querySelectorAll('.mine')).toHaveLength(6);
   });
+
+  it('stays open on a press on a toast', async () => {
+    mountDropdown();
+    await clickTrigger();
+
+    const host = document.createElement('div');
+
+    host.className = 'c-toast-host';
+    host.innerHTML = '<button>Dismiss</button>';
+    document.body.append(host);
+    host
+      .querySelector('button')!
+      .dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await settle();
+
+    expect(menu()).not.toBeNull();
+    host.remove();
+  });
 });

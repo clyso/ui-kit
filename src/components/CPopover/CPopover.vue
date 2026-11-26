@@ -12,6 +12,7 @@
   } from 'vue';
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { FOCUSABLE, tabbables } from '../../helpers/focus';
+  import { isOnToast } from '../../helpers/overlay';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import { firstNode, hasContent } from '../../helpers/slots';
@@ -298,7 +299,11 @@
   function onDocumentPointer(event: PointerEvent): void {
     const target = event.target as Node;
 
-    if (!panel.value?.contains(target) && !triggerEl.value?.contains(target)) {
+    if (
+      !panel.value?.contains(target) &&
+      !triggerEl.value?.contains(target) &&
+      !isOnToast(target)
+    ) {
       closedByOutside = true;
       close(false);
 
@@ -416,7 +421,15 @@
   // ── Keys ──
 
   function onPanelKeydown(event: KeyboardEvent): void {
-    if (event.isComposing) {
+    if (event.isComposing || event.defaultPrevented) {
+      return;
+    }
+
+    // A modal or a drawer opened from the panel is drawn inside it: its keys
+    // are its own (Esc closes it alone, Tab stays in it).
+    const dialog = (event.target as Element | null)?.closest?.('dialog');
+
+    if (dialog && panel.value?.contains(dialog)) {
       return;
     }
 

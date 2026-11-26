@@ -2,6 +2,7 @@
   import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
   import { useLayout } from '../../composables/useLayout';
   import { useViewport } from '../../composables/useViewport';
+  import { isOnToast } from '../../helpers/overlay';
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import OverlayLayer from '../CPopover/OverlayLayer';
@@ -72,7 +73,10 @@
   }
 
   function onDocumentPointer(event: PointerEvent): void {
-    if (!root.value?.contains(event.target as Node)) {
+    if (
+      !root.value?.contains(event.target as Node) &&
+      !isOnToast(event.target)
+    ) {
       closeSheet();
     }
   }
