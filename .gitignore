@@ -43,3 +43,7 @@ package-lock.json
 
 *storybook.log
 storybook-static
+
+# Playwright
+/test-results/
+/playwright-report/
