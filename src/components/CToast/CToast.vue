@@ -8,6 +8,7 @@
     type VNodeChild,
   } from 'vue';
   import { keepFocusPast } from '../../helpers/focus';
+  import { modalLayer } from '../../helpers/overlay';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
   import type { ToastAction, ToastType } from '../../types/toast';
@@ -154,9 +155,10 @@
   const box = ref<HTMLElement | null>(null);
 
   // Closed from the keyboard, the focus goes on to the next toast or the
-  // next control, not to the start of the page.
+  // next control, not to the start of the page; within the layer that has
+  // the page (a modal, a phone's menu drawer).
   function close(): void {
-    keepFocusPast(box.value);
+    keepFocusPast(box.value, modalLayer());
     emit('close');
   }
 

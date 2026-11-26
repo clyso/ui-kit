@@ -1,5 +1,6 @@
 import { createApp, h } from 'vue';
 import CToastRegion from '../components/CToast/CToastRegion.vue';
+import { topModalDialog } from '../helpers/overlay';
 import type { ToastHandle, ToastOptions, ToastType } from '../types/toast';
 import {
   removeToast,
@@ -42,10 +43,7 @@ function placeHost(): void {
     return;
   }
 
-  const modal = [...document.querySelectorAll('dialog[open]')]
-    .filter((dialog) => dialog.matches(':modal'))
-    .at(-1);
-  const parent = modal ?? document.body;
+  const parent = topModalDialog() ?? document.body;
 
   if (host.parentElement !== parent || !host.isConnected) {
     parent.append(host);

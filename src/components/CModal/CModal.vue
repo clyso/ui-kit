@@ -6,7 +6,7 @@
   } from '../../composables/useOverlayLayer';
   import { resetFormState } from '../../composables/useFormState';
   import { useScrollLock } from '../../composables/useScrollLock';
-  import { dialogFocusDelegate } from '../../helpers/overlay';
+  import { dialogFocusDelegate, showModalOnTop } from '../../helpers/overlay';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
@@ -109,7 +109,7 @@
 
     rendered.value = true;
     await nextTick();
-    dialog.value?.showModal();
+    showModalOnTop(dialog.value);
     scroll.lock();
 
     // The body comes once the dialog is open: closed, the dialog is not laid
@@ -186,7 +186,7 @@
     }
 
     if (props.persistent) {
-      dialog.value?.showModal();
+      showModalOnTop(dialog.value);
     } else {
       show.value = false;
     }

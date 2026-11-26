@@ -20,9 +20,14 @@ export function tabbables(root: ParentNode): HTMLElement[] {
 /**
  * Before `leaving` goes from the page with the focus inside it (an alert
  * or a toast closed from the keyboard), the focus moves to the next control
- * after it, or the one before: never to the start of the page.
+ * after it, or the one before: never to the start of the page. Within
+ * `scope` when a modal layer has the page (a toast closed over a phone's
+ * menu drawer keeps the focus in the drawer).
  */
-export function keepFocusPast(leaving: Element | null | undefined): void {
+export function keepFocusPast(
+  leaving: Element | null | undefined,
+  scope: ParentNode = document,
+): void {
   const active = document.activeElement;
 
   if (
@@ -33,7 +38,7 @@ export function keepFocusPast(leaving: Element | null | undefined): void {
     return;
   }
 
-  const outside = tabbables(document).filter(
+  const outside = tabbables(scope).filter(
     (element) => !leaving.contains(element),
   );
   const after = outside.find(

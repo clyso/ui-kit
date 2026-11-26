@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
   import CKbd from '../CKbd/CKbd.vue';
-  import { isPageHeld } from '../../helpers/overlay';
+  import { isPageHeld, showModalOnTop } from '../../helpers/overlay';
   import {
     provideOverlayLayer,
     useOverlayTarget,
@@ -115,7 +115,7 @@
       if (isOpen) {
         query.value = '';
         await nextTick();
-        dialog.value?.showModal();
+        showModalOnTop(dialog.value);
         scroll.lock();
       } else {
         dialog.value?.close();

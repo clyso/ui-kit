@@ -54,4 +54,18 @@ describe('focus helpers', () => {
 
     expect(dialogFocusDelegate(root.querySelector('dialog')!)).toBeNull();
   });
+
+  it('keeps the focus inside the layer that has the page', () => {
+    const root = page(`
+      <div id="drawer"><button>In the drawer</button></div>
+      <div id="leaving"><button>Close</button></div>
+      <button>Under the scrim</button>
+    `);
+    const leaving = root.querySelector<HTMLElement>('#leaving')!;
+
+    leaving.querySelector('button')!.focus();
+    keepFocusPast(leaving, root.querySelector('#drawer')!);
+
+    expect(document.activeElement?.textContent).toBe('In the drawer');
+  });
 });
