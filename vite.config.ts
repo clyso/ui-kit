@@ -4,8 +4,12 @@ import vueDevTools from 'vite-plugin-vue-devtools';
 import path from 'node:path';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
 import { dropTtfFacesPlugin } from './scripts/drop-ttf-faces.mjs';
+import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig(({ command }) => ({
+  // The version comes from package.json, so `yarn version` is all a release
+  // changes.
+  define: { __UI_KIT_VERSION__: JSON.stringify(pkg.version) },
   esbuild: {
     supported: {
       'top-level-await': true,

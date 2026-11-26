@@ -4,4 +4,5 @@ export * from './helpers';
 export * from './icons';
 export * from './types';
 
-export const VERSION = '2.0.0-alpha.0';
+/** The kit's version, from package.json at build time. */
+export const VERSION: string = __UI_KIT_VERSION__;
