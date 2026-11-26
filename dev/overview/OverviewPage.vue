@@ -65,10 +65,9 @@
           tag="p"
           size="lg"
         >
-          Every component of the kit, by what it is for:
-          {{ PROGRESS.done }} of {{ PROGRESS.total }} built, the greyed ones are
-          planned. A dot marks one the design owner has not reviewed yet: red
-          for the newest.
+          Every component of the kit, {{ PROGRESS.done }} of them, by what it is
+          for. Open one for its playground, every state and the code of each
+          example.
         </CText>
       </template>
     </CPageHeader>
