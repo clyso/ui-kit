@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CField, CInput, CPopover } from '../../../src';
+  import { CBooleanIndicator, CField, CInput, CPopover } from '../../../src';
 
   const name = ref('');
 
@@ -39,9 +39,12 @@
           <li
             v-for="rule in rules"
             :key="rule.text"
-            :class="{ 'popover-focus__ok': rule.ok }"
           >
-            {{ rule.ok ? '✓' : '·' }} {{ rule.text }}
+            <CBooleanIndicator
+              :value="rule.ok"
+              :labels="{ yes: rule.text, no: rule.text }"
+              size="sm"
+            />
           </li>
         </ul>
       </template>
@@ -55,14 +58,10 @@
   }
 
   .popover-focus__rules {
+    display: grid;
+    gap: var(--space-1);
     padding: 0;
     margin: 0;
-    font-size: var(--d-text-meta);
-    color: var(--fg-2);
     list-style: none;
-  }
-
-  .popover-focus__ok {
-    color: var(--success-ink);
   }
 </style>
