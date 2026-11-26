@@ -203,6 +203,8 @@
     box-shadow: var(--_ring), var(--choice-hover-ring);
   }
 
+  /* `--_ring` is never `none`: a shadow list holding it is dropped whole,
+     focus ring and all. */
   .c-switch__input:focus-visible + .c-switch__track {
     box-shadow: var(--_ring), var(--ring-out);
   }
@@ -215,7 +217,7 @@
 
   .c-switch--invalid.c-switch--on .c-switch__track {
     --_track: var(--switch-error-on-track);
-    --_ring: none;
+    --_ring: 0 0 0 0 transparent;
 
     outline: var(--choice-error-on-outline);
     outline-offset: var(--choice-error-on-outline-offset);
@@ -229,7 +231,7 @@
   .c-switch--disabled .c-switch__track,
   .c-switch--disabled:hover .c-switch__track {
     --_track: var(--switch-disabled-track);
-    --_ring: none;
+    --_ring: 0 0 0 0 transparent;
     --_thumb: var(--switch-disabled-thumb-bg);
 
     outline: var(--switch-disabled-outline);

@@ -1214,16 +1214,18 @@
      alone does not tell it apart (HC). */
   --choice-error-on-outline: none;
   --choice-error-on-outline-offset: 2px;
-  --choice-hover-ring: none;
+  /* An empty shadow, never `none`: the switch lists it with others, and a
+     list holding `none` is dropped whole. */
+  --choice-hover-ring: 0 0 0 0 transparent;
   --choice-disabled-fg: var(--fg-disabled);
   --choice-disabled-border-style: solid;
   --choice-disabled-on-bg: var(--fg-disabled);
   --choice-disabled-mark: #ffffff;
   --radio-disabled-dot: var(--bg);
   --switch-track: var(--track-bg);
-  --switch-track-ring: none;
+  --switch-track-ring: 0 0 0 0 transparent;
   --switch-on-track: var(--primary);
-  --switch-on-ring: none;
+  --switch-on-ring: 0 0 0 0 transparent;
   --switch-thumb-bg: #ffffff;
   --switch-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   --switch-on-thumb-bg: #ffffff;
