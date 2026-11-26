@@ -20,6 +20,7 @@
     DropdownOption,
     DropdownPlacement,
   } from '../../types/dropdown';
+  import OverlayLayer from '../CPopover/OverlayLayer';
   import DropdownRow from './DropdownRow.vue';
   import CText from '../CText/CText.vue';
 
@@ -213,6 +214,10 @@
     placement: () => props.placement,
     matchWidth: () => props.width === 'trigger',
     maxHeight: () => props.maxHeight,
+    hideDetached: true,
+    // The menu holds the focus: scrolled out of sight with its trigger, it
+    // closes rather than hangs at the window's edge.
+    onDetached: () => close(false),
   });
 
   // ── Opening and closing ──
@@ -505,107 +510,111 @@
       @keydown="onMenuKeydown"
       @pointerleave="onMenuPointerLeave"
     >
-      <div
-        v-if="$slots.header"
-        class="c-dropdown__header"
-        role="none"
-      >
-        <slot
-          name="header"
-          :close="close"
-        ></slot>
-      </div>
-
-      <div
-        class="c-dropdown__list"
-        role="none"
-      >
-        <template
-          v-for="(option, index) in options"
-          :key="option.key ?? `divider-${index}`"
+      <!-- A tooltip on a row, a list in the header: drawn inside the menu, so
+           a press on it is not a click outside. -->
+      <OverlayLayer :id="menuId">
+        <div
+          v-if="$slots.header"
+          class="c-dropdown__header"
+          role="none"
         >
-          <div
-            v-if="option.type === 'divider'"
-            class="c-dropdown__sep"
-            role="separator"
-          ></div>
+          <slot
+            name="header"
+            :close="close"
+          ></slot>
+        </div>
 
-          <div
-            v-else-if="option.type === 'group'"
-            class="c-dropdown__group"
-            role="group"
-            :aria-labelledby="`${menuId}-${option.key}`"
+        <div
+          class="c-dropdown__list"
+          role="none"
+        >
+          <template
+            v-for="(option, index) in options"
+            :key="option.key ?? `divider-${index}`"
           >
-            <CText
-              :id="`${menuId}-${option.key}`"
-              class="c-dropdown__head"
-              role="presentation"
-              tag="div"
-              eyebrow
+            <div
+              v-if="option.type === 'divider'"
+              class="c-dropdown__sep"
+              role="separator"
+            ></div>
+
+            <div
+              v-else-if="option.type === 'group'"
+              class="c-dropdown__group"
+              role="group"
+              :aria-labelledby="`${menuId}-${option.key}`"
             >
-              {{ option.label }}
-            </CText>
+              <CText
+                :id="`${menuId}-${option.key}`"
+                class="c-dropdown__head"
+                role="presentation"
+                tag="div"
+                eyebrow
+              >
+                {{ option.label }}
+              </CText>
+
+              <DropdownRow
+                v-for="child in option.children"
+                :key="child.key"
+                :item="child"
+                :role="roleOf(child)"
+                :checked="isChecked(child)"
+                :tick-column="hasTicks"
+                @activate="activate"
+                @point="onPoint"
+              >
+                <slot
+                  name="item"
+                  :option="child"
+                  :checked="isChecked(child)"
+                >
+                  <span class="c-dropdown__label">{{ child.label }}</span>
+                  <span
+                    v-if="child.description"
+                    class="c-dropdown__desc"
+                    >{{ child.description }}</span
+                  >
+                </slot>
+              </DropdownRow>
+            </div>
 
             <DropdownRow
-              v-for="child in option.children"
-              :key="child.key"
-              :item="child"
-              :role="roleOf(child)"
-              :checked="isChecked(child)"
+              v-else
+              :item="option"
+              :role="roleOf(option)"
+              :checked="isChecked(option)"
               :tick-column="hasTicks"
               @activate="activate"
               @point="onPoint"
             >
               <slot
                 name="item"
-                :option="child"
-                :checked="isChecked(child)"
+                :option="option"
+                :checked="isChecked(option)"
               >
-                <span class="c-dropdown__label">{{ child.label }}</span>
+                <span class="c-dropdown__label">{{ option.label }}</span>
                 <span
-                  v-if="child.description"
+                  v-if="option.description"
                   class="c-dropdown__desc"
-                  >{{ child.description }}</span
+                  >{{ option.description }}</span
                 >
               </slot>
             </DropdownRow>
-          </div>
+          </template>
+        </div>
 
-          <DropdownRow
-            v-else
-            :item="option"
-            :role="roleOf(option)"
-            :checked="isChecked(option)"
-            :tick-column="hasTicks"
-            @activate="activate"
-            @point="onPoint"
-          >
-            <slot
-              name="item"
-              :option="option"
-              :checked="isChecked(option)"
-            >
-              <span class="c-dropdown__label">{{ option.label }}</span>
-              <span
-                v-if="option.description"
-                class="c-dropdown__desc"
-                >{{ option.description }}</span
-              >
-            </slot>
-          </DropdownRow>
-        </template>
-      </div>
-
-      <div
-        v-if="$slots.footer"
-        class="c-dropdown__footer"
-        role="none"
-      >
-        <slot
-          name="footer"
-          :close="close"
-        ></slot>
-      </div>
+        <div
+          v-if="$slots.footer"
+          class="c-dropdown__footer"
+          role="none"
+        >
+          <slot
+            name="footer"
+            :close="close"
+          ></slot>
+        </div>
+      </OverlayLayer>
     </div>
   </Teleport>
 </template>

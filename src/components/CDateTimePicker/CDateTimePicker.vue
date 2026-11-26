@@ -923,6 +923,7 @@
 
   useFloatingPosition(box, panel, isOpen, {
     placement: () => (alignEnd.value ? 'bottom-end' : 'bottom-start'),
+    hideDetached: true,
   });
 
   // ── The field ──

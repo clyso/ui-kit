@@ -1,9 +1,18 @@
 import { tabbables } from './focus';
+// The kit's panels that open from a trigger: a popover, a menu, a select's
+// or a tree select's list, a date picker's panel.
+const PANELS =
+  '.c-popover, .c-dropdown, .c-select__list, .c-tree-select__panel, .c-dtp__panel';
+
+/**
+ * Everything the kit floats over the page: the panels, a tooltip and the
+ * toasts. One of them over an anchor for a moment does not hide another.
+ */
+export const FLOATING = `${PANELS}, .c-tooltip, .c-toast-host`;
+
 // Something already has the page: a modal or a drawer open (not one fading
-// out), a popover's panel, a menu, a select's list or
-// a date picker's panel. A global key (⌘K, ?) waits for it.
-const HOLDING =
-  'dialog[open]:not(.c-modal--leaving):not(.c-drawer--leaving), .c-popover, .c-dropdown, .c-select__list, .c-dtp__panel';
+// out), or a panel. A global key (⌘K, ?) waits for it.
+const HOLDING = `dialog[open]:not(.c-modal--leaving):not(.c-drawer--leaving), ${PANELS}`;
 
 export function isPageHeld(): boolean {
   return (

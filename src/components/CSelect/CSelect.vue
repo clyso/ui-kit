@@ -383,6 +383,7 @@
     placement: () => 'bottom-start',
     minAnchorWidth: () => true,
     maxHeight: () => LIST_MAX_HEIGHT,
+    hideDetached: true,
   });
 
   function revealActive(): void {

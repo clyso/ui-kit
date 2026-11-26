@@ -696,6 +696,7 @@
     placement: () => 'bottom-start',
     minAnchorWidth: () => true,
     maxHeight: () => PANEL_MAX_HEIGHT,
+    hideDetached: true,
   });
 
   // ── Opening and closing ──

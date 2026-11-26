@@ -10,6 +10,7 @@ import {
   type Placement,
 } from '@floating-ui/dom';
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue';
+import { FLOATING } from '../helpers/overlay';
 
 export interface FloatingOptions {
   /** Where the floating element goes; it flips to the other side when there is no room. */
@@ -25,8 +26,17 @@ export interface FloatingOptions {
    * other side; shifting stays the last resort.
    */
   realign?: () => boolean;
-  /** Hidden while its anchor is scrolled out of view, not left pinned to the edge. */
+  /**
+   * Hidden while its anchor is out of sight, not left pinned to the edge or
+   * pointing at nothing: scrolled out of view, or covered where it stays
+   * (under a table's sticky column or header).
+   */
   hideDetached?: boolean;
+  /**
+   * Called when the anchor goes out of sight, whatever has the focus: a
+   * menu, which holds the focus, closes instead of staying pinned.
+   */
+  onDetached?: () => void;
   /** As wide as the anchor. */
   matchWidth?: () => boolean;
   /** At least as wide as the anchor, wider for long content. */
@@ -94,6 +104,61 @@ export function fallbacks(placement: Placement): Placement[] {
  * positioned `fixed`, so it can live in a `Teleport` to the body and escape
  * every scroll container and `overflow: hidden` on the way.
  */
+// The anchor's middle is out of sight where the anchor stays: under a sticky
+// column or header it scrolled beneath, or clipped by its scrolling box.
+// Its own parts and a floating part over it for a moment do not count.
+function covered(anchor: Element, floating: HTMLElement): boolean {
+  const box = anchor.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+
+  if (
+    typeof document.elementFromPoint !== 'function' ||
+    x < 0 ||
+    y < 0 ||
+    x > window.innerWidth ||
+    y > window.innerHeight
+  ) {
+    return false;
+  }
+
+  const hit = document.elementFromPoint(x, y);
+
+  if (hit === null || anchor.contains(hit) || floating.contains(hit)) {
+    return false;
+  }
+
+  // The point lands on a box around the anchor: either the anchor lets the
+  // pointer through, or a scrolling box between them clips the anchor there
+  // (a row scrolled half out of a table).
+  if (hit.contains(anchor)) {
+    for (
+      let parent = anchor.parentElement;
+      parent && parent !== hit;
+      parent = parent.parentElement
+    ) {
+      const style = getComputedStyle(parent);
+
+      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+        const clip = parent.getBoundingClientRect();
+
+        if (
+          x < clip.left ||
+          x > clip.right ||
+          y < clip.top ||
+          y > clip.bottom
+        ) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  return hit.closest(FLOATING) === null;
+}
+
 export function useFloatingPosition(
   anchor: Ref<HTMLElement | null>,
   floating: Ref<HTMLElement | null>,
@@ -171,12 +236,24 @@ export function useFloatingPosition(
       ],
     });
 
-    // Hidden with its anchor out of view, unless the focus is inside: a
-    // hidden element drops the focus, and the keyboard would be stranded.
+    // Hidden with its anchor out of view or covered, unless the focus is
+    // inside: a hidden element drops the focus, and the keyboard would be
+    // stranded.
     if (options.hideDetached) {
-      const detached =
-        !!result.middlewareData.hide?.referenceHidden &&
-        !element.contains(document.activeElement);
+      const away =
+        !!result.middlewareData.hide?.referenceHidden ||
+        covered(reference, element);
+
+      // An anchor with no box at all (not laid out) has not gone anywhere.
+      const box = reference.getBoundingClientRect();
+
+      if (away && options.onDetached && (box.width > 0 || box.height > 0)) {
+        options.onDetached();
+
+        return;
+      }
+
+      const detached = away && !element.contains(document.activeElement);
 
       element.style.visibility = detached ? 'hidden' : '';
     }
