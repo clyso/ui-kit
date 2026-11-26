@@ -66,7 +66,7 @@ export const cFieldDemo: ComponentDemo = {
     {
       title: 'Your own markup in the label and the hint',
       description:
-        'Every text of the field is also a slot: `label`, `hint`, `error`, and `label-end` for an action beside the label. Fill them with any markup, styled by your app: a muted unit after the label, code and a link in the hint. The label slot stays inside the `<label>`, so what you put there is read as the control’s name.',
+        'Every text of the field is also a slot: `label`, `hint`, `error`, `label-after` for a help tip right after the label, and `label-end` for an action at the end of its line. Fill them with any markup, styled by your app: a muted unit after the label, code and a link in the hint. The label slot stays inside the `<label>`, so what you put there is read as the control’s name.',
       items: [],
       live: { component: FieldSlots, source: fieldSlotsSource },
     },

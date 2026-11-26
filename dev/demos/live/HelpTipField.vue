@@ -6,14 +6,14 @@
 </script>
 
 <template>
-  <!-- In `#label-end`, outside the <label>: inside it, "Help" would join
+  <!-- In `#label-after`, outside the <label>: inside it, "Help" would join
        the field's own name. -->
   <CField
     class="help-tip-field"
     label="Placement groups"
     hint="A power of two: 64, 128, 256."
   >
-    <template #label-end>
+    <template #label-after>
       <CHelpTip
         label="Help: placement groups"
         content="How the pool's data is split across the disks. More groups spread it more evenly; the count can grow, never shrink."

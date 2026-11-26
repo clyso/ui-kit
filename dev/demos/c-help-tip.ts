@@ -22,7 +22,7 @@ export const cHelpTipDemo: ComponentDemo = {
     {
       title: 'Beside a field’s label',
       description:
-        'In `CField`’s `#label-end` slot, not in `#label`: inside the label, "Help" would join the field’s own name. The field’s `hint` under it stays for what the user must know; the help only explains.',
+        'In `CField`’s `#label-after` slot, right after the label and outside it: inside `#label`, "Help" would join the field’s own name. The field’s `hint` under it stays for what the user must know; the help only explains.',
       items: [],
       live: { component: HelpTipField, source: helpTipFieldSource },
     },

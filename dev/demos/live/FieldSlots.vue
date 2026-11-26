@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CField, CInput, CText } from '../../../src';
+  import { CButton, CField, CHelpTip, CInput, CText } from '../../../src';
 
   const quota = ref('512');
   const retention = ref('');
@@ -25,7 +25,7 @@
         Set to <code>0</code> for no limit. See
         <CButton
           variant="link-accent"
-          href="/CField"
+          href="CField"
           >how quotas are counted</CButton
         >.
       </template>
@@ -40,6 +40,12 @@
           tone="muted"
           >days</CText
         >
+      </template>
+      <template #label-after>
+        <CHelpTip
+          label="Help: retention window"
+          content="How long a deleted object can still be restored."
+        />
       </template>
 
       <CInput

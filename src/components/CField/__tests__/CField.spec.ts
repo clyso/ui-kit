@@ -97,6 +97,21 @@ describe('CField', () => {
     expect(wrapper.find('.c-field__label-end button').text()).toBe('Generate');
   });
 
+  it('puts a help tip right after the label, outside it, so the name stays the label', () => {
+    const wrapper = mount(CField, {
+      props: { label: 'Placement groups' },
+      slots: {
+        default: () => h(CInput),
+        'label-after': () => h('button', { type: 'button' }, '?'),
+      },
+    });
+    const head = wrapper.get('.c-field__head').element.children;
+
+    expect(wrapper.find('label').text()).toBe('Placement groups');
+    expect(wrapper.find('label button').exists()).toBe(false);
+    expect(head[1]?.classList.contains('c-field__label-after')).toBe(true);
+  });
+
   it('keeps the live region in place before an error comes, so it is announced', () => {
     const wrapper = field();
 

@@ -77,6 +77,11 @@
     /** In place of the `error` text, for a message with a link or a button. */
     error?: () => unknown;
     /**
+     * Right after the label's text, outside the label, so it is not part of
+     * the field's name: a `CHelpTip` that explains the field.
+     */
+    'label-after'?: () => unknown;
+    /**
      * At the end of the label's line, outside the label: an action about the
      * field, such as "Generate" or "Forgot password?".
      */
@@ -371,7 +376,9 @@
     @focusout="onFocusOut"
   >
     <div
-      v-if="label || $slots.label || $slots['label-end']"
+      v-if="
+        label || $slots.label || $slots['label-after'] || $slots['label-end']
+      "
       class="c-field__head"
     >
       <component
@@ -390,6 +397,13 @@
           >*</span
         >
       </component>
+
+      <span
+        v-if="$slots['label-after']"
+        class="c-field__label-after"
+      >
+        <slot name="label-after"></slot>
+      </span>
 
       <span
         v-if="$slots['label-end']"
@@ -448,13 +462,21 @@
     min-width: 0;
   }
 
+  /* The label, what follows it close by, and an action at the line's end
+     kept clear of them. */
   .c-field__head {
     display: flex;
-    gap: var(--space-3);
     align-items: baseline;
   }
 
+  .c-field__label-after {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: var(--space-1);
+  }
+
   .c-field__label-end {
+    padding-inline-start: var(--space-3);
     margin-left: auto;
     font-size: var(--fld-hint-size);
   }
