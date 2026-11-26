@@ -9,6 +9,7 @@
     VERSION,
   } from '../../src';
   import ClysoWordmark from '../../src/components/CLogo/ClysoWordmark.vue';
+  import { href } from '../base';
   import { GUIDE_PREFIX } from '../guides';
   import { PROGRESS } from '../registry';
 
@@ -182,7 +183,7 @@
     <header class="landing__bar">
       <a
         class="landing__home"
-        href="/"
+        :href="href('')"
         aria-label="CLYSO UI Kit, home"
       >
         <ClysoWordmark class="landing__mark" />
@@ -194,13 +195,13 @@
         <CButton
           variant="ghost"
           size="sm"
-          href="/overview"
+          :href="href('overview')"
           >Components</CButton
         >
         <CButton
           variant="ghost"
           size="sm"
-          :href="`/${GUIDE_PREFIX}getting-started`"
+          :href="href(`${GUIDE_PREFIX}getting-started`)"
           >Guides</CButton
         >
         <CButton
@@ -236,13 +237,13 @@
         <CButton
           variant="primary"
           size="lg"
-          :href="`/${GUIDE_PREFIX}getting-started`"
+          :href="href(`${GUIDE_PREFIX}getting-started`)"
           >Get started</CButton
         >
         <CButton
           size="lg"
           icon="grid"
-          href="/overview"
+          :href="href('overview')"
           >Browse components</CButton
         >
       </div>

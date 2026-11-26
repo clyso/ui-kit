@@ -21,7 +21,7 @@
   import { GUIDES, GUIDE_PREFIX } from './guides';
   import { displayName } from './names';
   import { DEMOS, MENU } from './registry';
-  import { navigate, route } from './router';
+  import { href, navigate, route } from './router';
   import ComponentPage from './ui/ComponentPage.vue';
   import GuidePage from './ui/GuidePage.vue';
   import OverviewPage from './overview/OverviewPage.vue';
@@ -63,7 +63,7 @@
         {
           key: OVERVIEW,
           label: 'Overview',
-          href: `/${OVERVIEW}`,
+          href: href(OVERVIEW),
           active: overview.value,
         },
       ],
@@ -74,7 +74,7 @@
       items: GUIDES.map((item) => ({
         key: GUIDE_PREFIX + item.slug,
         label: item.title,
-        href: `/${GUIDE_PREFIX}${item.slug}`,
+        href: href(`${GUIDE_PREFIX}${item.slug}`),
         active: route.value === GUIDE_PREFIX + item.slug,
       })),
     },
@@ -86,7 +86,7 @@
       items: group.items.map((item) => ({
         key: item.name,
         label: displayName(item.name),
-        href: item.hasDemo ? `/${item.name}` : undefined,
+        href: item.hasDemo ? href(item.name) : undefined,
         active: route.value === item.name,
         disabled: !item.hasDemo,
       })),
@@ -159,7 +159,7 @@
             <span class="shell__brand">
               <CLogo
                 product="UI Kit"
-                href="/"
+                :href="href('')"
                 label="CLYSO UI Kit, home"
               />
               <CText
@@ -214,7 +214,7 @@
           <template #brand>
             <CLogo
               product="UI Kit"
-              href="/"
+              :href="href('')"
               label="CLYSO UI Kit, home"
             />
           </template>
@@ -255,7 +255,7 @@
           <template #actions>
             <CButton
               variant="primary"
-              href="/"
+              :href="href('')"
               >Start page</CButton
             >
             <CButton @click="search = true">Search</CButton>

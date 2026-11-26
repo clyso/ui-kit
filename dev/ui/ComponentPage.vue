@@ -16,6 +16,7 @@
     useTheme,
   } from '../../src';
   import { API, defaultState, isDefault } from '../api';
+  import { BASE } from '../base';
   import { displayName, slugOf } from '../names';
   import { DEMOS, MENU } from '../registry';
   import { buildSnippet, isUnbound, sourceCode } from '../snippet';
@@ -121,7 +122,9 @@
     params.set('theme', theme.value);
     params.set('density', density.value);
 
-    return `${window.location.pathname}?${params}`;
+    // The playground's own index.html, wherever it is deployed: a host
+    // without a fallback (GitHub Pages) answers a page's path with a 404.
+    return `${BASE}?${params}`;
   }
 
   // Each frame is a whole copy of the playground: in development that is

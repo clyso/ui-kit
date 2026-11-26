@@ -13,7 +13,7 @@ export default [
 
   {
     name: 'app/files-to-ignore',
-    ignores: ['**/dist/**', '**/build/**', '**/dist-ssr/**', '**/coverage/**'],
+    ignores: ['**/dist/**', '**/dist-playground/**', '**/build/**', '**/dist-ssr/**', '**/coverage/**'],
   },
 
   // Essential Vue and TypeScript configurations

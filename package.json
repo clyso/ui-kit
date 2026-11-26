@@ -33,6 +33,7 @@
   "scripts": {
     "dev": "vite",
     "build": "rimraf dist && vite build && vue-tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "build:playground": "vite build --mode playground && cp dist-playground/index.html dist-playground/404.html",
     "lint:types": "vue-tsc -p tsconfig.app.json --noEmit",
     "lint:docs": "node scripts/gen-components-doc.mjs --check",
     "lint:icons": "node scripts/gen-icons.mjs --check",

@@ -22,7 +22,7 @@ export function notifications(): NotificationItem[] {
       title: 'Quorum lost on vienna-edge-2',
       description: '2 of 5 monitors reachable · writes failing',
       time: today(4),
-      href: '/CNotificationCenter',
+      href: 'CNotificationCenter',
     },
     {
       key: 'lag',

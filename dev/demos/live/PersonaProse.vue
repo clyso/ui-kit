@@ -18,14 +18,14 @@
       <code>mcb-archive-2024-q3</code> was deleted by
       <CPersona
         name="Camila Ortega"
-        href="/CLedger"
+        href="CLedger"
       />
       following the Q1 archive runbook. The change was reconciled by
       <CPersona
         name="flux-cd"
         initials="FX"
         bot
-        href="/CLedger"
+        href="CLedger"
       />
       at 13:00 UTC under PR #4421.
     </CText>
@@ -43,7 +43,7 @@
       by
       <CPersona
         name="Camila Ortega"
-        href="/CLedger"
+        href="CLedger"
       />, for the Black Friday peak.
     </CText>
   </div>

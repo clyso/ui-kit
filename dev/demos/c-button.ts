@@ -117,17 +117,17 @@ export const cButtonDemo: ComponentDemo = {
         'For a button that goes somewhere, give `to` (a page of the app) or `href` (an address outside it): it becomes a link, so cmd-click opens a new tab and its address can be copied. `disabled` turns it into a plain disabled button.',
       items: [
         {
-          props: { href: '/CButton', variant: 'secondary' },
+          props: { href: 'CButton', variant: 'secondary' },
           children: 'Open cluster',
           label: 'href',
         },
         {
-          props: { href: '/CButton', variant: 'link' },
+          props: { href: 'CButton', variant: 'link' },
           children: 'View logs',
           label: 'href · link',
         },
         {
-          props: { href: '/CButton', disabled: true },
+          props: { href: 'CButton', disabled: true },
           children: 'Open cluster',
           label: 'disabled',
         },

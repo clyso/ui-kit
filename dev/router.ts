@@ -2,11 +2,19 @@
 // component page, `/guide/icons` a guide, `/` the start page. The hash is the
 // page's own: `/CButton#sizes` opens the page at that section. The server
 // answers every path with index.html (Vite's dev server does; a host serving
-// the built playground needs the same fallback).
+// the built playground needs the same fallback: GitHub Pages gets a 404.html).
+// The playground may live under a folder (`/ui-kit/` on GitHub Pages): every
+// address starts with the build's base, and a route is read after it.
 import { nextTick, ref } from 'vue';
+import { BASE, href } from './base';
+
+export { href };
 
 function readPath(): string {
-  return decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g, ''));
+  const path = window.location.pathname;
+  const own = path.startsWith(BASE) ? path.slice(BASE.length) : path;
+
+  return decodeURIComponent(own.replace(/^\/+|\/+$/g, ''));
 }
 
 export const route = ref(readPath());
@@ -45,7 +53,7 @@ if (window.location.hash) {
 }
 
 export function navigate(path: string): void {
-  history.pushState(null, '', `/${path.replace(/^\/+/, '')}`);
+  history.pushState(null, '', href(path));
   follow();
 }
 
@@ -77,7 +85,8 @@ document.addEventListener('click', (event) => {
 
   const url = new URL(link.href);
 
-  if (url.origin !== window.location.origin) {
+  // Another site, or this one outside the playground's folder.
+  if (url.origin !== window.location.origin || !url.pathname.startsWith(BASE)) {
     return;
   }
 

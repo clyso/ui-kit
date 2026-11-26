@@ -26,7 +26,7 @@
       name="osd-cluster-ca.crt"
       :size="2253"
       status="success"
-      href="/CUploadDrop"
+      href="CUploadDrop"
     />
     <CUploadItem
       name="legacy-gateway.crt"

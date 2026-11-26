@@ -1,5 +1,6 @@
 import { marked, type Token, type Tokens, type TokensList } from 'marked';
 import type { CodeLanguage } from '../src';
+import { href } from './base';
 
 // The guides are the markdown files in docs/, so the repository and the
 // playground show the same text. Order is the reading order.
@@ -65,7 +66,10 @@ function slugOf(path: string): string {
 
 // `[Icons](icons.md)` between guides becomes a playground route.
 function toRoutes(html: string): string {
-  return html.replace(/href="([a-z-]+)\.md"/g, 'href="/guide/$1"');
+  return html.replace(
+    /href="([a-z-]+)\.md"/g,
+    (_, slug: string) => `href="${href(`guide/${slug}`)}"`,
+  );
 }
 
 const LANGUAGES: Record<string, CodeLanguage> = {
