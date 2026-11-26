@@ -122,6 +122,31 @@
     return `${window.location.pathname}?${params}`;
   }
 
+  // Each frame is a whole copy of the playground: in development that is
+  // hundreds of modules, and a page that asks for every frame at once runs
+  // the browser out of connections, so some frames never mount. They load
+  // one after another: the playground's first, then each frame once the one
+  // above it has loaded.
+  const framesReady = ref(0);
+
+  function resetFrames(): void {
+    framesReady.value = playgroundFrame.value ? 0 : 1;
+  }
+
+  watch([() => props.name, theme, density], resetFrames, { immediate: true });
+
+  function onPlaygroundLoad(): void {
+    framesReady.value = Math.max(framesReady.value, 1);
+  }
+
+  // An iframe with no address loads `about:blank` too: only a frame that was
+  // given its address lets the next one go.
+  function onFrameLoad(index: number): void {
+    if (index < framesReady.value) {
+      framesReady.value = Math.max(framesReady.value, index + 2);
+    }
+  }
+
   // An icon prop is picked from the sprite, never typed from memory.
   const panelProps = computed(() =>
     (api.value?.props ?? []).map((prop) => {
@@ -361,6 +386,7 @@
             class="page__frame"
             title="Playground"
             :src="frameSrc(playgroundQuery)"
+            @load="onPlaygroundLoad"
             :style="{
               width: playgroundFrame.width
                 ? `${playgroundFrame.width}px`
@@ -464,7 +490,7 @@
       </DemoCard>
 
       <DemoCard
-        v-for="frame in demo.frames ?? []"
+        v-for="(frame, index) in demo.frames ?? []"
         :id="slugOf(frame.title)"
         :key="frame.title"
         tabindex="-1"
@@ -476,11 +502,12 @@
             :key="`${theme}-${density}`"
             class="page__frame"
             :title="frame.title"
-            :src="frameSrc(frame.query)"
+            :src="index < framesReady ? frameSrc(frame.query) : undefined"
             :style="{
               width: frame.width ? `${frame.width}px` : '100%',
               height: `${frame.height}px`,
             }"
+            @load="onFrameLoad(index)"
           ></iframe>
         </div>
       </DemoCard>
@@ -736,7 +763,9 @@
     overflow-x: auto;
   }
 
+  /* The frame's border is inside its width: at 100% it never overflows. */
   .page__frame {
+    box-sizing: border-box;
     display: block;
     max-width: 100%;
     background: var(--bg);
