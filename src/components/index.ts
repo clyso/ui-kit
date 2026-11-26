@@ -26,6 +26,7 @@ export { default as CField } from './CField/CField.vue';
 export { default as CFooter } from './CFooter/CFooter.vue';
 export { default as CForm } from './CForm/CForm.vue';
 export { default as CHeader } from './CHeader/CHeader.vue';
+export { default as CHelpTip } from './CHelpTip/CHelpTip.vue';
 export { default as CIcon } from './CIcon/CIcon.vue';
 export { default as CInput } from './CInput/CInput.vue';
 export { default as CInputNumber } from './CInputNumber/CInputNumber.vue';

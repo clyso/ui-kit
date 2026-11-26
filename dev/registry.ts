@@ -5,6 +5,7 @@ import { cConfigProviderDemo } from './demos/c-config-provider';
 import { cFieldDemo } from './demos/c-field';
 import { cFormDemo } from './demos/c-form';
 import { cFooterDemo } from './demos/c-footer';
+import { cHelpTipDemo } from './demos/c-help-tip';
 import { cLayoutDemo } from './demos/c-layout';
 import { cBadgeDemo } from './demos/c-badge';
 import { cBottomBarDemo } from './demos/c-bottom-bar';
@@ -136,6 +137,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CCard: cCardDemo,
   CAlert: cAlertDemo,
   CTooltip: cTooltipDemo,
+  CHelpTip: cHelpTipDemo,
   CModal: cModalDemo,
   CDialog: cDialogDemo,
   CPopover: cPopoverDemo,
@@ -286,6 +288,7 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CDataTable',
       'CColumnPicker',
       'CTooltip',
+      'CHelpTip',
       'CPopover',
       'CAccordion',
       'CTree',

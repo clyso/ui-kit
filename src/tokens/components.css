@@ -148,6 +148,11 @@
   --crumbs-line: 18px;
   /* The description's line length: a readable measure on a wide screen. */
   --page-desc-max-w: 72ch;
+  /* Help tip: a quiet "?" beside a line of text, its 26 px button
+     overhanging the line instead of making it taller. */
+  --help-tip-fg: var(--fg-3);
+  --help-tip-gap: var(--space-1);
+  --help-tip-overhang: -6px;
 
   /* ── Footer ── */
   /* After the page, never fixed; the layout pushes it to the bottom of a

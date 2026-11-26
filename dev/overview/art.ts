@@ -559,6 +559,14 @@ export const ART: Record<string, string> = {
     bar(66, 63, 28),
   ].join(''),
 
+  CHelpTip: [
+    bar(36, 44, 44),
+    `<circle class="b" cx="94" cy="45" r="7"/>`,
+    `<path class="b" d="M91.5 43a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M94 49.5v.01"/>`,
+    box(64, 12, 60, 22),
+    bar(70, 20, 44),
+  ].join(''),
+
   CPopover: [
     `<rect class="shadow" x="28" y="10" width="104" height="54" rx="4"/>`,
     box(28, 8, 104, 54),

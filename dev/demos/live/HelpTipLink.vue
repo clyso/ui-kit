@@ -1,0 +1,21 @@
+<script setup lang="ts">
+  import { CButton, CHelpTip, CText } from '../../../src';
+</script>
+
+<template>
+  <CText>
+    Object lock
+    <CHelpTip
+      label="Help: object lock"
+      :width="320"
+    >
+      Keeps every version of an object for the set time: nobody can delete it
+      before then, an admin included.
+      <CButton
+        variant="link-accent"
+        href="#object-lock"
+        >Learn more</CButton
+      >
+    </CHelpTip>
+  </CText>
+</template>
