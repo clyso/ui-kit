@@ -23,7 +23,11 @@
         @click="emit('update:show', false)"
         >Cancel</CButton
       >
-      <CButton @click="emit('update:show', false)">Pause replication</CButton>
+      <CButton
+        variant="primary"
+        @click="emit('update:show', false)"
+        >Pause replication</CButton
+      >
     </template>
   </CModal>
 </template>

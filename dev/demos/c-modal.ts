@@ -24,7 +24,7 @@ export const cModalDemo: ComponentDemo = {
   slotCode: `New files keep arriving but are not copied until you resume.
 <template #footer>
   <CButton variant="secondary" @click="show = false">Cancel</CButton>
-  <CButton @click="pause">Pause replication</CButton>
+  <CButton variant="primary" @click="pause">Pause replication</CButton>
 </template>`,
   examples: [
     {

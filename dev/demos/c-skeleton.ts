@@ -9,6 +9,9 @@ export const cSkeletonDemo: ComponentDemo = {
   summary:
     'Shapes standing in for content still arriving, on a page whose layout is known. Size them like that content so nothing moves when it lands. For an action the user just took, use `CSpinner`, or `CLoading` over a block already there. A wait under 300 ms shows nothing, and the space is held.',
   component: CSkeleton,
+  // A skeleton has no width of its own: it takes its place's.
+  playgroundStyle: 'width: min(420px, 100%)',
+  playgroundProps: { type: 'text', repeat: 3 },
   examples: [
     {
       title: 'Text that matches its type',
@@ -44,6 +47,8 @@ export const cSkeletonDemo: ComponentDemo = {
             repeat: 4,
             width: ['100%', '94%', '97%', '52%'],
           },
+          // The item spans the card, so the bars' percentages have a width.
+          block: true,
           context: {
             style:
               'display: block; width: min(360px, 100%); font-size: 13px; line-height: 20px',
@@ -58,6 +63,7 @@ export const cSkeletonDemo: ComponentDemo = {
       items: [
         {
           props: { repeat: 4, height: 40, gap: 2 },
+          block: true,
           context: { style: 'display: block; width: min(360px, 100%)' },
         },
       ],
