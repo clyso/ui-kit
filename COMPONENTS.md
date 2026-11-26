@@ -892,6 +892,19 @@ Types: [`GaugeDetail`](#gaugedetail), [`ChartLabels`](#chartlabels)
 
 Types: [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
+## CHelpTip
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `content` | `string` | `undefined` | no | The help: a sentence or three. The default slot takes its place for text with a link. |
+| `label` | `string` | `"Help"` | no | The button's and the panel's accessible name. Name what it helps with where there are several: "Help: quota". |
+| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where the panel opens, from the button. |
+| `width` | `string \| number` | `280` | no | The panel's width, so the text does not run on one long line. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The help with markup, in place of `content`: a link, a key. |
+
 ## CIcon
 
 | Prop | Type | Default | Required | Description |
@@ -1269,6 +1282,7 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`RouteTo`](#routeto), [`IconName`](
 |---|---|---|---|---|
 | `name` | `string` | — | yes | Who: a person's name, or a bot's ("Camila Ortega", "flux-cd"). |
 | `initials` | `string` | `undefined` | no | The avatar's letters; left out, taken from the name. |
+| `src` | `string` | `undefined` | no | The avatar's picture; while it loads, and if it fails, the letters show. |
 | `bot` | `boolean` | `false` | no | An automation, not a person: the avatar takes the bot colour. |
 | `href` | `string` | `undefined` | no | Where the name leads (their profile, the record they made): the chip becomes a link. |
 | `botLabel` | `string` | `"bot"` | no | Read after a bot's name, so it is never taken for a person. |
@@ -1346,10 +1360,11 @@ Types: [`PopoverTrigger`](#popovertrigger)
 | `processing` | `boolean` | `false` | no | Still moving at this value: a sheen runs over the filled part, so a stalled bar looks stalled. |
 | `flush` | `boolean` | `false` | no | Square ends, for a bar laid on an edge. |
 | `label` | `string` | `undefined` | no | What is in progress, over the bar on the left; also the bar's accessible name. |
+| `showPercentage` | `boolean` | `true` | no | The percentage over the bar on the right ("48%"). Off for a bar on an edge (`flush`), which has no room for it; `#info` takes its place. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `info` | — | Over the bar on the right: the raw numbers ("412 / 847 GiB · 48%"). A bar alone says only "some". |
+| `info` | — | Over the bar on the right, in place of the percentage: the raw numbers ("412 / 847 GiB · 48%"). |
 | `note` | — | Under the bar: what is left ("~ 8 min remaining"). |
 
 ## CRadio
@@ -1766,6 +1781,21 @@ Types: [`IconName`](#iconname)
 
 Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandler), [`TerminalLabels`](#terminallabels), [`TerminalTone`](#terminaltone), [`TerminalRunContext`](#terminalruncontext), [`TerminalRunResult`](#terminalrunresult)
 
+## CText
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "2xs"` | `"md"` | no | Sizes in cozy; each follows the density. `md` 13 px, the interface's text (the default); `lg` 15 px, a paragraph to read; `sm` 12 px, secondary text beside something; `xs` 11 px, meta (a time, a hint); `2xs` 10 px, inside a tag or on a chart. |
+| `tone` | `"default" \| "strong" \| "muted"` | `"default"` | no | The colour: `default` takes the colour of where it stands, `strong` the brightest for what must stand out (a name, a number), `muted` grey for what is secondary. Smaller text is usually `muted`: the colour, not the pixel, tells the two apart. |
+| `strong` | `boolean` | `false` | no | Bold, 600: a word that stands out within the same size. |
+| `eyebrow` | `boolean` | `false` | no | A label over a block: 10 px capitals, spaced, muted. It takes no `size`. |
+| `mono` | `boolean` | `false` | no | The monospaced font, with even digits: an id, a version, a number. |
+| `tag` | `"div" \| "span" \| "p"` | `"span"` | no | The element: `span` within a line (the default), `p` for a paragraph, `div` for a block. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The text. |
+
 ## CTextarea
 
 | Prop | Type | Default | Required | Description |
@@ -1811,6 +1841,19 @@ Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandl
 | `now` | `number \| Date` | `undefined` | no | The time a relative one is counted from. Left out, the moment it is drawn, moving on by itself: every second under a minute, less often as it gets older. A list passes one clock to all its rows. |
 | `locale` | `string` | `undefined` | no | The language of the words and the date (BCP 47, `de-DE`); left out, the browser's. |
 | `tooltip` | `boolean` | `true` | no | The exact time, in the reader's zone with its name, in a tooltip on hover and keyboard focus. Off where the exact time is written beside. |
+
+## CTitle
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | no | The heading's level, 1 to 6: its size (26, 22, 20, 18, 16, 14 px) and, without `tag`, its tag `h1`–`h6`. |
+| `tag` | `"div" \| "span" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `undefined` | no | The tag, when the page's outline needs another than the level's: a modal's title looks like level 5 and is an `h2`. `span` or `div` for a title that is not a heading (a `div` holds a heading of its own). |
+| `font` | `"accent" \| "sans"` | `"accent"` | no | `accent`, the design system's display font (NeueMachina today), or `sans`, the text font (Noto Sans), for a quieter heading. |
+| `size` | `number` | `undefined` | no | Any size in pixels, over the level's own: a hero title on a home page. Left out, the level's size from the scale. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The heading's text. |
 
 ## CToast
 

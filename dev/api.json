@@ -4718,6 +4718,64 @@
       }
     ]
   },
+  "CHelpTip": {
+    "props": [
+      {
+        "name": "content",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The help: a sentence or three. The default slot takes its place for text with a link."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "values": null,
+        "default": "\"Help\"",
+        "required": false,
+        "description": "The button's and the panel's accessible name. Name what it helps with where there are several: \"Help: quota\"."
+      },
+      {
+        "name": "placement",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
+        "values": [
+          "left",
+          "right",
+          "top",
+          "bottom",
+          "left-start",
+          "left-end",
+          "right-start",
+          "right-end",
+          "top-start",
+          "top-end",
+          "bottom-start",
+          "bottom-end"
+        ],
+        "default": "\"top\"",
+        "required": false,
+        "description": "Where the panel opens, from the button."
+      },
+      {
+        "name": "width",
+        "type": "string | number",
+        "values": null,
+        "default": "280",
+        "required": false,
+        "description": "The panel's width, so the text does not run on one long line."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The help with markup, in place of `content`: a link, a key."
+      }
+    ],
+    "types": []
+  },
   "CIcon": {
     "props": [
       {
@@ -7181,6 +7239,14 @@
         "description": "The avatar's letters; left out, taken from the name."
       },
       {
+        "name": "src",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The avatar's picture; while it loads, and if it fails, the letters show."
+      },
+      {
         "name": "bot",
         "type": "boolean",
         "values": null,
@@ -7571,6 +7637,14 @@
         "default": "undefined",
         "required": false,
         "description": "What is in progress, over the bar on the left; also the bar's accessible name."
+      },
+      {
+        "name": "showPercentage",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "The percentage over the bar on the right (\"48%\"). Off for a bar on an edge (`flush`), which has no room for it; `#info` takes its place."
       }
     ],
     "events": [],
@@ -7578,7 +7652,7 @@
       {
         "name": "info",
         "props": null,
-        "description": "Over the bar on the right: the raw numbers (\"412 / 847 GiB · 48%\"). A bar alone says only \"some\"."
+        "description": "Over the bar on the right, in place of the percentage: the raw numbers (\"412 / 847 GiB · 48%\")."
       },
       {
         "name": "note",
@@ -10005,6 +10079,81 @@
       }
     ]
   },
+  "CText": {
+    "props": [
+      {
+        "name": "size",
+        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\" | \"2xs\"",
+        "values": [
+          "md",
+          "xs",
+          "sm",
+          "lg",
+          "2xs"
+        ],
+        "default": "\"md\"",
+        "required": false,
+        "description": "Sizes in cozy; each follows the density. `md` 13 px, the interface's text (the default); `lg` 15 px, a paragraph to read; `sm` 12 px, secondary text beside something; `xs` 11 px, meta (a time, a hint); `2xs` 10 px, inside a tag or on a chart."
+      },
+      {
+        "name": "tone",
+        "type": "\"default\" | \"strong\" | \"muted\"",
+        "values": [
+          "default",
+          "strong",
+          "muted"
+        ],
+        "default": "\"default\"",
+        "required": false,
+        "description": "The colour: `default` takes the colour of where it stands, `strong` the brightest for what must stand out (a name, a number), `muted` grey for what is secondary. Smaller text is usually `muted`: the colour, not the pixel, tells the two apart."
+      },
+      {
+        "name": "strong",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Bold, 600: a word that stands out within the same size."
+      },
+      {
+        "name": "eyebrow",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A label over a block: 10 px capitals, spaced, muted. It takes no `size`."
+      },
+      {
+        "name": "mono",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The monospaced font, with even digits: an id, a version, a number."
+      },
+      {
+        "name": "tag",
+        "type": "\"div\" | \"span\" | \"p\"",
+        "values": [
+          "div",
+          "span",
+          "p"
+        ],
+        "default": "\"span\"",
+        "required": false,
+        "description": "The element: `span` within a line (the default), `p` for a paragraph, `div` for a block."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The text."
+      }
+    ],
+    "types": []
+  },
   "CTextarea": {
     "props": [
       {
@@ -10193,6 +10342,63 @@
     ],
     "events": [],
     "slots": [],
+    "types": []
+  },
+  "CTitle": {
+    "props": [
+      {
+        "name": "level",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "values": null,
+        "default": "2",
+        "required": false,
+        "description": "The heading's level, 1 to 6: its size (26, 22, 20, 18, 16, 14 px) and, without `tag`, its tag `h1`–`h6`."
+      },
+      {
+        "name": "tag",
+        "type": "\"div\" | \"span\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\"",
+        "values": [
+          "div",
+          "span",
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+          "h5",
+          "h6"
+        ],
+        "default": "undefined",
+        "required": false,
+        "description": "The tag, when the page's outline needs another than the level's: a modal's title looks like level 5 and is an `h2`. `span` or `div` for a title that is not a heading (a `div` holds a heading of its own)."
+      },
+      {
+        "name": "font",
+        "type": "\"accent\" | \"sans\"",
+        "values": [
+          "accent",
+          "sans"
+        ],
+        "default": "\"accent\"",
+        "required": false,
+        "description": "`accent`, the design system's display font (NeueMachina today), or `sans`, the text font (Noto Sans), for a quieter heading."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Any size in pixels, over the level's own: a hero title on a home page. Left out, the level's size from the scale."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The heading's text."
+      }
+    ],
     "types": []
   },
   "CToast": {
