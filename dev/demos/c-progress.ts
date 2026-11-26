@@ -1,4 +1,6 @@
 import { CProgress } from '../../src';
+import ProgressDynamic from './live/ProgressDynamic.vue';
+import progressDynamicSource from './live/ProgressDynamic.vue?raw';
 import ProgressJobs from './live/ProgressJobs.vue';
 import progressJobsSource from './live/ProgressJobs.vue?raw';
 import ProgressEdge from './live/ProgressEdge.vue';
@@ -8,15 +10,79 @@ import type { ComponentDemo } from '../types';
 export const cProgressDemo: ComponentDemo = {
   name: 'CProgress',
   summary:
-    'How far a job has got: a migration, a quota filling, a burn-in. Set `percentage` (left out while the total is unknown), `label` over the bar and the raw numbers in `#info` — a bar alone says only “some”. `processing` while it runs, `type` for how it ended, `size` `xs`, `md` or `lg`.',
+    'How far a job has got: a migration, a copy, a burn-in. `percentage` fills the bar and shows over it on the right; left out, the total is not known yet. `label` names the job, `#info` puts real numbers in place of the percentage. `processing` while it runs, `type` once it ends, `size` `xs`, `md` or `lg`.',
   component: CProgress,
-  playgroundProps: { percentage: 48, label: 'Migrating Production → Backup' },
-  playgroundStyle: 'width: 360px',
+  playgroundProps: {
+    percentage: 48,
+    label: 'Migrating Production → Backup',
+    processing: true,
+  },
+  playgroundStyle: 'width: min(420px, 100%)',
   examples: [
     {
-      title: 'Jobs',
+      title: 'Basic',
       description:
-        '`label` over the bar on the left, the numbers in `#info` on the right, what is left in `#note` under it. Leave out `percentage` only when the total is truly not known: a sliver runs. `processing` while data moves, so a live transfer looks different from a stalled one. Set `type` to the outcome once the job ends, not while it runs. `lg` for a page’s main operation.',
+        'The percentage shows over the bar on the right. `processing` while the job runs: a wave moves over the fill, so a running job does not look stuck. `type` once it ends: `success` done, `warning` done with something to look at, `error` stopped. `show-percentage` off when the number is said elsewhere.',
+      items: [
+        {
+          props: { percentage: 30, label: 'Copying objects' },
+          label: 'percentage',
+          block: true,
+        },
+        {
+          props: { percentage: 50, label: 'Copying objects', processing: true },
+          label: 'processing · running',
+          block: true,
+        },
+        {
+          props: { percentage: 100, label: 'Copying objects', type: 'success' },
+          label: 'type="success" · done',
+          block: true,
+        },
+        {
+          props: { percentage: 100, label: 'Copying objects', type: 'warning' },
+          label: 'type="warning" · done, something to look at',
+          block: true,
+        },
+        {
+          props: { percentage: 70, label: 'Copying objects', type: 'error' },
+          label: 'type="error" · stopped',
+          block: true,
+        },
+        {
+          props: {
+            percentage: 50,
+            label: 'Copying objects',
+            showPercentage: false,
+          },
+          label: 'show-percentage="false"',
+          block: true,
+        },
+      ],
+    },
+    {
+      title: 'Dynamic',
+      description:
+        'The bar follows `percentage`: it moves smoothly to each new value. At 100 the job is done: `type="success"`, and `processing` goes.',
+      items: [],
+      live: { component: ProgressDynamic, source: progressDynamicSource },
+    },
+    {
+      title: 'Total not known',
+      description:
+        'Leave out `percentage` only while the total is not known: a sliver runs from end to end, and no number shows. Set it as soon as the total is known.',
+      items: [
+        {
+          props: { label: 'Discovering buckets…' },
+          label: 'no percentage',
+          block: true,
+        },
+      ],
+    },
+    {
+      title: 'Numbers, and what is left',
+      description:
+        '`#info` puts the real numbers in place of the percentage ("412 / 847 GiB"); `#note` under the bar says what is left. A quota is a value, not a job: never `processing`, `warning` when nearly full.',
       items: [],
       live: { component: ProgressJobs, source: progressJobsSource },
     },
@@ -26,17 +92,32 @@ export const cProgressDemo: ComponentDemo = {
         '`size`: `xs` (2 px) on the edge of a row, a card or a toast; `md` (the default) in a list of jobs; `lg` (8 px) for a page’s main operation.',
       items: [
         {
-          props: { size: 'xs', percentage: 64, label: 'Rebalancing rbd-ssd' },
+          props: {
+            size: 'xs',
+            percentage: 64,
+            label: 'Rebalancing rbd-ssd',
+            processing: true,
+          },
           label: 'xs',
           block: true,
         },
         {
-          props: { size: 'md', percentage: 64, label: 'Rebalancing rbd-ssd' },
+          props: {
+            size: 'md',
+            percentage: 64,
+            label: 'Rebalancing rbd-ssd',
+            processing: true,
+          },
           label: 'md',
           block: true,
         },
         {
-          props: { size: 'lg', percentage: 64, label: 'Rebalancing rbd-ssd' },
+          props: {
+            size: 'lg',
+            percentage: 64,
+            label: 'Rebalancing rbd-ssd',
+            processing: true,
+          },
           label: 'lg',
           block: true,
         },

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, ref } from 'vue';
-  import { CButton, CCard, CProgress } from '../../../src';
+  import { CButton, CCard, CProgress, CText } from '../../../src';
 
   // A rebalance that moves on every half second, then ends green.
   const moved = ref(0);
@@ -33,9 +33,12 @@
       :meta="done ? 'Done' : `${moved} / ${TOTAL} PGs`"
       flush
     >
-      <p class="progress-edge__text">
+      <CText
+        class="progress-edge__text"
+        tag="p"
+      >
         Placement groups move to the three new OSDs on host fra-07.
-      </p>
+      </CText>
       <CProgress
         size="xs"
         flush
@@ -71,8 +74,5 @@
 
   .progress-edge__text {
     padding: 0 var(--space-4) var(--space-4);
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 </style>

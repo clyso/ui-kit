@@ -679,6 +679,9 @@
   --progress-label-fg: var(--fg-2);
   --progress-note-fg: var(--fg-3);
   --progress-sheen-opacity: initial;
+  /* The wave that runs while a bar is `processing`: light over the olive
+     fill, dark over the lime one, so it shows on either. */
+  --progress-sheen: rgba(255, 255, 255, 0.6);
   /* The log is drawn in the code tokens, as the code block is. */
   --log-fg: var(--code-fg);
   --log-bg: var(--code-bg);
@@ -1611,6 +1614,7 @@ body.color-scheme-dark,
   --upload-act-hover-bg: var(--hover-overlay);
   --upload-item-border: var(--bw-hair) solid var(--line);
   --progress-default: var(--clyso-lime);
+  --progress-sheen: rgba(0, 0, 0, 0.28);
   --spark-neutral: var(--lag-fine);
   --spark-good: var(--clyso-lime);
   --spark-good-fill: var(--clyso-lime);

@@ -28,6 +28,12 @@
 
     /** What is in progress, over the bar on the left; also the bar's accessible name. */
     label?: string;
+
+    /**
+     * The percentage over the bar on the right ("48%"). Off for a bar on an
+     * edge (`flush`), which has no room for it; `#info` takes its place.
+     */
+    showPercentage?: boolean;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -37,10 +43,11 @@
     processing: false,
     flush: false,
     label: undefined,
+    showPercentage: true,
   });
 
   defineSlots<{
-    /** Over the bar on the right: the raw numbers ("412 / 847 GiB · 48%"). A bar alone says only "some". */
+    /** Over the bar on the right, in place of the percentage: the raw numbers ("412 / 847 GiB · 48%"). */
     info?: () => unknown;
     /** Under the bar: what is left ("~ 8 min remaining"). */
     note?: () => unknown;
@@ -74,6 +81,12 @@
 
   // What a screen reader hears: a whole percent.
   const value = computed(() => Math.round(fill.value));
+
+  // The percentage over the bar, unless `#info` says more or the bar lies
+  // on an edge.
+  const percentShown = computed(
+    () => props.showPercentage && known.value && !props.flush,
+  );
 </script>
 
 <template>
@@ -83,7 +96,7 @@
     :style="$attrs.style as StyleValue"
   >
     <div
-      v-if="label || has('info')"
+      v-if="label || has('info') || percentShown"
       class="c-progress__head"
     >
       <span
@@ -97,6 +110,12 @@
         class="c-progress__info"
         ><slot name="info"></slot
       ></span>
+      <span
+        v-else-if="percentShown"
+        class="c-progress__info"
+        aria-hidden="true"
+        >{{ value }}%</span
+      >
     </div>
 
     <div
@@ -149,8 +168,10 @@
     color: var(--progress-label-fg);
   }
 
+  /* On the right, with or without a label. */
   .c-progress__info {
     flex: none;
+    margin-inline-start: auto;
     font-size: var(--fs-2xs);
     font-variant-numeric: tabular-nums;
     color: var(--progress-label-fg);
@@ -214,7 +235,8 @@
     animation: c-progress-indeterminate 1.4s ease-in-out infinite;
   }
 
-  /* Still moving: a sheen over the filled part. */
+  /* Still moving: a wave runs over the filled part, in a colour that shows
+     on the fill (dark over lime, light over olive). */
   .c-progress__track--processing > i {
     position: relative;
     overflow: hidden;
@@ -223,14 +245,15 @@
   .c-progress__track--processing > i::after {
     position: absolute;
     inset: 0;
+    width: 40%;
     content: '';
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(255, 255, 255, 0.55),
+      var(--progress-sheen),
       transparent
     );
-    animation: c-progress-sheen 1.4s linear infinite;
+    animation: c-progress-sheen 1.6s ease-in-out infinite;
     opacity: var(--progress-sheen-opacity, 1);
   }
 
@@ -250,7 +273,7 @@
     }
 
     to {
-      transform: translateX(100%);
+      transform: translateX(250%);
     }
   }
 

@@ -68,4 +68,29 @@ describe('CProgress', () => {
         .classes(),
     ).toContain('c-progress__track--neutral');
   });
+
+  it('shows the percentage over the bar, unless hidden, on an edge or with #info', () => {
+    const shown = mount(CProgress, { props: { percentage: 47.6 } });
+
+    expect(shown.get('.c-progress__info').text()).toBe('48%');
+    expect(
+      mount(CProgress, { props: { percentage: 48, showPercentage: false } })
+        .find('.c-progress__info')
+        .exists(),
+    ).toBe(false);
+    expect(
+      mount(CProgress, { props: { percentage: 48, flush: true } })
+        .find('.c-progress__head')
+        .exists(),
+    ).toBe(false);
+    expect(
+      mount(CProgress, {
+        props: { percentage: 48 },
+        slots: { info: '412 / 847 GiB' },
+      })
+        .get('.c-progress__info')
+        .text(),
+    ).toBe('412 / 847 GiB');
+    expect(mount(CProgress).find('.c-progress__info').exists()).toBe(false);
+  });
 });
