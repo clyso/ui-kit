@@ -66,6 +66,7 @@
   const { isMobile } = useViewport();
 
   const isSidebarOpen = ref(false);
+  const isHeaderSheetOpen = ref(false);
 
   // Slots are not reactive; re-read on every update of the layout.
   const hasSidebar = ref(slots.sidebar !== undefined);
@@ -92,6 +93,9 @@
     },
     toggleSidebar: () => {
       isSidebarOpen.value = !isSidebarOpen.value;
+    },
+    setHeaderSheet: (open: boolean) => {
+      isHeaderSheetOpen.value = open;
     },
   });
 
@@ -169,6 +173,7 @@
       v-if="$slots.header"
       ref="header"
       class="c-layout__header"
+      :class="{ 'c-layout__header--sheet-open': isHeaderSheetOpen }"
     >
       <slot name="header"></slot>
     </div>
@@ -299,6 +304,13 @@
     z-index: var(--layout-z-header);
     background: var(--layout-bg);
     border-bottom: var(--bw-hair) solid var(--layout-header-line);
+  }
+
+  /* The header's sheet open: it is the header's menu, and what opens from it
+     (a list, a popover) lives inside the header, so the header rises to the
+     menus' layer, over the bottom bar and the toasts. */
+  .c-layout--mobile .c-layout__header--sheet-open {
+    z-index: var(--layout-z-header-open);
   }
 
   .c-layout--mobile .c-layout__body {

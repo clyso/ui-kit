@@ -99,6 +99,8 @@
   --layout-bottombar-room: 84px;
   /* Above every sticky header a page sets (up to 30), under the drawers. */
   --layout-z-header: 30;
+  /* On a phone, with the header's sheet open: the menus' layer. */
+  --layout-z-header-open: var(--dropdown-z);
   --layout-z-rail: 32;
   --layout-z-skip: 60;
 

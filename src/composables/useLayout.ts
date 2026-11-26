@@ -14,6 +14,11 @@ export interface LayoutContext {
   closeSidebar: () => void;
   /** Opens the phone's menu drawer, or closes it when open. */
   toggleSidebar: () => void;
+  /**
+   * The header's sheet opened or closed on a phone: the header then rises
+   * over the bottom bar, with what opens from the sheet.
+   */
+  setHeaderSheet?: (open: boolean) => void;
 }
 
 export const LAYOUT_INJECTION_KEY: InjectionKey<LayoutContext> =

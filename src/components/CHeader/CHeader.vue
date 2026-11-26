@@ -83,6 +83,8 @@
   }
 
   watch(sheetOpen, (open) => {
+    layout?.setHeaderSheet?.(open);
+
     if (open) {
       document.addEventListener('keydown', onDocumentKeydown);
       document.addEventListener('pointerdown', onDocumentPointer);
@@ -97,7 +99,10 @@
     }
   });
 
-  onBeforeUnmount(stopListening);
+  onBeforeUnmount(() => {
+    stopListening();
+    layout?.setHeaderSheet?.(false);
+  });
 </script>
 
 <template>
