@@ -18,7 +18,7 @@ component-level tokens.
 ```ts
 // main.ts
 import { createApp } from 'vue';
-import '@clyso/ui-kit/styles';
+import '@clyso/ui-kit/styles.css';
 import App from './App.vue';
 
 createApp(App).mount('#app');

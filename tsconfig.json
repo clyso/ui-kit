@@ -20,5 +20,5 @@
     "types": ["vite/client"]
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"],
-  "exclude": ["src/main.ts", "src/App.vue", "src/dev"]
+  "exclude": ["src/**/__tests__"]
 }

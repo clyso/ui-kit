@@ -24,7 +24,7 @@ export default defineConfig(({ command }) => ({
     },
     rollupOptions: {
       // Dependencies are installed alongside the library, not bundled into it.
-      external: ['vue', /^@floating-ui\//, /^@xterm\//],
+      external: ['vue', /^@floating-ui\//, /^@xterm\//, /^highlight\.js/],
       output: {
         exports: 'named',
         globals: {

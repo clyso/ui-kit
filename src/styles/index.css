@@ -1,7 +1,7 @@
 /*
  * The library's single style entry point. Applications import this once:
  *
- *   import '@clyso/ui-kit/styles';
+ *   import '@clyso/ui-kit/styles.css';
  *
  * Order matters: vendored design-system tokens first (they declare the fonts,
  * the palette and the base element styles), then the density scale, then the
