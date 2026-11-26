@@ -166,7 +166,12 @@
   --dropdown-item-gap: 10px;
   --dropdown-icon: var(--ico-sm);
   --dropdown-icon-stroke: 1.75;
-  /* Above the menu drawer and the sticky bars. */
+  /* The layers, low to high: sticky bars 30, the phone's menu 35–40, toasts
+     45, lists, menus and popovers 50, tooltips 60. A toast waits at the side;
+     a menu or a tooltip is what the user works with, so it covers a toast.
+     A modal or a drawer is the browser's top layer, above all of these;
+     what opens inside it, toasts included, is moved into it. */
+  --toast-z: 45;
   --dropdown-z: 50;
   --tooltip-z: 60;
   /* ── Kbd: sized in em, so a key follows the text it sits in ── */

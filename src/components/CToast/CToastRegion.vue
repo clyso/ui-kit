@@ -14,14 +14,68 @@
   const top = ref<number | null>(null);
   let frame = 0;
 
+  // On a phone the header's sheet opens under it: the stack goes under the
+  // sheet, not over its controls. The sheet slides open, so its size is
+  // followed while it is there.
+  const SHEET = '.c-header__sheet';
+  let watchedHeader: Element | null = null;
+  const sheetSize =
+    typeof ResizeObserver === 'undefined'
+      ? undefined
+      : new ResizeObserver(() => schedule());
+  const headerContent =
+    typeof MutationObserver === 'undefined'
+      ? undefined
+      : new MutationObserver(() => {
+          watchSheet();
+          schedule();
+        });
+
+  function watchSheet(): void {
+    sheetSize?.disconnect();
+
+    const sheet = watchedHeader?.querySelector(SHEET);
+
+    if (sheet) {
+      sheetSize?.observe(sheet);
+    }
+  }
+
+  function watchHeader(header: Element | null): void {
+    if (header === watchedHeader) {
+      return;
+    }
+
+    headerContent?.disconnect();
+    watchedHeader = header;
+
+    if (header) {
+      headerContent?.observe(header, { childList: true, subtree: true });
+    }
+
+    watchSheet();
+  }
+
   function place(): void {
     frame = 0;
 
     const header = document.querySelector('.c-layout__header');
 
-    top.value = header
-      ? Math.max(0, header.getBoundingClientRect().bottom) + GAP
-      : null;
+    watchHeader(header);
+
+    if (!header) {
+      top.value = null;
+
+      return;
+    }
+
+    const sheet = header.querySelector(SHEET);
+    const bottom = Math.max(
+      header.getBoundingClientRect().bottom,
+      sheet?.getBoundingClientRect().bottom ?? 0,
+    );
+
+    top.value = Math.max(0, bottom) + GAP;
   }
 
   function schedule(): void {
@@ -48,6 +102,8 @@
 
   onBeforeUnmount(() => {
     cancelAnimationFrame(frame);
+    sheetSize?.disconnect();
+    headerContent?.disconnect();
     window.removeEventListener('scroll', schedule, { capture: true });
     window.removeEventListener('resize', schedule);
   });
@@ -79,7 +135,7 @@
   .c-toast-region {
     position: fixed;
     inset: var(--toast-top) 12px auto auto;
-    z-index: var(--toast-z, 60);
+    z-index: var(--toast-z);
     display: flex;
     flex-direction: column;
     gap: 12px;
