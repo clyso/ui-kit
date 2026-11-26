@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CAnchor, type AnchorItem } from '../../../src';
+  import { CAnchor, CText, CTitle, type AnchorItem } from '../../../src';
 
   const body = ref<HTMLElement | null>(null);
 
@@ -32,25 +32,44 @@
         v-for="item in items"
         :key="item.id"
       >
-        <h3
+        <CTitle
           :id="item.id"
+          class="anchor-report__title"
+          :level="3"
           tabindex="-1"
         >
           {{ item.title }}
-        </h3>
-        <p>{{ text }}</p>
-        <p>{{ text }}</p>
+        </CTitle>
+        <CText
+          class="anchor-report__text"
+          tag="p"
+        >
+          {{ text }}
+        </CText>
+        <CText
+          class="anchor-report__text"
+          tag="p"
+        >
+          {{ text }}
+        </CText>
         <template
           v-for="child in item.children ?? []"
           :key="child.id"
         >
-          <h4
+          <CTitle
             :id="child.id"
+            class="anchor-report__title"
+            :level="4"
             tabindex="-1"
           >
             {{ child.title }}
-          </h4>
-          <p>{{ text }}</p>
+          </CTitle>
+          <CText
+            class="anchor-report__text"
+            tag="p"
+          >
+            {{ text }}
+          </CText>
         </template>
       </template>
     </div>
@@ -76,19 +95,19 @@
     height: 320px;
     padding-right: var(--space-4);
     overflow-y: auto;
-    font-size: var(--d-text-base);
-    color: var(--fg-2);
   }
 
-  .anchor-report__body h3,
-  .anchor-report__body h4 {
+  .anchor-report__body .anchor-report__title {
     margin: var(--space-5) 0 var(--space-2);
-    color: var(--fg-1);
     outline: none;
   }
 
-  .anchor-report__body h3:first-child {
+  .anchor-report__body .anchor-report__title:first-child {
     margin-top: 0;
+  }
+
+  .anchor-report__body .anchor-report__text {
+    margin-bottom: var(--space-3);
   }
 
   .anchor-report__anchor {

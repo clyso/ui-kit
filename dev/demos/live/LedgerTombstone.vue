@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CCard, CLedgerEntry, CTag } from '../../../src';
+  import { CCard, CLedgerEntry, CTag, CText } from '../../../src';
   import { LEDGER } from '../patterns-data';
 </script>
 
@@ -9,9 +9,12 @@
       mcb-archive-2024-q3
       <CTag type="error">Deleted</CTag>
     </template>
-    <p class="ledger-tombstone__lead">
+    <CText
+      class="ledger-tombstone__lead"
+      tag="p"
+    >
       Kept as a tombstone for 90 days. Who deleted it, and why:
-    </p>
+    </CText>
     <CLedgerEntry
       :record="LEDGER[0]"
       :level="4"
@@ -24,9 +27,7 @@
     width: 100%;
   }
 
-  .ledger-tombstone__lead {
-    margin: 0 0 var(--space-3);
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
+  .ledger-tombstone .ledger-tombstone__lead {
+    margin-bottom: var(--space-3);
   }
 </style>

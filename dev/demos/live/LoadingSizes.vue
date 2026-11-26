@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CCard, CLoading } from '../../../src';
+  import { CCard, CLoading, CText } from '../../../src';
 
   const SIZES = [
     { size: 'sm', title: 'A small card' },
@@ -19,9 +19,12 @@
       label="Refreshing"
     >
       <CCard :title="item.title">
-        <p class="loading-sizes__text">
+        <CText
+          class="loading-sizes__text"
+          tag="p"
+        >
           Frankfurt: 36 OSDs up, 2.4 PiB raw, replication 4 min behind.
-        </p>
+        </CText>
       </CCard>
     </CLoading>
   </div>
@@ -37,6 +40,5 @@
 
   .loading-sizes__text {
     min-height: 96px;
-    margin: 0;
   }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CDataTable, type TableColumn } from '../../../src';
+  import { CDataTable, CText, type TableColumn } from '../../../src';
   import { BUCKETS, formatSize, type Bucket } from '../table-data';
 
   const columns: TableColumn<Bucket>[] = [
@@ -25,7 +25,11 @@
       :key="density"
       class="table-sizes__one"
     >
-      <h4 class="table-sizes__label">density="{{ density }}"</h4>
+      <CText
+        tag="p"
+        mono
+        >density="{{ density }}"</CText
+      >
       <CDataTable
         :columns="columns"
         :rows="rows"
@@ -47,13 +51,5 @@
   .table-sizes__one {
     display: grid;
     gap: var(--space-2);
-  }
-
-  .table-sizes__label {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    font-weight: 400;
-    color: var(--fg-2);
   }
 </style>

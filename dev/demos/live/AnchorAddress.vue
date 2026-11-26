@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CAnchor, type AnchorItem } from '../../../src';
+  import { CAnchor, CText, CTitle, type AnchorItem } from '../../../src';
 
   // `hash`: a click puts the section in the address, so the place can be
   // shared; opened by that address, the page goes to it.
@@ -34,14 +34,26 @@
         v-for="item in items"
         :key="item.id"
       >
-        <h3
+        <CTitle
           :id="item.id"
+          class="anchor-address__title"
+          :level="3"
           tabindex="-1"
         >
           {{ item.title }}
-        </h3>
-        <p>{{ text }}</p>
-        <p>{{ text }}</p>
+        </CTitle>
+        <CText
+          class="anchor-address__text"
+          tag="p"
+        >
+          {{ text }}
+        </CText>
+        <CText
+          class="anchor-address__text"
+          tag="p"
+        >
+          {{ text }}
+        </CText>
       </template>
     </div>
 
@@ -52,7 +64,15 @@
         hash
         @click="clicked"
       />
-      <p class="anchor-address__url">{{ address }}</p>
+      <CText
+        class="anchor-address__url"
+        tag="p"
+        size="sm"
+        tone="muted"
+        mono
+      >
+        {{ address }}
+      </CText>
     </div>
   </div>
 </template>
@@ -69,18 +89,19 @@
     height: 260px;
     padding-right: var(--space-4);
     overflow-y: auto;
-    font-size: var(--d-text-base);
-    color: var(--fg-2);
   }
 
-  .anchor-address__body h3 {
+  .anchor-address__body .anchor-address__title {
     margin: var(--space-5) 0 var(--space-2);
-    color: var(--fg-1);
     outline: none;
   }
 
-  .anchor-address__body h3:first-child {
+  .anchor-address__body .anchor-address__title:first-child {
     margin-top: 0;
+  }
+
+  .anchor-address__body .anchor-address__text {
+    margin-bottom: var(--space-3);
   }
 
   .anchor-address__side {
@@ -90,10 +111,6 @@
   }
 
   .anchor-address__url {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
     overflow-wrap: anywhere;
   }
 

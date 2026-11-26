@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CDataTable, type TableColumn } from '../../../src';
+  import { CDataTable, CText, type TableColumn } from '../../../src';
   import { BUCKETS, type Bucket } from '../table-data';
 
   const columns: TableColumn<Bucket>[] = [
@@ -24,7 +24,11 @@
       label="Buckets"
       selectable
     />
-    <p class="table-select__note">v-model:selected = {{ selected }}</p>
+    <CText
+      tag="p"
+      mono
+      >v-model:selected = {{ selected }}</CText
+    >
   </div>
 </template>
 
@@ -33,12 +37,5 @@
     display: grid;
     gap: var(--space-3);
     width: 100%;
-  }
-
-  .table-select__note {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 </style>

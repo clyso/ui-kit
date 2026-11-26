@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CModal } from '../../../src';
+  import { CButton, CModal, CText } from '../../../src';
 
   const show = ref(false);
   const restarting = ref(false);
@@ -24,10 +24,10 @@
     description="It is back in about two minutes."
     :persistent="restarting"
   >
-    <p>
+    <CText tag="p">
       The server restarts so its new settings take effect. Its copies are served
       by the other two servers meanwhile; nothing is lost.
-    </p>
+    </CText>
     <template #footer>
       <CButton
         :disabled="restarting"

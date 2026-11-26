@@ -7,6 +7,7 @@
     CDescriptionList,
     CDialog,
     CField,
+    CText,
     CTextarea,
     useToast,
   } from '../../../src';
@@ -70,11 +71,11 @@
       :width="520"
       @confirm="remove"
     >
-      <p>
+      <CText tag="p">
         This bucket holds <b>2.4 TB across 18,402 objects</b>. Deletion is
         immediate and removes all replicas across 3 clusters. This cannot be
         undone.
-      </p>
+      </CText>
       <CDescriptionList size="sm">
         <CDescriptionItem
           v-for="fact in BUCKET_FACTS"
@@ -84,7 +85,9 @@
           >{{ fact.value }}</CDescriptionItem
         >
       </CDescriptionList>
-      <blockquote class="dialog-destructive__reason">{{ reason }}</blockquote>
+      <blockquote class="dialog-destructive__reason">
+        <CText>{{ reason }}</CText>
+      </blockquote>
       <CCodeBlock
         :code="`chorusctl bucket delete ${NAME} --reason ${quote(reason)}`"
         language="shell"
@@ -109,7 +112,6 @@
 
   .dialog-destructive__reason {
     padding: var(--space-2) var(--space-3);
-    font-size: var(--fs-sm);
     line-height: 1.5;
     overflow-wrap: anywhere;
     background: var(--bg-deep);

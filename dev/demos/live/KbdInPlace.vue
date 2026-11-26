@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CInput, CKbd, CTooltip } from '../../../src';
+  import { CButton, CInput, CKbd, CText, CTooltip } from '../../../src';
 
   const query = ref('');
 </script>
@@ -26,7 +26,12 @@
       <template #content>Reload <CKbd keys="mod+shift+r" /></template>
     </CTooltip>
 
-    <p class="kbd-in-place__hints">
+    <CText
+      class="kbd-in-place__hints"
+      tag="p"
+      size="xs"
+      tone="muted"
+    >
       <span><CKbd plain>↑ ↓</CKbd> move</span>
       <span
         ><CKbd
@@ -42,7 +47,7 @@
         />
         close</span
       >
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -57,8 +62,5 @@
   .kbd-in-place__hints {
     display: flex;
     gap: var(--space-4);
-    margin: 0;
-    font-size: var(--d-text-meta);
-    color: var(--fg-3);
   }
 </style>

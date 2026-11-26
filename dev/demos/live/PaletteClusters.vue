@@ -3,6 +3,7 @@
   import {
     CButton,
     CCommandPalette,
+    CText,
     type SelectOption,
     type SelectValue,
   } from '../../../src';
@@ -33,10 +34,10 @@
       @click="show = true"
       >Switch cluster</CButton
     >
-    <span class="palette-demo__note">
+    <CText>
       You are in <b>{{ name }}</b
       >.
-    </span>
+    </CText>
   </div>
 
   <CCommandPalette
@@ -55,10 +56,5 @@
     flex-wrap: wrap;
     gap: var(--space-4);
     align-items: center;
-  }
-
-  .palette-demo__note {
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 </style>

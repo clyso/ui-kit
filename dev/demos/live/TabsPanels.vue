@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CTabs, type TabItem } from '../../../src';
+  import { CTabs, CText, type TabItem } from '../../../src';
 
   const tab = ref('servers');
 
@@ -20,24 +20,27 @@
     label="Inventory"
   >
     <template #default="{ active }">
-      <p
+      <CText
         v-if="active === 'servers'"
         class="tabs-panels__text"
+        tag="p"
       >
         48 servers in Frankfurt, Lisbon and Oslo; 6 wait for a cluster.
-      </p>
-      <p
+      </CText>
+      <CText
         v-else-if="active === 'drives'"
         class="tabs-panels__text"
+        tag="p"
       >
         312 drives tracked, 4 of them past 80% of their rated writes.
-      </p>
-      <p
+      </CText>
+      <CText
         v-else
         class="tabs-panels__text"
+        tag="p"
       >
         3 alerts wait: a fan in Oslo, two drives in Lisbon.
-      </p>
+      </CText>
     </template>
   </CTabs>
 </template>
@@ -47,9 +50,7 @@
     width: 100%;
   }
 
-  .tabs-panels__text {
+  .tabs-panels .tabs-panels__text {
     margin: var(--space-4) 0 0;
-    font-size: var(--d-text-base);
-    color: var(--fg-2);
   }
 </style>

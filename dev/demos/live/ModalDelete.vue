@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CModal } from '../../../src';
+  import { CButton, CModal, CText } from '../../../src';
 
   const show = ref(false);
 </script>
@@ -17,10 +17,10 @@
     title="Delete snapshot nightly-2026-11-19?"
     danger
   >
-    <p>
+    <CText tag="p">
       The snapshot of <b>Photos</b> taken last night is deleted. The bucket and
       its other snapshots stay. This cannot be undone.
-    </p>
+    </CText>
     <template #footer>
       <CButton @click="show = false">Cancel</CButton>
       <CButton

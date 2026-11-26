@@ -1,6 +1,11 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CDataTable, CPagination, type TableColumn } from '../../../src';
+  import {
+    CDataTable,
+    CPagination,
+    CText,
+    type TableColumn,
+  } from '../../../src';
 
   interface Person {
     id: number;
@@ -47,8 +52,10 @@
     />
 
     <div class="table-pages__foot">
-      <span class="table-pages__total"
-        >{{ USERS.length.toLocaleString('en') }} users</span
+      <CText
+        size="xs"
+        tone="muted"
+        >{{ USERS.length.toLocaleString('en') }} users</CText
       >
       <CPagination
         v-model:page="page"
@@ -75,11 +82,5 @@
     align-items: center;
     justify-content: space-between;
     min-height: 32px;
-  }
-
-  .table-pages__total {
-    font-size: var(--d-text-meta);
-    font-variant-numeric: tabular-nums;
-    color: var(--fg-3);
   }
 </style>

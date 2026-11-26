@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CEllipsis } from '../../../src';
+  import { CEllipsis, CText } from '../../../src';
 
   const TEXT =
     'Replication to Stockholm is paused until the link to the second site is back; writes keep going to Frankfurt and are copied to Stockholm when it returns, oldest first.';
@@ -12,7 +12,12 @@
       :key="lines"
       class="ellipsis-lines__cell"
     >
-      <span class="ellipsis-lines__label">lines {{ lines }}</span>
+      <CText
+        size="sm"
+        tone="muted"
+        mono
+        >lines {{ lines }}</CText
+      >
       <CEllipsis :lines="lines">{{ TEXT }}</CEllipsis>
     </div>
   </div>
@@ -31,11 +36,5 @@
   .ellipsis-lines__cell {
     display: grid;
     gap: var(--space-1);
-  }
-
-  .ellipsis-lines__label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 </style>

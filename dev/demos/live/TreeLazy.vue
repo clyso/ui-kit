@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CTree, type TreeNode } from '../../../src';
+  import { CText, CTree, type TreeNode } from '../../../src';
 
   // Prefixes listed only when a folder opens, as an S3 listing does: the
   // first open of each waits for the "server"; "quarantine/" fails once.
@@ -60,12 +60,14 @@
       :data="buckets"
       :on-load="list"
     />
-    <p
+    <CText
       class="tree-lazy__note"
+      tag="p"
+      tone="muted"
       role="status"
     >
       {{ message }}
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -75,10 +77,8 @@
     max-width: 100%;
   }
 
-  .tree-lazy__note {
+  .tree-lazy .tree-lazy__note {
     min-height: 1.5em;
-    margin: var(--space-2) 0 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
+    margin-top: var(--space-2);
   }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { onMounted, ref } from 'vue';
-  import { CDataTable, type TableColumn } from '../../../src';
+  import { CDataTable, CText, type TableColumn } from '../../../src';
 
   interface Change {
     id: number;
@@ -95,7 +95,13 @@
       :loading-more="loadingMore"
       @load-more="loadMore"
     />
-    <p class="table-more__count">{{ rows.length }} of {{ TOTAL }} read</p>
+    <CText
+      tag="p"
+      size="sm"
+      tone="muted"
+    >
+      {{ rows.length }} of {{ TOTAL }} read
+    </CText>
   </div>
 </template>
 
@@ -104,11 +110,5 @@
     display: grid;
     gap: var(--space-2);
     width: 100%;
-  }
-
-  .table-more__count {
-    margin: 0;
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 </style>

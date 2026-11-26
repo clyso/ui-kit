@@ -1,11 +1,20 @@
 <script setup lang="ts">
-  import { CPersona } from '../../../src';
+  import { CPersona, CText } from '../../../src';
 </script>
 
 <template>
   <div class="persona-prose">
-    <p>
-      <span class="persona-prose__ts">[2026-11-19 14:22]</span> Bucket
+    <CText
+      tag="p"
+      tone="strong"
+    >
+      <CText
+        class="persona-prose__ts"
+        size="2xs"
+        tone="muted"
+        >[2026-11-19 14:22]</CText
+      >
+      Bucket
       <code>mcb-archive-2024-q3</code> was deleted by
       <CPersona
         name="Camila Ortega"
@@ -19,15 +28,24 @@
         href="/CLedger"
       />
       at 13:00 UTC under PR #4421.
-    </p>
-    <p>
-      <span class="persona-prose__ts">[2026-11-19 13:48]</span> The async
-      interval on the eu-central → eu-west pair went from 60s to 15s, by
+    </CText>
+    <CText
+      tag="p"
+      tone="strong"
+    >
+      <CText
+        class="persona-prose__ts"
+        size="2xs"
+        tone="muted"
+        >[2026-11-19 13:48]</CText
+      >
+      The async interval on the eu-central → eu-west pair went from 60s to 15s,
+      by
       <CPersona
         name="Camila Ortega"
         href="/CLedger"
       />, for the Black Friday peak.
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -36,13 +54,7 @@
     display: grid;
     gap: var(--space-3);
     max-width: 70ch;
-    font-size: var(--fs-sm);
     line-height: 1.7;
-    color: var(--fg-1);
-  }
-
-  .persona-prose p {
-    margin: 0;
   }
 
   .persona-prose code {
@@ -55,7 +67,5 @@
 
   .persona-prose__ts {
     margin-inline-end: var(--space-1);
-    font-size: var(--fs-tiny);
-    color: var(--fg-3);
   }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CField, CInput } from '../../../src';
+  import { CButton, CField, CInput, CText } from '../../../src';
 
   const quota = ref('512');
   const retention = ref('');
@@ -10,7 +10,13 @@
   <div class="field-slots">
     <CField>
       <template #label>
-        Bucket quota <span class="field-slots__unit">GB</span>
+        Bucket quota
+        <CText
+          class="field-slots__unit"
+          size="sm"
+          tone="muted"
+          >GB</CText
+        >
       </template>
 
       <CInput v-model="quota" />
@@ -27,7 +33,13 @@
 
     <CField required>
       <template #label>
-        Retention window <span class="field-slots__unit">days</span>
+        Retention window
+        <CText
+          class="field-slots__unit"
+          size="sm"
+          tone="muted"
+          >days</CText
+        >
       </template>
 
       <CInput
@@ -53,8 +65,6 @@
 
   .field-slots__unit {
     margin-left: var(--space-1);
-    font-weight: 400;
-    color: var(--fg-3);
   }
 
   .field-slots code {

@@ -35,6 +35,5 @@
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: var(--space-3);
     width: 100%;
-    font-size: var(--fs-sm);
   }
 </style>

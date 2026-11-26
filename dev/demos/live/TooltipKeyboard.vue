@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CTooltip } from '../../../src';
+  import { CText, CTooltip } from '../../../src';
 
   // The same names are listed in full right below, so the keyboard does not
   // need a stop on each short one.
@@ -15,15 +15,24 @@
         :content="person"
         :keyboard="false"
       >
-        <span class="tooltip-keyboard__initials">{{
-          person
-            .split(' ')
-            .map((word) => word[0])
-            .join('')
-        }}</span>
+        <CText
+          tone="strong"
+          mono
+          >{{
+            person
+              .split(' ')
+              .map((word) => word[0])
+              .join('')
+          }}</CText
+        >
       </CTooltip>
     </div>
-    <p class="tooltip-keyboard__list">Members: {{ PEOPLE.join(', ') }}</p>
+    <CText
+      tag="p"
+      size="sm"
+      tone="muted"
+      >Members: {{ PEOPLE.join(', ') }}</CText
+    >
   </div>
 </template>
 
@@ -36,17 +45,5 @@
   .tooltip-keyboard__short {
     display: flex;
     gap: var(--space-3);
-  }
-
-  .tooltip-keyboard__initials {
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    color: var(--fg-1);
-  }
-
-  .tooltip-keyboard__list {
-    margin: 0;
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 </style>

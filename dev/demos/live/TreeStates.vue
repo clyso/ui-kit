@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { onBeforeUnmount, ref } from 'vue';
-  import { CButton, CResult, CTree, type TreeNode } from '../../../src';
+  import { CButton, CResult, CText, CTree, type TreeNode } from '../../../src';
 
   // The buckets of a cluster, as the gateway lists them: each reload finds
   // more objects in the logs bucket.
@@ -63,7 +63,7 @@
   <div class="tree-states">
     <section class="tree-states__pane">
       <div class="tree-states__head">
-        <span class="tree-states__caption">ceph-fra-01</span>
+        <CText tone="muted">ceph-fra-01</CText>
         <CButton
           size="sm"
           icon="refresh"
@@ -82,7 +82,7 @@
 
     <section class="tree-states__pane">
       <div class="tree-states__head">
-        <span class="tree-states__caption">ceph-sto-02</span>
+        <CText tone="muted">ceph-sto-02</CText>
         <CButton
           v-if="created.length"
           size="sm"
@@ -139,10 +139,5 @@
     align-items: center;
     justify-content: space-between;
     min-height: 32px;
-  }
-
-  .tree-states__caption {
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

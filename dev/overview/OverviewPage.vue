@@ -7,6 +7,7 @@
     CInput,
     CPageHeader,
     CResult,
+    CText,
     CTooltip,
   } from '../../src';
   import { displayName } from '../names';
@@ -59,12 +60,16 @@
   <section class="ov">
     <CPageHeader title="Overview">
       <template #description>
-        <p class="ov__lead">
+        <CText
+          class="ov__lead"
+          tag="p"
+          size="lg"
+        >
           Every component of the kit, by what it is for:
           {{ PROGRESS.done }} of {{ PROGRESS.total }} built, the greyed ones are
           planned. A dot marks one the design owner has not reviewed yet: red
           for the newest.
-        </p>
+        </CText>
       </template>
     </CPageHeader>
 
@@ -93,8 +98,10 @@
         class="ov__group"
       >
         <h2 class="ov__group-title">
-          {{ group.title }}
-          <span class="ov__group-count">{{ group.items.length }}</span>
+          <CText eyebrow>
+            {{ group.title }}
+            <span class="ov__group-count">{{ group.items.length }}</span>
+          </CText>
         </h2>
 
         <TransitionGroup
@@ -170,10 +177,9 @@
 
 <style scoped>
   .ov__lead {
-    margin: 0;
-    font-size: var(--fs-base);
+    --text-fg: var(--fg-2);
+
     line-height: 1.6;
-    color: var(--fg-2);
   }
 
   .ov__search {
@@ -190,12 +196,7 @@
     gap: var(--space-2);
     align-items: baseline;
     margin: var(--space-6) 0 var(--space-3);
-    font-family: var(--font-sans);
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--fg-3);
+    font-size: var(--text-eyebrow-size);
   }
 
   .ov__group-count {
@@ -263,7 +264,6 @@
     justify-content: space-between;
     min-width: 0;
     padding: var(--space-2) var(--space-3);
-    font-size: var(--fs-sm);
     font-weight: 500;
   }
 

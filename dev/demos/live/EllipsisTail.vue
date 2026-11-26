@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CEllipsis } from '../../../src';
+  import { CEllipsis, CText } from '../../../src';
 
   const FILES = [
     'replication-eu-central-to-stockholm-2024-11-20.log',
@@ -10,12 +10,20 @@
 
 <template>
   <div class="ellipsis-tail">
-    <p class="ellipsis-tail__hint">
+    <CText
+      tag="p"
+      size="sm"
+      tone="muted"
+    >
       Drag the corner: the end stays, the middle gives way.
-    </p>
+    </CText>
     <div class="ellipsis-tail__box">
       <div class="ellipsis-tail__column">
-        <span class="ellipsis-tail__label">tail 14</span>
+        <CText
+          size="sm"
+          tone="muted"
+          >tail 14</CText
+        >
         <CEllipsis
           v-for="file in FILES"
           :key="file"
@@ -24,7 +32,11 @@
         >
       </div>
       <div class="ellipsis-tail__column">
-        <span class="ellipsis-tail__label">at the end</span>
+        <CText
+          size="sm"
+          tone="muted"
+          >at the end</CText
+        >
         <CEllipsis
           v-for="file in FILES"
           :key="file"
@@ -36,16 +48,12 @@
 </template>
 
 <style scoped>
+  /* One column no wider than the card: the 520 px box never pushes it. */
   .ellipsis-tail {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     width: 100%;
-  }
-
-  .ellipsis-tail__hint {
-    margin: 0;
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 
   .ellipsis-tail__box {
@@ -69,11 +77,5 @@
     display: grid;
     gap: var(--space-1);
     min-width: 0;
-  }
-
-  .ellipsis-tail__label {
-    font-family: var(--font-sans);
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CButton, CField, CSegmented, CSteps } from '../../../src';
+  import { CButton, CField, CSegmented, CSteps, CText } from '../../../src';
 
   // A wizard: the steps on top, the open step's content under them, Back
   // and Next at its foot. What was chosen shows under each step done.
@@ -99,15 +99,16 @@
           :options="NAMINGS"
         />
       </CField>
-      <p
+      <CText
         v-else
-        class="steps-wizard__review"
+        tag="p"
+        tone="strong"
       >
         <template v-if="started">The migration is running.</template>
         <template v-else>
           From {{ chosen[0] }}: {{ chosen[1] }}, {{ chosen[2].toLowerCase() }}.
         </template>
-      </p>
+      </CText>
 
       <div class="steps-wizard__actions">
         <CButton
@@ -151,12 +152,6 @@
   /* The choice as wide as its options, not the panel. */
   .steps-wizard__field {
     justify-self: start;
-  }
-
-  .steps-wizard__review {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-1);
   }
 
   .steps-wizard__actions {

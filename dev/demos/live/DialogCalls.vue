@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { h, ref } from 'vue';
-  import { CButton, useDialog, useToast } from '../../../src';
+  import { CButton, CText, useDialog, useToast } from '../../../src';
 
   const dialog = useDialog();
   const toast = useToast();
@@ -113,12 +113,12 @@
       <CButton @click="tell">Tell</CButton>
       <CButton @click="queue">Ask three at once</CButton>
     </div>
-    <p
-      class="dialog-calls__answer"
+    <CText
+      tag="p"
       aria-live="polite"
     >
       {{ answer }}
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -133,11 +133,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-  }
-
-  .dialog-calls__answer {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 </style>

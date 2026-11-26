@@ -9,6 +9,8 @@
     CPageHeader,
     CSwitch,
     CTag,
+    CText,
+    CTitle,
     ICON_NAMES,
     useDensity,
     useTheme,
@@ -363,10 +365,21 @@
           >
         </template>
         <template #description>
-          <code class="page__code-name">{{ demo.name }}</code>
-          <p class="page__summary">
+          <CText
+            class="page__code-name"
+            tag="div"
+            size="sm"
+            tone="muted"
+            mono
+            >{{ demo.name }}</CText
+          >
+          <CText
+            class="page__summary"
+            tag="p"
+            size="lg"
+          >
             <DevText :text="demo.summary" />
-          </p>
+          </CText>
         </template>
       </CPageHeader>
 
@@ -582,22 +595,23 @@
             }}</template>
           </span>
 
-          <span
+          <CText
             v-if="item.label"
             class="page__item-label"
+            eyebrow
             ><DevText :text="item.label"
-          /></span>
+          /></CText>
         </div>
       </DemoCard>
 
       <section class="page__api">
-        <h2
+        <CTitle
           id="api"
           class="page__api-title"
           tabindex="-1"
         >
           API
-        </h2>
+        </CTitle>
         <ApiTable :api="api" />
       </section>
 
@@ -606,14 +620,20 @@
         :key="part"
         class="page__api"
       >
-        <h2
+        <CTitle
           :id="slugOf(part)"
           class="page__api-title"
           tabindex="-1"
         >
           {{ displayName(part) }}
-          <code class="page__code-name">{{ part }}</code>
-        </h2>
+          <CText
+            class="page__code-name"
+            size="sm"
+            tone="muted"
+            mono
+            >{{ part }}</CText
+          >
+        </CTitle>
         <ApiTable
           v-if="API[part]"
           :api="API[part]!"
@@ -658,16 +678,13 @@
     overflow-y: auto;
   }
 
-  .page__code-name {
+  .page__body .page__code-name {
     display: block;
     margin: 0 0 var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
     font-weight: 400;
-    color: var(--fg-3);
   }
 
-  .page__api-title .page__code-name {
+  .page__body .page__api-title .page__code-name {
     display: inline;
     margin-left: var(--space-2);
   }
@@ -689,12 +706,12 @@
     }
   }
 
+  /* The summary is a paragraph to read: CText lg. */
   .page__summary {
+    --text-fg: var(--fg-2);
+
     max-width: none;
-    margin: 0;
-    font-size: var(--fs-base);
     line-height: 1.6;
-    color: var(--fg-2);
   }
 
   /* The controls are the playground's, not the component's: under the
@@ -796,16 +813,7 @@
     width: 100%;
   }
 
-  .page__item-label {
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--fg-3);
-  }
-
-  .page__api-title {
+  .page__body .page__api-title {
     margin: 0 0 var(--space-4);
-    font-size: var(--fs-h4);
   }
 </style>

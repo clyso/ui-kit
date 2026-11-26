@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CAvatar, CDropdown } from '../../../src';
+  import { CAvatar, CDropdown, CText } from '../../../src';
   import type { DropdownOption } from '../../../src';
 
   // The account menu at the end of a header: the avatar is its trigger.
@@ -27,9 +27,9 @@
         clickable
       />
     </CDropdown>
-    <span class="avatar-account__note">
+    <CText tone="muted">
       {{ chosen ? `Chose: ${chosen}` : 'Click the avatar' }}
-    </span>
+    </CText>
   </div>
 </template>
 
@@ -38,10 +38,5 @@
     display: flex;
     gap: var(--space-3);
     align-items: center;
-  }
-
-  .avatar-account__note {
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CField, CSlider } from '../../../src';
+  import { CField, CSlider, CText } from '../../../src';
 
   const ratio = ref(1.5);
   const moves = ref(0);
@@ -30,14 +30,19 @@
       />
     </CField>
 
-    <p class="slider-change__log">
+    <CText
+      class="slider-change__log"
+      tag="p"
+      size="xs"
+      tone="muted"
+    >
       Moves: {{ moves }} · Saved:
       {{
         saved.length
           ? saved.map((v) => `${v.toFixed(1)}×`).join(', ')
           : 'nothing yet'
       }}
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -50,9 +55,6 @@
   }
 
   .slider-change__log {
-    margin: 0;
-    font-size: var(--d-text-meta);
     font-variant-numeric: tabular-nums;
-    color: var(--fg-3);
   }
 </style>

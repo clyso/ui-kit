@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CIcon, CInput, ICON_NAMES } from '../../../src';
+  import { CIcon, CInput, CResult, CText, ICON_NAMES } from '../../../src';
 
   // Every icon in an even grid, filtered by its name as it is typed.
   const query = ref('');
@@ -41,15 +41,22 @@
           :name="name"
           size="xl"
         />
-        <span class="icon-set__name">{{ name }}</span>
+        <CText
+          class="icon-set__name"
+          size="2xs"
+          tone="muted"
+          mono
+        >
+          {{ name }}
+        </CText>
       </li>
     </ul>
-    <p
+    <CResult
       v-else
-      class="icon-set__empty"
-    >
-      No icon is named like “{{ query }}”.
-    </p>
+      size="sm"
+      icon="search"
+      :title="`No icon is named like “${query}”`"
+    />
   </div>
 </template>
 
@@ -87,16 +94,7 @@
   .icon-set__name {
     max-width: 100%;
     overflow: hidden;
-    font-family: var(--font-mono);
-    font-size: var(--fs-tiny);
-    color: var(--fg-3);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .icon-set__empty {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

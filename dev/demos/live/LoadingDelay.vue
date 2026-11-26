@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CCard, CLoading } from '../../../src';
+  import { CButton, CCard, CLoading, CText } from '../../../src';
 
   const loading = ref(false);
   const took = ref<number>();
@@ -43,13 +43,13 @@
 
     <CLoading :loading="loading">
       <CCard title="Placement groups">
-        <p class="loading-delay__text">
+        <CText tag="p">
           {{
             took === undefined
               ? '2,048 groups, all active and clean.'
               : `Answered in ${took} ms.`
           }}
-        </p>
+        </CText>
       </CCard>
     </CLoading>
   </div>
@@ -66,9 +66,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-  }
-
-  .loading-delay__text {
-    margin: 0;
   }
 </style>

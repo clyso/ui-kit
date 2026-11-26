@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CTree, type TreeKey, type TreeNode } from '../../../src';
+  import { CText, CTree, type TreeKey, type TreeNode } from '../../../src';
   import { BUCKETS } from '../tree-data';
 
   // What to replicate to Stockholm: checking a folder takes all it holds.
@@ -47,9 +47,13 @@
       :selectable="false"
       checkable
     />
-    <p class="tree-check__note">
+    <CText
+      class="tree-check__note"
+      tag="p"
+      tone="muted"
+    >
       {{ files }} {{ files === 1 ? 'file' : 'files' }} to replicate
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -59,9 +63,7 @@
     max-width: 100%;
   }
 
-  .tree-check__note {
+  .tree-check .tree-check__note {
     margin: var(--space-2) 0 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

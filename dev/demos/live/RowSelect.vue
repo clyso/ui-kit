@@ -1,5 +1,10 @@
 <script setup lang="ts">
-  import { CCheckboxGroup, CCheckbox, type ChoiceValue } from '../../../src';
+  import {
+    CCheckboxGroup,
+    CCheckbox,
+    CText,
+    type ChoiceValue,
+  } from '../../../src';
 
   const CLUSTERS = [
     { name: 'mcb-prod', meta: '14 OSDs · HEALTH_OK' },
@@ -25,8 +30,13 @@
         :value="cluster.name"
         :label="`Select ${cluster.name}`"
       />
-      <span class="rows__name">{{ cluster.name }}</span>
-      <span class="rows__meta">{{ cluster.meta }}</span>
+      <CText tone="strong">{{ cluster.name }}</CText>
+      <CText
+        class="rows__meta"
+        tone="muted"
+      >
+        {{ cluster.meta }}
+      </CText>
     </div>
   </CCheckboxGroup>
 </template>
@@ -36,7 +46,6 @@
     gap: 0;
     align-items: stretch;
     width: min(420px, 100%);
-    font-size: var(--fs-sm);
     border: var(--bw-hair) solid var(--border);
     border-radius: var(--radius-md);
   }
@@ -52,12 +61,7 @@
     border-top: var(--bw-hair) solid var(--border);
   }
 
-  .rows__name {
-    color: var(--fg-1);
-  }
-
   .rows__meta {
     margin-left: auto;
-    color: var(--fg-3);
   }
 </style>

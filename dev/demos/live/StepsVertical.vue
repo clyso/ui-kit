@@ -1,6 +1,13 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CField, CInput, CSegmented, CSteps } from '../../../src';
+  import {
+    CButton,
+    CField,
+    CInput,
+    CSegmented,
+    CSteps,
+    CText,
+  } from '../../../src';
 
   // Vertical: the steps down the side, the open step's content beside them.
   // A narrow box puts the content under the steps.
@@ -48,9 +55,10 @@
           :options="ACCESS"
         />
       </CField>
-      <p
+      <CText
         v-else
-        class="steps-vertical__done"
+        tag="p"
+        tone="strong"
       >
         <template v-if="current === 3">
           {{ name || 'backup-writer' }} can sign in now.
@@ -60,7 +68,7 @@
             access === 'read' ? 'read' : 'read and write'
           }}) are made when you finish.
         </template>
-      </p>
+      </CText>
 
       <div class="steps-vertical__actions">
         <CButton
@@ -105,12 +113,6 @@
 
   .steps-vertical__field {
     justify-self: start;
-  }
-
-  .steps-vertical__done {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-1);
   }
 
   .steps-vertical__actions {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CTabs } from '../../../src';
+  import { CTabs, CText } from '../../../src';
 
   // The tabs only: the app keeps the open tab in its address and draws the
   // page under the row itself (a RouterView in an app).
@@ -30,8 +30,18 @@
       :tabs="TABS"
       label="ceph-prod-03"
     />
-    <p class="tabs-pages__address">{{ address }}</p>
-    <p class="tabs-pages__page">{{ PAGES[tab] }}</p>
+    <CText
+      tag="p"
+      mono
+      size="sm"
+      tone="muted"
+      >{{ address }}</CText
+    >
+    <CText
+      tag="p"
+      tone="strong"
+      >{{ PAGES[tab] }}</CText
+    >
   </div>
 </template>
 
@@ -40,18 +50,5 @@
     display: grid;
     gap: var(--space-3);
     width: 100%;
-  }
-
-  .tabs-pages__address {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
-  }
-
-  .tabs-pages__page {
-    margin: 0;
-    font-size: var(--d-text-base);
-    color: var(--fg-1);
   }
 </style>

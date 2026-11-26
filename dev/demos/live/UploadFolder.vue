@@ -1,6 +1,12 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CField, CUploadDrop, CUploadItem, CUploadList } from '../../../src';
+  import {
+    CField,
+    CText,
+    CUploadDrop,
+    CUploadItem,
+    CUploadList,
+  } from '../../../src';
 
   // `directory`: a click chooses a folder; every file in it comes with its
   // path, ready to be an object key.
@@ -38,12 +44,13 @@
         @remove="picked = picked.filter((one) => one !== file)"
       />
     </CUploadList>
-    <p
+    <CText
       v-if="picked.length > 8"
-      class="upload-folder__more"
+      tag="p"
+      tone="muted"
     >
       and {{ picked.length - 8 }} more files
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -53,11 +60,5 @@
     flex-direction: column;
     gap: var(--space-4);
     width: min(460px, 100%);
-  }
-
-  .upload-folder__more {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

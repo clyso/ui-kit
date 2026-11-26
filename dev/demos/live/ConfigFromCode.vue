@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     CButton,
+    CText,
     useDensity,
     useTheme,
     type Density,
@@ -16,9 +17,12 @@
 
 <template>
   <div class="config-code">
-    <p class="config-code__now">
+    <CText
+      tag="p"
+      mono
+    >
       theme = {{ theme }} · density = {{ density }}
-    </p>
+    </CText>
     <div class="config-code__row">
       <CButton
         v-for="each in THEMES"
@@ -50,13 +54,6 @@
   .config-code {
     display: grid;
     gap: var(--space-3);
-  }
-
-  .config-code__now {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 
   .config-code__row {

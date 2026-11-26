@@ -6,6 +6,7 @@
     CDescriptionList,
     CModal,
     CTag,
+    CText,
     useToast,
   } from '../../../src';
 
@@ -59,7 +60,9 @@
     :closable="false"
     persistent
   >
-    <p>Sign in again to keep working; nothing you changed is lost.</p>
+    <CText tag="p">
+      Sign in again to keep working; nothing you changed is lost.
+    </CText>
     <template #footer>
       <CButton
         variant="primary"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CButton } from '../../../src';
+  import { CButton, CText } from '../../../src';
   import type { ButtonVariant } from '../../../src';
 
   // One line per variant: at rest, loading, disabled.
@@ -25,7 +25,13 @@
       :key="variant"
       class="button-states__row"
     >
-      <code class="button-states__name">{{ variant }}</code>
+      <CText
+        class="button-states__name"
+        size="sm"
+        tone="muted"
+        mono
+        >{{ variant }}</CText
+      >
       <div class="button-states__buttons">
         <CButton :variant="variant">{{ textOf(variant) }}</CButton>
         <CButton
@@ -58,9 +64,6 @@
 
   .button-states__name {
     width: 120px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 
   .button-states__buttons {

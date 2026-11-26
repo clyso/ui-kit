@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CDataTable, type TableColumn } from '../../../src';
+  import { CButton, CDataTable, CText, type TableColumn } from '../../../src';
   import { BUCKETS, type Bucket } from '../table-data';
 
   const columns: TableColumn<Bucket>[] = [
@@ -40,9 +40,9 @@
         />
       </template>
     </CDataTable>
-    <p class="table-actions__note">
+    <CText tag="p">
       {{ said || 'Click a row, or a button in it.' }}
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -51,11 +51,5 @@
     display: grid;
     gap: var(--space-3);
     width: 100%;
-  }
-
-  .table-actions__note {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 </style>

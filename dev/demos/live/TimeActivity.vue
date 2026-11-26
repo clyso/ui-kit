@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CTime } from '../../../src';
+  import { CText, CTime } from '../../../src';
 
   // Times from the moment the page opened: the first moves on each second.
   const opened = Date.now();
@@ -17,11 +17,8 @@
       v-for="event in EVENTS"
       :key="event.text"
     >
-      <span>{{ event.text }}</span>
-      <CTime
-        class="time-activity__when"
-        :value="event.at"
-      />
+      <CText tone="strong">{{ event.text }}</CText>
+      <CText tone="muted"><CTime :value="event.at" /></CText>
     </li>
   </ul>
 </template>
@@ -34,9 +31,7 @@
     max-width: 440px;
     padding: 0;
     margin: 0;
-    font-size: var(--fs-sm);
     list-style: none;
-    color: var(--fg-1);
   }
 
   .time-activity li {
@@ -44,9 +39,5 @@
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-3);
     justify-content: space-between;
-  }
-
-  .time-activity__when {
-    color: var(--fg-3);
   }
 </style>

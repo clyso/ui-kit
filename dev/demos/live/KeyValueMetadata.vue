@@ -5,6 +5,7 @@
     CField,
     CForm,
     CKeyValueInput,
+    CText,
     type KeyValuePair,
   } from '../../../src';
 
@@ -70,10 +71,11 @@
     </CField>
 
     <template #actions>
-      <span
+      <CText
         class="kv-metadata__note"
         role="status"
-        >{{ saved }}</span
+        tone="muted"
+        >{{ saved }}</CText
       >
       <CButton
         type="submit"
@@ -91,7 +93,5 @@
 
   .kv-metadata__note {
     align-self: center;
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CButton, CPopover, CTag, useToast } from '../../../src';
+  import { CButton, CPopover, CTag, CText, useToast } from '../../../src';
 
   const toast = useToast();
 
@@ -16,14 +16,17 @@
   >
     <CButton icon="git-branch">Replication</CButton>
     <template #content>
-      <p class="popover-title__line">
+      <CText
+        class="popover-title__line"
+        tag="p"
+      >
         <CTag
           type="success"
           dot
           >In sync</CTag
         >
         12 buckets, last change 4 minutes ago.
-      </p>
+      </CText>
     </template>
     <template #footer="{ close }">
       <div class="popover-title__actions">
@@ -49,7 +52,6 @@
     flex-wrap: wrap;
     gap: var(--space-2);
     align-items: center;
-    margin: 0;
   }
 
   .popover-title__actions {

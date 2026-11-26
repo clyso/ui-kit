@@ -7,6 +7,7 @@
     CDrawer,
     CLedger,
     CTag,
+    CText,
     type LedgerRecord,
   } from '../../../src';
   import { LEDGER, LEDGER_DETAIL } from '../patterns-data';
@@ -76,7 +77,9 @@
     @update:show="closed"
   >
     <section v-if="record">
-      <h3 class="ledger-scene__h">Actor and context</h3>
+      <h3 class="ledger-scene__h">
+        <CText eyebrow>Actor and context</CText>
+      </h3>
       <CDescriptionList size="sm">
         <template v-if="detail">
           <CDescriptionItem
@@ -99,7 +102,9 @@
       </CDescriptionList>
     </section>
     <section v-if="detail">
-      <h3 class="ledger-scene__h">Diff applied</h3>
+      <h3 class="ledger-scene__h">
+        <CText eyebrow>Diff applied</CText>
+      </h3>
       <CDiffView
         :before="detail.before"
         :after="detail.after"
@@ -119,11 +124,7 @@
 <style scoped>
   .ledger-scene__h {
     margin: 0 0 var(--space-3);
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--fg-3);
+    font-size: var(--text-eyebrow-size);
   }
 
   .ledger-scene__signed {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CDrawer, CTabs } from '../../../src';
+  import { CButton, CDrawer, CTabs, CText } from '../../../src';
 
   const open = ref(false);
   const tab = ref('overview');
@@ -37,11 +37,22 @@
       />
     </template>
 
-    <p v-if="tab === 'overview'">
+    <CText
+      v-if="tab === 'overview'"
+      tag="p"
+    >
       Three managers, no warnings. The last restart was nine days ago.
-    </p>
-    <p v-else-if="tab === 'servers'">48 servers in two rooms of Frankfurt 2.</p>
-    <p v-else>A burn-in on 4 new servers, a weekly scrub.</p>
+    </CText>
+    <CText
+      v-else-if="tab === 'servers'"
+      tag="p"
+      >48 servers in two rooms of Frankfurt 2.</CText
+    >
+    <CText
+      v-else
+      tag="p"
+      >A burn-in on 4 new servers, a weekly scrub.</CText
+    >
 
     <template #footer>
       <CButton

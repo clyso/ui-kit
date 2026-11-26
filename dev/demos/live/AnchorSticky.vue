@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CAnchor, type AnchorItem } from '../../../src';
+  import { CAnchor, CText, CTitle, type AnchorItem } from '../../../src';
 
   // A sticky bar over the sections: `offset` is its height, so a section
   // lands under it, not behind it, and is lit when it reaches it.
@@ -28,20 +28,37 @@
         class="anchor-sticky__bar"
         :style="{ height: `${BAR}px` }"
       >
-        Frankfurt · room 2
+        <CText
+          tone="strong"
+          strong
+        >
+          Frankfurt · room 2
+        </CText>
       </div>
       <template
         v-for="item in items"
         :key="item.id"
       >
-        <h3
+        <CTitle
           :id="item.id"
+          class="anchor-sticky__title"
+          :level="3"
           tabindex="-1"
         >
           {{ item.title }}
-        </h3>
-        <p>{{ text }}</p>
-        <p>{{ text }}</p>
+        </CTitle>
+        <CText
+          class="anchor-sticky__text"
+          tag="p"
+        >
+          {{ text }}
+        </CText>
+        <CText
+          class="anchor-sticky__text"
+          tag="p"
+        >
+          {{ text }}
+        </CText>
       </template>
     </div>
 
@@ -68,8 +85,6 @@
     height: 300px;
     padding-right: var(--space-4);
     overflow-y: auto;
-    font-size: var(--d-text-base);
-    color: var(--fg-2);
   }
 
   .anchor-sticky__bar {
@@ -79,16 +94,17 @@
     display: flex;
     align-items: center;
     padding: 0 var(--space-3);
-    font-weight: 600;
-    color: var(--fg-1);
     background: var(--bg-elev);
     border-bottom: var(--bw-hair) solid var(--border);
   }
 
-  .anchor-sticky__body h3 {
+  .anchor-sticky__body .anchor-sticky__title {
     margin: var(--space-5) 0 var(--space-2);
-    color: var(--fg-1);
     outline: none;
+  }
+
+  .anchor-sticky__body .anchor-sticky__text {
+    margin-bottom: var(--space-3);
   }
 
   .anchor-sticky__anchor {

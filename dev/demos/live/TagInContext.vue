@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CTag } from '../../../src';
+  import { CTag, CText, CTitle } from '../../../src';
 
   const CLUSTERS = [
     { name: 'ceph-prod-fra', type: 'success', state: 'Healthy' },
@@ -10,14 +10,17 @@
 
 <template>
   <div class="tag-context">
-    <h4 class="tag-context__title">
+    <CTitle
+      class="tag-context__title"
+      :level="4"
+    >
       ceph-prod-fra
       <CTag
         type="success"
         dot
         >Healthy</CTag
       >
-    </h4>
+    </CTitle>
 
     <ul class="tag-context__rows">
       <li
@@ -25,7 +28,11 @@
         :key="cluster.name"
         class="tag-context__row"
       >
-        <span class="tag-context__name">{{ cluster.name }}</span>
+        <CText
+          tone="strong"
+          mono
+          >{{ cluster.name }}</CText
+        >
         <CTag
           :type="cluster.type"
           dot
@@ -48,11 +55,6 @@
     display: flex;
     gap: var(--space-2);
     align-items: center;
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--fs-h5);
-    font-weight: 600;
-    color: var(--fg-1);
   }
 
   .tag-context__rows {
@@ -67,16 +69,10 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--space-2) 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-1);
     border-top: var(--bw-hair) solid var(--line);
   }
 
   .tag-context__row:first-child {
     border-top: 0;
-  }
-
-  .tag-context__name {
-    font-family: var(--font-mono);
   }
 </style>

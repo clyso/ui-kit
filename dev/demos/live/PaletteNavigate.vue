@@ -3,6 +3,7 @@
   import {
     CButton,
     CCommandPalette,
+    CText,
     type SelectEntry,
     type SelectOption,
     type SelectValue,
@@ -69,8 +70,8 @@
       @click="show = true"
       >Go to a page</CButton
     >
-    <span class="palette-navigate__note"
-      >You are on <code>{{ opened }}</code></span
+    <CText class="palette-navigate__note"
+      >You are on <code>{{ opened }}</code></CText
     >
   </div>
 
@@ -93,11 +94,6 @@
     flex-wrap: wrap;
     gap: var(--space-4);
     align-items: center;
-  }
-
-  .palette-navigate__note {
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 
   .palette-navigate__note code {

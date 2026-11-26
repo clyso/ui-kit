@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton } from '../../../src';
+  import { CButton, CText } from '../../../src';
 
   const shown = ref(false);
 </script>
 
 <template>
-  <p class="button-link">
+  <CText tag="p">
     Replication to Stockholm is paused.
     <CButton
       variant="link-accent"
@@ -19,13 +19,5 @@
       href="https://docs.ceph.com/"
       >runbook</CButton
     >.
-  </p>
+  </CText>
 </template>
-
-<style scoped>
-  .button-link {
-    margin: 0;
-    font-size: var(--d-text-base);
-    color: var(--fg-2);
-  }
-</style>

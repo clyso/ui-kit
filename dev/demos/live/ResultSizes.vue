@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CButton, CResult } from '../../../src';
+  import { CButton, CResult, CText } from '../../../src';
 
   const SIZES = ['xs', 'sm', 'md', 'lg'] as const;
 </script>
@@ -11,7 +11,13 @@
       :key="size"
       class="result-sizes__cell"
     >
-      <span class="result-sizes__name">{{ size }}</span>
+      <CText
+        class="result-sizes__name"
+        mono
+        size="xs"
+        tone="muted"
+        >{{ size }}</CText
+      >
       <CResult
         :size="size"
         type="error"
@@ -49,8 +55,5 @@
     position: absolute;
     top: var(--space-2);
     left: var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-2xs);
-    color: var(--fg-3);
   }
 </style>

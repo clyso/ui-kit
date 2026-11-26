@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CAvatar } from '../../../src';
+  import { CAvatar, CText } from '../../../src';
 
   const PEOPLE = [
     { name: 'Camila Ortega', role: 'SRE' },
@@ -21,10 +21,18 @@
         decorative
       />
       <span class="avatar-people__who">
-        <span class="avatar-people__name">{{ person.name }}</span>
-        <span class="avatar-people__role">
+        <CText
+          tone="strong"
+          strong
+        >
+          {{ person.name }}
+        </CText>
+        <CText
+          size="sm"
+          tone="muted"
+        >
           {{ person.role }}<template v-if="person.bot"> · bot</template>
-        </span>
+        </CText>
       </span>
     </li>
   </ul>
@@ -47,17 +55,6 @@
 
   .avatar-people__who {
     display: grid;
-    font-size: var(--fs-sm);
     line-height: 1.4;
-    color: var(--fg-1);
-  }
-
-  .avatar-people__name {
-    font-weight: 600;
-  }
-
-  .avatar-people__role {
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 </style>

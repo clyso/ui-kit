@@ -1,6 +1,11 @@
 <script setup lang="ts">
   import { ref, watch } from 'vue';
-  import { CDataTable, CPagination, type TableColumn } from '../../../src';
+  import {
+    CDataTable,
+    CPagination,
+    CText,
+    type TableColumn,
+  } from '../../../src';
 
   // The server holds the rows: a new page or size asks it again. The rows
   // shown stay, dimmed, until the next ones come.
@@ -79,9 +84,13 @@
       loading-label="Loading the page"
     />
     <div class="pages-server__foot">
-      <span class="pages-server__total"
-        >{{ TOTAL.toLocaleString('en') }} entries</span
+      <CText
+        class="pages-server__total"
+        size="xs"
+        tone="muted"
       >
+        {{ TOTAL.toLocaleString('en') }} entries
+      </CText>
       <CPagination
         v-model:page="page"
         v-model:page-size="pageSize"
@@ -109,8 +118,6 @@
   }
 
   .pages-server__total {
-    font-size: var(--d-text-meta);
     font-variant-numeric: tabular-nums;
-    color: var(--fg-3);
   }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CAvatarGroup, type AvatarGroupItem } from '../../../src';
+  import { CAvatarGroup, CText, type AvatarGroupItem } from '../../../src';
 
   const REVIEWERS: AvatarGroupItem[] = [
     { name: 'Camila Ortega' },
@@ -19,7 +19,7 @@
         :items="REVIEWERS.slice(0, 3)"
         label="Owners"
       />
-      <span class="avatar-groups__note">all shown</span>
+      <CText tone="muted">all shown</CText>
     </div>
     <div class="avatar-groups__row">
       <CAvatarGroup
@@ -27,7 +27,7 @@
         :max="4"
         label="Reviewers"
       />
-      <span class="avatar-groups__note">max 4: hover or Tab to +4</span>
+      <CText tone="muted">max 4: hover or Tab to +4</CText>
     </div>
     <div class="avatar-groups__row">
       <CAvatarGroup
@@ -36,7 +36,7 @@
         size="sm"
         label="Watchers"
       />
-      <span class="avatar-groups__note">sm, in a table row</span>
+      <CText tone="muted">sm, in a table row</CText>
     </div>
   </div>
 </template>
@@ -52,10 +52,5 @@
     display: flex;
     gap: var(--space-4);
     align-items: center;
-  }
-
-  .avatar-groups__note {
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

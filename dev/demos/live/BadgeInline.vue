@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CBadge } from '../../../src';
+  import { CBadge, CText } from '../../../src';
 
   const HOSTS = [
     { name: 'storage-01', online: true },
@@ -20,16 +20,22 @@
           :type="host.online ? 'success' : 'error'"
         />
         {{ host.name }}
-        <span class="badge-inline__state">{{
-          host.online ? 'online' : 'offline'
-        }}</span>
+        <CText
+          size="xs"
+          tone="muted"
+        >
+          {{ host.online ? 'online' : 'offline' }}
+        </CText>
       </li>
     </ul>
 
-    <p class="badge-inline__line">
+    <CText
+      class="badge-inline__line"
+      tag="p"
+    >
       Open alerts
       <CBadge :value="7" />
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -55,15 +61,9 @@
     align-items: center;
   }
 
-  .badge-inline__state {
-    font-size: var(--d-text-meta);
-    color: var(--fg-3);
-  }
-
   .badge-inline__line {
     display: flex;
     gap: var(--space-2);
     align-items: center;
-    margin: 0;
   }
 </style>

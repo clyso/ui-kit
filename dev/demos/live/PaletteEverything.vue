@@ -3,6 +3,7 @@
   import {
     CButton,
     CCommandPalette,
+    CText,
     type SelectEntry,
     type SelectOption,
     type SelectValue,
@@ -68,11 +69,9 @@
       @click="show = true"
       >Search everything</CButton
     >
-    <span
-      v-if="opened"
-      class="palette-everything__note"
-      >Opened <b>{{ opened }}</b></span
-    >
+    <CText v-if="opened">
+      Opened <b>{{ opened }}</b>
+    </CText>
   </div>
 
   <CCommandPalette
@@ -93,10 +92,5 @@
     flex-wrap: wrap;
     gap: var(--space-4);
     align-items: center;
-  }
-
-  .palette-everything__note {
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 </style>

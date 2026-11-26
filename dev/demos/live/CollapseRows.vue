@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CCollapseTransition, CIcon } from '../../../src';
+  import { CCollapseTransition, CIcon, CText } from '../../../src';
 
   const FINDINGS = [
     {
@@ -49,14 +49,19 @@
           :class="{ 'rows__chevron--open': open === finding.key }"
           name="chevron-right"
         />
-        {{ finding.title }}
+        <CText tone="strong">{{ finding.title }}</CText>
       </button>
 
       <CCollapseTransition
         :id="`finding-${finding.key}`"
         :show="open === finding.key"
       >
-        <p class="rows__detail">{{ finding.detail }}</p>
+        <CText
+          class="rows__detail"
+          tag="p"
+        >
+          {{ finding.detail }}
+        </CText>
       </CCollapseTransition>
     </li>
   </ul>
@@ -67,7 +72,6 @@
     width: min(520px, 100%);
     margin: 0;
     padding: 0;
-    font-size: var(--fs-sm);
     list-style: none;
     border: var(--bw-hair) solid var(--border);
     border-radius: var(--radius-md);
@@ -84,7 +88,6 @@
     width: 100%;
     padding: var(--space-3) var(--space-4);
     font: inherit;
-    color: var(--fg-1);
     text-align: left;
     cursor: pointer;
     background: transparent;
@@ -112,10 +115,8 @@
   }
 
   .rows__detail {
-    margin: 0;
     padding: 0 var(--space-4) var(--space-3)
       calc(var(--space-4) + 14px + var(--space-2));
     line-height: 1.55;
-    color: var(--fg-2);
   }
 </style>

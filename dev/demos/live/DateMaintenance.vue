@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { reactive } from 'vue';
-  import { CButton, CDateTimePicker, CForm, CField } from '../../../src';
+  import { CButton, CDateTimePicker, CForm, CField, CText } from '../../../src';
 
   const model = reactive({ start: null as string | null });
 
@@ -33,8 +33,11 @@
     </CField>
 
     <template #actions>
-      <span class="date-maintenance__value"
-        >v-model: {{ model.start ?? 'null' }}</span
+      <CText
+        class="date-maintenance__value"
+        mono
+        tone="muted"
+        >v-model: {{ model.start ?? 'null' }}</CText
       >
       <CButton type="submit">Schedule</CButton>
     </template>
@@ -49,8 +52,5 @@
   .date-maintenance__value {
     align-self: center;
     margin-right: auto;
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

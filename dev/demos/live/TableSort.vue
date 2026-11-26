@@ -1,6 +1,11 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CDataTable, type TableColumn, type TableSort } from '../../../src';
+  import {
+    CDataTable,
+    CText,
+    type TableColumn,
+    type TableSort,
+  } from '../../../src';
   import { BUCKETS, formatSize, type Bucket } from '../table-data';
 
   const ORDER = ['offline', 'degraded', 'syncing', 'healthy'];
@@ -36,10 +41,13 @@
       row-key="id"
       label="Buckets"
     />
-    <p class="table-sort__note">
+    <CText
+      tag="p"
+      mono
+    >
       v-model:sort =
       {{ sort ? `{ key: '${sort.key}', order: '${sort.order}' }` : 'null' }}
-    </p>
+    </CText>
   </div>
 </template>
 
@@ -48,12 +56,5 @@
     display: grid;
     gap: var(--space-3);
     width: 100%;
-  }
-
-  .table-sort__note {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 </style>

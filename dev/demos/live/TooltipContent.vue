@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CButton, CKbd, CTooltip } from '../../../src';
+  import { CButton, CKbd, CText, CTooltip } from '../../../src';
 </script>
 
 <template>
@@ -16,7 +16,12 @@
 
     <!-- A value in bold, the rest muted by weight alone. -->
     <CTooltip>
-      <span class="tooltip-content__value">847 TiB</span>
+      <CText
+        tone="strong"
+        mono
+      >
+        847 TiB
+      </CText>
       <template #content>
         <strong>931,322,574,966,784</strong> bytes, at 14:02 UTC
       </template>
@@ -30,11 +35,5 @@
     flex-wrap: wrap;
     gap: var(--space-5);
     align-items: center;
-  }
-
-  .tooltip-content__value {
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    color: var(--fg-1);
   }
 </style>

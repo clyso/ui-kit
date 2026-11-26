@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CCard, CLoading } from '../../../src';
+  import { CButton, CCard, CLoading, CText } from '../../../src';
 
   const loading = ref(false);
 
@@ -27,7 +27,11 @@
             v-for="event in events"
             :key="event.id"
           >
-            {{ event.text }}
+            <CText
+              tag="div"
+              mono
+              >{{ event.text }}</CText
+            >
           </li>
         </ol>
       </CCard>
@@ -52,7 +56,5 @@
     gap: var(--space-1);
     padding-left: var(--space-5);
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
   }
 </style>

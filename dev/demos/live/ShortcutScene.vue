@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, useAttrs, watch } from 'vue';
-  import { CButton, CKbd, CShortcutOverlay } from '../../../src';
+  import { CButton, CKbd, CShortcutOverlay, CText } from '../../../src';
   import { SHORTCUTS } from '../shortcut-data';
 
   // The playground's props go to the overlay; the scene holds it open or
@@ -42,7 +42,7 @@
       @click="show = true"
       >Show shortcuts</CButton
     >
-    <span class="shortcut-scene__hint">or press <CKbd keys="?" /></span>
+    <CText tone="muted">or press <CKbd keys="?" /></CText>
     <CShortcutOverlay
       v-model:show="show"
       v-bind="props"
@@ -56,10 +56,5 @@
     display: flex;
     gap: var(--space-3);
     align-items: center;
-  }
-
-  .shortcut-scene__hint {
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

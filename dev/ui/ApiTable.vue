@@ -1,5 +1,11 @@
 <script setup lang="ts">
-  import { CBooleanIndicator, CDataTable, type TableColumn } from '../../src';
+  import {
+    CBooleanIndicator,
+    CDataTable,
+    CText,
+    CTitle,
+    type TableColumn,
+  } from '../../src';
   import type {
     ComponentApi,
     EventMeta,
@@ -54,13 +60,31 @@
       density="compact"
     >
       <template #cell-name="{ row }">
-        <code class="api__code api__code--name">{{ row.name }}</code>
+        <CText
+          class="api__code"
+          size="sm"
+          tone="strong"
+          mono
+          >{{ row.name }}</CText
+        >
       </template>
       <template #cell-type="{ row }">
-        <code class="api__code">{{ row.type }}</code>
+        <CText
+          class="api__code"
+          size="sm"
+          tone="muted"
+          mono
+          >{{ row.type }}</CText
+        >
       </template>
       <template #cell-default="{ row }">
-        <code class="api__code">{{ row.default ?? '—' }}</code>
+        <CText
+          class="api__code"
+          size="sm"
+          tone="muted"
+          mono
+          >{{ row.default ?? '—' }}</CText
+        >
       </template>
       <template #cell-description="{ row }">
         <DevText :text="row.description" />
@@ -76,10 +100,22 @@
       density="compact"
     >
       <template #cell-name="{ row }">
-        <code class="api__code api__code--name">{{ row.name }}</code>
+        <CText
+          class="api__code"
+          size="sm"
+          tone="strong"
+          mono
+          >{{ row.name }}</CText
+        >
       </template>
       <template #cell-payload="{ row }">
-        <code class="api__code">{{ row.payload }}</code>
+        <CText
+          class="api__code"
+          size="sm"
+          tone="muted"
+          mono
+          >{{ row.payload }}</CText
+        >
       </template>
       <template #cell-description="{ row }">
         <DevText :text="row.description" />
@@ -95,10 +131,22 @@
       density="compact"
     >
       <template #cell-name="{ row }">
-        <code class="api__code api__code--name">{{ row.name }}</code>
+        <CText
+          class="api__code"
+          size="sm"
+          tone="strong"
+          mono
+          >{{ row.name }}</CText
+        >
       </template>
       <template #cell-props="{ row }">
-        <code class="api__code">{{ row.props ?? '—' }}</code>
+        <CText
+          class="api__code"
+          size="sm"
+          tone="muted"
+          mono
+          >{{ row.props ?? '—' }}</CText
+        >
       </template>
       <template #cell-description="{ row }">
         <DevText :text="row.description" />
@@ -111,21 +159,30 @@
       :key="type.name"
       class="api__type"
     >
-      <h3 class="api__type-title">
+      <CTitle
+        class="api__type-title"
+        :level="6"
+        tag="h3"
+        font="sans"
+      >
         <code>{{ type.name }}</code>
-      </h3>
+      </CTitle>
 
-      <p
+      <CText
         v-if="type.description"
-        class="api__type-desc"
+        tag="p"
       >
         <DevText :text="type.description" />
-      </p>
+      </CText>
 
-      <code
+      <CText
         v-if="type.alias"
         class="api__alias"
-        >{{ type.alias }}</code
+        tag="div"
+        size="sm"
+        tone="strong"
+        mono
+        >{{ type.alias }}</CText
       >
 
       <CDataTable
@@ -137,10 +194,22 @@
         density="compact"
       >
         <template #cell-name="{ row }">
-          <code class="api__code api__code--name">{{ row.name }}</code>
+          <CText
+            class="api__code"
+            size="sm"
+            tone="strong"
+            mono
+            >{{ row.name }}</CText
+          >
         </template>
         <template #cell-type="{ row }">
-          <code class="api__code">{{ row.type }}</code>
+          <CText
+            class="api__code"
+            size="sm"
+            tone="muted"
+            mono
+            >{{ row.type }}</CText
+          >
         </template>
         <template #cell-required="{ row }">
           <CBooleanIndicator
@@ -165,14 +234,7 @@
 
   /* Code in the table wraps anywhere: a long type stays in its column. */
   .api__code {
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
     overflow-wrap: anywhere;
-    color: var(--fg-3);
-  }
-
-  .api__code--name {
-    color: var(--fg-1);
   }
 
   .api__type {
@@ -181,30 +243,17 @@
     gap: var(--space-2);
   }
 
-  .api__type-title {
+  .api .api__type-title {
     margin: var(--space-2) 0 0;
-    font-family: var(--font-sans);
-    font-size: var(--fs-base);
-    font-weight: 600;
-    color: var(--fg-1);
   }
 
   .api__type-title code {
     font-family: var(--font-mono);
   }
 
-  .api__type-desc {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
-  }
-
   .api__alias {
     align-self: flex-start;
     padding: var(--space-1) var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    color: var(--fg-1);
     overflow-wrap: anywhere;
     background: var(--bg-deep);
     border-radius: var(--radius-sm);

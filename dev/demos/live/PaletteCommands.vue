@@ -3,6 +3,7 @@
   import {
     CButton,
     CCommandPalette,
+    CText,
     type SelectEntry,
     type SelectValue,
   } from '../../../src';
@@ -78,10 +79,10 @@
       @click="show = true"
       >Run a command</CButton
     >
-    <span
+    <CText
       v-if="ran"
       class="palette-commands__note"
-      >Ran <code>{{ ran }}</code></span
+      >Ran <code>{{ ran }}</code></CText
     >
   </div>
 
@@ -101,11 +102,6 @@
     flex-wrap: wrap;
     gap: var(--space-4);
     align-items: center;
-  }
-
-  .palette-commands__note {
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
   }
 
   .palette-commands__note code {

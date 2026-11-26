@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CButton, CConfigProvider, CInput } from '../../../src';
+  import { CButton, CConfigProvider, CInput, CText } from '../../../src';
 
   const DENSITIES = ['compact', 'cozy', 'comfortable'] as const;
 </script>
@@ -14,7 +14,12 @@
       :density="density"
       target="self"
     >
-      <span class="config-density__name">{{ density }}</span>
+      <CText
+        tone="muted"
+        mono
+      >
+        {{ density }}
+      </CText>
       <CInput
         model-value="Frankfurt"
         :label="`City, ${density}`"
@@ -41,11 +46,5 @@
 
   .config-density__one > :deep(.c-input) {
     justify-self: stretch;
-  }
-
-  .config-density__name {
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    color: var(--fg-3);
   }
 </style>

@@ -1,12 +1,16 @@
 <script setup lang="ts">
-  import { CEllipsis } from '../../../src';
+  import { CEllipsis, CText } from '../../../src';
 </script>
 
 <template>
   <div class="ellipsis-markup">
     <CEllipsis placement="bottom">
-      <strong>ceph-prod-03</strong> · Frankfurt · 36 servers · 2.4 PiB used of 3
-      PiB
+      <CText
+        tone="strong"
+        strong
+        >ceph-prod-03</CText
+      >
+      · Frankfurt · 36 servers · 2.4 PiB used of 3 PiB
     </CEllipsis>
   </div>
 </template>
@@ -17,10 +21,5 @@
     max-width: 100%;
     font-size: var(--fs-sm);
     color: var(--fg-2);
-  }
-
-  .ellipsis-markup strong {
-    font-weight: 600;
-    color: var(--fg-1);
   }
 </style>

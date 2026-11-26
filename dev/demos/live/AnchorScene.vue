@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CAnchor, type AnchorItem } from '../../../src';
+  import { CAnchor, CText, CTitle, type AnchorItem } from '../../../src';
 
   defineOptions({ inheritAttrs: false });
 
@@ -21,11 +21,16 @@
         :key="item.id"
         class="anchor-scene__section"
       >
-        <h3>{{ item.title }}</h3>
-        <p>
+        <CTitle
+          :level="4"
+          tag="h3"
+          class="anchor-scene__title"
+          >{{ item.title }}</CTitle
+        >
+        <CText tag="p">
           The {{ item.title.toLowerCase() }} of the Frankfurt cluster: what is
           set, who changed it last and when.
-        </p>
+        </CText>
       </section>
     </div>
     <CAnchor
@@ -54,13 +59,7 @@
     min-height: 180px;
   }
 
-  .anchor-scene__section h3 {
+  .anchor-scene__title {
     margin: 0 0 var(--space-2);
-    font-size: var(--fs-h5);
-  }
-
-  .anchor-scene__section p {
-    margin: 0;
-    color: var(--fg-2);
   }
 </style>

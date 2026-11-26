@@ -1,12 +1,16 @@
 <script setup lang="ts">
-  import { CEllipsis } from '../../../src';
+  import { CEllipsis, CText } from '../../../src';
 </script>
 
 <template>
   <div class="ellipsis-resize">
-    <p class="ellipsis-resize__hint">
+    <CText
+      tag="p"
+      size="sm"
+      tone="muted"
+    >
       Drag the corner: the tooltip comes and goes.
-    </p>
+    </CText>
     <div class="ellipsis-resize__box">
       <CEllipsis
         >s3://eu-central/ceph-prod-03/replication-target-archive-2024-q3</CEllipsis
@@ -25,12 +29,6 @@
     display: grid;
     gap: var(--space-2);
     width: 100%;
-  }
-
-  .ellipsis-resize__hint {
-    margin: 0;
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 
   .ellipsis-resize__box {

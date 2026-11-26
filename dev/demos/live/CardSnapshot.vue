@@ -5,6 +5,7 @@
     CDescriptionItem,
     CDescriptionList,
     CTag,
+    CText,
     CTime,
   } from '../../../src';
 </script>
@@ -40,14 +41,17 @@
           language="shell"
           plain
         />
-        <span class="card-snapshot__when">
+        <CText
+          size="sm"
+          tone="muted"
+        >
           Captured
           <CTime
             value="2026-11-19T09:42:14Z"
             format="utc"
           />
           · scheduled
-        </span>
+        </CText>
       </div>
     </template>
   </CCard>
@@ -63,10 +67,5 @@
     display: grid;
     gap: var(--space-2);
     width: 100%;
-  }
-
-  .card-snapshot__when {
-    font-size: var(--fs-xs);
-    color: var(--fg-3);
   }
 </style>

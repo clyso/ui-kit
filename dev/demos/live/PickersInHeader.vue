@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     CDensityPicker,
+    CText,
     CThemePicker,
     useDensity,
     useTheme,
@@ -12,10 +13,10 @@
 
 <template>
   <div class="pickers-in-header">
-    <span class="pickers-in-header__now"
+    <CText class="pickers-in-header__now"
       >The page is <b>{{ theme }}</b
       >, <b>{{ density }}</b
-      >.</span
+      >.</CText
     >
     <span class="pickers-in-header__end">
       <CThemePicker />
@@ -38,8 +39,6 @@
 
   .pickers-in-header__now {
     flex: 1;
-    font-size: var(--d-text-base);
-    color: var(--fg-2);
   }
 
   .pickers-in-header__end {

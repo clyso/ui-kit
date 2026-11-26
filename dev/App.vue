@@ -12,6 +12,7 @@
     CLogo,
     CResult,
     CSidebar,
+    CText,
     CThemePicker,
     VERSION,
     type SelectEntry,
@@ -161,7 +162,13 @@
                 href="/"
                 label="CLYSO UI Kit, home"
               />
-              <span class="shell__version">{{ VERSION }}</span>
+              <CText
+                class="shell__version"
+                size="xs"
+                tone="muted"
+                mono
+                >{{ VERSION }}</CText
+              >
             </span>
           </template>
 
@@ -274,19 +281,11 @@
     white-space: nowrap;
   }
 
-  .shell__version {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 400;
-    color: var(--fg-3);
-  }
-
   .shell__sheet {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: var(--space-2) var(--space-4);
     align-items: center;
-    font-size: var(--fs-base);
     color: var(--fg-1);
   }
 

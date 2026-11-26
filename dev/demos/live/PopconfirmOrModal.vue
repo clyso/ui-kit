@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CDialog, CPopconfirm, useToast } from '../../../src';
+  import { CButton, CDialog, CPopconfirm, CText, useToast } from '../../../src';
 
   const toast = useToast();
   const show = ref(false);
@@ -42,10 +42,10 @@
       confirm-text="Delete bucket"
       @confirm="remove"
     >
-      <p>
+      <CText tag="p">
         All 1,204 files in <b>Photos</b> are deleted, with every version of
         them. This cannot be undone.
-      </p>
+      </CText>
     </CDialog>
   </div>
 </template>
