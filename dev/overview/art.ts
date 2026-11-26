@@ -54,6 +54,19 @@ export const ART: Record<string, string> = {
     `<text class="tx" x="103" y="50" text-anchor="middle">K</text>`,
   ].join(''),
 
+  CTitle: [
+    `<text class="tx" x="24" y="44" style="font-size:22px;font-weight:700">Aa</text>`,
+    bar(24, 58, 96, 't1'),
+    bar(24, 70, 64),
+  ].join(''),
+
+  CText: [
+    bar(24, 30, 40, 'tsm'),
+    bar(24, 44, 112),
+    bar(24, 56, 104),
+    bar(24, 68, 80),
+  ].join(''),
+
   CConfigProvider: [
     box(26, 22, 64, 50),
     bar(34, 32, 30, 't1'),

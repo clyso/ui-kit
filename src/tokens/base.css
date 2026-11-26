@@ -1,0 +1,10 @@
+/*
+ * The kit's own base text, over the vendored element styles: a page's text
+ * is the interface's text, 13 px in cozy, and follows the density as the
+ * components do. The vendored file sets 14 (--fs-base) on body and p.
+ */
+body,
+p,
+.body {
+  font-size: var(--d-text-base);
+}

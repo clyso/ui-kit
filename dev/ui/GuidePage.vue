@@ -2,9 +2,14 @@
   import { computed } from 'vue';
   import { CAnchor, CCodeBlock, CDataTable, CPageHeader } from '../../src';
   import IconSet from '../demos/live/IconSet.vue';
+  import TypeText from '../demos/live/TypeText.vue';
+  import TypeTitles from '../demos/live/TypeTitles.vue';
   import { GUIDES } from '../guides';
 
   const props = defineProps<{ slug: string }>();
+
+  // The samples a guide asks for with `<!-- live: name -->`.
+  const LIVE = { 'type-titles': TypeTitles, 'type-text': TypeText };
 
   const guide = computed(() => GUIDES.find((item) => item.slug === props.slug));
 
@@ -41,6 +46,11 @@
           :language="block.language"
           :copyable="block.language !== 'text'"
         />
+        <component
+          :is="LIVE[block.name as keyof typeof LIVE]"
+          v-else-if="block.kind === 'live' && block.name in LIVE"
+          class="guide__live"
+        />
         <CDataTable
           v-else-if="block.kind === 'table'"
           class="guide__table"
@@ -64,7 +74,7 @@
         </CDataTable>
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div
-          v-else
+          v-else-if="block.kind === 'html'"
           class="guide__prose"
           v-html="block.html"
         ></div>
@@ -134,9 +144,11 @@
     }
   }
 
+  /* A guide is read: CText lg's size. Its prose comes from markdown, so it
+     takes the scale's tokens, not the components. */
   .guide {
     min-width: 0;
-    font-size: var(--fs-base);
+    font-size: var(--text-lg-size);
     line-height: 1.65;
     color: var(--fg-2);
     overflow-wrap: break-word;
@@ -147,6 +159,7 @@
   }
 
   .guide__code,
+  .guide__live,
   .guide__table {
     margin: 0 0 var(--space-5);
   }
@@ -159,16 +172,19 @@
     border-radius: var(--radius-sm);
   }
 
-  .guide :deep(h2) {
+  /* The guide's own headings: a sample's CTitle keeps its level's look. */
+  .guide__prose :deep(h2),
+  .guide__set h2 {
     margin: var(--space-8) 0 var(--space-3);
-    font-size: var(--fs-h4);
-    color: var(--fg-1);
+    font-size: var(--title-2-size);
+    color: var(--title-fg);
   }
 
-  .guide :deep(p),
-  .guide :deep(ul),
-  .guide :deep(ol) {
+  .guide__prose :deep(p),
+  .guide__prose :deep(ul),
+  .guide__prose :deep(ol) {
     margin: 0 0 var(--space-4);
+    font-size: inherit;
   }
 
   .guide :deep(li) {

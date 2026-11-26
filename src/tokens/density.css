@@ -10,6 +10,7 @@
  * Default is cozy, declared on :root so components work without a provider.
  *
  * Components read ONLY these tokens for sizing. No hardcoded heights.
+ * Text is never under 10 px, in any density.
  */
 
 :root,
@@ -25,6 +26,8 @@
   --d-section: 40px;
   --d-text-base: 13px;
   --d-text-meta: 11px;
+  --d-text-sm: 12px;
+  --d-text-lg: 15px;
   --d-tag-fs: 10px;
   --d-tag-py: 3px;
   --d-badge-size: 18px;
@@ -51,13 +54,15 @@
   --d-section: 28px;
   --d-text-base: 12px;
   --d-text-meta: 10px;
-  --d-tag-fs: 9px;
+  --d-text-sm: 11px;
+  --d-text-lg: 14px;
+  --d-tag-fs: 10px;
   --d-tag-py: 2px;
   --d-badge-size: 16px;
   --d-text-stat: 26px;
   --d-radius: 2px;
   --d-pill-py: 2px;
-  --d-pill-fs: 9px;
+  --d-pill-fs: 10px;
   --d-check-size: 14px;
   --d-toggle-w: 28px;
   --d-toggle-h: 16px;
@@ -77,6 +82,8 @@
   --d-section: 56px;
   --d-text-base: 14px;
   --d-text-meta: 12px;
+  --d-text-sm: 13px;
+  --d-text-lg: 16px;
   --d-tag-fs: 11px;
   --d-tag-py: 4px;
   --d-badge-size: 20px;

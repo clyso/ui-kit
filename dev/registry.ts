@@ -40,6 +40,8 @@ import { cRadioDemo } from './demos/c-radio';
 import { cRadioGroupDemo } from './demos/c-radio-group';
 import { cSegmentedDemo } from './demos/c-segmented';
 import { cKbdDemo } from './demos/c-kbd';
+import { cTextDemo } from './demos/c-text';
+import { cTitleDemo } from './demos/c-title';
 import { cLogViewerDemo } from './demos/c-log-viewer';
 import { cPopconfirmDemo } from './demos/c-popconfirm';
 import { cSliderDemo } from './demos/c-slider';
@@ -103,6 +105,8 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CRadioGroup: cRadioGroupDemo,
   CSegmented: cSegmentedDemo,
   CKbd: cKbdDemo,
+  CTitle: cTitleDemo,
+  CText: cTextDemo,
   CLogViewer: cLogViewerDemo,
   CTree: cTreeDemo,
   CGreetingBanner: cGreetingBannerDemo,
@@ -213,7 +217,7 @@ const GROUPS: { title: string; names: string[] }[] = [
   { title: 'Config', names: ['CConfigProvider'] },
   {
     title: 'General',
-    names: ['CButton', 'CCopyButton', 'CIcon', 'CKbd'],
+    names: ['CButton', 'CCopyButton', 'CIcon', 'CKbd', 'CTitle', 'CText'],
   },
   // The app's frame and every part of it, as Ant Design's Layout holds its
   // Header, Sider, Content and Footer: they only work together.

@@ -360,7 +360,7 @@
   --avatar-sm: 24px;
   --avatar-md: 32px;
   --avatar-lg: 40px;
-  --avatar-fs-xs: 9px;
+  --avatar-fs-xs: 10px;
   --avatar-fs-sm: var(--fs-tiny);
   --avatar-fs-md: var(--fs-xs);
   --avatar-fs-lg: var(--fs-sm);
@@ -760,6 +760,40 @@
   );
   --greeting-scrim-narrow: color-mix(in srgb, var(--bg-deep) 78%, transparent);
   /* Destructive confirm: the operator's reason, quoted. */
+
+  /* Title and text: the kit's scale. Text follows the density: 10, 11, 12,
+     13 and 15 px in cozy (13 the interface's text, 15 a paragraph to read);
+     titles 26 to 14 px in every density. */
+  --title-fg: var(--fg-1);
+  --title-font-accent: var(--font-display);
+  --title-font-sans: var(--font-sans);
+  --title-weight: 600;
+  --title-1-weight: 700;
+  --title-lh: var(--lh-tight);
+  --title-tracking: var(--tracking-tight);
+  --title-1-size: 26px;
+  --title-2-size: var(--fs-h4);
+  --title-3-size: var(--fs-xl);
+  --title-4-size: var(--fs-h5);
+  --title-5-size: 16px;
+  --title-6-size: var(--fs-base);
+  /* No --text-fg here: a CText takes its colour from where it stands (a
+     page, a modal's body, an alert), unless a component sets --text-fg. */
+  --text-font: var(--font-sans);
+  --text-2xs-size: var(--d-tag-fs);
+  --text-xs-size: var(--d-text-meta);
+  --text-sm-size: var(--d-text-sm);
+  --text-md-size: var(--d-text-base);
+  --text-lg-size: var(--d-text-lg);
+  --text-strong-fg: var(--fg-1);
+  --text-muted-fg: var(--fg-3);
+  --text-strong-weight: 600;
+  --text-mono-font: var(--font-mono);
+  --text-eyebrow-size: var(--fs-tiny);
+  --text-eyebrow-weight: 600;
+  --text-eyebrow-tracking: var(--tracking-loose);
+  --text-eyebrow-fg: var(--fg-3);
+
   /* Trust ledger: the stream and its entries. */
   --ledger-bg: var(--card-bg);
   --ledger-frame: var(--card-frame);

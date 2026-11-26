@@ -30,6 +30,8 @@ export { default as CIcon } from './CIcon/CIcon.vue';
 export { default as CInput } from './CInput/CInput.vue';
 export { default as CInputNumber } from './CInputNumber/CInputNumber.vue';
 export { default as CKbd } from './CKbd/CKbd.vue';
+export { default as CText } from './CText/CText.vue';
+export { default as CTitle } from './CTitle/CTitle.vue';
 export { default as CLayout } from './CLayout/CLayout.vue';
 export { default as CLoading } from './CLoading/CLoading.vue';
 export { default as CLogo } from './CLogo/CLogo.vue';

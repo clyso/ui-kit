@@ -5,7 +5,8 @@
  *
  * Order matters: vendored design-system tokens first (they declare the fonts,
  * the palette and the base element styles), then the density scale, then the
- * component-level tokens that derive from both.
+ * component-level tokens that derive from both, then the kit's base text
+ * over the vendored element styles.
  * Component styles are injected per-component by vite-plugin-lib-inject-css.
  */
 @import '../tokens/colors_and_type.css';
@@ -14,4 +15,5 @@
 @import '../tokens/theme-scopes.css';
 @import '../tokens/density.css';
 @import '../tokens/components.css';
+@import '../tokens/base.css';
 @import '../tokens/scrollbar.css';

@@ -3,7 +3,14 @@ import type { CodeLanguage } from '../src';
 
 // The guides are the markdown files in docs/, so the repository and the
 // playground show the same text. Order is the reading order.
-const ORDER = ['getting-started', 'app-shell', 'pages', 'theming', 'icons'];
+const ORDER = [
+  'getting-started',
+  'app-shell',
+  'pages',
+  'theming',
+  'typography',
+  'icons',
+];
 
 const files = import.meta.glob<string>('../docs/*.md', {
   query: '?raw',
@@ -18,6 +25,7 @@ const files = import.meta.glob<string>('../docs/*.md', {
 export type GuideBlock =
   | { kind: 'html'; html: string }
   | { kind: 'code'; code: string; language: CodeLanguage }
+  | { kind: 'live'; name: string }
   | {
       kind: 'table';
       columns: { key: string; label: string }[];
@@ -92,7 +100,17 @@ function blocksOf(tokens: Token[]): GuideBlock[] {
   };
 
   for (const token of tokens) {
-    if (token.type === 'code') {
+    // `<!-- live: name -->`: a sample the playground draws with the kit's own
+    // components; on GitHub the comment shows nothing.
+    const live =
+      token.type === 'html'
+        ? /^<!--\s*live:\s*([\w-]+)\s*-->/.exec(token.raw.trim())
+        : null;
+
+    if (live) {
+      flush();
+      blocks.push({ kind: 'live', name: live[1] ?? '' });
+    } else if (token.type === 'code') {
       flush();
       blocks.push({
         kind: 'code',
