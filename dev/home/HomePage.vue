@@ -173,7 +173,11 @@
     <div
       class="landing__glow"
       aria-hidden="true"
-    ></div>
+    >
+      <span class="landing__aurora landing__aurora--a"></span>
+      <span class="landing__aurora landing__aurora--b"></span>
+      <span class="landing__aurora landing__aurora--c"></span>
+    </div>
 
     <header class="landing__bar">
       <a
@@ -272,6 +276,12 @@
     --ink: var(--fg-1);
     --ink-soft: var(--fg-2);
     --glow: color-mix(in oklab, var(--clyso-lime) 45%, transparent);
+    /* Light: the lights tint the white ground (multiply); on dark they
+       brighten it (soft-light). White would show on neither light ground. */
+    --glow-blend: multiply;
+    --aurora-a: color-mix(in oklab, var(--clyso-lime) 55%, transparent);
+    --aurora-b: color-mix(in oklab, var(--green) 30%, transparent);
+    --aurora-c: color-mix(in oklab, var(--clyso-lime-2) 40%, transparent);
     --kit-a: var(--fg-1);
     --kit-b: color-mix(in oklab, var(--green) 55%, var(--fg-1));
     --kit-c: color-mix(in oklab, var(--green) 30%, var(--fg-1));
@@ -378,42 +388,122 @@
     }
   }
 
-  /* A soft light that follows the pointer, and a sheen that sweeps by. */
+  /* A soft light that follows the pointer, over an aurora that drifts. */
   .landing__glow {
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(
-        600px circle at var(--x) var(--y),
-        var(--glow),
-        transparent 60%
-      ),
-      linear-gradient(
-        115deg,
-        transparent 30%,
-        rgba(255, 255, 255, 0.18) 45%,
-        transparent 60%
-      );
-    background-size:
-      100% 100%,
-      300% 100%;
-    mix-blend-mode: soft-light;
-    animation: landing-sheen 9s ease-in-out infinite;
+    overflow: hidden;
+    background: radial-gradient(
+      600px circle at var(--x) var(--y),
+      var(--glow),
+      transparent 60%
+    );
+    mix-blend-mode: var(--glow-blend);
   }
 
-  @keyframes landing-sheen {
+  /* An aurora: three big blurred lights, each on a path, a shape and a beat
+     of its own (prime lengths), so the sky never repeats. They drift past
+     the edges and back, swell and shrink, and their outline slowly turns
+     from a circle into a soft blob and back. */
+  .landing__aurora {
+    position: absolute;
+    width: 62vmax;
+    aspect-ratio: 1;
+    background: radial-gradient(
+      circle at 50% 50%,
+      var(--_light),
+      transparent 68%
+    );
+    border-radius: 50%;
+    filter: blur(24px);
+    will-change: translate, scale, rotate, border-radius;
+  }
+
+  .landing__aurora--a {
+    --_light: var(--aurora-a);
+
+    top: -30vmax;
+    left: -25vmax;
+    animation:
+      landing-aurora-a 31s ease-in-out infinite alternate,
+      landing-aurora-morph 13s ease-in-out infinite alternate;
+  }
+
+  .landing__aurora--b {
+    --_light: var(--aurora-b);
+
+    right: -30vmax;
+    bottom: -34vmax;
+    width: 70vmax;
+    animation:
+      landing-aurora-b 37s ease-in-out infinite alternate,
+      landing-aurora-morph 17s ease-in-out -6s infinite alternate-reverse;
+  }
+
+  .landing__aurora--c {
+    --_light: var(--aurora-c);
+
+    top: 10vmax;
+    left: 30vw;
+    width: 38vmax;
+    animation:
+      landing-aurora-c 23s ease-in-out infinite alternate,
+      landing-aurora-morph 11s ease-in-out -3s infinite alternate;
+  }
+
+  @keyframes landing-aurora-a {
     from {
-      background-position:
-        0 0,
-        120% 0;
+      translate: 0 0;
     }
 
     to {
-      background-position:
-        0 0,
-        -120% 0;
+      translate: 70vw 24vh;
+    }
+  }
+
+  @keyframes landing-aurora-b {
+    from {
+      translate: 0 0;
+    }
+
+    to {
+      translate: -64vw -30vh;
+    }
+  }
+
+  @keyframes landing-aurora-c {
+    0% {
+      translate: -30vw 10vh;
+    }
+
+    50% {
+      translate: 20vw -14vh;
+    }
+
+    100% {
+      translate: 46vw 22vh;
+    }
+  }
+
+  @keyframes landing-aurora-morph {
+    0% {
+      scale: 0.85;
+      rotate: 0deg;
+      border-radius: 50%;
+    }
+
+    50% {
+      scale: 1.15;
+      rotate: 70deg;
+      border-radius: 38% 62% 57% 43% / 45% 36% 64% 55%;
+    }
+
+    100% {
+      scale: 1;
+      rotate: 140deg;
+      border-radius: 61% 39% 42% 58% / 56% 61% 39% 44%;
     }
   }
 
@@ -597,6 +687,7 @@
   @media (prefers-reduced-motion: reduce) {
     .landing__wave,
     .landing__glow,
+    .landing__aurora,
     .landing__logo,
     .landing__kit,
     .landing__lead,
@@ -614,6 +705,10 @@
     --ink: var(--fg-1);
     --ink-soft: var(--fg-2);
     --glow: color-mix(in oklab, var(--clyso-lime) 22%, transparent);
+    --aurora-a: color-mix(in oklab, var(--clyso-lime) 38%, transparent);
+    --aurora-b: color-mix(in oklab, var(--green) 40%, transparent);
+    --aurora-c: rgba(255, 255, 255, 0.3);
+    --glow-blend: soft-light;
     --kit-a: var(--clyso-lime-deep);
     --kit-b: var(--clyso-lime);
     --kit-c: var(--clyso-lime-2);
