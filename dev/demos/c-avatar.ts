@@ -8,14 +8,7 @@ import AvatarStatus from './live/AvatarStatus.vue';
 import avatarStatusSource from './live/AvatarStatus.vue?raw';
 import avatarPeopleSource from './live/AvatarPeople.vue?raw';
 import type { ComponentDemo } from '../types';
-
-// A picture drawn here, so the page loads nothing from outside.
-const PICTURE = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#8a9a5b"/><circle cx="20" cy="16" r="7" fill="#f4f1ea"/><path d="M6 40c2-9 8-13 14-13s12 4 14 13z" fill="#f4f1ea"/></svg>',
-)}`;
-
-// Not a picture at all: the letters take its place.
-const BROKEN = 'data:image/svg+xml,not-a-picture';
+import { BROKEN, PHOTOS } from './photos';
 
 export const cAvatarDemo: ComponentDemo = {
   name: 'CAvatar',
@@ -63,11 +56,18 @@ export const cAvatarDemo: ComponentDemo = {
       description:
         '`src` for a picture. While it loads, and if it fails, the letters show in its place.',
       items: [
-        { props: { name: 'Tobias Weber', src: PICTURE }, label: 'loaded' },
+        {
+          props: { name: 'Camila Ortega', src: PHOTOS.camila },
+          label: 'loaded',
+        },
         { props: { name: 'Tobias Weber', src: BROKEN }, label: 'failed' },
         {
-          props: { name: 'Tobias Weber', src: PICTURE, shape: 'square' },
+          props: { name: 'Robin Keller', src: PHOTOS.robin, shape: 'square' },
           label: 'square',
+        },
+        {
+          props: { name: 'Tobias Weber', src: PHOTOS.tobias, size: 'lg' },
+          label: 'lg',
         },
       ],
     },

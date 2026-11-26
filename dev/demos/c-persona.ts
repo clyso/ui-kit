@@ -2,6 +2,7 @@ import { CPersona } from '../../src';
 import PersonaProse from './live/PersonaProse.vue';
 import personaProseSource from './live/PersonaProse.vue?raw';
 import type { ComponentDemo } from '../types';
+import { BROKEN, PHOTOS } from './photos';
 
 export const cPersonaDemo: ComponentDemo = {
   name: 'CPersona',
@@ -17,6 +18,22 @@ export const cPersonaDemo: ComponentDemo = {
       items: [
         { props: { name: 'Camila Ortega' }, label: 'person' },
         { props: { name: 'flux-cd', initials: 'FX', bot: true }, label: 'bot' },
+      ],
+    },
+    {
+      title: 'A picture',
+      description:
+        '`src` puts a picture in the avatar. While it loads, and if it fails, the letters show in its place.',
+      items: [
+        {
+          props: { name: 'Camila Ortega', src: PHOTOS.camila },
+          label: 'loaded',
+        },
+        {
+          props: { name: 'Tobias Weber', src: PHOTOS.tobias, href: '#' },
+          label: 'link',
+        },
+        { props: { name: 'Robin Keller', src: BROKEN }, label: 'failed' },
       ],
     },
     {

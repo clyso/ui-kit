@@ -11,6 +11,9 @@
     /** The avatar's letters; left out, taken from the name. */
     initials?: string;
 
+    /** The avatar's picture; while it loads, and if it fails, the letters show. */
+    src?: string;
+
     /** An automation, not a person: the avatar takes the bot colour. */
     bot?: boolean;
 
@@ -23,6 +26,7 @@
 
   withDefaults(defineProps<Props>(), {
     initials: undefined,
+    src: undefined,
     bot: false,
     href: undefined,
     botLabel: 'bot',
@@ -50,6 +54,7 @@
       :class="{ 'c-persona__avatar--bot': bot }"
       :name="name"
       :initials="initials"
+      :src="src"
       size="xs"
       decorative
     />

@@ -44,4 +44,14 @@ describe('CPersona', () => {
 
     expect(wrapper.get('.c-persona__name').text()).toBe('C. Ortega');
   });
+
+  it('passes its picture to the avatar', () => {
+    const wrapper = mount(CPersona, {
+      props: { name: 'Camila Ortega', src: '/camila.png' },
+    });
+
+    expect(wrapper.get('.c-persona__avatar img').attributes('src')).toBe(
+      '/camila.png',
+    );
+  });
 });
