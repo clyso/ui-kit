@@ -67,9 +67,13 @@ content is allowed), make it flexible — a prop, a slot, a token — and use it
 
 ## The layer rule
 
-Components read component tokens (`--btn-*`, in `src/tokens/components.css`) and
-the density scale (`--d-*`). Never semantic tokens, never primitives. Writing
-`[data-theme='dark'] .c-thing` means the value belongs in `components.css`.
+Colours reach a component only through its component tokens (`--btn-*`, in
+`src/tokens/components.css`): never a semantic colour (`--fg-1`, `--accent`)
+or a palette step in a component. Sizes come straight from the scales: the
+density (`--d-*`, text sizes included), spacing (`--space-*`), radii
+(`--radius-*`), fonts (`--font-*`), icons (`--ico-*`) and borders (`--bw-*`).
+Writing `[data-theme='dark'] .c-thing` means the value belongs in
+`components.css`.
 
 `src/tokens/colors_and_type.css` is vendored — never edit it.
 
