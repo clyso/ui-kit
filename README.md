@@ -1,48 +1,108 @@
-# @clyso/ui-kit v2
+<div align="center">
+<br>
+<h1>
+  <a href="https://clyso.github.io/ui-kit/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/clyso-logo-light.svg">
+    <img src=".github/assets/clyso-logo-dark.svg" alt="CLYSO" width="220">
+  </picture></a>
+  <br>
+  UI Kit
+</h1>
 
-Vue 3 + TypeScript component library implementing the CLYSO design system.
-Peer dependency: Vue 3.5 or newer. Nothing else.
+<p>The Vue 3 component library of the CLYSO design system.</p>
 
-Not published yet.
+<p>
+  <a href="https://www.npmjs.com/package/@clyso/ui-kit"><img src="https://img.shields.io/npm/v/@clyso/ui-kit/alpha?label=npm&color=d7ff84&labelColor=1d2531" alt="npm version (alpha)"></a>
+  <img src="https://img.shields.io/badge/Vue-3.5%2B-42b883?labelColor=1d2531" alt="Vue 3.5+">
+  <img src="https://img.shields.io/badge/types-included-3178c6?labelColor=1d2531" alt="TypeScript types included">
+  <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?labelColor=1d2531" alt="License: Apache-2.0"></a>
+</p>
+
+<h3><a href="https://clyso.github.io/ui-kit/">Open the live demo →</a></h3>
+
+<p>
+  <a href="https://clyso.github.io/ui-kit/guide/getting-started">Getting started</a>
+  ·
+  <a href="https://clyso.github.io/ui-kit/overview">All components</a>
+  ·
+  <a href="https://clyso.github.io/ui-kit/guide/theming">Themes and density</a>
+</p>
+
+</div>
+
+> [!NOTE]
+> **Alpha.** Version 2 is published as pre-releases (`2.0.0-alpha.*`), and
+> the API may change between them. Version 1 is
+> [`@clyso/clyso-ui-kit`](https://www.npmjs.com/package/@clyso/clyso-ui-kit).
+
+## Features
+
+- **86 components** for storage consoles: tables, forms, charts, logs, a
+  terminal, a command palette and the app shell.
+- **Three themes and three densities**, switched at runtime.
+- **Keyboard and screen-reader support** in every component.
+- **No UI framework underneath**: the only peer dependency is Vue 3.5+.
+- **Typed**, with every prop, event and slot documented.
+
+## Install
 
 ```bash
-yarn add @clyso/ui-kit
+npm install @clyso/ui-kit@alpha
 ```
 
+While the kit is in alpha, pin the exact version (no `^`).
+
+## Usage
+
 ```ts
-import '@clyso/ui-kit/styles';
-import { CButton, CConfigProvider } from '@clyso/ui-kit';
+// main.ts
+import '@clyso/ui-kit/styles.css';
 ```
+
+```vue
+<script setup lang="ts">
+  import { CButton, CConfigProvider } from '@clyso/ui-kit';
+</script>
+
+<template>
+  <CConfigProvider>
+    <CButton variant="primary">Add cluster</CButton>
+  </CConfigProvider>
+</template>
+```
+
+`CConfigProvider` sets the theme and the density for everything inside it.
 
 ## Documentation
 
-- [Getting started](docs/getting-started.md): install, set up, first component
-- [The app shell](docs/app-shell.md): `CConfigProvider`, `CLayout` and the bars every console is built in
-- [Building a page](docs/pages.md): list, detail, form and dashboard pages, and the rules every page follows
-- [Themes and density](docs/theming.md): switching them, styling your own markup with tokens
-- [Icons](docs/icons.md): the set, and adding your application's own icons
-- [`COMPONENTS.md`](COMPONENTS.md): every component's props, events and slots, and every icon name. Generated from the sources.
+- **[Demo](https://clyso.github.io/ui-kit/overview)**: every component, every
+  state, the code of every example.
+- **Guides**: [getting started](https://clyso.github.io/ui-kit/guide/getting-started),
+  [the app shell](https://clyso.github.io/ui-kit/guide/app-shell),
+  [building a page](https://clyso.github.io/ui-kit/guide/pages),
+  [themes and density](https://clyso.github.io/ui-kit/guide/theming),
+  [typography](https://clyso.github.io/ui-kit/guide/typography),
+  [icons](https://clyso.github.io/ui-kit/guide/icons).
+- **API reference**: `COMPONENTS.md` in the package, every prop, event, slot
+  and icon name.
 
-The same guides, with every component shown live in all themes and densities,
-are in the playground: `yarn dev`.
-
-### For an AI assistant building an app with the kit
-
-Read, in this order: `docs/app-shell.md` (build the frame once, in `App.vue`),
-`docs/pages.md` (pick the recipe that matches the page), then `COMPONENTS.md`
-for the exact props, events, slots and icon names. Compose kit components
-only; never restyle them, never hand-build a top bar, menu, toast container or
-theme switch. The guides and `COMPONENTS.md` ship in the package, under
-`node_modules/@clyso/ui-kit/`.
+Building with an AI assistant? Point it at `node_modules/@clyso/ui-kit/`:
+`docs/app-shell.md`, then `docs/pages.md`, then `COMPONENTS.md`.
 
 ## Development
 
 ```bash
-yarn          # install
-yarn dev      # playground: guides and every component
-yarn lint     # eslint, oxlint, stylelint, prettier, generated files up to date
-yarn test
-yarn build
+yarn                   # install (Yarn 4, Node 22)
+yarn dev               # the demo, locally
+yarn lint              # every lint and the types
+yarn test              # unit tests
+yarn build             # the library
+yarn build:playground  # the demo
+yarn test:e2e          # every demo page in a browser
 ```
 
-`DEVELOPMENT.md` holds the pipeline for a component and its definition of done.
+See [`DEVELOPMENT.md`](DEVELOPMENT.md) and [`RELEASING.md`](RELEASING.md).
+
+## License
+
+[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) © CLYSO GmbH
