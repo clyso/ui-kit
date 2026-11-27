@@ -161,7 +161,7 @@
   }
 
   .tree-slots__name {
-    min-width: 4em;
+    min-width: 3em;
     overflow: hidden;
     text-overflow: ellipsis;
   }
