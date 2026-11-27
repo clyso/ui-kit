@@ -158,9 +158,10 @@
     color: inherit;
   }
 
+  /* Short of room, the title keeps its longest word and the end text gives
+     way: it wraps under itself, on the right. */
   .c-accordion-item__title {
     flex: 1;
-    min-width: 0;
     font-size: var(--d-text-base);
     font-weight: 500;
   }
@@ -170,8 +171,9 @@
   }
 
   .c-accordion-item__extra {
-    flex: none;
+    flex: 0 1 auto;
     font-size: var(--d-text-sm);
+    text-align: right;
     color: var(--accordion-extra-fg);
   }
 
