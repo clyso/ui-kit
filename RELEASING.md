@@ -1,0 +1,110 @@
+# Releasing
+
+`@clyso/ui-kit` is published to npm by GitHub Actions when a version tag
+`v*` is pushed. Nothing else publishes: a merge to `main` checks the code
+and updates the playground, and that is all.
+
+## What runs when
+
+| Event                  | Workflow      | What it does                                                                                                                 | npm |
+| ---------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------- | --- |
+| A pull request         | `ci.yml`      | Lint, types, tokens, unit tests, the library's build; every playground page in a browser                                     | no  |
+| A push to `main`       | `ci.yml`      | The same; once they pass, the playground deployed to GitHub Pages                                                            | no  |
+| A tag `v2.0.0-alpha.1` | `release.yml` | The tag matches `package.json` and is on `main` (checked first), the same checks, the build, `npm publish`, a GitHub Release | yes |
+
+The playground lives at `https://clyso.github.io/ui-kit/`. To move it to a
+domain of its own, set `PLAYGROUND_BASE` to `/` in `ci.yml` and add the
+domain in the repository's Pages settings.
+
+The browser check (`yarn test:e2e`) opens every page of the built
+playground at 1440 and 390 px: an error in the console, a page wider than
+the window or an example drawn empty fails it.
+
+## Releasing a version
+
+On `main`, with everything for the release merged:
+
+```bash
+git switch main && git pull
+yarn version 2.0.0-alpha.1            # sets "version" in package.json
+git commit -am "chore: release 2.0.0-alpha.1"
+git tag v2.0.0-alpha.1
+git push && git push origin v2.0.0-alpha.1
+```
+
+The Release workflow takes it from there. A few minutes later the version
+is on npm and the release is on GitHub.
+
+If `main` only takes pull requests, make the version change one
+(`chore: release 2.0.0-alpha.1`), merge it, then tag the merge commit on
+`main` and push the tag.
+
+## Versions
+
+[Semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
+
+| Version                      | Means                                                   | npm tag  | `npm install @clyso/ui-kit` gets it |
+| ---------------------------- | ------------------------------------------------------- | -------- | ----------------------------------- |
+| `2.0.0-alpha.1`, `-alpha.2`… | Early: the API may still change                         | `alpha`  | no: `@clyso/ui-kit@alpha`           |
+| `2.0.0-beta.1`               | The API is settling                                     | `beta`   | no: `@clyso/ui-kit@beta`            |
+| `2.0.0-rc.1`                 | A candidate for the release                             | `rc`     | no                                  |
+| `2.0.0`                      | Stable                                                  | `latest` | yes                                 |
+| `2.0.1`                      | Fixes only                                              | `latest` | yes                                 |
+| `2.1.0`                      | Something new; nothing that worked breaks               | `latest` | yes                                 |
+| `3.0.0`                      | Something that worked breaks: a prop renamed or removed | `latest` | yes; `^2.x` in an app stays on 2    |
+
+A pre-release is named `-alpha.N`, `-beta.N` or `-rc.N`; any other suffix
+is refused before anything runs.
+
+An app on a pre-release pins the exact version (`"@clyso/ui-kit":
+"2.0.0-alpha.1"`), without `^`: the next alpha may change the API.
+
+The very first publish may also get the `latest` tag, as npm has no other
+version to point it at. It moves to `2.0.0` when that is out.
+
+## Release notes
+
+GitHub writes them: `gh release create --generate-notes` lists the **pull
+requests** merged since the last release, by their titles, and who made
+them. Commits pushed straight to `main` are not listed.
+
+So the notes are only as good as the pull request titles. Write a title as
+a line for the people who use the kit:
+
+- good: `CProgress shows the percentage over the bar`;
+- not: `fix stuff`, `wip`, `review fixes`.
+
+For a release that breaks something, edit the release on GitHub after it is
+made (Releases → the release → Edit) and add a **Breaking changes** section
+at the top: what changed and what to write instead.
+
+## When something goes wrong
+
+| What happened                                 | Result                                                               | What to do                                                                                  |
+| --------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| The tag and `package.json` disagree           | The workflow stops at its first step; nothing is published           | Delete the tag (`git tag -d v…`, `git push --delete origin v…`), fix the version, tag again |
+| The tag is not on `main`                      | It stops: "is not on main"; nothing is published                     | Merge to `main`, tag there                                                                  |
+| A check fails on the tag                      | Nothing is published; the version number is still free               | Fix it on `main`, then move the tag: `git tag -f v… <commit>`, `git push -f origin v…`      |
+| npm refuses the login                         | It fails at "Publish to npm"; the checks passed                      | Set up trusted publishing, or put a fresh `NPM_TOKEN`; then Re-run the job in Actions       |
+| Published, but the GitHub Release step failed | The version is on npm                                                | Re-run the job: the publish step sees the version and skips, the release is made            |
+| A published version has a bug                 | npm never takes the same version again, even after an unpublish      | Release the next one (`-alpha.2`, `2.0.1`)                                                  |
+| Published by mistake                          | Unpublishing is possible for 72 hours, and the number is still spent | Prefer `npm deprecate @clyso/ui-kit@<version> "Use <version>"`: installing it then warns    |
+
+## Setup, once
+
+**Pages.** Settings → Pages → Source: GitHub Actions. On a private
+repository Pages needs a paid GitHub plan, and the site is public.
+
+**npm.** The workflow logs in to npm one of two ways:
+
+1. **The first version: a token.** npm needs the package to exist before it
+   can trust a workflow, so the first publish uses a token. On npmjs.com:
+   Access Tokens → Generate New Token → Granular, with read and write on the
+   `@clyso` scope (and "bypass 2FA" if the organization requires 2FA). Save
+   it as the repository or organization secret `NPM_TOKEN`.
+2. **From then on: trusted publishing**, with no token. On npmjs.com:
+   `@clyso/ui-kit` → Settings → Trusted publisher → GitHub Actions:
+   organization `clyso`, repository `ui-kit`, workflow `release.yml`. npm
+   then lets that workflow publish through GitHub's own login. Delete the
+   token and the secret: write tokens expire (npm caps their lifetime), and
+   a release would fail on the day one does.
