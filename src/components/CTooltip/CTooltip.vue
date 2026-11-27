@@ -45,9 +45,10 @@
     disabled?: boolean;
 
     /**
-     * Shown while true, whatever the pointer and the focus: a result said
-     * for a moment after a click ("Copied"). Left out or false, the pointer
-     * and the focus show it as usual.
+     * Shown or hidden, for an app that holds that state itself: bind it with
+     * `v-model:show`, and the pointer and the focus still open and close it
+     * through it. A result said for a moment after a click ("Copied") sets
+     * it. Left out, the tooltip keeps its own state.
      */
     show?: boolean;
 
@@ -67,6 +68,11 @@
     keyboard: true,
     show: undefined,
   });
+
+  const emit = defineEmits<{
+    /** `v-model:show`: the pointer or the focus opened or closed it. */
+    'update:show': [shown: boolean];
+  }>();
 
   defineSlots<{
     /**
@@ -103,9 +109,21 @@
   const anchor = ref<HTMLElement | null>(null);
   const floating = ref<HTMLElement | null>(null);
   const arrow = ref<HTMLElement | null>(null);
-  // Shown by the pointer or the focus; `open` shows it as well.
+  // Opened by the pointer or the focus. Bound, `show` decides; the pointer
+  // and the focus then ask for a change through `update:show`.
   const active = ref(false);
-  const open = computed(() => (props.open && canShow()) || active.value);
+  const open = computed(() =>
+    props.show === undefined ? active.value : props.show && canShow(),
+  );
+
+  watch(
+    () => props.show,
+    (shown) => {
+      if (shown !== undefined) {
+        active.value = shown;
+      }
+    },
+  );
   const overlayTarget = useOverlayTarget();
   const tipId = useId();
 
@@ -153,6 +171,10 @@
   function show(): void {
     clearTimeout(timer);
     active.value = canShow();
+
+    if (active.value) {
+      emit('update:show', true);
+    }
   }
 
   function onEnter(): void {
@@ -182,6 +204,7 @@
     if (active.value) {
       active.value = false;
       warm.closedAt = Date.now();
+      emit('update:show', false);
     }
   }
 

@@ -185,4 +185,41 @@ describe('CTooltip', () => {
 
     expect(wrapper.get('.label').text()).toBe('Archive');
   });
+
+  it('asks to open and close through v-model:show, and follows it', async () => {
+    const wrapper = mount(CTooltip, {
+      props: {
+        content: 'Copy link',
+        show: false,
+        'onUpdate:show': (shown: boolean) => wrapper.setProps({ show: shown }),
+      },
+      slots: { default: '<button>Copy</button>' },
+      attachTo: document.body,
+    });
+
+    await wrapper.get('button').trigger('mouseenter');
+    await vi.advanceTimersByTimeAsync(400);
+    expect(wrapper.emitted('update:show')?.[0]).toEqual([true]);
+    expect(tip()?.textContent).toContain('Copy link');
+
+    await wrapper.get('button').trigger('mouseleave');
+    await vi.advanceTimersByTimeAsync(120);
+    expect(wrapper.emitted('update:show')?.at(-1)).toEqual([false]);
+    expect(tip()).toBeNull();
+
+    await wrapper.setProps({ show: true });
+    expect(tip()?.textContent).toContain('Copy link');
+  });
+
+  it('stays shut while bound to false, whatever the pointer', async () => {
+    const wrapper = mount(CTooltip, {
+      props: { content: 'Copy link', show: false },
+      slots: { default: '<button>Copy</button>' },
+      attachTo: document.body,
+    });
+
+    await wrapper.get('button').trigger('mouseenter');
+    await vi.advanceTimersByTimeAsync(400);
+    expect(tip()).toBeNull();
+  });
 });

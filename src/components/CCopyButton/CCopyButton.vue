@@ -62,6 +62,11 @@
 
   const { state, copy: copyNow } = useCopyState();
 
+  // The tooltip is open while the pointer or the focus is on the button, and
+  // while the result of a copy is said: when that ends under the pointer,
+  // the usual tip comes back.
+  const pointed = ref(false);
+
   // The tooltip: the label on hover of an icon alone, the result after a
   // click. A button with words says nothing on hover: the words are there.
   const tip = computed(() =>
@@ -92,7 +97,8 @@
   >
     <CTooltip
       :content="tip"
-      :open="state !== 'idle'"
+      :show="state !== 'idle' || pointed"
+      @update:show="pointed = $event"
     >
       <CButton
         :variant="variant"
