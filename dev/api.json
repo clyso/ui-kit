@@ -3832,6 +3832,11 @@
         "description": "In place of the `label` text, for rich content."
       },
       {
+        "name": "label-after",
+        "props": null,
+        "description": "Right after the label's text, outside the label, so it is not part of the field's name: a `CHelpTip` that explains the field."
+      },
+      {
         "name": "label-end",
         "props": null,
         "description": "At the end of the label's line, outside the label: an action about the field, such as \"Generate\" or \"Forgot password?\"."
