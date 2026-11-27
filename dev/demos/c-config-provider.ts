@@ -15,7 +15,7 @@ export const cConfigProviderDemo: ComponentDemo = {
   component: CConfigProvider,
   scene: ConfigProviderScene,
   slotCode:
-    '<CField label="City"><CSelect v-model="city" :options="cities" /></CField>\n<CSwitch v-model="versioning">Keep previous versions</CSwitch>\n<CButton variant="primary">Save</CButton>',
+    '<CField label="City"><CSelect v-model="city" :options="cities" /></CField>\n<CSwitch v-model="versioning">Keep previous versions</CSwitch>\n<CButton variant="solid">Save</CButton>',
   playgroundProps: { target: 'self', theme: 'dark', density: 'cozy' },
   examples: [
     {

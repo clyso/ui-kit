@@ -27,7 +27,7 @@
     >
       <template #actions>
         <CButton
-          variant="primary"
+          variant="solid"
           :loading="retrying"
           @click="retry"
           >Retry</CButton

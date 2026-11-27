@@ -83,7 +83,7 @@
             >Back</CButton
           >
           <CButton
-            variant="primary"
+            variant="solid"
             @click="current += 1"
             >{{ current === 2 ? 'Finish' : 'Next' }}</CButton
           >

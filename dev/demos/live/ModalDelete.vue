@@ -7,7 +7,8 @@
 
 <template>
   <CButton
-    variant="danger-outline"
+    variant="outline"
+    color="error"
     @click="show = true"
     >Delete snapshot</CButton
   >
@@ -24,7 +25,8 @@
     <template #footer>
       <CButton @click="show = false">Cancel</CButton>
       <CButton
-        variant="danger"
+        variant="solid"
+        color="error"
         @click="show = false"
         >Delete snapshot</CButton
       >

@@ -6,7 +6,7 @@
   <div class="badge-counts">
     <CBadge :value="3">
       <CButton
-        variant="secondary"
+        variant="outline"
         aria-label="Alerts, 3 new"
         >Alerts</CButton
       >
@@ -14,7 +14,7 @@
 
     <CBadge :value="128">
       <CButton
-        variant="secondary"
+        variant="outline"
         aria-label="Inbox, 128 unread"
         >Inbox</CButton
       >
@@ -22,7 +22,7 @@
 
     <CBadge dot>
       <CButton
-        variant="secondary"
+        variant="outline"
         aria-label="Activity, something changed"
         >Activity</CButton
       >
@@ -33,7 +33,7 @@
       color="info"
     >
       <CButton
-        variant="secondary"
+        variant="outline"
         icon="bell"
         label="Notifications, new"
       />

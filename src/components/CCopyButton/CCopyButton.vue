@@ -51,7 +51,7 @@
     failedLabel: 'Couldn’t copy',
     iconOnly: false,
     size: 'sm',
-    variant: 'tertiary',
+    variant: 'soft',
     disabled: false,
   });
 

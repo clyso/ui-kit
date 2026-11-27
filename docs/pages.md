@@ -82,7 +82,7 @@ The most common page: a table of things, filtered, each row opening its detail.
   >
     <template #actions>
       <CButton
-        variant="primary"
+        variant="solid"
         icon="add"
         to="/clusters/new"
         >Add cluster</CButton
@@ -166,7 +166,7 @@ those results as big as an empty page, with the illustrations.
   <template #status><CTag color="success" dot>Healthy</CTag></template>
   <template #actions>
     <CButton icon="edit">Edit</CButton>
-    <CButton variant="danger-outline" icon="trash" @click="confirming = true">Remove</CButton>
+    <CButton variant="outline" color="error" icon="trash" @click="confirming = true">Remove</CButton>
   </template>
 </CPageHeader>
 
@@ -198,7 +198,7 @@ those results as big as an empty page, with the illustrations.
   <CField label="City" :error="errors.city" required>
     <CSelect v-model="form.city" :options="cities" placeholder="Choose a city" />
   </CField>
-  <CButton type="submit" variant="primary" :loading="saving">Add cluster</CButton>
+  <CButton type="submit" variant="solid" :loading="saving">Add cluster</CButton>
 </form>
 ```
 
@@ -236,7 +236,7 @@ by what is lost:
   type="danger"
   @confirm="revoke(key.id)"
 >
-  <CButton size="sm" variant="danger-outline">Revoke</CButton>
+  <CButton size="sm" variant="outline" color="error">Revoke</CButton>
 </CPopconfirm>
 ```
 

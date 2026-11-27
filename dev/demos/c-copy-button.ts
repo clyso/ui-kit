@@ -25,11 +25,11 @@ export const cCopyButtonDemo: ComponentDemo = {
     {
       title: 'Looks',
       description:
-        '`variant`: `tertiary` by default; `secondary` on a plain background; `ghost` in a strip or a row.',
+        '`variant`: `soft` by default; `outline` on a plain background; `ghost` in a strip or a row.',
       items: [
         { props: { value: 'ceph -s' }, label: 'tertiary' },
         {
-          props: { value: 'ceph -s', variant: 'secondary' },
+          props: { value: 'ceph -s', variant: 'outline' },
           label: 'secondary',
         },
         { props: { value: 'ceph -s', variant: 'ghost' }, label: 'ghost' },
@@ -42,7 +42,7 @@ export const cCopyButtonDemo: ComponentDemo = {
             value: 'ceph -s',
             iconOnly: true,
             label: 'Copy command',
-            variant: 'secondary',
+            variant: 'outline',
           },
           label: 'secondary',
         },

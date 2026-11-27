@@ -23,8 +23,8 @@ export const cModalDemo: ComponentDemo = {
   playgroundModels: ['show'],
   slotCode: `New files keep arriving but are not copied until you resume.
 <template #footer>
-  <CButton variant="secondary" @click="show = false">Cancel</CButton>
-  <CButton variant="primary" @click="pause">Pause replication</CButton>
+  <CButton variant="outline" @click="show = false">Cancel</CButton>
+  <CButton variant="solid" @click="pause">Pause replication</CButton>
 </template>`,
   examples: [
     {

@@ -2280,7 +2280,7 @@
           </div>
           <CButton
             class="c-dtp__confirm"
-            variant="primary"
+            variant="solid"
             size="sm"
             :disabled="!canConfirm"
             @click="confirm"
@@ -2299,7 +2299,7 @@
           <CButton
             v-if="type === 'datetime'"
             class="c-dtp__confirm"
-            variant="primary"
+            variant="solid"
             size="sm"
             :disabled="!canConfirm"
             @click="confirm"

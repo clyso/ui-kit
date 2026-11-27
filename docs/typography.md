@@ -90,7 +90,7 @@ the width.
 
 A link is a `CButton`:
 
-- `variant="link-accent"` is a link in a sentence, in the link colour.
+- `variant="link" color="primary"` is a link in a sentence, in the link colour.
 - `variant="link"` is a quiet grey action beside other content: "Show
   details", "View all".
 

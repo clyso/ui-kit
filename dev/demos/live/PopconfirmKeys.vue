@@ -34,7 +34,8 @@
       >
         <CButton
           size="sm"
-          variant="danger-outline"
+          variant="outline"
+          color="error"
           >Revoke</CButton
         >
       </CPopconfirm>

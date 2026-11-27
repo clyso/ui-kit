@@ -175,7 +175,7 @@
           <template #end="{ mobile }">
             <CButton
               :class="{ shell__search: !mobile }"
-              :variant="mobile ? 'ghost' : 'secondary'"
+              :variant="mobile ? 'ghost' : 'outline'"
               size="sm"
               icon="search"
               :label="mobile ? 'Search' : undefined"
@@ -254,7 +254,7 @@
         >
           <template #actions>
             <CButton
-              variant="primary"
+              variant="solid"
               :href="href('')"
               >Start page</CButton
             >

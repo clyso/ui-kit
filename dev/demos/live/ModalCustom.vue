@@ -47,7 +47,7 @@
     <template #footer>
       <CButton @click="compare = false">Cancel</CButton>
       <CButton
-        variant="primary"
+        variant="solid"
         @click="compare = false"
         >Apply policy</CButton
       >
@@ -65,7 +65,7 @@
     </CText>
     <template #footer>
       <CButton
-        variant="primary"
+        variant="solid"
         @click="signIn"
         >Sign in</CButton
       >

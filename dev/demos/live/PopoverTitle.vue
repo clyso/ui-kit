@@ -37,7 +37,7 @@
         >
         <CButton
           size="sm"
-          variant="primary"
+          variant="solid"
           @click="close"
           >Open</CButton
         >

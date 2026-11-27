@@ -44,7 +44,7 @@
     <div class="steps-error__actions">
       <CButton
         v-if="failed"
-        variant="primary"
+        variant="solid"
         :loading="checking"
         @click="retry"
         >Retry</CButton

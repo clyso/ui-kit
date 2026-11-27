@@ -33,7 +33,7 @@
         <template #actions>
           <CButton
             size="sm"
-            variant="tertiary"
+            variant="soft"
             icon="refresh"
             @click="retry"
             >Retry</CButton

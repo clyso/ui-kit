@@ -79,7 +79,7 @@
       >
       <CButton
         type="submit"
-        variant="primary"
+        variant="solid"
         >Save metadata</CButton
       >
     </template>

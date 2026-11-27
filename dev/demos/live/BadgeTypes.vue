@@ -8,42 +8,42 @@
       :value="12"
       color="neutral"
     >
-      <CButton variant="secondary">Selected</CButton>
+      <CButton variant="outline">Selected</CButton>
     </CBadge>
 
     <CBadge
       :value="8"
       color="success"
     >
-      <CButton variant="secondary">Healthy</CButton>
+      <CButton variant="outline">Healthy</CButton>
     </CBadge>
 
     <CBadge
       :value="4"
       color="warning"
     >
-      <CButton variant="secondary">Degraded</CButton>
+      <CButton variant="outline">Degraded</CButton>
     </CBadge>
 
     <CBadge
       :value="2"
       color="error"
     >
-      <CButton variant="secondary">Offline</CButton>
+      <CButton variant="outline">Offline</CButton>
     </CBadge>
 
     <CBadge
       :value="6"
       color="info"
     >
-      <CButton variant="secondary">Syncing</CButton>
+      <CButton variant="outline">Syncing</CButton>
     </CBadge>
 
     <CBadge
       :value="5"
       color="primary"
     >
-      <CButton variant="secondary">Queued</CButton>
+      <CButton variant="outline">Queued</CButton>
     </CBadge>
   </div>
 </template>

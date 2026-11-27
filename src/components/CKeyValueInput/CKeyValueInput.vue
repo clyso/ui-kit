@@ -582,7 +582,7 @@
         <CButton
           v-if="!isFull"
           class="c-kv__add"
-          variant="secondary"
+          variant="outline"
           icon="plus"
           :size="buttonSize"
           :disabled="isDisabled"

@@ -291,7 +291,8 @@
           >{{ cancelText }}</CButton
         >
         <CButton
-          :variant="danger ? 'danger' : 'primary'"
+          variant="solid"
+          :color="danger ? 'error' : 'primary'"
           :autofocus="(!asksName && !focusCancel) || undefined"
           :disabled="!nameMatches"
           :loading="loading"

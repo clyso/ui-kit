@@ -188,12 +188,16 @@
 
       <template #actions>
         <CButton
-          variant="primary"
+          variant="solid"
           icon="arrow-up"
           >Upgrade</CButton
         >
         <CButton icon="refresh">Re-collect</CButton>
-        <CButton variant="danger-outline">Remove</CButton>
+        <CButton
+          variant="outline"
+          color="error"
+          >Remove</CButton
+        >
       </template>
     </CPageHeader>
     <p

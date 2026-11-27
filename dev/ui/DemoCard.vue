@@ -38,7 +38,7 @@
       #extra
     >
       <CButton
-        variant="secondary"
+        variant="outline"
         size="xs"
         :aria-expanded="showCode"
         @click="showCode = !showCode"

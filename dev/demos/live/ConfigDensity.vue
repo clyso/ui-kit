@@ -24,7 +24,7 @@
         model-value="Frankfurt"
         :label="`City, ${density}`"
       />
-      <CButton variant="primary">Save</CButton>
+      <CButton variant="solid">Save</CButton>
     </CConfigProvider>
   </div>
 </template>

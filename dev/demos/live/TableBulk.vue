@@ -75,7 +75,8 @@
       >
         <CButton
           size="sm"
-          variant="danger-outline"
+          variant="outline"
+          color="error"
           icon="trash"
           :disabled="picked.length === 0"
           :aria-label="picked.length ? `Delete ${picked.length}` : undefined"
@@ -96,7 +97,7 @@
       <CButton
         class="table-bulk__add"
         size="sm"
-        variant="primary"
+        variant="solid"
         icon="plus"
       >
         Add bucket

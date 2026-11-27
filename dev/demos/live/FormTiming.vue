@@ -76,7 +76,7 @@
         <CButton @click="form?.clearValidate()">Clear messages</CButton>
         <CButton
           type="submit"
-          variant="primary"
+          variant="solid"
           >Add cluster</CButton
         >
       </template>

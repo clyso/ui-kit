@@ -40,7 +40,7 @@
       <CColumnPicker v-model:columns="columns" />
       <CButton
         size="sm"
-        variant="primary"
+        variant="solid"
         icon="plus"
       >
         Add bucket

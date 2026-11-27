@@ -54,7 +54,7 @@
     </div>
     <template #footer>
       <CButton
-        variant="primary"
+        variant="solid"
         @click="create"
         >Create bucket</CButton
       >

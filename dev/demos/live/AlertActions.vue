@@ -27,7 +27,7 @@
       <template #actions>
         <CButton
           size="sm"
-          variant="tertiary"
+          variant="soft"
           @click="viewTraffic"
           >View traffic</CButton
         >

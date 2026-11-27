@@ -56,7 +56,7 @@
 
     <template #footer>
       <CButton
-        variant="primary"
+        variant="solid"
         :loading="restarting"
         @click="restart"
         >Restart managers</CButton

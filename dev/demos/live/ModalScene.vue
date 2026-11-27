@@ -19,12 +19,12 @@
     {{ text }}
     <template #footer>
       <CButton
-        variant="secondary"
+        variant="outline"
         @click="emit('update:show', false)"
         >Cancel</CButton
       >
       <CButton
-        variant="primary"
+        variant="solid"
         @click="emit('update:show', false)"
         >Pause replication</CButton
       >

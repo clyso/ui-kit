@@ -10,7 +10,8 @@
   >
     <template #title>
       <CButton
-        variant="link-accent"
+        variant="link"
+        color="primary"
         href="#photos-frankfurt"
         >photos-frankfurt</CButton
       >
@@ -19,7 +20,7 @@
     The bucket passed its quota of <b>1,000 GB</b>; writes start again when
     <b>Anna Berg</b> raises it or old versions expire.
     <template #actions>
-      <CButton variant="primary">Raise the quota</CButton>
+      <CButton variant="solid">Raise the quota</CButton>
       <CButton variant="link">See the lifecycle rules</CButton>
     </template>
   </CResult>

@@ -56,7 +56,7 @@
           />
         </CField>
         <CSwitch v-model="versioning">Keep previous versions</CSwitch>
-        <CButton variant="primary">Save</CButton>
+        <CButton variant="solid">Save</CButton>
       </div>
     </CConfigProvider>
   </div>

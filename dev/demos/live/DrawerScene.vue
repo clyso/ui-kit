@@ -29,7 +29,7 @@
     </CDescriptionList>
     <template #footer>
       <CButton
-        variant="secondary"
+        variant="outline"
         @click="emit('update:show', false)"
         >Done</CButton
       >

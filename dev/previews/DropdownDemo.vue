@@ -33,7 +33,7 @@
       maxHeight: undefined,
       label: undefined,
       trigger: 'Actions',
-      triggerVariant: 'secondary',
+      triggerVariant: 'outline',
       triggerIcon: undefined,
       iconOnly: false,
       footer: undefined,

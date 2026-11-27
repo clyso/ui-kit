@@ -54,7 +54,8 @@
       />
     </CField>
     <CButton
-      variant="danger-outline"
+      variant="outline"
+      color="error"
       icon="trash"
       :disabled="!enough"
       @click="open = true"

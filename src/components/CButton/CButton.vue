@@ -11,7 +11,11 @@
   import { useFormState } from '../../composables/useFormState';
   import { firstNode, hasContent } from '../../helpers/slots';
   import type { IconName } from '../../icons/registry';
-  import type { ButtonSize, ButtonVariant } from '../../types/button';
+  import type {
+    ButtonColor,
+    ButtonSize,
+    ButtonVariant,
+  } from '../../types/button';
   import type { RouteTo } from '../../types/route';
   import {
     BUTTON_SIZE_INJECTION_KEY,
@@ -26,18 +30,26 @@
 
   interface Props {
     /**
-     * Visual role. `secondary` is the default: most buttons on a screen are
-     * not the main action, and there is one `primary` per visible region.
-     * `tertiary` is a soft fill with no edge: less than `secondary`, still a
-     * button and not a link (Copy beside a value, a toolbar's commands).
-     * `ghost` is for dense rows and toolbars. `link` is a quiet grey action
-     * beside other content ("Show details", "View all"); `link-accent` is a
-     * link in a sentence, in the link colour. Both are inline, with no
-     * padding; an `<a>` with `href` or `to`, a `<button>` without. `danger` is the final
-     * "delete it forever" step, at most one in view; `danger-outline` is the
-     * quiet destructive button ("Remove", a row's delete).
+     * How it looks. `outline` is the default: most buttons on a screen are
+     * not the main action. `solid` is the main action, one per visible
+     * region; with `color="error"` it is the final "delete it forever" step,
+     * at most one in view. `soft` is a soft fill with no edge: less than
+     * `outline`, still a button and not a link (Copy beside a value, a
+     * toolbar's commands). `ghost` is for dense rows and toolbars. `link` is
+     * a quiet action beside other content ("Show details", "View all"),
+     * inline and with no padding: an `<a>` with `href` or `to`, a `<button>`
+     * without.
      */
     variant?: ButtonVariant;
+
+    /**
+     * What it means: `neutral` (the default; `primary` for `solid`),
+     * `primary` for a `link` in a sentence in the link colour, `error` for a
+     * destructive one (`solid` the final step, `outline` a quiet "Remove").
+     * The design system draws these pairs only; any other is drawn in the
+     * variant's own colour, with a warning in development.
+     */
+    color?: ButtonColor;
 
     /**
      * `md` follows the ambient density. `xs` (26) is for table rows only, `sm`
@@ -99,7 +111,8 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    variant: 'secondary',
+    variant: 'outline',
+    color: undefined,
     size: undefined,
     disabled: false,
     loading: false,
@@ -115,9 +128,39 @@
   // Its own size, or the one its place gives.
   const shownSize = useButtonSize(() => props.size);
 
-  const isLink = computed(
-    () => props.variant === 'link' || props.variant === 'link-accent',
-  );
+  // The pairs of variant and colour the design system draws, each by the
+  // class (its role's name in the design system) that draws it.
+  const DRAWN: Partial<Record<`${ButtonVariant}:${ButtonColor}`, string>> = {
+    'solid:primary': 'primary',
+    'solid:error': 'danger',
+    'outline:neutral': 'secondary',
+    'outline:error': 'danger-outline',
+    'soft:neutral': 'tertiary',
+    'ghost:neutral': 'ghost',
+    'link:neutral': 'link',
+    'link:primary': 'link-accent',
+  };
+
+  const ownColor = (variant: ButtonVariant): ButtonColor =>
+    variant === 'solid' ? 'primary' : 'neutral';
+
+  const shownColor = computed(() => props.color ?? ownColor(props.variant));
+
+  const look = computed(() => {
+    const drawn = DRAWN[`${props.variant}:${shownColor.value}`];
+
+    if (drawn) {
+      return drawn;
+    }
+
+    warn(
+      `CButton: variant="${props.variant}" with color="${shownColor.value}" is not drawn by the design system; it is drawn in the variant's own colour.`,
+    );
+
+    return DRAWN[`${props.variant}:${ownColor(props.variant)}`]!;
+  });
+
+  const isLink = computed(() => props.variant === 'link');
 
   // A link with no size of its own, and none from its place, is a link in a
   // line of text: it takes the text's size.
@@ -202,9 +245,7 @@
       : {},
   );
 
-  const isDestructive = computed(
-    () => props.variant === 'danger' || props.variant === 'danger-outline',
-  );
+  const isDestructive = computed(() => shownColor.value === 'error');
 
   function onClick(
     event: MouseEvent,
@@ -250,7 +291,7 @@
       v-bind="{ ...$attrs, ...buttonAttrs }"
       class="c-button"
       :class="[
-        `c-button--${variant}`,
+        `c-button--${look}`,
         `c-button--${shownSize}`,
         {
           'c-button--block': block,

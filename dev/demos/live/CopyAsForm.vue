@@ -8,7 +8,7 @@
 
 <template>
   <div class="copy-as-form">
-    <CButton variant="primary">Drain node</CButton>
+    <CButton variant="solid">Drain node</CButton>
     <CCopyAs
       :formats="DRAIN_FORMATS"
       @copy="

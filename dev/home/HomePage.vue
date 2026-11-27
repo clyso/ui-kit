@@ -235,7 +235,7 @@
       </p>
       <div class="landing__actions">
         <CButton
-          variant="primary"
+          variant="solid"
           size="lg"
           :href="href(`${GUIDE_PREFIX}getting-started`)"
           >Get started</CButton

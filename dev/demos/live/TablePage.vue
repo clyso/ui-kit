@@ -27,7 +27,7 @@
       >
         <template #actions>
           <CButton
-            variant="primary"
+            variant="solid"
             icon="add"
             >Add bucket</CButton
           >

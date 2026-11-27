@@ -36,7 +36,7 @@
     </p>
     <template #footer>
       <CButton
-        variant="primary"
+        variant="solid"
         @click="show = false"
         >Got it</CButton
       >

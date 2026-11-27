@@ -69,7 +69,7 @@
       <CButton type="reset">Reset</CButton>
       <CButton
         type="submit"
-        variant="primary"
+        variant="solid"
         >Create bucket</CButton
       >
     </template>

@@ -24,7 +24,7 @@ export const cFormDemo: ComponentDemo = {
 </CField>
 <template #actions>
   <CButton type="reset">Reset</CButton>
-  <CButton type="submit" variant="primary">Create bucket</CButton>
+  <CButton type="submit" variant="solid">Create bucket</CButton>
 </template>`,
   playgroundStyle: 'width: 360px',
   playgroundNames: { model: 'model', rules: 'rules' },

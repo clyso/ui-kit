@@ -16,7 +16,7 @@ export const cDrawerDemo: ComponentDemo = {
   scene: DrawerScene,
   slotCode: `<CDescriptionList title="Overview">…</CDescriptionList>
 <template #footer>
-  <CButton variant="secondary" @click="show = false">Done</CButton>
+  <CButton variant="outline" @click="show = false">Done</CButton>
 </template>`,
   playgroundProps: {
     title: 'Frankfurt',

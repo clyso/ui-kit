@@ -95,7 +95,7 @@
 
       <template #footer>
         <CButton
-          variant="primary"
+          variant="solid"
           icon="edit"
           >Edit bucket</CButton
         >

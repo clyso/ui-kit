@@ -66,7 +66,7 @@
       <template #actions>
         <CButton
           type="submit"
-          variant="primary"
+          variant="solid"
           >Save</CButton
         >
       </template>

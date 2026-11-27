@@ -31,7 +31,8 @@
     @confirm="deleteSnapshot"
   >
     <CButton
-      variant="danger-outline"
+      variant="outline"
+      color="error"
       icon="trash"
       >Delete snapshot</CButton
     >

@@ -27,7 +27,7 @@
   >
     <template #actions>
       <CButton
-        variant="primary"
+        variant="solid"
         @click="addCluster"
         >Add cluster</CButton
       >

@@ -11,7 +11,8 @@
   >
     <b>2 migrations</b> in flight;
     <CButton
-      variant="link-accent"
+      variant="link"
+      color="primary"
       href="#stockholm-1"
       >Stockholm-1</CButton
     >

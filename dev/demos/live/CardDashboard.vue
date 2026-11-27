@@ -71,7 +71,7 @@
       </CDescriptionList>
       <template #footer>
         <CButton
-          variant="tertiary"
+          variant="soft"
           size="xs"
           icon="plus"
           >Add a pool</CButton

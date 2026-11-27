@@ -118,13 +118,13 @@
         >
         <CButton
           v-if="current < 3"
-          variant="primary"
+          variant="solid"
           @click="next"
           >Next</CButton
         >
         <CButton
           v-else
-          variant="primary"
+          variant="solid"
           :disabled="started"
           @click="started = true"
           >Start migration</CButton

@@ -50,7 +50,7 @@
     </CCard>
     <CButton
       size="sm"
-      variant="tertiary"
+      variant="soft"
       icon="refresh"
       :disabled="!done"
       @click="start"

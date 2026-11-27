@@ -55,7 +55,7 @@ Every component is a named export. Import only what a file uses:
 
 <template>
   <CButton
-    variant="primary"
+    variant="solid"
     icon="add"
     @click="addCluster"
   >

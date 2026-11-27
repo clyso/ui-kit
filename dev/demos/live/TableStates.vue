@@ -66,7 +66,7 @@
           <template #actions>
             <CButton
               :size="size === 'sm' ? 'sm' : 'md'"
-              variant="primary"
+              variant="solid"
               icon="add"
               >Add bucket</CButton
             >

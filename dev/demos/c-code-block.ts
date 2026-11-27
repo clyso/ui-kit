@@ -60,7 +60,7 @@ const EMBED = `<iframe
 ></iframe>`;
 
 const COMPONENT = `<CButton
-  variant="primary"
+  variant="solid"
   :loading="saving"
   @click="save()"
 >

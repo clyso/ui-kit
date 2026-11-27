@@ -17,7 +17,7 @@ export const cPopconfirmDemo: ComponentDemo = {
   component: CPopconfirm,
   scene: PopconfirmScene,
   slotCode:
-    '<CButton variant="danger-outline" icon="trash">Delete bucket</CButton>',
+    '<CButton variant="outline" color="error" icon="trash">Delete bucket</CButton>',
   playgroundProps: {
     title: 'Delete bucket photos-frankfurt?',
     description: 'Its 1,204,331 objects go with it.',

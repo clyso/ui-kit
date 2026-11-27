@@ -72,7 +72,7 @@ misspelt name is then an error, and each `validator` gets its field's type.
       <CButton type="reset">Reset</CButton>
       <CButton
         type="submit"
-        variant="primary"
+        variant="solid"
         >Create bucket</CButton
       >
     </template>

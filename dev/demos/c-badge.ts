@@ -14,7 +14,7 @@ export const cBadgeDemo: ComponentDemo = {
     'A count, or a dot for “something changed here”, pinned to the top-right corner of a button, an icon button or a menu item it wraps; wrapping nothing, it stands in the line. It is small and hidden from screen readers, so the anchor’s own label says the same (“Alerts, 3 new”). One per anchor; the anchor needs a visible border or fill, so not on a ghost button; not on tabs, where the count goes in the label.',
   component: CBadge,
   scene: BadgeScene,
-  slotCode: '<CButton variant="secondary">Alerts</CButton>',
+  slotCode: '<CButton variant="outline">Alerts</CButton>',
   playgroundProps: { value: 3 },
   examples: [
     {

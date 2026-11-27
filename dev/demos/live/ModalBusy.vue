@@ -35,7 +35,7 @@
         >Cancel</CButton
       >
       <CButton
-        variant="primary"
+        variant="solid"
         :loading="restarting"
         @click="restart"
         >Restart</CButton

@@ -29,7 +29,8 @@
 
     <!-- Data lost for good, consequences to read, a name to type: a dialog. -->
     <CButton
-      variant="danger-outline"
+      variant="outline"
+      color="error"
       @click="show = true"
       >Delete bucket Photos</CButton
     >

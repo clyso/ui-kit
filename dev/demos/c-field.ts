@@ -85,11 +85,11 @@ export const cFieldDemo: ComponentDemo = {
                 'A cluster with this name exists. ',
                 h(
                   CButton,
-                  { variant: 'link-accent', href: 'CField' },
+                  { variant: 'link', color: 'primary', href: 'CField' },
                   () => 'Open it',
                 ),
               ],
-              code: 'A cluster with this name exists. <CButton variant="link-accent" to="/clusters/mcb-prod">Open it</CButton>',
+              code: 'A cluster with this name exists. <CButton variant="link" color="primary" to="/clusters/mcb-prod">Open it</CButton>',
             },
           },
           label: '#error',

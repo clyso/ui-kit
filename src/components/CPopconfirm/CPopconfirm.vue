@@ -197,7 +197,7 @@
       <div class="c-popconfirm__actions">
         <CButton
           size="xs"
-          variant="secondary"
+          variant="outline"
           :autofocus="danger || undefined"
           :disabled="busy"
           @click="cancel"
@@ -205,7 +205,8 @@
         >
         <CButton
           size="xs"
-          :variant="danger ? 'danger' : 'primary'"
+          variant="solid"
+          :color="danger ? 'error' : 'primary'"
           :autofocus="!danger || undefined"
           :loading="busy"
           @click="confirm"

@@ -31,7 +31,8 @@
     <CTooltip content="Empty the bucket first: it still holds 1,204 files.">
       <span>
         <CButton
-          variant="danger-outline"
+          variant="outline"
+          color="error"
           disabled
           >Delete bucket</CButton
         >

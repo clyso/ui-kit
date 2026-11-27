@@ -25,7 +25,7 @@
         <b>14 buckets</b> carry it; their cost reports lose the team.
       </template>
       <CButton
-        variant="tertiary"
+        variant="soft"
         icon="tag"
         >Remove tag</CButton
       >
@@ -39,7 +39,8 @@
       @confirm="remove"
     >
       <CButton
-        variant="danger-outline"
+        variant="outline"
+        color="error"
         icon="trash"
         @click="!ask && remove()"
         >Delete snapshot</CButton

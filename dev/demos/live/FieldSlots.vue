@@ -24,7 +24,8 @@
       <template #hint>
         Set to <code>0</code> for no limit. See
         <CButton
-          variant="link-accent"
+          variant="link"
+          color="primary"
           href="CField"
           >how quotas are counted</CButton
         >.

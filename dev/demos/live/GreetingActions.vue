@@ -12,7 +12,7 @@
   >
     <template #actions>
       <CButton
-        variant="primary"
+        variant="solid"
         size="sm"
         >Open stockholm-1</CButton
       >

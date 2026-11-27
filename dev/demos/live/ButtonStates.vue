@@ -1,28 +1,31 @@
 <script setup lang="ts">
   import { CButton, CText } from '../../../src';
-  import type { ButtonVariant } from '../../../src';
+  import type { ButtonColor, ButtonVariant } from '../../../src';
 
-  // One line per variant: at rest, loading, disabled.
-  const VARIANTS: ButtonVariant[] = [
-    'primary',
-    'secondary',
-    'tertiary',
-    'ghost',
-    'link',
-    'link-accent',
-    'danger',
-    'danger-outline',
+  // One line per pair the design system draws: at rest, loading, disabled.
+  const PAIRS: { variant: ButtonVariant; color?: ButtonColor }[] = [
+    { variant: 'solid' },
+    { variant: 'outline' },
+    { variant: 'soft' },
+    { variant: 'ghost' },
+    { variant: 'link' },
+    { variant: 'link', color: 'primary' },
+    { variant: 'solid', color: 'error' },
+    { variant: 'outline', color: 'error' },
   ];
 
-  const textOf = (variant: ButtonVariant): string =>
-    variant.startsWith('danger') ? 'Delete' : 'Add cluster';
+  const nameOf = ({ variant, color }: (typeof PAIRS)[number]): string =>
+    color ? `${variant} · ${color}` : variant;
+
+  const textOf = ({ color }: (typeof PAIRS)[number]): string =>
+    color === 'error' ? 'Delete' : 'Add cluster';
 </script>
 
 <template>
   <div class="button-states">
     <div
-      v-for="variant in VARIANTS"
-      :key="variant"
+      v-for="pair in PAIRS"
+      :key="nameOf(pair)"
       class="button-states__row"
     >
       <CText
@@ -30,19 +33,25 @@
         size="sm"
         tone="muted"
         mono
-        >{{ variant }}</CText
+        >{{ nameOf(pair) }}</CText
       >
       <div class="button-states__buttons">
-        <CButton :variant="variant">{{ textOf(variant) }}</CButton>
         <CButton
-          :variant="variant"
-          loading
-          >{{ textOf(variant) }}</CButton
+          :variant="pair.variant"
+          :color="pair.color"
+          >{{ textOf(pair) }}</CButton
         >
         <CButton
-          :variant="variant"
+          :variant="pair.variant"
+          :color="pair.color"
+          loading
+          >{{ textOf(pair) }}</CButton
+        >
+        <CButton
+          :variant="pair.variant"
+          :color="pair.color"
           disabled
-          >{{ textOf(variant) }}</CButton
+          >{{ textOf(pair) }}</CButton
         >
       </div>
     </div>

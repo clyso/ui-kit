@@ -16,24 +16,24 @@ export const cButtonDemo: ComponentDemo = {
   propOptions: { icon: ICON_NAMES },
   examples: [
     {
-      title: 'Variants',
+      title: 'Variants and colours',
       description:
-        '`primary` is the main action of a region. `secondary` is the default. `tertiary` is quieter than `secondary`, still a button (Copy beside a value). `ghost` for dense rows and toolbars. `link` is a quiet grey action beside other content (Show details, View all); `link-accent` is a link in a sentence, in the link colour. `danger` is the final "delete it forever" step, never more than one in view; `danger-outline` is the quieter destructive button.',
+        '`variant` is how it looks, `color` what it means. `solid` is the main action of a region. `outline` is the default. `soft` is quieter than `outline`, still a button (Copy beside a value). `ghost` for dense rows and toolbars. `link` is a quiet grey action beside other content (Show details, View all); with `color="primary"` it is a link in a sentence, in the link colour. `color="error"` is destructive: `solid` the final "delete it forever" step, never more than one in view; `outline` the quieter one.',
       items: [
-        { props: { variant: 'primary' }, children: 'Add cluster' },
-        { props: { variant: 'secondary' }, children: 'Cancel' },
-        { props: { variant: 'tertiary' }, children: 'Copy' },
+        { props: { variant: 'solid' }, children: 'Add cluster' },
+        { props: { variant: 'outline' }, children: 'Cancel' },
+        { props: { variant: 'soft' }, children: 'Copy' },
         { props: { variant: 'ghost' }, children: 'Details' },
         { props: { variant: 'link' }, children: 'Show all' },
-        { props: { variant: 'link-accent' }, children: 'runbook' },
-        { props: { variant: 'danger' }, children: 'Delete' },
-        { props: { variant: 'danger-outline' }, children: 'Remove' },
+        { props: { variant: 'link', color: 'primary' }, children: 'runbook' },
+        { props: { variant: 'solid', color: 'error' }, children: 'Delete' },
+        { props: { variant: 'outline', color: 'error' }, children: 'Remove' },
       ],
     },
     {
       title: 'A link in a sentence',
       description:
-        '`link-accent` sits in a line of text and takes its size. With `href` or `to` it is an `<a>`, without them a `<button>`.',
+        '`variant="link" color="primary"` sits in a line of text and takes its size. With `href` or `to` it is an `<a>`, without them a `<button>`.',
       items: [],
       live: { component: ButtonLink, source: buttonLinkSource },
     },
@@ -98,7 +98,7 @@ export const cButtonDemo: ComponentDemo = {
           label: 'lg',
         },
         {
-          props: { variant: 'tertiary', label: 'Export', icon: 'export' },
+          props: { variant: 'soft', label: 'Export', icon: 'export' },
           label: 'tertiary',
         },
         {
@@ -106,7 +106,7 @@ export const cButtonDemo: ComponentDemo = {
           label: 'ghost',
         },
         {
-          props: { variant: 'primary', label: 'Export', icon: 'export' },
+          props: { variant: 'solid', label: 'Export', icon: 'export' },
           label: 'primary',
         },
       ],
@@ -117,7 +117,7 @@ export const cButtonDemo: ComponentDemo = {
         'For a button that goes somewhere, give `to` (a page of the app) or `href` (an address outside it): it becomes a link, so cmd-click opens a new tab and its address can be copied. `disabled` turns it into a plain disabled button.',
       items: [
         {
-          props: { href: 'CButton', variant: 'secondary' },
+          props: { href: 'CButton', variant: 'outline' },
           children: 'Open cluster',
           label: 'href',
         },
@@ -137,7 +137,7 @@ export const cButtonDemo: ComponentDemo = {
       title: 'Block',
       description:
         '`block` fills its row: form footers, drawers, narrow columns.',
-      items: [{ props: { variant: 'primary', block: true }, children: 'Save' }],
+      items: [{ props: { variant: 'solid', block: true }, children: 'Save' }],
     },
   ],
 };

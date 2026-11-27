@@ -93,7 +93,8 @@
       <CText>
         Replication is paused. Read the
         <CButton
-          variant="link-accent"
+          variant="link"
+          color="primary"
           href="#"
           >runbook</CButton
         >

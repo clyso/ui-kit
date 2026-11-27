@@ -9,13 +9,16 @@
       label="Help: object lock"
       :width="320"
     >
-      Keeps every version of an object for the set time: nobody can delete it
-      before then, an admin included.
-      <CButton
-        variant="link-accent"
-        href="#object-lock"
-        >Learn more</CButton
-      >
+      <template #content>
+        Keeps every version of an object for the set time: nobody can delete it
+        before then, an admin included.
+        <CButton
+          variant="link"
+          color="primary"
+          href="#object-lock"
+          >Learn more</CButton
+        >
+      </template>
     </CHelpTip>
   </CText>
 </template>

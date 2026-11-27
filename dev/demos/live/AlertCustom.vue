@@ -11,7 +11,8 @@
       <template #title>
         Bucket
         <CButton
-          variant="link-accent"
+          variant="link"
+          color="primary"
           href="#photos-frankfurt"
           >photos-frankfurt</CButton
         >

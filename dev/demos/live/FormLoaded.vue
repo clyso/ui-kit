@@ -98,7 +98,7 @@
         <CButton type="reset">Reset</CButton>
         <CButton
           type="submit"
-          variant="primary"
+          variant="solid"
           :loading="saving"
           >Save</CButton
         >

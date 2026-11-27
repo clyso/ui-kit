@@ -19,6 +19,6 @@
     :color="color"
     :show-zero="showZero"
   >
-    <CButton variant="secondary">Alerts</CButton>
+    <CButton variant="outline">Alerts</CButton>
   </CBadge>
 </template>

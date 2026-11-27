@@ -66,7 +66,7 @@ import '@clyso/ui-kit/styles.css';
 
 <template>
   <CConfigProvider>
-    <CButton variant="primary">Add cluster</CButton>
+    <CButton variant="solid">Add cluster</CButton>
   </CConfigProvider>
 </template>
 ```

@@ -69,7 +69,7 @@ function setup(options: Setup = {}) {
             ],
             actions: () => [
               h(CButton, { type: 'reset' }, () => 'Reset'),
-              h(CButton, { type: 'submit', variant: 'primary' }, () => 'Save'),
+              h(CButton, { type: 'submit', variant: 'solid' }, () => 'Save'),
             ],
           },
         );

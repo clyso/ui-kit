@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { describe, expect, it, vi } from 'vitest';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from '../../../types/button';
+import { BUTTON_SIZES } from '../../../types/button';
 import CButton from '../CButton.vue';
 
 const icon = '<svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>';
@@ -33,13 +33,34 @@ describe('CButton', () => {
     expect(wrapper.attributes('type')).toBe('button');
   });
 
-  it.each(BUTTON_VARIANTS)('renders variant %s', (variant) => {
+  it.each([
+    ['solid', undefined, 'primary'],
+    ['solid', 'error', 'danger'],
+    ['outline', undefined, 'secondary'],
+    ['outline', 'error', 'danger-outline'],
+    ['soft', undefined, 'tertiary'],
+    ['ghost', undefined, 'ghost'],
+    ['link', undefined, 'link'],
+    ['link', 'primary', 'link-accent'],
+  ] as const)('draws variant %s with color %s', (variant, color, look) => {
     const wrapper = mount(CButton, {
-      props: { variant },
+      props: { variant, color },
       slots: { default: 'Go' },
     });
 
-    expect(wrapper.classes()).toContain(`c-button--${variant}`);
+    expect(wrapper.classes()).toContain(`c-button--${look}`);
+  });
+
+  it('draws a pair the design system lacks in the variant’s colour, with a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(CButton, {
+      props: { variant: 'ghost', color: 'error' },
+      slots: { default: 'Go' },
+    });
+
+    expect(wrapper.classes()).toContain('c-button--ghost');
+    expect(warn.mock.calls.flat().join(' ')).toContain('not drawn');
+    warn.mockRestore();
   });
 
   it.each(BUTTON_SIZES)('renders size %s', (size) => {
@@ -126,11 +147,11 @@ describe('CButton', () => {
     expect(wrapper.classes()).toContain('c-button--icon-only');
   });
 
-  it.each(['danger', 'danger-outline'] as const)(
-    '%s carries a hidden cross for HC when it has no icon of its own',
+  it.each(['solid', 'outline'] as const)(
+    '%s in error carries a hidden cross for HC when it has no icon of its own',
     (variant) => {
       const wrapper = mount(CButton, {
-        props: { variant },
+        props: { variant, color: 'error' },
         slots: { default: 'Delete' },
       });
 
@@ -176,7 +197,7 @@ describe('CButton', () => {
 
   it('does not add the cross next to an icon of its own', () => {
     const wrapper = mount(CButton, {
-      props: { variant: 'danger' },
+      props: { variant: 'solid', color: 'error' },
       slots: { default: 'Delete', icon },
     });
 
@@ -185,7 +206,7 @@ describe('CButton', () => {
 
   it('does not add the cross next to a named icon either', () => {
     const wrapper = mount(CButton, {
-      props: { variant: 'danger', icon: 'trash' },
+      props: { variant: 'solid', color: 'error', icon: 'trash' },
       slots: { default: 'Delete' },
     });
 

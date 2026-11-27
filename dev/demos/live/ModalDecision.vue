@@ -19,7 +19,7 @@
     <template #footer>
       <CButton @click="show = false">Cancel</CButton>
       <CButton
-        variant="primary"
+        variant="solid"
         @click="show = false"
         >Pause replication</CButton
       >

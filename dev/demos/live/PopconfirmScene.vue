@@ -14,7 +14,8 @@
     @confirm="toast.success('Bucket photos-frankfurt deleted')"
   >
     <CButton
-      variant="danger-outline"
+      variant="outline"
+      color="error"
       icon="trash"
       >Delete bucket</CButton
     >

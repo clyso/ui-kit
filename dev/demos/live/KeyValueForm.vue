@@ -73,7 +73,7 @@
 
     <CButton
       type="submit"
-      variant="primary"
+      variant="solid"
       >Save labels</CButton
     >
   </CForm>
