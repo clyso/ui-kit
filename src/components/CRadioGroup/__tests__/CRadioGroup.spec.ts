@@ -121,3 +121,45 @@ describe('CRadioGroup', () => {
     expect(group.attributes('aria-labelledby')).toBeUndefined();
   });
 });
+
+describe('CRadioGroup readonly', () => {
+  it('keeps the choice of a read-only group, its radios focusable', async () => {
+    const wrapper = mount(CRadioGroup, {
+      props: { modelValue: 'sync', readonly: true, ariaLabel: 'Mode' },
+      slots: {
+        default: () => [
+          h(CRadio, { value: 'sync' }, () => 'Sync'),
+          h(CRadio, { value: 'async' }, () => 'Async'),
+        ],
+      },
+    });
+    const radios = wrapper.findAll<HTMLInputElement>('input');
+
+    radios[1]!.element.click();
+    await nextTick();
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(radios[1]!.attributes('disabled')).toBeUndefined();
+    expect(wrapper.get('[role="radiogroup"]').attributes('aria-readonly')).toBe(
+      'true',
+    );
+  });
+
+  it('keeps a radio read-only on its own', async () => {
+    const wrapper = mount(CRadioGroup, {
+      props: { modelValue: 'sync', ariaLabel: 'Mode' },
+      slots: {
+        default: () => [
+          h(CRadio, { value: 'sync' }, () => 'Sync'),
+          h(CRadio, { value: 'async', readonly: true }, () => 'Async'),
+        ],
+      },
+    });
+    const radios = wrapper.findAll<HTMLInputElement>('input');
+
+    radios[1]!.element.click();
+    await nextTick();
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+  });
+});

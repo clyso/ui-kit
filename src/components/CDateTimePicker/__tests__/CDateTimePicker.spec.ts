@@ -746,3 +746,36 @@ describe('CDateTimePicker', () => {
     expect(model()).toEqual(['2026-09-01T10:00', '2026-09-05T20:00']);
   });
 });
+
+describe('CDateTimePicker readonly and attributes', () => {
+  it('cannot be opened or typed in when readonly, still focusable', async () => {
+    mountPicker({ readonly: true });
+
+    await input().trigger('keydown', { key: 'ArrowDown' });
+    await input().trigger('click');
+
+    expect(panel()).toBeNull();
+    expect(input().attributes('readonly')).toBeDefined();
+    expect(input().attributes('disabled')).toBeUndefined();
+  });
+
+  it('puts id on its first field, named by a label written by hand', () => {
+    wrapper = mount(
+      {
+        render: () => [
+          h('label', { for: 'when' }, 'When'),
+          h(CDateTimePicker, { id: 'when', modelValue: null, class: 'wide' }),
+        ],
+      },
+      { attachTo: document.body },
+    ) as unknown as VueWrapper;
+    const field = wrapper.get<HTMLInputElement>('input');
+
+    expect(field.attributes('id')).toBe('when');
+    expect(field.attributes('aria-label')).toBeUndefined();
+    expect(wrapper.get<HTMLLabelElement>('label').element.control).toBe(
+      field.element,
+    );
+    expect(wrapper.get('.c-dtp').classes()).toContain('wide');
+  });
+});

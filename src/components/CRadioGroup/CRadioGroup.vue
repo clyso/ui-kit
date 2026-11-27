@@ -15,6 +15,9 @@
     /** Every choice in the group is off. */
     disabled?: boolean;
 
+    /** Every choice in the group is shown as it is and focusable, but none can change. */
+    readonly?: boolean;
+
     /**
      * Every choice in red and `aria-invalid`, for a group outside a
      * `CField`. Inside one, the field's `error` does this.
@@ -34,6 +37,7 @@
   const props = withDefaults(defineProps<Props>(), {
     row: false,
     disabled: false,
+    readonly: false,
     invalid: false,
     label: undefined,
     name: undefined,
@@ -42,6 +46,7 @@
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
     disabled: props.disabled,
+    readonly: props.readonly,
   }));
 
   /** The value of the chosen radio, or `null` before one is chosen. */
@@ -69,6 +74,7 @@
       }
     },
     disabled: computed(() => isDisabled.value),
+    readonly: computed(() => isReadonly.value),
     invalid: isInvalid,
     revision,
   });

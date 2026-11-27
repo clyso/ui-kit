@@ -49,6 +49,9 @@
     /** Dimmed and out of the tab order; it keeps its value. */
     disabled?: boolean;
 
+    /** Shown at full strength and focusable, but its value cannot change. */
+    readonly?: boolean;
+
     /**
      * A red fill and `aria-invalid`, for a slider outside a `CField`.
      * Inside one, the field's `error` does this.
@@ -76,6 +79,7 @@
     format: undefined,
     size: 'md',
     disabled: false,
+    readonly: false,
     invalid: false,
     label: undefined,
     startLabel: 'minimum',
@@ -85,6 +89,7 @@
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
     disabled: props.disabled,
+    readonly: props.readonly,
   }));
 
   /**
@@ -302,7 +307,7 @@
   }
 
   function onPointerDown(event: PointerEvent): void {
-    // Read-only (in a read-only form): the thumbs take the focus, not a move.
+    // Read-only (its own `readonly` or its form's): the thumbs take the focus, not a move.
     if (isDisabled.value || isReadonly.value || event.button !== 0) {
       return;
     }

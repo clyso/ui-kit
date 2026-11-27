@@ -95,3 +95,30 @@ describe('CCheckbox', () => {
     expect(input.attributes('aria-describedby')).toBe('audit-note');
   });
 });
+
+describe('CCheckbox readonly', () => {
+  it('refuses a change when readonly, still focusable', async () => {
+    const wrapper = mount(CCheckbox, {
+      props: { modelValue: false, readonly: true },
+      slots: { default: () => 'Versioning' },
+    });
+    const input = wrapper.get<HTMLInputElement>('input');
+
+    input.element.click();
+    await nextTick();
+
+    expect(input.element.checked).toBe(false);
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(input.attributes('aria-readonly')).toBe('true');
+    expect(input.attributes('disabled')).toBeUndefined();
+  });
+});
+
+describe('CCheckbox label', () => {
+  it('shows its label beside the box, which names it', () => {
+    const wrapper = mount(CCheckbox, { props: { label: 'Versioning' } });
+
+    expect(wrapper.text()).toContain('Versioning');
+    expect(wrapper.get('input').attributes('aria-label')).toBeUndefined();
+  });
+});

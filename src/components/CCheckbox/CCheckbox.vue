@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, nextTick, useSlots, type StyleValue } from 'vue';
+  import { controlAttrs } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import { joinIds, useFieldControl } from '../../composables/useField';
   import {
@@ -30,6 +31,9 @@
     /** Dimmed and not tickable; its value stays as it is. */
     disabled?: boolean;
 
+    /** Shown at full strength and focusable, but it cannot be ticked or unticked. */
+    readonly?: boolean;
+
     /**
      * A red box and `aria-invalid`, for a checkbox outside a `CField`.
      * Inside one, the field's `error` does this.
@@ -47,22 +51,15 @@
     value: undefined,
     indeterminate: false,
     disabled: false,
+    readonly: false,
     invalid: false,
     label: undefined,
   });
 
   // The form's disabled and read-only states reach the control here.
-  const { isDisabled: ownDisabled, isReadonly } = useFormState(() => ({
-    disabled: props.disabled,
-  }));
-
-  // Read-only (in a read-only form): the click that would change it is
-  // refused, so the browser keeps the old state; it stays focusable.
-  function refuseInReadonly(event: Event): void {
-    if (isReadonly.value) {
-      event.preventDefault();
-    }
-  }
+  const { isDisabled: ownDisabled, isReadonly: ownReadonly } = useFormState(
+    () => ({ disabled: props.disabled, readonly: props.readonly }),
+  );
 
   /** Ticked or not, outside a group. Inside one, the group holds the list. */
   const model = defineModel<boolean>({ default: false });
@@ -88,14 +85,17 @@
   const isDisabled = computed(
     () => ownDisabled.value || !!group?.disabled.value,
   );
-  const isInvalid = computed(
-    () => props.invalid || !!group?.invalid.value || field.fieldInvalid.value,
+  const isReadonly = computed(
+    () => ownReadonly.value || !!group?.readonly.value,
   );
 
-  function inputAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
-    const { class: _class, style: _style, ...rest } = attrs;
-
-    return rest;
+  // Read-only (its own `readonly`, its group's or its form's): the click
+  // that would change it is refused, so the browser keeps the old state; it
+  // stays focusable.
+  function refuseInReadonly(event: Event): void {
+    if (isReadonly.value) {
+      event.preventDefault();
+    }
   }
 
   // A parent that does not take the new value leaves the model as it was,
@@ -132,7 +132,7 @@
     ]"
   >
     <input
-      v-bind="inputAttrs($attrs)"
+      v-bind="controlAttrs($attrs)"
       :id="
         (group ? undefined : field.fieldId.value) ??
         ($attrs.id as string | undefined)

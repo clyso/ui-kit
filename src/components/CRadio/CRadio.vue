@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, useSlots, watch, type StyleValue } from 'vue';
+  import { controlAttrs } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import {
     RADIO_GROUP_KEY,
@@ -19,27 +20,23 @@
     /** Dimmed and not choosable; the group skips it with the arrow keys. */
     disabled?: boolean;
 
-    /** Accessible name for a radio with no text beside it. */
+    /** Shown at full strength and focusable, but it cannot be chosen. */
+    readonly?: boolean;
+
+    /** The text beside the circle. The default slot takes markup in its place. */
     label?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     disabled: false,
+    readonly: false,
     label: undefined,
   });
 
   // The form's disabled and read-only states reach the control here.
-  const { isDisabled: ownDisabled, isReadonly } = useFormState(() => ({
-    disabled: props.disabled,
-  }));
-
-  // Read-only (in a read-only form): the click that would change it is
-  // refused, so the browser keeps the old state; it stays focusable.
-  function refuseInReadonly(event: Event): void {
-    if (isReadonly.value) {
-      event.preventDefault();
-    }
-  }
+  const { isDisabled: ownDisabled, isReadonly: ownReadonly } = useFormState(
+    () => ({ disabled: props.disabled, readonly: props.readonly }),
+  );
 
   defineSlots<{
     /** The text beside the circle. Clicking it chooses the radio too. */
@@ -55,6 +52,18 @@
   const isDisabled = computed(
     () => ownDisabled.value || !!group?.disabled.value,
   );
+  const isReadonly = computed(
+    () => ownReadonly.value || !!group?.readonly.value,
+  );
+
+  // Read-only (its own `readonly`, its group's or its form's): the click
+  // that would change it is refused, so the browser keeps the old state; it
+  // stays focusable.
+  function refuseInReadonly(event: Event): void {
+    if (isReadonly.value) {
+      event.preventDefault();
+    }
+  }
   const isInvalid = computed(() => !!group?.invalid.value);
 
   const input = ref<HTMLInputElement | null>(null);
@@ -71,12 +80,6 @@
     },
     { flush: 'post' },
   );
-
-  function inputAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
-    const { class: _class, style: _style, ...rest } = attrs;
-
-    return rest;
-  }
 
   function onChange(event: Event): void {
     group?.toggle(props.value, (event.target as HTMLInputElement).checked);
@@ -97,7 +100,7 @@
     ]"
   >
     <input
-      v-bind="inputAttrs($attrs)"
+      v-bind="controlAttrs($attrs)"
       ref="input"
       class="c-radio__input"
       type="radio"

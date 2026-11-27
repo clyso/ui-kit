@@ -295,3 +295,14 @@ describe('CUploadDrop', () => {
     ]);
   });
 });
+
+describe('CUploadDrop readonly', () => {
+  it('takes no dropped file when readonly', () => {
+    const wrapper = mount(CUploadDrop, { props: { readonly: true } });
+
+    drop(wrapper.get('.c-upload-drop').element, [file('a.txt')]);
+
+    expect(wrapper.emitted('select')).toBeUndefined();
+    expect(wrapper.get('input').attributes('disabled')).toBeUndefined();
+  });
+});

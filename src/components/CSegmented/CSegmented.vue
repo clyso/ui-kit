@@ -23,6 +23,9 @@
       /** Every choice is off. */
       disabled?: boolean;
 
+      /** Every choice is shown as it is and focusable, but the choice cannot change. */
+      readonly?: boolean;
+
       /**
        * Accessible name of a control with no field label above it: a view
        * switch in a toolbar. Inside a `CField`, its label names the control.
@@ -36,7 +39,8 @@
       size: 'md',
       block: false,
       disabled: false,
-      label: undefined,
+      readonly: false,
+      ariaLabel: undefined,
       name: undefined,
     },
   );
@@ -44,9 +48,10 @@
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
     disabled: props.disabled,
+    readonly: props.readonly,
   }));
 
-  // Read-only (in a read-only form): the click that would change it is
+  // Read-only (its own `readonly` or its form's): the click that would change it is
   // refused, so the browser keeps the old choice; it stays focusable.
   function refuseInReadonly(event: Event): void {
     if (isReadonly.value) {

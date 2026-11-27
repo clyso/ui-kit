@@ -129,3 +129,18 @@ describe('CSegmented', () => {
     expect(group.attributes('aria-labelledby')).toBeUndefined();
   });
 });
+
+describe('CSegmented readonly', () => {
+  it('keeps its choice when readonly', async () => {
+    const wrapper = mountBar({ readonly: true });
+    const inputs = wrapper.findAll<HTMLInputElement>('input');
+
+    inputs[2]!.element.click();
+    await nextTick();
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(wrapper.get('[role="radiogroup"]').attributes('aria-readonly')).toBe(
+      'true',
+    );
+  });
+});

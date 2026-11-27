@@ -111,3 +111,28 @@ describe('CCheckboxGroup required', () => {
     ).toBeUndefined();
   });
 });
+
+describe('CCheckboxGroup readonly', () => {
+  it('keeps every box in a read-only group as it is', async () => {
+    const wrapper = mount(CCheckboxGroup, {
+      props: { modelValue: ['read'], readonly: true, ariaLabel: 'Rights' },
+      slots: {
+        default: () => [
+          h(CCheckbox, { value: 'read' }, () => 'Read'),
+          h(CCheckbox, { value: 'write' }, () => 'Write'),
+        ],
+      },
+    });
+    const boxes = wrapper.findAll<HTMLInputElement>('input');
+
+    boxes[1]!.element.click();
+    await nextTick();
+
+    expect(boxes[1]!.element.checked).toBe(false);
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(boxes.map((box) => box.attributes('aria-readonly'))).toEqual([
+      'true',
+      'true',
+    ]);
+  });
+});

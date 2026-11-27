@@ -14,6 +14,8 @@ export interface ChoiceGroupContext {
   isChecked: (value: ChoiceValue) => boolean;
   toggle: (value: ChoiceValue, checked: boolean) => void;
   disabled: ComputedRef<boolean>;
+  /** The group's own `readonly`, or its form's: no choice inside can change. */
+  readonly: ComputedRef<boolean>;
   invalid: ComputedRef<boolean>;
   /**
    * Counts the radios chosen. The browser unchecks the old radio itself, and

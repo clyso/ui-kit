@@ -262,3 +262,18 @@ describe('CSlider', () => {
     expect(wrapper.findAll('.c-slider__tick')).toHaveLength(4);
   });
 });
+
+describe('CSlider readonly', () => {
+  it('keeps its value when readonly, the thumb focusable', async () => {
+    const wrapper = mount(CSlider, {
+      props: { modelValue: 5, ariaLabel: 'Size', readonly: true },
+    });
+    const thumb = thumbs(wrapper)[0]!;
+
+    await thumb.trigger('keydown', { key: 'ArrowRight' });
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(thumb.attributes('aria-readonly')).toBe('true');
+    expect(thumb.attributes('disabled')).toBeUndefined();
+  });
+});

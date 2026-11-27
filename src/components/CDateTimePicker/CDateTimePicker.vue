@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useId, watch, watchEffect } from 'vue';
   import { useCloseWhenBusy } from '../CLoading/busy';
-  import { useFieldControl } from '../../composables/useField';
+  import { joinIds, useFieldControl } from '../../composables/useField';
+  import { controlAttrs } from '../../helpers/attrs';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import type {
@@ -101,6 +102,9 @@
       /** Cannot be opened or typed in; the value stays readable. */
       disabled?: boolean;
 
+      /** Shown at full strength and focusable, but cannot be opened or typed in. */
+      readonly?: boolean;
+
       /**
        * A red frame and `aria-invalid`, for a picker outside a `CField`.
        * Inside one, the field's `error` does this.
@@ -137,6 +141,7 @@
       clearable: false,
       size: 'md',
       disabled: false,
+      readonly: false,
       invalid: false,
       invalidText: 'Not a date this field takes.',
       label: undefined,
@@ -147,6 +152,7 @@
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
     disabled: props.disabled,
+    readonly: props.readonly,
   }));
 
   /**
@@ -820,7 +826,7 @@
   }
 
   function open(withKeyboard: boolean, half?: 'start' | 'end'): void {
-    // Read-only (in a read-only form): the value shows, the panel does not.
+    // Read-only (its own `readonly` or its form's): the value shows, the panel does not.
     if (isDisabled.value || isReadonly.value) {
       return;
     }
@@ -1810,7 +1816,8 @@
         <CIcon name="calendar" />
       </span>
       <input
-        :id="fieldId"
+        v-bind="controlAttrs($attrs)"
+        :id="fieldId ?? ($attrs.id as string | undefined)"
         ref="startInput"
         class="c-dtp__half"
         :class="{ 'c-dtp__half--active': isOpen && underlined === 'start' }"
@@ -1928,6 +1935,7 @@
 
     <CInput
       v-else
+      v-bind="controlAttrs($attrs)"
       ref="field"
       :model-value="typed"
       :icon="hasDays ? 'calendar' : 'clock'"
@@ -1937,7 +1945,7 @@
       :label="label"
       :placeholder="placeholderText"
       :clearable="clearable && !inputReadOnly"
-      :readonly="inputReadOnly"
+      :readonly="inputReadOnly || isReadonly"
       autocomplete="off"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"

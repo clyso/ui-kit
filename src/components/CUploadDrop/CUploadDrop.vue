@@ -7,6 +7,7 @@
     useSlots,
     type StyleValue,
   } from 'vue';
+  import { controlAttrs } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import { formatBytes } from '../../helpers/bytes';
   import { joinIds, useFieldControl } from '../../composables/useField';
@@ -63,6 +64,9 @@
     /** Dimmed; takes neither a click nor a drop. */
     disabled?: boolean;
 
+    /** Shown at full strength, but takes neither a click nor a drop. */
+    readonly?: boolean;
+
     /**
      * A red border and `aria-invalid`, for a zone outside a `CField`.
      * Inside one, the field's `error` does this.
@@ -91,6 +95,7 @@
     dropText: undefined,
     meta: undefined,
     disabled: false,
+    readonly: false,
     invalid: false,
     label: undefined,
     rejectMessage: undefined,
@@ -99,8 +104,9 @@
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
     disabled: props.disabled,
+    readonly: props.readonly,
   }));
-  // Read-only (in a read-only form): the zone shows as usual and takes the
+  // Read-only (its own `readonly` or its form's): the zone shows as usual and takes the
   // focus, but takes no file, dropped or picked.
   const isLocked = computed(() => isDisabled.value || isReadonly.value);
 
@@ -446,12 +452,6 @@
     take(Array.from(transfer?.files ?? []));
   }
 
-  function inputAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
-    const { class: _class, style: _style, ...rest } = attrs;
-
-    return rest;
-  }
-
   /** Opens the file chooser, for a button elsewhere that adds files. */
   function open(): void {
     inputRef.value?.click();
@@ -478,7 +478,7 @@
     @drop="onDrop"
   >
     <input
-      v-bind="inputAttrs($attrs)"
+      v-bind="controlAttrs($attrs)"
       :id="field.fieldId.value ?? ($attrs.id as string | undefined)"
       ref="inputRef"
       class="c-upload-drop__input"
