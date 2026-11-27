@@ -172,7 +172,7 @@
     padding: 0 var(--tree-pad-x) 0
       calc(var(--tree-pad-x) + var(--c-tree-level) * var(--tree-indent));
     font-family: var(--font-sans);
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     color: var(--tree-fg);
     cursor: pointer;
     user-select: none;
@@ -299,7 +299,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     font-family: var(--font-mono);
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     font-weight: 400;
     color: var(--tree-meta-fg);
     white-space: nowrap;

@@ -185,7 +185,7 @@
     height: var(--sidebar-item-h);
     padding: 0 var(--sidebar-item-pad);
     font-family: var(--font-sans);
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     font-weight: 400;
     color: var(--sidebar-item-fg);
     text-align: left;
@@ -215,7 +215,7 @@
   .c-sidebar-row__count {
     flex: none;
     min-width: 18px;
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
     color: var(--sidebar-count-fg);

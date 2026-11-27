@@ -228,7 +228,7 @@
   .c-footer__link {
     padding: 0;
     font-family: var(--font-sans);
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     line-height: inherit;
     color: var(--footer-link-fg);
     text-decoration: none;
@@ -249,7 +249,7 @@
   }
 
   .c-footer__meta {
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     color: var(--footer-meta-fg);
   }
 

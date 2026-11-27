@@ -339,7 +339,7 @@
     min-height: var(--palette-foot-h);
     padding: var(--space-2) var(--space-4);
     font-family: var(--font-sans);
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     color: var(--palette-foot-fg);
     border-top: var(--bw-hair) solid var(--palette-sep);
   }

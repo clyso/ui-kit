@@ -51,9 +51,7 @@
   --btn-spinner-touch: 14px;
   --btn-disabled-opacity: 0.4;
 
-  /* ── Field and input: geometry ── */
-  --fld-label-size: var(--fs-xs);
-  --fld-hint-size: var(--fs-2xs);
+  /* ── Field and input: geometry ── (text sizes: the density block) */
   --inp-radius: var(--radius-sm);
   --inp-h-sm: 30px;
   --inp-px-sm: 10px;
@@ -143,7 +141,6 @@
 
   /* ── Breadcrumbs and page header ── */
   --crumbs-gap: var(--space-2);
-  --crumbs-font: var(--fs-sm);
   --crumbs-line: 18px;
   /* The description's line length: a readable measure on a wide screen. */
   --page-desc-max-w: 72ch;
@@ -291,10 +288,7 @@
   --kv-gap: var(--space-2);
   --kv-row-gap: var(--space-2);
   --kv-stack-gap: var(--space-1);
-  --kv-head-size: var(--fs-2xs);
-  --kv-message-size: var(--fs-2xs);
   --kv-message-gap: var(--space-1);
-  --kv-empty-size: var(--fs-sm);
 
   /* ── Tree select ── the filter's match: weight, in every theme. */
 
@@ -375,8 +369,6 @@
   --bool-gap: var(--space-1);
   --bool-icon-sm: var(--ico-sm);
   --bool-icon-md: var(--ico-md);
-  --bool-fs-sm: var(--fs-xs);
-  --bool-fs-md: var(--fs-sm);
 }
 
 /*
@@ -399,6 +391,15 @@
   --text-lg-size: var(--d-text-lg);
   --accordion-row-h: calc(var(--d-row-h) + 8px);
   --tree-row-h: calc(var(--d-row-h) - 4px);
+  --fld-label-size: var(--d-text-sm);
+  --fld-hint-size: var(--d-text-meta);
+  --crumbs-font: var(--d-text-base);
+  --kv-head-size: var(--d-text-meta);
+  --kv-message-size: var(--d-text-meta);
+  --kv-empty-size: var(--d-text-base);
+  /* Yes/no indicator: `sm` as a table row's text, `md` as body text. */
+  --bool-fs-sm: var(--d-text-sm);
+  --bool-fs-md: var(--d-text-base);
 }
 
 /*

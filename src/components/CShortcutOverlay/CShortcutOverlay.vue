@@ -198,7 +198,7 @@
     flex: 1 1 12ch;
     min-width: 0;
     overflow-wrap: anywhere;
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     color: var(--shortcuts-label-fg);
   }
 
@@ -213,7 +213,7 @@
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-4);
     justify-content: space-between;
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     color: var(--shortcuts-note-fg);
   }
 </style>

@@ -338,7 +338,7 @@
     padding: 6px 0;
     overflow-x: auto;
     font-family: var(--font-mono);
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     line-height: 1.75;
     /* Transparent: forced colours draw it, as they drop the shadow. */
     outline: 2px solid transparent;
@@ -399,7 +399,7 @@
   }
 
   .c-diff-view__num > span {
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
   }
 
   .c-diff-view__num--new {
@@ -461,7 +461,7 @@
     margin: 0;
     padding: 2px var(--space-3);
     font-family: var(--font-sans);
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     line-height: 1.75;
     color: var(--diff-fold-fg);
     cursor: pointer;

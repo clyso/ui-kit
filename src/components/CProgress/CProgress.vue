@@ -160,7 +160,7 @@
     align-items: baseline;
     justify-content: space-between;
     margin-bottom: 6px;
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
   }
 
   .c-progress__label {
@@ -172,7 +172,7 @@
   .c-progress__info {
     flex: none;
     margin-inline-start: auto;
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     font-variant-numeric: tabular-nums;
     color: var(--progress-label-fg);
   }

@@ -620,7 +620,7 @@
   .c-search-list__recent-empty {
     padding: var(--space-2) var(--space-3) var(--space-2)
       calc(var(--space-3) + var(--bw-base));
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     color: var(--search-list-meta-fg);
   }
 

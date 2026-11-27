@@ -161,7 +161,7 @@
   .c-accordion-item__title {
     flex: 1;
     min-width: 0;
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     font-weight: 500;
   }
 
@@ -171,7 +171,7 @@
 
   .c-accordion-item__extra {
     flex: none;
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     color: var(--accordion-extra-fg);
   }
 
@@ -192,7 +192,7 @@
   .c-accordion-item__body {
     padding: var(--accordion-body-gap) var(--accordion-pad-x)
       var(--accordion-body-pb);
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     line-height: 1.6;
     color: var(--accordion-body-fg);
   }

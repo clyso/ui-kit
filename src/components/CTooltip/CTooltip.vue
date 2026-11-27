@@ -412,7 +412,7 @@
     max-width: var(--tooltip-max-width);
     padding: 6px 10px;
     font-family: var(--font-sans);
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     line-height: 1.4;

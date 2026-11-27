@@ -232,7 +232,7 @@
     padding: 0;
     margin: 0;
     font-family: var(--font-sans);
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     list-style: none;
   }
 

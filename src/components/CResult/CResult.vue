@@ -262,7 +262,7 @@
   .c-result__meta {
     padding: 6px 10px;
     margin-top: var(--_meta-gap);
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     color: var(--result-muted-fg);
     background: var(--result-meta-bg);
     border: var(--result-meta-frame, none);

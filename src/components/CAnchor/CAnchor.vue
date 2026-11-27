@@ -273,7 +273,7 @@
   /* A rail down the left; the section in view lights its piece of it. */
   .c-anchor {
     font-family: var(--font-sans);
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
   }
 
   .c-anchor__list {

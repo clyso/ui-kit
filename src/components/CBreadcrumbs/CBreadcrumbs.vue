@@ -235,7 +235,7 @@
     height: 22px;
     margin: -2px 0;
     padding: 0 10px 0 8px;
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     color: var(--crumbs-pill-fg);
     background: var(--crumbs-pill-bg);
     border: var(--bw-hair) solid var(--crumbs-pill-border);

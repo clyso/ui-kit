@@ -670,7 +670,7 @@
   }
 
   .c-dropdown__footer {
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     color: var(--dropdown-meta-fg);
     border-top: var(--bw-hair) solid var(--dropdown-sep);
   }
@@ -704,7 +704,7 @@
   }
 
   .c-dropdown__desc {
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     color: var(--dropdown-meta-fg);
   }
 </style>

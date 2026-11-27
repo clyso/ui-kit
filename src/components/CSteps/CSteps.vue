@@ -294,7 +294,7 @@
   }
 
   .c-steps__title {
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     font-weight: 500;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -317,7 +317,7 @@
   }
 
   .c-steps__description {
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     line-height: 1.4;
     text-wrap: pretty;
     color: var(--steps-text-fg);

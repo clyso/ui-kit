@@ -232,7 +232,7 @@
     padding: 0 var(--tabs-pad-x);
     margin: 0;
     font-family: var(--font-sans);
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     white-space: nowrap;
     color: var(--tabs-fg);
     cursor: pointer;
@@ -281,7 +281,7 @@
   .c-tabs__count {
     flex: none;
     min-width: 1ch;
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     font-variant-numeric: tabular-nums;
     color: var(--tabs-count-fg);
   }

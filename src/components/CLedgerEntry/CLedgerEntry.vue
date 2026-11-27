@@ -328,7 +328,7 @@
     display: grid;
     gap: 2px;
     margin: 0;
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     color: var(--c-ledger-meta);
   }
 
@@ -350,7 +350,7 @@
     max-width: 100%;
     padding: 2px var(--space-2);
     overflow-wrap: anywhere;
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     font-weight: 700;
     letter-spacing: var(--tracking-strong);
     text-transform: uppercase;
@@ -373,7 +373,7 @@
   .c-ledger-entry__target {
     margin: var(--space-1) 0 0;
     font-family: var(--font-sans);
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -434,7 +434,7 @@
   .c-ledger-entry__info {
     min-width: 0;
     margin: 0;
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     line-height: 1.4;
     overflow-wrap: anywhere;
   }

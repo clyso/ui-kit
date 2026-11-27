@@ -84,7 +84,7 @@
     max-width: 100%;
     padding: 2px var(--space-2) 2px 3px;
     font-family: var(--font-sans);
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     line-height: 1.4;
     vertical-align: baseline;
     color: var(--persona-fg);

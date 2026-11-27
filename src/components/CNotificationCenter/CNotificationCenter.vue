@@ -701,13 +701,13 @@
 
   .c-notif__row-title {
     overflow-wrap: anywhere;
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     line-height: 1.45;
     color: var(--_title);
   }
 
   .c-notif__meta {
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     line-height: 1.4;
     color: var(--_meta);
   }
@@ -721,7 +721,7 @@
   }
 
   .c-notif__time {
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     color: var(--_meta);
@@ -755,7 +755,7 @@
   }
 
   .c-notif__note {
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     color: var(--notif-meta-fg);
   }
 </style>

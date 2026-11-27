@@ -2949,7 +2949,7 @@
 
   .c-dtp__note {
     padding: 0 4px;
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     font-variant-numeric: tabular-nums;
     color: var(--picker-note-fg);
     white-space: nowrap;
@@ -2964,7 +2964,7 @@
 
   .c-dtp__times-label {
     padding-left: 4px;
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     color: var(--picker-label-fg);
   }
 

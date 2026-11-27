@@ -13,7 +13,7 @@
 
 <style scoped>
   .c-chart-readout__head {
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     opacity: var(--chart-readout-head-opacity);
   }
 </style>

@@ -261,7 +261,7 @@
 
   .c-textarea--mono {
     font-family: var(--font-mono);
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
   }
 
   .c-textarea--invalid,

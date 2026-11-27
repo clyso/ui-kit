@@ -1047,7 +1047,7 @@
   .c-terminal__matches {
     min-width: 0;
     padding: 0 var(--space-2);
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     white-space: nowrap;
     color: var(--term-dim);
   }
@@ -1094,7 +1094,7 @@
     height: 0;
     overflow: hidden;
     font-family: var(--font-mono);
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
   }
 
   @media (forced-colors: active) {

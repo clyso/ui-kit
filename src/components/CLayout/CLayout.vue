@@ -236,7 +236,7 @@
     left: var(--space-2);
     z-index: var(--layout-z-skip);
     padding: var(--space-2) var(--space-3);
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     color: var(--layout-skip-fg);
     background: var(--layout-skip-bg);
     border-radius: var(--radius-sm);

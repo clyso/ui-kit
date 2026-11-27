@@ -323,7 +323,7 @@
 
   .c-dialog__name-code {
     font-family: var(--font-mono);
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     overflow-wrap: anywhere;
     color: var(--dialog-code-fg);
   }

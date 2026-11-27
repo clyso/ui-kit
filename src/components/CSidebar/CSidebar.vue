@@ -554,7 +554,7 @@
     height: var(--sidebar-item-h);
     padding: 0 var(--sidebar-item-pad);
     font-family: var(--font-sans);
-    font-size: var(--fs-sm);
+    font-size: var(--d-text-base);
     color: var(--sidebar-item-fg);
     text-align: left;
     white-space: nowrap;

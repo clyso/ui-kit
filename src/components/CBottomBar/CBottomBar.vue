@@ -247,7 +247,7 @@
   .c-bottom-bar__label {
     max-width: 100%;
     overflow: hidden;
-    font-size: var(--fs-2xs);
+    font-size: var(--d-text-meta);
     line-height: 1;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -197,7 +197,7 @@
     padding: var(--space-3) var(--space-4);
     overflow-x: auto;
     font-family: var(--font-mono);
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     line-height: 1.65;
     tab-size: 2;
     color: var(--codeblock-fg);

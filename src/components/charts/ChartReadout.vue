@@ -106,7 +106,7 @@
     min-width: min(150px, 100%);
     padding: 8px 12px;
     font-family: var(--font-sans);
-    font-size: var(--fs-xs);
+    font-size: var(--d-text-sm);
     line-height: 1.4;
     color: var(--tooltip-fg);
     pointer-events: none;
