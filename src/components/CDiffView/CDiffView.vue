@@ -4,6 +4,7 @@
   import { highlightLines } from '../CCodeBlock/highlight';
   import CResult from '../CResult/CResult.vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CText from '../CText/CText.vue';
   import {
     changesInEnglish,
@@ -36,10 +37,10 @@
     wrap?: boolean;
 
     /** How the count of changes reads in the strip ("3 changes"). */
-    changesLabel?: (count: number) => string;
+    changesText?: (count: number) => string;
 
     /** How a fold reads ("12 unchanged lines"). */
-    foldLabel?: (count: number) => string;
+    foldText?: (count: number) => string;
 
     /** Shown in place of the lines when the two texts are the same. */
     emptyText?: string;
@@ -62,8 +63,8 @@
     title: undefined,
     context: 3,
     wrap: false,
-    changesLabel: changesInEnglish,
-    foldLabel: foldInEnglish,
+    changesText: changesInEnglish,
+    foldText: foldInEnglish,
     emptyText: 'No changes',
     breaksText: 'Only the line breaks differ',
     removedLabel: 'Removed',
@@ -112,9 +113,37 @@
     },
   );
 
-  const rows = computed(() =>
-    foldLines(lines.value, props.context, open.value),
-  );
+  // The lines in runs: a run of lines shown, or a fold with the lines it
+  // hides, which slide open in place when it opens.
+  interface Run {
+    key: string;
+    fold?: { id: number; count: number };
+    lines: DiffLine[];
+  }
+
+  const NOTHING_OPEN: ReadonlySet<number> = new Set();
+
+  const runs = computed<Run[]>(() => {
+    const out: Run[] = [];
+
+    for (const row of foldLines(lines.value, props.context, NOTHING_OPEN)) {
+      const last = out.at(-1);
+
+      if (row.type === 'fold') {
+        out.push({
+          key: `f${row.id}`,
+          fold: { id: row.id, count: row.lines.length },
+          lines: row.lines,
+        });
+      } else if (last && !last.fold) {
+        last.lines.push(row);
+      } else {
+        out.push({ key: `l${row.old}-${row.new}`, lines: [row] });
+      }
+    }
+
+    return out;
+  });
 
   // The fold's button goes as it opens: the focus stays in the diff, and
   // a screen reader hears what came in.
@@ -125,7 +154,7 @@
     // Emptied first: the same words twice would not be announced again.
     announced.value = '';
     await nextTick();
-    announced.value = props.foldLabel(count);
+    announced.value = props.foldText(count);
     body.value?.focus({ preventScroll: true });
   }
 
@@ -158,7 +187,7 @@
       Object.hasOwn(LANGUAGE_NAMES, props.language)
         ? LANGUAGE_NAMES[props.language]
         : '',
-      changes.value ? props.changesLabel(changes.value) : '',
+      changes.value ? props.changesText(changes.value) : '',
     ]
       .filter(Boolean)
       .join(' · '),
@@ -228,60 +257,65 @@
     >
       <div class="c-diff-view__lines c-hl">
         <template
-          v-for="row in rows"
-          :key="row.type === 'fold' ? `f${row.id}` : `${row.old}-${row.new}`"
+          v-for="run in runs"
+          :key="run.key"
         >
           <button
-            v-if="row.type === 'fold'"
+            v-if="run.fold && !open.has(run.fold.id)"
             type="button"
             class="c-diff-view__fold"
-            @click="unfold(row.id, row.lines.length)"
+            @click="unfold(run.fold.id, run.fold.count)"
           >
             <span class="c-diff-view__fold-label">
               <CIcon
                 name="selector"
                 size="sm"
               />
-              {{ foldLabel(row.lines.length) }}
+              {{ foldText(run.fold.count) }}
             </span>
           </button>
 
-          <component
-            :is="TAG[row.kind]"
-            v-else
-            class="c-diff-view__row"
-            :class="`c-diff-view__row--${row.kind}`"
-          >
-            <span
-              class="c-diff-view__num"
-              aria-hidden="true"
-              ><span>{{ row.old }}</span></span
-            >
-            <span
-              class="c-diff-view__num c-diff-view__num--new"
-              aria-hidden="true"
-              ><span>{{ row.new }}</span></span
-            >
-            <span
-              class="c-diff-view__sym"
-              aria-hidden="true"
-              >{{ SYMBOL[row.kind] }}</span
-            >
-            <span
-              v-if="row.kind !== 'same'"
-              class="c-diff-view__sr"
-              >{{ row.kind === 'add' ? addedLabel : removedLabel }}:
-            </span>
-            <span class="c-diff-view__code"
-              ><span
-                class="c-diff-view__mark"
-                aria-hidden="true"
-                >{{ MARK[row.kind] }}</span
-              ><!-- eslint-disable-next-line vue/no-v-html --><span
-                v-html="html(row)"
-              ></span
-            ></span>
-          </component>
+          <CCollapseTransition :show="!run.fold || open.has(run.fold.id)">
+            <div class="c-diff-view__run">
+              <component
+                :is="TAG[row.kind]"
+                v-for="row in run.lines"
+                :key="`${row.old}-${row.new}`"
+                class="c-diff-view__row"
+                :class="`c-diff-view__row--${row.kind}`"
+              >
+                <span
+                  class="c-diff-view__num"
+                  aria-hidden="true"
+                  ><span>{{ row.old }}</span></span
+                >
+                <span
+                  class="c-diff-view__num c-diff-view__num--new"
+                  aria-hidden="true"
+                  ><span>{{ row.new }}</span></span
+                >
+                <span
+                  class="c-diff-view__sym"
+                  aria-hidden="true"
+                  >{{ SYMBOL[row.kind] }}</span
+                >
+                <span
+                  v-if="row.kind !== 'same'"
+                  class="c-diff-view__sr"
+                  >{{ row.kind === 'add' ? addedLabel : removedLabel }}:
+                </span>
+                <span class="c-diff-view__code"
+                  ><span
+                    class="c-diff-view__mark"
+                    aria-hidden="true"
+                    >{{ MARK[row.kind] }}</span
+                  ><!-- eslint-disable-next-line vue/no-v-html --><span
+                    v-html="html(row)"
+                  ></span
+                ></span>
+              </component>
+            </div>
+          </CCollapseTransition>
         </template>
       </div>
     </div>
@@ -359,6 +393,10 @@
 
   .c-diff-view__body--wrap .c-diff-view__lines {
     width: auto;
+  }
+
+  .c-diff-view__run {
+    display: grid;
   }
 
   .c-diff-view__row {

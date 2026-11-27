@@ -47,7 +47,7 @@ describe('CDiffView', () => {
       props: {
         before: long,
         after: long.replace('k11: 11', 'k11: 12'),
-        foldLabel: (n: number) => `${n} hidden`,
+        foldText: (n: number) => `${n} hidden`,
       },
     });
 
