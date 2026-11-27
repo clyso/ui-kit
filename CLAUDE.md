@@ -1,8 +1,10 @@
 # CLAUDE.md
 
 **Read `DEVELOPMENT.md` first.** It holds the pipeline for a component, the
-definition of done, the status table and the pitfalls. This file is only what
-you are most likely to get wrong.
+definition of done and the pitfalls. Where each component stands is in
+the status notes, the design system's open questions in the design-system notes: look
+things up there, they are not read whole. This file is only what you are most
+likely to get wrong.
 
 ## Where you are
 
@@ -53,8 +55,8 @@ the open questions — and wait. Do not edit files to "get started".
   is how a consuming project's Claude learns the API.
 - **`yarn docs:components`** after any API change. `yarn lint` fails while the
   index is stale; nothing regenerates it for you.
-- **The status table in `DEVELOPMENT.md` §5** is updated when a component lands,
-  and design-system questions go to §6 — never into a code comment.
+- **The status table in the status notes** is updated when a component lands, and
+  design-system questions go to the design-system notes — never into a code comment.
 
 ## Reuse, never copy
 
