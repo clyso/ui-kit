@@ -72,17 +72,14 @@
   --inp-affix-icon: var(--ico-sm);
   --inp-step-w: var(--inp-affix-min);
 
-  /* Checkbox, radio, switch. Sizes follow the density. */
-  --choice-size: var(--d-check-size);
+  /* Checkbox, radio, switch. Sizes follow the density (the density block
+     below). */
   --choice-border-width: 1.5px;
   --choice-radius: 2px;
   --choice-mark-size: 10px;
   --choice-dot-size: 8px;
   --choice-gap: 8px;
   --choice-row-gap: 18px;
-  --switch-w: var(--d-toggle-w);
-  --switch-h: var(--d-toggle-h);
-  --switch-thumb: var(--d-toggle-thumb);
   --switch-gap: 10px;
   --inp-step-w-touch: var(--inp-affix-min-touch);
   --inp-textarea-min-h: 80px;
@@ -188,8 +185,7 @@
   --kbd-symbol-font: system-ui, -apple-system, 'Segoe UI Symbol', sans-serif;
   --kbd-symbol-size: 1.15em;
 
-  /* ── Log viewer ── */
-  --log-size: var(--d-text-meta);
+  /* ── Log viewer ── (its text size: the density block below) */
   --log-row-h: calc(1.7em + 4px);
 
   --popover-pad: 12px;
@@ -381,6 +377,28 @@
   --bool-icon-md: var(--ico-md);
   --bool-fs-sm: var(--fs-xs);
   --bool-fs-md: var(--fs-sm);
+}
+
+/*
+ * What follows the density, declared on every density scope too: a custom
+ * property resolves where it is declared, so a value set on :root alone
+ * would carry the page's density into a part of the page a CConfigProvider
+ * gives another one.
+ */
+:root,
+[data-density] {
+  --choice-size: var(--d-check-size);
+  --switch-w: var(--d-toggle-w);
+  --switch-h: var(--d-toggle-h);
+  --switch-thumb: var(--d-toggle-thumb);
+  --log-size: var(--d-text-meta);
+  --text-2xs-size: var(--d-tag-fs);
+  --text-xs-size: var(--d-text-meta);
+  --text-sm-size: var(--d-text-sm);
+  --text-md-size: var(--d-text-base);
+  --text-lg-size: var(--d-text-lg);
+  --accordion-row-h: calc(var(--d-row-h) + 8px);
+  --tree-row-h: calc(var(--d-row-h) - 4px);
 }
 
 /*
@@ -794,11 +812,7 @@
   /* No --text-fg here: a CText takes its colour from where it stands (a
      page, a modal's body, an alert), unless a component sets --text-fg. */
   --text-font: var(--font-sans);
-  --text-2xs-size: var(--d-tag-fs);
-  --text-xs-size: var(--d-text-meta);
-  --text-sm-size: var(--d-text-sm);
-  --text-md-size: var(--d-text-base);
-  --text-lg-size: var(--d-text-lg);
+  /* The sizes: the density block. */
   --text-strong-fg: var(--fg-1);
   --text-muted-fg: var(--fg-3);
   --text-strong-weight: 600;
@@ -988,7 +1002,6 @@
   --accordion-radius: var(--radius-sm);
   /* The header row; its hover fill runs from frame to frame. */
   --accordion-pad-x: 16px;
-  --accordion-row-h: calc(var(--d-row-h) + 8px);
   --accordion-body-gap: 8px;
   --accordion-body-pb: 16px;
   --accordion-hover-bg: var(--hover-overlay);
@@ -1001,8 +1014,7 @@
   --accordion-open-fg: initial;
   --accordion-disabled-opacity: initial;
   --accordion-disabled-fg: var(--fg-disabled);
-  /* Tree: rows as the sidebar's, 16px in per level. */
-  --tree-row-h: calc(var(--d-row-h) - 4px);
+  /* Tree: rows as the sidebar's (the density block), 16px in per level. */
   --tree-indent: 16px;
   --tree-pad-x: 8px;
   --tree-gap: 6px;
