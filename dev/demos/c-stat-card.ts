@@ -10,7 +10,7 @@ import type { ComponentDemo } from '../types';
 export const cStatCardDemo: ComponentDemo = {
   name: 'CStatCard',
   summary:
-    'One number that matters, in a card: a dashboard’s headline figure. Give it a `label`, a `value` (grouped and rounded to `precision`) and its `unit`; `delta` with `trend` and `sentiment` says how it moved, `footnote` against what. `type` colours a state worth looking at, `to` makes the card a link, `loading` waits for the number. One number a card: a second number is a second card.',
+    'One number that matters, in a card: a dashboard’s headline figure. Give it a `label`, a `value` (grouped and rounded to `precision`) and its `unit`; `delta` with `trend` and `sentiment` says how it moved, `note` against what. `color` colours a state worth looking at, `to` makes the card a link, `loading` waits for the number. One number a card: a second number is a second card.',
   component: CStatCard,
   playgroundProps: {
     label: 'Replication lag',
@@ -26,14 +26,14 @@ export const cStatCardDemo: ComponentDemo = {
     {
       title: 'A row of numbers',
       description:
-        'A row of cards. `value` is grouped and rounded to `precision`. `trend` sets the arrow, `sentiment` whether the move is good: lag falling is down and good, failures rising up and bad. Set `type` only when the number is a state worth looking at. With `to` the card is a link.',
+        'A row of cards. `value` is grouped and rounded to `precision`. `trend` sets the arrow, `sentiment` whether the move is good: lag falling is down and good, failures rising up and bad. Set `color` only when the number is a state worth looking at. With `to` the card is a link.',
       items: [],
       live: { component: StatRow, source: statRowSource },
     },
     {
       title: 'With a trend line',
       description:
-        'The `#chart` slot puts a `CSparkline` under the number: how it got there, at a glance. The line takes the card’s `type`; a `type` on the sparkline itself overrides it (Error rate). `area` fills under the line; a `null` in `data` breaks it. A `sm` card shows no line.',
+        'The `#chart` slot puts a `CSparkline` under the number: how it got there, at a glance. The line takes the card’s `color`; a `color` on the sparkline itself overrides it (Error rate). `area` fills under the line; a `null` in `data` breaks it. A `sm` card shows no line.',
       items: [],
       live: { component: StatTrend, source: statTrendSource },
     },

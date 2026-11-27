@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, useSlots } from 'vue';
   import { hasContent } from '../../helpers/slots';
-  import type { StatusType } from '../../types/tag';
+  import type { Color } from '../../types/color';
 
   interface Props {
     /** The count. Left out, or 0 without `showZero`, no badge shows. */
@@ -18,7 +18,7 @@
      * needs attention. `neutral` for a count with no urgency, such as
      * items selected.
      */
-    type?: StatusType;
+    color?: Color;
 
     /** Shows the badge at 0, for a count whose zero is news. */
     showZero?: boolean;
@@ -28,7 +28,7 @@
     value: undefined,
     max: 99,
     dot: false,
-    type: 'error',
+    color: 'error',
     showZero: false,
   });
 
@@ -70,7 +70,7 @@
     <span
       v-if="shows"
       class="c-badge__mark"
-      :class="[`c-badge__mark--${type}`, { 'c-badge__mark--dot': dot }]"
+      :class="[`c-badge__mark--${color}`, { 'c-badge__mark--dot': dot }]"
       aria-hidden="true"
       >{{ dot ? '' : text }}</span
     >
@@ -151,8 +151,8 @@
     --_bg: var(--badge-neutral-bg);
   }
 
-  .c-badge__mark--brand {
-    --_bg: var(--badge-brand-bg);
-    --_fg: var(--badge-brand-fg);
+  .c-badge__mark--primary {
+    --_bg: var(--badge-primary-bg);
+    --_fg: var(--badge-primary-fg);
   }
 </style>

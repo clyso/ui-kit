@@ -133,7 +133,7 @@
                     <span class="ov__label">{{ displayName(item.name) }}</span>
                     <CBadge
                       v-if="item.toReview"
-                      :type="item.isNew ? 'error' : 'warning'"
+                      :color="item.isNew ? 'error' : 'warning'"
                       dot
                       title="Not reviewed yet"
                     />

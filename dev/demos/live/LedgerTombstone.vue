@@ -7,7 +7,7 @@
   <CCard class="ledger-tombstone">
     <template #title>
       mcb-archive-2024-q3
-      <CTag type="error">Deleted</CTag>
+      <CTag color="error">Deleted</CTag>
     </template>
     <CText
       class="ledger-tombstone__lead"

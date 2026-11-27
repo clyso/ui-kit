@@ -14,7 +14,7 @@ const COPY = {
 export const cGreetingBannerDemo: ComponentDemo = {
   name: 'CGreetingBanner',
   summary:
-    'The greeting at the top of a dashboard: one per dashboard, never stacked or under the page header. `title` greets, `eyebrow` above it gives the date, `subtitle` one useful status line; `color` picks the art.',
+    'The greeting at the top of a dashboard: one per dashboard, never stacked or under the page header. `title` greets, `eyebrow` above it gives the date, `description` one useful status line; `color` picks the art.',
   component: CGreetingBanner,
   playgroundStyle: 'width: 100%',
   playgroundProps: { ...COPY, color: 'green' },

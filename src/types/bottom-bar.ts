@@ -32,7 +32,7 @@ export interface BottomBarItem {
    * The count's colour: `accent` for news (new replies), `warning` for what
    * waits on the reader (approvals). `accent` by default.
    */
-  countTone?: 'accent' | 'warning';
+  countColor?: 'primary' | 'warning';
   /**
    * What the count means, read out after the label ("2 new replies"). Left
    * out, the number alone is read.

@@ -6,19 +6,19 @@
   <div class="avatar-status">
     <CBadge
       dot
-      type="success"
+      color="success"
     >
       <CAvatar name="Camila Ortega, online" />
     </CBadge>
     <CBadge
       dot
-      type="warning"
+      color="warning"
     >
       <CAvatar name="Tobias Weber, away" />
     </CBadge>
     <CBadge
       dot
-      type="neutral"
+      color="neutral"
     >
       <CAvatar name="Lena Ho, offline" />
     </CBadge>

@@ -31,7 +31,7 @@
      * Colours the icon. `neutral` for empty and no results, `error` for
      * something that failed, `info`, `warning` and `success` for the rest.
      */
-    type?: 'neutral' | 'info' | 'error' | 'warning' | 'success';
+    color?: 'neutral' | 'info' | 'error' | 'warning' | 'success';
 
     /** The icon over the title. Left out, the type's own: none for `neutral`. */
     icon?: IconName;
@@ -53,7 +53,7 @@
     title: undefined,
     description: undefined,
     size: 'md',
-    type: 'neutral',
+    color: 'neutral',
     icon: undefined,
     illustration: undefined,
     meta: undefined,
@@ -81,7 +81,7 @@
     hasContent(slots[name]?.());
 
   // `neutral` has no icon of its own.
-  const TYPE_ICONS: Partial<Record<NonNullable<Props['type']>, IconName>> =
+  const TYPE_ICONS: Partial<Record<NonNullable<Props['color']>, IconName>> =
     STATUS_ICONS;
 
   // The buttons in `#actions` take the result's size: `md` on a page.
@@ -91,7 +91,7 @@
   const TITLE_LEVELS = { xs: 6, sm: 4, md: 3, lg: 1 } as const;
   const TEXT_SIZES = { xs: 'sm', sm: 'md', md: 'md', lg: 'lg' } as const;
 
-  const shownIcon = computed(() => props.icon ?? TYPE_ICONS[props.type]);
+  const shownIcon = computed(() => props.icon ?? TYPE_ICONS[props.color]);
 
   const ILLUSTRATIONS = {
     empty: { light: emptyLight, dark: emptyDark },
@@ -106,7 +106,7 @@
 <template>
   <div
     class="c-result"
-    :class="[`c-result--${size}`, `c-result--${type}`]"
+    :class="[`c-result--${size}`, `c-result--${color}`]"
   >
     <!-- Both pictures are drawn and the theme shows one: the theme can be
          set on any element above, which no media query can see. -->

@@ -22,12 +22,12 @@
     >
       <CAlert
         v-if="state === 'read'"
-        type="success"
+        color="success"
         title="Usage read: 42 buckets, 18.4 TB in the last 7 days."
       />
       <CAlert
         v-else
-        type="error"
+        color="error"
         title="The usage could not be read: the cluster did not answer in 30 s."
       >
         <template #actions>

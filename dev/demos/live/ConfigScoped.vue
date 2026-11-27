@@ -35,7 +35,7 @@
     >
       <div class="config-scoped__head">
         <CTag
-          type="success"
+          color="success"
           dot
           >Healthy</CTag
         >

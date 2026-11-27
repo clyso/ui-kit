@@ -16,7 +16,7 @@
     >
       ceph-prod-fra
       <CTag
-        type="success"
+        color="success"
         dot
         >Healthy</CTag
       >
@@ -34,7 +34,7 @@
           >{{ cluster.name }}</CText
         >
         <CTag
-          :type="cluster.type"
+          :color="cluster.type"
           dot
           >{{ cluster.state }}</CTag
         >

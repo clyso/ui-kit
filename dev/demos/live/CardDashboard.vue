@@ -25,7 +25,7 @@
     >
       <template #extra>
         <CTag
-          type="success"
+          color="success"
           dot
           >Healthy</CTag
         >

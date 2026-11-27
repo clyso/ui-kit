@@ -35,7 +35,7 @@
   <div class="config-scene">
     <CAlert
       v-if="onRoot"
-      type="info"
+      color="info"
       title="target root sets the whole page"
       >The provider has no element of its own and its theme and density go on
       &lt;html&gt;, so the whole playground takes them. Back to self to return

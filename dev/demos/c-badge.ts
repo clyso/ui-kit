@@ -27,7 +27,7 @@ export const cBadgeDemo: ComponentDemo = {
     {
       title: 'Types',
       description:
-        '`type` takes the tag’s names. `error`, the default, for what needs attention; `neutral` for a count with no urgency.',
+        '`color` takes the tag’s names. `error`, the default, for what needs attention; `neutral` for a count with no urgency.',
       items: [],
       live: { component: BadgeTypes, source: badgeTypesSource },
     },

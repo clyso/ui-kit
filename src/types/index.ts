@@ -1,4 +1,4 @@
-export * from './alert';
+export * from './color';
 export * from './anchor';
 export * from './bottom-bar';
 export * from './breadcrumbs';

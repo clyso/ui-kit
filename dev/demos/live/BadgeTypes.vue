@@ -6,42 +6,42 @@
   <div class="badge-types">
     <CBadge
       :value="12"
-      type="neutral"
+      color="neutral"
     >
       <CButton variant="secondary">Selected</CButton>
     </CBadge>
 
     <CBadge
       :value="8"
-      type="success"
+      color="success"
     >
       <CButton variant="secondary">Healthy</CButton>
     </CBadge>
 
     <CBadge
       :value="4"
-      type="warning"
+      color="warning"
     >
       <CButton variant="secondary">Degraded</CButton>
     </CBadge>
 
     <CBadge
       :value="2"
-      type="error"
+      color="error"
     >
       <CButton variant="secondary">Offline</CButton>
     </CBadge>
 
     <CBadge
       :value="6"
-      type="info"
+      color="info"
     >
       <CButton variant="secondary">Syncing</CButton>
     </CBadge>
 
     <CBadge
       :value="5"
-      type="brand"
+      color="primary"
     >
       <CButton variant="secondary">Queued</CButton>
     </CBadge>

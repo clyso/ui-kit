@@ -12,14 +12,14 @@ export const cSparklineDemo: ComponentDemo = {
   component: CSparkline,
   playgroundProps: {
     data: [3, 4, 3.5, 5, 6, 5.5, 7, 6.5, 8],
-    type: 'success',
+    color: 'success',
   },
   playgroundStyle: 'width: 220px',
   examples: [
     {
       title: 'In a stat card',
       description:
-        'Put it in a `CStatCard`’s `#chart`, which sizes it (a `sm` card shows none) and colours it by the card’s `type`: set that by what the trend means, not its direction. `area` fills under the line; keep it for the one headline number. `min` and `max` fix the scale (0 to 12 workers); a `null` reading breaks the line. Screen readers skip the line, so the card’s `delta` says what it means.',
+        'Put it in a `CStatCard`’s `#chart`, which sizes it (a `sm` card shows none) and colours it by the card’s `color`: set that by what the trend means, not its direction. `area` fills under the line; keep it for the one headline number. `min` and `max` fix the scale (0 to 12 workers); a `null` reading breaks the line. Screen readers skip the line, so the card’s `delta` says what it means.',
       items: [],
       live: { component: SparkCards, source: sparkCardsSource },
     },

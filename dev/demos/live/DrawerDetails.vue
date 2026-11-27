@@ -43,7 +43,7 @@
       </template>
       <template #cell-status="{ row }">
         <CTag
-          :type="STATUS_TAGS[row.status].type"
+          :color="STATUS_TAGS[row.status].color"
           dot
           >{{ STATUS_TAGS[row.status].label }}</CTag
         >
@@ -59,7 +59,7 @@
         {{ current?.name }}
         <CTag
           v-if="current"
-          :type="STATUS_TAGS[current.status].type"
+          :color="STATUS_TAGS[current.status].color"
           dot
           >{{ STATUS_TAGS[current.status].label }}</CTag
         >

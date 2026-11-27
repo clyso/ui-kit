@@ -17,7 +17,7 @@ export interface TabItem {
    * grey number, shown only above zero. `true` is amber (alerts to look
    * at); `'error'` red (unread, as the notification center's).
    */
-  alert?: boolean | 'error';
+  countColor?: 'warning' | 'error';
 
   /** Shown but not chosen; the arrow keys pass over it. */
   disabled?: boolean;

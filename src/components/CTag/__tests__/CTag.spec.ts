@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
-import { STATUS_TYPES } from '../../../types/tag';
+import { COLORS } from '../../../types/color';
 import CTag from '../CTag.vue';
 
 describe('CTag', () => {
@@ -11,10 +11,10 @@ describe('CTag', () => {
     expect(wrapper.text()).toBe('Paused');
   });
 
-  it.each(STATUS_TYPES)('renders type %s', (type) => {
-    const wrapper = mount(CTag, { props: { type } });
+  it.each(COLORS)('renders color %s', (color) => {
+    const wrapper = mount(CTag, { props: { color } });
 
-    expect(wrapper.classes()).toContain(`c-tag--${type}`);
+    expect(wrapper.classes()).toContain(`c-tag--${color}`);
   });
 
   it('draws a dot only when asked, hidden from screen readers', async () => {

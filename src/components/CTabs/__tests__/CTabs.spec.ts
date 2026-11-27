@@ -8,7 +8,7 @@ const TABS: TabItem[] = [
   { key: 'servers', label: 'Servers', count: 48 },
   { key: 'archive', label: 'Archive', disabled: true },
   { key: 'drives', label: 'Drives', count: null },
-  { key: 'alerts', label: 'Alerts', count: 3, alert: true },
+  { key: 'alerts', label: 'Alerts', count: 3, countColor: 'warning' },
 ];
 
 let wrapper: VueWrapper | undefined;

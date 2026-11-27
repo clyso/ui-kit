@@ -18,7 +18,7 @@ afterEach(() => {
 describe('CToast', () => {
   it('closes after 8 s, and waits while pointed at', async () => {
     const wrapper = mount(CToast, {
-      props: { type: 'success', title: 'Bucket deleted' },
+      props: { color: 'success', title: 'Bucket deleted' },
     });
 
     vi.advanceTimersByTime(4000);
@@ -33,7 +33,7 @@ describe('CToast', () => {
 
   it('stays paused while focus is inside, whatever the pointer does', async () => {
     const wrapper = mount(CToast, {
-      props: { type: 'success', title: 'Saved' },
+      props: { color: 'success', title: 'Saved' },
       attachTo: document.body,
     });
 
@@ -47,9 +47,9 @@ describe('CToast', () => {
 
   it('keeps an error, one with actions and a working one', () => {
     const cases = [
-      { type: 'error', title: 'Failed' },
-      { type: 'info', title: 'Quota', actions: [{ label: 'Raise' }] },
-      { type: 'info', title: 'Saving', loading: true },
+      { color: 'error', title: 'Failed' },
+      { color: 'info', title: 'Quota', actions: [{ label: 'Raise' }] },
+      { color: 'info', title: 'Saving', loading: true },
     ] satisfies Record<string, unknown>[];
 
     for (const props of cases) {
@@ -63,7 +63,7 @@ describe('CToast', () => {
 
   it('draws the work’s progress along its foot, and keeps it open', () => {
     const wrapper = mount(CToast, {
-      props: { type: 'info', title: 'Uploading', progress: 30 },
+      props: { color: 'info', title: 'Uploading', percentage: 30 },
     });
 
     vi.advanceTimersByTime(60000);
@@ -78,7 +78,7 @@ describe('CToast', () => {
 
   it('draws its time left as a bar a screen reader skips', () => {
     const wrapper = mount(CToast, {
-      props: { type: 'success', title: 'Saved' },
+      props: { color: 'success', title: 'Saved' },
     });
 
     expect(
@@ -90,12 +90,12 @@ describe('CToast', () => {
 
   it('announces an error as an alert; the stack reads out the rest', () => {
     expect(
-      mount(CToast, { props: { type: 'error', title: 'x' } }).attributes(
+      mount(CToast, { props: { color: 'error', title: 'x' } }).attributes(
         'role',
       ),
     ).toBe('alert');
     expect(
-      mount(CToast, { props: { type: 'success', title: 'x' } }).attributes(
+      mount(CToast, { props: { color: 'success', title: 'x' } }).attributes(
         'role',
       ),
     ).toBeUndefined();
@@ -105,7 +105,7 @@ describe('CToast', () => {
     const retry = vi.fn();
     const wrapper = mount(CToast, {
       props: {
-        type: 'error',
+        color: 'error',
         title: 'Failed',
         actions: [{ label: 'Dismiss' }, { label: 'Retry', onClick: retry }],
       },
@@ -158,7 +158,7 @@ describe('useToast', () => {
 
   it('starts its time again when changed', async () => {
     const wrapper = mount(CToast, {
-      props: { type: 'info', title: 'Uploading 3 of 10' },
+      props: { color: 'info', title: 'Uploading 3 of 10' },
     });
 
     vi.advanceTimersByTime(7000);
@@ -173,17 +173,17 @@ describe('useToast', () => {
 
     expect(toasts[0]?.loading).toBe(true);
 
-    saving.update({ type: 'success', title: 'Saved' });
+    saving.update({ color: 'success', title: 'Saved' });
     expect(toasts[0]).toMatchObject({
-      type: 'success',
+      color: 'success',
       title: 'Saved',
       loading: false,
     });
 
     const uploading = toast.loading({ title: 'Uploading', progress: 40 });
 
-    uploading.update({ type: 'success', title: 'Uploaded' });
-    expect(toasts[0]?.progress).toBeUndefined();
+    uploading.update({ color: 'success', title: 'Uploaded' });
+    expect(toasts[0]?.percentage).toBeUndefined();
 
     saving.close();
     uploading.close();
@@ -208,10 +208,10 @@ describe('useToast', () => {
         props: { title: 'Version 2.4 is out', ...props },
       }).findComponent<typeof CIcon>('.c-toast__icon');
 
-    expect(icon({ type: 'primary' }).props('name')).toBe('bell');
-    expect(icon({ type: 'primary', icon: 'star' }).props('name')).toBe('star');
-    expect(icon({ type: 'primary', icon: false }).exists()).toBe(false);
-    expect(icon({ type: 'error' }).props('name')).toBe('x-circle');
+    expect(icon({ color: 'primary' }).props('name')).toBe('bell');
+    expect(icon({ color: 'primary', icon: 'star' }).props('name')).toBe('star');
+    expect(icon({ color: 'primary', icon: false }).exists()).toBe(false);
+    expect(icon({ color: 'error' }).props('name')).toBe('x-circle');
   });
 
   it('shows a message with the same key once, afresh', () => {
@@ -249,7 +249,7 @@ describe('useToast', () => {
 
   it('reads a warning out at once, as an error', () => {
     const warning = mount(CToast, {
-      props: { type: 'warning', title: 'Quota at 90%' },
+      props: { color: 'warning', title: 'Quota at 90%' },
     });
 
     expect(warning.attributes('role')).toBe('alert');

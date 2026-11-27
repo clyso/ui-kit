@@ -17,7 +17,7 @@
       >
         <CBadge
           dot
-          :type="host.online ? 'success' : 'error'"
+          :color="host.online ? 'success' : 'error'"
         />
         {{ host.name }}
         <CText

@@ -5,21 +5,21 @@
 <template>
   <div class="alert-stack">
     <CAlert
-      type="neutral"
+      color="neutral"
       title="Replication paused by Anna Becker"
     >
       It resumes when she turns it back on.
     </CAlert>
 
     <CAlert
-      type="primary"
+      color="primary"
       title="Version 2.4 is out"
     >
       Replication now resumes where it stopped after a restart.
     </CAlert>
 
     <CAlert
-      type="info"
+      color="info"
       title="Read-only mode"
     >
       You are looking at a snapshot from 14:02. Live updates resume when you
@@ -27,21 +27,21 @@
     </CAlert>
 
     <CAlert
-      type="success"
+      color="success"
       title="Migration complete"
     >
       <b>Photos</b> moved to Stockholm in 14 minutes: 412 GB, no errors.
     </CAlert>
 
     <CAlert
-      type="warning"
+      color="warning"
       title="Disk space is running low"
     >
       <b>Production</b> is 86% full and will fill up in about 9 days.
     </CAlert>
 
     <CAlert
-      type="error"
+      color="error"
       title="Upgrade failed on Staging"
     >
       Step 3 of 6 timed out after 10 minutes. The cluster runs the old version

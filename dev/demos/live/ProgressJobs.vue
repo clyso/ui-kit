@@ -20,7 +20,7 @@
     <CProgress
       label="Quota of Videos"
       :percentage="91"
-      type="warning"
+      color="warning"
     >
       <template #info>910 / 1,000 GB</template>
     </CProgress>

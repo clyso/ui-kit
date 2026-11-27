@@ -362,7 +362,7 @@
           #status
         >
           <CTag
-            :type="menuItem?.isNew ? 'error' : 'warning'"
+            :color="menuItem?.isNew ? 'error' : 'warning'"
             dot
             >To review</CTag
           >

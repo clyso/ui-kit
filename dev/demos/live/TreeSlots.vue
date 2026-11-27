@@ -11,7 +11,7 @@
   // A bucket's state and totals, kept in `data` and read by the slots.
   interface BucketInfo {
     status: string;
-    type: StatusType;
+    color: Color;
     objects: string;
   }
 
@@ -21,7 +21,7 @@
       label: 'photos-frankfurt',
       data: {
         status: 'Replicating',
-        type: 'info',
+        color: 'info',
         objects: '1.2 M obj',
       } satisfies BucketInfo,
       children: [
@@ -56,7 +56,7 @@
       label: 'backups-stockholm',
       data: {
         status: 'Healthy',
-        type: 'success',
+        color: 'success',
         objects: '412 K obj',
       } satisfies BucketInfo,
       children: [
@@ -79,7 +79,7 @@
       label: 'logs-oslo',
       data: {
         status: 'Quota 95%',
-        type: 'warning',
+        color: 'warning',
         objects: '8.4 M obj',
       } satisfies BucketInfo,
       children: [
@@ -130,7 +130,7 @@
           <CTag
             v-if="info(node)"
             class="tree-slots__tag"
-            :type="info(node)?.type"
+            :color="info(node)?.color"
             dot
             >{{ info(node)?.status }}</CTag
           >

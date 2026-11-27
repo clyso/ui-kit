@@ -33,7 +33,7 @@
           label="Objects replicated"
           :value="847"
           unit="TiB"
-          type="success"
+          color="success"
           delta="12.4 TiB"
           trend="up"
           sentiment="good"
@@ -50,7 +50,7 @@
           :value="18.2"
           :precision="1"
           unit="k"
-          type="warning"
+          color="warning"
           delta="4.1 k"
           trend="up"
           sentiment="bad"
@@ -92,7 +92,7 @@
           <template #chart>
             <CSparkline
               :data="errors"
-              type="error"
+              color="error"
             />
           </template>
         </CStatCard>
@@ -105,7 +105,7 @@
       :value="12.4"
       :precision="1"
       unit="TiB"
-      type="success"
+      color="success"
       size="lg"
       delta="3.2 TiB"
       trend="up"

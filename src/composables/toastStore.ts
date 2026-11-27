@@ -1,9 +1,9 @@
 import { shallowReactive } from 'vue';
-import type { ToastOptions, ToastType } from '../types/toast';
+import type { ToastColor, ToastOptions } from '../types/toast';
 
 export interface ToastEntry extends ToastOptions {
   id: number;
-  type: ToastType;
+  color: ToastColor;
   /** Working: a spinner in place of the icon, and no timer. */
   loading: boolean;
 }
@@ -17,7 +17,7 @@ export const DEFAULT_TOAST_DURATION = 8000;
  * an error, one with actions, one still working or with progress stays.
  */
 export function toastLifetime(toast: {
-  type?: ToastType;
+  color?: ToastColor;
   loading?: boolean;
   progress?: number;
   duration?: number;
@@ -31,7 +31,7 @@ export function toastLifetime(toast: {
     return Math.max(0, toast.duration);
   }
 
-  return toast.type === 'error' || toast.actions?.length
+  return toast.color === 'error' || toast.actions?.length
     ? 0
     : DEFAULT_TOAST_DURATION;
 }

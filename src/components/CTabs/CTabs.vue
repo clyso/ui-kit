@@ -139,9 +139,9 @@
           >
         </span>
         <CBadge
-          v-if="tab.alert && tab.count"
+          v-if="tab.countColor && tab.count"
           class="c-tabs__badge"
-          :type="tab.alert === 'error' ? 'error' : 'warning'"
+          :color="tab.countColor"
           :value="tab.count"
         />
         <!-- A count still loading keeps its room with a skeleton, so the

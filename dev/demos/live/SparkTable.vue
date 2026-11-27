@@ -48,7 +48,7 @@
       <CSparkline
         class="spark-table__spark"
         :data="row.trend"
-        :type="row.type"
+        :color="row.type"
         :min="0"
       />
     </template>

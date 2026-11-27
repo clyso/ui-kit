@@ -20,8 +20,10 @@ describe('CResult', () => {
     expect(wrapper.find('.c-result__icon').exists()).toBe(false);
   });
 
-  it('takes the type’s icon, or one given', () => {
-    const error = mount(CResult, { props: { type: 'error', title: 'Failed' } });
+  it('takes the colour’s icon, or one given', () => {
+    const error = mount(CResult, {
+      props: { color: 'error', title: 'Failed' },
+    });
     const given = mount(CResult, { props: { icon: 'filter', title: 'None' } });
 
     expect(error.find('.c-result__icon').exists()).toBe(true);
@@ -30,7 +32,7 @@ describe('CResult', () => {
 
   it('shows the meta line and the actions', () => {
     const wrapper = mount(CResult, {
-      props: { type: 'error', title: 'Failed', meta: 'req-7b4e' },
+      props: { color: 'error', title: 'Failed', meta: 'req-7b4e' },
       slots: { actions: '<button>Retry</button>' },
     });
 
@@ -60,7 +62,7 @@ describe('CResult', () => {
 
   it('takes the info type, with its icon', () => {
     const wrapper = mount(CResult, {
-      props: { type: 'info', title: 'Scrub scheduled' },
+      props: { color: 'info', title: 'Scrub scheduled' },
     });
 
     expect(wrapper.classes()).toContain('c-result--info');

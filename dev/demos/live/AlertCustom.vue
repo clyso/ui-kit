@@ -5,7 +5,7 @@
 <template>
   <div class="alert-custom">
     <CAlert
-      type="warning"
+      color="warning"
       icon="lock"
     >
       <template #title>
@@ -21,7 +21,7 @@
     </CAlert>
 
     <CAlert
-      type="neutral"
+      color="neutral"
       :icon="false"
       title="Run it from the CLI"
     >

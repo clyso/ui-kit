@@ -30,7 +30,7 @@
      * What the number says about the thing measured: the rail and a faint
      * wash take its colour. Only for a state worth looking at.
      */
-    type?: 'neutral' | 'info' | 'success' | 'warning' | 'error';
+    color?: 'neutral' | 'info' | 'success' | 'warning' | 'error';
 
     /** The change since the last reading: "0.6 s", "12%". */
     delta?: string;
@@ -68,7 +68,7 @@
     value: undefined,
     precision: undefined,
     unit: undefined,
-    type: 'neutral',
+    color: 'neutral',
     delta: undefined,
     trend: undefined,
     sentiment: undefined,
@@ -93,7 +93,7 @@
   // A sparkline in `#chart` takes the card's colour.
   provide(
     STAT_CARD_TYPE_KEY,
-    computed(() => props.type),
+    computed(() => props.color),
   );
 
   // Slots are not reactive: asked on every render.
@@ -133,7 +133,7 @@
     class="c-stat-card"
     :class="[
       `c-stat-card--${size}`,
-      `c-stat-card--${type}`,
+      `c-stat-card--${color}`,
       {
         'c-stat-card--link': to !== undefined,
         'c-stat-card--empty': !loading && isEmpty,

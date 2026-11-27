@@ -125,7 +125,7 @@
       key: 'unread',
       label: text.value.unread,
       count: props.loading ? null : unread.value.length,
-      alert: 'error',
+      countColor: 'error',
     },
     { key: 'mentions', label: text.value.mentions },
     { key: 'alerts', label: text.value.alerts },
@@ -390,7 +390,7 @@
             >
             <CTag
               v-if="unread.length"
-              type="error"
+              color="error"
               >{{ fill(text.newCount, unread.length) }}</CTag
             >
             <div class="c-notif__actions">
@@ -426,7 +426,7 @@
               v-else-if="!shown.length && filter === 'unread'"
               class="c-notif__empty"
               size="sm"
-              type="success"
+              color="success"
               :title="text.caughtUp"
               :description="text.caughtUpDescription"
             />
@@ -500,7 +500,7 @@
                           v-if="!item.read"
                           class="c-notif__dot"
                           dot
-                          type="brand"
+                          color="primary"
                           role="img"
                           :aria-label="text.unreadDot"
                         />
@@ -645,7 +645,7 @@
     --_title: var(--notif-press-fg, var(--_title-rest));
     --_meta: var(--notif-press-fg, var(--notif-meta-fg));
     --_icon: var(--notif-press-fg, var(--_icon-rest));
-    --badge-brand-bg: var(--notif-press-fg, var(--notif-press-badge-bg));
+    --badge-primary-bg: var(--notif-press-fg, var(--notif-press-badge-bg));
 
     background: var(--notif-row-press);
   }

@@ -20,7 +20,7 @@
 <template>
   <div class="result-section">
     <CResult
-      type="error"
+      color="error"
       title="Couldn’t load the buckets"
       description="Production returned a 503 after 30 s. It is likely temporary; if it keeps happening, send the request ID to support."
       meta="req-7b4e2f9a-3c1d"
@@ -42,7 +42,7 @@
     </CResult>
 
     <CResult
-      type="success"
+      color="success"
       title="Replication is in sync"
       description="All 42 buckets match Production. The next check runs in 5 minutes."
     />

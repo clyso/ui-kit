@@ -1,23 +1,13 @@
 import type { VNodeChild } from 'vue';
 import type { IconName } from '../icons/registry';
-
-export const TOAST_TYPES = [
-  'info',
-  'success',
-  'warning',
-  'error',
-  'primary',
-] as const;
+import type { Color } from './color';
 
 /**
  * What happened to the action: the four alert intents, and `primary` for
  * news in the product's own colour that is none of them ("A new version is
  * out").
  */
-export type ToastType = (typeof TOAST_TYPES)[number];
-
-/** The four statuses, shared by alerts, toasts, results and notifications. */
-export type ToastStatus = Exclude<ToastType, 'primary'>;
+export type ToastColor = Exclude<Color, 'neutral'>;
 
 /** A button on a toast. Pressing it closes the toast. */
 export interface ToastAction {
@@ -77,8 +67,8 @@ export interface ToastOptions {
 
 /** A toast on screen: change it as the work it reports goes on, or close it. */
 export interface ToastHandle {
-  /** Changes what it says, its type, or turns a working toast into a result. */
-  update: (changes: Partial<ToastOptions> & { type?: ToastType }) => void;
+  /** Changes what it says, its colour, or turns a working toast into a result. */
+  update: (changes: Partial<ToastOptions> & { color?: ToastColor }) => void;
   /** Takes it off the screen now. */
   close: () => void;
 }

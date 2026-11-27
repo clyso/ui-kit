@@ -14,7 +14,7 @@
      * Left out, a sparkline in a `CStatCard` follows the card's type, and
      * one elsewhere is `neutral`.
      */
-    type?: 'neutral' | 'info' | 'success' | 'warning' | 'error';
+    color?: 'neutral' | 'info' | 'success' | 'warning' | 'error';
 
     /** A faint fill under the line: only for the one headline number of a card. */
     area?: boolean;
@@ -27,7 +27,7 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    type: undefined,
+    color: undefined,
     area: false,
     min: undefined,
     max: undefined,
@@ -36,8 +36,8 @@
   const cardType = inject(STAT_CARD_TYPE_KEY, undefined);
 
   const tone = computed(() => {
-    if (props.type) {
-      return props.type;
+    if (props.color) {
+      return props.color;
     }
 
     return cardType?.value ?? 'neutral';

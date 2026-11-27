@@ -15,8 +15,8 @@ describe('CAlert', () => {
   });
 
   it('announces a warning or an error as it appears', () => {
-    for (const type of ['warning', 'error'] as const) {
-      const wrapper = mount(CAlert, { props: { type, title: 'Failed' } });
+    for (const color of ['warning', 'error'] as const) {
+      const wrapper = mount(CAlert, { props: { color, title: 'Failed' } });
 
       expect(wrapper.get('.c-alert').attributes('role')).toBe('alert');
     }
@@ -124,8 +124,8 @@ describe('CAlert', () => {
         props: { title: 'Version 2.4 is out', ...props },
       }).findComponent<typeof CIcon>('.c-alert__icon');
 
-    expect(icon({ type: 'primary' }).props('name')).toBe('bell');
-    expect(icon({ type: 'error', icon: 'lock' }).props('name')).toBe('lock');
+    expect(icon({ color: 'primary' }).props('name')).toBe('bell');
+    expect(icon({ color: 'error', icon: 'lock' }).props('name')).toBe('lock');
     expect(icon({ icon: false }).exists()).toBe(false);
   });
 });

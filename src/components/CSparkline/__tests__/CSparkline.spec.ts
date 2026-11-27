@@ -65,11 +65,11 @@ describe('CSparkline', () => {
 
   it('takes a stat card’s colour, unless it has its own', () => {
     const card = mount(CStatCard, {
-      props: { label: 'Lag', value: 2.4, type: 'error' },
+      props: { label: 'Lag', value: 2.4, color: 'error' },
       slots: {
         chart: () => [
           h(CSparkline, { data: [1, 2] }),
-          h(CSparkline, { data: [1, 2], type: 'success' }),
+          h(CSparkline, { data: [1, 2], color: 'success' }),
         ],
       },
     });
@@ -84,13 +84,13 @@ describe('CSparkline', () => {
 
   it('follows an info card, and takes info of its own', () => {
     const card = mount(CStatCard, {
-      props: { label: 'Clients', value: 12, type: 'info' },
+      props: { label: 'Clients', value: 12, color: 'info' },
       slots: { chart: () => h(CSparkline, { data: [1, 2] }) },
     });
 
     expect(card.find('.c-sparkline').classes()).toContain('c-sparkline--info');
     expect(
-      mount(CSparkline, { props: { data: [1, 2], type: 'info' } }).classes(),
+      mount(CSparkline, { props: { data: [1, 2], color: 'info' } }).classes(),
     ).toContain('c-sparkline--info');
   });
 });

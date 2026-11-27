@@ -10,7 +10,7 @@
     >
       <template #extra>
         <CTag
-          type="success"
+          color="success"
           dot
           >Replicating</CTag
         >

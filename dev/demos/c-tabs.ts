@@ -15,7 +15,7 @@ export const cTabsDemo: ComponentDemo = {
     tabs: [
       { key: 'all', label: 'All', count: 7 },
       { key: 'unread', label: 'Unread', count: 4 },
-      { key: 'alerts', label: 'Alerts', count: 2, alert: true },
+      { key: 'alerts', label: 'Alerts', count: 2, countColor: 'warning' },
     ],
   },
   examples: [
@@ -37,7 +37,12 @@ export const cTabsDemo: ComponentDemo = {
             tabs: [
               { key: 'timeline', label: 'Timeline' },
               { key: 'issues', label: 'Issues', count: null },
-              { key: 'alerts', label: 'Alerts', count: 12, alert: true },
+              {
+                key: 'alerts',
+                label: 'Alerts',
+                count: 12,
+                countColor: 'warning',
+              },
               { key: 'spec', label: 'Spec' },
               { key: 'benchmarks', label: 'Benchmarks', count: 5 },
             ],

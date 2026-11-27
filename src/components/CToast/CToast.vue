@@ -11,7 +11,7 @@
   import { modalLayer } from '../../helpers/overlay';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
-  import type { ToastAction, ToastType } from '../../types/toast';
+  import type { ToastAction, ToastColor } from '../../types/toast';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CProgress from '../CProgress/CProgress.vue';
@@ -21,7 +21,7 @@
 
   interface Props {
     /** What happened to the action. */
-    type?: ToastType;
+    color?: ToastColor;
 
     /** What happened, in a few words. */
     title: string;
@@ -61,7 +61,7 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    type: 'info',
+    color: 'info',
     description: undefined,
     meta: undefined,
     actions: undefined,
@@ -80,12 +80,12 @@
 
   const lifetime = computed(() => toastLifetime(props));
 
-  const TYPE_ICONS: Record<ToastType, IconName> = {
+  const COLOR_ICONS: Record<ToastColor, IconName> = {
     ...STATUS_ICONS,
     primary: 'bell',
   };
   const shownIcon = computed(() =>
-    props.icon === false ? undefined : (props.icon ?? TYPE_ICONS[props.type]),
+    props.icon === false ? undefined : (props.icon ?? COLOR_ICONS[props.color]),
   );
 
   // ── Time left, paused while pointed at or focused ──
@@ -144,7 +144,7 @@
   // Changed while on screen — a working toast turned into its result, a
   // count that went up — it starts its time again, as Ant's update does.
   watch(
-    [lifetime, () => props.type, () => props.title, () => props.description],
+    [lifetime, () => props.color, () => props.title, () => props.description],
     start,
   );
 
@@ -173,10 +173,10 @@
     ref="box"
     class="c-toast"
     :class="[
-      `c-toast--${type}`,
+      `c-toast--${color}`,
       { 'c-toast--line': !description && !meta && !actions?.length },
     ]"
-    :role="type === 'error' || type === 'warning' ? 'alert' : undefined"
+    :role="color === 'error' || color === 'warning' ? 'alert' : undefined"
     @pointerenter="hovered = true"
     @pointerleave="hovered = false"
     @focusin="focused = true"

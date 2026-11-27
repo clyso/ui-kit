@@ -40,7 +40,7 @@ const items: BottomBarItem[] = [
     count: 2,
     countLabel: '2 new replies',
   },
-  { key: 'ai', label: 'AI', icon: 'bot', count: 3, countTone: 'warning' },
+  { key: 'ai', label: 'AI', icon: 'bot', count: 3, countColor: 'warning' },
   { key: 'hidden', label: 'Hidden', icon: 'x', hidden: true },
 ];
 

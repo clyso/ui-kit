@@ -55,7 +55,7 @@
 
       clearInterval(timer);
       uploading.update({
-        type: 'success',
+        color: 'success',
         title: '10 files uploaded to Photos',
       });
     }, 400);
@@ -75,7 +75,7 @@
     setTimeout(
       () =>
         saving.update({
-          type: 'success',
+          color: 'success',
           title: 'Lifecycle rule saved',
           description: 'Objects older than 7 years move to the cold tier.',
         }),

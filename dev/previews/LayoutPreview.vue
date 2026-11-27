@@ -70,7 +70,7 @@
       label: 'AI',
       icon: 'bot',
       count: 3,
-      countTone: 'warning',
+      countColor: 'warning',
       countLabel: '3 approvals waiting',
     },
   ];

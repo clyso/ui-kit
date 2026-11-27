@@ -8,7 +8,7 @@
 
 <template>
   <CAlert
-    type="error"
+    color="error"
     title="Upgrade failed on Staging"
   >
     Step 3 of 6 timed out after 10 minutes; nothing was lost.

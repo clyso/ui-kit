@@ -48,7 +48,7 @@ export const cResultDemo: ComponentDemo = {
     {
       title: 'A section that failed, or finished',
       description:
-        'The default size. `type="error"` says what failed and why, with the request ID in `meta`; `success` for a result the user waited for. The icon follows the type.',
+        'The default size. `color="error"` says what failed and why, with the request ID in `meta`; `success` for a result the user waited for. The icon follows the type.',
       items: [],
       live: { component: ResultSection, source: resultSectionSource },
     },

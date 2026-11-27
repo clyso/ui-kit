@@ -134,17 +134,17 @@
 
   const bar = computed(() => {
     if (props.status === 'uploading') {
-      return { percentage: percentShown.value, type: 'neutral' as const };
+      return { percentage: percentShown.value, color: 'neutral' as const };
     }
 
     // Both outcomes draw it full: a bar that vanishes on completion takes
     // the outcome with it.
     if (props.status === 'success') {
-      return { percentage: 100, type: 'success' as const };
+      return { percentage: 100, color: 'success' as const };
     }
 
     if (props.status === 'error') {
-      return { percentage: 100, type: 'error' as const };
+      return { percentage: 100, color: 'error' as const };
     }
 
     return null;
@@ -334,7 +334,7 @@
       size="xs"
       flush
       :percentage="bar.percentage"
-      :type="bar.type"
+      :color="bar.color"
       :processing="status === 'uploading'"
       :aria-label="name"
     />

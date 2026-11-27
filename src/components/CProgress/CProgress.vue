@@ -15,7 +15,7 @@
     percentage?: number;
 
     /** The outcome once the work ends; the bar takes its colour. */
-    type?: 'neutral' | 'success' | 'warning' | 'error';
+    color?: 'neutral' | 'success' | 'warning' | 'error';
 
     /** `xs` (2 px) on the edge of a row, a card or a toast; `lg` (8 px) for a page's main operation. */
     size?: 'xs' | 'md' | 'lg';
@@ -38,7 +38,7 @@
 
   const props = withDefaults(defineProps<Props>(), {
     percentage: undefined,
-    type: 'neutral',
+    color: 'neutral',
     size: 'md',
     processing: false,
     flush: false,
@@ -123,7 +123,7 @@
       class="c-progress__track"
       :class="[
         `c-progress__track--${size}`,
-        `c-progress__track--${type}`,
+        `c-progress__track--${color}`,
         {
           'c-progress__track--indeterminate': !known,
           'c-progress__track--processing': processing && known,

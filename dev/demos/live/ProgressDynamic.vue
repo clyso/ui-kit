@@ -16,7 +16,7 @@
     <CProgress
       label="Migrating Production → Backup"
       :percentage="percentage"
-      :type="done ? 'success' : 'neutral'"
+      :color="done ? 'success' : 'neutral'"
       :processing="!done && percentage > 0"
     />
     <div class="progress-dynamic__buttons">

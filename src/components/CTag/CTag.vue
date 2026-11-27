@@ -1,15 +1,15 @@
 <script setup lang="ts">
   import type { IconName } from '../../icons/registry';
-  import type { StatusType } from '../../types/tag';
+  import type { Color } from '../../types/color';
   import CIcon from '../CIcon/CIcon.vue';
 
   interface Props {
     /**
      * What the tag says about its thing. `neutral` for a state with no
-     * urgency (paused, draft); `brand` marks what is Clyso's own and is
+     * urgency (paused, draft); `primary` marks what is Clyso's own and is
      * never a status.
      */
-    type?: StatusType;
+    color?: Color;
 
     /** A status dot before the text. The dot and the word carry the state; the colour reinforces it. */
     dot?: boolean;
@@ -22,7 +22,7 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    type: 'neutral',
+    color: 'neutral',
     dot: false,
     icon: undefined,
     live: false,
@@ -38,7 +38,7 @@
 <template>
   <span
     class="c-tag"
-    :class="`c-tag--${props.type}`"
+    :class="`c-tag--${props.color}`"
   >
     <CIcon
       v-if="icon"
@@ -122,11 +122,11 @@
 
   /* Green and blue already mean success and info, so ownership takes the
      accent instead. */
-  .c-tag--brand {
-    --_bg: var(--tag-brand-bg);
-    --_fg: var(--tag-brand-fg);
+  .c-tag--primary {
+    --_bg: var(--tag-primary-bg);
+    --_fg: var(--tag-primary-fg);
     --_dot: var(--_fg);
-    --_border: var(--tag-brand-border);
+    --_border: var(--tag-primary-border);
   }
 
   .c-tag__icon {

@@ -121,7 +121,7 @@ The most common page: a table of things, filtered, each row opening its detail.
   >
     <template #cell-status="{ row }">
       <CTag
-        :type="row.status === 'healthy' ? 'success' : 'warning'"
+        :color="row.status === 'healthy' ? 'success' : 'warning'"
         dot
         >{{ row.status }}</CTag
       >
@@ -163,7 +163,7 @@ those results as big as an empty page, with the illustrations.
     { label: 'Frankfurt' },
   ]"
 >
-  <template #status><CTag type="success" dot>Healthy</CTag></template>
+  <template #status><CTag color="success" dot>Healthy</CTag></template>
   <template #actions>
     <CButton icon="edit">Edit</CButton>
     <CButton variant="danger-outline" icon="trash" @click="confirming = true">Remove</CButton>

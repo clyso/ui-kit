@@ -4,7 +4,7 @@
   import { hasContent } from '../../helpers/slots';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
-  import type { AlertType } from '../../types/alert';
+  import type { Color } from '../../types/color';
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CIcon from '../CIcon/CIcon.vue';
@@ -24,7 +24,7 @@
      * Plain information is grey text, not an alert: when every hint is a
      * box, the boxes stop being read.
      */
-    type?: AlertType;
+    color?: Color;
 
     /** What happened, in one line. Often the whole alert. */
     title?: string;
@@ -47,7 +47,7 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    type: 'info',
+    color: 'info',
     title: undefined,
     icon: undefined,
     closable: false,
@@ -68,14 +68,14 @@
     actions?: () => unknown;
   }>();
 
-  const ICONS: Record<AlertType, IconName> = {
+  const ICONS: Record<Color, IconName> = {
     neutral: 'info',
     primary: 'bell',
     ...STATUS_ICONS,
   };
 
   const shownIcon = computed(() =>
-    props.icon === false ? undefined : (props.icon ?? ICONS[props.type]),
+    props.icon === false ? undefined : (props.icon ?? ICONS[props.color]),
   );
 
   const slots = useSlots();
@@ -100,7 +100,7 @@
 
   // A failure or a risk is announced as it appears; the rest waits its turn.
   const role = computed(() =>
-    props.type === 'error' || props.type === 'warning' ? 'alert' : 'status',
+    props.color === 'error' || props.color === 'warning' ? 'alert' : 'status',
   );
 
   const box = ref<HTMLElement | null>(null);
@@ -124,7 +124,7 @@
       v-bind="innerAttrs()"
       ref="box"
       class="c-alert"
-      :class="`c-alert--${type}`"
+      :class="`c-alert--${color}`"
       :role="role"
     >
       <CIcon

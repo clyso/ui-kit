@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import { CBadge, CButton, type StatusType } from '../../../src';
+  import { CBadge, CButton, type Color } from '../../../src';
 
   defineProps<{
     value?: number;
     max?: number;
     dot?: boolean;
-    type?: StatusType;
+    color?: Color;
     showZero?: boolean;
     text?: string;
   }>();
@@ -16,7 +16,7 @@
     :value="value"
     :max="max"
     :dot="dot"
-    :type="type"
+    :color="color"
     :show-zero="showZero"
   >
     <CButton variant="secondary">Alerts</CButton>

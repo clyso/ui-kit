@@ -5,7 +5,7 @@
 <template>
   <CResult
     class="result-slots"
-    type="warning"
+    color="warning"
     :level="2"
   >
     <template #title>

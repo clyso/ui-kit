@@ -223,7 +223,7 @@
             <CBadge
               v-if="review.has(item.key)"
               class="shell__review"
-              :type="review.get(item.key)"
+              :color="review.get(String(item.key))"
               dot
               title="Not reviewed yet"
             />

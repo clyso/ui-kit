@@ -44,7 +44,7 @@
         flush
         aria-label="Rebalancing rbd-ssd"
         :percentage="percentage"
-        :type="done ? 'success' : 'neutral'"
+        :color="done ? 'success' : 'neutral'"
         :processing="!done"
       />
     </CCard>

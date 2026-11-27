@@ -29,7 +29,7 @@
       >
         <template #extra>
           <CTag
-            type="success"
+            color="success"
             dot
             >12 active</CTag
           >

@@ -21,7 +21,7 @@
         tag="p"
       >
         <CTag
-          type="success"
+          color="success"
           dot
           >In sync</CTag
         >

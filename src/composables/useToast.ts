@@ -1,7 +1,7 @@
 import { createApp, h } from 'vue';
 import CToastRegion from '../components/CToast/CToastRegion.vue';
 import { topModalDialog } from '../helpers/overlay';
-import type { ToastHandle, ToastOptions, ToastType } from '../types/toast';
+import type { ToastColor, ToastHandle, ToastOptions } from '../types/toast';
 import {
   removeToast,
   toastLifetime,
@@ -87,7 +87,7 @@ function ensureRegion(): void {
 }
 
 function show(
-  type: ToastType,
+  color: ToastColor,
   options: ToastOptions | string,
   loading = false,
 ): ToastHandle {
@@ -96,7 +96,7 @@ function show(
   const entry: ToastEntry = {
     ...(typeof options === 'string' ? { title: options } : options),
     id: nextId++,
-    type,
+    color,
     loading,
   };
 
@@ -135,12 +135,12 @@ function show(
         toasts.splice(index, 1, {
           ...toasts[index]!,
           ...changes,
-          // A type is the result: the work it reported is over.
-          loading: changes.type ? false : toasts[index]!.loading,
-          progress:
-            'progress' in changes
-              ? changes.progress
-              : changes.type
+          // A colour is the result: the work it reported is over.
+          loading: changes.color ? false : toasts[index]!.loading,
+          percentage:
+            'percentage' in changes
+              ? changes.percentage
+              : changes.color
                 ? undefined
                 : toasts[index]!.progress,
         });
@@ -160,7 +160,7 @@ function show(
  * toast.error({ title: 'Couldn’t reach the endpoint', description: '…',
  *   actions: [{ label: 'Retry', onClick: retry }] });
  * const saving = toast.loading('Saving the policy');
- * saving.update({ type: 'success', title: 'Policy saved' });
+ * saving.update({ color: 'success', title: 'Policy saved' });
  * ```
  */
 export function useToast() {

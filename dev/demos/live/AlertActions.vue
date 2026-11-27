@@ -20,7 +20,7 @@
     <CAlert
       v-model:show="behind"
       class="alert-stack__alert"
-      type="warning"
+      color="warning"
       title="Backups are 2 days behind"
     >
       Backup in Stockholm copies 198 MB/s, slower than Production writes.
@@ -43,7 +43,7 @@
     <CAlert
       v-model:show="invited"
       class="alert-stack__alert"
-      type="success"
+      color="success"
       title="Your invitation was sent to Maria Lopez"
       closable
     >

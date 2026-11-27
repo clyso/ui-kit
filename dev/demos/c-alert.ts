@@ -18,7 +18,7 @@ export const cAlertDemo: ComponentDemo = {
   component: CAlert,
   children: 'Production is 86% full and will fill up in about 9 days.',
   playgroundStyle: 'width: min(520px, 100%)',
-  playgroundProps: { type: 'warning', title: 'Disk space is running low' },
+  playgroundProps: { color: 'warning', title: 'Disk space is running low' },
   examples: [
     {
       title: 'Types',

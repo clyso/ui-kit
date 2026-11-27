@@ -1093,7 +1093,7 @@
                   >
                     <CResult
                       :size="shownResultSize"
-                      type="error"
+                      color="error"
                       :illustration="
                         shownResultSize === 'lg' ? 'error' : undefined
                       "

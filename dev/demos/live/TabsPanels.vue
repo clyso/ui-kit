@@ -7,7 +7,7 @@
   const tabs: TabItem[] = [
     { key: 'servers', label: 'Servers', count: 48 },
     { key: 'drives', label: 'Drives', count: 312 },
-    { key: 'alerts', label: 'Alerts', count: 3, alert: true },
+    { key: 'alerts', label: 'Alerts', count: 3, countColor: 'warning' },
     { key: 'archive', label: 'Archive', disabled: true },
   ];
 </script>

@@ -113,7 +113,7 @@
       />
       <CTag
         class="ledger-scene__signed"
-        type="success"
+        color="success"
         dot
         >Signed · ed25519 · entry hash 3f9a…b81c</CTag
       >

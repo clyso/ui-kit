@@ -9,7 +9,7 @@ export const cToastDemo: ComponentDemo = {
     'Confirms what the user just did, top right under the header. Show it from code with `useToast()` — from a page or a store, with nothing to place in the app: `toast.success(…)`, `error`, `warning`, `info`, `primary`, `loading`. `CToast` is the toast itself, for a page that draws one in place.',
   component: CToast,
   playgroundProps: {
-    type: 'success',
+    color: 'success',
     title: 'Bucket deleted',
     description: 'Photos and its 1,204,331 objects are gone.',
     meta: 'just now',
@@ -31,7 +31,7 @@ export const cToastDemo: ComponentDemo = {
       items: [
         {
           props: {
-            type: 'success',
+            color: 'success',
             title: 'Cluster added',
             description: 'Frankfurt is now syncing.',
             meta: 'just now',
@@ -40,7 +40,7 @@ export const cToastDemo: ComponentDemo = {
         },
         {
           props: {
-            type: 'error',
+            color: 'error',
             title: 'Couldn’t reach the endpoint',
             description: 'rgw.frankfurt.example.io timed out after 30 s.',
             actions: [{ label: 'Ignore' }, { label: 'Retry' }],
@@ -48,7 +48,7 @@ export const cToastDemo: ComponentDemo = {
         },
         {
           props: {
-            type: 'warning',
+            color: 'warning',
             title: 'Quota at 90%',
             description: 'Videos will stop taking writes at 100%.',
             duration: 0,
@@ -56,7 +56,7 @@ export const cToastDemo: ComponentDemo = {
         },
         {
           props: {
-            type: 'info',
+            color: 'info',
             title: 'Saving the lifecycle rule',
             description: 'Photos, Invoices and Backups',
             loading: true,
@@ -64,7 +64,7 @@ export const cToastDemo: ComponentDemo = {
         },
         {
           props: {
-            type: 'primary',
+            color: 'primary',
             title: 'Version 2.4 is out',
             description: 'Replication now resumes where it stopped.',
             duration: 0,
@@ -72,7 +72,7 @@ export const cToastDemo: ComponentDemo = {
         },
         {
           props: {
-            type: 'primary',
+            color: 'primary',
             title: 'Maintenance window starts at 22:00',
             icon: false,
             duration: 0,
@@ -85,11 +85,11 @@ export const cToastDemo: ComponentDemo = {
       description: 'A `title` alone is enough for a short confirmation.',
       items: [
         {
-          props: { type: 'success', title: 'Settings saved', duration: 0 },
+          props: { color: 'success', title: 'Settings saved', duration: 0 },
         },
         {
           props: {
-            type: 'info',
+            color: 'info',
             title: 'Copied to the clipboard',
             duration: 0,
           },

@@ -61,7 +61,7 @@
     >
       <template #cell-done="{ row }">
         <CTag
-          :type="row.done ? 'success' : 'error'"
+          :color="row.done ? 'success' : 'error'"
           dot
           >{{ row.done ? 'Done' : 'Failed' }}</CTag
         >

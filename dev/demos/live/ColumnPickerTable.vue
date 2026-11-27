@@ -58,7 +58,7 @@
       </template>
       <template #cell-status="{ row }">
         <CTag
-          :type="STATUS_TAGS[row.status].type"
+          :color="STATUS_TAGS[row.status].color"
           dot
           >{{ STATUS_TAGS[row.status].label }}</CTag
         >

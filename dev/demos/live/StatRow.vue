@@ -27,7 +27,7 @@
         label="Replication lag"
         :value="2.4"
         unit="s"
-        type="warning"
+        color="warning"
         delta="0.6 s"
         trend="down"
         sentiment="good"
@@ -38,7 +38,7 @@
       <CStatCard
         label="Failed drives"
         :value="3"
-        type="error"
+        color="error"
         delta="2"
         trend="up"
         sentiment="bad"

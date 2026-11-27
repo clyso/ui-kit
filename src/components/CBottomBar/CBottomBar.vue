@@ -113,7 +113,7 @@
             <span
               v-if="showsCount(item)"
               class="c-bottom-bar__count"
-              :class="`c-bottom-bar__count--${item.countTone ?? 'accent'}`"
+              :class="`c-bottom-bar__count--${item.countColor ?? 'primary'}`"
               ><span aria-hidden="true">{{ item.count }}</span
               ><span class="c-bottom-bar__sr">{{
                 item.countLabel ?? item.count
@@ -138,7 +138,7 @@
           <span
             v-if="showsCount(item)"
             class="c-bottom-bar__count"
-            :class="`c-bottom-bar__count--${item.countTone ?? 'accent'}`"
+            :class="`c-bottom-bar__count--${item.countColor ?? 'primary'}`"
             ><span aria-hidden="true">{{ item.count }}</span
             ><span class="c-bottom-bar__sr">{{
               item.countLabel ?? item.count

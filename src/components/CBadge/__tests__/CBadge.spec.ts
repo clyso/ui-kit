@@ -41,12 +41,14 @@ describe('CBadge', () => {
     expect(mark.text()).toBe('');
   });
 
-  it('is error by default and takes a type', () => {
+  it('is error by default and takes a color', () => {
     expect(mountBadge({ value: 1 }).get('.c-badge__mark').classes()).toContain(
       'c-badge__mark--error',
     );
     expect(
-      mountBadge({ value: 1, type: 'neutral' }).get('.c-badge__mark').classes(),
+      mountBadge({ value: 1, color: 'neutral' })
+        .get('.c-badge__mark')
+        .classes(),
     ).toContain('c-badge__mark--neutral');
   });
 
@@ -57,7 +59,7 @@ describe('CBadge', () => {
   });
 
   it('stands in the line when it wraps nothing', () => {
-    const wrapper = mount(CBadge, { props: { dot: true, type: 'success' } });
+    const wrapper = mount(CBadge, { props: { dot: true, color: 'success' } });
 
     expect(wrapper.classes()).toContain('c-badge--inline');
     expect(wrapper.find('.c-badge__mark').exists()).toBe(true);

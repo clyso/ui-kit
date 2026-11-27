@@ -1356,8 +1356,8 @@
   --alert-error-bg: var(--error-tint);
   --alert-error-stripe: var(--error);
   --alert-error-icon: var(--error-ink);
-  --badge-brand-bg: var(--accent);
-  --badge-brand-fg: var(--on-accent);
+  --badge-primary-bg: var(--accent);
+  --badge-primary-fg: var(--on-accent);
   --badge-error-bg: var(--error-ink);
   --badge-fg: initial;
   --badge-info-bg: var(--info-ink);
@@ -1430,9 +1430,9 @@
   --sidebar-item-outline-hover: initial;
   --sidebar-rule: var(--card-border);
   --tag-border-width: initial;
-  --tag-brand-bg: color-mix(in oklab, var(--primary) 16%, transparent);
-  --tag-brand-border: initial;
-  --tag-brand-fg: var(--fg-1);
+  --tag-primary-bg: color-mix(in oklab, var(--primary) 16%, transparent);
+  --tag-primary-border: initial;
+  --tag-primary-fg: var(--fg-1);
   --tag-error-bg: var(--error-tint);
   --tag-error-border: initial;
   --tag-error-dot: var(--error);
@@ -1732,7 +1732,7 @@ body.color-scheme-dark,
      Ant's: the DS's pressed overlay (white 10%) over the field's own 4%. */
   --select-token-bg: var(--press-overlay);
   --select-token-bg-disabled: var(--press-overlay);
-  --tag-brand-fg: var(--primary);
+  --tag-primary-fg: var(--primary);
   --card-frame: var(--bw-hair) solid var(--line);
   /* The DS has no small shadow of its own on dark: the stat card's
      closest layer, just enough to set the card off the ground. */
@@ -1976,18 +1976,18 @@ body.color-scheme-hc,
   --tag-error-fg: var(--clyso-navy-900);
   --tag-error-dot: var(--clyso-navy-900);
   --tag-error-border: var(--accent);
-  --tag-brand-bg: transparent;
-  --tag-brand-fg: var(--accent);
-  --tag-brand-border: var(--accent);
+  --tag-primary-bg: transparent;
+  --tag-primary-fg: var(--accent);
+  --tag-primary-border: var(--accent);
   /* HC badges: one yellow fill for every type. */
   --badge-success-bg: var(--accent);
   --badge-warning-bg: var(--accent);
   --badge-error-bg: var(--accent);
   --badge-info-bg: var(--accent);
   --badge-neutral-bg: var(--accent);
-  --badge-brand-bg: var(--accent);
+  --badge-primary-bg: var(--accent);
   --badge-fg: var(--clyso-navy-900);
-  --badge-brand-fg: var(--clyso-navy-900);
+  --badge-primary-fg: var(--clyso-navy-900);
   --badge-ring: var(--clyso-navy-900);
   /* HC alerts: a frame in place of the tint and the stripe, heavy on the
      left. Warning is yellow, an error a yellow double frame, as a field's. */

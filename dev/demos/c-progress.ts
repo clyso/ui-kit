@@ -10,7 +10,7 @@ import type { ComponentDemo } from '../types';
 export const cProgressDemo: ComponentDemo = {
   name: 'CProgress',
   summary:
-    'How far a job has got: a migration, a copy, a burn-in. `percentage` fills the bar and shows over it on the right; left out, the total is not known yet. `label` names the job, `#info` puts real numbers in place of the percentage. `processing` while it runs, `type` once it ends, `size` `xs`, `md` or `lg`.',
+    'How far a job has got: a migration, a copy, a burn-in. `percentage` fills the bar and shows over it on the right; left out, the total is not known yet. `label` names the job, `#info` puts real numbers in place of the percentage. `processing` while it runs, `color` once it ends, `size` `xs`, `md` or `lg`.',
   component: CProgress,
   playgroundProps: {
     percentage: 48,
@@ -22,7 +22,7 @@ export const cProgressDemo: ComponentDemo = {
     {
       title: 'Basic',
       description:
-        'The percentage shows over the bar on the right. `processing` while the job runs: a wave moves over the fill, so a running job does not look stuck. `type` once it ends: `success` done, `warning` done with something to look at, `error` stopped. `show-percentage` off when the number is said elsewhere.',
+        'The percentage shows over the bar on the right. `processing` while the job runs: a wave moves over the fill, so a running job does not look stuck. `color` once it ends: `success` done, `warning` done with something to look at, `error` stopped. `show-percentage` off when the number is said elsewhere.',
       items: [
         {
           props: { percentage: 30, label: 'Copying objects' },
@@ -35,18 +35,26 @@ export const cProgressDemo: ComponentDemo = {
           block: true,
         },
         {
-          props: { percentage: 100, label: 'Copying objects', type: 'success' },
-          label: 'type="success" · done',
+          props: {
+            percentage: 100,
+            label: 'Copying objects',
+            color: 'success',
+          },
+          label: 'color="success" · done',
           block: true,
         },
         {
-          props: { percentage: 100, label: 'Copying objects', type: 'warning' },
-          label: 'type="warning" · done, something to look at',
+          props: {
+            percentage: 100,
+            label: 'Copying objects',
+            color: 'warning',
+          },
+          label: 'color="warning" · done, something to look at',
           block: true,
         },
         {
-          props: { percentage: 70, label: 'Copying objects', type: 'error' },
-          label: 'type="error" · stopped',
+          props: { percentage: 70, label: 'Copying objects', color: 'error' },
+          label: 'color="error" · stopped',
           block: true,
         },
         {
@@ -63,7 +71,7 @@ export const cProgressDemo: ComponentDemo = {
     {
       title: 'Dynamic',
       description:
-        'The bar follows `percentage`: it moves smoothly to each new value. At 100 the job is done: `type="success"`, and `processing` goes.',
+        'The bar follows `percentage`: it moves smoothly to each new value. At 100 the job is done: `color="success"`, and `processing` goes.',
       items: [],
       live: { component: ProgressDynamic, source: progressDynamicSource },
     },

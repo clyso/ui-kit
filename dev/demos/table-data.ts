@@ -88,10 +88,10 @@ export const BUCKETS: Bucket[] = [
 ];
 
 export const STATUS_TAGS = {
-  healthy: { type: 'success', label: 'Healthy' },
-  syncing: { type: 'info', label: 'Syncing' },
-  degraded: { type: 'warning', label: 'Degraded' },
-  offline: { type: 'error', label: 'Offline' },
+  healthy: { color: 'success', label: 'Healthy' },
+  syncing: { color: 'info', label: 'Syncing' },
+  degraded: { color: 'warning', label: 'Degraded' },
+  offline: { color: 'error', label: 'Offline' },
 } as const;
 
 export function formatSize(gb: unknown): string {

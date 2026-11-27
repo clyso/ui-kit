@@ -57,7 +57,7 @@
       <!-- The count an action would touch, on its corner: none while 0. -->
       <CBadge
         :value="pausable.length"
-        type="neutral"
+        color="neutral"
       >
         <CButton
           size="sm"
@@ -71,7 +71,7 @@
       </CBadge>
       <CBadge
         :value="picked.length"
-        type="neutral"
+        color="neutral"
       >
         <CButton
           size="sm"
@@ -117,7 +117,7 @@
       </template>
       <template #cell-status="{ row }">
         <CTag
-          :type="STATUS_TAGS[row.status].type"
+          :color="STATUS_TAGS[row.status].color"
           dot
           >{{ STATUS_TAGS[row.status].label }}</CTag
         >

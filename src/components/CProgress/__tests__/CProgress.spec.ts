@@ -49,7 +49,7 @@ describe('CProgress', () => {
 
   it('takes the outcome’s colour, its size and square ends', () => {
     const wrapper = mount(CProgress, {
-      props: { percentage: 37, type: 'error', size: 'xs', flush: true },
+      props: { percentage: 37, color: 'error', size: 'xs', flush: true },
     });
 
     expect(wrapper.find('[role="progressbar"]').classes()).toEqual(

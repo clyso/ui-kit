@@ -20,7 +20,7 @@
       >
       <CResult
         :size="size"
-        type="error"
+        color="error"
         title="Couldn’t load the buckets"
         description="Production did not answer in 30 s; it is likely temporary."
         meta="req-7b4e2f9a-3c1d"

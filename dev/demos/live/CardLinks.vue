@@ -19,7 +19,7 @@
     >
       <template #extra>
         <CTag
-          :type="cluster.type"
+          :color="cluster.type"
           dot
           >{{ cluster.state }}</CTag
         >

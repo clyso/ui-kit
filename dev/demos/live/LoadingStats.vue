@@ -51,8 +51,8 @@
             label="Objects replicated"
             :value="objects"
             unit="TiB"
-            type="success"
-            footnote="today"
+            color="success"
+            note="today"
           />
         </li>
       </ul>

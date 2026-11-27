@@ -33,7 +33,7 @@
     <template #title>
       Apply <b>photos-frankfurt</b> policy
       <CTag
-        type="warning"
+        color="warning"
         dot
         >Changes 2 keys</CTag
       >

@@ -30,7 +30,7 @@
 
     <CBadge
       dot
-      type="info"
+      color="info"
     >
       <CButton
         variant="secondary"
