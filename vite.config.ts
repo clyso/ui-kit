@@ -25,18 +25,20 @@ export default defineConfig(({ command, mode }) => ({
       : {
           lib: {
             entry: path.resolve(import.meta.dirname, 'src/index.ts'),
-            name: 'ui-kit',
             formats: ['es'],
-            fileName: (format) => `ui-kit.${format}.js`,
           },
           rollupOptions: {
             // Dependencies are installed alongside the library, not bundled into it.
             external: ['vue', /^@floating-ui\//, /^@xterm\//, /^highlight\.js/],
+            // One file per source module, each component importing its own
+            // CSS, so an app gets only the components it imports.
             output: {
+              preserveModules: true,
+              preserveModulesRoot: 'src',
+              entryFileNames: 'es/[name].js',
+              assetFileNames: 'es/[name][extname]',
+              hoistTransitiveImports: false,
               exports: 'named',
-              globals: {
-                vue: 'Vue',
-              },
             },
           },
           emptyOutDir: true,

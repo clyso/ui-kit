@@ -167,6 +167,11 @@ Facts that cost time once and are not visible in the code.
 - **TS 6 dropped `baseUrl`** and needs an explicit `rootDir` for declaration
   output, or types land in `dist/types/src/` and miss the path in `exports`.
 - **Vite 8 wants `import.meta.dirname`**, not `__dirname`.
+- **The package is built one file per module** (`dist/es/`), each component
+  importing its own CSS, and `sideEffects` in `package.json` names only the
+  CSS. An app drops any module it uses nothing from, so nothing may work
+  by being imported: no registration, listener or setting done at the top
+  of a module that no one calls.
 - **`stylelint-config-recommended-vue@2` pulls the SCSS config** as a peer —
   plain `stylelint-config-recommended` plus `postcss-html` via `overrides`.
 - **Renaming the package** needs `yarn install`, or every script fails with
