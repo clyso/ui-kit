@@ -25,7 +25,7 @@ export const cSliderDemo: ComponentDemo = {
 
     return !range && Array.isArray(modelValue) ? modelValue[1] : undefined;
   },
-  playgroundProps: { modelValue: 40, label: 'Share' },
+  playgroundProps: { modelValue: 40, ariaLabel: 'Share' },
   playgroundStyle: 'width: min(420px, 100%)',
   examples: [
     {

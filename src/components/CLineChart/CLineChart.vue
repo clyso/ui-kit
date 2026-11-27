@@ -572,7 +572,7 @@
     <CSkeleton
       v-if="loading"
       :height="`${plotHeight}px`"
-      :label="text.loading"
+      :aria-label="text.loading"
     />
 
     <CResult

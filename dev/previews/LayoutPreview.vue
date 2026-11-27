@@ -89,7 +89,7 @@
         <template #brand>
           <CLogo
             to="/"
-            label="CLYSO, home"
+            aria-label="CLYSO, home"
           />
         </template>
 

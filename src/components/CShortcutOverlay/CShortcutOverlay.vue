@@ -140,8 +140,8 @@
             <dd class="c-shortcuts__keys">
               <CKbd
                 :keys="item.keys"
-                :label="item.keysLabel"
-                :then-label="thenLabel"
+                :aria-label="item.keysLabel"
+                :then-text="thenText"
               />
             </dd>
           </div>

@@ -44,7 +44,7 @@
       </template>
       <template #label-after>
         <CHelpTip
-          label="Help: retention window"
+          aria-label="Help: retention window"
           content="How long a deleted object can still be restored."
         />
       </template>

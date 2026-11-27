@@ -22,7 +22,7 @@ export const cTreeDemo: ComponentDemo = {
   component: CTree,
   scene: TreeScene,
   playgroundProps: {
-    label: 'Buckets',
+    ariaLabel: 'Buckets',
     data: BUCKETS,
     selectedKey: 'photos-frankfurt/2026/05/',
     defaultExpandAll: true,

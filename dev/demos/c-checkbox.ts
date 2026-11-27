@@ -57,7 +57,7 @@ export const cCheckboxDemo: ComponentDemo = {
     {
       title: 'Selecting rows',
       description:
-        'A box with the row\'s name beside it but not in it: the box gets a `label` ("Select mcb-dr") so a screen reader says which row it ticks.',
+        'A box with the row\'s name beside it but not in it: the box gets an `aria-label` ("Select mcb-dr") so a screen reader says which row it ticks.',
       items: [],
       live: { component: RowSelect, source: rowSelectSource },
     },

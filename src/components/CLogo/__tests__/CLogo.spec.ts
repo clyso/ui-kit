@@ -43,7 +43,7 @@ describe('CLogo', () => {
 
   it('leads home through the router, named by label', () => {
     const wrapper = mount(CLogo, {
-      props: { to: '/', label: 'CLYSO, fleet overview' },
+      props: { to: '/', ariaLabel: 'CLYSO, fleet overview' },
       global: { components: { RouterLink } },
     });
 

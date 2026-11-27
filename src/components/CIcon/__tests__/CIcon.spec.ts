@@ -24,7 +24,7 @@ describe('CIcon', () => {
 
   it('is a named image with a label', () => {
     const wrapper = mount(CIcon, {
-      props: { name: 'warning', label: 'Warning' },
+      props: { name: 'warning', ariaLabel: 'Warning' },
     });
 
     expect(wrapper.attributes('role')).toBe('img');

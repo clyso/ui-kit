@@ -21,7 +21,7 @@ function drop(target: Element, files: File[]): void {
 describe('CUploadDrop', () => {
   it('is a file input inside a label, with the zone text', () => {
     const wrapper = mount(CUploadDrop, {
-      props: { accept: '.pem,.crt', maxSize: 262144, label: 'Certificate' },
+      props: { accept: '.pem,.crt', maxSize: 262144, ariaLabel: 'Certificate' },
     });
     const input = wrapper.find('input');
 

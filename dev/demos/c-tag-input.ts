@@ -14,7 +14,7 @@ export const cTagInputDemo: ComponentDemo = {
   playgroundProps: {
     modelValue: ['Lisbon', 'Oslo'],
     placeholder: 'Add a city…',
-    label: 'Cities',
+    ariaLabel: 'Cities',
   },
   examples: [
     {
@@ -24,14 +24,14 @@ export const cTagInputDemo: ComponentDemo = {
       alignTop: true,
       items: [
         {
-          props: { placeholder: 'Add a city…', label: 'Cities' },
+          props: { placeholder: 'Add a city…', ariaLabel: 'Cities' },
           label: 'empty',
           context: { style: BOX },
         },
         {
           props: {
             modelValue: ['Lisbon', 'Oslo', 'Frankfurt'],
-            label: 'Cities',
+            ariaLabel: 'Cities',
           },
           label: 'with tags',
           context: { style: BOX },
@@ -40,7 +40,7 @@ export const cTagInputDemo: ComponentDemo = {
           props: {
             modelValue: ['Lisbon'],
             invalid: true,
-            label: 'Cities',
+            ariaLabel: 'Cities',
           },
           label: 'invalid',
           context: { style: BOX },
@@ -49,7 +49,7 @@ export const cTagInputDemo: ComponentDemo = {
           props: {
             modelValue: ['Lisbon', 'Oslo'],
             disabled: true,
-            label: 'Cities',
+            ariaLabel: 'Cities',
           },
           label: 'disabled',
           context: { style: BOX },
@@ -58,7 +58,7 @@ export const cTagInputDemo: ComponentDemo = {
           props: {
             modelValue: ['Lisbon', 'Oslo'],
             readonly: true,
-            label: 'Cities',
+            ariaLabel: 'Cities',
           },
           label: 'readonly',
           context: { style: BOX },
@@ -82,7 +82,7 @@ export const cTagInputDemo: ComponentDemo = {
           props: {
             modelValue: ['Anna', 'Ben', 'Chloe'],
             max: 3,
-            label: 'Reviewers',
+            ariaLabel: 'Reviewers',
           },
           label: 'max 3, full',
           context: { style: BOX },
@@ -92,7 +92,7 @@ export const cTagInputDemo: ComponentDemo = {
             modelValue: ['Lisbon', 'Oslo'],
             clearable: true,
             size: 'sm',
-            label: 'Cities',
+            ariaLabel: 'Cities',
           },
           label: 'clearable, sm',
           context: { style: 'display: block; width: 240px' },
@@ -101,7 +101,7 @@ export const cTagInputDemo: ComponentDemo = {
           props: {
             modelValue: ['Lisbon', 'Oslo'],
             size: 'lg',
-            label: 'Cities',
+            ariaLabel: 'Cities',
           },
           label: 'lg',
           context: { style: BOX },

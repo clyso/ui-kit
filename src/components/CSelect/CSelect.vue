@@ -1,6 +1,15 @@
 <script setup lang="ts" generic="T extends SelectValue | SelectValue[] | null">
-  import { computed, nextTick, ref, useId, warn, watch } from 'vue';
-  import { useFieldControl } from '../../composables/useField';
+  import {
+    computed,
+    nextTick,
+    ref,
+    useId,
+    warn,
+    watch,
+    type StyleValue,
+  } from 'vue';
+  import { joinIds, useFieldControl } from '../../composables/useField';
+  import { controlAttrs } from '../../helpers/attrs';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import type {
@@ -93,7 +102,7 @@
        * Accessible name for a select with no visible label: a filter in a
        * toolbar. Inside a `CField`, its label names the select.
        */
-      label?: string;
+      ariaLabel?: string;
 
       /** Accessible name of the clear button. */
       clearLabel?: string;
@@ -113,7 +122,7 @@
       disabled: false,
       readonly: false,
       invalid: false,
-      label: undefined,
+      ariaLabel: undefined,
       clearLabel: 'Clear',
       removeLabel: 'Remove',
     },
@@ -822,7 +831,8 @@
       </CTooltip>
 
       <input
-        :id="fieldId"
+        v-bind="controlAttrs($attrs)"
+        :id="fieldId ?? ($attrs.id as string | undefined)"
         ref="control"
         class="c-select__control c-select__filter"
         type="text"
@@ -835,8 +845,10 @@
         :aria-activedescendant="active ? optionId(active) : undefined"
         :aria-invalid="isInvalid || undefined"
         :aria-required="fieldRequired || undefined"
-        :aria-describedby="fieldDescribedBy"
-        :aria-label="fieldLabelled ? undefined : label"
+        :aria-describedby="
+          joinIds(fieldDescribedBy, $attrs['aria-describedby'])
+        "
+        :aria-label="fieldLabelled ? undefined : ariaLabel"
         :value="shownText"
         :placeholder="shownPlaceholder"
         :disabled="isDisabled"
@@ -850,7 +862,8 @@
 
     <input
       v-else-if="typesText"
-      :id="fieldId"
+      v-bind="controlAttrs($attrs)"
+      :id="fieldId ?? ($attrs.id as string | undefined)"
       ref="control"
       class="c-select__control c-select__filter"
       type="text"
@@ -863,8 +876,8 @@
       :aria-activedescendant="active ? optionId(active) : undefined"
       :aria-invalid="isInvalid || undefined"
       :aria-required="fieldRequired || undefined"
-      :aria-describedby="fieldDescribedBy"
-      :aria-label="fieldLabelled ? undefined : label"
+      :aria-describedby="joinIds(fieldDescribedBy, $attrs['aria-describedby'])"
+      :aria-label="fieldLabelled ? undefined : ariaLabel"
       :value="shownText"
       :placeholder="shownPlaceholder"
       :disabled="isDisabled"
@@ -876,7 +889,8 @@
 
     <div
       v-else
-      :id="fieldId"
+      v-bind="controlAttrs($attrs)"
+      :id="fieldId ?? ($attrs.id as string | undefined)"
       ref="control"
       class="c-select__control c-select__value"
       role="combobox"
@@ -889,9 +903,12 @@
       :aria-required="fieldRequired || undefined"
       :aria-disabled="isDisabled || undefined"
       :aria-readonly="isReadonly || undefined"
-      :aria-describedby="fieldDescribedBy"
-      :aria-labelledby="fieldId ? fieldLabelId : undefined"
-      :aria-label="fieldLabelled ? undefined : label"
+      :aria-describedby="joinIds(fieldDescribedBy, $attrs['aria-describedby'])"
+      :aria-labelledby="
+        (fieldId ? fieldLabelId : undefined) ??
+        ($attrs['aria-labelledby'] as string | undefined)
+      "
+      :aria-label="fieldLabelled ? undefined : ariaLabel"
       @keydown="onKeydown"
     >
       <span
@@ -949,7 +966,7 @@
       :aria-busy="loading || undefined"
       :aria-multiselectable="multiple || undefined"
       :aria-labelledby="fieldId ? fieldLabelId : undefined"
-      :aria-label="fieldLabelled ? undefined : label"
+      :aria-label="fieldLabelled ? undefined : ariaLabel"
       @pointerdown.prevent
     >
       <div

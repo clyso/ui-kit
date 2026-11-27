@@ -19,7 +19,7 @@
       :columns="columns"
       :rows="BUCKETS"
       row-key="id"
-      label="Buckets"
+      aria-label="Buckets"
       clickable
       @row-click="(row) => (said = `Opened ${row.name}`)"
     >

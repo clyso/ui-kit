@@ -9,7 +9,7 @@ let wrapper: VueWrapper | undefined;
 function mountTags(props: Record<string, unknown> = {}) {
   wrapper = mount(CTagInput, {
     props: {
-      label: 'Cities',
+      ariaLabel: 'Cities',
       modelValue: [],
       'onUpdate:modelValue': (value: string[]) =>
         wrapper!.setProps({ modelValue: value }),
@@ -172,7 +172,7 @@ describe('CTagInput', () => {
           h(CField, { label: 'Cities', error: 'Add one city.' }, () =>
             h(CTagInput, {
               modelValue: tagsValue.value,
-              label: 'Ignored',
+              ariaLabel: 'Ignored',
             }),
           ),
       },
@@ -190,7 +190,7 @@ describe('CTagInput', () => {
 
   it('marks the box when a refused text has nowhere else to show', async () => {
     wrapper = mount(CTagInput, {
-      props: { label: 'Cities', modelValue: ['Oslo'] },
+      props: { ariaLabel: 'Cities', modelValue: ['Oslo'] },
       attachTo: document.body,
     });
     await type('Oslo');

@@ -22,7 +22,7 @@
       </CText>
       <CInput
         model-value="Frankfurt"
-        :label="`City, ${density}`"
+        :aria-label="`City, ${density}`"
       />
       <CButton variant="solid">Save</CButton>
     </CConfigProvider>

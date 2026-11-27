@@ -21,7 +21,7 @@
     class="cluster-select"
     :options="clusters"
     filterable
-    label="Cluster"
+    aria-label="Cluster"
   >
     <template #option="{ option }">
       <span

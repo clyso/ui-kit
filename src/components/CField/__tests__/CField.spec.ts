@@ -167,7 +167,7 @@ describe('CField', () => {
   it('leaves a control its own name while it shows no label', () => {
     const wrapper = mount(CField, {
       props: { hint: 'Host and port' },
-      slots: { default: () => h(CInput, { label: 'Endpoint' }) },
+      slots: { default: () => h(CInput, { ariaLabel: 'Endpoint' }) },
     });
 
     expect(wrapper.find('input').attributes('aria-label')).toBe('Endpoint');

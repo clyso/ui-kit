@@ -11,7 +11,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
     'A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00`, `[start, end]`; `type` picks which. A value can always be typed; the panel under the field only speeds that up. The month and the year in the panel’s head open a page of twelve. Arrows move by a day, [[pageup]] and [[pagedown]] by a month (with [[shift]] a year), [[home]] and [[end]] to the week’s ends, [[esc]] closes and gives the value back. [[down]] in the field opens the panel with the keyboard in it.',
   component: CDateTimePicker,
   playgroundStyle: 'width: 240px',
-  playgroundProps: { modelValue: '2026-09-24', label: 'Date' },
+  playgroundProps: { modelValue: '2026-09-24', ariaLabel: 'Date' },
   examples: [
     {
       title: 'Three modes',
@@ -20,12 +20,16 @@ export const cDateTimePickerDemo: ComponentDemo = {
       alignTop: true,
       items: [
         {
-          props: { modelValue: '2026-09-24', clearable: true, label: 'Date' },
+          props: {
+            modelValue: '2026-09-24',
+            clearable: true,
+            ariaLabel: 'Date',
+          },
           label: 'date, clearable',
           context: { style: BOX },
         },
         {
-          props: { type: 'time', modelValue: '14:00', label: 'Time' },
+          props: { type: 'time', modelValue: '14:00', ariaLabel: 'Time' },
           label: 'time',
           context: { style: BOX },
         },
@@ -33,13 +37,17 @@ export const cDateTimePickerDemo: ComponentDemo = {
           props: {
             type: 'datetime',
             modelValue: '2026-09-24T14:00',
-            label: 'Date and time',
+            ariaLabel: 'Date and time',
           },
           label: 'datetime',
           context: { style: BOX },
         },
         {
-          props: { modelValue: '2026-09-24', disabled: true, label: 'Date' },
+          props: {
+            modelValue: '2026-09-24',
+            disabled: true,
+            ariaLabel: 'Date',
+          },
           label: 'disabled',
           context: { style: BOX },
         },
@@ -52,7 +60,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
       alignTop: true,
       items: [
         {
-          props: { modelValue: '2026-09-24', label: 'Date' },
+          props: { modelValue: '2026-09-24', ariaLabel: 'Date' },
           label: 'iso',
           context: { style: BOX },
         },
@@ -64,8 +72,8 @@ export const cDateTimePickerDemo: ComponentDemo = {
         {
           props: {
             modelValue: '2026-09-24',
-            format: 'D MMM YYYY',
-            label: 'Date',
+            format: 'locale',
+            ariaLabel: 'Date',
           },
           label: 'D MMM YYYY',
           context: { style: BOX },
@@ -86,7 +94,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
             modelValue: '2026-09-24T14:00',
             format: 'MMM D, YYYY h:mm A',
             locale: 'en-US',
-            label: 'Date and time',
+            ariaLabel: 'Date and time',
           },
           label: 'MMM D, YYYY h:mm A, en-US',
           context: { style: 'display: block; width: 260px' },
@@ -96,7 +104,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
             type: 'daterange',
             modelValue: ['2026-09-08', '2026-09-15'],
             format: 'D MMM YYYY',
-            label: 'Period',
+            ariaLabel: 'Period',
           },
           label: 'daterange, D MMM YYYY',
         },
@@ -112,18 +120,18 @@ export const cDateTimePickerDemo: ComponentDemo = {
           props: {
             format: 'DD.MM.YYYY',
             mask: true,
-            label: 'Date',
+            ariaLabel: 'Date',
           },
           label: 'DD.MM.YYYY',
           context: { style: BOX },
         },
         {
-          props: { mask: true, label: 'Date' },
+          props: { mask: true, ariaLabel: 'Date' },
           label: 'iso',
           context: { style: BOX },
         },
         {
-          props: { type: 'datetime', mask: true, label: 'Date and time' },
+          props: { type: 'datetime', mask: true, ariaLabel: 'Date and time' },
           label: 'iso datetime',
           context: { style: BOX },
         },
@@ -132,7 +140,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
             type: 'daterange',
             format: 'DD.MM.YYYY',
             mask: true,
-            label: 'Period',
+            ariaLabel: 'Period',
           },
           label: 'daterange, DD.MM.YYYY',
         },
@@ -149,7 +157,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
             modelValue: '2026-09-24',
             inputReadOnly: true,
             clearable: true,
-            label: 'Date',
+            ariaLabel: 'Date',
           },
           label: 'date',
           context: { style: BOX },
@@ -159,7 +167,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
             type: 'daterange',
             modelValue: ['2026-09-08', '2026-09-15'],
             inputReadOnly: true,
-            label: 'Period',
+            ariaLabel: 'Period',
           },
           label: 'daterange',
         },
@@ -176,7 +184,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
             type: 'daterange',
             modelValue: ['2026-09-08', '2026-09-15'],
             clearable: true,
-            label: 'Period',
+            ariaLabel: 'Period',
           },
           label: 'daterange',
         },
@@ -185,7 +193,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
             type: 'datetimerange',
             modelValue: ['2026-09-08T14:00', '2026-09-15T16:30'],
             clearable: true,
-            label: 'Period',
+            ariaLabel: 'Period',
           },
           label: 'datetimerange',
         },
@@ -205,17 +213,17 @@ export const cDateTimePickerDemo: ComponentDemo = {
       alignTop: true,
       items: [
         {
-          props: { type: 'time', timeStep: 15, label: 'Time' },
+          props: { type: 'time', timeStep: 15, ariaLabel: 'Time' },
           label: 'timeStep 15',
           context: { style: BOX },
         },
         {
-          props: { firstDayOfWeek: 0, label: 'Date' },
+          props: { firstDayOfWeek: 0, ariaLabel: 'Date' },
           label: 'firstDayOfWeek 0',
           context: { style: BOX },
         },
         {
-          props: { size: 'touch', label: 'Date' },
+          props: { size: 'touch', ariaLabel: 'Date' },
           label: 'touch',
           context: { style: BOX },
         },

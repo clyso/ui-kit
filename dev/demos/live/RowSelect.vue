@@ -19,7 +19,7 @@
   <CCheckboxGroup
     v-model="picked"
     class="rows"
-    label="Clusters to upgrade"
+    aria-label="Clusters to upgrade"
   >
     <div
       v-for="cluster in CLUSTERS"
@@ -28,7 +28,7 @@
     >
       <CCheckbox
         :value="cluster.name"
-        :label="`Select ${cluster.name}`"
+        :aria-label="`Select ${cluster.name}`"
       />
       <CText tone="strong">{{ cluster.name }}</CText>
       <CText

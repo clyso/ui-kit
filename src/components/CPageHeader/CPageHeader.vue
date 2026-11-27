@@ -50,7 +50,7 @@
         v-if="breadcrumbs?.length"
         class="c-page-header__crumbs"
         :items="breadcrumbs"
-        :label="breadcrumbsLabel"
+        :aria-label="breadcrumbsLabel"
       />
     </slot>
 

@@ -34,7 +34,7 @@
       :columns="columns"
       :rows="BUCKETS.slice(0, 4)"
       row-key="id"
-      label="Buckets"
+      aria-label="Buckets"
       clickable
       @row-click="show"
     >

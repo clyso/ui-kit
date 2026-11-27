@@ -18,7 +18,7 @@
   <div class="tree-select-replication">
     <CSegmented
       v-model="strategy"
-      label="checkStrategy"
+      aria-label="checkStrategy"
       size="sm"
       :options="[
         { value: 'parent', label: 'parent' },

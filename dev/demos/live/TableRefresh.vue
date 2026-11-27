@@ -51,7 +51,7 @@
       :columns="columns"
       :rows="rows"
       row-key="id"
-      label="Buckets"
+      aria-label="Buckets"
       :loading="loading"
       loading-label="Refreshing buckets"
     />

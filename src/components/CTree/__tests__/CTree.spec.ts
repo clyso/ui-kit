@@ -22,7 +22,7 @@ const DATA: TreeNode[] = [
 
 function mountTree(props: Record<string, unknown> = {}) {
   return mount(CTree, {
-    props: { data: DATA, label: 'Buckets', ...props },
+    props: { data: DATA, ariaLabel: 'Buckets', ...props },
     attachTo: document.body,
   });
 }
@@ -226,7 +226,8 @@ describe('CTree', () => {
           h(
             CField,
             { label: 'Buckets', error: 'Pick one.', required: true },
-            () => h(CTree, { data: DATA, checkable: true, label: 'Buckets' }),
+            () =>
+              h(CTree, { data: DATA, checkable: true, ariaLabel: 'Buckets' }),
           ),
       },
       { attachTo: document.body },

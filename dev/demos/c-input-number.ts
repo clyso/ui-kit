@@ -9,7 +9,7 @@ export const cInputNumberDemo: ComponentDemo = {
     'A number, typed or stepped with the minus and plus at its end. While you type, only a whole, allowed value goes out; leaving the field settles the rest: clamped to `min` and `max`, rounded to `precision`, or put back if it is no number. The arrow keys step, [[pageup]] and [[pagedown]] take ten steps, [[home]] and [[end]] go to the bounds; a held button repeats. The wheel never changes it.',
   component: CInputNumber,
   playgroundStyle: 'width: 220px',
-  playgroundProps: { modelValue: 8, min: 1, max: 64, label: 'Workers' },
+  playgroundProps: { modelValue: 8, min: 1, max: 64, ariaLabel: 'Workers' },
   examples: [
     {
       title: 'From the keyboard',
@@ -17,7 +17,7 @@ export const cInputNumberDemo: ComponentDemo = {
         '[[tab]] goes to the field, not to its buttons: the keys do from inside the field what the buttons do. Click in the field and press [[up]] or [[down]] for one step, [[pageup]] or [[pagedown]] for ten, [[home]] or [[end]] for the bounds, [[enter]] to settle what you typed. Pointing at a button shows its key.',
       items: [
         {
-          props: { modelValue: 8, min: 1, max: 64, label: 'Workers' },
+          props: { modelValue: 8, min: 1, max: 64, ariaLabel: 'Workers' },
           label: '[[up]] [[down]] · [[pageup]] [[pagedown]] · [[home]] [[end]]',
           context: { style: BOX },
         },
@@ -29,12 +29,12 @@ export const cInputNumberDemo: ComponentDemo = {
         '`min` and `max` turn a button off at its bound: three replicas is the floor here, so minus is off. Type 1 and leave the field: it comes back as 3.',
       items: [
         {
-          props: { modelValue: 8, min: 1, max: 64, label: 'Workers' },
+          props: { modelValue: 8, min: 1, max: 64, ariaLabel: 'Workers' },
           label: 'min 1, max 64',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 3, min: 3, max: 7, label: 'Replicas' },
+          props: { modelValue: 3, min: 3, max: 7, ariaLabel: 'Replicas' },
           label: 'at min 3',
           context: { style: BOX },
         },
@@ -51,7 +51,7 @@ export const cInputNumberDemo: ComponentDemo = {
             min: 1,
             clearable: true,
             placeholder: 'No limit',
-            label: 'Quota',
+            ariaLabel: 'Quota',
           },
           slotText: { suffix: 'MB' },
           label: 'clearable, #suffix',
@@ -63,7 +63,7 @@ export const cInputNumberDemo: ComponentDemo = {
             min: 1,
             clearable: true,
             placeholder: 'No limit',
-            label: 'Max buckets',
+            ariaLabel: 'Max buckets',
           },
           label: 'empty',
           context: { style: 'display: block; width: 240px' },
@@ -82,7 +82,7 @@ export const cInputNumberDemo: ComponentDemo = {
             max: 1,
             step: 0.05,
             precision: 2,
-            label: 'Target ratio',
+            ariaLabel: 'Target ratio',
           },
           label: 'step 0.05, precision 2',
           context: { style: BOX },
@@ -95,17 +95,17 @@ export const cInputNumberDemo: ComponentDemo = {
         '`invalid` marks a number outside a field; inside one, the field’s `error` does it. `readonly` can be focused and copied, not stepped. `disabled` takes no focus.',
       items: [
         {
-          props: { modelValue: 70000, invalid: true, label: 'Port' },
+          props: { modelValue: 70000, invalid: true, ariaLabel: 'Port' },
           label: 'invalid',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 6789, readonly: true, label: 'Port' },
+          props: { modelValue: 6789, readonly: true, ariaLabel: 'Port' },
           label: 'readonly',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 3, disabled: true, label: 'Replicas' },
+          props: { modelValue: 3, disabled: true, ariaLabel: 'Replicas' },
           label: 'disabled',
           context: { style: BOX },
         },
@@ -117,22 +117,22 @@ export const cInputNumberDemo: ComponentDemo = {
         'The sizes of `CInput`. `touch` widens the buttons for a finger.',
       items: [
         {
-          props: { modelValue: 8, size: 'sm', label: 'sm' },
+          props: { modelValue: 8, size: 'sm', ariaLabel: 'sm' },
           label: 'sm',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 8, label: 'md' },
+          props: { modelValue: 8, ariaLabel: 'md' },
           label: 'md',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 8, size: 'lg', label: 'lg' },
+          props: { modelValue: 8, size: 'lg', ariaLabel: 'lg' },
           label: 'lg',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 8, size: 'touch', label: 'touch' },
+          props: { modelValue: 8, size: 'touch', ariaLabel: 'touch' },
           label: 'touch',
           context: { style: BOX },
         },

@@ -25,12 +25,16 @@
 
     /** The text beside the circle. The default slot takes markup in its place. */
     label?: string;
+
+    /** Accessible name for a radio with no text beside it. */
+    ariaLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     disabled: false,
     readonly: false,
     label: undefined,
+    ariaLabel: undefined,
   });
 
   // The form's disabled and read-only states reach the control here.
@@ -45,7 +49,7 @@
 
   const slots = useSlots();
   // Slots are not reactive, so this is read on every render.
-  const hasText = (): boolean => hasContent(slots.default?.());
+  const hasText = (): boolean => !!props.label || hasContent(slots.default?.());
   const group = useChoiceGroup(RADIO_GROUP_KEY);
 
   const checked = computed(() => !!group?.isChecked(props.value));
@@ -108,10 +112,7 @@
       :value="value"
       :checked="checked"
       :disabled="isDisabled"
-      :aria-label="
-        (hasText() ? undefined : label) ??
-        ($attrs['aria-label'] as string | undefined)
-      "
+      :aria-label="hasText() ? undefined : ariaLabel"
       @click="refuseInReadonly"
       @change="onChange"
     />
@@ -125,7 +126,7 @@
       v-if="hasText()"
       class="c-radio__label"
     >
-      <slot></slot>
+      <slot>{{ label }}</slot>
     </span>
   </label>
 </template>

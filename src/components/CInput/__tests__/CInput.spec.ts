@@ -39,7 +39,7 @@ describe('CInput', () => {
   });
 
   it('is named by label outside a field', () => {
-    const wrapper = mount(CInput, { props: { label: 'Filter clusters' } });
+    const wrapper = mount(CInput, { props: { ariaLabel: 'Filter clusters' } });
 
     expect(wrapper.find('input').attributes('aria-label')).toBe(
       'Filter clusters',

@@ -28,56 +28,57 @@
   // app's own element in the default slot.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
-    /** The commands: items, groups with a heading, dividers. */
-    options: DropdownOption[];
+  const props = withDefaults(
+    defineProps<{
+      /** The commands: items, groups with a heading, dividers. */
+      options: DropdownOption<K>[];
 
-    /**
-     * The chosen key, for a dropdown that picks one of several (a sort
-     * order, a preset): its items become radio items with a tick on the
-     * chosen one. Bind with `v-model:value`; `null` is nothing chosen.
-     * Leave it out for a dropdown of plain commands.
-     */
-    value?: string | null;
+      /**
+       * The chosen key, for a dropdown that picks one of several (a sort
+       * order, a preset): its items become radio items with a tick on the
+       * chosen one. Bind with `v-model`; `null` is nothing chosen.
+       * Leave it out for a dropdown of plain commands.
+       */
+      modelValue?: K | null;
 
-    /**
-     * Open or closed, for an app that holds that state itself (in a store,
-     * or to keep the menu open while something else is open). Bind with
-     * `v-model:show`; left out, the dropdown keeps it.
-     */
-    show?: boolean;
+      /**
+       * Open or closed, for an app that holds that state itself (in a store,
+       * or to keep the menu open while something else is open). Bind with
+       * `v-model:show`; left out, the dropdown keeps it.
+       */
+      show?: boolean;
 
-    /**
-     * Under the trigger, against its left (`bottom-start`) or right
-     * (`bottom-end`) edge. It flips above, and shifts along, when there is
-     * no room.
-     */
-    placement?: DropdownPlacement;
+      /**
+       * Under the trigger, against its left (`bottom-start`) or right
+       * (`bottom-end`) edge. It flips above, and shifts along, when there is
+       * no room.
+       */
+      placement?: DropdownPlacement;
 
-    /**
-     * `'trigger'`: as wide as the trigger. A number of pixels or a CSS
-     * length: that width. Left out: at least 200 px, wider for long labels.
-     */
-    width?: 'trigger' | number | string;
+      /**
+       * `'trigger'`: as wide as the trigger. A number of pixels or a CSS
+       * length: that width. Left out: at least 200 px, wider for long labels.
+       */
+      width?: 'trigger' | number | string;
 
-    /** The tallest the menu gets before it scrolls, in pixels. */
-    maxHeight?: number;
+      /** The tallest the menu gets before it scrolls, in pixels. */
+      maxHeight?: number;
 
-    /**
-     * Accessible name of the menu. Left out, the trigger's own text or
-     * label names it.
-     */
-    label?: string;
-  }
-
-  const props = withDefaults(defineProps<Props>(), {
-    value: undefined,
-    show: undefined,
-    placement: 'bottom-start',
-    width: undefined,
-    maxHeight: undefined,
-    label: undefined,
-  });
+      /**
+       * Accessible name of the menu. Left out, the trigger's own text or
+       * label names it.
+       */
+      ariaLabel?: string;
+    }>(),
+    {
+      modelValue: undefined,
+      show: undefined,
+      placement: 'bottom-start',
+      width: undefined,
+      maxHeight: undefined,
+      ariaLabel: undefined,
+    },
+  );
 
   const emit = defineEmits<{
     /** An item was chosen. Not emitted for a disabled one. */
@@ -504,8 +505,8 @@
       :class="{ 'c-dropdown--trigger-width': width === 'trigger' }"
       :style="{ width: widthStyle }"
       role="menu"
-      :aria-labelledby="label ? undefined : triggerIdOf()"
-      :aria-label="label"
+      :aria-labelledby="ariaLabel ? undefined : triggerIdOf()"
+      :aria-label="ariaLabel"
       tabindex="-1"
       @keydown="onMenuKeydown"
       @pointerleave="onMenuPointerLeave"

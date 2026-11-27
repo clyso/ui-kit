@@ -81,7 +81,7 @@
         type="search"
         icon="search"
         clearable
-        label="Find a component"
+        aria-label="Find a component"
         placeholder="Find a component: button, CSelect, upload…"
       />
     </div>

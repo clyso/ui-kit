@@ -66,7 +66,7 @@
         <CSpinner
           v-if="tree.isLoading(node.key)"
           size="inherit"
-          :label="tree.loadingText.value"
+          :aria-label="tree.loadingLabel.value"
         />
         <CIcon
           v-else-if="tree.isFolder(node)"

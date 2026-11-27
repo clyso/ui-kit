@@ -65,7 +65,7 @@
     format?: (time: Date) => string;
 
     /** Accessible name of the log. */
-    label?: string;
+    ariaLabel?: string;
 
     /** The words the viewer says, for translation. */
     labels?: Partial<LogViewerLabels>;
@@ -80,7 +80,7 @@
     wrap: false,
     loading: false,
     format: undefined,
-    label: 'Log',
+    ariaLabel: 'Log',
     labels: () => ({}),
   });
 
@@ -536,7 +536,7 @@
         class="c-log__levels"
         :options="levels"
         size="sm"
-        :label="text.levelFilter"
+        :aria-label="text.levelFilter"
       />
       <span
         v-if="loading"
@@ -555,7 +555,7 @@
         type="search"
         size="sm"
         :placeholder="text.search"
-        :label="text.search"
+        :aria-label="text.search"
         clearable
       />
       <span class="c-log__tail">
@@ -592,7 +592,7 @@
       class="c-log__body"
       role="log"
       aria-live="off"
-      :aria-label="label"
+      :aria-label="ariaLabel"
       :aria-busy="loading || undefined"
       tabindex="0"
       :style="{ height: heightStyle }"

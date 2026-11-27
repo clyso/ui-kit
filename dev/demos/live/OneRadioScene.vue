@@ -6,6 +6,7 @@
     value?: ChoiceValue;
     disabled?: boolean;
     label?: string;
+    ariaLabel?: string;
     text?: string;
   }>();
 
@@ -19,6 +20,7 @@
       value="sync"
       :disabled="disabled"
       :label="label"
+      :aria-label="ariaLabel"
       >{{ text }}</CRadio
     >
     <CRadio value="manual">Manual</CRadio>

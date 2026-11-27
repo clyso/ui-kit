@@ -31,7 +31,7 @@ export const cDropdownDemo: ComponentDemo = {
           // The trigger, shown in the code; the example draws its own.
           children: '<CButton>Actions</CButton>',
           props: {
-            label: 'Cluster actions',
+            ariaLabel: 'Cluster actions',
             options: [
               {
                 key: 'migrate',

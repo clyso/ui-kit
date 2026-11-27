@@ -13,7 +13,9 @@ describe('CSkeleton', () => {
   });
 
   it('draws one bar, hidden from screen readers, and reads out a label', () => {
-    const wrapper = mount(CSkeleton, { props: { label: 'Loading buckets' } });
+    const wrapper = mount(CSkeleton, {
+      props: { ariaLabel: 'Loading buckets' },
+    });
 
     expect(shapes(wrapper)).toHaveLength(1);
     expect(shapes(wrapper)[0]?.attributes('aria-hidden')).toBe('true');

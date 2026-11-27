@@ -35,7 +35,7 @@ describe('CTextarea', () => {
 
   it('passes native attributes on, and is named by label alone', () => {
     const wrapper = mount(CTextarea, {
-      props: { label: 'Reply' },
+      props: { ariaLabel: 'Reply' },
       attrs: { maxlength: '2000', name: 'reply' },
     });
 

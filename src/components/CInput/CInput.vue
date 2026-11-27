@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, type StyleValue } from 'vue';
+  import { controlAttrs } from '../../helpers/attrs';
   import { joinIds, useFieldControl } from '../../composables/useField';
   import type { IconName } from '../../icons/registry';
   import CIcon from '../CIcon/CIcon.vue';
@@ -58,7 +59,7 @@
      * Accessible name for a control with no visible label: a filter in a
      * toolbar. Inside a `CField`, its label names the control.
      */
-    label?: string;
+    ariaLabel?: string;
 
     /** Accessible name of the clear button. */
     clearLabel?: string;
@@ -80,7 +81,7 @@
     readonly: false,
     disabled: false,
     invalid: false,
-    label: undefined,
+    ariaLabel: undefined,
     clearLabel: 'Clear',
     revealLabel: 'Show password',
     hideLabel: 'Hide password',
@@ -147,14 +148,6 @@
 
   function boxStyle(attrs: Record<string, unknown>): StyleValue {
     return attrs.style as StyleValue;
-  }
-
-  function controlAttrs(
-    attrs: Record<string, unknown>,
-  ): Record<string, unknown> {
-    const { class: _class, style: _style, ...rest } = attrs;
-
-    return rest;
   }
 
   function clear(): void {
@@ -258,10 +251,7 @@
       :required="fieldRequired || ($attrs.required as boolean | undefined)"
       :aria-invalid="isInvalid || undefined"
       :aria-describedby="joinIds(fieldDescribedBy, $attrs['aria-describedby'])"
-      :aria-label="
-        (fieldLabelled ? undefined : label) ??
-        ($attrs['aria-label'] as string | undefined)
-      "
+      :aria-label="fieldLabelled ? undefined : ariaLabel"
       @input="onInput"
       @compositionstart="onCompositionStart"
       @compositionend="onCompositionEnd"

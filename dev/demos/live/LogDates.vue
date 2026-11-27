@@ -35,6 +35,6 @@
     :format="utc"
     :filter="false"
     height="auto"
-    label="Upgrade of cluster fra-1"
+    aria-label="Upgrade of cluster fra-1"
   />
 </template>

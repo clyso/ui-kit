@@ -18,7 +18,7 @@ async function settle() {
 describe('CHelpTip', () => {
   it('is a named button, with no browser tooltip of its own', () => {
     const wrapper = mount(CHelpTip, {
-      props: { content: 'Counted on raw space.', label: 'Help: quota' },
+      props: { content: 'Counted on raw space.', ariaLabel: 'Help: quota' },
       attachTo: document.body,
     });
     const button = wrapper.get('button');

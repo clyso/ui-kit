@@ -87,7 +87,7 @@
       :columns="columns"
       :rows="rows"
       row-key="id"
-      label="Recent changes"
+      aria-label="Recent changes"
       density="compact"
       :max-height="360"
       :loading="loading"

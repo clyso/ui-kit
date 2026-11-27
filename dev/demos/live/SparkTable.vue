@@ -42,7 +42,7 @@
     :columns="columns"
     :rows="pools"
     row-key="name"
-    label="Pools"
+    aria-label="Pools"
   >
     <template #cell-trend="{ row }">
       <CSparkline

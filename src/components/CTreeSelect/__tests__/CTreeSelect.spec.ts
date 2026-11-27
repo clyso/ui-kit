@@ -31,7 +31,7 @@ function mountSelect(props: Record<string, unknown> = {}) {
   wrapper = mount(CTreeSelect, {
     props: {
       data: DATA,
-      label: 'Location',
+      ariaLabel: 'Location',
       'onUpdate:modelValue': (value: unknown) =>
         wrapper!.setProps({ modelValue: value }),
       ...props,
@@ -351,7 +351,7 @@ describe('CTreeSelect', () => {
             {
               onFocusout: (event: FocusEvent) => left.push(event.relatedTarget),
             },
-            [h(CTreeSelect, { data: DATA, label: 'Location' })],
+            [h(CTreeSelect, { data: DATA, ariaLabel: 'Location' })],
           ),
       },
       { attachTo: document.body },
@@ -501,7 +501,7 @@ describe('CTreeSelect', () => {
       {
         render: () =>
           h(CField, { label: 'Bucket', error: 'Pick one.' }, () =>
-            h(CTreeSelect, { data: DATA, label: 'Ignored' }),
+            h(CTreeSelect, { data: DATA, ariaLabel: 'Ignored' }),
           ),
       },
       { attachTo: document.body },

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, nextTick, useSlots, type StyleValue } from 'vue';
+  import { controlAttrs } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import { joinIds, useFieldControl } from '../../composables/useField';
   import { useFormState } from '../../composables/useFormState';
@@ -23,6 +24,9 @@
 
     /** Accessible name for a switch with no text beside it. */
     label?: string;
+
+    /** Accessible name for a switch with no text beside it. */
+    ariaLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -30,6 +34,7 @@
     readonly: false,
     invalid: false,
     label: undefined,
+    ariaLabel: undefined,
   });
 
   // The form's disabled and read-only states reach the control here.
@@ -59,7 +64,7 @@
 
   const slots = useSlots();
   // Slots are not reactive, so this is read on every render.
-  const hasText = (): boolean => hasContent(slots.default?.());
+  const hasText = (): boolean => !!props.label || hasContent(slots.default?.());
   const field = useFieldControl();
   const isInvalid = computed(() => props.invalid || field.fieldInvalid.value);
 
@@ -97,7 +102,7 @@
     <!-- A real checkbox announced as a switch: Space flips it, Enter is
          left to submit the form. -->
     <input
-      v-bind="inputAttrs($attrs)"
+      v-bind="controlAttrs($attrs)"
       :id="field.fieldId.value ?? ($attrs.id as string | undefined)"
       class="c-switch__input"
       type="checkbox"
@@ -112,10 +117,7 @@
       :aria-describedby="
         joinIds(field.fieldDescribedBy.value, $attrs['aria-describedby'])
       "
-      :aria-label="
-        (hasText() ? undefined : label) ??
-        ($attrs['aria-label'] as string | undefined)
-      "
+      :aria-label="hasText() ? undefined : ariaLabel"
       :aria-readonly="isReadonly || undefined"
       @click="refuseInReadonly"
       @change="onChange"
@@ -132,7 +134,7 @@
       v-if="hasText()"
       class="c-switch__label"
     >
-      <slot></slot>
+      <slot>{{ label }}</slot>
     </span>
   </label>
 </template>

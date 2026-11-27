@@ -147,7 +147,7 @@
         class="c-ledger__filter"
         size="sm"
         :options="filters"
-        :label="text.filter"
+        :aria-label="text.filter"
       />
     </header>
 

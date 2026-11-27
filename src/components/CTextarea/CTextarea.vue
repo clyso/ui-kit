@@ -39,7 +39,7 @@
     invalid?: boolean;
 
     /** Accessible name for a control with no visible label. */
-    label?: string;
+    ariaLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -50,7 +50,7 @@
     readonly: false,
     disabled: false,
     invalid: false,
-    label: undefined,
+    ariaLabel: undefined,
   });
 
   // The form's disabled and read-only states reach the control here.
@@ -198,10 +198,7 @@
     :required="fieldRequired || ($attrs.required as boolean | undefined)"
     :aria-invalid="isInvalid || undefined"
     :aria-describedby="joinIds(fieldDescribedBy, $attrs['aria-describedby'])"
-    :aria-label="
-      (fieldLabelled ? undefined : label) ??
-      ($attrs['aria-label'] as string | undefined)
-    "
+    :aria-label="fieldLabelled ? undefined : ariaLabel"
     @input="onInput"
     @compositionstart="onCompositionStart"
     @compositionend="onCompositionEnd"

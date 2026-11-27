@@ -34,7 +34,7 @@
         :columns="columns"
         :rows="rows"
         row-key="id"
-        :label="`Buckets, ${density}`"
+        :aria-label="`Buckets, ${density}`"
         :density="density"
       />
     </section>

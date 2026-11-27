@@ -14,7 +14,9 @@ describe('CSpinner', () => {
   });
 
   it('becomes a named status with a label', () => {
-    const wrapper = mount(CSpinner, { props: { label: 'Loading clusters' } });
+    const wrapper = mount(CSpinner, {
+      props: { ariaLabel: 'Loading clusters' },
+    });
 
     expect(wrapper.attributes('role')).toBe('status');
     expect(wrapper.attributes('aria-label')).toBe('Loading clusters');

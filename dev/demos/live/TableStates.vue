@@ -35,7 +35,7 @@
   <div class="table-states">
     <CSegmented
       v-model="shown"
-      label="State"
+      aria-label="State"
       size="sm"
       :options="[
         { value: 'rows', label: 'Rows' },
@@ -50,7 +50,7 @@
       :columns="columns"
       :rows="rows"
       row-key="id"
-      label="Buckets"
+      aria-label="Buckets"
       :loading="shown === 'loading'"
       :filtered="shown === 'filtered'"
       :error="shown === 'error' ? 'Production did not answer in 30 s.' : false"

@@ -42,7 +42,7 @@
     <div class="notification-states__bar">
       <CHeader>
         <template #brand>
-          <CLogo label="CLYSO, home" />
+          <CLogo aria-label="CLYSO, home" />
         </template>
         <template #end>
           <CNotificationCenter

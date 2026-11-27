@@ -121,7 +121,7 @@
   <div class="tree-slots">
     <CTree
       v-model:expanded-keys="expanded"
-      label="Buckets"
+      aria-label="Buckets"
       :data="buckets"
     >
       <template #label="{ node }">

@@ -8,13 +8,13 @@
     /** The tabs, in order. */
     tabs: TabItem[];
 
-    /** Accessible name of the row of tabs: what they switch. */
-    label?: string;
-  }
-
-  const props = withDefaults(defineProps<Props>(), {
-    label: undefined,
-  });
+      /** Accessible name of the row of tabs: what they switch. */
+      ariaLabel?: string;
+    }>(),
+    {
+      ariaLabel: undefined,
+    },
+  );
 
   /** The key of the open tab. */
   const active = defineModel<string>({ required: true });
@@ -110,7 +110,7 @@
       ref="list"
       class="c-tabs__list"
       role="tablist"
-      :aria-label="label"
+      :aria-label="ariaLabel"
       @keydown="onKeydown"
     >
       <button

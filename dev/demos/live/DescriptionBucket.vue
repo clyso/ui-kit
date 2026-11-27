@@ -19,7 +19,7 @@
       <CSegmented
         v-model="column"
         size="sm"
-        label="Columns"
+        aria-label="Columns"
         :options="[
           { value: 1, label: '1 column' },
           { value: 2, label: '2 columns' },
@@ -29,7 +29,7 @@
       <CSegmented
         v-model="span"
         size="sm"
-        label="The description's span"
+        aria-label="The description's span"
         :options="[
           { value: 'all', label: 'span=&quot;all&quot;' },
           { value: 1, label: 'span 1' },

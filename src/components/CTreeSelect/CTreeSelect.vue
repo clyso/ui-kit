@@ -114,7 +114,7 @@
        * Accessible name for a select with no visible label: a filter in a
        * toolbar. Inside a `CField`, its label names the select and the tree.
        */
-      label?: string;
+      ariaLabel?: string;
 
       /** Accessible name of the clear button. */
       clearLabel?: string;
@@ -141,7 +141,7 @@
       disabled: false,
       readonly: false,
       invalid: false,
-      label: undefined,
+      ariaLabel: undefined,
       clearLabel: 'Clear',
       removeLabel: 'Remove',
       loadingText: 'Loading',
@@ -1211,7 +1211,7 @@
         :aria-invalid="isInvalid || undefined"
         :aria-required="fieldRequired || undefined"
         :aria-describedby="fieldDescribedBy"
-        :aria-label="fieldLabelled ? undefined : label"
+        :aria-label="fieldLabelled ? undefined : ariaLabel"
         :value="shownText"
         :placeholder="shownPlaceholder"
         :disabled="isDisabled"
@@ -1238,7 +1238,7 @@
       :aria-invalid="isInvalid || undefined"
       :aria-required="fieldRequired || undefined"
       :aria-describedby="fieldDescribedBy"
-      :aria-label="fieldLabelled ? undefined : label"
+      :aria-label="fieldLabelled ? undefined : ariaLabel"
       :value="shownText"
       :placeholder="shownPlaceholder"
       :disabled="isDisabled"
@@ -1264,7 +1264,7 @@
       :aria-readonly="isReadonly || undefined"
       :aria-describedby="fieldDescribedBy"
       :aria-labelledby="fieldId ? fieldLabelId : undefined"
-      :aria-label="fieldLabelled ? undefined : label"
+      :aria-label="fieldLabelled ? undefined : ariaLabel"
       @keydown="onKeydown"
     >
       <span
@@ -1355,7 +1355,7 @@
         :id="treeId"
         v-model:expanded-keys="expanded"
         :aria-labelledby="fieldId ? fieldLabelId : undefined"
-        :label="fieldLabelled ? undefined : label"
+        :aria-label="fieldLabelled ? undefined : ariaLabel"
         :data="filtered.nodes"
         :selectable="true"
         :selected-key="multiple ? null : selected"

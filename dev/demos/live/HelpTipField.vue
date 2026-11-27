@@ -15,7 +15,7 @@
   >
     <template #label-after>
       <CHelpTip
-        label="Help: placement groups"
+        aria-label="Help: placement groups"
         content="How the pool's data is split across the disks. More groups spread it more evenly; the count can grow, never shrink."
       />
     </template>

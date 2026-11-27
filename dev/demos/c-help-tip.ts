@@ -11,7 +11,7 @@ import type { ComponentDemo } from '../types';
 export const cHelpTipDemo: ComponentDemo = {
   name: 'CHelpTip',
   summary:
-    'A quiet "?" beside a label that explains it on demand: hover, a click or Enter opens a sentence or three, Esc closes it. Give the text in `content`, or in the slot for a link. Name it after what it helps with (`label="Help: quota"`) where there are several. Never put there what the user needs to fill a form: that is a field’s `hint`, always shown.',
+    'A quiet "?" beside a label that explains it on demand: hover, a click or Enter opens a sentence or three, Esc closes it. Give the text in `content`, or in `#content` for a link. Name it after what it helps with (`aria-label="Help: quota"`) where there are several. Never put there what the user needs to fill a form: that is a field’s `hint`, always shown.',
   component: CHelpTip,
   scene: HelpTipScene,
   playgroundProps: {

@@ -31,7 +31,7 @@
     data: TreeNode[];
 
     /** The tree's accessible name: "Buckets", "Prefixes of photos". */
-    label?: string;
+    ariaLabel?: string;
 
     /** Open folders, by key. Leave unbound to let the tree keep them. */
     expandedKeys?: TreeKey[];
@@ -94,7 +94,7 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    label: undefined,
+    ariaLabel: undefined,
     expandedKeys: undefined,
     defaultExpandAll: false,
     selectedKey: undefined,
@@ -901,7 +901,7 @@
       class="c-tree"
       :class="{ 'c-tree--busy': refreshing }"
       role="tree"
-      :aria-label="label"
+      :aria-label="ariaLabel"
       :aria-busy="$props.loading || undefined"
       :inert="refreshing || undefined"
       @keydown="onKeydown"
@@ -928,7 +928,7 @@
     :repeat="4"
     height="20px"
     gap="10px"
-    :label="loadingText"
+    :aria-label="loadingLabel"
   />
 
   <slot

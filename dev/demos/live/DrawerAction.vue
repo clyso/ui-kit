@@ -33,7 +33,7 @@
           { key: 'servers', label: 'Servers', count: 48 },
           { key: 'tasks', label: 'Tasks', count: 2 },
         ]"
-        label="Cluster"
+        aria-label="Cluster"
       />
     </template>
 

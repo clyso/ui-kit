@@ -56,7 +56,7 @@
       :columns="columns"
       :rows="TASKS"
       row-key="name"
-      label="Recent tasks"
+      aria-label="Recent tasks"
       density="compact"
     >
       <template #cell-done="{ row }">

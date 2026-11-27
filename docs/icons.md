@@ -23,12 +23,12 @@ size.
 **Colour.** An icon has no colour of its own; set `color` on the text around it.
 
 **Meaning.** Next to text that says the same thing, an icon is decoration and is
-hidden from screen readers. Alone, give it a `label`:
+hidden from screen readers. Alone, give it an `aria-label`:
 
 ```vue
 <CIcon
   name="warning"
-  label="Warning"
+  aria-label="Warning"
 />
 ```
 

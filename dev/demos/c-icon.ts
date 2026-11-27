@@ -46,10 +46,10 @@ export const cIconDemo: ComponentDemo = {
     {
       title: 'Alone',
       description:
-        'With no text beside it, give it a `label`: a screen reader then reads the icon as an image with that name. Next to text it stays decorative and hidden.',
+        'With no text beside it, give it an `aria-label`: a screen reader then reads the icon as an image with that name. Next to text it stays decorative and hidden.',
       items: [
         {
-          props: { name: 'warning', size: 'lg', label: 'Warning' },
+          props: { name: 'warning', size: 'lg', ariaLabel: 'Warning' },
           label: 'label="Warning"',
         },
       ],

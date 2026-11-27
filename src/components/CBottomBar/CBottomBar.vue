@@ -13,11 +13,11 @@
     items: BottomBarItem[];
 
     /** Accessible name of the bar. */
-    label?: string;
+    ariaLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    label: 'Main places',
+    ariaLabel: 'Main places',
   });
 
   const emit = defineEmits<{
@@ -79,7 +79,7 @@
 
     <nav
       class="c-bottom-bar__bar"
-      :aria-label="label"
+      :aria-label="ariaLabel"
       :style="{ '--_count': visible.length }"
     >
       <template

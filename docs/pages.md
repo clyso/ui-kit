@@ -95,14 +95,14 @@ The most common page: a table of things, filtered, each row opening its detail.
       v-model="search"
       type="search"
       placeholder="Search clusters"
-      label="Search clusters"
+      aria-label="Search clusters"
       clearable
     />
     <CSelect
       v-model="city"
       :options="cities"
       placeholder="All cities"
-      label="City"
+      aria-label="City"
       clearable
     />
   </div>
@@ -111,7 +111,7 @@ The most common page: a table of things, filtered, each row opening its detail.
     :columns="columns"
     :rows="shown"
     row-key="id"
-    label="Clusters"
+    aria-label="Clusters"
     clickable
     :loading="loading"
     :error="error"

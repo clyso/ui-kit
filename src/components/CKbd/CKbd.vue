@@ -32,7 +32,7 @@
      * What a screen reader says instead of the key names ("Command K").
      * Left out, the names are read.
      */
-    label?: string;
+    ariaLabel?: string;
 
     /** The word between the steps of a sequence (`g d`), seen and read. */
     thenLabel?: string;
@@ -42,8 +42,8 @@
     keys: undefined,
     platform: 'auto',
     plain: false,
-    label: undefined,
-    thenLabel: 'then',
+    ariaLabel: undefined,
+    thenText: 'then',
   });
 
   defineSlots<{
@@ -74,7 +74,7 @@
 
   const spoken = computed(
     () =>
-      props.label ??
+      props.ariaLabel ??
       steps.value
         .map((step) => step.map((key) => key.name).join(' '))
         .join(`, ${props.thenLabel} `),
@@ -117,13 +117,13 @@
            hidden span instead, the glyphs hidden. -->
       <kbd
         class="c-kbd__key"
-        :aria-hidden="label ? 'true' : undefined"
+        :aria-hidden="ariaLabel ? 'true' : undefined"
         ><slot></slot
       ></kbd>
       <span
-        v-if="label"
+        v-if="ariaLabel"
         class="c-kbd__spoken"
-        >{{ label }}</span
+        >{{ ariaLabel }}</span
       >
     </template>
   </kbd>

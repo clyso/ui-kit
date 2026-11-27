@@ -55,9 +55,9 @@
 <template>
   <div class="steps-wizard">
     <CSteps
-      v-model:current="current"
-      :steps="steps"
-      label="Migration"
+      v-model="current"
+      :items="steps"
+      aria-label="Migration"
       clickable
     >
       <!-- A step done says what was chosen there. -->

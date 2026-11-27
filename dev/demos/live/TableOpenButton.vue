@@ -19,7 +19,7 @@
     :columns="columns"
     :rows="BUCKETS"
     row-key="id"
-    label="Buckets"
+    aria-label="Buckets"
     :expand-column="false"
     single
   >
@@ -38,7 +38,7 @@
       <div class="table-open-button">
         <CInput
           :model-value="row.owner"
-          label="Owner"
+          aria-label="Owner"
           size="sm"
         />
         <CButton

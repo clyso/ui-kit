@@ -224,7 +224,7 @@ describe('CTagInput text not yet a tag when the form is sent', () => {
 
   it('changes nothing outside a form', async () => {
     const wrapper = mount(CTagInput, {
-      props: { modelValue: ['one'], label: 'Tags' },
+      props: { modelValue: ['one'], ariaLabel: 'Tags' },
       attachTo: document.body,
     });
 

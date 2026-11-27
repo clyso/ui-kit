@@ -16,8 +16,8 @@
   <CTabs
     v-model="tab"
     class="tabs-panels"
-    :tabs="tabs"
-    label="Inventory"
+    :items="tabs"
+    aria-label="Inventory"
   >
     <template #default="{ active }">
       <CText

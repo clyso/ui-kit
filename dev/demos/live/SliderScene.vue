@@ -11,7 +11,7 @@
     range?: boolean;
     min?: number;
     max?: number;
-    label?: string;
+    ariaLabel?: string;
   }>();
 
   const emit = defineEmits<{
@@ -35,7 +35,7 @@
 </script>
 
 <template>
-  <CField :label="`${label ?? 'Value'} · ${reading}`">
+  <CField :label="`${ariaLabel ?? 'Value'} · ${reading}`">
     <CSlider
       v-bind="bindings"
       :model-value="modelValue"

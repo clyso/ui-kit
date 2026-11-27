@@ -92,7 +92,7 @@
       manualSort?: boolean;
 
       /** Accessible name of the table: what its rows are. */
-      label?: string;
+      ariaLabel?: string;
 
       /**
        * A row's name for a screen reader, in its checkbox and its expand
@@ -179,7 +179,7 @@
       filtered: false,
       maxHeight: undefined,
       manualSort: false,
-      label: undefined,
+      ariaLabel: undefined,
       rowLabel: undefined,
       selectable: false,
       rowSelectable: undefined,
@@ -826,7 +826,7 @@
       <table
         class="c-data-table__table"
         :style="{ minWidth: minTableWidth, '--_lead': `${leadWidth()}px` }"
-        :aria-label="label"
+        :aria-label="ariaLabel"
         :aria-busy="loading || loadingMore || undefined"
       >
         <thead>
@@ -841,7 +841,7 @@
                 :model-value="allSelected"
                 :indeterminate="someSelected"
                 :disabled="selectableRows.length === 0"
-                :label="selectAllLabel"
+                :aria-label="selectAllLabel"
                 @update:model-value="setAllSelected"
               />
             </th>
@@ -935,7 +935,7 @@
                 <CCheckbox
                   :model-value="isSelected(row)"
                   :disabled="!isSelectable(row)"
-                  :label="selectRowLabel(nameOf(row))"
+                  :aria-label="selectRowLabel(nameOf(row))"
                   @update:model-value="setSelected(row, $event)"
                 />
               </td>

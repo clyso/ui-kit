@@ -120,7 +120,7 @@
       invalidText?: string;
 
       /** Accessible name for a picker with no visible label. */
-      label?: string;
+      ariaLabel?: string;
 
       /** The words in the panel, for translation. */
       labels?: Partial<DateTimeLabels>;
@@ -1795,7 +1795,7 @@
         },
       ]"
       role="group"
-      :aria-label="label"
+      :aria-label="ariaLabel"
     >
       <span
         :id="`${panelId}-start`"
@@ -1826,7 +1826,9 @@
         :value="typedStart"
         :placeholder="text.startDate"
         :style="{ width: halfWidth }"
-        :aria-label="fieldLabelId ? undefined : text.startDate"
+        :aria-label="
+          fieldLabelId ? undefined : $attrs.id ? undefined : text.startDate
+        "
         :aria-labelledby="
           fieldLabelId ? `${fieldLabelId} ${panelId}-start` : undefined
         "
@@ -1942,7 +1944,7 @@
       :size="size"
       :disabled="isDisabled"
       :invalid="invalid || typedWrong"
-      :label="label"
+      :aria-label="ariaLabel"
       :placeholder="placeholderText"
       :clearable="clearable && !inputReadOnly"
       :readonly="inputReadOnly || isReadonly"
@@ -2263,7 +2265,7 @@
               size="sm"
               :placeholder="timeFmt.format(null, '00:00')"
               :style="{ width: `calc(${timeFmt.width}ch + 20px)` }"
-              :label="text.startTime"
+              :aria-label="text.startTime"
               :invalid="!rangeTimes.start"
             />
             <span class="c-dtp__times-label">{{ text.to }}</span>
@@ -2273,7 +2275,7 @@
               size="sm"
               :placeholder="timeFmt.format(null, '23:59')"
               :style="{ width: `calc(${timeFmt.width}ch + 20px)` }"
-              :label="text.endTime"
+              :aria-label="text.endTime"
               :invalid="!rangeTimes.end"
             />
             <span class="c-dtp__note">{{ text.time }}</span>

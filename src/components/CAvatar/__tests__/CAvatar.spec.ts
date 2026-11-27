@@ -109,7 +109,10 @@ describe('CAvatar', () => {
         render: () =>
           h(
             CDropdown,
-            { options: [{ key: 'out', label: 'Sign out' }], label: 'Account' },
+            {
+              options: [{ key: 'out', label: 'Sign out' }],
+              ariaLabel: 'Account',
+            },
             () => h(CAvatar, { name: 'Camila Ortega', clickable: true }),
           ),
       },

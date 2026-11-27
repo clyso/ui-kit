@@ -56,7 +56,7 @@
       :columns="propColumns"
       :rows="api.props"
       row-key="name"
-      label="Props"
+      aria-label="Props"
       density="compact"
     >
       <template #cell-name="{ row }">
@@ -96,7 +96,7 @@
       :columns="eventColumns"
       :rows="api.events"
       row-key="name"
-      label="Events"
+      aria-label="Events"
       density="compact"
     >
       <template #cell-name="{ row }">
@@ -127,7 +127,7 @@
       :columns="slotColumns"
       :rows="api.slots"
       row-key="name"
-      label="Slots"
+      aria-label="Slots"
       density="compact"
     >
       <template #cell-name="{ row }">
@@ -190,7 +190,7 @@
         :columns="fieldColumns"
         :rows="type.fields"
         row-key="name"
-        :label="type.name"
+        :aria-label="type.name"
         density="compact"
       >
         <template #cell-name="{ row }">

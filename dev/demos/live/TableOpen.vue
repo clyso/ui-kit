@@ -21,7 +21,7 @@
     row-key="id"
     :row-label="(row) => row.name"
     :row-expandable="(row) => row.status !== 'offline'"
-    label="Buckets"
+    aria-label="Buckets"
   >
     <template #expanded="{ row }">
       {{ row.objects.toLocaleString('en') }} objects, versioning

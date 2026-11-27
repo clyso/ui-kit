@@ -104,7 +104,7 @@
 <template>
   <CDropdown
     :options="options"
-    :label="props.label"
+    :aria-label="props.label"
     placement="bottom-end"
     @select="toggle"
   >

@@ -151,7 +151,7 @@
     :disabled="disabled"
     :placement="placement"
     :show-arrow="showArrow"
-    :label="title"
+    :aria-label="title"
     :aria-describedby="
       description || ownDescription() ? descriptionId : undefined
     "

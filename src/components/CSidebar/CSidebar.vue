@@ -43,7 +43,7 @@
     collapsible?: boolean;
 
     /** Accessible name of the menu. */
-    label?: string;
+    ariaLabel?: string;
 
     /** The fold control's text while the menu is open. */
     collapseLabel?: string;
@@ -58,9 +58,9 @@
   const props = withDefaults(defineProps<Props>(), {
     collapsed: false,
     collapsible: true,
-    label: 'Main',
-    collapseLabel: 'Collapse',
-    expandLabel: 'Expand',
+    ariaLabel: 'Main',
+    collapseText: 'Collapse',
+    expandText: 'Expand',
     closeLabel: 'Close menu',
   });
 
@@ -309,7 +309,7 @@
     }"
     :role="isDrawerOpen ? 'dialog' : undefined"
     :aria-modal="isDrawerOpen ? 'true' : undefined"
-    :aria-label="label"
+    :aria-label="ariaLabel"
     :inert="isDrawer && !isOpen ? true : undefined"
     @mouseenter="pointerInside = true"
     @mouseleave="pointerInside = false"

@@ -8,12 +8,12 @@
       :lines="[]"
       loading
       :height="180"
-      label="Loading log"
+      aria-label="Loading log"
     />
     <CLogViewer
       :lines="[]"
       :height="140"
-      label="Empty log"
+      aria-label="Empty log"
     />
   </div>
 </template>

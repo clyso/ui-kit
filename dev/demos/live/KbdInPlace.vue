@@ -11,7 +11,7 @@
       v-model="query"
       type="search"
       placeholder="Search"
-      label="Search"
+      aria-label="Search"
     >
       <template #suffix>
         <CKbd keys="mod+k" />

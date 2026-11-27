@@ -17,7 +17,7 @@
     labels?: Partial<Record<Theme, string>>;
 
     /** What the button is for, read out before the theme that is on. */
-    label?: string;
+    ariaLabel?: string;
 
     /** The button's size: `md` in a header. */
     size?: 'sm' | 'md';
@@ -33,7 +33,7 @@
 
   const props = withDefaults(defineProps<Props>(), {
     labels: () => ({}),
-    label: 'Theme',
+    ariaLabel: 'Theme',
     size: 'md',
     modelValue: undefined,
   });
@@ -85,8 +85,8 @@
 <template>
   <CDropdown
     :options="options"
-    :value="current"
-    :label="label"
+    :model-value="current"
+    :aria-label="ariaLabel"
     placement="bottom-end"
     @update:value="choose"
   >
@@ -96,7 +96,7 @@
       variant="ghost"
       :size="size"
       :icon="ICONS[current]"
-      :label="`${label}: ${nameOf(current)}`"
+      :label="`${ariaLabel}: ${nameOf(current)}`"
     />
   </CDropdown>
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, useId, useSlots, type StyleValue } from 'vue';
+  import { controlAttrs } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
 
   // A class and a style go to the block a layout places; the rest — an
@@ -119,7 +120,7 @@
     </div>
 
     <div
-      v-bind="barAttrs($attrs)"
+      v-bind="controlAttrs($attrs)"
       class="c-progress__track"
       :class="[
         `c-progress__track--${size}`,

@@ -38,7 +38,7 @@
         },
         { title: 'Connected' },
       ]"
-      label="Connect a cluster"
+      aria-label="Connect a cluster"
     />
 
     <div class="steps-error__actions">

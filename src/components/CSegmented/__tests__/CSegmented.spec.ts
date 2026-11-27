@@ -12,7 +12,7 @@ const RANGES = [
 
 function mountBar(props: Record<string, unknown> = {}) {
   return mount(CSegmented, {
-    props: { options: RANGES, modelValue: '24h', label: 'Range', ...props },
+    props: { options: RANGES, modelValue: '24h', ariaLabel: 'Range', ...props },
   });
 }
 
@@ -69,7 +69,7 @@ describe('CSegmented', () => {
     const wrapper = mount(CSegmented, {
       props: {
         modelValue: 'chart',
-        label: 'View',
+        ariaLabel: 'View',
         options: [
           { value: 'chart', label: 'Chart', icon: 'activity', iconOnly: true },
           { value: 'table', label: 'Table', icon: 'grid', iconOnly: true },
@@ -121,7 +121,11 @@ describe('CSegmented', () => {
       props: { hint: 'How far back' },
       slots: {
         default: () =>
-          h(CSegmented, { options: RANGES, modelValue: '1h', label: 'Range' }),
+          h(CSegmented, {
+            options: RANGES,
+            modelValue: '1h',
+            ariaLabel: 'Range',
+          }),
       },
     }).find('[role="radiogroup"]');
 

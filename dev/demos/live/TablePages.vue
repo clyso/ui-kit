@@ -47,7 +47,7 @@
       :columns="columns"
       :rows="shown"
       row-key="id"
-      label="S3 users"
+      aria-label="S3 users"
       density="compact"
     />
 
@@ -62,7 +62,7 @@
         v-model:page-size="pageSize"
         :total="USERS.length"
         :page-sizes="[10, 25, 50, 100]"
-        label="S3 users pages"
+        aria-label="S3 users pages"
       />
     </div>
   </div>

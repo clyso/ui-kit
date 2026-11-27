@@ -33,7 +33,7 @@
     :lines="lines"
     :total="TOTAL"
     :loading="loading"
-    label="osd.12, the last day"
+    aria-label="osd.12, the last day"
     @load-older="loadOlder"
   />
 </template>

@@ -24,7 +24,7 @@ export const cKeyValueInputDemo: ComponentDemo = {
     modelValue: LABELS,
     keyPlaceholder: 'env',
     valuePlaceholder: 'production',
-    label: 'Bucket labels',
+    ariaLabel: 'Bucket labels',
   },
   examples: [
     {
@@ -34,18 +34,18 @@ export const cKeyValueInputDemo: ComponentDemo = {
       alignTop: true,
       items: [
         {
-          props: { label: 'Bucket labels', modelValue: [] },
+          props: { ariaLabel: 'Bucket labels', modelValue: [] },
           label: 'empty',
           context: { style: BOX },
         },
         {
-          props: { label: 'Bucket labels', modelValue: LABELS },
+          props: { ariaLabel: 'Bucket labels', modelValue: LABELS },
           label: 'with rows',
           context: { style: BOX },
         },
         {
           props: {
-            label: 'Bucket labels',
+            ariaLabel: 'Bucket labels',
             modelValue: [
               { key: 'env', value: 'production' },
               { key: 'env', value: 'staging' },
@@ -56,12 +56,20 @@ export const cKeyValueInputDemo: ComponentDemo = {
           context: { style: BOX },
         },
         {
-          props: { label: 'Bucket labels', modelValue: LABELS, readonly: true },
+          props: {
+            ariaLabel: 'Bucket labels',
+            modelValue: LABELS,
+            readonly: true,
+          },
           label: 'readonly',
           context: { style: BOX },
         },
         {
-          props: { label: 'Bucket labels', modelValue: LABELS, disabled: true },
+          props: {
+            ariaLabel: 'Bucket labels',
+            modelValue: LABELS,
+            disabled: true,
+          },
           label: 'disabled',
           context: { style: BOX },
         },
@@ -88,12 +96,16 @@ export const cKeyValueInputDemo: ComponentDemo = {
       alignTop: true,
       items: [
         {
-          props: { label: 'Tags', modelValue: LABELS.slice(0, 2) },
+          props: { ariaLabel: 'Tags', modelValue: LABELS.slice(0, 2) },
           label: '300 px',
           context: { style: NARROW },
         },
         {
-          props: { label: 'Tags', modelValue: LABELS.slice(0, 2), size: 'sm' },
+          props: {
+            ariaLabel: 'Tags',
+            modelValue: LABELS.slice(0, 2),
+            size: 'sm',
+          },
           label: 'sm',
           context: { style: BOX },
         },

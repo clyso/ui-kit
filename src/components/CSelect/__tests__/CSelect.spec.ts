@@ -34,7 +34,7 @@ let wrapper: VueWrapper | undefined;
 
 function mountSelect(props: Record<string, unknown> = {}) {
   wrapper = mount(CSelect, {
-    props: { options: REGIONS, label: 'Region', ...props },
+    props: { options: REGIONS, ariaLabel: 'Region', ...props },
     attachTo: document.body,
   });
 
@@ -110,7 +110,7 @@ describe('CSelect', () => {
         render: () =>
           h(CSelect, {
             options: REGIONS,
-            label: 'Region',
+            ariaLabel: 'Region',
             modelValue: 'eu-central-1',
           }),
       },

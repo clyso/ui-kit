@@ -28,7 +28,7 @@
      * Accessible name of a group with no field label above it. Inside a
      * `CField`, the field's label names the group.
      */
-    label?: string;
+    ariaLabel?: string;
 
     /** The `name` the inputs share; one is made up when left out. */
     name?: string;
@@ -39,7 +39,7 @@
     disabled: false,
     readonly: false,
     invalid: false,
-    label: undefined,
+    ariaLabel: undefined,
     name: undefined,
   });
 
@@ -81,7 +81,7 @@
     :class="{ 'c-choice-group--row': row }"
     role="group"
     :aria-labelledby="field.fieldLabelId.value"
-    :aria-label="field.fieldLabelled.value ? undefined : label"
+    :aria-label="field.fieldLabelled.value ? undefined : ariaLabel"
     :aria-describedby="field.fieldDescribedBy.value"
     :aria-required="field.fieldRequired.value || undefined"
   >

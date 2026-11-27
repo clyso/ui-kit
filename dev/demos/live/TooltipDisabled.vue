@@ -10,7 +10,7 @@
   <div class="tooltip-disabled">
     <CSwitch
       v-model="labels"
-      label="Show labels"
+      aria-label="Show labels"
     />
     <div class="tooltip-disabled__row">
       <CTooltip

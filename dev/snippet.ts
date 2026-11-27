@@ -3,6 +3,13 @@
 // something a person would type rather than a dump of every prop.
 import { isDefault, parseDefault, type PropMeta } from './api';
 
+// `ariaLabel` is written as HTML has it: `aria-label`.
+function attributeName(prop: string): string {
+  return prop.startsWith('aria')
+    ? prop.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+    : prop;
+}
+
 function attribute(prop: PropMeta, value: unknown): string | null {
   if (value === undefined || value === '') {
     return null;

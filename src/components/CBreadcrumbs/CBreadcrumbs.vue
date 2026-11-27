@@ -17,14 +17,14 @@
     items: BreadcrumbItem[];
 
     /** Accessible name of the trail. */
-    label?: string;
+    ariaLabel?: string;
 
     /** Read out for a step that is still loading. */
     loadingLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    label: 'Breadcrumb',
+    ariaLabel: 'Breadcrumb',
     loadingLabel: 'Loading',
   });
 
@@ -81,7 +81,7 @@
   <nav
     class="c-breadcrumbs"
     :class="{ 'c-breadcrumbs--mobile': isMobile }"
-    :aria-label="label"
+    :aria-label="ariaLabel"
     :aria-busy="items.some((item) => item.loading) || undefined"
   >
     <ol class="c-breadcrumbs__list">
@@ -127,7 +127,7 @@
             v-if="item.loading"
             width="72px"
             height="12px"
-            :label="loadingLabel"
+            :aria-label="loadingLabel"
           />
 
           <template v-else>

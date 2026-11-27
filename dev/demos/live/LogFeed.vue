@@ -45,6 +45,6 @@
     wrap
     :searchable="false"
     height="auto"
-    label="Audit events"
+    aria-label="Audit events"
   />
 </template>

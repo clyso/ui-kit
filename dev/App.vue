@@ -160,7 +160,7 @@
               <CLogo
                 product="UI Kit"
                 :href="href('')"
-                label="CLYSO UI Kit, home"
+                aria-label="CLYSO UI Kit, home"
               />
               <CText
                 class="shell__version"
@@ -209,13 +209,13 @@
         <CSidebar
           :groups="groups"
           :collapsible="false"
-          label="Components"
+          aria-label="Components"
         >
           <template #brand>
             <CLogo
               product="UI Kit"
               :href="href('')"
-              label="CLYSO UI Kit, home"
+              aria-label="CLYSO UI Kit, home"
             />
           </template>
 

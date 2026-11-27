@@ -8,7 +8,7 @@ let wrapper: VueWrapper | undefined;
 function mountPicker(props: Record<string, unknown> = {}) {
   wrapper = mount(CDateTimePicker, {
     props: {
-      label: 'Date',
+      ariaLabel: 'Date',
       modelValue: null,
       'onUpdate:modelValue': (value: unknown) =>
         wrapper!.setProps({ modelValue: value }),

@@ -6,7 +6,7 @@
   <CText>
     Object lock
     <CHelpTip
-      label="Help: object lock"
+      aria-label="Help: object lock"
       :width="320"
     >
       <template #content>

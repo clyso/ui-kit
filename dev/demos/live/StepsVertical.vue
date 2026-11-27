@@ -29,9 +29,9 @@
 <template>
   <div class="steps-vertical">
     <CSteps
-      v-model:current="current"
-      :steps="STEPS"
-      label="New S3 user"
+      v-model="current"
+      :items="STEPS"
+      aria-label="New S3 user"
       vertical
     />
 

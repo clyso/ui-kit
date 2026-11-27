@@ -56,7 +56,7 @@
 <template>
   <div class="tree-lazy">
     <CTree
-      label="Buckets"
+      aria-label="Buckets"
       :data="buckets"
       :on-load="list"
     />

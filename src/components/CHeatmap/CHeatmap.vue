@@ -388,7 +388,7 @@
     <CSkeleton
       v-if="loading"
       height="140px"
-      :label="text.loading"
+      :aria-label="text.loading"
     />
 
     <slot

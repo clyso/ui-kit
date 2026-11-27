@@ -40,11 +40,14 @@
      */
     invalid?: boolean;
 
+    /** The text beside the box: "Keep previous versions". The default slot takes markup in its place. */
+    label?: string;
+
     /**
      * Accessible name for a box with no text beside it: a row's checkbox
      * in a table.
      */
-    label?: string;
+    ariaLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -54,6 +57,7 @@
     readonly: false,
     invalid: false,
     label: undefined,
+    ariaLabel: undefined,
   });
 
   // The form's disabled and read-only states reach the control here.
@@ -71,7 +75,7 @@
 
   const slots = useSlots();
   // Slots are not reactive, so this is read on every render.
-  const hasText = (): boolean => hasContent(slots.default?.());
+  const hasText = (): boolean => !!props.label || hasContent(slots.default?.());
   const group = useChoiceGroup(CHECKBOX_GROUP_KEY);
   // A box in a group is one of several: the field's id would repeat, so
   // only a lone box takes it.
@@ -155,10 +159,7 @@
           $attrs['aria-describedby'],
         )
       "
-      :aria-label="
-        (hasText() ? undefined : label) ??
-        ($attrs['aria-label'] as string | undefined)
-      "
+      :aria-label="hasText() ? undefined : ariaLabel"
       :aria-readonly="isReadonly || undefined"
       @click="refuseInReadonly"
       @change="onChange"
@@ -186,7 +187,7 @@
       v-if="hasText()"
       class="c-checkbox__label"
     >
-      <slot></slot>
+      <slot>{{ label }}</slot>
     </span>
   </label>
 </template>

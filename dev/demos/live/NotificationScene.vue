@@ -59,7 +59,7 @@
   <div class="notification-scene">
     <CHeader>
       <template #brand>
-        <CLogo label="CLYSO, home" />
+        <CLogo aria-label="CLYSO, home" />
       </template>
       <template #end>
         <CButton

@@ -12,7 +12,7 @@ const letters = (wrapper: ReturnType<typeof mount>) =>
 describe('CAvatarGroup', () => {
   it('is a named group of every avatar without max', () => {
     const wrapper = mount(CAvatarGroup, {
-      props: { items: PEOPLE, label: 'Reviewers' },
+      props: { items: PEOPLE, ariaLabel: 'Reviewers' },
     });
 
     expect(wrapper.attributes('role')).toBe('group');

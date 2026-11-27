@@ -30,7 +30,7 @@
        * Accessible name of a control with no field label above it: a view
        * switch in a toolbar. Inside a `CField`, its label names the control.
        */
-      label?: string;
+      ariaLabel?: string;
 
       /** The `name` the radios share; one is made up when left out. */
       name?: string;
@@ -98,7 +98,7 @@
     role="radiogroup"
     :aria-readonly="isReadonly || undefined"
     :aria-labelledby="field.fieldLabelId.value"
-    :aria-label="field.fieldLabelled.value ? undefined : label"
+    :aria-label="field.fieldLabelled.value ? undefined : ariaLabel"
     :aria-describedby="field.fieldDescribedBy.value"
     :aria-disabled="isDisabled || undefined"
     :aria-invalid="field.fieldInvalid.value || undefined"

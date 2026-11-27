@@ -20,9 +20,9 @@
       :rows="BUCKETS"
       row-key="id"
       :row-label="(row) => row.name"
-      :row-selectable="(row) => row.status !== 'offline'"
-      label="Buckets"
-      selectable
+      :row-checkable="(row) => row.status !== 'offline'"
+      aria-label="Buckets"
+      checkable
     />
     <CText
       tag="p"

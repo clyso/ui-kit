@@ -13,7 +13,7 @@ export const cRadioGroupDemo: ComponentDemo = {
   slotCode: `<CRadio value="async">Async replication</CRadio>
 <CRadio value="sync">Sync replication</CRadio>
 <CRadio value="manual">Manual</CRadio>`,
-  playgroundProps: { modelValue: 'async', label: 'Replication mode' },
+  playgroundProps: { modelValue: 'async', ariaLabel: 'Replication mode' },
   examples: [
     {
       title: 'In a field, side by side',

@@ -15,7 +15,7 @@
     :columns="columns"
     :rows="BUCKETS"
     row-key="id"
-    label="Buckets"
+    aria-label="Buckets"
   >
     <template #cell-name="{ row }">
       <b>{{ row.name }}</b>

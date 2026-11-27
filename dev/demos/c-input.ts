@@ -12,7 +12,7 @@ export const cInputDemo: ComponentDemo = {
   playgroundStyle: 'width: 320px',
   playgroundProps: {
     placeholder: 'prod-eu-central-1',
-    label: 'Cluster name',
+    ariaLabel: 'Cluster name',
   },
   examples: [
     {
@@ -21,17 +21,17 @@ export const cInputDemo: ComponentDemo = {
         'The placeholder is an example value, not an instruction. `invalid` draws the red frame for an input outside a field; inside one, the field’s `error` does it. `readonly` can still be focused and copied.',
       items: [
         {
-          props: { placeholder: 'prod-eu-central-1', label: 'Default' },
+          props: { placeholder: 'prod-eu-central-1', ariaLabel: 'Default' },
           label: 'default',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 'mcb-prod-eu-central', label: 'Filled' },
+          props: { modelValue: 'mcb-prod-eu-central', ariaLabel: 'Filled' },
           label: 'filled',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 'MCB Prod', invalid: true, label: 'Error' },
+          props: { modelValue: 'MCB Prod', invalid: true, ariaLabel: 'Error' },
           label: 'invalid',
           context: { style: BOX },
         },
@@ -39,7 +39,7 @@ export const cInputDemo: ComponentDemo = {
           props: {
             modelValue: 'AKIA5T7NQ2X9PLRMQVW8',
             readonly: true,
-            label: 'Access key',
+            ariaLabel: 'Access key',
           },
           label: 'readonly',
           context: { style: BOX },
@@ -48,7 +48,7 @@ export const cInputDemo: ComponentDemo = {
           props: {
             modelValue: 'locked.example.io',
             disabled: true,
-            label: 'Disabled',
+            ariaLabel: 'Disabled',
           },
           label: 'disabled',
           context: { style: BOX },
@@ -64,19 +64,19 @@ export const cInputDemo: ComponentDemo = {
           props: {
             icon: 'server',
             modelValue: 'rgw.eu-central.example.io',
-            label: 'Endpoint',
+            ariaLabel: 'Endpoint',
           },
           label: 'icon="server"',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 'mcb-prod.example.io', label: 'Host' },
+          props: { modelValue: 'mcb-prod.example.io', ariaLabel: 'Host' },
           slotText: { prefix: 'https://' },
           label: '#prefix',
           context: { style: BOX },
         },
         {
-          props: { modelValue: '512', label: 'Quota' },
+          props: { modelValue: '512', ariaLabel: 'Quota' },
           slotText: { suffix: 'GB' },
           label: '#suffix',
           context: { style: BOX },
@@ -85,7 +85,7 @@ export const cInputDemo: ComponentDemo = {
           props: {
             modelValue: 'mcb-prod-eu-central',
             clearable: true,
-            label: 'Cluster name',
+            ariaLabel: 'Cluster name',
           },
           label: 'clearable',
           context: { style: BOX },
@@ -102,7 +102,7 @@ export const cInputDemo: ComponentDemo = {
             type: 'search',
             clearable: true,
             placeholder: 'Search clusters, buckets, ops…',
-            label: 'Search',
+            ariaLabel: 'Search',
           },
           context: { style: BOX },
         },
@@ -110,7 +110,7 @@ export const cInputDemo: ComponentDemo = {
           props: {
             type: 'search',
             placeholder: 'Search clusters, buckets, ops…',
-            label: 'Search',
+            ariaLabel: 'Search',
           },
           slotContent: {
             suffix: {
@@ -131,7 +131,7 @@ export const cInputDemo: ComponentDemo = {
           props: {
             type: 'password',
             modelValue: 'correct-horse-battery',
-            label: 'Secret key',
+            ariaLabel: 'Secret key',
           },
           label: 'type="password"',
           context: { style: BOX },
@@ -140,7 +140,7 @@ export const cInputDemo: ComponentDemo = {
           props: {
             modelValue: 'mcb-prod-eu-central',
             loading: true,
-            label: 'Cluster name',
+            ariaLabel: 'Cluster name',
           },
           label: 'loading',
           context: { style: BOX },
@@ -153,17 +153,29 @@ export const cInputDemo: ComponentDemo = {
         '`md` follows the density. `sm` for a filter in a toolbar or a field in a table row, `lg` for a prominent single field, `touch` where a finger is the input.',
       items: [
         {
-          props: { size: 'sm', placeholder: 'prod-eu-central-1', label: 'sm' },
+          props: {
+            size: 'sm',
+            placeholder: 'prod-eu-central-1',
+            ariaLabel: 'sm',
+          },
           label: 'sm · 30',
           context: { style: BOX },
         },
         {
-          props: { size: 'md', placeholder: 'prod-eu-central-1', label: 'md' },
+          props: {
+            size: 'md',
+            placeholder: 'prod-eu-central-1',
+            ariaLabel: 'md',
+          },
           label: 'md · density',
           context: { style: BOX },
         },
         {
-          props: { size: 'lg', placeholder: 'prod-eu-central-1', label: 'lg' },
+          props: {
+            size: 'lg',
+            placeholder: 'prod-eu-central-1',
+            ariaLabel: 'lg',
+          },
           label: 'lg · 44',
           context: { style: BOX },
         },
@@ -171,7 +183,7 @@ export const cInputDemo: ComponentDemo = {
           props: {
             size: 'touch',
             placeholder: 'prod-eu-central-1',
-            label: 'touch',
+            ariaLabel: 'touch',
           },
           label: 'touch · 44+',
           context: { style: BOX },

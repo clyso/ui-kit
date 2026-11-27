@@ -78,7 +78,7 @@
      * Accessible name of the group with no visible label. Inside a `CField`,
      * its label names the group.
      */
-    label?: string;
+    ariaLabel?: string;
 
     /** The built-in words, for translation: headings, buttons, messages. */
     labels?: Partial<KeyValueLabels>;
@@ -97,7 +97,7 @@
     readonly: false,
     disabled: false,
     invalid: false,
-    label: undefined,
+    ariaLabel: undefined,
     labels: () => ({}),
   });
 
@@ -481,7 +481,7 @@
     ]"
     role="group"
     :aria-labelledby="fieldLabelId"
-    :aria-label="fieldLabelled ? undefined : label"
+    :aria-label="fieldLabelled ? undefined : ariaLabel"
     :aria-describedby="fieldDescribedBy"
   >
     <div class="c-kv__body">
@@ -512,7 +512,7 @@
               :model-value="pair.key"
               :size="size"
               :placeholder="keyPlaceholder"
-              :label="text.keyName(index)"
+              :aria-label="text.keyName(index)"
               :invalid="isInvalid(index, 'key')"
               :aria-describedby="describedBy(index, ids[index]!, 'key')"
               :disabled="isDisabled"
@@ -535,7 +535,7 @@
               :model-value="pair.value"
               :size="size"
               :placeholder="valuePlaceholder"
-              :label="text.valueName(index)"
+              :aria-label="text.valueName(index)"
               :invalid="isInvalid(index, 'value')"
               :aria-describedby="describedBy(index, ids[index]!, 'value')"
               :disabled="isDisabled"

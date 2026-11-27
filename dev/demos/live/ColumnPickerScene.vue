@@ -42,7 +42,7 @@
       :columns="columns ?? []"
       :rows="rows"
       row-key="name"
-      label="Buckets"
+      aria-label="Buckets"
     />
   </div>
 </template>

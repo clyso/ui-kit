@@ -39,7 +39,7 @@
       :columns="columns"
       :rows="BUCKETS"
       row-key="id"
-      label="Buckets"
+      aria-label="Buckets"
     />
     <CText
       tag="p"

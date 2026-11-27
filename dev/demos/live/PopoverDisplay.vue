@@ -16,7 +16,7 @@
       <div class="display">
         <CSegmented
           v-model="rows"
-          label="Rows"
+          aria-label="Rows"
           size="sm"
           block
           :options="[

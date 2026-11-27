@@ -57,7 +57,7 @@
           :columns="block.columns"
           :rows="block.rows"
           row-key="id"
-          :label="guide.title"
+          :aria-label="guide.title"
           density="compact"
         >
           <!-- The guides are this repository's own markdown, never user input. -->

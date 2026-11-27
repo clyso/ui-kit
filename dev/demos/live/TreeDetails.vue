@@ -72,7 +72,7 @@
       <CTree
         v-model:selected-key="selected"
         v-model:expanded-keys="expanded"
-        label="Buckets"
+        aria-label="Buckets"
         :data="BUCKETS"
         @select="onSelect"
       />

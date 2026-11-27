@@ -25,7 +25,7 @@
     :columns="columns"
     :rows="shortcuts"
     row-key="keys"
-    label="Shortcuts on each platform"
+    aria-label="Shortcuts on each platform"
     density="compact"
   >
     <template #cell-mac="{ row }">

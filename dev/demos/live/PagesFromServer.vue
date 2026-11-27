@@ -78,7 +78,7 @@
       :columns="columns"
       :rows="rows"
       row-key="id"
-      label="Audit log"
+      aria-label="Audit log"
       density="compact"
       :loading="loading"
       loading-label="Loading the page"
@@ -96,7 +96,7 @@
         v-model:page-size="pageSize"
         :total="TOTAL"
         :page-sizes="[10, 25, 50]"
-        label="Audit log pages"
+        aria-label="Audit log pages"
       />
     </div>
   </div>

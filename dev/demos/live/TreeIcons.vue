@@ -77,7 +77,7 @@
   <div class="tree-icons">
     <CSwitch v-model="showIcon">Icons</CSwitch>
     <CTree
-      label="Buckets"
+      aria-label="Buckets"
       :data="buckets"
       :show-icon="showIcon"
       default-expand-all

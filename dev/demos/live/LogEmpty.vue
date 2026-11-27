@@ -12,7 +12,7 @@
     v-model:search="search"
     :lines="lines"
     :height="220"
-    label="Migration Frankfurt → Stockholm"
+    aria-label="Migration Frankfurt → Stockholm"
   >
     <template #empty>
       <CResult

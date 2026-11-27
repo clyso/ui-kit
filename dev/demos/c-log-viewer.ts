@@ -17,7 +17,7 @@ import type { ComponentDemo } from '../types';
 export const cLogViewerDemo: ComponentDemo = {
   name: 'CLogViewer',
   summary:
-    'Structured logs as they are written: time, level, source and message in columns. Pass `lines` and name the log with `label`. The user filters by level (`v-model:level`) and searches (`v-model:search`); the view follows the newest line until they scroll away.',
+    'Structured logs as they are written: time, level, source and message in columns. Pass `lines` and name the log with `aria-label`. The user filters by level (`v-model:filter`) and searches (`v-model:search`); the view follows the newest line until they scroll away.',
   component: CLogViewer,
   playgroundProps: { lines: logLines(30), height: 260 },
   playgroundNames: { lines: 'lines' },

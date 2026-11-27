@@ -111,7 +111,7 @@ describe('CRadioGroup', () => {
       props: { hint: 'How writes are acknowledged' },
       slots: {
         default: () =>
-          h(CRadioGroup, { modelValue: null, label: 'Mode' }, () => [
+          h(CRadioGroup, { modelValue: null, ariaLabel: 'Mode' }, () => [
             h(CRadio, { value: 'async' }, () => 'Async'),
           ]),
       },

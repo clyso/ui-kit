@@ -11,7 +11,7 @@
       <template #label>
         Raw used
         <CHelpTip
-          label="Help: raw used"
+          aria-label="Help: raw used"
           content="Space taken on the disks, every replica counted: three copies of 4 TiB take 12 TiB."
           placement="right"
         />
@@ -22,7 +22,7 @@
       <template #title>
         Replication
         <CHelpTip
-          label="Help: replication"
+          aria-label="Help: replication"
           content="A policy applies to objects written after it is saved; older ones keep the copies they have."
         />
       </template>

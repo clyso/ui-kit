@@ -19,7 +19,7 @@
     <CDropdown
       :options="OPTIONS"
       placement="bottom-end"
-      label="Account"
+      aria-label="Account"
       @select="(key) => (chosen = key)"
     >
       <CAvatar

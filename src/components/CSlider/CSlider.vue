@@ -59,7 +59,7 @@
     invalid?: boolean;
 
     /** Accessible name for a slider with no field label. */
-    label?: string;
+    ariaLabel?: string;
 
     /** Accessible name of a range's first thumb, after the slider's name. */
     startLabel?: string;
@@ -81,7 +81,7 @@
     disabled: false,
     readonly: false,
     invalid: false,
-    label: undefined,
+    ariaLabel: undefined,
     startLabel: 'minimum',
     endLabel: 'maximum',
   });
@@ -438,18 +438,20 @@
     'aria-labelledby'?: string;
   } {
     if (!props.range) {
-      return field.fieldLabelled.value ? {} : { 'aria-label': props.label };
+      return field.fieldLabelled.value ? {} : { 'aria-label': props.ariaLabel };
     }
 
     const part = index === 0 ? props.startLabel : props.endLabel;
 
-    if (field.fieldLabelId.value && !props.label) {
+    if (field.fieldLabelId.value && !props.ariaLabel) {
       return {
         'aria-labelledby': `${field.fieldLabelId.value} ${uid}-${index}`,
       };
     }
 
-    return { 'aria-label': props.label ? `${props.label}, ${part}` : part };
+    return {
+      'aria-label': props.ariaLabel ? `${props.ariaLabel}, ${part}` : part,
+    };
   }
 
   function thumbBounds(index: number): { min: number; max: number } {
@@ -515,7 +517,7 @@
           v-bind="thumbName(index)"
           @keydown="onKeydown(index, $event)"
         ></button>
-        <template v-if="range && field.fieldLabelId.value && !label">
+        <template v-if="range && field.fieldLabelId.value && !ariaLabel">
           <span
             v-for="(part, index) in [startLabel, endLabel]"
             :id="`${uid}-${index}`"

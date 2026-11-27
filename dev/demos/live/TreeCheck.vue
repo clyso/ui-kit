@@ -42,7 +42,7 @@
     <CTree
       v-model:checked-keys="checked"
       v-model:expanded-keys="expanded"
-      label="What to replicate"
+      aria-label="What to replicate"
       :data="BUCKETS"
       :selectable="false"
       checkable

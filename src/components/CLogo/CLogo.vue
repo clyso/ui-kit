@@ -27,7 +27,7 @@
      * Accessible name of the link. Defaults to the visible text; say where it
      * goes when that is not obvious ("CLYSO, fleet overview").
      */
-    label?: string;
+    ariaLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -35,7 +35,7 @@
     wordmark: true,
     to: undefined,
     href: undefined,
-    label: undefined,
+    ariaLabel: undefined,
   });
 
   defineSlots<{
@@ -84,8 +84,8 @@
   });
 
   const name = computed(() => {
-    if (props.label) {
-      return props.label;
+    if (props.ariaLabel) {
+      return props.ariaLabel;
     }
 
     if (!props.product) {

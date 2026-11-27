@@ -18,7 +18,7 @@
       placement?: DropdownPlacement;
       width?: 'trigger' | number | string;
       maxHeight?: number;
-      label?: string;
+      ariaLabel?: string;
       trigger?: string;
       triggerVariant?: ButtonVariant;
       triggerIcon?: IconName;
@@ -31,7 +31,7 @@
       placement: 'bottom-start',
       width: undefined,
       maxHeight: undefined,
-      label: undefined,
+      ariaLabel: undefined,
       trigger: 'Actions',
       triggerVariant: 'outline',
       triggerIcon: undefined,
@@ -99,7 +99,7 @@
     :placement="placement"
     :width="width"
     :max-height="maxHeight"
-    :label="label"
+    :aria-label="ariaLabel"
     @select="flip"
   >
     <CButton

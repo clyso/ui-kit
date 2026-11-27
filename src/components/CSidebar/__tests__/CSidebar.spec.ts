@@ -110,7 +110,7 @@ describe('CSidebar', () => {
   it('is a named navigation landmark with titled lists', async () => {
     const router = await makeRouter();
     const wrapper = mount(CSidebar, {
-      props: { groups, label: 'Main navigation' },
+      props: { groups, ariaLabel: 'Main navigation' },
       global: { plugins: [router] },
     });
 

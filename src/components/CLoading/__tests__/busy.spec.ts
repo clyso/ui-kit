@@ -112,7 +112,7 @@ describe('a busy block and what floats out of it', () => {
         () => () =>
           h(CLoading, { loading: loading.value, delay: 0 }, () =>
             h(CTreeSelect, {
-              label: 'Location',
+              ariaLabel: 'Location',
               data: [
                 { key: 'photos', label: 'photos', children: [] },
                 { key: 'backups', label: 'backups', children: [] },

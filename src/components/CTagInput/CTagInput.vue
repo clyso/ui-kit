@@ -1,6 +1,14 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-  import { useFieldControl } from '../../composables/useField';
+  import {
+    computed,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+    type StyleValue,
+  } from 'vue';
+  import { joinIds, useFieldControl } from '../../composables/useField';
+  import { controlAttrs } from '../../helpers/attrs';
   import CIcon from '../CIcon/CIcon.vue';
   import FieldToken from '../CSelect/FieldToken.vue';
   import { useFormState } from '../../composables/useFormState';
@@ -57,7 +65,7 @@
        * Accessible name for a tag input with no visible label. Inside a
        * `CField`, its label names it.
        */
-      label?: string;
+      ariaLabel?: string;
 
       /** Accessible name of a tag's remove button, before the tag. */
       removeLabel?: string;
@@ -75,7 +83,7 @@
       disabled: false,
       readonly: false,
       invalid: false,
-      label: undefined,
+      ariaLabel: undefined,
       removeLabel: 'Remove',
       clearLabel: 'Clear',
     },
@@ -431,7 +439,8 @@
       </FieldToken>
 
       <input
-        :id="fieldId"
+        v-bind="controlAttrs($attrs)"
+        :id="fieldId ?? ($attrs.id as string | undefined)"
         ref="input"
         class="c-tag-input__input"
         type="text"
@@ -439,8 +448,10 @@
         enterkeyhint="enter"
         :aria-invalid="isInvalid || undefined"
         :aria-required="fieldRequired || undefined"
-        :aria-describedby="fieldDescribedBy"
-        :aria-label="fieldLabelled ? undefined : label"
+        :aria-describedby="
+          joinIds(fieldDescribedBy, $attrs['aria-describedby'])
+        "
+        :aria-label="fieldLabelled ? undefined : ariaLabel"
         :value="text"
         :placeholder="shownPlaceholder"
         :disabled="isDisabled"

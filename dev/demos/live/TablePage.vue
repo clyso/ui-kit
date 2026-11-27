@@ -15,7 +15,7 @@
     :columns="columns"
     :rows="[]"
     row-key="id"
-    label="Buckets"
+    aria-label="Buckets"
     result-size="lg"
   >
     <template #empty="{ size }">

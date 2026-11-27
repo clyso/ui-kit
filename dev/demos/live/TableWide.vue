@@ -35,7 +35,7 @@
     :columns="columns"
     :rows="BUCKETS"
     row-key="id"
-    label="Buckets"
+    aria-label="Buckets"
     :max-height="240"
   >
     <template #cell-actions="{ row }">

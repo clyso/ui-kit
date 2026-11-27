@@ -37,7 +37,7 @@
     <CSegmented
       block
       :model-value="validateOn"
-      label="When the checks start"
+      aria-label="When the checks start"
       :options="[
         { value: 'submit', label: 'On submit' },
         { value: 'blur', label: 'On blur' },

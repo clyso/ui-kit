@@ -39,7 +39,7 @@ export const cSpinnerDemo: ComponentDemo = {
     {
       title: 'Beside a label',
       description:
-        'When text beside it says what is happening, leave out `label`. The spinner takes the colour of its line.',
+        'When text beside it says what is happening, leave out `aria-label`. The spinner takes the colour of its line.',
       items: [
         {
           props: { size: 'sm' },
@@ -60,10 +60,10 @@ export const cSpinnerDemo: ComponentDemo = {
     {
       title: 'Alone',
       description:
-        'With no text beside it, give it a `label`. It becomes a status, and a screen reader announces what is loading.',
+        'With no text beside it, give it an `aria-label`. It becomes a status, and a screen reader announces what is loading.',
       items: [
         {
-          props: { size: 'lg', label: 'Loading clusters' },
+          props: { size: 'lg', ariaLabel: 'Loading clusters' },
           label: 'label="Loading clusters"',
         },
       ],

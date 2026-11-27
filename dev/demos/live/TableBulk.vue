@@ -110,8 +110,8 @@
       :rows="rows"
       row-key="id"
       :row-label="(row) => row.name"
-      label="Buckets"
-      selectable
+      aria-label="Buckets"
+      checkable
     >
       <template #cell-name="{ row }">
         <b>{{ row.name }}</b>

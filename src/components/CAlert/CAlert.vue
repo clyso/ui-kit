@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, useAttrs, useSlots } from 'vue';
+  import { controlAttrs } from '../../helpers/attrs';
   import { keepFocusPast } from '../../helpers/focus';
   import { hasContent } from '../../helpers/slots';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
@@ -121,7 +122,7 @@
     v-bind="outerAttrs()"
   >
     <div
-      v-bind="innerAttrs()"
+      v-bind="controlAttrs(attrs)"
       ref="box"
       class="c-alert"
       :class="`c-alert--${color}`"

@@ -24,12 +24,12 @@
      * text beside the icon says it; without it the icon is decorative and
      * hidden from screen readers.
      */
-    label?: string;
+    ariaLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     size: 'md',
-    label: undefined,
+    ariaLabel: undefined,
   });
 
   const markup = computed(() => iconMarkup(props.name) ?? '');
@@ -41,9 +41,9 @@
     :class="`c-icon--${size}`"
     viewBox="0 0 24 24"
     focusable="false"
-    :role="label ? 'img' : undefined"
-    :aria-label="label"
-    :aria-hidden="label ? undefined : 'true'"
+    :role="ariaLabel ? 'img' : undefined"
+    :aria-label="ariaLabel"
+    :aria-hidden="ariaLabel ? undefined : 'true'"
     v-html="markup"
   ></svg>
 </template>

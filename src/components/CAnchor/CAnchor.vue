@@ -26,14 +26,14 @@
     hash?: boolean;
 
     /** Accessible name of the list. */
-    label?: string;
+    ariaLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     offset: 0,
     container: undefined,
     hash: true,
-    label: 'On this page',
+    ariaLabel: 'On this page',
   });
 
   /** The `id` of the section in view, as the scroll and the clicks set it: read it to follow. */
@@ -229,7 +229,7 @@
 <template>
   <nav
     class="c-anchor"
-    :aria-label="label"
+    :aria-label="ariaLabel"
   >
     <ul class="c-anchor__list">
       <template

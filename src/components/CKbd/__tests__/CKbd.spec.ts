@@ -44,7 +44,7 @@ describe('CKbd', () => {
 
   it('takes a text of its own, and a spoken label', () => {
     const wrapper = mount(CKbd, {
-      props: { label: 'Up or down' },
+      props: { ariaLabel: 'Up or down' },
       slots: { default: '↑ ↓' },
     });
 

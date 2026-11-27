@@ -26,7 +26,7 @@
     <CCheckboxGroup
       v-model="picked"
       class="select-all__list"
-      label="Buckets"
+      aria-label="Buckets"
     >
       <CCheckbox
         v-for="bucket in BUCKETS"

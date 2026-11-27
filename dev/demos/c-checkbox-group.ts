@@ -11,6 +11,6 @@ export const cCheckboxGroupDemo: ComponentDemo = {
   slotCode: `<CCheckbox value="frankfurt">Frankfurt</CCheckbox>
 <CCheckbox value="lisbon">Lisbon</CCheckbox>
 <CCheckbox value="oslo">Oslo</CCheckbox>`,
-  playgroundProps: { modelValue: ['frankfurt'], label: 'Clusters' },
+  playgroundProps: { modelValue: ['frankfurt'], ariaLabel: 'Clusters' },
   examples: [],
 };

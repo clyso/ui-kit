@@ -24,7 +24,7 @@
     <CSegmented
       block
       v-model="state"
-      label="State of the form"
+      aria-label="State of the form"
       :options="[
         { value: 'edit', label: 'Editable' },
         { value: 'readonly', label: 'Read-only' },

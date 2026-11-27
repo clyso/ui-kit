@@ -15,7 +15,7 @@ export const cTextareaDemo: ComponentDemo = {
   playgroundStyle: 'width: 360px',
   playgroundProps: {
     placeholder: 'Why does this cluster exist?',
-    label: 'Description',
+    ariaLabel: 'Description',
   },
   examples: [
     {
@@ -26,13 +26,13 @@ export const cTextareaDemo: ComponentDemo = {
         {
           props: {
             placeholder: 'Why does this cluster exist?',
-            label: 'Description',
+            ariaLabel: 'Description',
           },
           label: 'default',
           context: { style: BOX },
         },
         {
-          props: { modelValue: CONFIG, mono: true, label: 'Paste config' },
+          props: { modelValue: CONFIG, mono: true, ariaLabel: 'Paste config' },
           label: 'mono',
           context: { style: BOX },
         },
@@ -48,7 +48,7 @@ export const cTextareaDemo: ComponentDemo = {
             rows: 2,
             maxRows: 6,
             placeholder: 'One line per bucket',
-            label: 'Buckets',
+            ariaLabel: 'Buckets',
           },
           label: 'rows=2, maxRows=6',
           context: { style: BOX },
@@ -61,7 +61,7 @@ export const cTextareaDemo: ComponentDemo = {
         '`invalid` marks a textarea outside a field; inside one, the field’s `error` does it. `readonly` can be focused, scrolled and copied. `disabled` takes no focus.',
       items: [
         {
-          props: { modelValue: 'mcb-prod', invalid: true, label: 'Error' },
+          props: { modelValue: 'mcb-prod', invalid: true, ariaLabel: 'Error' },
           label: 'invalid',
           context: { style: BOX },
         },

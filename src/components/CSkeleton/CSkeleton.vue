@@ -51,7 +51,7 @@
     radius?: SkeletonLength;
 
     /** Read out instead of the shapes, which screen readers skip. */
-    label?: string;
+    ariaLabel?: string;
 
     /**
      * `span` stands in a line of text or inside a button, where a block
@@ -68,7 +68,7 @@
     height: undefined,
     gap: undefined,
     radius: undefined,
-    label: 'Loading',
+    ariaLabel: 'Loading',
     tag: 'div',
   });
 
@@ -182,7 +182,7 @@
     <span
       v-if="!nested"
       class="c-skeleton__sr"
-      >{{ label }}</span
+      >{{ ariaLabel }}</span
     >
   </component>
 </template>

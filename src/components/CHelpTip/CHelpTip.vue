@@ -12,7 +12,7 @@
      * The button's and the panel's accessible name. Name what it helps with
      * where there are several: "Help: quota".
      */
-    label?: string;
+    ariaLabel?: string;
 
     /** Where the panel opens, from the button. */
     placement?: PopoverPlacement;
@@ -23,7 +23,7 @@
 
   withDefaults(defineProps<Props>(), {
     content: undefined,
-    label: 'Help',
+    ariaLabel: 'Help',
     placement: 'top',
     width: 280,
   });
@@ -46,7 +46,7 @@
       :show-delay="400"
       :placement="placement"
       :width="width"
-      :label="label"
+      :aria-label="ariaLabel"
     >
       <!-- Named by `aria-label`, not `label`: an icon-only button's
            `label` is also its `title`, a second, browser tooltip. -->
@@ -55,7 +55,7 @@
         variant="ghost"
         size="xs"
         icon="help-circle"
-        :aria-label="label"
+        :aria-label="ariaLabel"
       />
       <template #content>
         <CText

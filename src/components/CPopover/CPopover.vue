@@ -94,7 +94,7 @@
     width?: number | string;
 
     /** Accessible name of the panel. Left out, the title or the trigger names it. */
-    label?: string;
+    ariaLabel?: string;
 
     /**
      * Does not open: the trigger is left as it is, its own click working.
@@ -116,7 +116,7 @@
     flush: false,
     scrollable: true,
     width: undefined,
-    label: undefined,
+    ariaLabel: undefined,
     disabled: false,
   });
 
@@ -558,13 +558,13 @@
       "
       role="dialog"
       :aria-labelledby="
-        label
+        ariaLabel
           ? undefined
           : hasHeader()
             ? headerId
             : triggerEl?.id || triggerIdOf()
       "
-      :aria-label="label"
+      :aria-label="ariaLabel"
       tabindex="-1"
       @keydown="onPanelKeydown"
       @mouseenter="hoverOpen"

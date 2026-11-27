@@ -82,7 +82,7 @@ CConfigProvider          theme and density for everything, modals included
         <CSidebar
           v-model:collapsed="folded"
           :groups="menu"
-          label="Main menu"
+          aria-label="Main menu"
           @update:collapsed="rememberFold"
         />
       </template>
@@ -94,7 +94,7 @@ CConfigProvider          theme and density for everything, modals included
       </template>
 
       <template #bottombar>
-        <CBottomBar :items="places" label="Main places" />
+        <CBottomBar :items="places" aria-label="Main places" />
       </template>
     </CLayout>
   </CConfigProvider>

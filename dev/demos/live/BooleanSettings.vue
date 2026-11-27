@@ -32,7 +32,7 @@
     :columns="columns"
     :rows="ROWS"
     row-key="id"
-    label="Buckets"
+    aria-label="Buckets"
   >
     <template #cell-versioning="{ row }">
       <CBooleanIndicator

@@ -39,7 +39,7 @@
     :columns="columns"
     :rows="ROWS"
     row-key="id"
-    label="Policies"
+    aria-label="Policies"
   >
     <template #cell-name="{ row }">
       <CEllipsis class="ellipsis-table__name">{{ row.name }}</CEllipsis>

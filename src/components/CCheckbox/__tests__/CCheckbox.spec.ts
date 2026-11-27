@@ -32,7 +32,7 @@ describe('CCheckbox', () => {
 
   it('takes an accessible name when it has no text', () => {
     const input = mount(CCheckbox, {
-      props: { label: 'Select mcb-prod' },
+      props: { ariaLabel: 'Select mcb-prod' },
     }).find('input');
 
     expect(input.attributes('aria-label')).toBe('Select mcb-prod');

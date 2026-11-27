@@ -10,7 +10,7 @@ let wrapper: VueWrapper | undefined;
 function mountKv(props: Record<string, unknown> = {}) {
   wrapper = mount(CKeyValueInput, {
     props: {
-      label: 'Labels',
+      ariaLabel: 'Labels',
       modelValue: [],
       'onUpdate:modelValue': (value: KeyValuePair[]) =>
         wrapper!.setProps({ modelValue: value }),
@@ -321,7 +321,7 @@ describe('CKeyValueInput', () => {
       {
         render: () =>
           h(CKeyValueInput, {
-            label: 'Labels',
+            ariaLabel: 'Labels',
             modelValue: pairs.value,
             'onUpdate:modelValue': (value: KeyValuePair[]) => {
               pairs.value = value;
@@ -381,7 +381,7 @@ describe('CKeyValueInput', () => {
           h(CField, { label: 'Metadata', error: 'Add at least one.' }, () =>
             h(CKeyValueInput, {
               modelValue: [{ key: 'a', value: '1' }],
-              label: 'Ignored',
+              ariaLabel: 'Ignored',
             }),
           ),
       },

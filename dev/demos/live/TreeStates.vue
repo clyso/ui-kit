@@ -73,7 +73,7 @@
         >
       </div>
       <CTree
-        label="Buckets of ceph-fra-01"
+        aria-label="Buckets of ceph-fra-01"
         :data="listed"
         :loading="loading"
         loading-text="Listing buckets"
@@ -93,7 +93,7 @@
         >
       </div>
       <CTree
-        label="Buckets of ceph-sto-02"
+        aria-label="Buckets of ceph-sto-02"
         :data="created"
       >
         <template #empty>

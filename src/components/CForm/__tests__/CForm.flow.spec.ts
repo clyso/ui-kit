@@ -330,7 +330,7 @@ describe('CForm disabled and read-only reach every control', () => {
       }),
       h(CSlider, {
         modelValue: 5,
-        label: 'Size',
+        ariaLabel: 'Size',
         'onUpdate:modelValue': changes,
       }),
       h(CTagInput, {

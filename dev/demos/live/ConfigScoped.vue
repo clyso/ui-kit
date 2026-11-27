@@ -18,7 +18,7 @@
   <div class="config-scoped">
     <CSegmented
       v-model="theme"
-      label="The panel's theme"
+      aria-label="The panel's theme"
       size="sm"
       :options="[
         { value: 'light', label: 'Light' },
@@ -44,7 +44,7 @@
       <!-- Its list opens inside the panel, so it takes the panel's theme. -->
       <CSelect
         v-model="city"
-        label="City"
+        aria-label="City"
         :options="[
           { value: 'frankfurt', label: 'Frankfurt' },
           { value: 'stockholm', label: 'Stockholm' },

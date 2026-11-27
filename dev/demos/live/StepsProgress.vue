@@ -16,9 +16,9 @@
 <template>
   <div class="steps-progress">
     <CSteps
-      :current="current"
-      :steps="PHASES"
-      label="Upgrade to 18.2.4"
+      :model-value="current"
+      :items="PHASES"
+      aria-label="Upgrade to 18.2.4"
       vertical
     />
     <div class="steps-progress__actions">

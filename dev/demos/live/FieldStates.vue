@@ -38,7 +38,7 @@
     <CRadioGroup
       v-model="current"
       row
-      label="Message"
+      aria-label="Message"
     >
       <CRadio
         v-for="each in STATES"

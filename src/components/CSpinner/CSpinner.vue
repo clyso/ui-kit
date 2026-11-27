@@ -15,12 +15,12 @@
      * text beside the spinner says so: the spinner then becomes a status.
      * Without it the spinner is decorative and hidden from screen readers.
      */
-    label?: string;
+    ariaLabel?: string;
   }
 
   withDefaults(defineProps<Props>(), {
     size: 'md',
-    label: undefined,
+    ariaLabel: undefined,
   });
 </script>
 
@@ -30,9 +30,9 @@
     :class="`c-spinner--${size}`"
     viewBox="0 0 44 44"
     focusable="false"
-    :role="label ? 'status' : undefined"
-    :aria-label="label"
-    :aria-hidden="label ? undefined : 'true'"
+    :role="ariaLabel ? 'status' : undefined"
+    :aria-label="ariaLabel"
+    :aria-hidden="ariaLabel ? undefined : 'true'"
   >
     <circle
       cx="22"

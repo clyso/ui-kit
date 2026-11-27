@@ -96,7 +96,7 @@
     maxRows?: number;
 
     /** Accessible name of the terminal when there is no `title`. */
-    label?: string;
+    ariaLabel?: string;
 
     /** Accessible name of the field the user types in. */
     inputLabel?: string;
@@ -130,7 +130,7 @@
     connection: undefined,
     rows: undefined,
     maxRows: 20,
-    label: 'Terminal',
+    ariaLabel: 'Terminal',
     inputLabel: 'Terminal input',
     searchable: false,
     copyable: false,
@@ -841,7 +841,7 @@
     ref="root"
     class="c-terminal"
     role="group"
-    :aria-label="title || label"
+    :aria-label="title || ariaLabel"
     :aria-busy="busy || undefined"
   >
     <div
@@ -916,7 +916,7 @@
           type="search"
           size="sm"
           icon="search"
-          :label="words.search"
+          :aria-label="words.search"
           :placeholder="words.search"
           @keydown="onSearchKey"
         />

@@ -21,7 +21,7 @@
           v-model="ttl"
           :min="0"
           :max="3600"
-          label="Cache TTL in seconds, exact"
+          aria-label="Cache TTL in seconds, exact"
         />
       </template>
     </CSlider>

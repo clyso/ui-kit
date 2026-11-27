@@ -25,7 +25,7 @@ describe('CSwitch', () => {
 
   it('takes an accessible name when it has no text', () => {
     expect(
-      mount(CSwitch, { props: { label: 'Compression' } })
+      mount(CSwitch, { props: { ariaLabel: 'Compression' } })
         .find('input')
         .attributes('aria-label'),
     ).toBe('Compression');
@@ -109,5 +109,13 @@ describe('CSwitch', () => {
     );
     expect(second.attributes('id')).toBeTruthy();
     expect(second.attributes('id')).not.toBe(first.attributes('id'));
+  });
+});
+
+describe('CSwitch label', () => {
+  it('shows its label beside the switch', () => {
+    const wrapper = mount(CSwitch, { props: { label: 'Monitoring' } });
+
+    expect(wrapper.text()).toContain('Monitoring');
   });
 });

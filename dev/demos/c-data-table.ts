@@ -61,7 +61,7 @@ export const cDataTableDemo: ComponentDemo = {
     ],
     rows: BUCKETS,
     rowKey: 'id',
-    label: 'Buckets',
+    ariaLabel: 'Buckets',
   },
   playgroundNames: { columns: 'columns', rows: 'buckets' },
   playgroundStyle: 'width: 100%',
@@ -69,7 +69,7 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'The least a table needs',
       description:
-        '`columns`, `rows`, `row-key` and a `label`. A column’s `key` is the row field it shows; its `label` is the heading. Nothing else is on: no sorting, no checkboxes, no chevrons, rows do not react to a click.',
+        '`columns`, `data`, `row-key` and an `aria-label`. A column’s `key` is the row field it shows; its `label` is the heading. Nothing else is on: no sorting, no checkboxes, no chevrons, rows do not react to a click.',
       ...live(TableBasic, tableBasicSource),
     },
     {
@@ -117,7 +117,7 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Actions on the selected rows',
       description:
-        'Put the actions in the row above the table: those on the selected rows on the left, the list’s own (Add) on the right. Disable them, rather than hide them, while nothing is selected. Each shows the count of rows it would touch in a neutral `CBadge` on its corner, counted from `v-model:selected` (Pause skips the offline ones), and says the count in its `aria-label`.',
+        'Put the actions in the row above the table: those on the selected rows on the left, the list’s own (Add) on the right. Disable them, rather than hide them, while nothing is selected. Each shows the count of rows it would touch in a neutral `CBadge` on its corner, counted from `v-model:checked-row-keys` (Pause skips the offline ones), and says the count in its `aria-label`.',
       ...live(TableBulk, tableBulkSource),
     },
     {

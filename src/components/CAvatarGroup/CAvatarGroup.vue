@@ -25,7 +25,7 @@
     shape?: AvatarShape;
 
     /** What the group is, for a screen reader: "Reviewers". */
-    label?: string;
+    ariaLabel?: string;
 
     /** The `+N`'s accessible name: "3 more: Anna, Ben, Chloe". */
     moreLabel?: (count: number, names: string[]) => string;
@@ -35,7 +35,7 @@
     max: undefined,
     size: 'md',
     shape: 'circle',
-    label: undefined,
+    ariaLabel: undefined,
     moreLabel: (count: number, names: string[]) =>
       `${count} more: ${names.join(', ')}`,
   });
@@ -61,7 +61,7 @@
     class="c-avatar-group"
     :class="`c-avatar-group--${size}`"
     role="group"
-    :aria-label="label"
+    :aria-label="ariaLabel"
   >
     <span
       v-for="(item, index) in shown"

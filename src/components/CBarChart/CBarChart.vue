@@ -170,7 +170,7 @@
       :repeat="Math.min(limit, 5)"
       height="16px"
       gap="12px"
-      :label="text.loading"
+      :aria-label="text.loading"
     />
 
     <slot

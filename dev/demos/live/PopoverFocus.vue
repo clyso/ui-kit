@@ -28,7 +28,7 @@
     <CPopover
       trigger="focus"
       placement="right-start"
-      label="Bucket name rules"
+      aria-label="Bucket name rules"
     >
       <CInput
         v-model="name"

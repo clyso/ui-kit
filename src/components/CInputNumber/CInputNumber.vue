@@ -53,7 +53,7 @@
     invalid?: boolean;
 
     /** Accessible name for a field with no visible label. */
-    label?: string;
+    ariaLabel?: string;
 
     /** Accessible name of the clear button. */
     clearLabel?: string;
@@ -76,7 +76,7 @@
     readonly: false,
     disabled: false,
     invalid: false,
-    label: undefined,
+    ariaLabel: undefined,
     clearLabel: 'Clear',
     decreaseLabel: 'Decrease',
     increaseLabel: 'Increase',
@@ -412,7 +412,7 @@
     :readonly="isReadonly"
     :disabled="isDisabled"
     :invalid="invalid"
-    :label="label"
+    :aria-label="ariaLabel"
     :clear-label="clearLabel"
     role="spinbutton"
     :inputmode="inputMode"

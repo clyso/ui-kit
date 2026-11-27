@@ -23,7 +23,7 @@
   <CLogViewer
     v-model:follow="follow"
     :lines="lines"
-    label="Migration Frankfurt → Stockholm"
+    aria-label="Migration Frankfurt → Stockholm"
   >
     <template #actions>
       <CButton

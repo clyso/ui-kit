@@ -74,7 +74,7 @@
     invalid?: boolean;
 
     /** Accessible name for a zone with no field label. */
-    label?: string;
+    ariaLabel?: string;
 
     /**
      * The message for a file turned down, set on `v-model:error`. Left
@@ -97,7 +97,7 @@
     disabled: false,
     readonly: false,
     invalid: false,
-    label: undefined,
+    ariaLabel: undefined,
     rejectMessage: undefined,
   });
 
@@ -499,10 +499,9 @@
         )
       "
       :aria-label="
-        ($attrs['aria-label'] as string | undefined) ??
-        (field.fieldLabelled.value
+        field.fieldLabelled.value
           ? undefined
-          : (label ?? (hasOwn() ? undefined : restText)))
+          : (ariaLabel ?? (hasOwn() ? undefined : restText))
       "
       @click="refuseInReadonly"
       @change="onChange"

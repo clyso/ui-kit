@@ -15,7 +15,7 @@
     pageSizes?: number[];
 
     /** Accessible name of the navigation: what is paged. */
-    label?: string;
+    ariaLabel?: string;
 
     /** Accessible name of the previous-page arrow. */
     previousLabel?: string;
@@ -47,7 +47,7 @@
 
   const props = withDefaults(defineProps<Props>(), {
     pageSizes: undefined,
-    label: 'Pages',
+    ariaLabel: 'Pages',
     previousLabel: 'Previous page',
     nextLabel: 'Next page',
     earlierPagesLabel: 'Earlier pages',
@@ -229,7 +229,7 @@
   <nav
     ref="root"
     class="c-pagination"
-    :aria-label="label"
+    :aria-label="ariaLabel"
   >
     <!-- Gives the pagination the width its widest layout needs where
          nothing else gives it one: the frame, a container, is not sized by
@@ -282,7 +282,7 @@
               :hide-delay="200"
               :show-arrow="false"
               flush
-              :label="hiddenPagesLabel"
+              :aria-label="hiddenPagesLabel"
               @update:show="(open: boolean) => setGapOpen(slot.gap, open)"
             >
               <button
@@ -348,7 +348,7 @@
           size="sm"
           :model-value="pageSize"
           :options="sizeOptions"
-          :label="pageSizeSelectLabel"
+          :aria-label="pageSizeSelectLabel"
           @update:model-value="setPageSize"
         />
       </div>

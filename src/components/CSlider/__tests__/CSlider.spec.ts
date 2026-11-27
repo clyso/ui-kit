@@ -11,7 +11,7 @@ function thumbs(wrapper: ReturnType<typeof mount>) {
 describe('CSlider', () => {
   it('is one thumb announced as a slider', () => {
     const wrapper = mount(CSlider, {
-      props: { modelValue: 8, min: 1, max: 15, label: 'Workers' },
+      props: { modelValue: 8, min: 1, max: 15, ariaLabel: 'Workers' },
     });
     const [thumb] = thumbs(wrapper);
 

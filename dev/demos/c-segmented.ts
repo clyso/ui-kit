@@ -21,7 +21,11 @@ export const cSegmentedDemo: ComponentDemo = {
   summary:
     'One choice of two to four short ones, all in view, that takes effect at once: a chart’s time range, a list or a board. Pass `options`; `v-model` is the chosen value. For choices applied on Save, more than four, or labels of unknown length, use `CRadioGroup`; to switch what is shown below, `CTabs`.',
   component: CSegmented,
-  playgroundProps: { options: RANGES, modelValue: '24h', label: 'Time range' },
+  playgroundProps: {
+    options: RANGES,
+    modelValue: '24h',
+    ariaLabel: 'Time range',
+  },
   // A width for `block` to fill: the stage itself shrinks to its content.
   playgroundStyle: 'width: min(360px, 100%)',
   examples: [
@@ -31,7 +35,11 @@ export const cSegmentedDemo: ComponentDemo = {
         'Click a segment, or [[tab]] into the bar and press [[left]] or [[right]].',
       items: [
         {
-          props: { options: RANGES, modelValue: '24h', label: 'Time range' },
+          props: {
+            options: RANGES,
+            modelValue: '24h',
+            ariaLabel: 'Time range',
+          },
         },
       ],
     },
@@ -41,7 +49,7 @@ export const cSegmentedDemo: ComponentDemo = {
         'One option `disabled`: shown, not chosen. The whole bar `disabled`: what is chosen still reads as chosen.',
       items: [
         {
-          props: { options: VIEWS, modelValue: 'list', label: 'View' },
+          props: { options: VIEWS, modelValue: 'list', ariaLabel: 'View' },
           label: 'Calendar disabled',
         },
         {
@@ -49,7 +57,7 @@ export const cSegmentedDemo: ComponentDemo = {
             options: VIEWS,
             modelValue: 'board',
             disabled: true,
-            label: 'View',
+            ariaLabel: 'View',
           },
           label: 'disabled',
         },
@@ -67,7 +75,7 @@ export const cSegmentedDemo: ComponentDemo = {
               { value: 'grid', label: 'Grid', icon: 'grid' },
             ],
             modelValue: 'list',
-            label: 'Layout',
+            ariaLabel: 'Layout',
           },
           label: 'icon and label',
         },
@@ -78,7 +86,7 @@ export const cSegmentedDemo: ComponentDemo = {
               { value: 'dark', label: 'Dark', icon: 'moon', iconOnly: true },
             ],
             modelValue: 'dark',
-            label: 'Theme',
+            ariaLabel: 'Theme',
           },
           label: 'iconOnly',
         },
@@ -94,12 +102,16 @@ export const cSegmentedDemo: ComponentDemo = {
             options: RANGES,
             modelValue: '24h',
             size: 'sm',
-            label: 'Time range',
+            ariaLabel: 'Time range',
           },
           label: 'sm · 30',
         },
         {
-          props: { options: RANGES, modelValue: '24h', label: 'Time range' },
+          props: {
+            options: RANGES,
+            modelValue: '24h',
+            ariaLabel: 'Time range',
+          },
           label: 'md · 36',
         },
         {
@@ -107,7 +119,7 @@ export const cSegmentedDemo: ComponentDemo = {
             options: RANGES,
             modelValue: '24h',
             size: 'lg',
-            label: 'Time range',
+            ariaLabel: 'Time range',
           },
           label: 'lg · 44',
         },

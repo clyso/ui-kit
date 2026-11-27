@@ -367,7 +367,7 @@
       flush
       :scrollable="false"
       :width="'var(--notif-w)'"
-      :label="text.title"
+      :aria-label="text.title"
     >
       <CButton
         variant="ghost"
@@ -408,8 +408,8 @@
           <CTabs
             v-model="filter"
             class="c-notif__tabs"
-            :tabs="tabs"
-            :label="text.title"
+            :items="tabs"
+            :aria-label="text.title"
           />
 
           <div class="c-notif__list">
@@ -419,7 +419,7 @@
               :repeat="3"
               height="36px"
               gap="16px"
-              :label="text.loading"
+              :aria-label="text.loading"
             />
 
             <CResult

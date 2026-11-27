@@ -27,7 +27,7 @@
     clickable?: boolean;
 
     /** Accessible name of the list: the flow it walks through. */
-    label?: string;
+    ariaLabel?: string;
 
     /** Read after a done step's title. */
     doneLabel?: string;
@@ -40,7 +40,7 @@
     status: 'process',
     vertical: false,
     clickable: false,
-    label: undefined,
+    ariaLabel: undefined,
     doneLabel: 'completed',
     errorLabel: 'failed',
   });
@@ -107,7 +107,7 @@
     ref="root"
     class="c-steps"
     :class="{ 'c-steps--vertical': stacked }"
-    :aria-label="label"
+    :aria-label="ariaLabel"
   >
     <li
       v-for="(step, index) in steps"

@@ -27,8 +27,8 @@
   <div class="tabs-pages">
     <CTabs
       v-model="tab"
-      :tabs="TABS"
-      label="ceph-prod-03"
+      :items="TABS"
+      aria-label="ceph-prod-03"
     />
     <CText
       tag="p"

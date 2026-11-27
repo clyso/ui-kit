@@ -17,7 +17,7 @@
     labels?: Partial<Record<Density, string>>;
 
     /** What the button is for, read out before the density that is on. */
-    label?: string;
+    ariaLabel?: string;
 
     /** The button's size: `md` in a header. */
     size?: 'sm' | 'md';
@@ -33,7 +33,7 @@
 
   const props = withDefaults(defineProps<Props>(), {
     labels: () => ({}),
-    label: 'Density',
+    ariaLabel: 'Density',
     size: 'md',
     modelValue: undefined,
   });
@@ -77,8 +77,8 @@
 <template>
   <CDropdown
     :options="options"
-    :value="current"
-    :label="label"
+    :model-value="current"
+    :aria-label="ariaLabel"
     placement="bottom-end"
     @update:value="choose"
   >
@@ -87,7 +87,7 @@
       class="c-density-picker"
       variant="ghost"
       :size="size"
-      :label="`${label}: ${nameOf(current)}`"
+      :label="`${ariaLabel}: ${nameOf(current)}`"
     >
       <template #icon>
         <CIcon
