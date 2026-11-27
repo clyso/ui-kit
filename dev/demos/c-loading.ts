@@ -38,7 +38,7 @@ export const cLoadingDemo: ComponentDemo = {
     {
       title: 'Fast answers show nothing',
       description:
-        '`delay` (200 ms by default) is how long a wait goes before the overlay appears: the 120 ms answer never shows it. Once shown, it stays at least 300 ms, so the 260 ms answer does not flash. Without a `label`, nothing is written and a screen reader hears “Loading”.',
+        '`showDelay` (200 ms by default) is how long a wait goes before the overlay appears: the 120 ms answer never shows it. Once shown, it stays at least 300 ms, so the 260 ms answer does not flash. Without a `label`, nothing is written and a screen reader hears “Loading”.',
       items: [],
       live: { component: LoadingDelay, source: loadingDelaySource },
     },

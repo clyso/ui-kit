@@ -18,7 +18,7 @@
         mono
         >lines {{ lines }}</CText
       >
-      <CEllipsis :lines="lines">{{ TEXT }}</CEllipsis>
+      <CEllipsis :lineClamp="lines">{{ TEXT }}</CEllipsis>
     </div>
   </div>
 </template>

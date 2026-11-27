@@ -28,7 +28,7 @@
     <template #tabs>
       <CTabs
         v-model="tab"
-        :tabs="[
+        :items="[
           { key: 'overview', label: 'Overview' },
           { key: 'servers', label: 'Servers', count: 48 },
           { key: 'tasks', label: 'Tasks', count: 2 },

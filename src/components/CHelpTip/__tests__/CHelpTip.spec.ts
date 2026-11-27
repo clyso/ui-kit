@@ -72,7 +72,7 @@ describe('CHelpTip', () => {
   it('takes markup from its slot in place of content', async () => {
     const wrapper = mount(CHelpTip, {
       slots: {
-        default: 'Applies to new objects. <a href="#docs">Learn more</a>',
+        content: 'Applies to new objects. <a href="#docs">Learn more</a>',
       },
       attachTo: document.body,
     });

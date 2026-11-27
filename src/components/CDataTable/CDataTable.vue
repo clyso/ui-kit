@@ -28,7 +28,7 @@
       columns: TableColumn<Row>[];
 
       /** The rows, in the order given; a sortable column orders them when clicked. */
-      rows: Row[];
+      data: Row[];
 
       /** A row's unique id: a field of the row, or a function of it. */
       rowKey: keyof Row | ((row: Row) => string | number);
@@ -100,11 +100,11 @@
        */
       rowLabel?: (row: Row) => string;
 
-      /** A checkbox on every row and one in the header for all of them; the keys in `v-model:selected`. */
-      selectable?: boolean;
+      /** A checkbox on every row and one in the header for all of them; the keys in `v-model:checked-row-keys`. */
+      checkable?: boolean;
 
       /** Whether a row can be selected; one that cannot shows a disabled checkbox. */
-      rowSelectable?: (row: Row) => boolean;
+      rowCheckable?: (row: Row) => boolean;
 
       /**
        * With an `#expanded` slot, a column of chevrons on the left opens and
@@ -153,19 +153,19 @@
       errorTitle?: string;
 
       /** The error state's retry button. */
-      retryLabel?: string;
+      retryText?: string;
 
       /** Read out when a refresh's spinner appears over the rows (`loading` with rows). */
       loadingLabel?: string;
 
       /** The title of the empty state, when no `#empty` slot is given. */
-      emptyTitle?: string;
+      emptyText?: string;
 
-      /** The title shown when `filtered` hides every row, when no `#no-results` slot is given. */
-      noResultsTitle?: string;
+      /** The title shown when `filtered` hides every row, when no `#no-match` slot is given. */
+      noMatchText?: string;
 
-      /** The line under `noResultsTitle`. */
-      noResultsDescription?: string;
+      /** The line under `noMatchText`. */
+      noMatchDescription?: string;
     }>(),
     {
       rowTo: undefined,
@@ -181,8 +181,8 @@
       manualSort: false,
       ariaLabel: undefined,
       rowLabel: undefined,
-      selectable: false,
-      rowSelectable: undefined,
+      checkable: false,
+      rowCheckable: undefined,
       expandColumn: true,
       rowExpandable: undefined,
       single: false,
@@ -194,10 +194,10 @@
       closeRowLabel: (name: string) => `Close ${name}`,
       expandColumnLabel: 'Open',
       errorTitle: 'Couldn’t load the rows',
-      retryLabel: 'Retry',
-      emptyTitle: 'Nothing here yet',
-      noResultsTitle: 'Nothing matches the filters',
-      noResultsDescription: 'Change the search or the filters to see more.',
+      retryText: 'Retry',
+      emptyText: 'Nothing here yet',
+      noMatchText: 'Nothing matches the filters',
+      noMatchDescription: 'Change the search or the filters to see more.',
     },
   );
 
@@ -208,7 +208,7 @@
   const sort = defineModel<TableSort | null>('sort', { default: null });
 
   /** The keys of the open rows. */
-  const expanded = defineModel<(string | number)[]>('expanded', {
+  const expanded = defineModel<(string | number)[]>('expandedRowKeys', {
     default: () => [],
   });
 
@@ -216,7 +216,7 @@
    * The keys of the selected rows. The header checkbox selects the rows
    * shown, never more: with a second page, "all" is the app's to offer.
    */
-  const selected = defineModel<(string | number)[]>('selected', {
+  const selected = defineModel<(string | number)[]>('checkedRowKeys', {
     default: () => [],
   });
 
@@ -238,7 +238,7 @@
        */
       empty?: (props: { size: 'sm' | 'md' | 'lg' }) => unknown;
       /** Shown when `filtered` hides every row: repeat the filters, offer to clear them. */
-      'no-results'?: (props: { size: 'sm' | 'md' | 'lg' }) => unknown;
+      'no-match'?: (props: { size: 'sm' | 'md' | 'lg' }) => unknown;
       /** What a row opens to, under it, as wide as the table's frame. */
       expanded?: (props: { row: Row; collapse: () => void }) => unknown;
       /** Shown on `error`: what failed and why. */
@@ -305,13 +305,13 @@
   }
 
   // What the body shows; the selection reads it too.
-  const state = computed<'rows' | 'loading' | 'error' | 'no-results' | 'empty'>(
+  const state = computed<'rows' | 'loading' | 'error' | 'no-match' | 'empty'>(
     () => {
       if (props.error !== false && props.error !== '') {
         return 'error';
       }
 
-      if (props.rows.length > 0) {
+      if (props.data.length > 0) {
         return 'rows';
       }
 
@@ -319,14 +319,14 @@
         return 'loading';
       }
 
-      return props.filtered ? 'no-results' : 'empty';
+      return props.filtered ? 'no-match' : 'empty';
     },
   );
 
   // ── Selection ──
 
   function isSelectable(row: Row): boolean {
-    return props.selectable && (props.rowSelectable?.(row) ?? true);
+    return props.checkable && (props.rowCheckable?.(row) ?? true);
   }
 
   function isSelected(row: Row): boolean {
@@ -342,7 +342,7 @@
 
   // Only rows on show: an error hides them, and the header box with them.
   const selectableRows = computed(() =>
-    state.value === 'rows' ? props.rows.filter(isSelectable) : [],
+    state.value === 'rows' ? props.data.filter(isSelectable) : [],
   );
 
   const allSelected = computed(
@@ -368,7 +368,7 @@
   const LEAD_WIDTH = 40;
 
   const leadWidth = (): number =>
-    (props.selectable ? LEAD_WIDTH : 0) + (showExpandColumn() ? LEAD_WIDTH : 0);
+    (props.checkable ? LEAD_WIDTH : 0) + (showExpandColumn() ? LEAD_WIDTH : 0);
 
   const hasStickyStart = computed(() =>
     shownColumns.value.some((column) => column.sticky === 'start'),
@@ -376,7 +376,7 @@
 
   const columnCount = (): number =>
     shownColumns.value.length +
-    (props.selectable ? 1 : 0) +
+    (props.checkable ? 1 : 0) +
     (showExpandColumn() ? 1 : 0);
 
   // Pinned columns of one side would stack on one spot.
@@ -472,18 +472,18 @@
       : undefined;
 
     if (!current || !column?.sortable || props.manualSort) {
-      return props.rows;
+      return props.data;
     }
 
     const direction = current.order === 'asc' ? 1 : -1;
     const { sortable } = column;
 
     if (typeof sortable === 'function') {
-      return [...props.rows].sort((a, b) => sortable(a, b) * direction);
+      return [...props.data].sort((a, b) => sortable(a, b) * direction);
     }
 
     // Empty values go last whichever way the column is sorted.
-    return [...props.rows].sort((a, b) => {
+    return [...props.data].sort((a, b) => {
       const x = valueOf(a, column.key);
       const y = valueOf(b, column.key);
 
@@ -788,7 +788,7 @@
   }
 
   watch(
-    [sentinel, wantsMore, () => props.maxHeight, () => props.rows.length],
+    [sentinel, wantsMore, () => props.maxHeight, () => props.data.length],
     observeSentinel,
     {
       flush: 'post',
@@ -832,7 +832,7 @@
         <thead>
           <tr>
             <th
-              v-if="selectable"
+              v-if="checkable"
               scope="col"
               class="c-data-table__head c-data-table__lead c-data-table__lead--select"
               :class="{ 'c-data-table__lead--sticky': hasStickyStart }"
@@ -851,7 +851,7 @@
               class="c-data-table__head c-data-table__lead c-data-table__lead--expand"
               :class="{
                 'c-data-table__lead--sticky': hasStickyStart,
-                'c-data-table__lead--second': selectable,
+                'c-data-table__lead--second': checkable,
               }"
             >
               <span class="c-data-table__hidden">{{ expandColumnLabel }}</span>
@@ -862,8 +862,8 @@
               scope="col"
               class="c-data-table__head"
               :class="[
-                `c-data-table__cell--${column.align ?? (column.kind === 'actions' ? 'right' : 'left')}`,
-                column.kind && `c-data-table__cell--${column.kind}`,
+                `c-data-table__cell--${column.align ?? (column.type === 'actions' ? 'right' : 'left')}`,
+                column.type && `c-data-table__cell--${column.type}`,
                 column.sticky && `c-data-table__cell--sticky-${column.sticky}`,
                 { 'c-data-table__head--sorted': orderOf(column) },
               ]"
@@ -921,13 +921,13 @@
                 'c-data-table__row--open': isExpanded(row),
               }"
               :tabindex="isClickable(row) ? 0 : undefined"
-              :aria-selected="selectable ? isSelected(row) : undefined"
+              :aria-selected="checkable ? isSelected(row) : undefined"
               @click="onRowClick(row, $event)"
               @auxclick="onRowAuxClick(row, $event)"
               @keydown="onRowKeydown(row, $event)"
             >
               <td
-                v-if="selectable"
+                v-if="checkable"
                 class="c-data-table__cell c-data-table__lead c-data-table__lead--select"
                 :class="{ 'c-data-table__lead--sticky': hasStickyStart }"
                 data-dead-zone
@@ -944,7 +944,7 @@
                 class="c-data-table__cell c-data-table__lead c-data-table__lead--expand"
                 :class="{
                   'c-data-table__lead--sticky': hasStickyStart,
-                  'c-data-table__lead--second': selectable,
+                  'c-data-table__lead--second': checkable,
                 }"
                 data-dead-zone
               >
@@ -969,15 +969,15 @@
                 :key="column.key"
                 class="c-data-table__cell"
                 :class="[
-                  `c-data-table__cell--${column.align ?? (column.kind === 'actions' ? 'right' : 'left')}`,
-                  column.kind && `c-data-table__cell--${column.kind}`,
+                  `c-data-table__cell--${column.align ?? (column.type === 'actions' ? 'right' : 'left')}`,
+                  column.type && `c-data-table__cell--${column.type}`,
                   column.sticky &&
                     `c-data-table__cell--sticky-${column.sticky}`,
                 ]"
-                :data-dead-zone="column.kind === 'actions' || undefined"
+                :data-dead-zone="column.type === 'actions' || undefined"
               >
                 <div
-                  v-if="column.kind === 'actions'"
+                  v-if="column.type === 'actions'"
                   class="c-data-table__actions"
                 >
                   <slot
@@ -1040,7 +1040,7 @@
             class="c-data-table__row"
           >
             <td
-              v-if="selectable"
+              v-if="checkable"
               class="c-data-table__cell c-data-table__lead"
               :class="{ 'c-data-table__lead--sticky': hasStickyStart }"
             ></td>
@@ -1049,7 +1049,7 @@
               class="c-data-table__cell c-data-table__lead"
               :class="{
                 'c-data-table__lead--sticky': hasStickyStart,
-                'c-data-table__lead--second': selectable,
+                'c-data-table__lead--second': checkable,
               }"
             ></td>
             <td
@@ -1057,14 +1057,14 @@
               :key="column.key"
               class="c-data-table__cell"
               :class="[
-                `c-data-table__cell--${column.align ?? (column.kind === 'actions' ? 'right' : 'left')}`,
+                `c-data-table__cell--${column.align ?? (column.type === 'actions' ? 'right' : 'left')}`,
                 column.sticky && `c-data-table__cell--sticky-${column.sticky}`,
               ]"
             >
               <CSkeleton
                 type="text"
                 :width="
-                  column.kind === 'actions'
+                  column.type === 'actions'
                     ? '3.5rem'
                     : `${50 + ((index * 17 + column.key.length * 7) % 40)}%`
                 "
@@ -1105,22 +1105,22 @@
                           :size="resultButtonSize"
                           icon="refresh"
                           @click="retry"
-                          >{{ retryLabel }}</CButton
+                          >{{ retryText }}</CButton
                         >
                       </template>
                     </CResult>
                   </slot>
                 </template>
-                <template v-else-if="state === 'no-results'">
+                <template v-else-if="state === 'no-match'">
                   <slot
-                    name="no-results"
+                    name="no-match"
                     :size="shownResultSize"
                   >
                     <CResult
                       :size="shownResultSize"
                       icon="filter"
-                      :title="noResultsTitle"
-                      :description="noResultsDescription"
+                      :title="noMatchText"
+                      :description="noMatchDescription"
                     />
                   </slot>
                 </template>
@@ -1134,7 +1134,7 @@
                       :illustration="
                         shownResultSize === 'lg' ? 'empty' : undefined
                       "
-                      :title="emptyTitle"
+                      :title="emptyText"
                     />
                   </slot>
                 </template>

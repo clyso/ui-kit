@@ -19,7 +19,7 @@ describe('CGreetingBanner', () => {
 
   it('shows the eyebrow and the subtitle', () => {
     const wrapper = mount(CGreetingBanner, {
-      props: { title: 'Hi', eyebrow: 'Thursday', subtitle: 'All healthy.' },
+      props: { title: 'Hi', eyebrow: 'Thursday', description: 'All healthy.' },
     });
 
     expect(wrapper.text()).toContain('Thursday');
@@ -28,7 +28,7 @@ describe('CGreetingBanner', () => {
 
   it('puts the default slot in place of the subtitle', () => {
     const wrapper = mount(CGreetingBanner, {
-      props: { title: 'Hi', subtitle: 'plain' },
+      props: { title: 'Hi', description: 'plain' },
       slots: { default: '<b>14</b> clusters' },
     });
 
@@ -38,7 +38,7 @@ describe('CGreetingBanner', () => {
 
   it('keeps the subtitle when the slot is passed but empty', () => {
     const wrapper = mount(CGreetingBanner, {
-      props: { title: 'Hi', subtitle: 'All healthy.' },
+      props: { title: 'Hi', description: 'All healthy.' },
       slots: { default: ' ' },
     });
 

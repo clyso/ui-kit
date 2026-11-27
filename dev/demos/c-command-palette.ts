@@ -29,14 +29,14 @@ export const cCommandPaletteDemo: ComponentDemo = {
     {
       title: 'Go to a page',
       description:
-        'Pages with their `icon`. While nothing is typed, `recent` shows the pages opened lately, newest first, each with a button to drop it, or [[delete]] on the lit one (`remove-recent`); the app keeps the list. `recent-empty-label` says so when there is none yet. `v-model` is the page the user is on: its row is ticked.',
+        'Pages with their `icon`. While nothing is typed, `recent` shows the pages opened lately, newest first, each with a button to drop it, or [[delete]] on the lit one (`remove-recent`); the app keeps the list. `recent-empty-text` says so when there is none yet. `v-model` is the page the user is on: its row is ticked.',
       items: [],
       live: { component: PaletteNavigate, source: paletteNavigateSource },
     },
     {
       title: 'Switch cluster',
       description:
-        '`size="sm"` rows for a long list; `v-model` ticks where the user is and the cursor starts there. For a list on a server, bind `v-model:query`, fetch, and pass `:filter="() => true"`.',
+        '`size="sm"` rows for a long list; `v-model` ticks where the user is and the cursor starts there. For a list on a server, bind `v-model:search`, fetch, and pass `:filter-method="() => true"`.',
       items: [],
       live: { component: PaletteClusters, source: paletteClustersSource },
     },

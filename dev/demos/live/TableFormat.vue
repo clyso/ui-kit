@@ -4,18 +4,18 @@
 
   const columns: TableColumn<Bucket>[] = [
     { key: 'name', label: 'Bucket', width: 160 },
-    { key: 'id', label: 'ID', kind: 'id' },
+    { key: 'id', label: 'ID', type: 'id' },
     {
       key: 'objects',
       label: 'Objects',
-      kind: 'number',
+      type: 'number',
       align: 'right',
       format: (value) => Number(value).toLocaleString('en'),
     },
     {
       key: 'sizeGb',
       label: 'Size',
-      kind: 'number',
+      type: 'number',
       align: 'right',
       format: formatSize,
     },
@@ -31,7 +31,7 @@
   <CDataTable
     class="table-demo-full"
     :columns="columns"
-    :rows="BUCKETS"
+    :data="BUCKETS"
     row-key="id"
     aria-label="Buckets"
   />

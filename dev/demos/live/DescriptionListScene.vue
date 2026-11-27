@@ -15,7 +15,7 @@
     <CDescriptionItem label="Objects">1,204,331</CDescriptionItem>
     <CDescriptionItem
       label="Endpoint"
-      kind="id"
+      type="id"
       >rgw.fra-1.clyso.cloud</CDescriptionItem
     >
     <CDescriptionItem label="Versioning">On</CDescriptionItem>

@@ -45,10 +45,10 @@
     loading?: boolean;
 
     /** How far the work has got, 0 to 100: a bar along the foot, no timer. */
-    progress?: number;
+    percentage?: number;
 
     /**
-     * The icon before the title, by name. Left out, the type's own (a bell
+     * The icon before the title, by name. Left out, the colour's own (a bell
      * for `primary`); `false` shows none.
      */
     icon?: IconName | false;
@@ -67,7 +67,7 @@
     actions: undefined,
     duration: undefined,
     loading: false,
-    progress: undefined,
+    percentage: undefined,
     icon: undefined,
     closable: true,
     closeLabel: 'Dismiss',
@@ -243,7 +243,7 @@
         :key="index"
         size="sm"
         :variant="
-          index === Math.min(actions.length, 2) - 1 ? 'secondary' : 'ghost'
+          index === Math.min(actions.length, 2) - 1 ? 'outline' : 'ghost'
         "
         @click="runAction(action)"
         >{{ action.label }}</CButton
@@ -251,11 +251,11 @@
     </div>
 
     <CProgress
-      v-if="progress !== undefined"
+      v-if="percentage !== undefined"
       class="c-toast__edge"
       size="xs"
       flush
-      :percentage="progress"
+      :percentage="percentage"
       :aria-label="title"
       processing
     />
@@ -382,7 +382,7 @@
   }
 
   /* Along the bottom edge: the work's progress, or the time left in the
-     type's colour, on no track of its own. */
+     colour, on no track of its own. */
   .c-toast__edge {
     --progress-track: transparent;
     --progress-frame: none;

@@ -82,8 +82,8 @@
 
   const emit = defineEmits<{
     /** An item was chosen. Not emitted for a disabled one. */
-    select: [key: string, item: DropdownItem];
-    'update:value': [key: string];
+    select: [key: K, item: DropdownItem<K>];
+    'update:modelValue': [key: K];
     'update:show': [show: boolean];
   }>();
 
@@ -91,7 +91,7 @@
     /** The trigger: one element, a button usually. It gets the ARIA and the keys. */
     default?: () => VNode[];
     /** Content of an item in place of its label and description. */
-    item?: (props: { option: DropdownItem; checked: boolean }) => unknown;
+    item?: (props: { option: DropdownItem<K>; checked: boolean }) => unknown;
     /** Above the items: a heading with an action, a filter field. */
     header?: (props: { close: () => void }) => unknown;
     /** Under the items: a note. */
@@ -115,9 +115,9 @@
 
   // ── Items ──
 
-  const isRadio = computed(() => props.value !== undefined);
+  const isRadio = computed(() => props.modelValue !== undefined);
 
-  function isItem(option: DropdownOption): option is DropdownItem {
+  function isItem(option: DropdownOption<K>): option is DropdownItem<K> {
     return option.type === undefined || option.type === 'item';
   }
 
@@ -137,7 +137,7 @@
       isRadio.value || items.value.some((item) => item.checked !== undefined),
   );
 
-  function roleOf(item: DropdownItem) {
+  function roleOf(item: DropdownItem<K>) {
     if (item.checked !== undefined) {
       return 'menuitemcheckbox' as const;
     }
@@ -145,8 +145,8 @@
     return isRadio.value ? ('menuitemradio' as const) : ('menuitem' as const);
   }
 
-  function isChecked(item: DropdownItem): boolean {
-    return item.checked ?? (isRadio.value && props.value === item.key);
+  function isChecked(item: DropdownItem<K>): boolean {
+    return item.checked ?? (isRadio.value && props.modelValue === item.key);
   }
 
   // ── Elements ──
@@ -174,6 +174,7 @@
 
   /** The rows a key can reach: enabled items, in order. */
   function rows(): HTMLElement[] {
+    // A row's `data-key` is text, whether the key is a string or a number.
     const enabled = new Set(
       items.value.filter((item) => !item.disabled).map((item) => item.key),
     );
@@ -291,7 +292,7 @@
   // ── Choosing ──
 
   function activate(
-    item: DropdownItem,
+    item: DropdownItem<K>,
     event: Event,
     navigate?: (e?: Event) => unknown,
   ): void {
@@ -315,7 +316,7 @@
     }
 
     if (isRadio.value) {
-      emit('update:value', item.key);
+      emit('update:modelValue', item.key);
     }
 
     close(true);

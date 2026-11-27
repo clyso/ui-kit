@@ -16,7 +16,7 @@ import type { ComponentDemo } from '../types';
 export const cEllipsisDemo: ComponentDemo = {
   name: 'CEllipsis',
   summary:
-    'Text cut to the room it has, at the end or in the middle, one line or a few, with the whole text in a tooltip, but only when it is really cut. `lines` sets how many lines, `tail` cuts in the middle. Cut, it takes a tab stop so the keyboard can read the rest; whole, it is plain text.',
+    'Text cut to the room it has, at the end or in the middle, one line or a few, with the whole text in a tooltip, but only when it is really cut. `lineClamp` sets how many lines, `tail` cuts in the middle. Cut, it takes a tab stop so the keyboard can read the rest; whole, it is plain text.',
   component: CEllipsis,
   children: 'replication-target-eu-central-ceph-prod-03-archive-2024-q3-photos',
   playgroundStyle: 'width: 240px; max-width: 100%',
@@ -31,7 +31,7 @@ export const cEllipsisDemo: ComponentDemo = {
     {
       title: 'Lines',
       description:
-        '`lines` is how many lines it may take before it is cut: one by default.',
+        '`lineClamp` is how many lines it may take before it is cut: one by default.',
       items: [],
       live: { component: EllipsisLines, source: ellipsisLinesSource },
     },
@@ -52,7 +52,7 @@ export const cEllipsisDemo: ComponentDemo = {
     {
       title: 'Resized',
       description:
-        'It takes the width it is given and never pushes its row wider, and cuts again as that width changes: drag the box’s corner. The second one has `lines` 2.',
+        'It takes the width it is given and never pushes its row wider, and cuts again as that width changes: drag the box’s corner. The second one has `lineClamp` 2.',
       items: [],
       live: { component: EllipsisResize, source: ellipsisResizeSource },
     },

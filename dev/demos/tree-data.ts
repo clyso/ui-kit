@@ -6,34 +6,34 @@ export const BUCKETS: TreeNode[] = [
   {
     key: 'photos-frankfurt',
     label: 'photos-frankfurt',
-    meta: '1.2 M obj',
+    suffix: '1.2 M obj',
     children: [
       {
         key: 'photos-frankfurt/2026/',
         label: '2026/',
-        meta: '847 GiB',
+        suffix: '847 GiB',
         children: [
           {
             key: 'photos-frankfurt/2026/05/',
             label: '05/',
-            meta: '412 GiB',
+            suffix: '412 GiB',
             children: [
               {
                 key: 'photos-frankfurt/2026/05/wedding-berg.tar',
                 label: 'wedding-berg.tar',
-                meta: '388 GiB',
+                suffix: '388 GiB',
               },
               {
                 key: 'photos-frankfurt/2026/05/index.json',
                 label: 'index.json',
-                meta: '24 KiB',
+                suffix: '24 KiB',
               },
             ],
           },
           {
             key: 'photos-frankfurt/2026/04/',
             label: '04/',
-            meta: '435 GiB',
+            suffix: '435 GiB',
             children: [],
           },
         ],
@@ -41,12 +41,12 @@ export const BUCKETS: TreeNode[] = [
       {
         key: 'photos-frankfurt/thumbs/',
         label: 'thumbs/',
-        meta: '128 GiB',
+        suffix: '128 GiB',
         children: [
           {
             key: 'photos-frankfurt/thumbs/manifest.csv',
             label: 'manifest.csv',
-            meta: '12 MiB',
+            suffix: '12 MiB',
           },
         ],
       },
@@ -55,22 +55,22 @@ export const BUCKETS: TreeNode[] = [
   {
     key: 'backups-stockholm',
     label: 'backups-stockholm',
-    meta: '412 K obj',
+    suffix: '412 K obj',
     children: [
       {
         key: 'backups-stockholm/postgres/',
         label: 'postgres/',
-        meta: '310 GiB',
+        suffix: '310 GiB',
         children: [
           {
             key: 'backups-stockholm/postgres/2026-11-12.dump',
             label: '2026-11-12.dump',
-            meta: '41 GiB',
+            suffix: '41 GiB',
           },
           {
             key: 'backups-stockholm/postgres/2026-11-13.dump',
             label: '2026-11-13.dump',
-            meta: '42 GiB',
+            suffix: '42 GiB',
           },
         ],
       },
@@ -79,13 +79,13 @@ export const BUCKETS: TreeNode[] = [
   {
     key: 'legacy-archive',
     label: 'legacy-archive',
-    meta: 'read-only',
+    suffix: 'read-only',
     disabled: true,
     children: [
       {
         key: 'legacy-archive/2019/',
         label: '2019/',
-        meta: '2.1 TiB',
+        suffix: '2.1 TiB',
       },
     ],
   },

@@ -64,7 +64,7 @@
     confirmName?: string;
 
     /** Above the name field. */
-    confirmNameLabel?: string;
+    confirmNameText?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -77,7 +77,7 @@
     loading: false,
     width: 420,
     confirmName: undefined,
-    confirmNameLabel: 'Type the name to confirm',
+    confirmNameText: 'Type the name to confirm',
   });
 
   const emit = defineEmits<{
@@ -264,7 +264,7 @@
       class="c-dialog__name"
       @submit.prevent="confirm"
     >
-      <CField :label="confirmNameLabel">
+      <CField :label="confirmNameText">
         <template #label-end>
           <code class="c-dialog__name-code">{{ confirmName }}</code>
         </template>

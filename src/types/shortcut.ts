@@ -14,7 +14,7 @@ export interface ShortcutItem {
 /** A column of the overlay: shortcuts that belong together. */
 export interface ShortcutGroup {
   /** Its heading: "Global", "Navigate", "On this page". */
-  title: string;
+  label: string;
   /** The shortcuts, in the order they are listed. */
-  items: ShortcutItem[];
+  children: ShortcutItem[];
 }

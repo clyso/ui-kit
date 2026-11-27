@@ -11,27 +11,29 @@ function attributeName(prop: string): string {
 }
 
 function attribute(prop: PropMeta, value: unknown): string | null {
+  const name = attributeName(prop.name);
+
   if (value === undefined || value === '') {
     return null;
   }
 
   if (value === null) {
-    return `:${prop.name}="null"`;
+    return `:${name}="null"`;
   }
 
   if (typeof value === 'boolean') {
-    return value ? prop.name : `:${prop.name}="false"`;
+    return value ? name : `:${name}="false"`;
   }
 
   if (typeof value === 'number') {
-    return `:${prop.name}="${value}"`;
+    return `:${name}="${value}"`;
   }
 
   if (typeof value === 'object' && value !== null) {
-    return `:${prop.name}="${literal(value, 1)}"`;
+    return `:${name}="${literal(value, 1)}"`;
   }
 
-  return `${prop.name}="${String(value)}"`;
+  return `${name}="${String(value)}"`;
 }
 
 const INDENT = '  ';

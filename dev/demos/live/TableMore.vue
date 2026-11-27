@@ -74,7 +74,7 @@
   });
 
   const columns: TableColumn<Change>[] = [
-    { key: 'time', label: 'Time', kind: 'number', width: '10.5rem' },
+    { key: 'time', label: 'Time', type: 'number', width: '10.5rem' },
     { key: 'who', label: 'By', minWidth: '8rem' },
     { key: 'what', label: 'Change', minWidth: '14rem' },
     { key: 'bucket', label: 'Bucket', minWidth: '6rem' },
@@ -85,7 +85,7 @@
   <div class="table-more">
     <CDataTable
       :columns="columns"
-      :rows="rows"
+      :data="rows"
       row-key="id"
       aria-label="Recent changes"
       density="compact"

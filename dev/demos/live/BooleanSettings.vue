@@ -30,7 +30,7 @@
   <CDataTable
     class="boolean-settings"
     :columns="columns"
-    :rows="ROWS"
+    :data="ROWS"
     row-key="id"
     aria-label="Buckets"
   >

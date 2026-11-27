@@ -10,7 +10,7 @@ export const cFooterDemo: ComponentDemo = {
     {
       title: 'At the foot of a short page',
       description:
-        'Links (`links`: an `href` opens in a new tab, a `to` is a page of the app, neither makes a button that emits `select`), the meta row under them (`meta` slot: each child is one item), the wordmark at the end (`markHref` makes it a link).',
+        'Links (`items`: an `href` opens in a new tab, a `to` is a page of the app, neither makes a button that emits `select`), the meta row under them (`meta` slot: each child is one item), the wordmark at the end (`markHref` makes it a link).',
       height: 460,
       query: 'short=1&breakpoint=600',
     },

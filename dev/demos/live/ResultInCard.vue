@@ -23,7 +23,7 @@
       <CDataTable
         v-if="!filtered"
         :columns="columns"
-        :rows="BUCKETS.slice(0, 4)"
+        :data="BUCKETS.slice(0, 4)"
         row-key="id"
         aria-label="Buckets"
       />

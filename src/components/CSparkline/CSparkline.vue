@@ -11,7 +11,7 @@
 
     /**
      * What the trend means — not which way it goes: rising lag is `error`.
-     * Left out, a sparkline in a `CStatCard` follows the card's type, and
+     * Left out, a sparkline in a `CStatCard` follows the card's colour, and
      * one elsewhere is `neutral`.
      */
     color?: 'neutral' | 'info' | 'success' | 'warning' | 'error';

@@ -54,7 +54,7 @@
     <CDataTable
       v-if="api.props.length"
       :columns="propColumns"
-      :rows="api.props"
+      :data="api.props"
       row-key="name"
       aria-label="Props"
       density="compact"
@@ -94,7 +94,7 @@
     <CDataTable
       v-if="api.events.length"
       :columns="eventColumns"
-      :rows="api.events"
+      :data="api.events"
       row-key="name"
       aria-label="Events"
       density="compact"
@@ -125,7 +125,7 @@
     <CDataTable
       v-if="api.slots.length"
       :columns="slotColumns"
-      :rows="api.slots"
+      :data="api.slots"
       row-key="name"
       aria-label="Slots"
       density="compact"
@@ -188,7 +188,7 @@
       <CDataTable
         v-else-if="type.fields"
         :columns="fieldColumns"
-        :rows="type.fields"
+        :data="type.fields"
         row-key="name"
         :aria-label="type.name"
         density="compact"

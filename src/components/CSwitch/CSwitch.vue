@@ -22,7 +22,7 @@
      */
     invalid?: boolean;
 
-    /** Accessible name for a switch with no text beside it. */
+    /** The text beside the switch. The default slot takes markup in its place. */
     label?: string;
 
     /** Accessible name for a switch with no text beside it. */
@@ -67,12 +67,6 @@
   const hasText = (): boolean => !!props.label || hasContent(slots.default?.());
   const field = useFieldControl();
   const isInvalid = computed(() => props.invalid || field.fieldInvalid.value);
-
-  function inputAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
-    const { class: _class, style: _style, ...rest } = attrs;
-
-    return rest;
-  }
 
   // A parent that does not take the new value leaves the model as it was,
   // and Vue does not touch an input whose binding did not change.

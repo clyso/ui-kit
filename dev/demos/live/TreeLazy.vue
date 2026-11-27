@@ -35,7 +35,7 @@
             {
               key: `${key}report-q3.pdf`,
               label: 'report-q3.pdf',
-              meta: '2 MiB',
+              suffix: '2 MiB',
             },
             { key: `${key}empty/`, label: 'empty/', children: [] },
           ]);
@@ -46,7 +46,7 @@
         resolve([
           { key: `${key}2026/`, label: '2026/', isLeaf: false },
           { key: `${key}quarantine/`, label: 'quarantine/', isLeaf: false },
-          { key: `${key}README.md`, label: 'README.md', meta: '4 KiB' },
+          { key: `${key}README.md`, label: 'README.md', suffix: '4 KiB' },
         ]);
       }, 700);
     });

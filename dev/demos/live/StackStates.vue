@@ -27,8 +27,8 @@
   <div class="stack-states">
     <CStackedBar
       title="Capacity by pool · 1.5 PiB used"
-      :items="MANY"
-      other-label="Smaller pools"
+      :data="MANY"
+      other-text="Smaller pools"
       :loading="loading"
     />
     <CButton
@@ -41,13 +41,13 @@
 
     <CStackedBar
       title="Capacity by pool · Helsinki"
-      :items="[]"
+      :data="[]"
       empty-text="No pools on this cluster"
     />
 
     <CStackedBar
       title="Capacity by pool · Oslo"
-      :items="pools"
+      :data="pools"
     >
       <template #empty>
         <CResult

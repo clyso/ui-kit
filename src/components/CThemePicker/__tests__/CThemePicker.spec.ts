@@ -108,11 +108,11 @@ describe('CThemePicker', () => {
   it('takes names of its own', async () => {
     wrapper = mount(CThemePicker, {
       attachTo: document.body,
-      props: { label: 'Тема', labels: { light: 'Светлая' } },
+      props: { ariaLabel: 'Colour scheme', labels: { light: 'Bright' } },
     });
 
     expect(wrapper.find('button').attributes('aria-label')).toBe(
-      'Тема: Светлая',
+      'Colour scheme: Bright',
     );
   });
 });

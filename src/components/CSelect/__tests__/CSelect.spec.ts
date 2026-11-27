@@ -214,10 +214,10 @@ describe('CSelect', () => {
 
   it('has no clear button while empty or disabled', async () => {
     mountSelect({ clearable: true });
-    expect(wrapper!.find('button').exists()).toBe(false);
+    expect(wrapper!.find('.c-select__clear').exists()).toBe(false);
 
     await wrapper!.setProps({ modelValue: 'eu-west-2', disabled: true });
-    expect(wrapper!.find('button').exists()).toBe(false);
+    expect(wrapper!.find('.c-select__clear').exists()).toBe(false);
   });
 
   it('shows the loading note in place of the options', async () => {
@@ -513,7 +513,7 @@ describe('CSelect readonly', () => {
     });
 
     expect(control().attributes('aria-readonly')).toBe('true');
-    expect(control().attributes('tabindex')).toBe('0');
+    expect(control().attributes('disabled')).toBeUndefined();
     expect(control().attributes('aria-disabled')).toBeUndefined();
     await key('ArrowDown');
     await key('Enter');
@@ -530,5 +530,56 @@ describe('CSelect readonly', () => {
     expect(control().attributes('aria-readonly')).toBe('true');
     await key('ArrowDown');
     expect(control().attributes('aria-expanded')).toBe('false');
+  });
+});
+
+describe('CSelect attributes', () => {
+  it.each([
+    ['a plain select', {}],
+    ['a filtered one', { filterable: true }],
+    ['a multiple one', { multiple: true, modelValue: [] }],
+  ])(
+    'puts id, autofocus and aria-describedby on %s’s control, class on its box',
+    (_, props) => {
+      wrapper = mount(CSelect, {
+        props: { options: REGIONS, ...props },
+        attrs: {
+          id: 'region',
+          autofocus: true,
+          'aria-describedby': 'region-help',
+          class: 'wide',
+          'data-test': 'pick',
+        },
+        attachTo: document.body,
+      });
+      const combo = control();
+
+      expect(combo.attributes('id')).toBe('region');
+      expect(combo.attributes('autofocus')).toBeDefined();
+      expect(combo.attributes('aria-describedby')).toBe('region-help');
+      expect(combo.attributes('data-test')).toBe('pick');
+      expect(wrapper.get('.c-select').classes()).toContain('wide');
+      expect(wrapper.get('.c-select').attributes('id')).toBeUndefined();
+    },
+  );
+
+  it('is named by a label written by hand, and its press focuses it', async () => {
+    wrapper = mount(
+      {
+        render: () => [
+          h('label', { for: 'region' }, 'Region'),
+          h(CSelect, { id: 'region', options: REGIONS }),
+        ],
+      },
+      { attachTo: document.body },
+    );
+    const label = wrapper.get<HTMLLabelElement>('label').element;
+
+    expect(label.control).toBe(control().element);
+    // What a press on the label does: a click on the button, not from a
+    // pointer and not from Enter or Space.
+    control().element.click();
+    await nextTick();
+    expect(document.activeElement).toBe(control().element);
   });
 });

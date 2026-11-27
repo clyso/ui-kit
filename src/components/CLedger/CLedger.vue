@@ -13,16 +13,16 @@
 
   interface Props {
     /** The records, in any order: shown newest first. */
-    entries: LedgerRecord[];
+    data: LedgerRecord[];
 
     /** Over the stream, small: "Trust ledger · last 24 h · 14 entries". */
     title?: string;
 
     /** The filter by class: all, destructive, config, bots. */
-    filterable?: boolean;
+    showFilter?: boolean;
 
     /**
-     * The entries open a detail pane: clicking one sets `v-model:selected`
+     * The entries open a detail pane: clicking one sets `v-model:selected-key`
      * and emits `select`.
      */
     selectable?: boolean;
@@ -45,7 +45,7 @@
 
   const props = withDefaults(defineProps<Props>(), {
     title: undefined,
-    filterable: true,
+    showFilter: true,
     selectable: false,
     locale: undefined,
     level: 3,
@@ -65,8 +65,10 @@
   /** The filter shown: `v-model:filter`. */
   const filter = defineModel<LedgerFilter>('filter', { default: 'all' });
 
-  /** The id of the entry whose detail is open: `v-model:selected`. */
-  const selected = defineModel<string | null>('selected', { default: null });
+  /** The id of the entry whose detail is open: `v-model:selected-key`. */
+  const selected = defineModel<string | null>('selectedKey', {
+    default: null,
+  });
 
   const DEFAULT_LABELS: LedgerLabels = {
     all: 'All',
@@ -94,7 +96,7 @@
 
   // Newest first; the filter keeps a class of action, or the bots.
   const shown = computed(() =>
-    props.entries
+    props.data
       .filter((record) => {
         switch (filter.value) {
           case 'destructive':
@@ -132,7 +134,7 @@
 <template>
   <section class="c-ledger">
     <header
-      v-if="title || filterable"
+      v-if="title || showFilter"
       class="c-ledger__head"
     >
       <CText
@@ -142,7 +144,7 @@
         >{{ title }}</CText
       >
       <CSegmented
-        v-if="filterable"
+        v-if="showFilter"
         v-model="filter"
         class="c-ledger__filter"
         size="sm"
@@ -168,7 +170,7 @@
           :level="level"
           :selectable="selectable"
           :selected="selectable && selected === record.id"
-          :bot-label="text.bot"
+          :bot-text="text.bot"
           :impact-labels="{
             destructive: text.destructive,
             high: text.high,

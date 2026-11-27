@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 export const cButtonDemo: ComponentDemo = {
   name: 'CButton',
   summary:
-    'An action the user takes. Label it with a sentence-case verb, never a noun phrase. One `primary` per visible region; most buttons are `secondary`. An `icon` goes before the label, or there is none.',
+    'An action the user takes. Label it with a sentence-case verb, never a noun phrase. One `solid` per visible region; most buttons are `outline`, the default. An `icon` goes before the label, or there is none.',
   component: CButton,
   children: 'Add cluster',
   // A width to fill, so `block` shows; a button without it keeps its own.

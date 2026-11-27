@@ -88,7 +88,7 @@
     :model-value="current"
     :aria-label="ariaLabel"
     placement="bottom-end"
-    @update:value="choose"
+    @update:model-value="choose"
   >
     <CButton
       v-bind="$attrs"

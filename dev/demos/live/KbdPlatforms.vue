@@ -23,7 +23,7 @@
 <template>
   <CDataTable
     :columns="columns"
-    :rows="shortcuts"
+    :data="shortcuts"
     row-key="keys"
     aria-label="Shortcuts on each platform"
     density="compact"

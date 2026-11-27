@@ -11,7 +11,7 @@
      * new tab, a `to` is a page of the app, and a link with neither is a
      * button that emits `select`.
      */
-    links?: FooterLink[];
+    items?: FooterLink[];
 
     /** Accessible name of the links row. */
     linksLabel?: string;
@@ -30,7 +30,7 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    links: () => [],
+    items: () => [],
     linksLabel: 'Footer',
     markHref: undefined,
     markLabel: 'CLYSO',
@@ -60,7 +60,7 @@
   );
 
   const routerLink = computed(() => {
-    if (!props.links.some((link) => link.to !== undefined && !link.href)) {
+    if (!props.items.some((link) => link.to !== undefined && !link.href)) {
       return null;
     }
 
@@ -119,14 +119,14 @@
   >
     <div class="c-footer__main">
       <nav
-        v-if="links.length"
+        v-if="items.length"
         class="c-footer__links-nav"
         :aria-label="linksLabel"
       >
         <div class="c-footer__clip">
           <ul class="c-footer__row c-footer__links">
             <li
-              v-for="link in links"
+              v-for="link in items"
               :key="link.key ?? link.label"
             >
               <component

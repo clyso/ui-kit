@@ -5,7 +5,7 @@
 
   interface Props {
     /** The steps, in order. */
-    steps: StepItem[];
+    items: StepItem[];
 
     /**
      * How the current step stands: `error` when it failed and holds the
@@ -46,7 +46,7 @@
   });
 
   /** The current step, from 0. The ones before it are done. */
-  const current = defineModel<number>('current', { default: 0 });
+  const current = defineModel<number>({ default: 0 });
 
   defineSlots<{
     /** Under a step's title in place of its description: a summary of what was chosen. */
@@ -66,7 +66,7 @@
   }
 
   function go(index: number): void {
-    if (props.clickable && !props.steps[index]?.disabled) {
+    if (props.clickable && !props.items[index]?.disabled) {
       current.value = index;
     }
   }
@@ -98,7 +98,7 @@
   const stacked = computed(
     () =>
       props.vertical ||
-      width.value / Math.max(1, props.steps.length) < MIN_STEP_WIDTH,
+      width.value / Math.max(1, props.items.length) < MIN_STEP_WIDTH,
   );
 </script>
 
@@ -110,7 +110,7 @@
     :aria-label="ariaLabel"
   >
     <li
-      v-for="(step, index) in steps"
+      v-for="(step, index) in items"
       :key="index"
       class="c-steps__step"
       :class="[

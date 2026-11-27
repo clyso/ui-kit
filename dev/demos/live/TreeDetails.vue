@@ -59,7 +59,7 @@
     return {
       kind,
       path: `s3://${path}`,
-      size: node.meta,
+      size: node.suffix,
       items: node.children?.length,
       ...BUCKET_OWNERS[bucket],
     };
@@ -87,7 +87,7 @@
       <CDescriptionItem label="Type">{{ details.kind }}</CDescriptionItem>
       <CDescriptionItem
         label="Path"
-        kind="id"
+        type="id"
         >{{ details.path }}</CDescriptionItem
       >
       <CDescriptionItem :label="details.kind === 'Bucket' ? 'Objects' : 'Size'">

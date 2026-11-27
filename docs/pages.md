@@ -66,7 +66,7 @@ The most common page: a table of things, filtered, each row opening its detail.
     {
       key: 'rawTb',
       label: 'Raw',
-      kind: 'number',
+      type: 'number',
       align: 'right',
       format: (v) => `${v} TB`,
     },
@@ -109,7 +109,7 @@ The most common page: a table of things, filtered, each row opening its detail.
 
   <CDataTable
     :columns="columns"
-    :rows="shown"
+    :data="shown"
     row-key="id"
     aria-label="Clusters"
     clickable
@@ -172,7 +172,7 @@ those results as big as an empty page, with the illustrations.
 
 <CTabs
   v-model="tab"
-  :tabs="[
+  :items="[
     { key: 'overview', label: 'Overview' },
     { key: 'pools', label: 'Pools', count: 8 },
   ]"
@@ -225,7 +225,7 @@ by what is lost:
 | What happens                                                                                                                                              | Ask with                                                  |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | Undoable, or loses nothing (archive, hide, move)                                                                                                          | nothing: do it, and offer **Undo** in a toast (`actions`) |
-| One small thing, said in one line: revoke a key, delete a stored file, remove a tag, end a session                                                        | `CPopconfirm` on the button, `type="danger"`              |
+| One small thing, said in one line: revoke a key, delete a stored file, remove a tag, end a session                                                        | `CPopconfirm` on the button, `danger`              |
 | Much lost for good (a cluster, a bucket with data), consequences to read, a name to type, an option (also delete the data), or many selected rows at once | `CModal danger`                                           |
 
 ```vue
@@ -233,7 +233,7 @@ by what is lost:
   :title="`Revoke key ${key.id}?`"
   description="Scripts using it stop at once."
   confirm-text="Revoke"
-  type="danger"
+  danger
   @confirm="revoke(key.id)"
 >
   <CButton size="sm" variant="outline" color="error">Revoke</CButton>
@@ -248,7 +248,7 @@ the server answers.
 
 - **One `h1`**: the `CPageHeader` title. Sentence case everywhere: "Add
   cluster", not "Add Cluster". No exclamation marks.
-- **Actions**: one primary button per region; buttons are verbs ("Add",
+- **Actions**: one `solid` button (the main action) per region; buttons are verbs ("Add",
   "Save", "Remove"); a page's actions in `CPageHeader #actions`, a list's own
   action at the right of the toolbar, actions on selected rows above the table
   (disabled while nothing is selected, the count on a `CBadge`).

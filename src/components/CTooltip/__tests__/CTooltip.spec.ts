@@ -37,7 +37,7 @@ describe('CTooltip', () => {
 
   it('describes a focusable trigger while open', async () => {
     const wrapper = mount(CTooltip, {
-      props: { content: 'Copy access key', delay: 0 },
+      props: { content: 'Copy access key', showDelay: 0 },
       slots: { default: '<button>Copy</button>' },
       attachTo: document.body,
     });
@@ -76,7 +76,7 @@ describe('CTooltip', () => {
 
   it('closes on Escape', async () => {
     const wrapper = mount(CTooltip, {
-      props: { content: 'Frankfurt', delay: 0 },
+      props: { content: 'Frankfurt', showDelay: 0 },
       slots: { default: '<span>Region</span>' },
       attachTo: document.body,
     });
@@ -92,12 +92,12 @@ describe('CTooltip', () => {
 
   it('shows nothing when disabled or empty', async () => {
     const disabled = mount(CTooltip, {
-      props: { content: 'Reason', disabled: true, delay: 0 },
+      props: { content: 'Reason', disabled: true, showDelay: 0 },
       slots: { default: '<span>Split</span>' },
       attachTo: document.body,
     });
     const empty = mount(CTooltip, {
-      props: { delay: 0 },
+      props: { showDelay: 0 },
       slots: { default: '<span>Split</span>' },
       attachTo: document.body,
     });
@@ -111,7 +111,7 @@ describe('CTooltip', () => {
 
   it('adds itself to what already describes the trigger, and leaves it', async () => {
     const wrapper = mount(CTooltip, {
-      props: { content: 'Letters and digits', delay: 0 },
+      props: { content: 'Letters and digits', showDelay: 0 },
       slots: { default: '<input aria-describedby="error" />' },
       attachTo: document.body,
     });
@@ -139,7 +139,7 @@ describe('CTooltip', () => {
 
   it('lets Esc through to an open list of its trigger', async () => {
     const wrapper = mount(CTooltip, {
-      props: { content: 'Region', delay: 0 },
+      props: { content: 'Region', showDelay: 0 },
       slots: { default: '<button aria-expanded="true">Region</button>' },
       attachTo: document.body,
     });

@@ -28,24 +28,24 @@
         {
           key: 'photos-frankfurt/2026/',
           label: '2026/',
-          meta: '847 GiB',
+          suffix: '847 GiB',
           children: [
             {
               key: 'photos-frankfurt/2026/wedding-berg.tar',
               label: 'wedding-berg.tar',
-              meta: '388 GiB',
+              suffix: '388 GiB',
             },
           ],
         },
         {
           key: 'photos-frankfurt/thumbs/',
           label: 'thumbs/',
-          meta: '128 GiB',
+          suffix: '128 GiB',
           children: [
             {
               key: 'photos-frankfurt/thumbs/manifest.csv',
               label: 'manifest.csv',
-              meta: '12 MiB',
+              suffix: '12 MiB',
             },
           ],
         },
@@ -63,12 +63,12 @@
         {
           key: 'backups-stockholm/postgres/',
           label: 'postgres/',
-          meta: '310 GiB',
+          suffix: '310 GiB',
           children: [
             {
               key: 'backups-stockholm/postgres/2026-11-13.dump',
               label: '2026-11-13.dump',
-              meta: '42 GiB',
+              suffix: '42 GiB',
             },
           ],
         },
@@ -86,24 +86,24 @@
         {
           key: 'logs-oslo/rgw/',
           label: 'rgw/',
-          meta: '1.6 TiB',
+          suffix: '1.6 TiB',
           children: [
             {
               key: 'logs-oslo/rgw/ops-2026-11-24.log',
               label: 'ops-2026-11-24.log',
-              meta: '2 GiB',
+              suffix: '2 GiB',
             },
           ],
         },
         {
           key: 'logs-oslo/osd/',
           label: 'osd/',
-          meta: '310 GiB',
+          suffix: '310 GiB',
           children: [
             {
               key: 'logs-oslo/osd/osd.7.log',
               label: 'osd.7.log',
-              meta: '840 MiB',
+              suffix: '840 MiB',
             },
           ],
         },
@@ -136,11 +136,11 @@
           >
         </span>
       </template>
-      <template #meta="{ node }">
+      <template #suffix="{ node }">
         <template v-if="info(node)">
           {{ info(node)?.objects }}
         </template>
-        <template v-else>{{ node.meta }}</template>
+        <template v-else>{{ node.suffix }}</template>
       </template>
     </CTree>
   </div>

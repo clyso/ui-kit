@@ -35,7 +35,7 @@
     ariaLabel?: string;
 
     /** The word between the steps of a sequence (`g d`), seen and read. */
-    thenLabel?: string;
+    thenText?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -77,7 +77,7 @@
       props.ariaLabel ??
       steps.value
         .map((step) => step.map((key) => key.name).join(' '))
-        .join(`, ${props.thenLabel} `),
+        .join(`, ${props.thenText} `),
   );
 </script>
 
@@ -98,7 +98,7 @@
           <span
             v-if="s > 0"
             class="c-kbd__then"
-            >{{ thenLabel }}</span
+            >{{ thenText }}</span
           >
           <kbd
             v-for="(key, k) in step"

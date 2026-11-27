@@ -37,7 +37,7 @@
           delta="12.4 TiB"
           trend="up"
           sentiment="good"
-          footnote="today"
+          note="today"
         >
           <template #chart>
             <CSparkline :data="replicated" />
@@ -54,7 +54,7 @@
           delta="4.1 k"
           trend="up"
           sentiment="bad"
-          footnote="vs 1 h ago"
+          note="vs 1 h ago"
         >
           <template #chart>
             <CSparkline
@@ -72,7 +72,7 @@
           delta="0.6 s"
           trend="down"
           sentiment="good"
-          footnote="vs 1 h ago"
+          note="vs 1 h ago"
         >
           <template #chart>
             <CSparkline :data="lag" />
@@ -87,7 +87,7 @@
           delta="0.01 pp"
           trend="up"
           sentiment="bad"
-          footnote="two readings missing"
+          note="two readings missing"
         >
           <template #chart>
             <CSparkline
@@ -110,7 +110,7 @@
       delta="3.2 TiB"
       trend="up"
       sentiment="good"
-      footnote="vs yesterday"
+      note="vs yesterday"
     >
       <template #chart>
         <CSparkline

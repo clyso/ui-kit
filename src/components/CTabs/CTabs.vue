@@ -4,9 +4,10 @@
   import CBadge from '../CBadge/CBadge.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
 
-  interface Props {
-    /** The tabs, in order. */
-    tabs: TabItem[];
+  const props = withDefaults(
+    defineProps<{
+      /** The tabs, in order. */
+      items: TabItem<K>[];
 
       /** Accessible name of the row of tabs: what they switch. */
       ariaLabel?: string;
@@ -17,7 +18,7 @@
   );
 
   /** The key of the open tab. */
-  const active = defineModel<string>({ required: true });
+  const active = defineModel<K>({ required: true });
 
   defineSlots<{
     /**
@@ -25,7 +26,7 @@
      * one in on a switch. Left out, the tabs are only the row, and the
      * app draws the content itself.
      */
-    default?: (props: { active: string }) => unknown;
+    default?: (props: { active: K }) => unknown;
   }>();
 
   const baseId = useId();
@@ -34,7 +35,7 @@
 
   const list = ref<HTMLElement | null>(null);
 
-  const enabled = computed(() => props.tabs.filter((tab) => !tab.disabled));
+  const enabled = computed(() => props.items.filter((tab) => !tab.disabled));
 
   // The one tab in the Tab order: the open one, or the first that can be.
   const focusKey = computed(() =>
@@ -43,13 +44,13 @@
       : enabled.value[0]?.key,
   );
 
-  function choose(tab: TabItem): void {
+  function choose(tab: TabItem<K>): void {
     if (!tab.disabled) {
       active.value = tab.key;
     }
   }
 
-  function focusTab(key: string): void {
+  function focusTab(key: K): void {
     list.value
       ?.querySelector<HTMLElement>(`#${CSS.escape(tabId(key))}`)
       ?.focus();
@@ -60,7 +61,7 @@
   function onKeydown(event: KeyboardEvent): void {
     const keys = enabled.value.map((tab) => tab.key);
     const at = keys.indexOf(focusKey.value ?? '');
-    let next: string | undefined;
+    let next: K | undefined;
 
     switch (event.key) {
       case 'ArrowRight':
@@ -114,7 +115,7 @@
       @keydown="onKeydown"
     >
       <button
-        v-for="tab in tabs"
+        v-for="tab in items"
         :id="tabId(tab.key)"
         :key="tab.key"
         type="button"

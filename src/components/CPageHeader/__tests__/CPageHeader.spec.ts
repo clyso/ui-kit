@@ -15,12 +15,12 @@ describe('CPageHeader', () => {
       props: {
         title: 'Users',
         breadcrumbs: [{ label: 'S3 Management' }, { label: 'Users' }],
-        breadcrumbsLabel: 'Pfad',
+        breadcrumbsLabel: 'Path',
       },
     });
     const html = wrapper.html();
 
-    expect(wrapper.find('nav').attributes('aria-label')).toBe('Pfad');
+    expect(wrapper.find('nav').attributes('aria-label')).toBe('Path');
     expect(html.indexOf('<nav')).toBeLessThan(html.indexOf('<h1'));
   });
 

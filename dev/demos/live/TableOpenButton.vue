@@ -6,7 +6,7 @@
   const columns: TableColumn<Bucket>[] = [
     { key: 'name', label: 'Bucket' },
     { key: 'owner', label: 'Owner' },
-    { key: 'actions', kind: 'actions' },
+    { key: 'actions', type: 'actions' },
   ];
 
   const expanded = ref<(string | number)[]>([]);
@@ -15,9 +15,9 @@
 <template>
   <CDataTable
     class="table-demo-full"
-    v-model:expanded="expanded"
+    v-model:expanded-row-keys="expanded"
     :columns="columns"
-    :rows="BUCKETS"
+    :data="BUCKETS"
     row-key="id"
     aria-label="Buckets"
     :expand-column="false"

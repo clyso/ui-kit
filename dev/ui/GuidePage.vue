@@ -55,7 +55,7 @@
           v-else-if="block.kind === 'table'"
           class="guide__table"
           :columns="block.columns"
-          :rows="block.rows"
+          :data="block.rows"
           row-key="id"
           :aria-label="guide.title"
           density="compact"

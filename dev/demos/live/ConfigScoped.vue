@@ -58,7 +58,7 @@
         delta="0.6 s"
         trend="down"
         sentiment="good"
-        footnote="vs 1 h ago"
+        note="vs 1 h ago"
       />
     </CConfigProvider>
   </div>

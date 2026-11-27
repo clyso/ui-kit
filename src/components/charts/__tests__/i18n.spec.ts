@@ -8,7 +8,7 @@ import CStackedBar from '../../CStackedBar/CStackedBar.vue';
 describe('charts in a locale', () => {
   it('write numbers in the locale', () => {
     const bars = mount(CBarChart, {
-      props: { items: [{ label: 'a', value: 1234567 }], locale: 'en-IN' },
+      props: { data: [{ label: 'a', value: 1234567 }], locale: 'en-IN' },
     });
 
     // Indian grouping: lakhs, not thousands.
@@ -18,7 +18,7 @@ describe('charts in a locale', () => {
   it('write percents in the locale', () => {
     const stack = mount(CStackedBar, {
       props: {
-        items: [
+        data: [
           { label: 'a', value: 1 },
           { label: 'b', value: 1 },
         ],
@@ -45,7 +45,7 @@ describe('charts in a locale', () => {
 
   it('read a tag the browser does not take in its own language', () => {
     const bars = mount(CBarChart, {
-      props: { items: [{ label: 'a', value: 1234 }], locale: 'en_US' },
+      props: { data: [{ label: 'a', value: 1234 }], locale: 'en_US' },
     });
 
     expect(bars.get('.c-bar-chart__value').text()).toBe(

@@ -18,7 +18,7 @@
   ];
 
   const COMMAND: TerminalLine = {
-    kind: 'command',
+    type: 'command',
     text: 'chorus replicate run --policy photos-frankfurt-to-stockholm',
   };
 

@@ -40,7 +40,7 @@ export const cTreeDemo: ComponentDemo = {
     {
       title: 'Custom row content',
       description:
-        "The `#label` slot replaces the row's text and the `#meta` slot its end; both get `{ node }`. Keep what the slots read in the node's `data`: here a bucket's status `CTag` and its object count, while prefixes fall back to their `meta`.",
+        "The `#label` slot replaces the row's text and the `#suffix` slot its end; both get `{ node }`. Keep what the slots read in the node's `data`: here a bucket's status `CTag` and its object count, while prefixes fall back to their `meta`.",
       items: [],
       live: { component: TreeSlots, source: treeSlotsSource },
     },

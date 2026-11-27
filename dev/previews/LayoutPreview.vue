@@ -213,7 +213,7 @@
 
     <template #footer>
       <CFooter
-        :links="FOOTER_LINKS"
+        :items="FOOTER_LINKS"
         :centered="!withSidebar"
         mark-href="https://clyso.com"
         mark-label="Clyso website"

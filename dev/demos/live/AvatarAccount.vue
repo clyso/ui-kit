@@ -11,7 +11,7 @@
     { key: 'logout', label: 'Sign out', icon: 'logout' },
   ];
 
-  const chosen = ref<string | null>(null);
+  const chosen = ref<string | number | null>(null);
 </script>
 
 <template>

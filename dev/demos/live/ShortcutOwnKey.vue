@@ -7,8 +7,8 @@
 
   const groups: ShortcutGroup[] = [
     {
-      title: 'Log viewer',
-      items: [
+      label: 'Log viewer',
+      children: [
         { label: 'Find in the log', keys: 'mod+f' },
         { label: 'Next match', keys: 'enter' },
         { label: 'Follow new lines', keys: 'f' },

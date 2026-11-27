@@ -10,7 +10,7 @@ const ITEMS = [
 
 describe('CBarChart', () => {
   it('ranks the rows largest first, each read as name and value', () => {
-    const wrapper = mount(CBarChart, { props: { items: ITEMS, title: 'TiB' } });
+    const wrapper = mount(CBarChart, { props: { data: ITEMS, title: 'TiB' } });
     const rows = wrapper.findAll('li');
 
     expect(rows.map((row) => row.get('.c-bar-chart__label').text())).toEqual([
@@ -27,7 +27,7 @@ describe('CBarChart', () => {
 
   it('measures against a limit, cuts to the top rows, keeps the order asked', () => {
     const wrapper = mount(CBarChart, {
-      props: { items: ITEMS, max: 1000, limit: 2, sort: false },
+      props: { data: ITEMS, max: 1000, limit: 2, sort: false },
     });
     const rows = wrapper.findAll('li');
 
@@ -40,7 +40,7 @@ describe('CBarChart', () => {
 
   it('calls one row out', () => {
     const wrapper = mount(CBarChart, {
-      props: { items: ITEMS, focus: 'backups' },
+      props: { data: ITEMS, focus: 'backups' },
     });
 
     expect(wrapper.find('.c-bar-chart__rows--focus').exists()).toBe(true);
@@ -51,9 +51,11 @@ describe('CBarChart', () => {
 
   it('finds the row to call out by key or label, and mutes nothing without it', () => {
     const items = ITEMS.map((item, i) => ({ ...item, key: i + 1 }));
-    const byLabel = mount(CBarChart, { props: { items, focus: 'backups' } });
-    const byKey = mount(CBarChart, { props: { items, focus: '2' } });
-    const missing = mount(CBarChart, { props: { items, focus: 'nope' } });
+    const byLabel = mount(CBarChart, {
+      props: { data: items, focus: 'backups' },
+    });
+    const byKey = mount(CBarChart, { props: { data: items, focus: '2' } });
+    const missing = mount(CBarChart, { props: { data: items, focus: 'nope' } });
 
     expect(byLabel.get('.c-bar-chart__item--focus').text()).toContain(
       'backups',
@@ -61,7 +63,7 @@ describe('CBarChart', () => {
     expect(byKey.get('.c-bar-chart__item--focus').text()).toContain('photos');
     expect(missing.find('.c-bar-chart__rows--focus').exists()).toBe(false);
     expect(
-      mount(CBarChart, { props: { items: ITEMS, focus: '' } })
+      mount(CBarChart, { props: { data: ITEMS, focus: '' } })
         .find('.c-bar-chart__rows--focus')
         .exists(),
     ).toBe(false);
@@ -72,7 +74,7 @@ describe('CBarChart, a third look', () => {
   it('calls out one row: a key before a label', () => {
     const wrapper = mount(CBarChart, {
       props: {
-        items: [
+        data: [
           { key: 1, label: 'a', value: 2 },
           { label: '1', value: 1 },
         ],

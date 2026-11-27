@@ -89,7 +89,7 @@ export const cDropdownDemo: ComponentDemo = {
     {
       title: 'One of several',
       description:
-        'With `v-model:value` the items are radio items and the chosen one is ticked; picking another sets it and closes. A second line under the label (`description`) says what a choice means.',
+        'With `v-model` the items are radio items and the chosen one is ticked; picking another sets it and closes. A second line under the label (`description`) says what a choice means.',
       items: [
         {
           // The trigger, shown in the code; the example draws its own.
@@ -97,7 +97,7 @@ export const cDropdownDemo: ComponentDemo = {
           props: {
             // The trigger says what is chosen, as it follows the pick.
             trigger: 'Preset',
-            value: 'small',
+            modelValue: 'small',
             width: 280,
             options: [
               {

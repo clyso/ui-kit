@@ -15,9 +15,9 @@
 <template>
   <div class="table-select">
     <CDataTable
-      v-model:selected="selected"
+      v-model:checked-row-keys="selected"
       :columns="columns"
-      :rows="BUCKETS"
+      :data="BUCKETS"
       row-key="id"
       :row-label="(row) => row.name"
       :row-checkable="(row) => row.status !== 'offline'"

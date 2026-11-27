@@ -14,7 +14,7 @@
       v-for="item in SIZES"
       :key="item.size"
       loading
-      :delay="0"
+      :show-delay="0"
       :size="item.size"
       label="Refreshing"
     >

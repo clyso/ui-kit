@@ -15,9 +15,9 @@
 <template>
   <CDataTable
     class="table-demo-full"
-    v-model:expanded="expanded"
+    v-model:expanded-row-keys="expanded"
     :columns="columns"
-    :rows="BUCKETS"
+    :data="BUCKETS"
     row-key="id"
     :row-label="(row) => row.name"
     :row-expandable="(row) => row.status !== 'offline'"

@@ -18,7 +18,7 @@
     {
       key: 'objects',
       label: 'Objects',
-      kind: 'number',
+      type: 'number',
       align: 'right',
       hidden: true,
       format: (value) => Number(value).toLocaleString('en'),
@@ -26,11 +26,11 @@
     {
       key: 'sizeGb',
       label: 'Size',
-      kind: 'number',
+      type: 'number',
       align: 'right',
       format: formatSize,
     },
-    { key: 'actions', kind: 'actions' },
+    { key: 'actions', type: 'actions' },
   ]);
 </script>
 
@@ -49,7 +49,7 @@
 
     <CDataTable
       :columns="columns"
-      :rows="BUCKETS"
+      :data="BUCKETS"
       row-key="id"
       aria-label="Buckets"
     >

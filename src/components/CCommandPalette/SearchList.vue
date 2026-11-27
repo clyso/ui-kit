@@ -48,10 +48,10 @@
     recent?: SelectOption[];
 
     /** The recent group's heading. */
-    recentLabel?: string;
+    recentText?: string;
 
     /** In the recent group when it is empty. Left out, the group is not shown. */
-    recentEmptyLabel?: string;
+    recentEmptyText?: string;
 
     /** Accessible name of a recent row's remove button. */
     removeRecentLabel?: string;
@@ -65,8 +65,8 @@
     showCount: false,
     size: 'md',
     recent: undefined,
-    recentLabel: 'Recent',
-    recentEmptyLabel: undefined,
+    recentText: 'Recent',
+    recentEmptyText: undefined,
     removeRecentLabel: 'Remove from recent',
   });
 
@@ -183,7 +183,7 @@
     if (!typing.value && props.recent) {
       out.push({
         key: 'recent',
-        label: props.recentLabel,
+        label: props.recentText,
         recent: true,
         rows: props.recent.map((option) => ({
           option,
@@ -434,11 +434,11 @@
           {{ section.label }}
         </div>
         <div
-          v-if="section.recent && section.rows.length === 0 && recentEmptyLabel"
+          v-if="section.recent && section.rows.length === 0 && recentEmptyText"
           class="c-search-list__recent-empty"
           role="presentation"
         >
-          {{ recentEmptyLabel }}
+          {{ recentEmptyText }}
         </div>
         <div
           v-for="row in section.rows"
@@ -505,7 +505,7 @@
       </div>
 
       <div
-        v-if="rows.length === 0 && !(recent && !typing && recentEmptyLabel)"
+        v-if="rows.length === 0 && !(recent && !typing && recentEmptyText)"
         class="c-search-list__empty"
         role="presentation"
       >

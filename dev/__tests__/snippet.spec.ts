@@ -75,11 +75,11 @@ describe('playground code', () => {
   });
 
   it('binds another two-way prop with v-model:<name> once it is set', () => {
-    expect(playground('CSteps', { current: 2 })).toContain(
-      'v-model:current="current"',
+    expect(playground('CPagination', { page: 2 })).toContain(
+      'v-model:page="page"',
     );
-    expect(playground('CAnchor', { active: 'pg-overview' })).toContain(
-      'v-model:active="active"',
+    expect(playground('CLogViewer', { filter: 'error' })).toContain(
+      'v-model:filter="filter"',
     );
     expect(playground('CModal', {})).not.toContain('v-model:show');
   });
@@ -123,8 +123,8 @@ describe('playground code', () => {
     expect(playground('CTabs', { modelValue: 'pools' })).toContain(
       "const value = ref('pools');",
     );
-    expect(playground('CSteps', { current: 2 })).toContain(
-      'const current = ref(2);',
+    expect(playground('CPagination', { page: 2 })).toContain(
+      'const page = ref(2);',
     );
   });
 });

@@ -36,7 +36,7 @@ describe('CFooter', () => {
 
   it('is the contentinfo landmark with a named list of links', async () => {
     const wrapper = mount(CFooter, {
-      props: { links, linksLabel: 'Site links' },
+      props: { items: links, linksLabel: 'Site links' },
       global: { plugins: [await makeRouter()] },
     });
 
@@ -47,7 +47,7 @@ describe('CFooter', () => {
 
   it('opens an outside address in a new tab', async () => {
     const wrapper = mount(CFooter, {
-      props: { links },
+      props: { items: links },
       global: { plugins: [await makeRouter()] },
     });
     const about = wrapper.findAll('.c-footer__link')[0];
@@ -59,7 +59,7 @@ describe('CFooter', () => {
 
   it('links a page of the app through the router', async () => {
     const wrapper = mount(CFooter, {
-      props: { links },
+      props: { items: links },
       global: { plugins: [await makeRouter()] },
     });
     const status = wrapper.findAll('.c-footer__link')[2];
@@ -70,7 +70,7 @@ describe('CFooter', () => {
 
   it('makes a link with no address a button that emits select', async () => {
     const wrapper = mount(CFooter, {
-      props: { links },
+      props: { items: links },
       global: { plugins: [await makeRouter()] },
     });
     const demo = wrapper.findAll('.c-footer__link')[3];
@@ -86,7 +86,7 @@ describe('CFooter', () => {
   it('needs no router when no link is a page of the app', () => {
     const wrapper = mount(CFooter, {
       props: {
-        links: [{ label: 'Imprint', href: 'https://clyso.com/impressum' }],
+        items: [{ label: 'Imprint', href: 'https://clyso.com/impressum' }],
       },
     });
 
@@ -97,7 +97,7 @@ describe('CFooter', () => {
 
   it('puts the meta row under the links', () => {
     const wrapper = mount(CFooter, {
-      props: { links: [{ label: 'Imprint', href: '#' }] },
+      props: { items: [{ label: 'Imprint', href: '#' }] },
       slots: { meta: '<span>© 2026 Clyso GmbH</span><span>v1.2.3</span>' },
     });
     const html = wrapper.html();
@@ -159,7 +159,7 @@ describe('CFooter without a router', () => {
   it('draws a `to` link as a plain link to its path', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const wrapper = mount(CFooter, {
-      props: { links: [{ label: 'Status', to: '/status' }] },
+      props: { items: [{ label: 'Status', to: '/status' }] },
     });
     const link = wrapper.find('.c-footer__link');
 

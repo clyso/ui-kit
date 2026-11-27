@@ -27,7 +27,7 @@ export interface LedgerActor {
 
 /** One record of the trust ledger: when, what, why, who. */
 export interface LedgerRecord {
-  /** Unique: the selection and `v-model:selected` carry it. */
+  /** Unique: the selection and `v-model:selected-key` carry it. */
   id: string;
   /** When it happened: shown in UTC, with how long ago. */
   at: Date | number | string;

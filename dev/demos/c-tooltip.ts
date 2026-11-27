@@ -32,7 +32,7 @@ export const cTooltipDemo: ComponentDemo = {
     {
       title: 'The value behind a rounded one',
       description:
-        'Text that takes no focus gets a tab stop, so the keyboard reaches the tooltip too. The pointer waits `delay` (400 ms); focus from the keyboard shows it at once, [[esc]] hides it.',
+        'Text that takes no focus gets a tab stop, so the keyboard reaches the tooltip too. The pointer waits `showDelay` (400 ms); focus from the keyboard shows it at once, [[esc]] hides it.',
       items: [],
       live: { component: TooltipValues, source: tooltipValuesSource },
     },
@@ -67,7 +67,7 @@ export const cTooltipDemo: ComponentDemo = {
     {
       title: 'Delay',
       description:
-        '`delay` is how long the pointer rests before the tooltip shows: 400 ms by default. Keyboard focus shows it at once, whatever the delay.',
+        '`showDelay` is how long the pointer rests before the tooltip shows: 400 ms by default. Keyboard focus shows it at once, whatever the delay.',
       items: [],
       live: { component: TooltipDelay, source: tooltipDelaySource },
     },

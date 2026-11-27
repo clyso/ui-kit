@@ -26,9 +26,9 @@
 <template>
   <div class="steps-error">
     <CSteps
-      :current="current"
+      :model-value="current"
       :status="failed ? 'error' : 'process'"
-      :steps="[
+      :items="[
         { title: 'Endpoint', description: 's3.eu-central.clyso.cloud' },
         {
           title: 'Credentials',

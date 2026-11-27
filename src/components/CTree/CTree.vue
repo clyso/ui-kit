@@ -90,7 +90,7 @@
     loading?: boolean;
 
     /** Read while a folder's children or the tree load. */
-    loadingText?: string;
+    loadingLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -106,7 +106,7 @@
     emptyText: 'Nothing here',
     checkStateOf: undefined,
     loading: false,
-    loadingText: 'Loading',
+    loadingLabel: 'Loading',
   });
 
   const emit = defineEmits<{
@@ -126,7 +126,7 @@
     /** The row's label with markup of its own: a tag, a highlight. */
     label?: (props: { node: TreeNode }) => unknown;
     /** The row's end with markup: a count, a status. */
-    meta?: (props: { node: TreeNode }) => unknown;
+    suffix?: (props: { node: TreeNode }) => unknown;
     /** In place of the rows when `data` is empty: a result with an action. */
     empty?: () => unknown;
   }>();
@@ -851,7 +851,7 @@
     isFolder,
     isOpen,
     isLoading: (key) => loading.value.has(key),
-    loadingText: toRef(props, 'loadingText'),
+    loadingLabel: toRef(props, 'loadingLabel'),
     isSelected,
     checkState,
     onRowClick,
@@ -917,7 +917,7 @@
     </ul>
     <LoadingVeil
       :shown="refreshDrawn"
-      :announce="loadingText"
+      :announce="loadingLabel"
     />
   </div>
 

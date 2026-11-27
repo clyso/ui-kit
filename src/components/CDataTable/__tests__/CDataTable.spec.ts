@@ -24,11 +24,11 @@ const COLUMNS: TableColumn<Bucket>[] = [
   {
     key: 'size',
     label: 'Size',
-    kind: 'number',
+    type: 'number',
     align: 'right',
     sortable: true,
   },
-  { key: 'actions', kind: 'actions' },
+  { key: 'actions', type: 'actions' },
 ];
 
 function names(wrapper: ReturnType<typeof mount>): string[] {
@@ -38,7 +38,7 @@ function names(wrapper: ReturnType<typeof mount>): string[] {
 describe('CDataTable', () => {
   it('shows the values, or a cell slot named after the column', () => {
     const wrapper = mount(CDataTable, {
-      props: { columns: COLUMNS, rows: ROWS, rowKey: 'id' },
+      props: { columns: COLUMNS, data: ROWS, rowKey: 'id' },
       slots: { 'cell-name': ({ row }: { row: Bucket }) => h('b', row.name) },
     });
 
@@ -55,7 +55,7 @@ describe('CDataTable', () => {
     const wrapper = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
         'onUpdate:sort': (sort: unknown) => wrapper.setProps({ sort } as never),
       },
@@ -78,7 +78,7 @@ describe('CDataTable', () => {
     const sorted = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
         sort: { key: 'name', order: 'asc' },
       },
@@ -86,7 +86,7 @@ describe('CDataTable', () => {
     const manual = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
         sort: { key: 'name', order: 'asc' },
         manualSort: true,
@@ -102,7 +102,7 @@ describe('CDataTable', () => {
     const wrapper = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
         clickable: true,
         onRowClick,
@@ -142,7 +142,7 @@ describe('CDataTable', () => {
     ];
     const mountSorted = (key: string, order: 'asc' | 'desc') =>
       mount(CDataTable, {
-        props: { columns, rows, rowKey: 'id', sort: { key, order } },
+        props: { columns, data: rows, rowKey: 'id', sort: { key, order } },
       });
 
     expect(names(mountSorted('name', 'desc'))).toEqual([
@@ -169,7 +169,7 @@ describe('CDataTable', () => {
           { key: 'name', label: 'Day' },
           { key: 'at', label: 'At', sortable: true, format: () => '' },
         ],
-        rows,
+        data: rows,
         rowKey: 'id',
         sort: { key: 'at', order: 'asc' },
       },
@@ -183,10 +183,10 @@ describe('CDataTable', () => {
     const wrapper = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: [{ id: 'eu west', name: 'Photos', size: 1 }],
+        data: [{ id: 'eu west', name: 'Photos', size: 1 }],
         rowKey: 'id',
         clickable: true,
-        selectable: true,
+        checkable: true,
         onRowClick,
       },
       slots: { expanded: () => 'Detail' },
@@ -203,7 +203,7 @@ describe('CDataTable', () => {
 
   it('is not clickable unless asked', () => {
     const wrapper = mount(CDataTable, {
-      props: { columns: COLUMNS, rows: ROWS, rowKey: 'id' },
+      props: { columns: COLUMNS, data: ROWS, rowKey: 'id' },
     });
 
     expect(wrapper.find('tbody tr').attributes('tabindex')).toBeUndefined();
@@ -213,14 +213,14 @@ describe('CDataTable', () => {
     const first = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: [],
+        data: [],
         rowKey: 'id',
         loading: true,
         skeletonRows: 3,
       },
     });
     const refresh = mount(CDataTable, {
-      props: { columns: COLUMNS, rows: ROWS, rowKey: 'id', loading: true },
+      props: { columns: COLUMNS, data: ROWS, rowKey: 'id', loading: true },
     });
 
     expect(first.findAll('tbody tr')).toHaveLength(3);
@@ -234,7 +234,7 @@ describe('CDataTable', () => {
 
     try {
       const wrapper = mount(CDataTable, {
-        props: { columns: COLUMNS, rows: ROWS, rowKey: 'id' },
+        props: { columns: COLUMNS, data: ROWS, rowKey: 'id' },
       });
       const body = () => wrapper.find('tbody');
 
@@ -279,7 +279,7 @@ describe('CDataTable', () => {
         attachTo: document.body,
         props: {
           columns: COLUMNS,
-          rows: ROWS,
+          data: ROWS,
           rowKey: 'id',
           clickable: true,
         },
@@ -294,7 +294,7 @@ describe('CDataTable', () => {
       expect(document.activeElement).toBe(root);
 
       await wrapper.setProps({
-        rows: [{ id: 'z', name: 'Logs', size: 1 }],
+        data: [{ id: 'z', name: 'Logs', size: 1 }],
         loading: false,
       });
       vi.advanceTimersByTime(300);
@@ -314,7 +314,7 @@ describe('CDataTable', () => {
 
     try {
       const wrapper = mount(CDataTable, {
-        props: { columns: COLUMNS, rows: ROWS, rowKey: 'id' },
+        props: { columns: COLUMNS, data: ROWS, rowKey: 'id' },
       });
 
       await wrapper.setProps({ loading: true });
@@ -336,14 +336,14 @@ describe('CDataTable', () => {
       const refresh = mount(CDataTable, {
         props: {
           columns: COLUMNS,
-          rows: ROWS,
+          data: ROWS,
           rowKey: 'id',
           loading: true,
           loadingLabel: 'Refreshing buckets',
         },
       });
       const first = mount(CDataTable, {
-        props: { columns: COLUMNS, rows: [], rowKey: 'id', loading: true },
+        props: { columns: COLUMNS, data: [], rowKey: 'id', loading: true },
       });
 
       vi.advanceTimersByTime(500);
@@ -359,15 +359,15 @@ describe('CDataTable', () => {
 
   it('tells empty from nothing matching, and offers to retry an error', async () => {
     const empty = mount(CDataTable, {
-      props: { columns: COLUMNS, rows: [], rowKey: 'id' },
+      props: { columns: COLUMNS, data: [], rowKey: 'id' },
     });
     const filtered = mount(CDataTable, {
-      props: { columns: COLUMNS, rows: [], rowKey: 'id', filtered: true },
+      props: { columns: COLUMNS, data: [], rowKey: 'id', filtered: true },
     });
     const failed = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
         error: 'Timed out.',
       },
@@ -383,7 +383,7 @@ describe('CDataTable', () => {
 
   it('takes an empty error text for no error', () => {
     const wrapper = mount(CDataTable, {
-      props: { columns: COLUMNS, rows: ROWS, rowKey: 'id', error: '' },
+      props: { columns: COLUMNS, data: ROWS, rowKey: 'id', error: '' },
     });
 
     expect(wrapper.find('.c-result').exists()).toBe(false);
@@ -416,7 +416,7 @@ describe('CDataTable', () => {
     const table = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS.slice(0, 1),
+        data: ROWS.slice(0, 1),
         rowKey: 'id',
         rowLabel: (row: Bucket) => row.name,
         selectable: true,
@@ -445,7 +445,7 @@ describe('CDataTable', () => {
 
   it('takes a state of the app’s own', () => {
     const wrapper = mount(CDataTable, {
-      props: { columns: COLUMNS, rows: [], rowKey: 'id' },
+      props: { columns: COLUMNS, data: [], rowKey: 'id' },
       slots: { empty: '<p class="own">No buckets yet</p>' },
     });
 
@@ -456,7 +456,7 @@ describe('CDataTable', () => {
     const wrapper = mount(CDataTable, {
       props: {
         columns: [...COLUMNS.slice(0, 1), { ...COLUMNS[1]!, hidden: true }],
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
       },
     });
@@ -468,11 +468,11 @@ describe('CDataTable', () => {
     const wrapper = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
         rowLabel: (row: Bucket) => row.name,
-        'onUpdate:expanded': (expanded: unknown) =>
-          wrapper.setProps({ expanded } as never),
+        'onUpdate:expandedRowKeys': (expandedRowKeys: unknown) =>
+          wrapper.setProps({ expandedRowKeys } as never),
       },
       slots: {
         expanded: ({ row }: { row: Bucket }) =>
@@ -487,40 +487,42 @@ describe('CDataTable', () => {
     expect(chevron.attributes('aria-expanded')).toBe('false');
 
     await chevron.trigger('click');
-    expect(wrapper.emitted('update:expanded')?.at(-1)).toEqual([['a']]);
+    expect(wrapper.emitted('update:expandedRowKeys')?.at(-1)).toEqual([['a']]);
     expect(wrapper.text()).toContain('Details of Photos');
 
     await wrapper.findAll('.edit')[1]?.trigger('click');
-    expect(wrapper.emitted('update:expanded')?.at(-1)).toEqual([['a', 'b']]);
+    expect(wrapper.emitted('update:expandedRowKeys')?.at(-1)).toEqual([
+      ['a', 'b'],
+    ]);
   });
 
   it('keeps one row open with single', async () => {
     const wrapper = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
         single: true,
-        expanded: ['a'],
+        expandedRowKeys: ['a'],
       },
       slots: { expanded: '<p>Details</p>' },
     });
 
     await wrapper.findAll('.c-data-table__expand')[1]?.trigger('click');
-    expect(wrapper.emitted('update:expanded')?.at(-1)).toEqual([['b']]);
+    expect(wrapper.emitted('update:expandedRowKeys')?.at(-1)).toEqual([['b']]);
   });
 
   it('selects rows, and all shown rows from the header, skipping the ones it may not', async () => {
     const wrapper = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
-        selectable: true,
-        selected: ['z'],
-        rowSelectable: (row: Bucket) => row.id !== 'c',
-        'onUpdate:selected': (selected: unknown) =>
-          wrapper.setProps({ selected } as never),
+        checkable: true,
+        checkedRowKeys: ['z'],
+        rowCheckable: (row: Bucket) => row.id !== 'c',
+        'onUpdate:checkedRowKeys': (checkedRowKeys: unknown) =>
+          wrapper.setProps({ checkedRowKeys } as never),
       },
     });
     const boxes = wrapper.findAll('input[type="checkbox"]');
@@ -529,22 +531,24 @@ describe('CDataTable', () => {
     expect(boxes[3]?.attributes('disabled')).toBeDefined();
 
     await boxes[0]?.setValue(true);
-    expect(wrapper.emitted('update:selected')?.at(-1)).toEqual([
+    expect(wrapper.emitted('update:checkedRowKeys')?.at(-1)).toEqual([
       ['z', 'a', 'b'],
     ]);
 
     await wrapper.findAll('input[type="checkbox"]')[1]?.setValue(false);
-    expect(wrapper.emitted('update:selected')?.at(-1)).toEqual([['z', 'b']]);
+    expect(wrapper.emitted('update:checkedRowKeys')?.at(-1)).toEqual([
+      ['z', 'b'],
+    ]);
   });
 
   it('offers no header checkbox for rows an error hides', () => {
     const wrapper = mount(CDataTable, {
       props: {
         columns: COLUMNS,
-        rows: ROWS,
+        data: ROWS,
         rowKey: 'id',
-        selectable: true,
-        selected: ['a', 'b', 'c'],
+        checkable: true,
+        checkedRowKeys: ['a', 'b', 'c'],
         error: 'Timeout',
       },
     });
@@ -556,7 +560,7 @@ describe('CDataTable', () => {
 
   it('sets its own density', () => {
     const wrapper = mount(CDataTable, {
-      props: { columns: COLUMNS, rows: ROWS, rowKey: 'id', density: 'compact' },
+      props: { columns: COLUMNS, data: ROWS, rowKey: 'id', density: 'compact' },
     });
 
     expect(wrapper.attributes('data-density')).toBe('compact');
@@ -600,7 +604,7 @@ describe('CDataTable', () => {
       const wrapper = mount(CDataTable, {
         props: {
           columns: COLUMNS,
-          rows: ROWS,
+          data: ROWS,
           rowKey: 'id',
           hasMore: true,
           onLoadMore,
@@ -631,7 +635,7 @@ describe('CDataTable', () => {
       mount(CDataTable, {
         props: {
           columns: COLUMNS,
-          rows: ROWS,
+          data: ROWS,
           rowKey: 'id',
           hasMore: true,
           loading: true,
@@ -650,7 +654,7 @@ describe('CDataTable', () => {
       mount(CDataTable, {
         props: {
           columns: COLUMNS,
-          rows: ROWS,
+          data: ROWS,
           rowKey: 'id',
           hasMore: true,
           error: true,

@@ -33,7 +33,7 @@
      */
     color?: 'neutral' | 'info' | 'error' | 'warning' | 'success';
 
-    /** The icon over the title. Left out, the type's own: none for `neutral`. */
+    /** The icon over the title. Left out, the colour's own: none for `neutral`. */
     icon?: IconName;
 
     /**

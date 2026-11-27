@@ -36,7 +36,7 @@ export const cHelpTipDemo: ComponentDemo = {
     {
       title: 'With a link',
       description:
-        'The default slot takes the help with markup: a link to the docs, a key. `width` gives a longer text room.',
+        '`#content` takes the help with markup: a link to the docs, a key. `width` gives a longer text room.',
       items: [],
       live: { component: HelpTipLink, source: helpTipLinkSource },
     },

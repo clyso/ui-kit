@@ -43,14 +43,14 @@ export interface SidebarItem {
   countStyle?: 'plain' | 'chip';
 }
 
-/** A titled block of rows. */
+/** A block of rows under a heading. */
 export interface SidebarGroup {
   /** Unique within the menu. */
   key: string;
   /** Leave it out for a group with no heading. */
   title?: string;
   /** The rows. A group with none left to show is left out. */
-  items: SidebarItem[];
+  children: SidebarItem[];
   /** Left out of the menu, rows and all. */
   hidden?: boolean;
   /** Pushed to the foot of the menu: pages that belong to no scope. */

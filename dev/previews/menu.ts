@@ -4,8 +4,8 @@ import type { SidebarGroup } from '../../src';
 export const PREVIEW_MENU: SidebarGroup[] = [
   {
     key: 'fleet',
-    title: 'Fleet',
-    items: [
+    label: 'Fleet',
+    children: [
       {
         key: 'clusters',
         label: 'Clusters',
@@ -32,8 +32,8 @@ export const PREVIEW_MENU: SidebarGroup[] = [
   },
   {
     key: 'more',
-    title: 'More',
-    items: [
+    label: 'More',
+    children: [
       {
         key: 'tasks',
         label: 'Tasks',
@@ -47,9 +47,9 @@ export const PREVIEW_MENU: SidebarGroup[] = [
   },
   {
     key: 'console',
-    title: 'Console',
+    label: 'Console',
     pinned: true,
-    items: [
+    children: [
       {
         key: 'support',
         label: 'Support',

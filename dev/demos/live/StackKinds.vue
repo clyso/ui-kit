@@ -10,8 +10,8 @@
   <div class="stack-kinds">
     <CStackedBar
       title="Object size distribution · 1.2 M objects"
-      kind="sequence"
-      :items="OBJECT_SIZES"
+      type="sequence"
+      :data="OBJECT_SIZES"
       :format="objects"
     />
   </div>

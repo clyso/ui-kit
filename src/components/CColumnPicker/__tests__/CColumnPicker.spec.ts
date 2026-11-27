@@ -18,7 +18,7 @@ const COLUMNS: TableColumn<Bucket>[] = [
   { key: 'name', label: 'Bucket' },
   { key: 'city', label: 'City', hidden: true },
   { key: 'size', label: 'Size' },
-  { key: 'actions', kind: 'actions' },
+  { key: 'actions', type: 'actions' },
 ];
 
 let wrapper: VueWrapper | undefined;

@@ -19,8 +19,8 @@
   const props = computed(() => {
     const {
       text: _text,
-      selected: _selected,
-      'onUpdate:selected': _update,
+      selectedKey: _selected,
+      'onUpdate:selectedKey': _update,
       ...rest
     } = attrs;
 
@@ -28,17 +28,18 @@
   });
 
   // Clicking an entry opens its full record on the right. The playground's
-  // `selected`, once it has one, is the one shown and written back.
+  // `selectedKey`, once it has one, is the one shown and written back.
   const picked = ref<string | null>(null);
   const selected = computed<string | null>({
     get: () =>
-      'selected' in attrs
-        ? ((attrs.selected as string | null) ?? null)
+      'selectedKey' in attrs
+        ? ((attrs.selectedKey as string | null) ?? null)
         : picked.value,
     set: (value) => {
       picked.value = value;
       (
-        attrs['onUpdate:selected'] as ((id: string | null) => void) | undefined
+        attrs['onUpdate:selectedKey'] as
+          ((id: string | null) => void) | undefined
       )?.(value);
     },
   });
@@ -65,8 +66,8 @@
 <template>
   <CLedger
     v-bind="props"
-    v-model:selected="selected"
-    :entries="LEDGER"
+    v-model:selected-key="selected"
+    :data="LEDGER"
     @select="show"
   />
 

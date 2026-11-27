@@ -45,7 +45,7 @@ spec:
 ];
 
 // A destructive action's impact in numbers, for the dialog's body.
-export const BUCKET_FACTS: { label: string; value: string; kind?: 'id' }[] = [
+export const BUCKET_FACTS: { label: string; value: string; type?: 'id' }[] = [
   { label: 'Objects', value: '18,402' },
   { label: 'Size', value: '2.4 TB' },
   { label: 'Replicas', value: '3 clusters · Frankfurt, Stockholm, Vienna' },

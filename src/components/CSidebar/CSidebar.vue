@@ -46,10 +46,10 @@
     ariaLabel?: string;
 
     /** The fold control's text while the menu is open. */
-    collapseLabel?: string;
+    collapseText?: string;
 
     /** The fold control's text while the menu is folded. */
-    expandLabel?: string;
+    expandText?: string;
 
     /** Accessible name of the drawer's close button on a phone. */
     closeLabel?: string;
@@ -76,7 +76,7 @@
      * row under the drawer's brand. `folded` says the menu is a rail (show
      * only a tile), `drawer` that it is the phone drawer.
      */
-    head?: (props: {
+    header?: (props: {
       folded: boolean;
       drawer: boolean;
       /**
@@ -86,20 +86,20 @@
       hold: (held: boolean) => void;
     }) => unknown;
     /** Under the groups, above the fold control: a version, a user card. */
-    foot?: (props: { folded: boolean }) => unknown;
+    footer?: (props: { folded: boolean }) => unknown;
     /** Phone only: the drawer's top row, beside the close button. */
     brand?: () => unknown;
     /** Phone only: the drawer's foot, where a desktop has the footer. */
-    'drawer-foot'?: () => unknown;
+    'drawer-footer'?: () => unknown;
     /**
      * A row's start, in place of its icon. A menu that folds needs
      * something here: the rail shows nothing else.
      */
-    'item-start'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
+    'item-prefix'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
     /** A row's name with markup of its own. */
     'item-label'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
     /** A row's end, in place of its count: a dot, a tag. Hidden on the rail. */
-    'item-end'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
+    'item-suffix'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
   }>();
 
   const layout = useLayout();
@@ -120,14 +120,14 @@
       // The phone's drawer never folds.
       if (
         (!collapsible && !collapsed) ||
-        slots['item-start'] ||
+        slots['item-prefix'] ||
         layout?.isMobile.value
       ) {
         return;
       }
 
       const bare = groups
-        .flatMap((group) => group.items)
+        .flatMap((group) => group.children)
         .filter((item) => !item.icon && !item.hidden)
         .map((item) => item.key);
 
@@ -168,9 +168,9 @@
       .filter((group) => !group.hidden)
       .map((group) => ({
         ...group,
-        items: group.items.filter((item) => !item.hidden),
+        children: group.children.filter((item) => !item.hidden),
       }))
-      .filter((group) => group.items.length > 0),
+      .filter((group) => group.children.length > 0),
   );
 
   // After the fold control is clicked the pointer is still over the rail,
@@ -336,11 +336,11 @@
     </div>
 
     <div
-      v-if="$slots.head"
+      v-if="$slots.header"
       class="c-sidebar__head"
     >
       <slot
-        name="head"
+        name="header"
         :folded="isFolded"
         :drawer="isDrawer"
         :hold="hold"
@@ -355,23 +355,23 @@
         :class="{ 'c-sidebar__group--pinned': group.pinned }"
       >
         <CText
-          v-if="group.title"
+          v-if="group.label"
           :id="`${idPrefix}-${group.key}`"
           class="c-sidebar__title"
           tag="div"
           eyebrow
         >
-          {{ group.title }}
+          {{ group.label }}
         </CText>
 
         <ul
           class="c-sidebar__list"
           :aria-labelledby="
-            group.title ? `${idPrefix}-${group.key}` : undefined
+            group.label ? `${idPrefix}-${group.key}` : undefined
           "
         >
           <li
-            v-for="item in group.items"
+            v-for="item in group.children"
             :key="item.key"
           >
             <SidebarRow
@@ -380,11 +380,11 @@
               @select="onSelect"
             >
               <template
-                v-if="$slots['item-start']"
+                v-if="$slots['item-prefix']"
                 #start
               >
                 <slot
-                  name="item-start"
+                  name="item-prefix"
                   :item="item"
                   :folded="isFolded"
                 ></slot>
@@ -400,11 +400,11 @@
                 ></slot>
               </template>
               <template
-                v-if="$slots['item-end']"
+                v-if="$slots['item-suffix']"
                 #end
               >
                 <slot
-                  name="item-end"
+                  name="item-suffix"
                   :item="item"
                   :folded="isFolded"
                 ></slot>
@@ -416,18 +416,18 @@
     </div>
 
     <div
-      v-if="isDrawer && $slots['drawer-foot']"
+      v-if="isDrawer && $slots['drawer-footer']"
       class="c-sidebar__drawer-foot"
     >
-      <slot name="drawer-foot"></slot>
+      <slot name="drawer-footer"></slot>
     </div>
 
     <div
-      v-if="!isDrawer && $slots.foot"
+      v-if="!isDrawer && $slots.footer"
       class="c-sidebar__extra"
     >
       <slot
-        name="foot"
+        name="footer"
         :folded="isFolded"
       ></slot>
     </div>
@@ -440,7 +440,7 @@
         type="button"
         class="c-sidebar__toggle"
         :aria-expanded="!collapsed"
-        :title="collapsed ? expandLabel : collapseLabel"
+        :title="collapsed ? expandText : collapseText"
         @click="toggleCollapsed"
       >
         <CIcon
@@ -448,7 +448,7 @@
           :name="collapsed ? 'chevrons-right' : 'chevrons-left'"
         />
         <span class="c-sidebar__toggle-label">{{
-          collapsed ? expandLabel : collapseLabel
+          collapsed ? expandText : collapseText
         }}</span>
       </button>
     </div>

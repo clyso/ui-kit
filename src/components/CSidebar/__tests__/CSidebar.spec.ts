@@ -28,8 +28,8 @@ async function makeRouter(path = '/clusters'): Promise<Router> {
 const groups: SidebarGroup[] = [
   {
     key: 'fleet',
-    title: 'Fleet',
-    items: [
+    label: 'Fleet',
+    children: [
       {
         key: 'overview',
         label: 'Overview',
@@ -69,14 +69,14 @@ const groups: SidebarGroup[] = [
   },
   {
     key: 'empty',
-    title: 'Empty',
-    items: [{ key: 'gone', label: 'Gone', hidden: true }],
+    label: 'Empty',
+    children: [{ key: 'gone', label: 'Gone', hidden: true }],
   },
   {
     key: 'console',
-    title: 'Console',
+    label: 'Console',
     pinned: true,
-    items: [
+    children: [
       {
         key: 'docs',
         label: 'Docs',
@@ -181,7 +181,7 @@ describe('CSidebar', () => {
         groups: [
           {
             key: 'g',
-            items: [
+            children: [
               { key: 'a', label: 'A', to: '/clusters', active: false },
               { key: 'b', label: 'B', active: true },
             ],
@@ -294,7 +294,7 @@ describe('CSidebar', () => {
   it('folds and unfolds through v-model:collapsed', async () => {
     const router = await makeRouter();
     const wrapper = mount(CSidebar, {
-      props: { groups, collapseLabel: 'Einklappen', expandLabel: 'Ausklappen' },
+      props: { groups, collapseText: 'Einklappen', expandText: 'Ausklappen' },
       global: { plugins: [router] },
     });
     const toggle = wrapper.find('.c-sidebar__toggle');
@@ -412,7 +412,7 @@ describe('CSidebar', () => {
     const wrapper = mount(CSidebar, {
       props: { groups, collapsed: true },
       slots: {
-        head: (scope: { hold: (held: boolean) => void }) => {
+        header: (scope: { hold: (held: boolean) => void }) => {
           hold = scope.hold;
 
           return h('div', 'scope');
@@ -447,9 +447,9 @@ describe('CSidebar', () => {
     const wrapper = mount(CSidebar, {
       props: { groups, collapsed: true },
       slots: {
-        head: ({ folded, drawer }: { folded: boolean; drawer: boolean }) =>
+        header: ({ folded, drawer }: { folded: boolean; drawer: boolean }) =>
           h('div', { class: 'scope' }, `${folded}/${drawer}`),
-        foot: ({ folded }: { folded: boolean }) =>
+        footer: ({ folded }: { folded: boolean }) =>
           h('div', { class: 'version' }, `v1 ${folded}`),
       },
       global: { plugins: [router] },

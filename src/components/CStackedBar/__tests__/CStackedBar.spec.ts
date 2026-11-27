@@ -7,7 +7,7 @@ describe('CStackedBar', () => {
     const wrapper = mount(CStackedBar, {
       props: {
         title: 'Capacity by pool',
-        items: [
+        data: [
           { label: 'b', value: 24 },
           { label: 'a', value: 58 },
           { label: 'c', value: 12 },
@@ -29,8 +29,8 @@ describe('CStackedBar', () => {
   it('keeps ordered ranges in their order', () => {
     const wrapper = mount(CStackedBar, {
       props: {
-        kind: 'sequence',
-        items: [
+        type: 'sequence',
+        data: [
           { label: 'small', value: 1 },
           { label: 'large', value: 3 },
         ],
@@ -44,7 +44,7 @@ describe('CStackedBar', () => {
 
   it('says so when the total is nothing', () => {
     const wrapper = mount(CStackedBar, {
-      props: { items: [{ label: 'a', value: 0 }], emptyText: 'Empty pool' },
+      props: { data: [{ label: 'a', value: 0 }], emptyText: 'Empty pool' },
     });
 
     expect(wrapper.text()).toContain('Empty pool');
@@ -53,7 +53,7 @@ describe('CStackedBar', () => {
   it('reads a sliver as <1% and folds ranges past five into the fifth', () => {
     const tiny = mount(CStackedBar, {
       props: {
-        items: [
+        data: [
           { label: 'a', value: 9990 },
           { label: 'b', value: 5 },
           { label: 'c', value: 5 },
@@ -69,8 +69,8 @@ describe('CStackedBar', () => {
 
     const ranges = mount(CStackedBar, {
       props: {
-        kind: 'sequence',
-        items: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ label: `r${n}`, value: 1 })),
+        type: 'sequence',
+        data: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ label: `r${n}`, value: 1 })),
       },
     });
 
@@ -87,7 +87,7 @@ describe('CStackedBar', () => {
   it('resizes its parts when the values change', async () => {
     const wrapper = mount(CStackedBar, {
       props: {
-        items: [
+        data: [
           { label: 'a', value: 10 },
           { label: 'b', value: 10 },
         ],
@@ -95,7 +95,7 @@ describe('CStackedBar', () => {
     });
 
     await wrapper.setProps({
-      items: [
+      data: [
         { label: 'a', value: 30 },
         { label: 'b', value: 10 },
       ],
@@ -111,7 +111,7 @@ describe('CStackedBar, a third look', () => {
   it('fills the bar with parts under one', () => {
     const wrapper = mount(CStackedBar, {
       props: {
-        items: [
+        data: [
           { label: 'a', value: 0.2 },
           { label: 'b', value: 0.3 },
         ],
@@ -127,7 +127,7 @@ describe('CStackedBar, a third look', () => {
   it('walks the parts with the arrow keys', async () => {
     const wrapper = mount(CStackedBar, {
       props: {
-        items: [
+        data: [
           { label: 'a', value: 2 },
           { label: 'b', value: 1 },
         ],

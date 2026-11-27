@@ -39,7 +39,7 @@ export const cLineChartDemo: ComponentDemo = {
     {
       title: 'Units, height and a threshold',
       description:
-        '`format` writes the values with their unit, on the axis and in the readout (`${value} ms`). `height` sets the plot’s height in px, for a chart in a short card. `threshold` draws a limit across the plot, in the series’ unit, and `thresholdLabel` names it: here the 50 ms SLO.',
+        '`format` writes the values with their unit, on the axis and in the readout (`${value} ms`). `height` sets the plot’s height in px, for a chart in a short card. `threshold` draws a limit across the plot, in the series’ unit, and `thresholdText` names it: here the 50 ms SLO.',
       items: [],
       live: { component: LineUnits, source: lineUnitsSource },
     },

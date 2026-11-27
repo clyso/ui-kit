@@ -60,7 +60,7 @@
       <CDescriptionItem label="Cluster">Production, Frankfurt</CDescriptionItem>
       <CDescriptionItem
         label="Bucket ID"
-        kind="id"
+        type="id"
         >b-7d4f01-9a2c-4e11-b0d3</CDescriptionItem
       >
       <CDescriptionItem label="Objects">1,204,331</CDescriptionItem>

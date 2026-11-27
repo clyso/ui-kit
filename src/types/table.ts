@@ -31,7 +31,7 @@ export interface TableColumn<Row = Record<string, unknown>> {
    * `actions`: the row's buttons, at the end; the whole cell is a dead
    * zone, so a click that misses a button never opens the row.
    */
-  kind?: 'text' | 'number' | 'id' | 'actions';
+  type?: 'text' | 'number' | 'id' | 'actions';
 
   /** Sortable by a click on its heading; a function compares two rows its own way. */
   sortable?: boolean | ((a: Row, b: Row) => number);

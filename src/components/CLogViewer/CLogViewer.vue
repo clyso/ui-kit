@@ -32,10 +32,10 @@
     newest?: 'bottom' | 'top';
 
     /** The level filter over the lines. Off, every line shows. */
-    filter?: boolean;
+    showFilter?: boolean;
 
     /** A search field over the messages and sources: matching lines only, the match marked. */
-    searchable?: boolean;
+    filterable?: boolean;
 
     /**
      * How many lines the log holds in all, when `lines` is only the part
@@ -73,8 +73,8 @@
 
   const props = withDefaults(defineProps<Props>(), {
     newest: 'bottom',
-    filter: true,
-    searchable: true,
+    showFilter: true,
+    filterable: true,
     total: undefined,
     height: 360,
     wrap: false,
@@ -93,7 +93,7 @@
   const follow = defineModel<boolean>('follow', { default: true });
 
   /** The level shown: one level, or `all`. */
-  const level = defineModel<LogLevelFilter>('level', { default: 'all' });
+  const level = defineModel<LogLevelFilter>('filter', { default: 'all' });
 
   /** The search text. */
   const search = defineModel<string>('search', { default: '' });
@@ -531,7 +531,7 @@
     <!-- Always there: the count, and the way back to the newest line. -->
     <div class="c-log__head">
       <CSegmented
-        v-if="filter"
+        v-if="showFilter"
         v-model="level"
         class="c-log__levels"
         :options="levels"
@@ -549,7 +549,7 @@
         >{{ countText }}</span
       >
       <CInput
-        v-if="searchable"
+        v-if="filterable"
         v-model="search"
         class="c-log__search"
         type="search"

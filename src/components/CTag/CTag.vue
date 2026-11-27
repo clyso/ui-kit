@@ -56,7 +56,7 @@
 </template>
 
 <style scoped>
-  /* Each type reads the palette in place, so it follows whatever theme
+  /* Each colour reads the palette in place, so it follows whatever theme
      scope the tag sits in; HC overrides come in through --tag-* tokens. */
   .c-tag {
     --icon-size: var(--d-tag-fs);

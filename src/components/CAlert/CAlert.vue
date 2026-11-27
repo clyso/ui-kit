@@ -31,7 +31,7 @@
     title?: string;
 
     /**
-     * The icon before the text, by name. Left out, the type's own (a bell
+     * The icon before the text, by name. Left out, the colour's own (a bell
      * for `primary`); `false` shows none, where the alert is a frame for
      * content of its own.
      */
@@ -65,7 +65,7 @@
     default?: () => unknown;
     /** The title with markup of its own: a name in bold, a link. */
     title?: () => unknown;
-    /** Small buttons under the text: what to do about it (`sm`, `tertiary` and `ghost`). */
+    /** Small buttons under the text: what to do about it (`sm`, `soft` and `ghost`). */
     actions?: () => unknown;
   }>();
 
@@ -92,12 +92,6 @@
 
   // Attributes are not reactive to `computed`: read on every render.
   const outerAttrs = () => ({ class: attrs.class, style: attrs.style });
-
-  function innerAttrs(): Record<string, unknown> {
-    const { class: _class, style: _style, ...rest } = attrs;
-
-    return rest;
-  }
 
   // A failure or a risk is announced as it appears; the rest waits its turn.
   const role = computed(() =>

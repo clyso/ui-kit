@@ -25,7 +25,7 @@
         delta="18.4%"
         trend="up"
         sentiment="good"
-        footnote="vs the day before"
+        note="vs the day before"
       >
         <template #chart>
           <CSparkline
@@ -44,7 +44,7 @@
         delta="0.8 s"
         trend="up"
         sentiment="bad"
-        footnote="spike at 13:48"
+        note="spike at 13:48"
       >
         <template #chart>
           <CSparkline :data="lag" />
@@ -58,7 +58,7 @@
         unit="/ 12"
         delta="stable"
         trend="flat"
-        footnote="the agent missed two readings"
+        note="the agent missed two readings"
       >
         <template #chart>
           <CSparkline

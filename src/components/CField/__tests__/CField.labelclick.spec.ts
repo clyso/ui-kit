@@ -16,7 +16,7 @@ describe('CField label click', () => {
 
   // `<label for>` only focuses a native control; a select drawn as a
   // combobox element is focused by the field, as an input would be.
-  it('focuses a select that is not a native control', async () => {
+  it('focuses a select, its button', async () => {
     const wrapper = mount(CField, {
       attachTo: document.body,
       props: { label: 'Region' },
@@ -24,11 +24,12 @@ describe('CField label click', () => {
     });
     const control = wrapper.find('[role="combobox"]');
 
-    expect(control.element.tagName).toBe('DIV');
-
-    await wrapper.find('label').trigger('click');
-
-    expect(document.activeElement).toBe(control.element);
+    // A button is labelable: the browser itself focuses it on a press on
+    // the label (jsdom does not forward that press to a button).
+    expect(control.element.tagName).toBe('BUTTON');
+    expect(wrapper.get<HTMLLabelElement>('label').element.control).toBe(
+      control.element,
+    );
     wrapper.unmount();
   });
 

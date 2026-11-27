@@ -19,7 +19,7 @@ export const cStatCardDemo: ComponentDemo = {
     delta: '0.6 s',
     trend: 'down',
     sentiment: 'good',
-    footnote: 'vs 1 h ago',
+    note: 'vs 1 h ago',
   },
   playgroundStyle: 'width: 280px',
   examples: [
@@ -40,7 +40,7 @@ export const cStatCardDemo: ComponentDemo = {
     {
       title: 'Loading, no reading, an old reading, small',
       description:
-        '`loading`: a skeleton in the number’s place. No `value`: a dash, and the reason in `footnote` — a metric with no reading is not a metric reading zero. `stale` keeps the last good number, dimmed, with its age. `size="sm"` for a dense grid; `lg` for the one number a page is about.',
+        '`loading`: a skeleton in the number’s place. No `value`: a dash, and the reason in `note` — a metric with no reading is not a metric reading zero. `stale` keeps the last good number, dimmed, with its age. `size="sm"` for a dense grid; `lg` for the one number a page is about.',
       items: [],
       live: { component: StatStates, source: statStatesSource },
     },

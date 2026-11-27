@@ -43,7 +43,7 @@ const live = (component: Component, source: string) => ({
 export const cDataTableDemo: ComponentDemo = {
   name: 'CDataTable',
   summary:
-    'A table of records: buckets, users, tasks. Give it `columns` as data and `rows`; draw a cell or a heading of your own in a slot named after its column (`#cell-status`, `#head-size`). Sorting, selection and opened rows are `v-model`s; `clickable` rows open a record; `loading`, `error` and an empty list show their own states. The examples go from the least a table needs to what an app adds.',
+    'A table of records: buckets, users, tasks. Give it `columns` and `data`; draw a cell or a heading of your own in a slot named after its column (`#cell-status`, `#head-size`). Sorting, selection and opened rows are `v-model`s; `clickable` rows open a record; `loading`, `error` and an empty list show their own states. The examples go from the least a table needs to what an app adds.',
   // Generic over the row, which the demo type cannot carry.
   component: CDataTable as Component,
   playgroundProps: {
@@ -54,16 +54,16 @@ export const cDataTableDemo: ComponentDemo = {
       {
         key: 'objects',
         label: 'Objects',
-        kind: 'number',
+        type: 'number',
         align: 'right',
         sortable: true,
       },
     ],
-    rows: BUCKETS,
+    data: BUCKETS,
     rowKey: 'id',
     ariaLabel: 'Buckets',
   },
-  playgroundNames: { columns: 'columns', rows: 'buckets' },
+  playgroundNames: { columns: 'columns', data: 'buckets' },
   playgroundStyle: 'width: 100%',
   examples: [
     {
@@ -75,7 +75,7 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Numbers, ids and text from a value',
       description:
-        '`format` turns a value into the cell’s text (1204331 → 1,204,331; true → On). `kind: "number"` puts digits in the code font so they line up; `align: "right"` for what is compared by size. `kind: "id"` sets an id in the code font, dimmed. `width` fixes a column; the others share the rest.',
+        '`format` turns a value into the cell’s text (1204331 → 1,204,331; true → On). `type: "number"` puts digits in the code font so they line up; `align: "right"` for what is compared by size. `type: "id"` sets an id in the code font, dimmed. `width` fixes a column; the others share the rest.',
       ...live(TableFormat, tableFormatSource),
     },
     {
@@ -93,13 +93,13 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Clickable rows and row actions',
       description:
-        '`clickable` makes a row react to a click and emit `row-click`, for a row that opens a drawer; `row-to` instead makes it a link to a page. A column with `kind: "actions"` holds buttons, filled in `#cell-actions`: a click on a button is the button’s, and a click that misses one in that cell does nothing.',
+        '`clickable` makes a row react to a click and emit `row-click`, for a row that opens a drawer; `row-to` instead makes it a link to a page. A column with `type: "actions"` holds buttons, filled in `#cell-actions`: a click on a button is the button’s, and a click that misses one in that cell does nothing.',
       ...live(TableActions, tableActionsSource),
     },
     {
       title: 'Rows that open, with chevrons',
       description:
-        'An `#expanded` slot gives each row a chevron at the left that opens it under itself. `v-model:expanded` holds the open rows’ keys (here Photos starts open); `row-expandable` takes the chevron off rows with nothing to show (Videos, offline). `row-label` names a row for its chevron: “Open Photos”.',
+        'An `#expanded` slot gives each row a chevron at the left that opens it under itself. `v-model:expanded-row-keys` holds the open rows’ keys (here Photos starts open); `row-expandable` takes the chevron off rows with nothing to show (Videos, offline). `row-label` names a row for its chevron: “Open Photos”.',
       ...live(TableOpen, tableOpenSource),
     },
     {
@@ -111,7 +111,7 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Selecting rows',
       description:
-        '`selectable` puts a checkbox on each row and one in the header; `v-model:selected` holds the selected keys (shown under the table). The header box selects the rows shown, never more. `row-selectable` turns single rows off (Videos, offline: a disabled box); `row-label` names each box for a screen reader: “Select Photos”.',
+        '`checkable` puts a checkbox on each row and one in the header; `v-model:checked-row-keys` holds the selected keys (shown under the table). The header box selects the rows shown, never more. `row-selectable` turns single rows off (Videos, offline: a disabled box); `row-label` names each box for a screen reader: “Select Photos”.',
       ...live(TableSelect, tableSelectSource),
     },
     {

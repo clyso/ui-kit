@@ -180,7 +180,7 @@ describe('useToast', () => {
       loading: false,
     });
 
-    const uploading = toast.loading({ title: 'Uploading', progress: 40 });
+    const uploading = toast.loading({ title: 'Uploading', percentage: 40 });
 
     uploading.update({ color: 'success', title: 'Uploaded' });
     expect(toasts[0]?.percentage).toBeUndefined();

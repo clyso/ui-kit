@@ -14,20 +14,20 @@
       {
         key: 'photos-frankfurt',
         label: 'photos-frankfurt',
-        meta: '1.2 M obj',
+        suffix: '1.2 M obj',
         children: [
-          { key: 'photos-frankfurt/2026/', label: '2026/', meta: '847 GiB' },
+          { key: 'photos-frankfurt/2026/', label: '2026/', suffix: '847 GiB' },
         ],
       },
       {
         key: 'logs-oslo',
         label: 'logs-oslo',
-        meta: `${(8.4 + reloads * 0.1).toFixed(1)} M obj`,
+        suffix: `${(8.4 + reloads * 0.1).toFixed(1)} M obj`,
       },
       {
         key: 'backups-stockholm',
         label: 'backups-stockholm',
-        meta: '412 K obj',
+        suffix: '412 K obj',
       },
     ];
   }
@@ -54,7 +54,7 @@
 
     created.value = [
       ...created.value,
-      { key: `archive-${n}`, label: `archive-frankfurt-${n}`, meta: '0 obj' },
+      { key: `archive-${n}`, label: `archive-frankfurt-${n}`, suffix: '0 obj' },
     ];
   }
 </script>
@@ -76,7 +76,7 @@
         aria-label="Buckets of ceph-fra-01"
         :data="listed"
         :loading="loading"
-        loading-text="Listing buckets"
+        loading-label="Listing buckets"
       />
     </section>
 

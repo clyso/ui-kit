@@ -82,7 +82,7 @@
           v-for="fact in BUCKET_FACTS"
           :key="fact.label"
           :label="fact.label"
-          :kind="fact.kind"
+          :type="fact.type"
           >{{ fact.value }}</CDescriptionItem
         >
       </CDescriptionList>

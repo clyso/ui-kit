@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 const COPY = {
   eyebrow: 'Thursday, 19 November',
   title: 'Good morning, Anna',
-  subtitle: 'All 14 clusters healthy. 2 migrations in flight.',
+  description: 'All 14 clusters healthy. 2 migrations in flight.',
 };
 
 export const cGreetingBannerDemo: ComponentDemo = {
@@ -49,7 +49,7 @@ export const cGreetingBannerDemo: ComponentDemo = {
     {
       title: 'A status line with markup, the page’s heading',
       description:
-        'The default slot takes the status line with markup of its own, in place of `subtitle`: a count in bold, a link to the cluster. `level` sets the greeting’s heading level: `1` when the banner is the dashboard’s only heading, `2` (the default) under a page header.',
+        'The default slot takes the status line with markup of its own, in place of `description`: a count in bold, a link to the cluster. `level` sets the greeting’s heading level: `1` when the banner is the dashboard’s only heading, `2` (the default) under a page header.',
       items: [],
       live: { component: GreetingStatus, source: greetingStatusSource },
     },

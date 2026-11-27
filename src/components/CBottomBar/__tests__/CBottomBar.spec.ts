@@ -59,11 +59,11 @@ function item(wrapper: ReturnType<typeof mount>, label: string) {
 describe('CBottomBar', () => {
   it('is a named navigation landmark, leaving hidden items out', async () => {
     const wrapper = mount(CBottomBar, {
-      props: { items, label: 'Schnellzugriff' },
+      props: { items, ariaLabel: 'Shortcuts' },
       global: { plugins: [await makeRouter()] },
     });
 
-    expect(wrapper.find('nav').attributes('aria-label')).toBe('Schnellzugriff');
+    expect(wrapper.find('nav').attributes('aria-label')).toBe('Shortcuts');
     expect(wrapper.findAll('.c-bottom-bar__item')).toHaveLength(4);
     expect(wrapper.text()).not.toContain('Hidden');
   });
@@ -160,7 +160,7 @@ describe('CBottomBar', () => {
     });
     const count = item(wrapper, 'Support').find('.c-bottom-bar__count');
 
-    expect(count.classes()).toContain('c-bottom-bar__count--accent');
+    expect(count.classes()).toContain('c-bottom-bar__count--primary');
     expect(count.find('[aria-hidden="true"]').text()).toBe('2');
     expect(count.find('.c-bottom-bar__sr').text()).toBe('2 new replies');
     expect(item(wrapper, 'AI').find('.c-bottom-bar__count').exists()).toBe(

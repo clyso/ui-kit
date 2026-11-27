@@ -39,7 +39,7 @@
     let done = 0;
     const uploading = toast.loading({
       title: 'Uploading 10 files to Photos',
-      progress: 0,
+      percentage: 0,
     });
     const timer = setInterval(() => {
       done += 1;
@@ -47,7 +47,7 @@
       if (done < 10) {
         uploading.update({
           title: `Uploading ${done + 1} of 10 files to Photos`,
-          progress: done * 10,
+          percentage: done * 10,
         });
 
         return;

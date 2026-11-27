@@ -67,7 +67,7 @@ describe('CLedgerEntry', () => {
     const wrapper = mount(CLedgerEntry, {
       props: {
         record: { ...RECORD, actor: { name: 'flux-cd', bot: true } },
-        botLabel: 'Automatisierung',
+        botText: 'Automatisierung',
       },
     });
 

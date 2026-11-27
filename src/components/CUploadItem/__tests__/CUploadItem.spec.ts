@@ -20,7 +20,7 @@ describe('CUploadItem', () => {
 
   it('lets the status pick the buttons', async () => {
     const wrapper = mount(CUploadItem, {
-      props: { name: 'a.crt', status: 'uploading', percent: 46.4 },
+      props: { name: 'a.crt', status: 'uploading', percentage: 46.4 },
     });
 
     expect(buttons(wrapper)).toEqual(['Cancel upload of a.crt']);

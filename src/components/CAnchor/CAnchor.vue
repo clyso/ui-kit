@@ -37,7 +37,7 @@
   });
 
   /** The `id` of the section in view, as the scroll and the clicks set it: read it to follow. */
-  const active = defineModel<string | undefined>('active', {
+  const active = defineModel<string | undefined>({
     default: undefined,
   });
 

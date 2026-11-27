@@ -45,7 +45,7 @@
   interface Props {
     /**
      * Output to show, oldest first: a string is a line as a CLI prints it,
-     * `{ kind: 'command', text }` a command typed at the prompt. Lines added
+     * `{ type: 'command', text }` a command typed at the prompt. Lines added
      * at the end are printed as they come; any other change prints them
      * again. With `interactive`, they come before the first prompt.
      */
@@ -180,7 +180,7 @@
   function lineText(line: string | TerminalLine): string {
     const item: TerminalLine = typeof line === 'string' ? { text: line } : line;
 
-    if (item.kind === 'command') {
+    if (item.type === 'command') {
       return `${promptText()}${ESC}[1m${item.text}${ESC}[0m`;
     }
 
@@ -886,8 +886,8 @@
           variant="ghost"
           icon-only
           :label="words.copy"
-          :copied-label="words.copied"
-          :failed-label="words.copyFailed"
+          :copied-text="words.copied"
+          :failed-text="words.copyFailed"
         />
         <CButton
           v-if="downloadable !== false"

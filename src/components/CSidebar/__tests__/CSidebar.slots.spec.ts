@@ -7,8 +7,8 @@ import CSidebar from '../CSidebar.vue';
 const docs: SidebarGroup[] = [
   {
     key: 'general',
-    title: 'General',
-    items: [
+    label: 'General',
+    children: [
       { key: 'button', label: 'Button', href: '#/CButton', count: 3 },
       { key: 'icon', label: 'Icon', href: '#/CIcon' },
     ],
@@ -22,7 +22,7 @@ describe('CSidebar row slots', () => {
         groups: [
           {
             key: 'g',
-            items: [
+            children: [
               { key: 'a', label: 'Clusters', icon: 'clusters', count: 4 },
             ],
           },
@@ -38,7 +38,7 @@ describe('CSidebar row slots', () => {
     const wrapper = mount(CSidebar, {
       props: { groups: docs, collapsible: false },
       slots: {
-        'item-end': ({ item }: { item: { key: string } }) =>
+        'item-suffix': ({ item }: { item: { key: string | number } }) =>
           item.key === 'button' ? h('i', { class: 'dot' }) : null,
         'item-label': ({ item }: { item: { label: string } }) =>
           h('b', item.label),
@@ -55,7 +55,7 @@ describe('CSidebar row slots', () => {
     const wrapper = mount(CSidebar, {
       props: { groups: docs, collapsible: false },
       slots: {
-        'item-end': ({ item }: { item: { key: string } }) =>
+        'item-suffix': ({ item }: { item: { key: string | number } }) =>
           item.key === 'icon' ? h('i', { class: 'dot' }) : [],
       },
     });
@@ -87,7 +87,7 @@ describe('CSidebar disabled rows', () => {
         groups: [
           {
             key: 'g',
-            items: [
+            children: [
               { key: 'tabs', label: 'Tabs', href: '#/CTabs' },
               { key: 'tree', label: 'Tree', href: '#/CTree', disabled: true },
             ],

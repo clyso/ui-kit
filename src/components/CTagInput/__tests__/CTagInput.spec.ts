@@ -246,3 +246,17 @@ describe('CTagInput readonly', () => {
     expect(prop('modelValue')).toEqual(['Berlin']);
   });
 });
+
+describe('CTagInput attributes', () => {
+  it('puts id and aria-describedby on the input, class on its box', () => {
+    wrapper = mount(CTagInput, {
+      props: { modelValue: [] },
+      attrs: { id: 'cities', 'aria-describedby': 'cities-help', class: 'wide' },
+      attachTo: document.body,
+    });
+
+    expect(input().attributes('id')).toBe('cities');
+    expect(input().attributes('aria-describedby')).toBe('cities-help');
+    expect(wrapper.get('.c-tag-input').classes()).toContain('wide');
+  });
+});

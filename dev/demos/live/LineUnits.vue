@@ -28,7 +28,7 @@
     :format="ms"
     :height="160"
     :threshold="50"
-    threshold-label="SLO"
+    threshold-text="SLO"
   />
 </template>
 

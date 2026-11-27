@@ -166,7 +166,7 @@ describe('CLineChart, a third look', () => {
   });
 
   it('draws a threshold across the plot, named and valued', () => {
-    const wrapper = mountChart({ threshold: 800, thresholdLabel: 'Link' });
+    const wrapper = mountChart({ threshold: 800, thresholdText: 'Link' });
     const line = wrapper.get('.c-line-chart__threshold line');
 
     expect(line.attributes('y1')).toBe(line.attributes('y2'));

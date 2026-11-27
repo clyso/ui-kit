@@ -19,7 +19,7 @@
     <section>
       <CBarChart
         title="Top 5 buckets · TiB"
-        :items="ALL_BUCKETS"
+        :data="ALL_BUCKETS"
         :limit="5"
         :format="(value) => `${value} TiB`"
       />
@@ -32,17 +32,17 @@
     </section>
     <CBarChart
       title="Capacity by tier · TiB"
-      :items="TIERS"
+      :data="TIERS"
       :sort="false"
     />
     <CBarChart
       title="Storage by bucket · TiB"
-      :items="[]"
+      :data="[]"
       loading
     />
     <CBarChart
       title="Storage by bucket · Oslo"
-      :items="buckets"
+      :data="buckets"
     >
       <template #empty>
         <CResult

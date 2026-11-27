@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cLedgerDemo: ComponentDemo = {
   name: 'CLedger',
   summary:
-    'The trust ledger: who did what, when, and why, newest first. Pass the records as `entries`; each one’s `impact` marks it destructive, high-impact or routine. Bots leave entries too, marked as automation. `filterable` adds the filter (`v-model:filter`); `selectable` lets the user pick an entry (`v-model:selected`, `@select`) to open its full record. For one record on its own, `CLedgerEntry`.',
+    'The trust ledger: who did what, when, and why, newest first. Pass the records as `data`; each one’s `impact` marks it destructive, high-impact or routine. Bots leave entries too, marked as automation. `show-filter` adds the filter (`v-model:filter`); `selectable` lets the user pick an entry (`v-model:selected-key`, `@select`) to open its full record. For one record on its own, `CLedgerEntry`.',
   component: CLedger,
   scene: LedgerScene,
   playgroundStyle: 'width: 100%',
@@ -15,7 +15,7 @@ export const cLedgerDemo: ComponentDemo = {
     selectable: true,
     level: 4,
   },
-  playgroundNames: { entries: 'entries' },
+  playgroundNames: { data: 'entries' },
   playgroundScript: `import { CLedger, type LedgerRecord } from '@clyso/ui-kit';
 
 // The records, from the app's audit API.
@@ -28,9 +28,9 @@ const entries: LedgerRecord[] = [];`,
       items: [
         {
           props: {
-            entries: LEDGER.slice(0, 2),
+            data: LEDGER.slice(0, 2),
             title: 'mcb-archive-2024-q3 · 2 entries',
-            filterable: false,
+            showFilter: false,
             level: 4,
           },
           block: true,
@@ -43,7 +43,7 @@ const entries: LedgerRecord[] = [];`,
         '`v-model:filter` sets the filter from outside: here the bots only, as a link from a bot’s page would open it.',
       items: [
         {
-          props: { entries: LEDGER, filter: 'bots', level: 4 },
+          props: { data: LEDGER, filter: 'bots', level: 4 },
           block: true,
         },
       ],
@@ -54,7 +54,7 @@ const entries: LedgerRecord[] = [];`,
         'No entries, or none the filter lets through: a small result says so.',
       items: [
         {
-          props: { entries: [], title: 'Trust ledger · last 24 h', level: 4 },
+          props: { data: [], title: 'Trust ledger · last 24 h', level: 4 },
           block: true,
         },
       ],

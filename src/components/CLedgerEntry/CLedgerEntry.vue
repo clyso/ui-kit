@@ -29,7 +29,7 @@
     selected?: boolean;
 
     /** After a bot's name, so it is never taken for a person. */
-    botLabel?: string;
+    botText?: string;
 
     /** The level of the target's heading, as the page's outline needs it. */
     level?: 2 | 3 | 4 | 5;
@@ -48,7 +48,7 @@
     locale: undefined,
     selectable: false,
     selected: false,
-    botLabel: 'bot',
+    botText: 'bot',
     level: 3,
     impactLabels: () => ({}),
   });
@@ -233,7 +233,7 @@
           <span
             v-if="record.actor.bot"
             class="c-ledger-entry__bot"
-            >{{ botLabel }}</span
+            >{{ botText }}</span
           >
           <span
             v-if="record.actor.role"

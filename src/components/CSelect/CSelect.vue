@@ -148,8 +148,8 @@
   defineSlots<{
     /** Content of a row in place of its label and description: a status dot, an icon. */
     option?: (props: { option: SelectOption; selected: boolean }) => unknown;
-    /** The list has nothing to show; `query` is the filter text. */
-    empty?: (props: { query: string }) => unknown;
+    /** The list has nothing to show; `search` is the typed text. */
+    empty?: (props: { search: string }) => unknown;
     /** Beside the spinner while `loading`. */
     loading?: () => unknown;
     /** The count of tokens `maxTagCount` hides. */
@@ -745,7 +745,13 @@
   function onBoxPointerDown(event: PointerEvent): void {
     const target = event.target as HTMLElement;
 
-    if (isLocked.value || event.button !== 0 || target.closest('button')) {
+    const button = target.closest('button');
+
+    if (
+      isLocked.value ||
+      event.button !== 0 ||
+      (button && button !== control.value)
+    ) {
       return;
     }
 
@@ -766,6 +772,14 @@
     }
   }
 
+  // A press on a `<label for>` clicks the select's button: it takes the
+  // focus, as a native select does. Enter and Space never click it.
+  function onControlClick(event: MouseEvent): void {
+    if (event.detail === 0) {
+      control.value?.focus();
+    }
+  }
+
   function onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget as Node | null;
 
@@ -783,10 +797,11 @@
 
 <template>
   <div
-    v-bind="$attrs"
     ref="box"
     class="c-select"
+    :style="$attrs.style as StyleValue"
     :class="[
+      $attrs.class,
       `c-select--${size}`,
       {
         'c-select--open': isOpen,
@@ -887,15 +902,16 @@
       @keydown="onKeydown"
     />
 
-    <div
+    <button
       v-else
       v-bind="controlAttrs($attrs)"
       :id="fieldId ?? ($attrs.id as string | undefined)"
       ref="control"
+      type="button"
       class="c-select__control c-select__value"
       role="combobox"
       aria-haspopup="listbox"
-      :tabindex="isDisabled ? undefined : 0"
+      :disabled="isDisabled"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? listId : undefined"
       :aria-activedescendant="active ? optionId(active) : undefined"
@@ -910,6 +926,7 @@
       "
       :aria-label="fieldLabelled ? undefined : ariaLabel"
       @keydown="onKeydown"
+      @click="onControlClick"
     >
       <span
         v-if="selected"
@@ -921,7 +938,7 @@
         class="c-select__text c-select__placeholder"
         >{{ placeholder }}</span
       >
-    </div>
+    </button>
 
     <span
       v-if="loading"
@@ -983,7 +1000,7 @@
       >
         <slot
           name="empty"
-          :query="query.trim()"
+          :search="query.trim()"
         >
           <CResult
             size="xs"
@@ -1214,6 +1231,7 @@
     padding: 0;
     font: inherit;
     color: inherit;
+    text-align: start;
     cursor: inherit;
     background: transparent;
     border: none;

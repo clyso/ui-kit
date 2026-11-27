@@ -121,7 +121,7 @@ describe('CTerminal', () => {
   it('prints commands after the prompt and output as it is', () => {
     mount(CTerminal, {
       props: {
-        lines: [{ kind: 'command', text: 'ceph -s' }, 'HEALTH_OK'],
+        lines: [{ type: 'command', text: 'ceph -s' }, 'HEALTH_OK'],
         prompt: '#',
       },
     });

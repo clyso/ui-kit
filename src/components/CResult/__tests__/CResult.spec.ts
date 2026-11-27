@@ -60,7 +60,7 @@ describe('CResult', () => {
     expect(wrapper.get('.c-result__description b').text()).toBe('Stockholm');
   });
 
-  it('takes the info type, with its icon', () => {
+  it('takes the info colour, with its icon', () => {
     const wrapper = mount(CResult, {
       props: { color: 'info', title: 'Scrub scheduled' },
     });

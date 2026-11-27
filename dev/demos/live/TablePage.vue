@@ -13,7 +13,7 @@
   <CDataTable
     class="table-page"
     :columns="columns"
-    :rows="[]"
+    :data="[]"
     row-key="id"
     aria-label="Buckets"
     result-size="lg"

@@ -8,11 +8,11 @@ import type { ComponentDemo } from '../types';
 export const cTabsDemo: ComponentDemo = {
   name: 'CTabs',
   summary:
-    'Switches the content below between views of one thing: Servers and Drives of the inventory. Pass `tabs`; `v-model` is the open tab’s `key`. A tab’s `count` says how much it holds; with `alert`, that something in it waits on the reader. For a choice that changes a setting, use `CSegmented`.',
+    'Switches the content below between views of one thing: Servers and Drives of the inventory. Pass `items`; `v-model` is the open tab’s `key`. A tab’s `count` says how much it holds; with `alert`, that something in it waits on the reader. For a choice that changes a setting, use `CSegmented`.',
   component: CTabs,
   playgroundProps: {
     modelValue: 'all',
-    tabs: [
+    items: [
       { key: 'all', label: 'All', count: 7 },
       { key: 'unread', label: 'Unread', count: 4 },
       { key: 'alerts', label: 'Alerts', count: 2, countColor: 'warning' },
@@ -34,7 +34,7 @@ export const cTabsDemo: ComponentDemo = {
         {
           props: {
             modelValue: 'timeline',
-            tabs: [
+            items: [
               { key: 'timeline', label: 'Timeline' },
               { key: 'issues', label: 'Issues', count: null },
               {
@@ -65,7 +65,7 @@ export const cTabsDemo: ComponentDemo = {
         {
           props: {
             modelValue: 'timeline',
-            tabs: [
+            items: [
               { key: 'timeline', label: 'Timeline' },
               { key: 'spec', label: 'Spec' },
               { key: 'benchmarks', label: 'Benchmarks', disabled: true },

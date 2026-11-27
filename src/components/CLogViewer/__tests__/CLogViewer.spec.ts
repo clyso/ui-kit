@@ -63,7 +63,7 @@ describe('CLogViewer', () => {
 
   it('filters by level and counts what is left', async () => {
     const wrapper = mount(CLogViewer, {
-      props: { lines: LINES, wrap: true, level: 'error' },
+      props: { lines: LINES, wrap: true, filter: 'error' },
     });
 
     expect(rows(wrapper)).toEqual(['part-00412.bin: 503 SlowDown']);
@@ -139,7 +139,7 @@ describe('CLogViewer', () => {
 
   it('counts against the whole log while filtered, and marks a source match', () => {
     const wrapper = mount(CLogViewer, {
-      props: { lines: LINES, wrap: true, total: 12448, level: 'error' },
+      props: { lines: LINES, wrap: true, total: 12448, filter: 'error' },
     });
 
     expect(wrapper.find('.c-log__count').text()).toBe('1 of 12,448 lines');
@@ -153,7 +153,12 @@ describe('CLogViewer', () => {
 
   it('keeps its head, and the way back to the newest, with no filter or search', () => {
     const wrapper = mount(CLogViewer, {
-      props: { lines: LINES, filter: false, searchable: false, follow: false },
+      props: {
+        lines: LINES,
+        showFilter: false,
+        filterable: false,
+        follow: false,
+      },
     });
 
     expect(wrapper.find('.c-log__head').exists()).toBe(true);
@@ -243,7 +248,7 @@ describe('CLogViewer', () => {
     expect(wrapper.find('.c-log__head button').text()).toContain('Newest');
 
     const filtered = mount(CLogViewer, {
-      props: { lines: LINES, total: 12448, level: 'error', labels },
+      props: { lines: LINES, total: 12448, filter: 'error', labels },
     });
 
     expect(filtered.find('.c-log__count').text()).toBe('1 of 12448 entries');

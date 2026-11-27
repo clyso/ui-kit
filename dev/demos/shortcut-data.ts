@@ -3,8 +3,8 @@ import type { ShortcutGroup } from '../../src';
 // As an app would build them from its route table and the page's actions.
 export const SHORTCUTS: ShortcutGroup[] = [
   {
-    title: 'Global',
-    items: [
+    label: 'Global',
+    children: [
       { label: 'Open command palette', keys: 'mod+k' },
       { label: 'Show shortcuts', keys: '?' },
       { label: 'Toggle theme', keys: 'mod+shift+t' },
@@ -12,8 +12,8 @@ export const SHORTCUTS: ShortcutGroup[] = [
     ],
   },
   {
-    title: 'Navigate',
-    items: [
+    label: 'Navigate',
+    children: [
       { label: 'Clusters', keys: 'g c' },
       { label: 'Buckets', keys: 'g b' },
       { label: 'Nodes', keys: 'g n' },
@@ -22,8 +22,8 @@ export const SHORTCUTS: ShortcutGroup[] = [
     ],
   },
   {
-    title: 'On this page',
-    items: [
+    label: 'On this page',
+    children: [
       { label: 'Edit cluster', keys: 'e' },
       { label: 'Drain a node', keys: 'd' },
       { label: 'View YAML', keys: 'y' },

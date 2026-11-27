@@ -117,7 +117,7 @@
               :content="
                 item.hasDemo ? plain(DEMOS[item.name].summary) : 'Planned'
               "
-              :delay="600"
+              :show-delay="600"
             >
               <a
                 v-if="item.hasDemo"

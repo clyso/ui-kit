@@ -12,11 +12,11 @@ import type { ComponentDemo } from '../types';
 export const cStepsDemo: ComponentDemo = {
   name: 'CSteps',
   summary:
-    'Where a flow stands: done steps, the current one, the ones ahead. Pass `steps`, each with a title and a description; `v-model:current` counts from 0. `status` marks how the current step stands, `vertical` puts the steps down the side.',
+    'Where a flow stands: done steps, the current one, the ones ahead. Pass `items`, each with a title and a description; `v-model` counts from 0. `status` marks how the current step stands, `vertical` puts the steps down the side.',
   component: CSteps,
   playgroundProps: {
-    current: 1,
-    steps: [
+    modelValue: 1,
+    items: [
       {
         title: 'Connect source',
         description: 'Frankfurt, its endpoint and key',

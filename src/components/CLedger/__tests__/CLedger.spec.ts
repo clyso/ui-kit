@@ -44,14 +44,14 @@ const targets = (wrapper: ReturnType<typeof mount>) =>
 
 describe('CLedger', () => {
   it('lists the entries newest first', () => {
-    const wrapper = mount(CLedger, { props: { entries: ENTRIES } });
+    const wrapper = mount(CLedger, { props: { data: ENTRIES } });
 
     expect(targets(wrapper)).toEqual(['bucket', 'policy', 'key', 'buckets']);
   });
 
   it('filters by class and by bots', async () => {
     const wrapper = mount(CLedger, {
-      props: { entries: ENTRIES, filter: 'destructive' },
+      props: { data: ENTRIES, filter: 'destructive' },
     });
 
     expect(targets(wrapper)).toEqual(['bucket']);
@@ -64,7 +64,7 @@ describe('CLedger', () => {
   });
 
   it('changes the filter from its switch', async () => {
-    const wrapper = mount(CLedger, { props: { entries: ENTRIES } });
+    const wrapper = mount(CLedger, { props: { data: ENTRIES } });
     const bots = wrapper
       .findAll('.c-ledger__filter button, .c-ledger__filter input')
       .find(
@@ -81,7 +81,7 @@ describe('CLedger', () => {
   it('passes the class words to its entries', () => {
     const wrapper = mount(CLedger, {
       props: {
-        entries: ENTRIES,
+        data: ENTRIES,
         labels: { destructive: 'Destruktiv', high: 'Hohe Wirkung' },
       },
     });
@@ -93,7 +93,7 @@ describe('CLedger', () => {
 
   it('says so when nothing matches', () => {
     const wrapper = mount(CLedger, {
-      props: { entries: [], labels: { empty: 'Leer' } },
+      props: { data: [], labels: { empty: 'Leer' } },
     });
 
     expect(wrapper.find('ol').exists()).toBe(false);
@@ -102,15 +102,15 @@ describe('CLedger', () => {
 
   it('selects an entry when selectable', async () => {
     const wrapper = mount(CLedger, {
-      props: { entries: ENTRIES, selectable: true },
+      props: { data: ENTRIES, selectable: true },
     });
 
     await wrapper.findAll('.c-ledger-entry__open')[1].trigger('click');
 
-    expect(wrapper.emitted('update:selected')?.[0]).toEqual(['c']);
+    expect(wrapper.emitted('update:selectedKey')?.[0]).toEqual(['c']);
     expect(wrapper.emitted('select')?.[0]).toEqual([ENTRIES[2]]);
 
-    await wrapper.setProps({ selected: 'c' });
+    await wrapper.setProps({ selectedKey: 'c' });
     expect(wrapper.findAll('.c-ledger-entry')[1].classes()).toContain(
       'c-ledger-entry--selected',
     );
@@ -118,12 +118,12 @@ describe('CLedger', () => {
 
   it('gives each entry an anchor with idPrefix', () => {
     const wrapper = mount(CLedger, {
-      props: { entries: ENTRIES, idPrefix: 'ledger-' },
+      props: { data: ENTRIES, idPrefix: 'ledger-' },
     });
 
     expect(wrapper.find('#ledger-b').exists()).toBe(true);
     expect(
-      mount(CLedger, { props: { entries: ENTRIES } })
+      mount(CLedger, { props: { data: ENTRIES } })
         .find('li[id]')
         .exists(),
     ).toBe(false);
@@ -131,7 +131,7 @@ describe('CLedger', () => {
 
   it('hides the head with no title and no filter', () => {
     const wrapper = mount(CLedger, {
-      props: { entries: ENTRIES, filterable: false },
+      props: { data: ENTRIES, showFilter: false },
     });
 
     expect(wrapper.find('header').exists()).toBe(false);

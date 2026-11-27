@@ -13,11 +13,11 @@
       label?: string;
 
       /** The button that shows every column hidden by the user again, as the app first set them. */
-      resetLabel?: string;
+      resetText?: string;
     }>(),
     {
       label: 'Columns',
-      resetLabel: 'Reset',
+      resetText: 'Reset',
     },
   );
 
@@ -50,7 +50,7 @@
   const RESET_KEY = '__reset';
 
   const listed = computed(() =>
-    columns.value.filter((column) => column.label && column.kind !== 'actions'),
+    columns.value.filter((column) => column.label && column.type !== 'actions'),
   );
 
   const lockedKey = computed(
@@ -75,7 +75,7 @@
     { type: 'divider' as const },
     {
       key: RESET_KEY,
-      label: props.resetLabel,
+      label: props.resetText,
       icon: 'refresh' as const,
       disabled: !changed.value,
     },

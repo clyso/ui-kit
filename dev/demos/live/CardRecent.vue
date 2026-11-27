@@ -33,7 +33,7 @@
   const columns: TableColumn<Task>[] = [
     { key: 'name', label: 'Task' },
     { key: 'cluster', label: 'Cluster' },
-    { key: 'took', label: 'Took', kind: 'number' },
+    { key: 'took', label: 'Took', type: 'number' },
     { key: 'done', label: 'State' },
   ];
 </script>
@@ -54,7 +54,7 @@
 
     <CDataTable
       :columns="columns"
-      :rows="TASKS"
+      :data="TASKS"
       row-key="name"
       aria-label="Recent tasks"
       density="compact"

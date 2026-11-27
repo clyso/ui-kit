@@ -53,14 +53,14 @@
      * Element to render when `target="self"`. Ignored for `target="root"`,
      * which renders no wrapper at all.
      */
-    as?: string;
+    tag?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     theme: undefined,
     density: undefined,
     target: 'root',
-    as: 'div',
+    tag: 'div',
   });
 
   defineSlots<{
@@ -172,7 +172,7 @@
 
 <template>
   <component
-    :is="as"
+    :is="tag"
     v-if="isScoped"
     class="c-config-provider"
     :class="[themeClass, { 'c-config-provider--themed': theme !== undefined }]"

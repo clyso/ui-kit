@@ -80,7 +80,7 @@
     v-model="opened"
     :options="PAGES"
     :recent="recent"
-    recent-empty-label="No pages opened yet."
+    recent-empty-text="No pages opened yet."
     placeholder="Go to a page"
     :hotkey="false"
     @select="go"

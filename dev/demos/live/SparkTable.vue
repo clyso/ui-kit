@@ -31,7 +31,7 @@
 
   const columns: TableColumn<Pool>[] = [
     { key: 'name', label: 'Pool' },
-    { key: 'throughput', label: 'Throughput', kind: 'number', align: 'right' },
+    { key: 'throughput', label: 'Throughput', type: 'number', align: 'right' },
     { key: 'trend', label: 'Last hour', width: '112px' },
   ];
 </script>
@@ -40,7 +40,7 @@
   <CDataTable
     class="spark-table"
     :columns="columns"
-    :rows="pools"
+    :data="pools"
     row-key="name"
     aria-label="Pools"
   >

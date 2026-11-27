@@ -33,7 +33,7 @@ describe('CLoading', () => {
   });
 
   it('marks the content busy, not the root that holds the status', async () => {
-    const wrapper = mount(CLoading, { props: { delay: 0, loading: true } });
+    const wrapper = mount(CLoading, { props: { showDelay: 0, loading: true } });
 
     expect(content(wrapper).attributes('aria-busy')).toBe('true');
     expect(wrapper.attributes('aria-busy')).toBeUndefined();
@@ -66,7 +66,7 @@ describe('CLoading', () => {
   });
 
   it('never flashes for an answer faster than the delay', async () => {
-    const wrapper = mount(CLoading, { props: { delay: 200 } });
+    const wrapper = mount(CLoading, { props: { showDelay: 200 } });
 
     await wrapper.setProps({ loading: true });
     vi.advanceTimersByTime(150);
@@ -79,7 +79,7 @@ describe('CLoading', () => {
   });
 
   it('once shown, stays at least 300 ms', async () => {
-    const wrapper = mount(CLoading, { props: { delay: 0 } });
+    const wrapper = mount(CLoading, { props: { showDelay: 0 } });
 
     await wrapper.setProps({ loading: true });
     expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
@@ -100,7 +100,7 @@ describe('CLoading', () => {
   });
 
   it('goes at once when it has been shown long enough', async () => {
-    const wrapper = mount(CLoading, { props: { delay: 0, loading: true } });
+    const wrapper = mount(CLoading, { props: { showDelay: 0, loading: true } });
 
     expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
     vi.advanceTimersByTime(1000);
@@ -120,7 +120,7 @@ describe('CLoading', () => {
 
   it('draws the label under the spinner and reads it out politely', async () => {
     const wrapper = mount(CLoading, {
-      props: { label: 'Saving', delay: 0 },
+      props: { label: 'Saving', showDelay: 0 },
     });
 
     expect(status(wrapper).exists()).toBe(true);
@@ -143,7 +143,7 @@ describe('CLoading', () => {
   });
 
   it('says "Loading" with no label, and draws no text', async () => {
-    const wrapper = mount(CLoading, { props: { delay: 0, loading: true } });
+    const wrapper = mount(CLoading, { props: { showDelay: 0, loading: true } });
 
     expect(status(wrapper).text()).toBe('Loading');
     expect(wrapper.find('.c-loading-veil__label').exists()).toBe(false);
@@ -152,7 +152,7 @@ describe('CLoading', () => {
   it('keeps the focus from falling to the page, and gives it back', async () => {
     const wrapper = mount(CLoading, {
       attachTo: document.body,
-      props: { delay: 0 },
+      props: { showDelay: 0 },
       slots: { default: () => h('button', { type: 'button' }, 'Save') },
     });
     const button = wrapper.find('button').element as HTMLButtonElement;
@@ -180,7 +180,7 @@ describe('CLoading', () => {
       setup: (props) => () =>
         h(
           CLoading,
-          { loading: props.loading, delay: 0 },
+          { loading: props.loading, showDelay: 0 },
           {
             default: () =>
               props.button ? h('button', { type: 'button' }, 'Save') : 'Saved',
@@ -213,11 +213,11 @@ describe('CLoading', () => {
   });
 
   it('re-arms the wait with what is left when the delay changes', async () => {
-    const wrapper = mount(CLoading, { props: { delay: 1000 } });
+    const wrapper = mount(CLoading, { props: { showDelay: 1000 } });
 
     await wrapper.setProps({ loading: true });
     vi.advanceTimersByTime(150);
-    await wrapper.setProps({ delay: 200 });
+    await wrapper.setProps({ showDelay: 200 });
 
     vi.advanceTimersByTime(49);
     await nextTick();
@@ -229,11 +229,11 @@ describe('CLoading', () => {
   });
 
   it('shows at once when a new delay has already run out', async () => {
-    const wrapper = mount(CLoading, { props: { delay: 1000 } });
+    const wrapper = mount(CLoading, { props: { showDelay: 1000 } });
 
     await wrapper.setProps({ loading: true });
     vi.advanceTimersByTime(300);
-    await wrapper.setProps({ delay: 200 });
+    await wrapper.setProps({ showDelay: 200 });
 
     expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
   });

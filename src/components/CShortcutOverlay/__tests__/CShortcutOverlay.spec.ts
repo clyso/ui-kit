@@ -5,13 +5,13 @@ import CShortcutOverlay from '../CShortcutOverlay.vue';
 
 const GROUPS = [
   {
-    title: 'Global',
-    items: [
+    label: 'Global',
+    children: [
       { label: 'Open command palette', keys: 'mod+k' },
       { label: 'Show shortcuts', keys: '?' },
     ],
   },
-  { title: 'Navigate', items: [{ label: 'Clusters', keys: 'g c' }] },
+  { label: 'Navigate', children: [{ label: 'Clusters', keys: 'g c' }] },
 ];
 
 function press(key: string, target: EventTarget = document.body, init = {}) {
@@ -77,7 +77,7 @@ describe('CShortcutOverlay', () => {
         groups: GROUPS,
         show: true,
         note: 'Sequences time out after 1.2 s',
-        countLabel: (n: number) => `${n} keys`,
+        countText: (n: number) => `${n} keys`,
       },
       attachTo: document.body,
     });
@@ -147,7 +147,7 @@ describe('CShortcutOverlay', () => {
 
   it('says the word between steps in the app’s language', async () => {
     const wrapper = mount(CShortcutOverlay, {
-      props: { groups: GROUPS, show: true, thenLabel: 'dann' },
+      props: { groups: GROUPS, show: true, thenText: 'dann' },
       attachTo: document.body,
     });
 

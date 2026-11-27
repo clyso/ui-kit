@@ -12,7 +12,7 @@
 
   interface Props {
     /** The rows: a name and a value each. Drawn largest first. */
-    items: BarItem[];
+    data: BarItem[];
 
     /** The header: what is ranked, in what unit ("Storage by bucket · TiB"). */
     title?: string;
@@ -68,7 +68,7 @@
   const lang = computed(() => usableLocale(props.locale));
 
   const rows = computed(() => {
-    const list = props.items.filter((item) => Number.isFinite(item.value));
+    const list = props.data.filter((item) => Number.isFinite(item.value));
     const ordered = props.sort
       ? [...list].sort((a, b) => b.value - a.value)
       : list;

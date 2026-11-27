@@ -115,15 +115,15 @@
       </span>
 
       <span
-        v-if="node.meta || tree.slots.meta"
+        v-if="node.suffix || tree.slots.suffix"
         class="c-tree__meta"
       >
         <component
-          :is="tree.slots.meta"
-          v-if="tree.slots.meta"
+          :is="tree.slots.suffix"
+          v-if="tree.slots.suffix"
           :node="node"
         />
-        <template v-else>{{ node.meta }}</template>
+        <template v-else>{{ node.suffix }}</template>
       </span>
     </div>
 

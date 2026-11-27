@@ -130,7 +130,7 @@
         :name="file.name"
         :size="file.size"
         :status="file.status"
-        :percent="file.percent"
+        :percentage="file.percent"
         :message="file.message"
         @cancel="cancel(file)"
         @retry="start(file)"

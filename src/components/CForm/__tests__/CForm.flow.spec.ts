@@ -294,7 +294,7 @@ describe('CForm disabled and read-only reach every control', () => {
     const combo = wrapper.find('[role="combobox"]');
 
     expect(combo.attributes('aria-readonly')).toBe('true');
-    expect(combo.attributes('tabindex')).toBe('0');
+    expect(combo.attributes('disabled')).toBeUndefined();
     await combo.trigger('keydown', { key: 'ArrowDown' });
     await combo.trigger('keydown', { key: 'Enter' });
     expect(combo.attributes('aria-expanded')).toBe('false');

@@ -31,7 +31,7 @@
     note?: string;
 
     /** How the count in the foot reads ("17 shortcuts"). */
-    countLabel?: (count: number) => string;
+    countText?: (count: number) => string;
 
     /**
      * `?` opens it from anywhere but a text field, as on GitHub, Gmail and
@@ -40,7 +40,7 @@
     hotkey?: boolean;
 
     /** The word between the steps of a sequence ("g then c"). */
-    thenLabel?: string;
+    thenText?: string;
 
     /** Accessible name of the close button. */
     closeLabel?: string;
@@ -50,9 +50,9 @@
     title: 'Keyboard shortcuts',
     description: undefined,
     note: undefined,
-    countLabel: shortcutsInEnglish,
+    countText: shortcutsInEnglish,
     hotkey: true,
-    thenLabel: 'then',
+    thenText: 'then',
     closeLabel: 'Close',
   });
 
@@ -60,7 +60,7 @@
   const show = defineModel<boolean>('show', { default: false });
 
   const count = computed(() =>
-    props.groups.reduce((sum, group) => sum + group.items.length, 0),
+    props.groups.reduce((sum, group) => sum + group.children.length, 0),
   );
 
   // Typing a question mark in a field is typing, not asking for help; a
@@ -128,11 +128,11 @@
         class="c-shortcuts__group"
       >
         <h3 class="c-shortcuts__group-title">
-          <CText eyebrow>{{ group.title }}</CText>
+          <CText eyebrow>{{ group.label }}</CText>
         </h3>
         <dl class="c-shortcuts__list">
           <div
-            v-for="(item, i) in group.items"
+            v-for="(item, i) in group.children"
             :key="i"
             class="c-shortcuts__row"
           >
@@ -152,7 +152,7 @@
     <template #footer>
       <div class="c-shortcuts__foot">
         <span>{{ note }}</span>
-        <span>{{ countLabel(count) }}</span>
+        <span>{{ countText(count) }}</span>
       </div>
     </template>
   </CModal>

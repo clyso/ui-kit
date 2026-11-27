@@ -7,7 +7,7 @@
     { key: 'name', label: 'Bucket' },
     { key: 'cluster', label: 'Cluster' },
     { key: 'owner', label: 'Owner' },
-    { key: 'actions', kind: 'actions' },
+    { key: 'actions', type: 'actions' },
   ];
 
   const said = ref('');
@@ -17,7 +17,7 @@
   <div class="table-actions">
     <CDataTable
       :columns="columns"
-      :rows="BUCKETS"
+      :data="BUCKETS"
       row-key="id"
       aria-label="Buckets"
       clickable

@@ -65,7 +65,7 @@
     threshold?: number;
 
     /** Names the threshold beside its value at the line's end ("Quota"). */
-    thresholdLabel?: string;
+    thresholdText?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -79,7 +79,7 @@
     loading: false,
     emptyText: 'No data for this range',
     threshold: undefined,
-    thresholdLabel: undefined,
+    thresholdText: undefined,
   });
 
   /**
@@ -660,8 +660,8 @@
             text-anchor="end"
           >
             {{
-              thresholdLabel
-                ? `${thresholdLabel} · ${valueFormat(threshold)}`
+              thresholdText
+                ? `${thresholdText} · ${valueFormat(threshold)}`
                 : valueFormat(threshold)
             }}
           </text>

@@ -118,7 +118,7 @@ describe('CDescriptionList', () => {
 
   it('sets an identifier in the code font', () => {
     const wrapper = list({}, [
-      item('Cluster ID', 'c-7b4e2f9a', { kind: 'id' }),
+      item('Cluster ID', 'c-7b4e2f9a', { type: 'id' }),
     ]);
 
     expect(wrapper.find('dd').classes()).toContain(

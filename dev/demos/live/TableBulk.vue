@@ -42,7 +42,7 @@
     {
       key: 'sizeGb',
       label: 'Size',
-      kind: 'number',
+      type: 'number',
       align: 'right',
       format: formatSize,
     },
@@ -105,9 +105,9 @@
     </div>
 
     <CDataTable
-      v-model:selected="selected"
+      v-model:checked-row-keys="selected"
       :columns="columns"
-      :rows="rows"
+      :data="rows"
       row-key="id"
       :row-label="(row) => row.name"
       aria-label="Buckets"

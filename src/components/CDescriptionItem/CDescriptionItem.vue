@@ -15,13 +15,13 @@
      * `id`: an identifier, in the code font and broken anywhere. Prose
      * stays in the text font: a pane set all in mono reads as a dump.
      */
-    kind?: 'id';
+    type?: 'id';
   }
 
   const props = withDefaults(defineProps<Props>(), {
     label: undefined,
     span: 1,
-    kind: undefined,
+    type: undefined,
   });
 
   defineSlots<{
@@ -71,7 +71,7 @@
     <dd
       class="c-description-item__value"
       :class="{
-        'c-description-item__value--id': kind === 'id',
+        'c-description-item__value--id': type === 'id',
         'c-description-item__value--empty': !list?.loading.value && !hasValue(),
       }"
     >

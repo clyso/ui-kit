@@ -29,8 +29,8 @@ export interface BottomBarItem {
   /** A number on the icon's corner: what waits there. Hidden at 0. */
   count?: number;
   /**
-   * The count's colour: `accent` for news (new replies), `warning` for what
-   * waits on the reader (approvals). `accent` by default.
+   * The count's colour: `primary` for news (new replies), `warning` for
+   * what waits on the reader (approvals). `primary` by default.
    */
   countColor?: 'primary' | 'warning';
   /**

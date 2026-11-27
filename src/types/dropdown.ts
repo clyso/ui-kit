@@ -5,8 +5,8 @@ import type { RouteTo } from './route';
 export interface DropdownItem {
   /** Left out: every entry without a `type` is an item. */
   type?: 'item';
-  /** Unique within the dropdown; `select` and `v-model:value` carry it. */
-  key: string;
+  /** Unique within the dropdown; `select` and `v-model` carry it. */
+  key: K;
   /** The command's name, as shown and read out. Typing its first letters jumps to it. */
   label: string;
   /** Before the label. */
@@ -42,7 +42,7 @@ export interface DropdownGroup {
   /** The heading, also the group's accessible name. */
   label: string;
   /** The group's items. */
-  children: DropdownItem[];
+  children: DropdownItem<K>[];
 }
 
 /** A line between groups of items. */

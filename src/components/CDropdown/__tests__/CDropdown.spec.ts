@@ -230,13 +230,13 @@ describe('CDropdown', () => {
     expect(menu()).toBeNull();
   });
 
-  it('picks one of several with v-model:value, ticking the chosen one', async () => {
+  it('picks one of several with v-model, ticking the chosen one', async () => {
     const dropdown = mountDropdown({
       options: [
         { key: 'name', label: 'Name' },
         { key: 'size', label: 'Size' },
       ],
-      value: 'size',
+      modelValue: 'size',
     });
 
     await clickTrigger();
@@ -253,7 +253,7 @@ describe('CDropdown', () => {
     rows()[0]!.click();
     await settle();
 
-    expect(dropdown.emitted('update:value')?.[0]).toEqual(['name']);
+    expect(dropdown.emitted('update:modelValue')?.[0]).toEqual(['name']);
     expect(menu()).toBeNull();
   });
 

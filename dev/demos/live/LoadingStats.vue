@@ -43,7 +43,7 @@
             :value="lag"
             :precision="1"
             unit="s"
-            footnote="vs 1 h ago"
+            note="vs 1 h ago"
           />
         </li>
         <li>

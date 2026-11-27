@@ -28,7 +28,7 @@
      * shows nothing. Once shown, it stays at least 300 ms. `0` shows it at
      * once.
      */
-    delay?: number;
+    showDelay?: number;
 
     /**
      * The spinner and its label: `sm` for a small card or a row of
@@ -41,7 +41,7 @@
   const props = withDefaults(defineProps<Props>(), {
     loading: false,
     label: undefined,
-    delay: 200,
+    showDelay: 200,
     size: 'md',
   });
 
@@ -60,7 +60,7 @@
 
   const shown = useDelayedShow(
     () => props.loading,
-    () => props.delay,
+    () => props.showDelay,
   );
 
   useHeldFocus(shown, content, root);

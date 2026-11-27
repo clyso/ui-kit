@@ -42,13 +42,13 @@
     plain?: boolean;
 
     /** The copy button's label. */
-    copyLabel?: string;
+    copyText?: string;
 
     /** What the copy button says once the code is on the clipboard. */
-    copiedLabel?: string;
+    copiedText?: string;
 
     /** What the copy button announces for a moment when the browser refused the clipboard. */
-    failedLabel?: string;
+    failedText?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -57,9 +57,9 @@
     copyable: true,
     wrap: false,
     plain: false,
-    copyLabel: 'Copy',
-    copiedLabel: 'Copied',
-    failedLabel: 'Couldn’t copy',
+    copyText: 'Copy',
+    copiedText: 'Copied',
+    failedText: 'Couldn’t copy',
   });
 
   const emit = defineEmits<{

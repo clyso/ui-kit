@@ -17,7 +17,7 @@
     <CDescriptionItem label="Used">61%</CDescriptionItem>
     <CDescriptionItem
       label="Cluster ID"
-      kind="id"
+      type="id"
       :span="2"
       >c-7b4e2f9a-0d5e-4b8f-a1c2-33e9</CDescriptionItem
     >

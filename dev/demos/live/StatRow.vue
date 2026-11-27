@@ -8,7 +8,7 @@
       <CStatCard
         label="Servers"
         :value="48"
-        footnote="6 wait for a cluster"
+        note="6 wait for a cluster"
       />
     </li>
     <li>
@@ -19,7 +19,7 @@
         unit="PB"
         delta="4%"
         trend="up"
-        footnote="vs last week"
+        note="vs last week"
       />
     </li>
     <li>
@@ -31,7 +31,7 @@
         delta="0.6 s"
         trend="down"
         sentiment="good"
-        footnote="vs 1 h ago"
+        note="vs 1 h ago"
       />
     </li>
     <li>
@@ -42,7 +42,7 @@
         delta="2"
         trend="up"
         sentiment="bad"
-        footnote="since Monday"
+        note="since Monday"
         to="/CStatCard"
       />
     </li>

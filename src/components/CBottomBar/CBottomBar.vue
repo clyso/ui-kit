@@ -271,7 +271,7 @@
     border-radius: 8px;
   }
 
-  .c-bottom-bar__count--accent {
+  .c-bottom-bar__count--primary {
     color: var(--bottom-bar-count-fg);
     background: var(--bottom-bar-count-bg);
   }

@@ -28,7 +28,7 @@ export const cConfigProviderDemo: ComponentDemo = {
     {
       title: 'A part of the page in another theme',
       description:
-        'With `target="self"` only what is inside the provider takes its `theme`: a dark preview on a light page, or a widget embedded in a page whose `<html>` is not yours. `as` names its element, a `div` by default. Switch the panel’s theme; the page around it keeps its own. What opens from inside — a select’s list, a tooltip, a modal, a drawer — takes the panel’s theme too.',
+        'With `target="self"` only what is inside the provider takes its `theme`: a dark preview on a light page, or a widget embedded in a page whose `<html>` is not yours. `tag` names its element, a `div` by default. Switch the panel’s theme; the page around it keeps its own. What opens from inside — a select’s list, a tooltip, a modal, a drawer — takes the panel’s theme too.',
       items: [],
       live: { component: ConfigScoped, source: configScopedSource },
     },

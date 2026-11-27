@@ -39,7 +39,7 @@
      * Milliseconds the pointer rests on the trigger before the tooltip
      * shows. Keyboard focus shows it at once.
      */
-    delay?: number;
+    showDelay?: number;
 
     /** No tooltip: a button's reason to be disabled, while it is enabled. */
     disabled?: boolean;
@@ -49,7 +49,7 @@
      * for a moment after a click ("Copied"). Left out or false, the pointer
      * and the focus show it as usual.
      */
-    open?: boolean;
+    show?: boolean;
 
     /**
      * Off, a trigger that takes no focus gets no tab stop: where the
@@ -62,10 +62,10 @@
   const props = withDefaults(defineProps<Props>(), {
     content: undefined,
     placement: 'top',
-    delay: 400,
+    showDelay: 400,
     disabled: false,
     keyboard: true,
-    open: false,
+    show: undefined,
   });
 
   defineSlots<{
@@ -165,7 +165,7 @@
     if (Date.now() - warm.closedAt < WARM_MS) {
       show();
     } else {
-      timer = setTimeout(show, props.delay);
+      timer = setTimeout(show, props.showDelay);
     }
   }
 

@@ -9,10 +9,10 @@ import type { ComponentDemo } from '../types';
 export const cBarChartDemo: ComponentDemo = {
   name: 'CBarChart',
   summary:
-    'Which is biggest, and by how much: buckets, pools or tenants ranked by one value. Give it `items`, each a `label` and a `value`; the largest comes first. For change over time, `CLineChart`; for parts of one total, `CStackedBar`.',
+    'Which is biggest, and by how much: buckets, pools or tenants ranked by one value. Give it `data`, each a `label` and a `value`; the largest comes first. For change over time, `CLineChart`; for parts of one total, `CStackedBar`.',
   component: CBarChart,
-  playgroundProps: { title: 'Storage by bucket · TiB', items: BUCKET_SIZES },
-  playgroundNames: { items: 'buckets' },
+  playgroundProps: { title: 'Storage by bucket · TiB', data: BUCKET_SIZES },
+  playgroundNames: { data: 'buckets' },
   playgroundStyle: 'width: 100%; max-width: 560px',
   examples: [
     {

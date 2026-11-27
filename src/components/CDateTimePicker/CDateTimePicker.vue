@@ -1,5 +1,13 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useId, watch, watchEffect } from 'vue';
+  import {
+    computed,
+    nextTick,
+    ref,
+    useId,
+    watch,
+    watchEffect,
+    type StyleValue,
+  } from 'vue';
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { joinIds, useFieldControl } from '../../composables/useField';
   import { controlAttrs } from '../../helpers/attrs';
@@ -1774,10 +1782,13 @@
 
 <template>
   <div
-    v-bind="$attrs"
     ref="box"
     class="c-dtp"
-    :class="{ 'c-dtp--range': isRange, 'c-dtp--locked': inputReadOnly }"
+    :style="$attrs.style as StyleValue"
+    :class="[
+      $attrs.class,
+      { 'c-dtp--range': isRange, 'c-dtp--locked': inputReadOnly },
+    ]"
     @pointerdown="onBoxPointerDown"
     @click="onBoxClick"
     @keydown.esc="onBoxEscape"
@@ -1815,6 +1826,8 @@
       >
         <CIcon name="calendar" />
       </span>
+      <!-- The attributes go on the first field: an `id` from outside is a
+           `<label for>`'s, and its text then names the field. -->
       <input
         v-bind="controlAttrs($attrs)"
         :id="fieldId ?? ($attrs.id as string | undefined)"
@@ -1834,7 +1847,9 @@
         "
         :aria-invalid="isInvalid || undefined"
         :aria-required="fieldRequired || undefined"
-        :aria-describedby="fieldDescribedBy"
+        :aria-describedby="
+          joinIds(fieldDescribedBy, $attrs['aria-describedby'])
+        "
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
         :aria-controls="isOpen ? panelId : undefined"

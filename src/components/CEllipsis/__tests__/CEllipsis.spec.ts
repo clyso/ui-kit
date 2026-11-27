@@ -74,7 +74,7 @@ describe('CEllipsis', () => {
     sizes(80, 40);
 
     const wrapper = mount(CEllipsis, {
-      props: { lines: 2 },
+      props: { lineClamp: 2 },
       slots: { default: LONG },
     });
 
@@ -176,12 +176,12 @@ describe('CEllipsis', () => {
     it('is ignored, with a warning, over more lines', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const wrapper = mount(CEllipsis, {
-        props: { tail: 6, lines: 2 },
+        props: { tail: 6, lineClamp: 2 },
         slots: { default: LONG },
       });
 
       expect(wrapper.find('.c-ellipsis__tail').exists()).toBe(false);
-      expect(warn.mock.calls.flat().join(' ')).toContain('`lines`');
+      expect(warn.mock.calls.flat().join(' ')).toContain('`lineClamp`');
       warn.mockRestore();
     });
 

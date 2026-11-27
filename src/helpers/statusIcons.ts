@@ -3,7 +3,7 @@ import type { Color } from '../types/color';
 
 /**
  * The icon of each status, the same in an alert, a toast, a result and a
- * notification. A component with more types spreads it and adds its own.
+ * notification. A component with more colours spreads it and adds its own.
  */
 export const STATUS_ICONS: Record<
   Extract<Color, 'info' | 'success' | 'warning' | 'error'>,

@@ -34,10 +34,10 @@
   );
 
   const columns: TableColumn<Person>[] = [
-    { key: 'id', label: 'ID', kind: 'id', width: '5rem' },
+    { key: 'id', label: 'ID', type: 'id', width: '5rem' },
     { key: 'name', label: 'User' },
     { key: 'city', label: 'City' },
-    { key: 'buckets', label: 'Buckets', kind: 'number', align: 'right' },
+    { key: 'buckets', label: 'Buckets', type: 'number', align: 'right' },
   ];
 </script>
 
@@ -45,7 +45,7 @@
   <div class="table-pages">
     <CDataTable
       :columns="columns"
-      :rows="shown"
+      :data="shown"
       row-key="id"
       aria-label="S3 users"
       density="compact"

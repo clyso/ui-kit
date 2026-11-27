@@ -65,7 +65,7 @@
   );
 
   const columns: TableColumn<Entry>[] = [
-    { key: 'id', label: '#', kind: 'id', width: '5rem' },
+    { key: 'id', label: '#', type: 'id', width: '5rem' },
     { key: 'at', label: 'When' },
     { key: 'action', label: 'Action' },
     { key: 'who', label: 'Who' },
@@ -76,7 +76,7 @@
   <div class="pages-server">
     <CDataTable
       :columns="columns"
-      :rows="rows"
+      :data="rows"
       row-key="id"
       aria-label="Audit log"
       density="compact"

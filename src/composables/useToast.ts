@@ -142,7 +142,7 @@ function show(
               ? changes.percentage
               : changes.color
                 ? undefined
-                : toasts[index]!.progress,
+                : toasts[index]!.percentage,
         });
       }
     },

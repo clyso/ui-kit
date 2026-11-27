@@ -6,7 +6,7 @@
   import CKbd from '../CKbd/CKbd.vue';
 
   const props = defineProps<{
-    item: DropdownItem;
+    item: DropdownItem<K>;
     /** `menuitemradio` in a dropdown with a value, `menuitemcheckbox` for a toggle. */
     role: 'menuitem' | 'menuitemradio' | 'menuitemcheckbox';
     checked: boolean;
@@ -16,7 +16,7 @@
 
   const emit = defineEmits<{
     activate: [
-      item: DropdownItem,
+      item: DropdownItem<K>,
       event: Event,
       navigate?: (e?: Event) => unknown,
     ];

@@ -122,7 +122,7 @@
       /** Accessible name of a token's remove button, before the token's label. */
       removeLabel?: string;
 
-      /** Read while a folder's children load. */
+      /** Shown beside the spinner while the tree or a folder's children load; read out too. */
       loadingText?: string;
     }>(),
     {
@@ -166,14 +166,14 @@
   }>();
 
   defineSlots<{
-    /** The tree has nothing to show; `query` is the filter text. */
-    empty?: (props: { query: string }) => unknown;
+    /** The tree has nothing to show; `search` is the typed text. */
+    empty?: (props: { search: string }) => unknown;
     /** Beside the spinner while `loading`. */
     loading?: () => unknown;
     /** The count of tokens `maxTagCount` hides. */
     more?: (props: { count: number }) => unknown;
     /** The row's end with markup: a count, a status. */
-    meta?: (props: { node: TreeNode }) => unknown;
+    suffix?: (props: { node: TreeNode }) => unknown;
   }>();
 
   const {
@@ -1338,7 +1338,7 @@
       >
         <slot
           name="empty"
-          :query="query.trim()"
+          :search="query.trim()"
         >
           <CResult
             size="xs"
@@ -1363,7 +1363,7 @@
         :checked-keys="treeChecked"
         :check-state-of="multiple ? checkStateOf : undefined"
         :on-load="onLoad ? load : undefined"
-        :loading-text="loadingText"
+        :loading-label="loadingText"
         @select="onSelect"
         @update:checked-keys="onTreeChecked"
       >
@@ -1375,11 +1375,11 @@
         </template>
 
         <template
-          v-if="$slots.meta"
-          #meta="{ node }"
+          v-if="$slots.suffix"
+          #suffix="{ node }"
         >
           <slot
-            name="meta"
+            name="suffix"
             :node="node"
           />
         </template>

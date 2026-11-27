@@ -20,7 +20,7 @@
       name="rgw-prod-us-east.pem"
       :size="3482"
       status="uploading"
-      :percent="46"
+      :percentage="46"
     />
     <CUploadItem
       name="osd-cluster-ca.crt"

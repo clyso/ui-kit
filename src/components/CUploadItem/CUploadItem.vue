@@ -24,7 +24,7 @@
     status?: UploadStatus;
 
     /** How far an `uploading` file is, 0 to 100. */
-    percent?: number;
+    percentage?: number;
 
     /**
      * In place of the status's text: why it failed ("Not a PEM
@@ -48,7 +48,7 @@
   const props = withDefaults(defineProps<Props>(), {
     size: undefined,
     status: 'default',
-    percent: 0,
+    percentage: 0,
     message: undefined,
     href: undefined,
     labels: undefined,
@@ -96,7 +96,7 @@
   );
 
   const percentShown = computed(() =>
-    Math.min(100, Math.max(0, Math.round(Number(props.percent) || 0))),
+    Math.min(100, Math.max(0, Math.round(Number(props.percentage) || 0))),
   );
 
   const statusText = computed(() => {

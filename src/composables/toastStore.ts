@@ -14,16 +14,16 @@ export const DEFAULT_TOAST_DURATION = 8000;
 /**
  * How long a toast stays, in ms; 0 until it is closed. One rule for the
  * toast's own timer and for which toast gives way when there are too many:
- * an error, one with actions, one still working or with progress stays.
+ * an error, one with actions, one still working or with a percentage stays.
  */
 export function toastLifetime(toast: {
   color?: ToastColor;
   loading?: boolean;
-  progress?: number;
+  percentage?: number;
   duration?: number;
   actions?: unknown[];
 }): number {
-  if (toast.loading || toast.progress !== undefined) {
+  if (toast.loading || toast.percentage !== undefined) {
     return 0;
   }
 

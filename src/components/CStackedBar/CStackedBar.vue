@@ -12,15 +12,15 @@
 
   interface Props {
     /** The parts of one total. */
-    items: StackItem[];
+    data: StackItem[];
 
     /**
      * `category` (pools, tenants): largest first, three colours and the rest
      * folded into one grey "Other", always last. `sequence` (size or age
      * ranges): kept in the order given, one colour from strong to light;
-     * past five, the last ones fold into the fifth, labelled `otherLabel`.
+     * past five, the last ones fold into the fifth, labelled `otherText`.
      */
-    kind?: 'category' | 'sequence';
+    type?: 'category' | 'sequence';
 
     /** The header: the total and what it is ("Capacity by pool · 1.4 PiB used"). */
     title?: string;
@@ -41,7 +41,7 @@
     labels?: Partial<ChartLabels>;
 
     /** The label of the folded rest. */
-    otherLabel?: string;
+    otherText?: string;
 
     /** Waiting for data: a skeleton bar, the header in place. */
     loading?: boolean;
@@ -51,13 +51,13 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    kind: 'category',
+    type: 'category',
     title: undefined,
     format: undefined,
     locale: undefined,
     summary: undefined,
     labels: () => ({}),
-    otherLabel: 'Other',
+    otherText: 'Other',
     loading: false,
     emptyText: 'Nothing to break down yet',
   });
@@ -72,7 +72,7 @@
   }
 
   const parts = computed<Part[]>(() => {
-    const valid = props.items.filter(
+    const valid = props.data.filter(
       (item) => Number.isFinite(item.value) && item.value >= 0,
     );
     let list: StackItem[];
@@ -80,11 +80,11 @@
       rest.length === 1
         ? rest[0]
         : {
-            label: props.otherLabel,
+            label: props.otherText,
             value: rest.reduce((sum, item) => sum + item.value, 0),
           };
 
-    if (props.kind === 'sequence') {
+    if (props.type === 'sequence') {
       // The order is the meaning: an empty range keeps its place and colour.
       list =
         valid.length > 5 ? [...valid.slice(0, 4), fold(valid.slice(4))] : valid;
@@ -186,7 +186,7 @@
 
   // A load or another kind takes away what the readout pointed at.
   watch(
-    () => [props.loading, props.kind],
+    () => [props.loading, props.type],
     () => {
       active.value = null;
     },
@@ -355,7 +355,7 @@
       >
         <div
           class="c-stacked-bar__bar"
-          :class="`c-stacked-bar__bar--${kind}`"
+          :class="`c-stacked-bar__bar--${type}`"
           role="application"
           :aria-roledescription="text.stackedRole"
           :aria-label="`${description} ${text.keysHint}`"
@@ -396,7 +396,7 @@
 
       <ul
         class="c-stacked-bar__key"
-        :class="`c-stacked-bar__key--${kind}`"
+        :class="`c-stacked-bar__key--${type}`"
         aria-hidden="true"
       >
         <li

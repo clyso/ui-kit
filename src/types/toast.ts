@@ -3,9 +3,9 @@ import type { IconName } from '../icons/registry';
 import type { Color } from './color';
 
 /**
- * What happened to the action: the four alert intents, and `primary` for
- * news in the product's own colour that is none of them ("A new version is
- * out").
+ * What happened to the action: `info`, `success`, `warning`, `error`, and
+ * `primary` for news in the product's own colour that is none of them ("A
+ * new version is out").
  */
 export type ToastColor = Exclude<Color, 'neutral'>;
 
@@ -50,10 +50,10 @@ export interface ToastOptions {
    * How far the work it reports has got, 0 to 100: a bar along its foot,
    * moved with `update`. A toast with progress stays until it is done.
    */
-  progress?: number;
+  percentage?: number;
 
   /**
-   * The icon before the title, by name. Left out, the type's own (a bell
+   * The icon before the title, by name. Left out, the colour's own (a bell
    * for `primary`); `false` shows none.
    */
   icon?: IconName | false;

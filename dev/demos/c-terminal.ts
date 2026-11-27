@@ -10,9 +10,9 @@ import terminalShellSource from './live/TerminalShell.vue?raw';
 import type { ComponentDemo } from '../types';
 
 const SESSION = [
-  { kind: 'command', text: 'ceph osd pool ls detail | grep photos' },
+  { type: 'command', text: 'ceph osd pool ls detail | grep photos' },
   "pool 7 'photos-frankfurt' replicated size 3 min_size 2 pg_num 256",
-  { kind: 'command', text: 'ceph osd pool set photos-frankfurt pg_num 512' },
+  { type: 'command', text: 'ceph osd pool set photos-frankfurt pg_num 512' },
   { text: 'set pool 7 pg_num to 512', tone: 'ok' },
   {
     text: 'HEALTH_WARN: 12 pgs backfilling; it may take some minutes',
@@ -21,7 +21,7 @@ const SESSION = [
 ];
 
 const STATUS = [
-  { kind: 'command', text: 'ceph -s' },
+  { type: 'command', text: 'ceph -s' },
   '  cluster:',
   '    id:     5c1f3e2a-8d47-4b8e-9a51-0f6d2c7e9b13',
   '    health: \u001b[33mHEALTH_WARN\u001b[0m',

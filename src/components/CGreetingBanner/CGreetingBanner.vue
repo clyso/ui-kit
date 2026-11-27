@@ -22,7 +22,7 @@
      * One useful status line under it: "All 14 clusters healthy. 2
      * migrations in flight." Markup goes in the default slot.
      */
-    subtitle?: string;
+    description?: string;
 
     /**
      * The colourway of the wave art: pick one per product and keep it.
@@ -39,14 +39,14 @@
 
   const props = withDefaults(defineProps<Props>(), {
     eyebrow: undefined,
-    subtitle: undefined,
+    description: undefined,
     color: 'green',
     tall: false,
     level: 2,
   });
 
   defineSlots<{
-    /** The status line with markup of its own, in place of `subtitle`. */
+    /** The status line with markup of its own, in place of `description`. */
     default?: () => unknown;
     /** At the end of the copy: one or two buttons ("Open fleet"). */
     actions?: () => unknown;
@@ -105,13 +105,13 @@
         >{{ title }}</CTitle
       >
       <CText
-        v-if="ownSlot() || subtitle"
+        v-if="ownSlot() || description"
         class="c-greeting__sub"
         tag="p"
         size="lg"
       >
         <slot v-if="ownSlot()"></slot>
-        <template v-else>{{ subtitle }}</template>
+        <template v-else>{{ description }}</template>
       </CText>
       <div
         v-if="ownActions()"

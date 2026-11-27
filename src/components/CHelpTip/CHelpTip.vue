@@ -30,7 +30,7 @@
 
   defineSlots<{
     /** The help with markup, in place of `content`: a link, a key. */
-    default?: () => unknown;
+    content?: () => unknown;
   }>();
 </script>
 
@@ -62,7 +62,7 @@
           tag="div"
           size="sm"
         >
-          <slot>{{ content }}</slot>
+          <slot name="content">{{ content }}</slot>
         </CText>
       </template>
     </CPopover>

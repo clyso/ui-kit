@@ -12,7 +12,7 @@ const DATA: TreeNode[] = [
     key: 'a',
     label: 'alpha',
     children: [
-      { key: 'a1', label: 'one', meta: '1 GiB' },
+      { key: 'a1', label: 'one', suffix: '1 GiB' },
       { key: 'a2', label: 'two' },
     ],
   },
@@ -506,7 +506,7 @@ describe('CTree loading with rows', () => {
           { key: 'b', label: 'b' },
         ],
         loading: true,
-        loadingText: 'Fetching buckets',
+        loadingLabel: 'Fetching buckets',
       },
       attrs: { id: 'buckets', 'aria-labelledby': 'buckets-label' },
     });

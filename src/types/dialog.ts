@@ -51,7 +51,7 @@ export interface DialogConfirmOptions extends DialogAlertOptions {
   confirmName?: string;
 
   /** Above the name field: "Type the name to confirm" when left out. */
-  confirmNameLabel?: string;
+  confirmNameText?: string;
 }
 
 /**

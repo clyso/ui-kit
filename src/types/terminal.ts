@@ -8,7 +8,7 @@ export interface TerminalLine {
   /** A stable key, unique among the lines (`1` and `'1'` are two); left out, the line's place is its key. */
   id?: string | number;
   /** `command` is drawn after the prompt; `output` (the default) is printed text. */
-  kind?: 'command' | 'output';
+  type?: 'command' | 'output';
   /**
    * The text, as a CLI prints it: ANSI colours (`\u001b[32m`) are drawn in
    * the design system's colours (green as `ok`, yellow `warn`, red `error`,

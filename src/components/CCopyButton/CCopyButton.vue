@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, ref } from 'vue';
   import type { ButtonSize } from '../../types/button';
   import type { CopyButtonVariant } from '../../types/copy-button';
   import CButton from '../CButton/CButton.vue';
@@ -18,13 +18,13 @@
     label?: string;
 
     /** The tooltip for a moment once the value is on the clipboard. */
-    copiedLabel?: string;
+    copiedText?: string;
 
     /**
      * The tooltip for a moment when the browser refused the clipboard (no
      * permission, the page not focused): copy it by hand.
      */
-    failedLabel?: string;
+    failedText?: string;
 
     /**
      * The icon alone, `label` its accessible name and its tooltip: beside a
@@ -36,7 +36,7 @@
     size?: ButtonSize;
 
     /**
-     * `tertiary`, a soft fill (the default); `secondary`, framed; `ghost`,
+     * `soft`, a soft fill (the default); `outline`, framed; `ghost`,
      * nothing until the pointer is on it, in a strip or a row.
      */
     variant?: CopyButtonVariant;
@@ -47,8 +47,8 @@
 
   const props = withDefaults(defineProps<Props>(), {
     label: 'Copy',
-    copiedLabel: 'Copied',
-    failedLabel: 'Couldn’t copy',
+    copiedText: 'Copied',
+    failedText: 'Couldn’t copy',
     iconOnly: false,
     size: 'sm',
     variant: 'soft',
@@ -66,9 +66,9 @@
   // click. A button with words says nothing on hover: the words are there.
   const tip = computed(() =>
     state.value === 'copied'
-      ? props.copiedLabel
+      ? props.copiedText
       : state.value === 'failed'
-        ? props.failedLabel
+        ? props.failedText
         : props.iconOnly
           ? props.label
           : '',

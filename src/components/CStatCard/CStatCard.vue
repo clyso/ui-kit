@@ -16,7 +16,7 @@
     /**
      * The number. A number is grouped ("1,204,331") and rounded to
      * `precision`; a string is shown as given. Left out, a dash: a metric
-     * with no reading is not a metric reading zero — say why in `footnote`.
+     * with no reading is not a metric reading zero — say why in `note`.
      */
     value?: number | string | null;
 
@@ -45,7 +45,7 @@
     sentiment?: 'good' | 'bad';
 
     /** A line under it: what the delta compares to ("vs 1 h ago"), how it is made up. */
-    footnote?: string;
+    note?: string;
 
     /**
      * The value is old: its age ("12 min old"). The last good value stays,
@@ -72,7 +72,7 @@
     delta: undefined,
     trend: undefined,
     sentiment: undefined,
-    footnote: undefined,
+    note: undefined,
     stale: undefined,
     to: undefined,
     size: 'md',
@@ -82,7 +82,7 @@
   defineSlots<{
     /** The label with markup of its own. */
     label?: () => unknown;
-    /** The foot with markup of its own, in place of `footnote`. */
+    /** The foot with markup of its own, in place of `note`. */
     footer?: () => unknown;
     /** A trend line under the value: a `CSparkline`, which takes the card's colour. Not on a `sm` card. */
     chart?: () => unknown;
@@ -174,7 +174,7 @@
     </span>
 
     <span
-      v-if="!loading && (delta || footnote || stale || has('footer'))"
+      v-if="!loading && (delta || note || stale || has('footer'))"
       class="c-stat-card__foot"
     >
       <span
@@ -193,9 +193,9 @@
       >
       <slot name="footer">
         <span
-          v-if="footnote"
+          v-if="note"
           class="c-stat-card__footnote"
-          >{{ footnote }}</span
+          >{{ note }}</span
         >
       </slot>
     </span>

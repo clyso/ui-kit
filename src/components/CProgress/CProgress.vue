@@ -62,11 +62,6 @@
   const labelId = useId();
 
   // Attributes are not reactive: read on every render.
-  function barAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
-    const { class: _class, style: _style, ...rest } = attrs;
-
-    return rest;
-  }
 
   const known = computed(() => props.percentage !== undefined);
 

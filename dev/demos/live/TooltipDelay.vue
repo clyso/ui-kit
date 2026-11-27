@@ -5,7 +5,7 @@
 <template>
   <div class="tooltip-delay">
     <CTooltip
-      :delay="0"
+      :show-delay="0"
       content="Shown at once"
     >
       <CButton size="sm">0 ms</CButton>
@@ -14,7 +14,7 @@
       <CButton size="sm">400 ms</CButton>
     </CTooltip>
     <CTooltip
-      :delay="1000"
+      :show-delay="1000"
       content="Shown after a second"
     >
       <CButton size="sm">1000 ms</CButton>

@@ -31,12 +31,12 @@
      * Text of the link a keyboard user meets first, which jumps over the top
      * bar and the menu to the page. Translate it with the rest of the app.
      */
-    skipLinkLabel?: string;
+    skipLinkText?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     breakpoint: DEFAULT_MOBILE_BREAKPOINT,
-    skipLinkLabel: 'Skip to content',
+    skipLinkText: 'Skip to content',
   });
 
   defineSlots<{
@@ -166,7 +166,7 @@
       class="c-layout__skip"
       :href="`#${mainId}`"
       @click.prevent="skipToMain"
-      >{{ skipLinkLabel }}</a
+      >{{ skipLinkText }}</a
     >
 
     <div

@@ -7,7 +7,7 @@
     class="greeting-actions"
     eyebrow="Thursday, 19 November"
     title="Good evening, Jonas"
-    subtitle="Stockholm-1 is rebalancing: 12 placement groups left, about 20 minutes."
+    description="Stockholm-1 is rebalancing: 12 placement groups left, about 20 minutes."
     tall
   >
     <template #actions>

@@ -27,7 +27,7 @@
       footer?: string;
     }>(),
     {
-      value: undefined,
+      modelValue: undefined,
       placement: 'bottom-start',
       width: undefined,
       maxHeight: undefined,
@@ -47,14 +47,14 @@
   }
 
   const options = ref<DropdownOption[]>(copy(props.options));
-  const value = ref(props.value);
+  const value = ref(props.modelValue);
 
   watch(
     () => props.options,
     (next) => (options.value = copy(next)),
   );
   watch(
-    () => props.value,
+    () => props.modelValue,
     (next) => (value.value = next),
   );
 
@@ -94,7 +94,7 @@
 
 <template>
   <CDropdown
-    v-model:value="value"
+    v-model="value"
     :options="options"
     :placement="placement"
     :width="width"

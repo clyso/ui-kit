@@ -39,7 +39,7 @@
     hiddenPagesLabel?: string;
 
     /** A page size as the select shows it. */
-    pageSizeLabel?: (size: number) => string;
+    pageSizeText?: (size: number) => string;
 
     /** Accessible name of the page size select. */
     pageSizeSelectLabel?: string;
@@ -53,7 +53,7 @@
     earlierPagesLabel: 'Earlier pages',
     laterPagesLabel: 'Later pages',
     hiddenPagesLabel: 'Go to page',
-    pageSizeLabel: (size: number) => `${size} / page`,
+    pageSizeText: (size: number) => `${size} / page`,
     pageSizeSelectLabel: 'Rows per page',
   });
 
@@ -212,7 +212,7 @@
   const sizeOptions = computed(() =>
     (props.pageSizes ?? []).map((size) => ({
       value: size,
-      label: props.pageSizeLabel(size),
+      label: props.pageSizeText(size),
     })),
   );
 

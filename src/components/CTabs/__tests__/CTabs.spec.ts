@@ -24,9 +24,9 @@ function mountTabs(
   const mounted: VueWrapper = mount(CTabs, {
     attachTo: document.body,
     props: {
-      tabs: TABS,
+      items: TABS,
       modelValue: 'servers',
-      'onUpdate:modelValue': (modelValue: string) =>
+      'onUpdate:modelValue': (modelValue: string | number) =>
         void mounted.setProps({ modelValue }),
     },
     slots: slots as never,

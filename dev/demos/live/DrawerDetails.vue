@@ -24,7 +24,7 @@
   const columns: TableColumn<Bucket>[] = [
     { key: 'name', label: 'Bucket' },
     { key: 'status', label: 'Status' },
-    { key: 'sizeGb', label: 'Size', kind: 'number', format: formatSize },
+    { key: 'sizeGb', label: 'Size', type: 'number', format: formatSize },
   ];
 </script>
 
@@ -32,7 +32,7 @@
   <div class="drawer-details">
     <CDataTable
       :columns="columns"
-      :rows="BUCKETS.slice(0, 4)"
+      :data="BUCKETS.slice(0, 4)"
       row-key="id"
       aria-label="Buckets"
       clickable
@@ -82,7 +82,7 @@
           }}</CDescriptionItem>
           <CDescriptionItem
             label="Bucket ID"
-            kind="id"
+            type="id"
             >{{ current.id }}</CDescriptionItem
           >
         </CDescriptionList>

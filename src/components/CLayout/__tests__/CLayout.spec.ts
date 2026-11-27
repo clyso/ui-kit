@@ -59,7 +59,7 @@ describe('CLayout', () => {
 
   it('opens with a skip link to the page', () => {
     const wrapper = mount(CLayout, {
-      props: { skipLinkLabel: 'Zum Inhalt' },
+      props: { skipLinkText: 'Zum Inhalt' },
       slots,
     });
     const skip = wrapper.find('a.c-layout__skip');

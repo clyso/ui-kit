@@ -45,11 +45,11 @@ const trail: BreadcrumbItem[] = [
 describe('CBreadcrumbs', () => {
   it('is a named navigation landmark with an ordered list', async () => {
     const wrapper = mount(CBreadcrumbs, {
-      props: { items: trail, label: 'Pfad' },
+      props: { items: trail, ariaLabel: 'Path' },
       global: { plugins: [await makeRouter()] },
     });
 
-    expect(wrapper.find('nav').attributes('aria-label')).toBe('Pfad');
+    expect(wrapper.find('nav').attributes('aria-label')).toBe('Path');
     expect(wrapper.findAll('ol > li')).toHaveLength(5);
   });
 

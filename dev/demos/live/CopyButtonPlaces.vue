@@ -16,7 +16,7 @@
     <CDescriptionList title="Access">
       <CDescriptionItem
         label="Access key"
-        kind="id"
+        type="id"
       >
         <span class="copy-places__value">
           {{ ACCESS_KEY }}

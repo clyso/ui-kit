@@ -16,7 +16,7 @@ describe('playground props panel', () => {
     ['CForm', 'validateOn', ['submit', 'blur', 'change']],
     ['CTreeSelect', 'checkStrategy', ['parent', 'child', 'all']],
     ['CPopover', 'trigger', ['click', 'hover', 'focus', 'manual']],
-    ['CLogViewer', 'level', ['debug', 'info', 'warn', 'error', 'all']],
+    ['CLogViewer', 'filter', ['debug', 'info', 'warn', 'error', 'all']],
     [
       'CDateTimePicker',
       'type',

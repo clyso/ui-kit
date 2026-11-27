@@ -65,17 +65,12 @@ export const cDateTimePickerDemo: ComponentDemo = {
           context: { style: BOX },
         },
         {
-          props: { modelValue: '2026-09-24', format: 'locale', label: 'Date' },
-          label: 'locale',
-          context: { style: BOX },
-        },
-        {
           props: {
             modelValue: '2026-09-24',
             format: 'locale',
             ariaLabel: 'Date',
           },
-          label: 'D MMM YYYY',
+          label: 'locale',
           context: { style: BOX },
         },
         {
@@ -85,7 +80,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
             locale: 'ru',
             label: 'Дата',
           },
-          label: 'D MMMM YYYY, ru',
+          label: 'D MMM YYYY',
           context: { style: BOX },
         },
         {

@@ -10,7 +10,7 @@
     {
       key: 'sizeGb',
       label: 'Size',
-      kind: 'number',
+      type: 'number',
       align: 'right',
       sortable: true,
       format: formatSize,
@@ -49,7 +49,7 @@
     >
     <CDataTable
       :columns="columns"
-      :rows="rows"
+      :data="rows"
       row-key="id"
       aria-label="Buckets"
       :loading="loading"

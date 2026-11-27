@@ -64,8 +64,8 @@ function mountAnchor(props: Record<string, unknown> = {}): VueWrapper {
     props: {
       items: ITEMS,
       container: box,
-      'onUpdate:active': (active?: string) =>
-        void wrapper?.setProps({ active }),
+      'onUpdate:modelValue': (modelValue?: string) =>
+        void wrapper?.setProps({ modelValue }),
       ...props,
     },
   });

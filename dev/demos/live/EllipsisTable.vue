@@ -37,7 +37,7 @@
   <CDataTable
     class="ellipsis-table"
     :columns="columns"
-    :rows="ROWS"
+    :data="ROWS"
     row-key="id"
     aria-label="Policies"
   >

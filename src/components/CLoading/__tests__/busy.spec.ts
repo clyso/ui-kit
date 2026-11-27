@@ -41,7 +41,7 @@ describe('a busy block and what floats out of it', () => {
     const wrapper = mount(
       defineComponent(
         () => () =>
-          h(CLoading, { loading: loading.value, delay: 0 }, () =>
+          h(CLoading, { loading: loading.value, showDelay: 0 }, () =>
             dropdown(open),
           ),
       ),
@@ -72,8 +72,8 @@ describe('a busy block and what floats out of it', () => {
     const wrapper = mount(
       defineComponent(
         () => () =>
-          h(CLoading, { loading: loading.value, delay: 0 }, () =>
-            h(CDateTimePicker, { label: 'Date', modelValue: '2026-09-24' }),
+          h(CLoading, { loading: loading.value, showDelay: 0 }, () =>
+            h(CDateTimePicker, { ariaLabel: 'Date', modelValue: '2026-09-24' }),
           ),
       ),
       { attachTo: document.body },
@@ -110,7 +110,7 @@ describe('a busy block and what floats out of it', () => {
     const wrapper = mount(
       defineComponent(
         () => () =>
-          h(CLoading, { loading: loading.value, delay: 0 }, () =>
+          h(CLoading, { loading: loading.value, showDelay: 0 }, () =>
             h(CTreeSelect, {
               ariaLabel: 'Location',
               data: [
@@ -160,7 +160,7 @@ describe('a busy block and what floats out of it', () => {
     const wrapper = mount(
       defineComponent(
         () => () =>
-          h(CLoading, { loading: loading.value, delay: 0 }, () =>
+          h(CLoading, { loading: loading.value, showDelay: 0 }, () =>
             h(
               CPopover,
               {
@@ -194,7 +194,11 @@ describe('a busy block and what floats out of it', () => {
         () => () =>
           h('div', [
             dropdown(open),
-            h(CLoading, { loading: loading.value, delay: 0 }, () => 'Chart'),
+            h(
+              CLoading,
+              { loading: loading.value, showDelay: 0 },
+              () => 'Chart',
+            ),
           ]),
       ),
       { attachTo: document.body },
@@ -219,7 +223,7 @@ describe('a busy block and what floats out of it', () => {
     const headOpen = ref(true);
     const columns: TableColumn<Row>[] = [
       { key: 'name', label: 'Name' },
-      { key: 'actions', kind: 'actions' },
+      { key: 'actions', type: 'actions' },
     ];
     const wrapper = mount(
       defineComponent(
@@ -228,7 +232,7 @@ describe('a busy block and what floats out of it', () => {
             CDataTable as unknown as Component,
             {
               columns,
-              rows: [{ id: 'a', name: 'Photos' }],
+              data: [{ id: 'a', name: 'Photos' }],
               rowKey: 'id',
               loading: loading.value,
             },
@@ -258,12 +262,15 @@ describe('a busy block and what floats out of it', () => {
     const wrapper = mount(
       defineComponent(
         () => () =>
-          h(CLoading, { loading: outer.value, delay: 0, label: 'Saving' }, () =>
-            h(
-              CLoading,
-              { loading: inner.value, delay: 0, label: 'Loading' },
-              () => h('button', { type: 'button' }, 'Save'),
-            ),
+          h(
+            CLoading,
+            { loading: outer.value, showDelay: 0, label: 'Saving' },
+            () =>
+              h(
+                CLoading,
+                { loading: inner.value, showDelay: 0, label: 'Loading' },
+                () => h('button', { type: 'button' }, 'Save'),
+              ),
           ),
       ),
       { attachTo: document.body },
@@ -306,8 +313,8 @@ describe('a busy block and what floats out of it', () => {
     const wrapper = mount(
       defineComponent(
         () => () =>
-          h(CLoading, { loading: outer.value, delay: 0 }, () =>
-            h(CLoading, { loading: inner.value, delay: 0 }, () =>
+          h(CLoading, { loading: outer.value, showDelay: 0 }, () =>
+            h(CLoading, { loading: inner.value, showDelay: 0 }, () =>
               h('button', { type: 'button' }, 'Save'),
             ),
           ),
@@ -343,7 +350,7 @@ describe('a busy block and what floats out of it', () => {
       defineComponent(
         () => () =>
           h('div', [
-            h(CLoading, { loading: loading.value, delay: 0 }, () =>
+            h(CLoading, { loading: loading.value, showDelay: 0 }, () =>
               h('button', { type: 'button', class: 'inside' }, 'Save'),
             ),
             h('button', { type: 'button', class: 'outside' }, 'Help'),
@@ -377,7 +384,7 @@ describe('a busy block and what floats out of it', () => {
     const wrapper = mount(
       defineComponent(
         () => () =>
-          h(CLoading, { loading: loading.value, delay: 0 }, () =>
+          h(CLoading, { loading: loading.value, showDelay: 0 }, () =>
             h('button', { type: 'button' }, 'Save'),
           ),
       ),

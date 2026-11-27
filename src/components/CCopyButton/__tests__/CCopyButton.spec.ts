@@ -105,7 +105,7 @@ describe('CCopyButton', () => {
     Object.assign(document, { execCommand: vi.fn().mockReturnValue(false) });
 
     const wrapper = mount(CCopyButton, {
-      props: { value: 'x', failedLabel: 'Not copied' },
+      props: { value: 'x', failedText: 'Not copied' },
       attachTo: document.body,
     });
     const button = wrapper.get('button');

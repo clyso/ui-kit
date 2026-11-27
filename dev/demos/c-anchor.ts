@@ -27,7 +27,7 @@ export const cAnchorDemo: ComponentDemo = {
     {
       title: 'Beside a report',
       description:
-        'Here the report scrolls in its own box, passed as `container`; `children` nest Placement groups and Drives under Health. The section whose heading has passed the top is lit. A click scrolls the section to the top and moves the focus there, so give the headings `tabindex="-1"`. `v-model:active` reads the section in view. Hide the anchor on a narrow screen.',
+        'Here the report scrolls in its own box, passed as `container`; `children` nest Placement groups and Drives under Health. The section whose heading has passed the top is lit. A click scrolls the section to the top and moves the focus there, so give the headings `tabindex="-1"`. `v-model` reads the section in view. Hide the anchor on a narrow screen.',
       items: [],
       live: { component: AnchorReport, source: anchorReportSource },
     },

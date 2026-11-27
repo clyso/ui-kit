@@ -93,8 +93,8 @@
     :confirm-name="
       entry.type === 'confirm' ? entry.options.confirmName : undefined
     "
-    :confirm-name-label="
-      entry.type === 'confirm' ? entry.options.confirmNameLabel : undefined
+    :confirm-name-text="
+      entry.type === 'confirm' ? entry.options.confirmNameText : undefined
     "
     :width="entry.options.width"
     :loading="busyDialogs.has(entry.id)"

@@ -23,7 +23,7 @@
     placeholder?: string;
 
     /** Whether a row matches what was typed. Left out, the label and the description are searched. */
-    filter?: (option: SelectOption, query: string) => boolean;
+    filterMethod?: (option: SelectOption, query: string) => boolean;
 
     /**
      * ⌘K or Ctrl+K opens and closes it from anywhere on the page. Off
@@ -50,10 +50,10 @@
     recent?: SelectOption[];
 
     /** The recent group's heading. */
-    recentLabel?: string;
+    recentText?: string;
 
     /** In the recent group when it is empty. Left out, the group is not shown. */
-    recentEmptyLabel?: string;
+    recentEmptyText?: string;
 
     /** Accessible name of a recent row's remove button. */
     removeRecentLabel?: string;
@@ -61,13 +61,13 @@
 
   const props = withDefaults(defineProps<Props>(), {
     placeholder: 'Search',
-    filter: undefined,
+    filterMethod: undefined,
     hotkey: true,
     showCount: true,
     size: 'md',
     recent: undefined,
-    recentLabel: 'Recent',
-    recentEmptyLabel: undefined,
+    recentText: 'Recent',
+    recentEmptyText: undefined,
     removeRecentLabel: 'Remove from recent',
   });
 
@@ -79,7 +79,7 @@
   const bound = useBound();
 
   /** What is typed; it starts empty each time the palette opens. */
-  const query = defineModel<string>('query', { default: '' });
+  const query = defineModel<string>('search', { default: '' });
 
   const emit = defineEmits<{
     /** A row was chosen; the palette has closed. */
@@ -96,7 +96,7 @@
       active: boolean;
     }) => unknown;
     /** Shown when nothing matches. */
-    empty?: (props: { query: string }) => unknown;
+    empty?: (props: { search: string }) => unknown;
   }>();
 
   const dialog = ref<HTMLDialogElement | null>(null);
@@ -226,12 +226,12 @@
           v-model:query="query"
           :options="options"
           :placeholder="placeholder"
-          :filter="filter"
+          :filter="filterMethod"
           :show-count="showCount"
           :size="size"
           :recent="recent"
-          :recent-label="recentLabel"
-          :recent-empty-label="recentEmptyLabel"
+          :recent-text="recentText"
+          :recent-empty-text="recentEmptyText"
           :remove-recent-label="removeRecentLabel"
           :max-height="400"
           autofocus
@@ -256,7 +256,7 @@
           >
             <slot
               name="empty"
-              v-bind="state"
+              :search="state.query"
             ></slot>
           </template>
         </SearchList>
@@ -345,7 +345,7 @@
   }
 
   /* The keys as plates, as everywhere in the kit (the DS draws them as
-     text here: §6). */
+     text here). */
   .c-command-palette__foot > span {
     display: inline-flex;
     gap: 4px;

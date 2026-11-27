@@ -25,7 +25,7 @@ export const cDescriptionListDemo: ComponentDemo = {
     {
       title: 'Labels on the left',
       description:
-        'The default: each label left of its value. Switch between 1, 2 and 3 `column`s: a pair needs about 260 px, so a narrower list takes fewer. The last pair, Description, has `span="all"` and runs across every column; switch it to `span 1` to keep it in one column like the rest. `kind="id"` sets an identifier in the code font; an empty value is a dash. `loading` puts a skeleton in each value. `title` heads the list, `#extra` holds an action on it.',
+        'The default: each label left of its value. Switch between 1, 2 and 3 `column`s: a pair needs about 260 px, so a narrower list takes fewer. The last pair, Description, has `span="all"` and runs across every column; switch it to `span 1` to keep it in one column like the rest. `type="id"` sets an identifier in the code font; an empty value is a dash. `loading` puts a skeleton in each value. `title` heads the list, `#extra` holds an action on it.',
       items: [],
       live: { component: DescriptionBucket, source: descriptionBucketSource },
     },

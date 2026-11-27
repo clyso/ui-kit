@@ -17,7 +17,7 @@ export const cColumnPickerDemo: ComponentDemo = {
       { key: 'name', label: 'Bucket' },
       { key: 'owner', label: 'Owner' },
       { key: 'city', label: 'City', hidden: true },
-      { key: 'objects', label: 'Objects', kind: 'number', align: 'right' },
+      { key: 'objects', label: 'Objects', type: 'number', align: 'right' },
     ],
   },
   playgroundNames: { columns: 'columns' },

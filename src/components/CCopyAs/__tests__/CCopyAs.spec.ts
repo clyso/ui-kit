@@ -1,7 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import CDropdown from '../../CDropdown/CDropdown.vue';
 import CCopyAs from '../CCopyAs.vue';
 
 enableAutoUnmount(afterEach);
@@ -28,7 +27,7 @@ async function settle() {
 
 // Picking a format from the menu, as the user does.
 async function pick(wrapper: ReturnType<typeof mount>, key: string) {
-  wrapper.getComponent(CDropdown).vm.$emit('select', key);
+  wrapper.getComponent({ name: 'CDropdown' }).vm.$emit('select', key);
   await settle();
 }
 
@@ -39,7 +38,9 @@ describe('CCopyAs', () => {
 
     expect(button.text()).toBe('Copy as');
     expect(button.attributes('aria-expanded')).toBe('false');
-    expect(wrapper.getComponent(CDropdown).props('options')).toHaveLength(2);
+    expect(
+      wrapper.getComponent({ name: 'CDropdown' }).props('options'),
+    ).toHaveLength(2);
   });
 
   it('copies the format picked and emits it', async () => {
@@ -57,7 +58,7 @@ describe('CCopyAs', () => {
     clipboard();
 
     const wrapper = mount(CCopyAs, {
-      props: { formats: FORMATS, copiedLabel: 'Copied to clipboard' },
+      props: { formats: FORMATS, copiedText: 'Copied to clipboard' },
     });
 
     await pick(wrapper, 'cli');
@@ -104,7 +105,9 @@ describe('CCopyAs', () => {
 
     await pick(wrapper, 'curl');
 
-    expect(wrapper.getComponent(CDropdown).props('value')).toBeUndefined();
+    expect(
+      wrapper.getComponent({ name: 'CDropdown' }).props('modelValue'),
+    ).toBeUndefined();
     expect(wrapper.find('[role="menuitemradio"]').exists()).toBe(false);
   });
 });

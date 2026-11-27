@@ -12,10 +12,10 @@ const STEPS = [
 function steps(props: Record<string, unknown> = {}): VueWrapper {
   const wrapper: VueWrapper = mount(CSteps, {
     props: {
-      steps: STEPS,
-      current: 1,
-      'onUpdate:current': (current: number) =>
-        void wrapper.setProps({ current }),
+      items: STEPS,
+      modelValue: 1,
+      'onUpdate:modelValue': (modelValue: number) =>
+        void wrapper.setProps({ modelValue }),
       ...props,
     },
   });
@@ -61,7 +61,7 @@ describe('CSteps', () => {
     const w = steps({ clickable: true });
 
     await items(w)[0]?.find('button').trigger('click');
-    expect((w.props() as { current: number }).current).toBe(0);
+    expect((w.props() as { modelValue: number }).modelValue).toBe(0);
     expect(items(w)[3]?.find('button').attributes('disabled')).toBeDefined();
   });
 

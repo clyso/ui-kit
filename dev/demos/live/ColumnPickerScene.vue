@@ -40,7 +40,7 @@
     />
     <CDataTable
       :columns="columns ?? []"
-      :rows="rows"
+      :data="rows"
       row-key="name"
       aria-label="Buckets"
     />

@@ -15,7 +15,7 @@
       <CEllipsis
         >s3://eu-central/ceph-prod-03/replication-target-archive-2024-q3</CEllipsis
       >
-      <CEllipsis :lines="2"
+      <CEllipsis :lineClamp="2"
         >Replication to Stockholm is paused until the link to the second site is
         back; writes keep going to Frankfurt and are copied when it
         returns.</CEllipsis

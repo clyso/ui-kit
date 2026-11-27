@@ -101,6 +101,9 @@
       event.preventDefault();
     }
   }
+  const isInvalid = computed(
+    () => props.invalid || !!group?.invalid.value || field.fieldInvalid.value,
+  );
 
   // A parent that does not take the new value leaves the model as it was,
   // and Vue does not touch an input whose binding did not change.

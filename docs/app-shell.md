@@ -36,8 +36,8 @@ CConfigProvider          theme and density for everything, modals included
   const menu: SidebarGroup[] = [
     {
       key: 'fleet',
-      title: 'Fleet',
-      items: [
+      label: 'Fleet',
+      children: [
         { key: 'overview', label: 'Overview', icon: 'home', to: '/' },
         { key: 'clusters', label: 'Clusters', icon: 'clusters', to: '/clusters', count: 12 },
         { key: 'buckets', label: 'Buckets', icon: 'buckets', to: '/buckets' },
@@ -46,7 +46,7 @@ CConfigProvider          theme and density for everything, modals included
     {
       key: 'account',
       pinned: true,
-      items: [{ key: 'settings', label: 'Settings', icon: 'settings', to: '/settings' }],
+      children: [{ key: 'settings', label: 'Settings', icon: 'settings', to: '/settings' }],
     },
   ];
 
@@ -90,7 +90,7 @@ CConfigProvider          theme and density for everything, modals included
       <RouterView />
 
       <template #footer>
-        <CFooter :links="[{ label: 'Imprint', href: 'https://clyso.com/imprint' }]" />
+        <CFooter :items="[{ label: 'Imprint', href: 'https://clyso.com/imprint' }]" />
       </template>
 
       <template #bottombar>

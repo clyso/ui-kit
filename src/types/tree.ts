@@ -22,7 +22,7 @@ export interface TreeNode {
   /** In place of the folder or file icon. */
   icon?: IconName;
   /** At the row's end, in mono: a size, a count ("847 GiB", "1.2 M obj"). */
-  meta?: string;
+  suffix?: string;
   /** Shown, opened and closed, but not selected or checked. */
   disabled?: boolean;
   /**

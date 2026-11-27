@@ -7,12 +7,12 @@
   <div class="bar-focus">
     <CBarChart
       title="Storage by bucket · TiB"
-      :items="BUCKET_SIZES"
+      :data="BUCKET_SIZES"
       focus="video-raw-anna-berg"
     />
     <CBarChart
       title="Quota used · TiB of 1000"
-      :items="BUCKET_SIZES.slice(0, 3)"
+      :data="BUCKET_SIZES.slice(0, 3)"
       :max="1000"
     />
   </div>

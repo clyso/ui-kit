@@ -59,7 +59,7 @@
   const groups = computed<SidebarGroup[]>(() => [
     {
       key: 'start',
-      items: [
+      children: [
         {
           key: OVERVIEW,
           label: 'Overview',
@@ -70,8 +70,8 @@
     },
     {
       key: 'guides',
-      title: 'Guides',
-      items: GUIDES.map((item) => ({
+      label: 'Guides',
+      children: GUIDES.map((item) => ({
         key: GUIDE_PREFIX + item.slug,
         label: item.title,
         href: href(`${GUIDE_PREFIX}${item.slug}`),
@@ -82,8 +82,8 @@
     // menu shows how far the kit has come.
     ...MENU.map((group) => ({
       key: group.title,
-      title: group.title,
-      items: group.items.map((item) => ({
+      label: group.title,
+      children: group.items.map((item) => ({
         key: item.name,
         label: displayName(item.name),
         href: item.hasDemo ? href(item.name) : undefined,
@@ -219,7 +219,7 @@
             />
           </template>
 
-          <template #item-end="{ item }">
+          <template #item-suffix="{ item }">
             <CBadge
               v-if="review.has(item.key)"
               class="shell__review"

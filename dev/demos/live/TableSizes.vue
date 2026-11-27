@@ -8,7 +8,7 @@
     {
       key: 'sizeGb',
       label: 'Size',
-      kind: 'number',
+      type: 'number',
       align: 'right',
       format: formatSize,
     },
@@ -32,7 +32,7 @@
       >
       <CDataTable
         :columns="columns"
-        :rows="rows"
+        :data="rows"
         row-key="id"
         :aria-label="`Buckets, ${density}`"
         :density="density"

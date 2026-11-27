@@ -22,7 +22,7 @@
     {
       key: 'sizeGb',
       label: 'Size',
-      kind: 'number',
+      type: 'number',
       align: 'right',
       sortable: true,
       format: formatSize,
@@ -37,7 +37,7 @@
     <CDataTable
       v-model:sort="sort"
       :columns="columns"
-      :rows="BUCKETS"
+      :data="BUCKETS"
       row-key="id"
       aria-label="Buckets"
     />

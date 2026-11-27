@@ -43,7 +43,7 @@
     :lines="lines"
     newest="top"
     wrap
-    :searchable="false"
+    :filterable="false"
     height="auto"
     aria-label="Audit events"
   />

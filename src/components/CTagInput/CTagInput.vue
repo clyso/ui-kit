@@ -408,9 +408,10 @@
 
 <template>
   <div
-    v-bind="$attrs"
     class="c-tag-input"
+    :style="$attrs.style as StyleValue"
     :class="[
+      $attrs.class,
       `c-tag-input--${size}`,
       {
         'c-tag-input--invalid': isInvalid,

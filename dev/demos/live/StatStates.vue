@@ -14,7 +14,7 @@
       <CStatCard
         label="Read latency"
         unit="ms"
-        footnote="No reads in the last hour"
+        note="No reads in the last hour"
       />
     </li>
     <li>
@@ -23,7 +23,7 @@
         :value="61"
         unit="%"
         stale="12 min old"
-        footnote="the agent is not answering"
+        note="the agent is not answering"
       />
     </li>
     <li>

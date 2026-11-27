@@ -168,7 +168,7 @@ describe('CSearchList', () => {
       { value: 'media', label: 'Media', icon: 'cluster' as const },
     ];
     const wrapper = mount(CSearchList, {
-      props: { options: CLUSTERS, recent, recentLabel: 'Recent pages' },
+      props: { options: CLUSTERS, recent, recentText: 'Recent pages' },
     });
 
     expect(wrapper.find('.c-search-list__group').text()).toBe('Recent pages');

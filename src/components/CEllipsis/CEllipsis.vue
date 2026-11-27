@@ -23,7 +23,7 @@
      * How many lines the text may take before it is cut: one (the default)
      * cuts it on its line, more cut it after the last one.
      */
-    lines?: number;
+    lineClamp?: number;
 
     /** Where the whole text shows, as `CTooltip`'s `placement`. */
     placement?: PopoverPlacement;
@@ -32,13 +32,13 @@
      * How many characters at the end always stay in view: the text is cut
      * in the middle, `replication-eu-cen…osd.14.log`, so a table shows
      * both how a name starts and how it ends. One line of plain text only;
-     * with `lines` above one, or markup in the text, it is ignored.
+     * with `lineClamp` above one, or markup in the text, it is ignored.
      */
     tail?: number;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    lines: 1,
+    lineClamp: 1,
     placement: 'top',
     tail: 0,
   });
@@ -51,7 +51,7 @@
     default?: () => unknown;
   }>();
 
-  const clamp = computed(() => Math.max(1, Math.floor(props.lines) || 1));
+  const clamp = computed(() => Math.max(1, Math.floor(props.lineClamp) || 1));
 
   const slots = useSlots();
 
@@ -131,7 +131,7 @@
       if (clamp.value > 1) {
         warnedTail = true;
         warn(
-          'CEllipsis: `tail` cuts one line only; it is ignored with `lines`.',
+          'CEllipsis: `tail` cuts one line only; it is ignored with `lineClamp`.',
         );
       } else if (plainOf(slots.default?.()) === null) {
         warnedTail = true;

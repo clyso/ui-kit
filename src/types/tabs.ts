@@ -1,7 +1,7 @@
 /** One tab of `CTabs`. */
 export interface TabItem {
   /** Unique among the tabs; `v-model` carries it. */
-  key: string;
+  key: K;
 
   /** The tab's name, as shown and read out. */
   label: string;
@@ -13,9 +13,9 @@ export interface TabItem {
   count?: number | null;
 
   /**
-   * The count is something waiting on the reader: a badge instead of a
-   * grey number, shown only above zero. `true` is amber (alerts to look
-   * at); `'error'` red (unread, as the notification center's).
+   * The count is something waiting on the reader: a badge in this colour
+   * instead of a grey number, shown only above zero. `warning` for alerts
+   * to look at, `error` for unread (as the notification center's).
    */
   countColor?: 'warning' | 'error';
 

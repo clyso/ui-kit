@@ -19,13 +19,13 @@
     label?: string;
 
     /** The tooltip for a moment once the code is on the clipboard. */
-    copiedLabel?: string;
+    copiedText?: string;
 
     /**
      * The tooltip for a moment when the browser refused the clipboard (no
      * permission, not a secure page).
      */
-    failedLabel?: string;
+    failedText?: string;
 
     /** The size of the buttons it sits beside, as `CButton`'s. */
     size?: 'sm' | 'md';
@@ -36,8 +36,8 @@
 
   const props = withDefaults(defineProps<Props>(), {
     label: 'Copy as',
-    copiedLabel: 'Copied',
-    failedLabel: 'Couldn’t copy',
+    copiedText: 'Copied',
+    failedText: 'Couldn’t copy',
     size: 'md',
     disabled: false,
   });
@@ -61,7 +61,7 @@
   const open = ref(false);
 
   const tip = computed(() =>
-    state.value === 'failed' ? props.failedLabel : props.copiedLabel,
+    state.value === 'failed' ? props.failedText : props.copiedText,
   );
 
   async function copy(chosen: CopyFormat | undefined): Promise<void> {
@@ -89,7 +89,7 @@
          icon and a tooltip say so, as on `CCopyButton`. -->
     <CTooltip
       :content="tip"
-      :open="state !== 'idle'"
+      :show="state !== 'idle'"
       :disabled="state === 'idle'"
     >
       <CDropdown
