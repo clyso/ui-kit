@@ -1,10 +1,11 @@
+import type { Key } from './key';
 import type { IconName } from '../icons/registry';
 import type { RouteTo } from './route';
 
 /** One step of the trail. The last one is the current page. */
 export interface BreadcrumbItem {
   /** Unique within the trail; the label is used when left out. */
-  key?: string;
+  key?: Key;
   /** The step's name as shown. Ignored while `loading`. */
   label: string;
   /**

@@ -1,7 +1,8 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { h, nextTick } from 'vue';
-import type { TreeKey, TreeNode } from '../../../types/tree';
+import type { Key } from '../../../types/key';
+import type { TreeNode } from '../../../types/tree';
 import CField from '../../CField/CField.vue';
 import CTreeSelect from '../CTreeSelect.vue';
 
@@ -54,7 +55,7 @@ function tree(): HTMLElement | null {
   return document.body.querySelector('[role="tree"]');
 }
 
-function row(key: TreeKey): HTMLElement {
+function row(key: Key): HTMLElement {
   return document.body.querySelector<HTMLElement>(
     `[role="treeitem"][data-key="${String(key)}"]`,
   )!;

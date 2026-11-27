@@ -1,14 +1,9 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import {
-    CConfigProvider,
-    CField,
-    CTreeSelect,
-    type TreeKey,
-  } from '../../../src';
+  import { CConfigProvider, CField, CTreeSelect, type Key } from '../../../src';
   import { BUCKETS } from '../tree-data';
 
-  const bucket = ref<TreeKey | null>('backups-stockholm/postgres/');
+  const bucket = ref<Key | null>('backups-stockholm/postgres/');
 </script>
 
 <template>

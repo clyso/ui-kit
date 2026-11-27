@@ -3,8 +3,8 @@
   import {
     CTag,
     CTree,
-    type StatusType,
-    type TreeKey,
+    type Color,
+    type Key,
     type TreeNode,
   } from '../../../src';
 
@@ -112,7 +112,7 @@
   ];
 
   // The buckets open, their prefixes shut.
-  const expanded = ref<TreeKey[]>(buckets.map((bucket) => bucket.key));
+  const expanded = ref<Key[]>(buckets.map((bucket) => bucket.key));
 
   const info = (node: TreeNode) => node.data as BucketInfo | undefined;
 </script>

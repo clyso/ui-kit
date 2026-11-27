@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import type { Key } from '../../types/key';
   import { useBound } from '../../helpers/model';
   import { useTheme } from '../../composables/useTheme';
   import type { IconName } from '../../icons/registry';
@@ -71,7 +72,7 @@
     })),
   );
 
-  function choose(key: string): void {
+  function choose(key: Key): void {
     const theme = key as Theme;
 
     if (!isBound()) {

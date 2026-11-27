@@ -13,7 +13,8 @@
     FIELD_INJECTION_KEY,
     type FieldContext,
   } from '../../composables/useField';
-  import type { TreeKey, TreeNode } from '../../types/tree';
+  import type { Key } from '../../types/key';
+  import type { TreeNode } from '../../types/tree';
   import LoadingVeil from '../CLoading/LoadingVeil.vue';
   import { provideBusy } from '../CLoading/busy';
   import { useDelayedShow, useHeldFocus } from '../CLoading/useLoadingOverlay';
@@ -34,7 +35,7 @@
     ariaLabel?: string;
 
     /** Open folders, by key. Leave unbound to let the tree keep them. */
-    expandedKeys?: TreeKey[];
+    expandedKeys?: Key[];
 
     /**
      * With `expandedKeys` unbound: every folder starts open, those in data
@@ -43,7 +44,7 @@
     defaultExpandAll?: boolean;
 
     /** The selected node's key. Leave unbound to let the tree keep it. */
-    selectedKey?: TreeKey | null;
+    selectedKey?: Key | null;
 
     /** `false`: rows open and close but are never selected. */
     selectable?: boolean;
@@ -59,7 +60,7 @@
      * its contents are listed or not; once a box is clicked the value lists
      * every checked node, a fully checked folder too.
      */
-    checkedKeys?: TreeKey[];
+    checkedKeys?: Key[];
 
     /** The folder and file icons before each label. */
     showIcon?: boolean;
@@ -110,9 +111,9 @@
   });
 
   const emit = defineEmits<{
-    'update:expandedKeys': [keys: TreeKey[]];
-    'update:selectedKey': [key: TreeKey | null];
-    'update:checkedKeys': [keys: TreeKey[]];
+    'update:expandedKeys': [keys: Key[]];
+    'update:selectedKey': [key: Key | null];
+    'update:checkedKeys': [keys: Key[]];
     /**
      * A row was chosen: a click, Enter, or Space when the tree has no
      * checkboxes (with them Space checks). Not sent with `selectable` off.
@@ -154,14 +155,14 @@
   );
 
   // Children fetched by `onLoad`, and the folders being fetched now.
-  const loaded = ref(new Map<TreeKey, TreeNode[]>());
-  const loading = ref(new Set<TreeKey>());
+  const loaded = ref(new Map<Key, TreeNode[]>());
+  const loading = ref(new Set<Key>());
   // The row holding the Tab stop (roving focus).
-  const focusedKey = ref<TreeKey | null>(null);
+  const focusedKey = ref<Key | null>(null);
   // The same, and the selected row, as sets a row asks by its own key: a
   // change draws only the rows it touches.
-  const stops = shallowReactive(new Set<TreeKey>());
-  const chosen = shallowReactive(new Set<TreeKey>());
+  const stops = shallowReactive(new Set<Key>());
+  const chosen = shallowReactive(new Set<Key>());
 
   watch(
     focusedKey,
@@ -188,12 +189,12 @@
   // Every node known so far, with its parent and level.
   interface Entry {
     node: TreeNode;
-    parent: TreeKey | null;
+    parent: Key | null;
   }
 
   const index = computed(() => {
-    const map = new Map<TreeKey, Entry>();
-    const walk = (nodes: TreeNode[], parent: TreeKey | null) => {
+    const map = new Map<Key, Entry>();
+    const walk = (nodes: TreeNode[], parent: Key | null) => {
       for (const node of nodes) {
         map.set(node.key, { node, parent });
 
@@ -212,7 +213,7 @@
 
   // ── Open folders ──
 
-  function allFolderKeys(nodes: TreeNode[]): TreeKey[] {
+  function allFolderKeys(nodes: TreeNode[]): Key[] {
     return nodes.flatMap((node) => {
       const children = node.children ?? [];
 
@@ -222,7 +223,7 @@
     });
   }
 
-  const ownExpanded = ref<TreeKey[]>(
+  const ownExpanded = ref<Key[]>(
     props.defaultExpandAll ? allFolderKeys(props.data) : [],
   );
   const expanded = computed(() => props.expandedKeys ?? ownExpanded.value);
@@ -251,7 +252,7 @@
 
   // The keys last set here: two changes in one tick (two loads finishing
   // together) build on each other, not on a bound prop not yet updated.
-  let latest: TreeKey[] | null = null;
+  let latest: Key[] | null = null;
 
   watch(
     () => props.expandedKeys,
@@ -260,11 +261,11 @@
     },
   );
 
-  function currentExpanded(): TreeKey[] {
+  function currentExpanded(): Key[] {
     return latest ?? expanded.value;
   }
 
-  function setExpanded(keys: TreeKey[]): void {
+  function setExpanded(keys: Key[]): void {
     toggled = true;
     latest = keys;
     ownExpanded.value = keys;
@@ -274,7 +275,7 @@
     });
   }
 
-  function isOpen(key: TreeKey): boolean {
+  function isOpen(key: Key): boolean {
     return expandedSet.value.has(key);
   }
 
@@ -282,7 +283,7 @@
   // same fetch is waited for. The children are kept by key: data refreshed
   // meanwhile (new objects, same keys) still gets them. 'failed' when the
   // fetch fails or the tree no longer holds the folder.
-  const inFlight = new Map<TreeKey, Promise<'ok' | 'failed'>>();
+  const inFlight = new Map<Key, Promise<'ok' | 'failed'>>();
 
   function load(node: TreeNode): Promise<'ok' | 'failed'> {
     if (childrenOf(node) || !props.onLoad) {
@@ -393,7 +394,7 @@
   watch(
     () => props.data,
     () => {
-      const keep = new Map<TreeKey, TreeNode[]>();
+      const keep = new Map<Key, TreeNode[]>();
       const walk = (nodes: TreeNode[]) => {
         for (const node of nodes) {
           const children = node.children ?? loaded.value.get(node.key);
@@ -425,7 +426,7 @@
     }
   }
 
-  function isInside(key: TreeKey, ancestor: TreeKey): boolean {
+  function isInside(key: Key, ancestor: Key): boolean {
     let parent = index.value.get(key)?.parent ?? null;
 
     while (parent !== null) {
@@ -441,7 +442,7 @@
 
   // ── Selection ──
 
-  const ownSelected = ref<TreeKey | null>(null);
+  const ownSelected = ref<Key | null>(null);
   const selected = computed(() =>
     props.selectedKey === undefined ? ownSelected.value : props.selectedKey,
   );
@@ -458,7 +459,7 @@
     { immediate: true, flush: 'sync' },
   );
 
-  function isSelected(key: TreeKey): boolean {
+  function isSelected(key: Key): boolean {
     return props.selectable && chosen.has(key);
   }
 
@@ -474,12 +475,12 @@
 
   // ── Checkboxes ──
 
-  const ownChecked = ref<TreeKey[]>([]);
+  const ownChecked = ref<Key[]>([]);
   const checked = computed(() => props.checkedKeys ?? ownChecked.value);
   // The checked keys and all that checked folders hold, known or loaded
   // later: a folder's check passes down to what is inside it.
   const checkedSet = computed(() => {
-    const set = new Set<TreeKey>();
+    const set = new Set<Key>();
     const add = (node: TreeNode) => {
       set.add(node.key);
       childrenOf(node)?.forEach((child) => {
@@ -505,7 +506,7 @@
   // A folder is checked when it is listed or when all it holds is; it is
   // mixed when some of it is. Memoised per render through the computed.
   const states = computed(() => {
-    const memo = new Map<TreeKey, CheckState>();
+    const memo = new Map<Key, CheckState>();
     const stateOf = (node: TreeNode): CheckState => {
       const known = memo.get(node.key);
 
@@ -625,7 +626,7 @@
 
   // The rows a reader can see, top to bottom: what ↑ and ↓ walk.
   const visible = computed(() => {
-    const keys: TreeKey[] = [];
+    const keys: Key[] = [];
     const walk = (nodes: TreeNode[]) => {
       for (const node of nodes) {
         keys.push(node.key);
@@ -647,7 +648,7 @@
   // it is in view, else the first.
   // Each key's parent as of the last look: a row taken out of the data is
   // no longer in the index, but its ancestors may still be.
-  let parents = new Map<TreeKey, TreeKey | null>();
+  let parents = new Map<Key, Key | null>();
 
   watch(
     [visible, selected],
@@ -693,7 +694,7 @@
     { immediate: true },
   );
 
-  function focusRow(key: TreeKey | undefined): void {
+  function focusRow(key: Key | undefined): void {
     if (key === undefined) {
       return;
     }
@@ -711,7 +712,7 @@
 
   // Letters jump to the next row whose label starts with them, as in a
   // file manager; a pause starts a new word.
-  function typeAhead(char: string, from: TreeKey): void {
+  function typeAhead(char: string, from: Key): void {
     const now = Date.now();
 
     typed = now - typedAt > 700 ? char : typed + char;

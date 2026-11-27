@@ -1,11 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import {
-    CField,
-    CTreeSelect,
-    type TreeKey,
-    type TreeNode,
-  } from '../../../src';
+  import { CField, CTreeSelect, type Key, type TreeNode } from '../../../src';
 
   // Prefixes listed only when a folder opens, as an S3 listing does.
   const buckets: TreeNode[] = [
@@ -13,7 +8,7 @@
     { key: 'logs-stockholm/', label: 'logs-stockholm', isLeaf: false },
   ];
 
-  const prefix = ref<TreeKey | null>(null);
+  const prefix = ref<Key | null>(null);
 
   function list(node: TreeNode): Promise<TreeNode[]> {
     const key = String(node.key);

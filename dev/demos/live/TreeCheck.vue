@@ -1,14 +1,14 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CText, CTree, type TreeKey, type TreeNode } from '../../../src';
+  import { CText, CTree, type Key, type TreeNode } from '../../../src';
   import { BUCKETS } from '../tree-data';
 
   // What to replicate to Stockholm: checking a folder takes all it holds.
-  const checked = ref<TreeKey[]>(['photos-frankfurt/thumbs/']);
-  const expanded = ref<TreeKey[]>(['photos-frankfurt']);
+  const checked = ref<Key[]>(['photos-frankfurt/thumbs/']);
+  const expanded = ref<Key[]>(['photos-frankfurt']);
 
   // The files a checked folder takes: listed or not, all it holds.
-  const nodes = new Map<TreeKey, TreeNode>();
+  const nodes = new Map<Key, TreeNode>();
   const walk = (list: TreeNode[]) =>
     list.forEach((node) => {
       nodes.set(node.key, node);
@@ -21,7 +21,7 @@
   walk(BUCKETS);
 
   const files = computed(() => {
-    const found = new Set<TreeKey>();
+    const found = new Set<Key>();
     const take = (node: TreeNode) =>
       node.children ? node.children.forEach(take) : found.add(node.key);
 

@@ -6,15 +6,15 @@
     CForm,
     CTreeSelect,
     type FormRules,
-    type TreeKey,
+    type Key,
   } from '../../../src';
   import { CRUSH } from '../tree-select-data';
 
   // Moving a placement group's primary: the OSD must be a disk, and the
   // failure domain a host or a rack.
   const model = reactive({
-    osd: 'osd.7' as TreeKey | null,
-    domain: null as TreeKey | null,
+    osd: 'osd.7' as Key | null,
+    domain: null as Key | null,
   });
 
   const rules: FormRules<typeof model> = {

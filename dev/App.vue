@@ -221,7 +221,7 @@
 
           <template #item-suffix="{ item }">
             <CBadge
-              v-if="review.has(item.key)"
+              v-if="review.has(String(item.key))"
               class="shell__review"
               :color="review.get(String(item.key))"
               dot

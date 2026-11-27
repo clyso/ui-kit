@@ -1,15 +1,14 @@
+import type { Key } from './key';
 import type { IconName } from '../icons/registry';
 
 /** A node's key: unique in the whole tree, as Ant's `key` and naive's `key`. */
-export type TreeKey = string | number;
-
 /**
  * One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is
  * `false` and the children come later from `onLoad`; a leaf otherwise.
  */
 export interface TreeNode {
   /** Unique in the whole tree. `v-model`s carry it. */
-  key: TreeKey;
+  key: Key;
   /** The row's text: a bucket, a prefix, a file. */
   label: string;
   /** What the folder holds. Leave out, with `isLeaf: false`, to load it on opening. */

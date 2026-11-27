@@ -158,6 +158,28 @@ describe('CDropdown', () => {
     expect(document.activeElement?.textContent).toContain('Edit');
   });
 
+  it('moves with the arrows and by typing when the keys are numbers', async () => {
+    mountDropdown({
+      options: [
+        { key: 10, label: '10 per page' },
+        { key: 25, label: '25 per page' },
+        { key: 50, label: '50 per page' },
+      ],
+      modelValue: 25,
+    });
+    await key(trigger(), 'ArrowDown');
+    expect(document.activeElement?.textContent).toContain('10 per page');
+
+    await key(document.activeElement!, 'ArrowDown');
+    expect(document.activeElement?.textContent).toContain('25 per page');
+
+    await key(document.activeElement!, '5');
+    expect(document.activeElement?.textContent).toContain('50 per page');
+
+    await key(document.activeElement!, 'Enter');
+    expect(wrapper!.emitted('update:modelValue')?.[0]).toEqual([50]);
+  });
+
   it('jumps to an item by typing its first letters', async () => {
     mountDropdown();
     await key(trigger(), 'ArrowDown');

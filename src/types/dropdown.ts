@@ -1,8 +1,9 @@
+import type { Key } from './key';
 import type { IconName } from '../icons/registry';
 import type { RouteTo } from './route';
 
 /** A command in a dropdown. */
-export interface DropdownItem {
+export interface DropdownItem<K extends Key = Key> {
   /** Left out: every entry without a `type` is an item. */
   type?: 'item';
   /** Unique within the dropdown; `select` and `v-model` carry it. */
@@ -34,11 +35,11 @@ export interface DropdownItem {
 }
 
 /** Items under a heading. */
-export interface DropdownGroup {
+export interface DropdownGroup<K extends Key = Key> {
   /** Marks a group. */
   type: 'group';
   /** Unique within the dropdown. */
-  key: string;
+  key: Key;
   /** The heading, also the group's accessible name. */
   label: string;
   /** The group's items. */
@@ -50,11 +51,12 @@ export interface DropdownDivider {
   /** Marks a divider. */
   type: 'divider';
   /** Unique within the dropdown, if dividers are reordered. */
-  key?: string;
+  key?: Key;
 }
 
 /** One entry of a dropdown's `options`. */
-export type DropdownOption = DropdownItem | DropdownGroup | DropdownDivider;
+export type DropdownOption<K extends Key = Key> =
+  DropdownItem<K> | DropdownGroup<K> | DropdownDivider;
 
 export const DROPDOWN_PLACEMENTS = ['bottom-start', 'bottom-end'] as const;
 

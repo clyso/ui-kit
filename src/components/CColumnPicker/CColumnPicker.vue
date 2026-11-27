@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="Row extends object">
   import { computed, watch } from 'vue';
   import type { DropdownOption } from '../../types/dropdown';
+  import type { Key } from '../../types/key';
   import type { TableColumn } from '../../types/table';
   import CButton from '../CButton/CButton.vue';
   import CDropdown from '../CDropdown/CDropdown.vue';
@@ -81,7 +82,7 @@
     },
   ]);
 
-  function toggle(key: string): void {
+  function toggle(key: Key): void {
     if (key === RESET_KEY) {
       reset();
 

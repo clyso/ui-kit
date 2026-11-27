@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
+  import type { Key } from '../../types/key';
   import type { CopyFormat } from '../../types/copy-as';
   import type { DropdownOption } from '../../types/dropdown';
   import CButton from '../CButton/CButton.vue';
@@ -75,7 +76,7 @@
   }
 
   // Picking a format copies it at once; nothing stays chosen.
-  function pick(key: string): void {
+  function pick(key: Key): void {
     void copy(props.formats.find((each) => each.key === key));
   }
 </script>

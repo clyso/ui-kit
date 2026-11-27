@@ -1,10 +1,11 @@
-<script setup lang="ts" generic="T extends TreeKey | TreeKey[] | null">
+<script setup lang="ts" generic="T extends Key | Key[] | null">
   import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { useFieldControl } from '../../composables/useField';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
-  import type { TreeKey, TreeNode } from '../../types/tree';
+  import type { Key } from '../../types/key';
+  import type { TreeNode } from '../../types/tree';
   import type { TreeCheckStrategy } from '../../types/tree-select';
   import CResult from '../CResult/CResult.vue';
   import CIcon from '../CIcon/CIcon.vue';
@@ -206,7 +207,7 @@
 
   // Children `onLoad` brought, by key: the tree is made anew each time the
   // panel opens, and the filter, the labels and the checks need them too.
-  const fetched = ref(new Map<TreeKey, TreeNode[]>());
+  const fetched = ref(new Map<Key, TreeNode[]>());
 
   function childrenOf(node: TreeNode): TreeNode[] | undefined {
     return node.children ?? fetched.value.get(node.key);
@@ -218,14 +219,14 @@
 
   interface Entry {
     node: TreeNode;
-    parent: TreeKey | null;
+    parent: Key | null;
   }
 
   // Every node known, loaded ones too, with its parent; and by the text a
   // row's `data-key` holds.
   const index = computed(() => {
-    const map = new Map<TreeKey, Entry>();
-    const walk = (nodes: TreeNode[], parent: TreeKey | null) => {
+    const map = new Map<Key, Entry>();
+    const walk = (nodes: TreeNode[], parent: Key | null) => {
       for (const node of nodes) {
         map.set(node.key, { node, parent });
 
@@ -246,8 +247,8 @@
     () => new Map([...index.value.keys()].map((key) => [String(key), key])),
   );
 
-  function ancestorsOf(key: TreeKey): TreeKey[] {
-    const keys: TreeKey[] = [];
+  function ancestorsOf(key: Key): Key[] {
+    const keys: Key[] = [];
     let parent = index.value.get(key)?.parent ?? null;
 
     while (parent !== null) {
@@ -258,7 +259,7 @@
     return keys;
   }
 
-  function labelOf(key: TreeKey): string {
+  function labelOf(key: Key): string {
     const node = index.value.get(key)?.node;
 
     if (!node) {
@@ -294,8 +295,8 @@
 
   // ── The value ──
 
-  const values = computed<TreeKey[]>(() => {
-    const value = model.value as TreeKey | TreeKey[] | null | undefined;
+  const values = computed<Key[]>(() => {
+    const value = model.value as Key | Key[] | null | undefined;
 
     if (Array.isArray(value)) {
       return value;
@@ -304,7 +305,7 @@
     return value === null || value === undefined ? [] : [value];
   });
 
-  function setModel(value: TreeKey | TreeKey[] | null): void {
+  function setModel(value: Key | Key[] | null): void {
     model.value = value as T;
   }
 
@@ -352,8 +353,8 @@
   // Every checked node: the picked keys and all they hold. Worked out on
   // the whole tree, not the filtered one, so a check made while filtering
   // means what it would without the filter.
-  function checkedSet(keys: TreeKey[]): Set<TreeKey> {
-    const set = new Set<TreeKey>();
+  function checkedSet(keys: Key[]): Set<Key> {
+    const set = new Set<Key>();
     const add = (node: TreeNode) => {
       set.add(node.key);
       enabledChildren(node).forEach(add);
@@ -389,7 +390,7 @@
   }
 
   /** The keys `v-model` gets for a set of checked nodes, by `checkStrategy`. */
-  function reduce(set: Set<TreeKey>): TreeKey[] {
+  function reduce(set: Set<Key>): Key[] {
     const keep = [...set].filter((key) => {
       const entry = index.value.get(key);
 
@@ -423,7 +424,7 @@
   // or full when what is hidden says otherwise.
   const checkStates = computed(() => {
     const set = checkedSet(values.value);
-    const memo = new Map<TreeKey, 'on' | 'off' | 'mixed'>();
+    const memo = new Map<Key, 'on' | 'off' | 'mixed'>();
     const stateOf = (node: TreeNode): 'on' | 'off' | 'mixed' => {
       const known = memo.get(node.key);
 
@@ -474,7 +475,7 @@
   });
 
   /** Checks or unchecks a node and all it holds, and its folders follow. */
-  function toggleCheck(key: TreeKey, on?: boolean): void {
+  function toggleCheck(key: Key, on?: boolean): void {
     const node = index.value.get(key)?.node;
 
     if (!node || node.disabled) {
@@ -574,15 +575,15 @@
   }
 
   // The copies the last filter made, by key.
-  let lastShown = new Map<TreeKey, Shown>();
+  let lastShown = new Map<Key, Shown>();
 
   const filtered = computed(() => {
     if (filterText.value === '') {
-      return { nodes: props.data, open: [] as TreeKey[] };
+      return { nodes: props.data, open: [] as Key[] };
     }
 
-    const toOpen: TreeKey[] = [];
-    const made = new Map<TreeKey, Shown>();
+    const toOpen: Key[] = [];
+    const made = new Map<Key, Shown>();
     // A node is given as it is wherever it can be, and a cut-down copy is
     // reused while what it shows is the same: the tree then redraws only
     // the rows the new text changes.
@@ -628,7 +629,7 @@
 
   // ── Open folders ──
 
-  function allFolderKeys(nodes: TreeNode[]): TreeKey[] {
+  function allFolderKeys(nodes: TreeNode[]): Key[] {
     return nodes.flatMap((node) =>
       isFolder(node)
         ? [node.key, ...allFolderKeys(node.children ?? [])]
@@ -636,11 +637,11 @@
     );
   }
 
-  const expanded = ref<TreeKey[]>(
+  const expanded = ref<Key[]>(
     props.defaultExpandAll ? allFolderKeys(props.data) : [],
   );
   // The folders open before the filter opened its own, given back after.
-  let beforeFilter: TreeKey[] | null = null;
+  let beforeFilter: Key[] | null = null;
 
   watch(
     () => [filterText.value === '', filtered.value.open.join('\u0000')],
@@ -778,7 +779,7 @@
     );
   }
 
-  function remove(key: TreeKey): void {
+  function remove(key: Key): void {
     const node = index.value.get(key)?.node;
 
     // Under `all` a folder's token takes what it holds with it; a key the
@@ -823,9 +824,9 @@
 
   // The row a checkbox was pressed on: the tree's own check is replaced by
   // one worked out on the whole tree, filtered out rows included.
-  let pressedKey: TreeKey | undefined;
+  let pressedKey: Key | undefined;
 
-  function keyOfRow(target: EventTarget | null): TreeKey | undefined {
+  function keyOfRow(target: EventTarget | null): Key | undefined {
     const row = (target as HTMLElement | null)?.closest<HTMLElement>(
       '[role="treeitem"]',
     );
@@ -838,7 +839,7 @@
     pressedKey = keyOfRow(event.target);
   }
 
-  function onTreeChecked(keys: TreeKey[]): void {
+  function onTreeChecked(keys: Key[]): void {
     if (pressedKey !== undefined) {
       toggleCheck(pressedKey);
       pressedKey = undefined;

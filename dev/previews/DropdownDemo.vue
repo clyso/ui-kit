@@ -7,6 +7,7 @@
     DropdownOption,
     DropdownPlacement,
     IconName,
+    Key,
   } from '../../src';
 
   // An example of CDropdown with a real trigger, holding the state an app
@@ -14,7 +15,7 @@
   const props = withDefaults(
     defineProps<{
       options: DropdownOption[];
-      value?: string | null;
+      modelValue?: Key | null;
       placement?: DropdownPlacement;
       width?: 'trigger' | number | string;
       maxHeight?: number;
@@ -76,7 +77,7 @@
       : props.trigger;
   });
 
-  function flip(key: string, item: DropdownItem): void {
+  function flip(key: Key, item: DropdownItem): void {
     if (item.checked === undefined) {
       return;
     }

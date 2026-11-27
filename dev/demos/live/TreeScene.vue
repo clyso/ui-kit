@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, useAttrs, watch } from 'vue';
-  import { CTree, type TreeKey, type TreeNode } from '../../../src';
+  import { CTree, type Key, type TreeNode } from '../../../src';
   import { BUCKETS } from '../tree-data';
 
   // The playground's props go to the tree; the scene keeps the selected
@@ -20,22 +20,21 @@
     return rest;
   });
 
-  const selected = ref<TreeKey | null>(
-    (attrs.selectedKey as TreeKey | null | undefined) ?? null,
+  const selected = ref<Key | null>(
+    (attrs.selectedKey as Key | null | undefined) ?? null,
   );
 
   watch(
     () => attrs.selectedKey,
     (key) => {
-      selected.value = (key as TreeKey | null | undefined) ?? null;
+      selected.value = (key as Key | null | undefined) ?? null;
     },
   );
 
   // A click writes back to the panel, so the code shows the row picked.
   watch(selected, (key) => {
     (
-      attrs['onUpdate:selectedKey'] as
-        ((key: TreeKey | null) => void) | undefined
+      attrs['onUpdate:selectedKey'] as ((key: Key | null) => void) | undefined
     )?.(key);
   });
 
@@ -46,7 +45,7 @@
     () => {
       (
         attrs['onUpdate:expandedKeys'] as
-          ((keys: TreeKey[] | undefined) => void) | undefined
+          ((keys: Key[] | undefined) => void) | undefined
       )?.(undefined);
     },
   );

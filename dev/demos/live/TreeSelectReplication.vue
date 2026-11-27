@@ -5,12 +5,12 @@
     CSegmented,
     CTreeSelect,
     type TreeCheckStrategy,
-    type TreeKey,
+    type Key,
   } from '../../../src';
   import { BUCKETS } from '../tree-data';
 
   // What to replicate to Stockholm: whole buckets, or some prefixes.
-  const picked = ref<TreeKey[]>(['photos-frankfurt/thumbs/']);
+  const picked = ref<Key[]>(['photos-frankfurt/thumbs/']);
   const strategy = ref<TreeCheckStrategy>('parent');
 </script>
 

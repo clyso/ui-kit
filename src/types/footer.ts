@@ -1,9 +1,10 @@
+import type { Key } from './key';
 import type { RouteTo } from './route';
 
 /** One link of the footer's links row. */
 export interface FooterLink {
   /** Unique within the row; the label is used when left out. */
-  key?: string;
+  key?: Key;
   /** The link's text, translated by the app. */
   label: string;
   /**

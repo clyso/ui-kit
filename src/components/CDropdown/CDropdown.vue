@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="K extends Key">
   import {
     cloneVNode,
     computed,
@@ -10,6 +10,7 @@
     watch,
     type VNode,
   } from 'vue';
+  import type { Key } from '../../types/key';
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
@@ -176,7 +177,9 @@
   function rows(): HTMLElement[] {
     // A row's `data-key` is text, whether the key is a string or a number.
     const enabled = new Set(
-      items.value.filter((item) => !item.disabled).map((item) => item.key),
+      items.value
+        .filter((item) => !item.disabled)
+        .map((item) => String(item.key)),
     );
 
     return [
@@ -338,7 +341,8 @@
     const start = Math.max(0, currentIndex() + (typed.length === 1 ? 1 : 0));
     const ordered = [...list.slice(start), ...list.slice(0, start)];
     const label = (row: HTMLElement) =>
-      items.value.find((item) => item.key === row.dataset.key)?.label ?? '';
+      items.value.find((item) => String(item.key) === row.dataset.key)?.label ??
+      '';
     const startsWith = (text: string) =>
       ordered.find((row) => label(row).toLowerCase().startsWith(text));
 

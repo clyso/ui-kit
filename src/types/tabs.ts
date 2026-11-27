@@ -1,5 +1,6 @@
+import type { Key } from './key';
 /** One tab of `CTabs`. */
-export interface TabItem {
+export interface TabItem<K extends Key = Key> {
   /** Unique among the tabs; `v-model` carries it. */
   key: K;
 

@@ -1,7 +1,8 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="K extends Key">
   import { computed, resolveComponent, warn } from 'vue';
   import type { FunctionalComponent } from 'vue';
   import type { DropdownItem } from '../../types/dropdown';
+  import type { Key } from '../../types/key';
   import CIcon from '../CIcon/CIcon.vue';
   import CKbd from '../CKbd/CKbd.vue';
 

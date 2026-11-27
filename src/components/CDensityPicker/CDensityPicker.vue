@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import type { Key } from '../../types/key';
   import { useBound } from '../../helpers/model';
   import { useDensity } from '../../composables/useDensity';
   import type { DropdownOption } from '../../types/dropdown';
@@ -63,7 +64,7 @@
     DENSITIES.map((density) => ({ key: density, label: nameOf(density) })),
   );
 
-  function choose(key: string): void {
+  function choose(key: Key): void {
     const density = key as Density;
 
     if (!isBound()) {

@@ -1,5 +1,6 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="K extends Key">
   import { computed, nextTick, ref, useId, watch } from 'vue';
+  import type { Key } from '../../types/key';
   import type { TabItem } from '../../types/tabs';
   import CBadge from '../CBadge/CBadge.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
@@ -30,7 +31,7 @@
   }>();
 
   const baseId = useId();
-  const tabId = (key: string) => `${baseId}-tab-${encodeURIComponent(key)}`;
+  const tabId = (key: K) => `${baseId}-tab-${encodeURIComponent(String(key))}`;
   const panelId = `${baseId}-panel`;
 
   const list = ref<HTMLElement | null>(null);

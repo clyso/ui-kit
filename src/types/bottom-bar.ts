@@ -1,10 +1,11 @@
+import type { Key } from './key';
 import type { IconName } from '../icons/registry';
 import type { RouteTo } from './route';
 
 /** One place in the phone's bottom bar. */
 export interface BottomBarItem {
   /** Unique within the bar; `select` carries it. */
-  key: string;
+  key: Key;
   /** The place's name under the icon, short: one word fits. */
   label: string;
   /** The place's icon. */

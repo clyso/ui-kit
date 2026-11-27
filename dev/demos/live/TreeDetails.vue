@@ -4,22 +4,20 @@
     CDescriptionItem,
     CDescriptionList,
     CTree,
-    type TreeKey,
+    type Key,
     type TreeNode,
   } from '../../../src';
   import { BUCKETS, BUCKET_OWNERS } from '../tree-data';
 
-  const selected = ref<TreeKey | null>(
-    'photos-frankfurt/2026/05/wedding-berg.tar',
-  );
-  const expanded = ref<TreeKey[]>([
+  const selected = ref<Key | null>('photos-frankfurt/2026/05/wedding-berg.tar');
+  const expanded = ref<Key[]>([
     'photos-frankfurt',
     'photos-frankfurt/2026/',
     'photos-frankfurt/2026/05/',
   ]);
 
   // The node picked last: `@select` hands it over whole.
-  const find = (nodes: TreeNode[], key: TreeKey | null): TreeNode | null => {
+  const find = (nodes: TreeNode[], key: Key | null): TreeNode | null => {
     for (const node of nodes) {
       if (node.key === key) {
         return node;
