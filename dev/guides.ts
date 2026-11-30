@@ -11,6 +11,7 @@ const ORDER = [
   'theming',
   'typography',
   'icons',
+  'api-conventions',
 ];
 
 const files = import.meta.glob<string>('../docs/*.md', {

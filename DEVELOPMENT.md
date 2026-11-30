@@ -8,6 +8,7 @@ The one document for working on this library.
 | the status notes | where each component stands, what is next, and what was decided on the way: look things up, no need to read it whole |
 | the design-system notes | what the kit added or wants changed in the design system |
 | the backlog notes | what is left, the audit's findings included |
+| `docs/api-conventions.md` | the naming dictionary: one name for one idea, each from a known library. `yarn lint` fails on a retired name (`lint:names`) and on a kit tag written with what its component does not take (`lint:usage`); a new prop takes its name from there |
 | `README.md` | the front page: what the package is, links to the guides |
 | `docs/*.md` | guides for the consumer, on what spans the whole kit: getting started, themes and density, icons. How one component behaves goes on its own playground page, not here. Also shown in the playground under Guides; a new guide is added to `ORDER` in `dev/guides.ts` |
 | `COMPONENTS.md` | generated from JSDoc by `yarn docs:components`. Never edited by hand |
@@ -130,7 +131,28 @@ spinner is a guess). Take the values from it, not the API.
 
 ---
 
-## 5. Pitfalls
+## 5. Naming
+
+`docs/api-conventions.md` is the dictionary: one idea, one name. A new prop,
+event or slot takes its name from there. Each name comes from a library
+people know, Element Plus first (it is Vue), then Naive UI, Vuetify, Ant
+Design; where they disagree, the name the kit already uses most wins:
+`show` (Naive), `showDelay` (PrimeVue), `percentage` (Element, Naive),
+`color` (Vuetify, Nuxt UI), `variant` (Nuxt UI), `status` (Ant), `type`
+(Element, Naive), `label` and `aria-label` (Element, Naive, Vuetify; HTML),
+`…Text` (Ant `okText`, Naive `positiveText`), `…Label` (Vuetify
+`closeLabel`), `items` (Ant), `options` and `data` (Element, Naive),
+`checkable` / `checkedKeys` / `expandedRowKeys` (Ant, Naive), `filterable`
+and `filterMethod` (Element), `search` (Vuetify, Naive), `showFilter` (after
+Ant `showSearch`), `emptyText` and `noMatchText` (Element), `description`
+(Element, Ant), `tag` (Element, Naive, Vuetify), `lineClamp` (Element,
+Naive), `Key` (Naive). `yarn lint` holds it: `lint:names` fails on a retired
+name in a component's API, `lint:usage` on a kit tag written with what its
+component does not take, in the playground, the guides and the usage notes.
+
+---
+
+## 6. Pitfalls
 
 Facts that cost time once and are not visible in the code.
 

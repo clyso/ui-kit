@@ -82,7 +82,9 @@ import '@clyso/ui-kit/styles.css';
   [building a page](https://clyso.github.io/ui-kit/guide/pages),
   [themes and density](https://clyso.github.io/ui-kit/guide/theming),
   [typography](https://clyso.github.io/ui-kit/guide/typography),
-  [icons](https://clyso.github.io/ui-kit/guide/icons).
+  [icons](https://clyso.github.io/ui-kit/guide/icons),
+  [API conventions](https://clyso.github.io/ui-kit/guide/api-conventions):
+  one name for one idea in every component.
 - **API reference**: `COMPONENTS.md` in the package, every prop, event, slot
   and icon name.
 
