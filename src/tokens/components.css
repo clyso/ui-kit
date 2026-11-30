@@ -1578,16 +1578,14 @@ body.color-scheme-dark,
   --btn-ghost-fg-hover: var(--primary);
   --btn-ghost-fg-active: var(--primary);
 
-  /* Dark tooltip: light, as the DS inverts it, but its bone mixed with
-     30% navy-600, a cool blue-grey of the dark theme instead of a white
-     flash; navy-900 text on it is about 9 : 1. */
-  --tooltip-bg: color-mix(
-    in srgb,
-    var(--clyso-bone) 70%,
-    var(--clyso-navy-600)
-  );
-  --tooltip-fg: var(--clyso-navy-900);
-  --tooltip-shadow: var(--shadow-md);
+  /* Dark tooltip (owner, 2026-11-30): the deep panel
+     colour with the theme's text, a lime edge at 45 % that the arrow
+     shares, the large shadow. */
+  --tooltip-bg: var(--clyso-deep);
+  --tooltip-fg: var(--fg-1);
+  --tooltip-frame: var(--bw-hair) solid
+    color-mix(in srgb, var(--clyso-lime) 45%, transparent);
+  --tooltip-shadow: var(--shadow-lg);
 
   --modal-scrim: var(--scrim);
   --modal-frame: var(--bw-hair) solid var(--card-border);
