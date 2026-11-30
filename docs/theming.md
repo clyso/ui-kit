@@ -105,3 +105,23 @@ The tokens you will reach for most:
 
 The full list is in `src/tokens/colors_and_type.css`, copied from the design
 system.
+
+## What the stylesheet sets on the page
+
+`@clyso/ui-kit/styles` carries the design system's base as well as the
+components, and it reaches past them:
+
+| What | On | |
+|---|---|---|
+| The font, its size and line height, the text colour, the ground | `html`, `body` | the design system's text and page |
+| The display font, weight and margin; the text font and margin | `h1`–`h5`; `p`; `code`, `kbd`, `pre` | |
+| The link colour, no underline | `a` | |
+| A thin scrollbar in the theme's colours | every element | the system's is 17 px wide on Windows |
+| Animations and transitions cut to an instant, under `prefers-reduced-motion: reduce` | every element, the app's own included | the design system asks it of every product |
+| Variables without a prefix: `--primary`, `--bg`, `--fg-1`, `--space-4`… | `:root` | the design system's own names |
+
+A rule of the app's own with more weight wins over all of them:
+`.article a { … }` over `a`. A movement that must go on for those who ask
+for less, as a spinner's does, sets its duration with `!important` in a
+`prefers-reduced-motion` block of its own, as `CSpinner` does. A variable
+of the app named as one of the design system's takes another name.
