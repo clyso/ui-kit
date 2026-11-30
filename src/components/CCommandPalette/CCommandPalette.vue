@@ -23,7 +23,7 @@
     placeholder?: string;
 
     /** Whether a row matches what was typed. Left out, the label and the description are searched. */
-    filterMethod?: (option: SelectOption, query: string) => boolean;
+    filterMethod?: (option: SelectOption, search: string) => boolean;
 
     /**
      * ⌘K or Ctrl+K opens and closes it from anywhere on the page. Off
@@ -79,7 +79,7 @@
   const bound = useBound();
 
   /** What is typed; it starts empty each time the palette opens. */
-  const query = defineModel<string>('search', { default: '' });
+  const search = defineModel<string>('search', { default: '' });
 
   const emit = defineEmits<{
     /** A row was chosen; the palette has closed. */
@@ -113,7 +113,7 @@
     show,
     async (isOpen) => {
       if (isOpen) {
-        query.value = '';
+        search.value = '';
         await nextTick();
         showModalOnTop(dialog.value);
         scroll.lock();
@@ -223,10 +223,10 @@
                 }
               : {}
           "
-          v-model:query="query"
+          v-model:search="search"
           :options="options"
           :placeholder="placeholder"
-          :filter="filterMethod"
+          :filter-method="filterMethod"
           :show-count="showCount"
           :size="size"
           :recent="recent"
@@ -256,7 +256,7 @@
           >
             <slot
               name="empty"
-              :search="state.query"
+              :search="state.search"
             ></slot>
           </template>
         </SearchList>

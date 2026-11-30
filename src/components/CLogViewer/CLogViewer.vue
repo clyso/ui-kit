@@ -662,13 +662,13 @@
           <span class="c-log__source"
             ><MatchText
               :text="row.line.source ?? ''"
-              :query="query"
+              :search="query"
               all
           /></span>
           <span class="c-log__message"
             ><MatchText
               :text="row.line.message"
-              :query="query"
+              :search="query"
               all
           /></span>
         </div>

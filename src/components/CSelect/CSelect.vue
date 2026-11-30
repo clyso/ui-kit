@@ -1081,7 +1081,7 @@
               <span class="c-select__label"
                 ><MatchText
                   :text="option.label"
-                  :query="query"
+                  :search="query"
               /></span>
               <span
                 v-if="option.description"
@@ -1124,7 +1124,7 @@
             <span class="c-select__label"
               ><MatchText
                 :text="entry.label"
-                :query="query"
+                :search="query"
             /></span>
             <span
               v-if="entry.description"

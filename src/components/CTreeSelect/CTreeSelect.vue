@@ -1371,7 +1371,7 @@
         <template #label="{ node }">
           <MatchText
             :text="node.label"
-            :query="filterText"
+            :search="filterText"
           />
         </template>
 

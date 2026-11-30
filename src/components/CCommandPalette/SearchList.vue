@@ -21,9 +21,9 @@
     /**
      * Whether a row matches what was typed. Left out, the label and the
      * description are searched, ignoring case. Return `true` always for a
-     * list the app narrows itself, through `v-model:query`.
+     * list the app narrows itself, through `v-model:search`.
      */
-    filter?: (option: SelectOption, query: string) => boolean;
+    filterMethod?: (option: SelectOption, search: string) => boolean;
 
     /** The tallest the rows get before they scroll, in pixels. */
     maxHeight?: number;
@@ -59,7 +59,7 @@
 
   const props = withDefaults(defineProps<Props>(), {
     placeholder: 'Search',
-    filter: undefined,
+    filterMethod: undefined,
     maxHeight: 320,
     autofocus: false,
     showCount: false,
@@ -79,7 +79,7 @@
   const ticks = useBound();
 
   /** What is typed. Bind it to search on the server. */
-  const query = defineModel<string>('query', { default: '' });
+  const search = defineModel<string>('search', { default: '' });
 
   const emit = defineEmits<{
     /** A row was chosen, by click or Enter. Not emitted for a disabled one. */
@@ -96,7 +96,7 @@
       active: boolean;
     }) => unknown;
     /** Shown when nothing matches. */
-    empty?: (props: { query: string }) => unknown;
+    empty?: (props: { search: string }) => unknown;
   }>();
 
   const listId = useId();
@@ -109,10 +109,10 @@
   });
 
   function matches(option: SelectOption): boolean {
-    const typed = query.value.trim().toLowerCase();
+    const typed = search.value.trim().toLowerCase();
 
-    if (props.filter) {
-      return props.filter(option, query.value.trim());
+    if (props.filterMethod) {
+      return props.filterMethod(option, search.value.trim());
     }
 
     return (
@@ -138,7 +138,7 @@
     recent?: boolean;
   }
 
-  const typing = computed(() => query.value.trim() !== '');
+  const typing = computed(() => search.value.trim() !== '');
 
   // Every option that matches, in order, before any cut. Options outside
   // a group that follow one another make one section, not one each.
@@ -221,7 +221,7 @@
   // The value under the cursor, so new options can find it again.
   let activeValue: SelectValue | undefined;
 
-  // Whether the user moved the cursor since the query last changed. Only
+  // Whether the user moved the cursor since the search last changed. Only
   // then is it kept on its row when the options change: results that
   // arrive for what was typed put it on their first match.
   let moved = false;
@@ -269,7 +269,7 @@
   // The tick's row when nothing is typed, the first match when something is.
   function resetCursor(): void {
     const ticked =
-      query.value.trim() === ''
+      search.value.trim() === ''
         ? enabled.value.find((row) => row.option.value === model.value)
         : undefined;
 
@@ -279,7 +279,7 @@
 
   // Typing moves the cursor to the first match. New options (a refresh)
   // keep it on the same value while that is still there.
-  watch([rows, query], ([, typed], [, before]) => {
+  watch([rows, search], ([, typed], [, before]) => {
     if (typed !== before) {
       moved = false;
     }
@@ -387,7 +387,7 @@
       />
       <input
         ref="input"
-        v-model="query"
+        v-model="search"
         class="c-search-list__input"
         type="text"
         role="combobox"
@@ -472,7 +472,7 @@
             <span class="c-search-list__label"
               ><MatchText
                 :text="row.option.label"
-                :query="query"
+                :search="search"
             /></span>
             <span
               v-if="row.option.description"
@@ -511,15 +511,15 @@
       >
         <slot
           name="empty"
-          :query="query"
+          :search="search"
         >
           <CResult
             size="xs"
             icon="search"
             :title="
-              query.trim() === ''
+              search.trim() === ''
                 ? 'Nothing here yet'
-                : `Nothing matches “${query.trim()}”`
+                : `Nothing matches “${search.trim()}”`
             "
           />
         </slot>

@@ -52,7 +52,7 @@ describe('CSearchList', () => {
 
     expect(labels(wrapper)).toEqual(['BackupStockholm']);
     expect(wrapper.findAll('[role="group"]')).toHaveLength(1);
-    expect(wrapper.emitted('update:query')?.at(-1)).toEqual(['stock']);
+    expect(wrapper.emitted('update:search')?.at(-1)).toEqual(['stock']);
   });
 
   it('walks the enabled rows with the arrows and picks with Enter', async () => {
@@ -81,7 +81,7 @@ describe('CSearchList', () => {
     const wrapper = mount(CSearchList, {
       props: {
         options: CLUSTERS,
-        filter: (option, query) => option.label.startsWith(query),
+        filterMethod: (option, search) => option.label.startsWith(search),
       },
     });
 
@@ -153,7 +153,7 @@ describe('CSearchList', () => {
     const wrapper = mount(CSearchList, {
       props: {
         options: [alpha, { value: 'beta', label: 'Beta' }, gamma],
-        filter: () => true,
+        filterMethod: () => true,
       },
     });
 

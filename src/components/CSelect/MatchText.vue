@@ -8,13 +8,13 @@
     /** The label. */
     text: string;
     /** What was typed; nothing is marked while it is empty. */
-    query: string;
+    search: string;
     /** Every match marked, not the first only: a log line. */
     all?: boolean;
   }>();
 
   const pieces = computed(() => {
-    const typed = props.query.trim().toLowerCase();
+    const typed = props.search.trim().toLowerCase();
     const out: { text: string; match: boolean }[] = [];
 
     if (!typed) {
