@@ -906,8 +906,8 @@
               :aria-sort="ariaSort(column)"
             >
               <!-- The heading is not inside the button, so what it holds can
-                   be pressed itself (a help tip); the button is named by it
-                   and covers it, so a click anywhere on it sorts. -->
+                   be pressed itself (a help tip); the button covers it, so a
+                   click anywhere on it sorts. -->
               <span
                 v-if="column.sortable"
                 class="c-data-table__sort"
@@ -921,10 +921,15 @@
                     >{{ column.label }}</slot
                   ></span
                 >
+                <!-- Named by the column's label: a help tip in the heading
+                     would add its own name to the heading's text. -->
                 <button
                   type="button"
                   class="c-data-table__sort-button"
-                  :aria-labelledby="`${tableId}-head-${column.key}`"
+                  :aria-label="column.label || undefined"
+                  :aria-labelledby="
+                    column.label ? undefined : `${tableId}-head-${column.key}`
+                  "
                   @click="toggleSort(column)"
                 >
                   <CIcon

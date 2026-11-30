@@ -84,9 +84,9 @@ describe('CDataTable', () => {
     });
     const head = wrapper.findAll('th')[1]!;
     const sort = head.get('.c-data-table__sort-button');
-    const label = head.get(`#${sort.attributes('aria-labelledby')}`);
 
-    expect(label.text()).toBe('Size');
+    // The column's label: the help button's name stays out of it.
+    expect(sort.attributes('aria-label')).toBe('Size');
     expect(sort.find('[aria-label="Help"]').exists()).toBe(false);
     expect(head.find('button[aria-label="Help"]').exists()).toBe(true);
   });

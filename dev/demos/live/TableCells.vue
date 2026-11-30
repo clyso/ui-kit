@@ -1,11 +1,19 @@
 <script setup lang="ts">
-  import { CDataTable, CTag, type TableColumn } from '../../../src';
+  import { CDataTable, CHelpTip, CTag, type TableColumn } from '../../../src';
   import { BUCKETS, STATUS_TAGS, type Bucket } from '../table-data';
 
   const columns: TableColumn<Bucket>[] = [
     { key: 'name', label: 'Bucket' },
     { key: 'status', label: 'Status' },
     { key: 'cluster', label: 'Cluster' },
+    {
+      key: 'objects',
+      label: 'Objects',
+      type: 'number',
+      align: 'right',
+      sortable: true,
+      format: (value) => Number(value).toLocaleString('en'),
+    },
   ];
 </script>
 
@@ -35,6 +43,13 @@
     </template>
 
     <template #head-cluster> Cluster · city </template>
+
+    <!-- A help tip in a sortable heading: pressed on its own, and the sort
+         button is still named Objects. -->
+    <template #head-objects>
+      Objects
+      <CHelpTip content="Counted once a day, at 02:00 UTC." />
+    </template>
   </CDataTable>
 </template>
 

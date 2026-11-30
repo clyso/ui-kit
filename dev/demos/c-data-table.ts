@@ -81,7 +81,7 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Cells and headings with markup',
       description:
-        'A slot named after a column draws its cells: `#cell-name` sets the name in bold, `#cell-status` a tag, `#cell-cluster` two values in one cell. `#head-cluster` writes that column’s heading. A slot gets `row`, typed from the rows.',
+        'A slot named after a column draws its cells: `#cell-name` sets the name in bold, `#cell-status` a tag, `#cell-cluster` two values in one cell. `#head-cluster` writes that column’s heading; `#head-objects` puts a `CHelpTip` in a sortable heading, pressed on its own, the sort button still named by the column’s `label`. A slot gets `row`, typed from the rows.',
       ...live(TableCells, tableCellsSource),
     },
     {

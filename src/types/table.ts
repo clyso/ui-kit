@@ -6,7 +6,10 @@ export interface TableColumn<Row = Record<string, unknown>> {
    */
   key: string;
 
-  /** The heading. */
+  /**
+   * The heading, and the name of a sortable column's sort button, whatever
+   * `#head-<key>` draws beside it (a help tip's own name stays out of it).
+   */
   label?: string;
 
   /** A fixed width: pixels or a CSS length. */
