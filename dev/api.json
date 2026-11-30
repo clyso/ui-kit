@@ -1704,7 +1704,7 @@
       },
       {
         "name": "filterMethod",
-        "type": "((option: SelectOption, query: string) => boolean)",
+        "type": "((option: SelectOption, search: string) => boolean)",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -2207,7 +2207,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Where a row leads: the row opens it on a click or Enter, and in a new tab on a middle or ⌘/Ctrl click. A row with nowhere to go is not clickable."
+        "description": "Where a row leads. The lead column's text (the first column with a heading, which the column picker never hides) is the row's link: Enter, a right click, a middle or ⌘/Ctrl click open it as on any link; a click anywhere on the row opens it too. Its `#cell-<key>` slot holds nothing to press. A row with nowhere to go is not clickable."
       },
       {
         "name": "clickable",
@@ -2215,7 +2215,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page."
+        "description": "Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page. The lead column's text is the row's button, the way in for the keyboard and a screen reader; its `#cell-<key>` slot holds nothing to press."
       },
       {
         "name": "loading",
@@ -3134,6 +3134,14 @@
         "default": "false",
         "required": false,
         "description": "The values are on their way: a skeleton for each, the labels shown."
+      },
+      {
+        "name": "noValueLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"No value\"",
+        "required": false,
+        "description": "What a screen reader says for a value left empty, shown as a dash."
       }
     ],
     "events": [],
@@ -5414,7 +5422,7 @@
       {
         "name": "empty",
         "props": null,
-        "description": "In place of the empty text while there are no rows."
+        "description": "In place of the dash a read-only field shows while it has no rows."
       }
     ],
     "types": [
@@ -5460,10 +5468,10 @@
             "description": "The button that adds a row."
           },
           {
-            "name": "empty",
+            "name": "noValue",
             "type": "string",
             "required": true,
-            "description": "Shown in place of the rows while there are none."
+            "description": "What a screen reader says for the dash an empty read-only field shows."
           },
           {
             "name": "keyName",
@@ -7681,7 +7689,7 @@
         ],
         "default": "\"neutral\"",
         "required": false,
-        "description": "The outcome once the work ends; the bar takes its colour."
+        "description": "The outcome once the work ends: the bar takes its colour, its icon stands before the percentage (as in Ant and Element), and a screen reader hears its word (`colorLabels`). A bar with no head (`flush`, no label) has no room for the icon: the text around it says how it ended."
       },
       {
         "name": "size",
@@ -7726,6 +7734,14 @@
         "default": "true",
         "required": false,
         "description": "The percentage over the bar on the right (\"48%\"). Off for a bar on an edge (`flush`), which has no room for it; `#info` takes its place."
+      },
+      {
+        "name": "colorLabels",
+        "type": "Partial<Record<\"success\" | \"warning\" | \"error\", string>>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "What a screen reader hears for each outcome, after the percentage."
       }
     ],
     "events": [],
@@ -8241,6 +8257,14 @@
         "default": "\"Remove\"",
         "required": false,
         "description": "Accessible name of a token's remove button, before the token's label."
+      },
+      {
+        "name": "removedLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Removed\"",
+        "required": false,
+        "description": "What a screen reader hears when a token is taken out, before its label: \"Removed Lisbon\"."
       },
       {
         "name": "modelValue",
@@ -9868,6 +9892,14 @@
         "description": "Accessible name of a tag's remove button, before the tag."
       },
       {
+        "name": "removedLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Removed\"",
+        "required": false,
+        "description": "What a screen reader hears when a tag is taken out, before it: \"Removed staging\"."
+      },
+      {
         "name": "clearLabel",
         "type": "string",
         "values": null,
@@ -9976,7 +10008,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Tab at the prompt: the whole commands that could finish what is typed before the caret (\"ceph osd t\" → `['ceph osd tree', 'ceph osd tier']`). One fills the line; several are listed under it."
+        "description": "Tab at the prompt: the whole commands that could finish what is typed before the caret (\"ceph osd t\" → `['ceph osd tree', 'ceph osd tier']`). One fills the line; several are listed under it. Tab no longer leaves the terminal then: Esc, then Tab, does, and says so."
       },
       {
         "name": "connection",
@@ -9984,7 +10016,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "A live shell on a server: every key goes to it and it prints all the output, its prompt and the echo of the keys included. Takes the place of `interactive`, `run` and `lines`."
+        "description": "A live shell on a server: every key goes to it and it prints all the output, its prompt and the echo of the keys included. Takes the place of `interactive`, `run` and `lines`. Tab goes to the shell: Esc, then Tab, leaves the terminal, and says so."
       },
       {
         "name": "rows",
@@ -10189,6 +10221,12 @@
             "type": "string",
             "required": true,
             "description": "Back to the newest output, shown once the user scrolled up."
+          },
+          {
+            "name": "leave",
+            "type": "string",
+            "required": true,
+            "description": "How to leave a terminal that keeps Tab (a shell, completion): read out with its input, and shown as keys while the keyboard is in it."
           }
         ],
         "alias": null
@@ -11150,6 +11188,14 @@
         "default": "\"Remove\"",
         "required": false,
         "description": "Accessible name of a token's remove button, before the token's label."
+      },
+      {
+        "name": "removedLabel",
+        "type": "string",
+        "values": null,
+        "default": "\"Removed\"",
+        "required": false,
+        "description": "What a screen reader hears when a token is taken out, before its label: \"Removed Lisbon\"."
       },
       {
         "name": "loadingText",

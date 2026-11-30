@@ -344,7 +344,7 @@ Types: [`TableColumn`](#tablecolumn)
 |---|---|---|---|---|
 | `options` | `SelectEntry[]` | — | yes | What can be found: a select's options, groups and all ("Recent", "All clusters"). |
 | `placeholder` | `string` | `"Search"` | no | The search field's placeholder; it also names the field and the dialog. |
-| `filterMethod` | `((option: SelectOption, query: string) => boolean)` | `undefined` | no | Whether a row matches what was typed. Left out, the label and the description are searched. |
+| `filterMethod` | `((option: SelectOption, search: string) => boolean)` | `undefined` | no | Whether a row matches what was typed. Left out, the label and the description are searched. |
 | `hotkey` | `boolean` | `true` | no | ⌘K or Ctrl+K opens and closes it from anywhere on the page. Off where the app binds its own key. |
 | `showCount` | `boolean` | `true` | no | How many rows match, of all, at the field's end. On by default: the palette is for long lists. |
 | `size` | `"md" \| "sm"` | `"md"` | no | `md` rows for pages and commands, with their icons; `sm` for a long list of things (clusters, buckets). Every row takes it, the recent ones too. |
@@ -425,8 +425,8 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 | `columns` | `TableColumn<Row>[]` | — | yes | What the table shows and how; cells and headings with markup go in `#cell-<key>` and `#head-<key>`. |
 | `data` | `Row[]` | — | yes | The rows, in the order given; a sortable column orders them when clicked. |
 | `rowKey` | `keyof Row \| ((row: Row) => string \| number)` | — | yes | A row's unique id: a field of the row, or a function of it. |
-| `rowTo` | `((row: Row) => RouteTo \| undefined)` | `undefined` | no | Where a row leads: the row opens it on a click or Enter, and in a new tab on a middle or ⌘/Ctrl click. A row with nowhere to go is not clickable. |
-| `clickable` | `boolean` | `false` | no | Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page. |
+| `rowTo` | `((row: Row) => RouteTo \| undefined)` | `undefined` | no | Where a row leads. The lead column's text (the first column with a heading, which the column picker never hides) is the row's link: Enter, a right click, a middle or ⌘/Ctrl click open it as on any link; a click anywhere on the row opens it too. Its `#cell-<key>` slot holds nothing to press. A row with nowhere to go is not clickable. |
+| `clickable` | `boolean` | `false` | no | Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page. The lead column's text is the row's button, the way in for the keyboard and a screen reader; its `#cell-<key>` slot holds nothing to press. |
 | `loading` | `boolean` | `false` | no | Waiting for rows. With none yet, skeleton rows stand under the header. With rows (a refresh, a new sort or filter from the server), they stay in place, dimmed and out of reach, with a spinner over the body (as `CLoading`: after 200 ms, held at least 300 ms); the header stays live. |
 | `skeletonRows` | `number` | `5` | no | How many skeleton rows a first load shows. |
 | `hasMore` | `boolean` | `false` | no | More rows wait past the last one: scrolled near the end, the table emits `load-more`. Sort on the server (`manual-sort`), or a sort orders only the rows read so far. |
@@ -550,6 +550,7 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | The space between pairs: `sm` in a side panel, `lg` on a page with room. |
 | `title` | `string` | `undefined` | no | A heading over the list: the section it is ("Details"). |
 | `loading` | `boolean` | `false` | no | The values are on their way: a skeleton for each, the labels shown. |
+| `noValueLabel` | `string` | `"No value"` | no | What a screen reader says for a value left empty, shown as a dash. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -1031,7 +1032,7 @@ Types: [`IconName`](#iconname)
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | — | In place of the empty text while there are no rows. |
+| `empty` | — | In place of the dash a read-only field shows while it has no rows. |
 
 | Exposed | Type | Description |
 |---|---|---|
@@ -1358,12 +1359,13 @@ Types: [`PopoverTrigger`](#popovertrigger)
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `percentage` | `number` | `undefined` | no | How far along, 0 to 100. Left out, the total is not known: a sliver runs along the track, and a screen reader hears "busy", not zero. |
-| `color` | `"neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | The outcome once the work ends; the bar takes its colour. |
+| `color` | `"neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | The outcome once the work ends: the bar takes its colour, its icon stands before the percentage (as in Ant and Element), and a screen reader hears its word (`colorLabels`). A bar with no head (`flush`, no label) has no room for the icon: the text around it says how it ended. |
 | `size` | `"md" \| "xs" \| "lg"` | `"md"` | no | `xs` (2 px) on the edge of a row, a card or a toast; `lg` (8 px) for a page's main operation. |
 | `processing` | `boolean` | `false` | no | Still moving at this value: a sheen runs over the filled part, so a stalled bar looks stalled. |
 | `flush` | `boolean` | `false` | no | Square ends, for a bar laid on an edge. |
 | `label` | `string` | `undefined` | no | What is in progress, over the bar on the left; also the bar's accessible name. |
 | `showPercentage` | `boolean` | `true` | no | The percentage over the bar on the right ("48%"). Off for a bar on an edge (`flush`), which has no room for it; `#info` takes its place. |
+| `colorLabels` | `Partial<Record<"success" \| "warning" \| "error", string>>` | `{}` | no | What a screen reader hears for each outcome, after the percentage. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -1467,6 +1469,7 @@ Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 | `ariaLabel` | `string` | `undefined` | no | Accessible name for a select with no visible label: a filter in a toolbar. Inside a `CField`, its label names the select. |
 | `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
 | `removeLabel` | `string` | `"Remove"` | no | Accessible name of a token's remove button, before the token's label. |
+| `removedLabel` | `string` | `"Removed"` | no | What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". |
 | `modelValue` | `SelectValue \| SelectValue[] \| null` | — | no | The picked value or `null`; with `multiple`, an array of them. |
 
 | Event | Payload | Description |
@@ -1735,6 +1738,7 @@ Types: [`IconName`](#iconname)
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a tag input outside a `CField`. Inside one, the field's `error` does this. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name for a tag input with no visible label. Inside a `CField`, its label names it. |
 | `removeLabel` | `string` | `"Remove"` | no | Accessible name of a tag's remove button, before the tag. |
+| `removedLabel` | `string` | `"Removed"` | no | What a screen reader hears when a tag is taken out, before it: "Removed staging". |
 | `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
 | `modelValue` | `string[]` | `[]` | no | The tags, in the order they were added. |
 | `error` | `string` | `""` | no | Why the typed text was not let in, or `''`. Bind it to the `CField`'s `error`, so the message stands where every other control's does. |
@@ -1764,8 +1768,8 @@ Types: [`IconName`](#iconname)
 | `prompt` | `string` | `"$"` | no | The prompt before a command. |
 | `interactive` | `boolean` | `false` | no | The user types at a prompt: Enter runs the command through `run`, ↑ and ↓ go through the commands run before, Ctrl+C stops the running one, Ctrl+L clears the screen, Tab completes through `complete`. |
 | `run` | `TerminalRunHandler` | `undefined` | no | Runs a command typed at the prompt (with `interactive`). Return its output — a string or lines — or a promise of it; while the promise is pending the prompt waits. `context.write` prints output as it arrives; `context.signal` is aborted by Ctrl+C. |
-| `complete` | `((input: string) => string[])` | `undefined` | no | Tab at the prompt: the whole commands that could finish what is typed before the caret ("ceph osd t" → `['ceph osd tree', 'ceph osd tier']`). One fills the line; several are listed under it. |
-| `connection` | `TerminalConnection` | `undefined` | no | A live shell on a server: every key goes to it and it prints all the output, its prompt and the echo of the keys included. Takes the place of `interactive`, `run` and `lines`. |
+| `complete` | `((input: string) => string[])` | `undefined` | no | Tab at the prompt: the whole commands that could finish what is typed before the caret ("ceph osd t" → `['ceph osd tree', 'ceph osd tier']`). One fills the line; several are listed under it. Tab no longer leaves the terminal then: Esc, then Tab, does, and says so. |
+| `connection` | `TerminalConnection` | `undefined` | no | A live shell on a server: every key goes to it and it prints all the output, its prompt and the echo of the keys included. Takes the place of `interactive`, `run` and `lines`. Tab goes to the shell: Esc, then Tab, leaves the terminal, and says so. |
 | `rows` | `number` | `undefined` | no | A fixed height in lines. Left out, the terminal grows with its output up to `maxRows`, then scrolls; with a `connection`, it is `maxRows`. |
 | `maxRows` | `number` | `20` | no | The tallest it grows, in lines, before the output scrolls. |
 | `ariaLabel` | `string` | `"Terminal"` | no | Accessible name of the terminal when there is no `title`. |
@@ -1964,6 +1968,7 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 | `ariaLabel` | `string` | `undefined` | no | Accessible name for a select with no visible label: a filter in a toolbar. Inside a `CField`, its label names the select and the tree. |
 | `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
 | `removeLabel` | `string` | `"Remove"` | no | Accessible name of a token's remove button, before the token's label. |
+| `removedLabel` | `string` | `"Removed"` | no | What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". |
 | `loadingText` | `string` | `"Loading"` | no | Shown beside the spinner while the tree or a folder's children load; read out too. |
 | `modelValue` | `Key \| Key[] \| null` | — | no | The picked node's key or `null`; with `multiple`, an array of keys. |
 
@@ -2427,7 +2432,7 @@ The words a key–value input shows or reads out, for translation.
 | `key` | `string` | yes | The heading over the keys, and the start of each key's accessible name. |
 | `value` | `string` | yes | The heading over the values, and the start of each value's accessible name. |
 | `add` | `string` | yes | The button that adds a row. |
-| `empty` | `string` | yes | Shown in place of the rows while there are none. |
+| `noValue` | `string` | yes | What a screen reader says for the dash an empty read-only field shows. |
 | `keyName` | `(index: number) => string` | yes | Accessible name of a row's key input: "Key 2". |
 | `valueName` | `(index: number) => string` | yes | Accessible name of a row's value input: "Value 2". |
 | `remove` | `(key: string, index: number) => string` | yes | Accessible name of a row's remove button, by its key (or its number). |
@@ -2811,6 +2816,7 @@ The words a terminal's tools say, for translation.
 | `download` | `string` | yes | Saves the output as a file. |
 | `clear` | `string` | yes | Clears the screen. |
 | `latest` | `string` | yes | Back to the newest output, shown once the user scrolled up. |
+| `leave` | `string` | yes | How to leave a terminal that keeps Tab (a shell, completion): read out with its input, and shown as keys while the keyboard is in it. |
 
 ### `TerminalLine`
 
