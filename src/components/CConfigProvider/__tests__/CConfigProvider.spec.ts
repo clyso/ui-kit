@@ -89,6 +89,24 @@ describe('CConfigProvider', () => {
     expect(root.classList.contains('surface-light')).toBe(false);
   });
 
+  it('takes over the theme class a boot script put on the page', () => {
+    const root = document.documentElement;
+
+    // themeScript ran before the app, with a dark system.
+    root.dataset.theme = 'dark';
+    root.classList.add('surface-dark');
+    const wrapper = mount(CConfigProvider, { props: { theme: 'light' } });
+
+    expect(root.classList.contains('surface-light')).toBe(true);
+    expect(root.classList.contains('surface-dark')).toBe(false);
+
+    wrapper.unmount();
+
+    expect(root.classList.contains('surface-dark')).toBe(true);
+    root.classList.remove('surface-dark');
+    delete root.dataset.theme;
+  });
+
   it('opens what floats out of a scoped subtree inside it', async () => {
     const wrapper = mount(CConfigProvider, {
       props: { target: 'self', theme: 'dark' },

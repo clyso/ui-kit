@@ -14,3 +14,4 @@ export { shortcutsInEnglish } from '../components/CShortcutOverlay/labels';
 export { copyText } from './clipboard';
 export { relativeTime, utcStamp } from './time';
 export { initialsOf } from './initials';
+export { themeScript } from './themeScript';

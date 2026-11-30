@@ -10,7 +10,7 @@
     type Ref,
   } from 'vue';
   import { provideOverlayLayer } from '../../composables/useOverlayLayer';
-  import type { Density, Theme } from '../../types/theme';
+  import { THEMES, type Density, type Theme } from '../../types/theme';
   import {
     THEME_INJECTION_KEY,
     useGlobalThemeRef,
@@ -112,9 +112,13 @@
       }
     };
 
-    const removeAppliedClass = () => {
-      if (appliedClass && !before.classes.has(appliedClass)) {
-        root.classList.remove(appliedClass);
+    // One theme's class at a time on the page: the one a boot script put
+    // there before the app ran (themeScript) goes when the theme changes.
+    const SURFACES = THEMES.map((theme) => `surface-${theme}`);
+
+    const restoreClasses = () => {
+      for (const name of SURFACES) {
+        root.classList.toggle(name, before.classes.has(name));
       }
     };
 
@@ -124,7 +128,7 @@
       if (scoped) {
         restoreAttribute('theme', before.theme);
         restoreAttribute('density', before.density);
-        removeAppliedClass();
+        restoreClasses();
         appliedClass = undefined;
       }
     });
@@ -138,9 +142,11 @@
       root.dataset.density = effectiveDensity.value;
 
       if (appliedClass !== themeClass.value) {
-        removeAppliedClass();
         appliedClass = themeClass.value;
-        root.classList.add(appliedClass);
+
+        for (const name of SURFACES) {
+          root.classList.toggle(name, name === appliedClass);
+        }
       }
     });
 
@@ -151,7 +157,7 @@
 
       restoreAttribute('theme', before.theme);
       restoreAttribute('density', before.density);
-      removeAppliedClass();
+      restoreClasses();
     });
   }
 

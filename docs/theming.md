@@ -21,6 +21,38 @@ setDensity('compact');
 `theme` and `density` are read-only. Writing to them would skip the stored
 choice and fight a scoped provider, so use the setters.
 
+## No light flash on load
+
+The theme is set when the app starts, so on a page with a dark system, or a
+stored dark choice, the light theme shows for a moment first. `themeScript()`
+returns a small script that sets the theme and the density on `<html>` before
+the app runs, the same way the kit will: it reads the same stored choice and
+follows the system without one. Put it at the top of the page's `<head>`; with
+Vite:
+
+```ts
+// vite.config.ts
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+import { themeScript } from '@clyso/ui-kit/theme-script';
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    {
+      name: 'theme-script',
+      transformIndexHtml: () => [
+        { tag: 'script', children: themeScript(), injectTo: 'head-prepend' },
+      ],
+    },
+  ],
+});
+```
+
+Take it from the package rather than copying its text: it stays in step with
+the kit's storage keys and themes. A Content Security Policy that forbids
+inline scripts needs its hash or a nonce.
+
 ## Part of a page in another theme
 
 A dark panel on a light page, or a widget embedded where you may not touch

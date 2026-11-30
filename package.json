@@ -39,6 +39,10 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/es/index.js"
     },
+    "./theme-script": {
+      "types": "./dist/types/helpers/themeScript.d.ts",
+      "import": "./dist/es/helpers/themeScript.js"
+    },
     "./styles": "./dist/styles/index.css",
     "./styles.css": "./dist/styles/index.css",
     "./package.json": "./package.json"

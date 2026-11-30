@@ -5,6 +5,7 @@ import path from 'node:path';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
 import { dropTtfFacesPlugin } from './scripts/drop-ttf-faces.mjs';
 import pkg from './package.json' with { type: 'json' };
+import { themeScript } from './src/helpers/themeScript';
 
 // `vite build --mode playground` builds the docs site (index.html, dev/) for
 // hosting, under PLAYGROUND_BASE (`/ui-kit/` on GitHub Pages); any other build
@@ -48,6 +49,14 @@ export default defineConfig(({ command, mode }) => ({
         },
   plugins: [
     vue(),
+    // The playground's page gets the theme before the app runs, as an app's
+    // would (docs/theming.md); the library's build has no page.
+    {
+      name: 'theme-script',
+      transformIndexHtml: () => [
+        { tag: 'script', children: themeScript(), injectTo: 'head-prepend' },
+      ],
+    },
     ...(command === 'serve' ? [vueDevTools()] : []),
     ...(mode === 'playground' ? [] : [libInjectCss()]),
   ],
