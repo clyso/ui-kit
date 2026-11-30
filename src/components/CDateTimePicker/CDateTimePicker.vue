@@ -1850,6 +1850,7 @@
         :aria-describedby="
           joinIds(fieldDescribedBy, $attrs['aria-describedby'])
         "
+        role="combobox"
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
         :aria-controls="isOpen ? panelId : undefined"
@@ -1903,6 +1904,7 @@
         "
         :aria-invalid="isInvalid || undefined"
         :aria-describedby="fieldDescribedBy"
+        role="combobox"
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
         :aria-controls="isOpen ? panelId : undefined"
@@ -1964,6 +1966,7 @@
       :clearable="clearable && !inputReadOnly"
       :readonly="inputReadOnly || isReadonly"
       autocomplete="off"
+      role="combobox"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? panelId : undefined"

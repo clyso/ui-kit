@@ -93,4 +93,32 @@ describe('CProgress', () => {
     ).toBe('412 / 847 GiB');
     expect(mount(CProgress).find('.c-progress__info').exists()).toBe(false);
   });
+
+  it('shows and says the outcome, not by colour alone', () => {
+    const failed = mount(CProgress, {
+      props: { label: 'Backup', percentage: 48, color: 'error' },
+    });
+
+    expect(failed.find('.c-progress__outcome').exists()).toBe(true);
+    expect(
+      failed.get('[role="progressbar"]').attributes('aria-valuetext'),
+    ).toBe('48%, Failed');
+
+    const own = mount(CProgress, {
+      props: {
+        percentage: 100,
+        color: 'success',
+        colorLabels: { success: 'Complete' },
+      },
+    });
+
+    expect(own.get('[role="progressbar"]').attributes('aria-valuetext')).toBe(
+      '100%, Complete',
+    );
+    expect(
+      mount(CProgress, { props: { percentage: 30 } })
+        .get('[role="progressbar"]')
+        .attributes('aria-valuetext'),
+    ).toBeUndefined();
+  });
 });

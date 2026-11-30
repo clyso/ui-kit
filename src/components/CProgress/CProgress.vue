@@ -2,6 +2,8 @@
   import { computed, useId, useSlots, type StyleValue } from 'vue';
   import { controlAttrs } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
+  import { STATUS_ICONS } from '../../helpers/statusIcons';
+  import CIcon from '../CIcon/CIcon.vue';
 
   // A class and a style go to the block a layout places; the rest — an
   // `aria-label` for a bar with no visible label, `aria-hidden`, a test
@@ -15,7 +17,13 @@
      */
     percentage?: number;
 
-    /** The outcome once the work ends; the bar takes its colour. */
+    /**
+     * The outcome once the work ends: the bar takes its colour, its icon
+     * stands before the percentage (as in Ant and Element), and a screen
+     * reader hears its word (`colorLabels`). A bar with no head (`flush`,
+     * no label) has no room for the icon: the text around it says how it
+     * ended.
+     */
     color?: 'neutral' | 'success' | 'warning' | 'error';
 
     /** `xs` (2 px) on the edge of a row, a card or a toast; `lg` (8 px) for a page's main operation. */
@@ -35,6 +43,9 @@
      * edge (`flush`), which has no room for it; `#info` takes its place.
      */
     showPercentage?: boolean;
+
+    /** What a screen reader hears for each outcome, after the percentage. */
+    colorLabels?: Partial<Record<'success' | 'warning' | 'error', string>>;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -45,6 +56,7 @@
     flush: false,
     label: undefined,
     showPercentage: true,
+    colorLabels: () => ({}),
   });
 
   defineSlots<{
@@ -78,6 +90,18 @@
   // What a screen reader hears: a whole percent.
   const value = computed(() => Math.round(fill.value));
 
+  const OUTCOMES = { success: 'Done', warning: 'Warning', error: 'Failed' };
+
+  // The outcome, seen as an icon and heard as a word: not by colour alone.
+  const outcome = computed(() =>
+    props.color === 'neutral'
+      ? undefined
+      : {
+          icon: STATUS_ICONS[props.color],
+          word: props.colorLabels[props.color] ?? OUTCOMES[props.color],
+        },
+  );
+
   // The percentage over the bar, unless `#info` says more or the bar lies
   // on an edge.
   const percentShown = computed(
@@ -102,16 +126,27 @@
         >{{ label }}</span
       >
       <span
-        v-if="has('info')"
-        class="c-progress__info"
-        ><slot name="info"></slot
-      ></span>
-      <span
-        v-else-if="percentShown"
-        class="c-progress__info"
-        aria-hidden="true"
-        >{{ value }}%</span
+        v-if="outcome || has('info') || percentShown"
+        class="c-progress__end"
       >
+        <CIcon
+          v-if="outcome"
+          class="c-progress__outcome"
+          :class="`c-progress__outcome--${color}`"
+          :name="outcome.icon"
+        />
+        <span
+          v-if="has('info')"
+          class="c-progress__info"
+          ><slot name="info"></slot
+        ></span>
+        <span
+          v-else-if="percentShown"
+          class="c-progress__info"
+          aria-hidden="true"
+          >{{ value }}%</span
+        >
+      </span>
     </div>
 
     <div
@@ -130,6 +165,13 @@
       aria-valuemin="0"
       aria-valuemax="100"
       :aria-valuenow="known ? value : undefined"
+      :aria-valuetext="
+        outcome
+          ? known
+            ? `${value}%, ${outcome.word}`
+            : outcome.word
+          : undefined
+      "
       :aria-labelledby="label ? labelId : undefined"
     >
       <i :style="known ? { width: `${fill}%` } : undefined"></i>
@@ -165,9 +207,33 @@
   }
 
   /* On the right, with or without a label. */
+  /* The outcome's icon and the percentage, at the head's end. */
+  .c-progress__end {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
+  .c-progress__outcome {
+    --icon-size: var(--ico-sm);
+  }
+
+  .c-progress__outcome--success {
+    color: var(--progress-success);
+  }
+
+  .c-progress__outcome--warning {
+    color: var(--progress-warning);
+  }
+
+  .c-progress__outcome--error {
+    color: var(--progress-error);
+  }
+
   .c-progress__info {
     flex: none;
-    margin-inline-start: auto;
     font-size: var(--d-text-meta);
     font-variant-numeric: tabular-nums;
     color: var(--progress-label-fg);
