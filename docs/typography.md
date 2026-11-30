@@ -30,8 +30,8 @@ page's outline follows it.
 <!-- A modal's title: looks like level 5, is an h2 -->
 <CTitle :level="5" tag="h2">Pause replication?</CTitle>
 
-<!-- A hero title: any size, the tag still from the level -->
-<CTitle :level="1" :size="72">Good morning</CTitle>
+<!-- A hero title: the display size, the tag still from the level -->
+<CTitle :level="1" size="display">Good morning</CTitle>
 ```
 
 `tag` sets another tag than the level's when the page's outline needs it

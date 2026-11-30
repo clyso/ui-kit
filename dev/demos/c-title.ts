@@ -62,14 +62,14 @@ export const cTitleDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Any size',
+      title: 'Another level’s look, the display size',
       description:
-        '`size` in pixels, over the level’s: a home page’s hero title. The tag still follows `level`, or `tag`.',
+        '`size` takes the look of another level, or `display`, the design system’s display size, for a home page’s hero title. The tag still follows `level`, or `tag`.',
       items: [
         {
-          props: { level: 1, size: 72 },
+          props: { level: 1, size: 'display' },
           children: 'Good morning',
-          label: 'level 1 · size 72',
+          label: 'level 1 · size display',
           block: true,
         },
       ],

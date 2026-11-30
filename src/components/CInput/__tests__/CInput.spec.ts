@@ -238,4 +238,12 @@ describe('CInput', () => {
 
     expect(wrapper.emitted('update:modelValue')).toEqual([['日本']]);
   });
+
+  it('passes email, url and tel to the field, for a phone’s keyboard', () => {
+    for (const type of ['email', 'url', 'tel'] as const) {
+      const wrapper = mount(CInput, { props: { type, ariaLabel: 'Contact' } });
+
+      expect(wrapper.get('input').attributes('type')).toBe(type);
+    }
+  });
 });

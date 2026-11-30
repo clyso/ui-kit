@@ -815,6 +815,8 @@
   --title-4-size: var(--fs-h5);
   --title-5-size: 16px;
   --title-6-size: var(--fs-base);
+  /* A home page's hero title: the design system's display size. */
+  --title-display-size: var(--fs-display);
   /* No --text-fg here: a CText takes its colour from where it stands (a
      page, a modal's body, an alert), unless a component sets --text-fg. */
   --text-font: var(--font-sans);

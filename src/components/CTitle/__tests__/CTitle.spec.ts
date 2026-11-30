@@ -26,11 +26,15 @@ describe('CTitle', () => {
     );
   });
 
-  it('takes any size in pixels over the level’s', () => {
-    const hero = mount(CTitle, { props: { level: 1, size: 80 } });
+  it('takes another level’s look, or the display size, keeping its tag', () => {
+    const hero = mount(CTitle, { props: { level: 1, size: 'display' } });
+    const small = mount(CTitle, { props: { level: 2, size: 4 } });
 
-    expect(hero.attributes('style')).toContain('font-size: 80px');
-    expect(mount(CTitle).attributes('style')).toBeUndefined();
+    expect(hero.element.tagName).toBe('H1');
+    expect(hero.classes()).toContain('c-title--display');
+    expect(small.element.tagName).toBe('H2');
+    expect(small.classes()).toContain('c-title--4');
+    expect(small.classes()).not.toContain('c-title--2');
   });
 
   it('takes another tag than its level’s, keeping the level’s size', () => {

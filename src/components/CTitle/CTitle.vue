@@ -22,10 +22,11 @@
     font?: 'accent' | 'sans';
 
     /**
-     * Any size in pixels, over the level's own: a hero title on a home page.
-     * Left out, the level's size from the scale.
+     * The look of another level, over this one's: an `h2` that reads as a
+     * level 1. `display` is the design system's display size, for a home
+     * page's hero title. Left out, the level's own size.
      */
-    size?: number;
+    size?: 1 | 2 | 3 | 4 | 5 | 6 | 'display';
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -41,18 +42,13 @@
   }>();
 
   const element = computed(() => props.tag ?? `h${props.level}`);
-
-  const style = computed(() =>
-    props.size === undefined ? undefined : { fontSize: `${props.size}px` },
-  );
 </script>
 
 <template>
   <component
     :is="element"
     class="c-title"
-    :class="[`c-title--${level}`, `c-title--${font}`]"
-    :style="style"
+    :class="[`c-title--${size ?? level}`, `c-title--${font}`]"
   >
     <slot></slot>
   </component>
@@ -101,5 +97,10 @@
 
   .c-title--6 {
     font-size: var(--title-6-size);
+  }
+
+  .c-title--display {
+    font-size: var(--title-display-size);
+    font-weight: var(--title-1-weight);
   }
 </style>

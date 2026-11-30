@@ -17,9 +17,11 @@
      * `password` hides the value and adds a show/hide button. `search` draws
      * the magnifier, and tells a screen reader it is a search field and a
      * phone to put "Search" on its Enter key; add `clearable` for a search
-     * that filters as you type. Numbers have their own input.
+     * that filters as you type. `email`, `url` and `tel` give a phone the
+     * keyboard for them and the browser its own autofill. Numbers have their
+     * own input.
      */
-    type?: 'text' | 'password' | 'search';
+    type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel';
 
     /**
      * `md` follows the density. `sm` (30) for a filter in a toolbar or a
