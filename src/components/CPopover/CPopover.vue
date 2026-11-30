@@ -13,6 +13,7 @@
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { FOCUSABLE, tabbables } from '../../helpers/focus';
   import { isOnToast } from '../../helpers/overlay';
+  import { useEscapeToDismiss } from '../../composables/useEscapeToDismiss';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import { firstNode, hasContent } from '../../helpers/slots';
@@ -419,6 +420,15 @@
   });
 
   // ── Keys ──
+
+  // Opened by the pointer, Esc anywhere closes it, the focus staying where
+  // it is (WCAG 1.4.13); a dialog under it stays open.
+  useEscapeToDismiss({
+    isOpen: () => isOpen.value && props.trigger === 'hover',
+    floating: () => panel.value,
+    trigger: () => triggerEl.value,
+    dismiss: () => close(false),
+  });
 
   function onPanelKeydown(event: KeyboardEvent): void {
     if (event.isComposing || event.defaultPrevented) {

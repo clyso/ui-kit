@@ -309,6 +309,54 @@ describe('CPopover', () => {
     expect(wrapper.emitted('update:show')?.some(([open]) => open)).toBeFalsy();
   });
 
+  it('closes on Esc anywhere when the pointer opened it, and takes that Esc', async () => {
+    const wrapper = mountPopover({ trigger: 'hover', showDelay: 0 });
+
+    await wrapper.get('button').trigger('mouseenter');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await settle();
+    expect(panel()).not.toBeNull();
+
+    // The focus is elsewhere on the page, in a dialog the popover is drawn over.
+    const esc = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    document.body.dispatchEvent(esc);
+    await settle();
+
+    expect(wrapper.emitted('update:show')?.at(-1)).toEqual([false]);
+    expect(esc.defaultPrevented).toBe(true);
+  });
+
+  it('lets an Esc meant for an open list through, closing all the same', async () => {
+    const wrapper = mountPopover({ trigger: 'hover', showDelay: 0 });
+    const list = document.createElement('button');
+
+    list.setAttribute('aria-expanded', 'true');
+    document.body.append(list);
+    list.focus();
+
+    await wrapper.get('button').trigger('mouseenter');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await settle();
+
+    const esc = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    list.dispatchEvent(esc);
+    await settle();
+
+    expect(wrapper.emitted('update:show')?.at(-1)).toEqual([false]);
+    expect(esc.defaultPrevented).toBe(false);
+    list.remove();
+  });
+
   it('leaves the keys of a modal opened from the panel to the modal', async () => {
     const wrapper = mount(CPopover, {
       slots: {

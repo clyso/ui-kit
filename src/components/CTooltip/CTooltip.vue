@@ -15,6 +15,7 @@
   import type { VNode } from 'vue';
   import type { PopoverPlacement } from '../../types/popover';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
+  import { useEscapeToDismiss } from '../../composables/useEscapeToDismiss';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import { firstNode, hasContent } from '../../helpers/slots';
   import { FOCUSABLE_INSIDE, NATIVE_CONTROL, WARM_MS, warm } from './warm';
@@ -215,30 +216,13 @@
     timer = setTimeout(hide, 120);
   }
 
-  // Esc hides the tip. It is kept from the layers around (a dialog, a
-  // popover) only when the tip is the innermost thing open: the focus on
-  // its trigger, and no list of the trigger's own open, whose Esc it is.
-  function onKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || event.isComposing) {
-      return;
-    }
-
-    const element = anchor.value;
-    const focused = document.activeElement;
-    const innermost =
-      !!element &&
-      !!focused &&
-      element.contains(focused) &&
-      element.querySelector('[aria-expanded="true"]') === null &&
-      element.getAttribute('aria-expanded') !== 'true';
-
-    if (innermost) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-
-    hide();
-  }
+  // Esc anywhere hides the tip, the innermost layer: a dialog under it
+  // stays; a list of the trigger's own, open, gets its Esc too.
+  useEscapeToDismiss({
+    isOpen: () => open.value,
+    floating: () => floating.value,
+    dismiss: hide,
+  });
 
   const LISTENERS = [
     ['mouseenter', onEnter],
@@ -359,15 +343,7 @@
     }
   }
 
-  watch(open, (isOpen) => {
-    describedBy(isOpen);
-
-    if (isOpen) {
-      document.addEventListener('keydown', onKeydown, true);
-    } else {
-      document.removeEventListener('keydown', onKeydown, true);
-    }
-  });
+  watch(open, describedBy);
 
   watch(
     () => props.disabled,
@@ -376,7 +352,6 @@
 
   onBeforeUnmount(() => {
     clearTimeout(timer);
-    document.removeEventListener('keydown', onKeydown, true);
 
     if (anchor.value) {
       release(anchor.value);
