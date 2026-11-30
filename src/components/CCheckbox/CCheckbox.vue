@@ -309,4 +309,31 @@
     --_bg: var(--choice-disabled-on-bg);
     --_mark: var(--choice-disabled-mark);
   }
+
+  /* Forced colours drop the fill and the tick's colour: a ticked or mixed
+     box in the system's highlight with its mark in the highlight's text, a
+     disabled one grey; an empty box shows no mark. */
+  @media (forced-colors: active) {
+    .c-checkbox--checked .c-checkbox__box,
+    .c-checkbox--indeterminate .c-checkbox__box {
+      background: Highlight;
+      border-color: Highlight;
+    }
+
+    .c-checkbox__box svg {
+      stroke: HighlightText;
+    }
+
+    .c-checkbox:not(.c-checkbox--checked, .c-checkbox--indeterminate)
+      .c-checkbox__box
+      svg {
+      visibility: hidden;
+    }
+
+    .c-checkbox--disabled.c-checkbox--checked .c-checkbox__box,
+    .c-checkbox--disabled.c-checkbox--indeterminate .c-checkbox__box {
+      background: GrayText;
+      border-color: GrayText;
+    }
+  }
 </style>
