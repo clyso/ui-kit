@@ -198,6 +198,8 @@
 
   /* Wins over the hover ring of an empty circle. */
   .c-radio .c-radio__input:focus-visible + .c-radio__box {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 
@@ -230,5 +232,25 @@
   .c-radio--disabled.c-radio--checked .c-radio__box {
     --_bg: var(--choice-disabled-on-bg);
     --_dot: var(--radio-disabled-dot);
+  }
+
+  /* Forced colours drop the fills: the chosen circle's dot in the system's
+     highlight, a disabled one greyed. */
+  @media (forced-colors: active) {
+    .c-radio--checked .c-radio__box {
+      border-color: Highlight;
+    }
+
+    .c-radio--checked .c-radio__box::after {
+      background: Highlight;
+    }
+
+    .c-radio--disabled.c-radio--checked .c-radio__box {
+      border-color: GrayText;
+    }
+
+    .c-radio--disabled.c-radio--checked .c-radio__box::after {
+      background: GrayText;
+    }
   }
 </style>

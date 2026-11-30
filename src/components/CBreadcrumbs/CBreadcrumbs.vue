@@ -220,7 +220,7 @@
   }
 
   .c-breadcrumbs__crumb--link:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 

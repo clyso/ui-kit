@@ -1155,6 +1155,9 @@
     inset: 0;
     pointer-events: none;
     content: '';
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: calc(-1 * var(--focus-ring-width));
     box-shadow: var(--ring-in);
   }
 

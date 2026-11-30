@@ -167,6 +167,8 @@
   /* Focus lands on the checked radio; the ring goes round the whole bar, as
      round an input, since a ring on the filled face would be lost in it. */
   .c-segmented:has(.c-segmented__input:focus-visible) {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 

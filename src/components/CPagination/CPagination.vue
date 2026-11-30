@@ -461,7 +461,7 @@
   }
 
   .c-pagination__page:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 
@@ -502,7 +502,7 @@
   .c-pagination__hidden-page:focus-visible {
     color: var(--pagination-fg-hover);
     background: var(--pagination-bg-hover);
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
   }
 
   .c-pagination__hidden-page:focus-visible {
@@ -548,6 +548,17 @@
 
     .c-pagination__of {
       display: block;
+    }
+  }
+
+  /* Forced colours drop the fill: the current page in the system's
+     highlight. */
+  @media (forced-colors: active) {
+    .c-pagination__page[aria-current='page'],
+    .c-pagination__page[aria-current='page']:hover:not(:disabled) {
+      color: HighlightText;
+      background: Highlight;
+      border-color: Highlight;
     }
   }
 </style>

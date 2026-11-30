@@ -311,7 +311,7 @@
 
   .c-anchor__link:focus-visible {
     border-radius: var(--radius-sm);
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-in);
   }
 

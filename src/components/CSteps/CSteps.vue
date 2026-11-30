@@ -232,7 +232,7 @@
   }
 
   button.c-steps__inner:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 

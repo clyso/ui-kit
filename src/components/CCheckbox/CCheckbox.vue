@@ -265,6 +265,8 @@
 
   /* Wins over the hover ring of an empty box. */
   .c-checkbox .c-checkbox__input:focus-visible + .c-checkbox__box {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 

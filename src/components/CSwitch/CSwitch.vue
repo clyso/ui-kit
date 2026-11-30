@@ -202,6 +202,8 @@
   /* `--_ring` is never `none`: a shadow list holding it is dropped whole,
      focus ring and all. */
   .c-switch__input:focus-visible + .c-switch__track {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--_ring), var(--ring-out);
   }
 
@@ -242,5 +244,36 @@
   .c-switch--disabled.c-switch--on .c-switch__track {
     --_track: var(--switch-disabled-on-track);
     --_thumb: var(--switch-disabled-on-thumb-bg);
+  }
+
+  /* Forced colours drop the fills: the track gets an edge, an on track the
+     system's highlight, a disabled one grey. */
+  @media (forced-colors: active) {
+    .c-switch__track {
+      box-sizing: border-box;
+      border: var(--bw-hair) solid CanvasText;
+    }
+
+    .c-switch__thumb {
+      background: CanvasText;
+    }
+
+    .c-switch--on .c-switch__track {
+      background: Highlight;
+      border-color: Highlight;
+    }
+
+    .c-switch--on .c-switch__thumb {
+      background: HighlightText;
+    }
+
+    .c-switch--disabled .c-switch__track {
+      border-color: GrayText;
+    }
+
+    .c-switch--disabled .c-switch__thumb,
+    .c-switch--disabled.c-switch--on .c-switch__track {
+      background: GrayText;
+    }
   }
 </style>

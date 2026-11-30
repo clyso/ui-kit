@@ -2405,7 +2405,7 @@
   }
 
   .c-dtp__field-clear:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 
@@ -2450,6 +2450,8 @@
   }
 
   .c-dtp__range:focus-within {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     background: var(--inp-bg-focus);
     border-color: var(--inp-border-focus);
     box-shadow: var(--ring-out);
@@ -2576,7 +2578,7 @@
   }
 
   .c-dtp__clear:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 
@@ -2698,7 +2700,7 @@
 
   .c-dtp__nav:focus-visible,
   .c-dtp__title-button:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-in);
   }
 
@@ -2852,7 +2854,7 @@
   /* The keyboard's place: a ring in the accent, which shows on the fill. */
   .c-dtp__cell:focus-visible,
   .c-dtp__slot:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: inset 0 0 0 var(--picker-cursor-ring);
   }
 

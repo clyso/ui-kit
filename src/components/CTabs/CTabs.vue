@@ -263,7 +263,7 @@
 
   .c-tabs__tab:focus-visible {
     z-index: 1;
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-in);
   }
 
@@ -302,6 +302,8 @@
   }
 
   .c-tabs__panel:focus-visible {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 
@@ -319,6 +321,18 @@
     .c-tabs-fade-enter-active,
     .c-tabs-fade-leave-active {
       transition: none;
+    }
+  }
+
+  /* Forced colours draw every tab's transparent rule: only the open tab
+     keeps one, in the system's highlight. */
+  @media (forced-colors: active) {
+    .c-tabs__tab {
+      border-bottom-color: Canvas;
+    }
+
+    .c-tabs__tab--active {
+      border-bottom-color: Highlight;
     }
   }
 </style>

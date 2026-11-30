@@ -524,6 +524,8 @@
   }
 
   .c-tag-input:focus-within {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     background: var(--inp-bg-focus);
     border-color: var(--inp-border-focus);
     box-shadow: var(--ring-out);
@@ -653,7 +655,7 @@
   }
 
   .c-tag-input__clear:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 </style>

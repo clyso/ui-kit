@@ -671,6 +671,11 @@
 
   .page__body :is([id]) {
     scroll-margin-top: var(--space-6);
+  }
+
+  /* A section the anchor moved the focus to takes no ring; a control with
+     an id keeps its own. */
+  .page__body [id][tabindex='-1'] {
     outline: none;
   }
 

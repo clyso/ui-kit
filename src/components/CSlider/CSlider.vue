@@ -679,6 +679,8 @@
   }
 
   .c-slider__thumb:focus-visible {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 
@@ -774,6 +776,24 @@
   @media (prefers-reduced-motion: reduce) {
     .c-slider__thumb {
       transition: none;
+    }
+  }
+
+  /* Forced colours drop the fills: the rail grey, the part chosen and the
+     thumbs in the system's highlight, all grey when disabled. */
+  @media (forced-colors: active) {
+    .c-slider__track::before {
+      background: GrayText;
+    }
+
+    .c-slider__fill,
+    .c-slider__thumb {
+      background: Highlight;
+    }
+
+    .c-slider--disabled .c-slider__fill,
+    .c-slider--disabled .c-slider__thumb {
+      background: GrayText;
     }
   }
 </style>

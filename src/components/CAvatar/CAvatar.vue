@@ -209,6 +209,8 @@
 
   /* The kit's focus ring, as on a button. */
   .c-avatar--interactive:focus-visible {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--avatar-focus-ring);
   }
 

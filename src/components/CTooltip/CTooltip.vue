@@ -392,7 +392,7 @@
   /* A trigger given a tab stop shows focus as the kit's controls do. Not
      scoped: the trigger is the caller's element. */
   .c-tooltip-trigger:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     border-radius: var(--radius-sm);
     box-shadow: var(--ring-out);
   }

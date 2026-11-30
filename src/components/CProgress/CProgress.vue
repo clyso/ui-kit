@@ -354,4 +354,16 @@
       animation-iteration-count: infinite !important;
     }
   }
+
+  /* Forced colours drop the fills: the track gets an edge and the bar the
+     system's highlight; the outcome is its icon. */
+  @media (forced-colors: active) {
+    .c-progress__track {
+      border: var(--bw-hair) solid CanvasText;
+    }
+
+    .c-progress__track > i {
+      background: Highlight;
+    }
+  }
 </style>

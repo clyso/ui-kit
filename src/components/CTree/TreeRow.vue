@@ -208,6 +208,8 @@
   /* The keyboard's cursor, drawn as a select's, the palette's and a
      menu's: the lit row and a rule in the accent at its left. */
   .c-tree__item:focus-visible > .c-tree__row {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
     color: var(--tree-cursor-fg);
     background: var(--tree-cursor-bg);
     border-left-color: var(--tree-cursor-rule);

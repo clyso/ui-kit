@@ -386,7 +386,7 @@
 
   .c-upload-item__name--link:focus-visible {
     border-radius: 2px;
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 
@@ -433,7 +433,7 @@
   }
 
   .c-upload-item__act:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-in);
   }
 

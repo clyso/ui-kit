@@ -266,7 +266,7 @@
   }
 
   .c-bar-chart__row--link:focus-visible {
-    outline: none;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 
