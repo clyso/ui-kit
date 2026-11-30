@@ -47,10 +47,10 @@
 ## Install
 
 ```bash
-npm install @clyso/ui-kit@alpha
+npm install -E @clyso/ui-kit@alpha
 ```
 
-While the kit is in alpha, pin the exact version (no `^`).
+While the kit is in alpha, pin the exact version (`-E`, no `^`).
 
 ## Usage
 

@@ -6,8 +6,12 @@ has one peer dependency, Vue 3.5 or newer, and no UI framework underneath.
 ## Install
 
 ```bash
-yarn add @clyso/ui-kit
+yarn add -E @clyso/ui-kit@alpha
 ```
+
+While the kit is in alpha, install from the `alpha` tag and pin the exact
+version (`-E`; with npm, `npm install -E @clyso/ui-kit@alpha`): without it
+the next alpha, which may rename a prop, arrives on its own.
 
 ## Set up
 

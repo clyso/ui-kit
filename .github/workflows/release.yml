@@ -3,7 +3,9 @@ name: Release
 # A tag v* publishes that version to npm and makes a GitHub Release whose
 # notes list the pull requests merged since the last one. See RELEASING.md.
 # A pre-release (2.0.0-alpha.1) goes out under the npm tag of its kind
-# (alpha, beta, rc), so `npm install @clyso/ui-kit` keeps the last stable one.
+# (alpha, beta, rc). npm also gives the very first version published the
+# `latest` tag, and later pre-releases do not move it: until 2.0.0, install
+# with `@alpha`, as docs/getting-started.md says.
 
 on:
   push:
