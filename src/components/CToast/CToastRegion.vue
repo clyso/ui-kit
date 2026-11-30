@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { onBeforeUnmount, onMounted, ref } from 'vue';
+  import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import {
     removeToast,
     toasts,
@@ -83,6 +83,35 @@
   }
 
   // What a toast takes as props: not its id, key or close callback.
+  // A toast that changes in place ("Saving…" → "Saved") is no addition to
+  // the region, which reads additions only, and VoiceOver goes by its own
+  // rules there: its new words are read out from a status of their own.
+  const changed = ref('');
+  const shown = new Map<number, string>();
+
+  function wordsOf(toast: ToastEntry): string {
+    return typeof toast.description === 'string'
+      ? `${toast.title}. ${toast.description}`
+      : toast.title;
+  }
+
+  watch(
+    () => toasts.map((toast) => [toast.id, wordsOf(toast)] as const),
+    (now) => {
+      for (const [id, words] of now) {
+        const before = shown.get(id);
+
+        if (before !== undefined && before !== words) {
+          changed.value = words;
+        }
+      }
+
+      shown.clear();
+      now.forEach(([id, words]) => shown.set(id, words));
+    },
+    { immediate: true },
+  );
+
   function propsOf(
     toast: ToastEntry,
   ): Omit<ToastEntry, 'id' | 'key' | 'onClose'> {
@@ -127,6 +156,11 @@
       />
     </TransitionGroup>
   </div>
+  <span
+    class="c-visually-hidden"
+    role="status"
+    >{{ changed }}</span
+  >
 </template>
 
 <style scoped>

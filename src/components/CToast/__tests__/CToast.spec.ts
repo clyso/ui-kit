@@ -191,6 +191,25 @@ describe('useToast', () => {
     expect(toasts).toHaveLength(0);
   });
 
+  it('reads out a toast that changes in place', async () => {
+    const toast = useToast();
+    const saving = toast.loading('Saving');
+
+    await flushPromises();
+
+    const status = () =>
+      document.body.querySelector('.c-toast-region + [role="status"]');
+
+    expect(status()?.textContent).toBe('');
+
+    saving.update({ color: 'success', title: 'Saved' });
+    await flushPromises();
+    expect(status()?.textContent).toBe('Saved');
+
+    saving.close();
+    await flushPromises();
+  });
+
   it('draws the stack once, at the end of the body', async () => {
     const toast = useToast();
 
