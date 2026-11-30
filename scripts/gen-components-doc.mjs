@@ -213,11 +213,21 @@ for (const path of [...typeSources, ...composableTypeSources]) {
     }
 
     if (ts.isInterfaceDeclaration(statement)) {
+      // Methods too: a rule's `validator`, a connection's `send`.
       const fields = statement.members
-        .filter((member) => ts.isPropertySignature(member) && member.type)
+        .filter(
+          (member) =>
+            (ts.isPropertySignature(member) && member.type) ||
+            ts.isMethodSignature(member),
+        )
         .map((member) => ({
           name: member.name.getText(source),
-          type: oneLine(member.type.getText(source)),
+          method: ts.isMethodSignature(member),
+          type: ts.isMethodSignature(member)
+            ? oneLine(
+                `(${member.parameters.map((param) => param.getText(source)).join(', ')}) => ${member.type?.getText(source) ?? 'void'}`,
+              )
+            : oneLine(member.type.getText(source)),
           required: !member.questionToken,
           description: docOf(member),
         }));
@@ -248,6 +258,9 @@ for (const path of [...typeSources, ...composableTypeSources]) {
       if (!alias.startsWith('(typeof')) {
         TYPES.set(statement.name.text, {
           name: statement.name.text,
+          params: (statement.typeParameters ?? []).map(
+            (param) => param.name.text,
+          ),
           // A list's alias needs no words of its own: its values say it.
           description:
             docOf(statement) || (listed ? 'One of these values.' : ''),
@@ -275,6 +288,29 @@ function unionMembers(type, seen = new Set()) {
 
       return unionMembers(alias, new Set([...seen, part]));
     });
+}
+
+// A method whose signature a named function type spells (a rule's
+// `validator` and `FormValidator`) is shown by that name, so the type is
+// listed and linked where the method is.
+const signatures = [...TYPES.values()].filter(
+  (type) => type.alias && type.alias.includes('=>'),
+);
+
+for (const type of TYPES.values()) {
+  for (const field of type.fields ?? []) {
+    // Spaces and a trailing comma aside, as each is written.
+    const bare = (text) => text.replace(/\s+/g, '').replace(/,\)/g, ')');
+    const named = field.method
+      ? signatures.find((each) => bare(each.alias) === bare(field.type))
+      : undefined;
+
+    if (named) {
+      field.type = named.params.length
+        ? `${named.name}<${named.params.join(', ')}>`
+        : named.name;
+    }
+  }
 }
 
 function namesIn(text) {
@@ -431,10 +467,15 @@ function genericBounds(path) {
   )?.[1];
   const bounds = new Map();
 
-  for (const [, param, bound] of (generic ?? '').matchAll(
-    /(\w+)\s+extends\s+([^,=]+)/g,
+  // `K extends Key` is read as Key; `D = unknown`, a default, as unknown.
+  for (const [, param, bound, fallback] of (generic ?? '').matchAll(
+    /(\w+)(?:\s+extends\s+([^,=]+))?(?:\s*=\s*([^,]+))?/g,
   )) {
-    bounds.set(param, bound.trim());
+    const read = (bound ?? fallback)?.trim();
+
+    if (param && read) {
+      bounds.set(param, read);
+    }
   }
 
   return bounds;
@@ -559,12 +600,35 @@ const sections = componentFiles.map(({ name, path }) => {
   const describeEvent = eventDocs(path);
   const bounds = genericBounds(path);
 
-  meta.props.forEach((prop) => {
-    const bare = prop.type.replace(/\s*\|\s*undefined$/, '').trim();
-
-    if (bounds.has(bare)) {
-      prop.type = bounds.get(bare);
+  // A generic component's API reads as its bounds: `TabItem<K>[]` as
+  // `TabItem[]`, `K | null` as `Key | null`. A type's own defaults are its
+  // bounds, so the arguments go.
+  const params = [...bounds.keys()];
+  const ungeneric = (text) => {
+    if (!params.length || !text) {
+      return text;
     }
+
+    const only = new RegExp(
+      `<\\s*(?:${params.join('|')})(?:\\s*,\\s*(?:${params.join('|')}))*\\s*>`,
+      'g',
+    );
+
+    return params.reduce(
+      (each, param) =>
+        each.replace(new RegExp(`\\b${param}\\b`, 'g'), bounds.get(param)),
+      text.replace(only, ''),
+    );
+  };
+
+  meta.props.forEach((prop) => {
+    prop.type = ungeneric(prop.type);
+  });
+  meta.events.forEach((event) => {
+    event.type = ungeneric(event.type);
+  });
+  meta.slots.forEach((slot) => {
+    slot.type = ungeneric(slot.type);
   });
 
   meta.events.forEach((event) => {
@@ -587,6 +651,10 @@ const sections = componentFiles.map(({ name, path }) => {
   // `global: true` is every inherited HTML attribute — hundreds of them, and
   // none of them ours.
   const props = meta.props.filter((prop) => !prop.global);
+
+  props
+    .filter((prop) => !prop.description)
+    .forEach((prop) => undocumentedParts.push(`${name} :${prop.name}`));
 
   if (props.length) {
     lines.push('| Prop | Type | Default | Required | Description |');
@@ -641,10 +709,23 @@ const sections = componentFiles.map(({ name, path }) => {
 
   // What `defineExpose` hands a template ref: methods such as a form's
   // `validate()`. The JSDoc on the key, else on the function it names.
-  const exposed = meta.exposed.map((member) => ({
-    ...member,
-    description: member.description || functionDoc(path, member.name),
-  }));
+  const fromSource = exposedFromSource(path);
+  // A member the source cannot type (a value, not a function) takes its
+  // type from the interface the expose satisfies.
+  const promised = fromSource.typeNames
+    .map((typeName) => TYPES.get(typeName.replace(/<.*$/, '')))
+    .flatMap((type) => type?.fields ?? []);
+  const exposed = (meta.exposed.length ? meta.exposed : fromSource.members).map(
+    (member) => ({
+      ...member,
+      type:
+        member.type === 'unknown'
+          ? (promised.find((field) => field.name === member.name)?.type ??
+            member.type)
+          : member.type,
+      description: member.description || functionDoc(path, member.name),
+    }),
+  );
 
   if (exposed.length) {
     lines.push('| Exposed | Type | Description |');
@@ -663,6 +744,7 @@ const sections = componentFiles.map(({ name, path }) => {
     ...props.map((prop) => prop.type),
     ...meta.events.map((event) => event.type),
     ...exposed.map((member) => member.type),
+    ...fromSource.typeNames.map((typeName) => typeName.replace(/<.*$/, '')),
   ]);
 
   if (types.length) {
@@ -710,7 +792,7 @@ const sections = componentFiles.map(({ name, path }) => {
 
 if (undocumentedParts.length) {
   process.stderr.write(
-    `Slots and events without a JSDoc description: ${undocumentedParts.join(', ')}\n`,
+    `Props, slots and events without a JSDoc description: ${undocumentedParts.join(', ')}\n`,
   );
   process.exit(1);
 }

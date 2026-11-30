@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { provide } from 'vue';
-  import { ACCORDION_KEY, type AccordionName } from './context';
+  import type { Key } from '../../types/key';
+  import { ACCORDION_KEY } from './context';
 
   interface Props {
     /** One section open at a time: opening one closes the other. */
@@ -12,7 +13,7 @@
   });
 
   /** The `name`s of the open sections. */
-  const open = defineModel<AccordionName[]>({ default: () => [] });
+  const open = defineModel<Key[]>({ default: () => [] });
 
   defineSlots<{
     /** The sections: `CAccordionItem`s. */

@@ -16,6 +16,7 @@
   import { hasContent } from '../../helpers/slots';
   import type {
     FormErrors,
+    FormExpose,
     FormLabels,
     FormRule,
     FormRules,
@@ -483,7 +484,7 @@
     clearValidate,
     /** The messages on screen, by name. */
     errors: errors as Readonly<FormErrors>,
-  });
+  } satisfies FormExpose<Model>);
 </script>
 
 <template>

@@ -1,13 +1,14 @@
 <script setup lang="ts">
   import { computed, inject, useId, useSlots, warn } from 'vue';
   import { hasContent } from '../../helpers/slots';
-  import { ACCORDION_KEY, type AccordionName } from '../CAccordion/context';
+  import type { Key } from '../../types/key';
+  import { ACCORDION_KEY } from '../CAccordion/context';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CIcon from '../CIcon/CIcon.vue';
 
   interface Props {
     /** Unique in the accordion; `v-model` carries it. */
-    name: AccordionName;
+    name: Key;
 
     /** The section's heading. Markup goes in `#title`. */
     title?: string;

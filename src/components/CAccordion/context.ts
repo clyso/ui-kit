@@ -1,10 +1,9 @@
 import type { InjectionKey } from 'vue';
-
-export type AccordionName = string | number;
+import type { Key } from '../../types/key';
 
 export interface AccordionContext {
-  isOpen: (name: AccordionName) => boolean;
-  toggle: (name: AccordionName) => void;
+  isOpen: (name: Key) => boolean;
+  toggle: (name: Key) => void;
 }
 
 export const ACCORDION_KEY: InjectionKey<AccordionContext> =
