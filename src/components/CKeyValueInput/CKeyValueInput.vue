@@ -13,6 +13,7 @@
   } from '../../types/key-value';
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
+  import NoValue from '../CDescriptionItem/NoValue.vue';
   import CInput from '../CInput/CInput.vue';
   import { useFormState } from '../../composables/useFormState';
 
@@ -130,7 +131,7 @@
   }>();
 
   defineSlots<{
-    /** In place of the empty text while there are no rows. */
+    /** In place of the dash a read-only field shows while it has no rows. */
     empty?: () => unknown;
   }>();
 
@@ -138,7 +139,7 @@
     key: 'Key',
     value: 'Value',
     add: 'Add',
-    empty: 'Nothing added yet.',
+    noValue: 'No value',
     keyName: (index) => `Key ${index + 1}`,
     valueName: (index) => `Value ${index + 1}`,
     remove: (key, index) => `Remove ${key || `row ${index + 1}`}`,
@@ -568,12 +569,15 @@
         </li>
       </ul>
 
-      <p
-        v-else
-        class="c-kv__empty"
+      <!-- Nothing while it is empty: the Add button below says what to do.
+           A read-only field has no button: a dash, as a description list
+           shows for a value it does not have. -->
+      <slot
+        v-else-if="isReadonly"
+        name="empty"
       >
-        <slot name="empty">{{ text.empty }}</slot>
-      </p>
+        <NoValue :label="text.noValue" />
+      </slot>
 
       <div
         v-if="!isReadonly"
@@ -680,12 +684,6 @@
     font-size: var(--kv-message-size);
     line-height: 1.45;
     color: var(--kv-error-fg);
-  }
-
-  .c-kv__empty {
-    margin: 0;
-    font-size: var(--kv-empty-size);
-    color: var(--kv-empty-fg);
   }
 
   .c-kv__foot {

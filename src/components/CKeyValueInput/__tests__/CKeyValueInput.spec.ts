@@ -52,9 +52,10 @@ afterEach(() => {
 });
 
 describe('CKeyValueInput', () => {
-  it('shows the empty text and adds a row with the button', async () => {
+  it('shows only the Add button while empty, and adds a row with it', async () => {
     mountKv();
-    expect(wrapper!.text()).toContain('Nothing added yet.');
+    expect(wrapper!.findAll('.c-kv__row')).toHaveLength(0);
+    expect(wrapper!.text()).toBe('Add');
 
     await wrapper!.get('.c-kv__add').trigger('click');
     await flushPromises();
@@ -282,6 +283,21 @@ describe('CKeyValueInput', () => {
     });
 
     expect(wrapper!.get('.c-kv__limit').text()).toBe('3 of 2');
+  });
+
+  it('shows a dash when read-only with no rows, or #empty in its place', () => {
+    mountKv({ readonly: true });
+    expect(wrapper!.get('.c-no-value [aria-hidden="true"]').text()).toBe('—');
+    expect(wrapper!.get('.c-no-value .c-visually-hidden').text()).toBe(
+      'No value',
+    );
+
+    wrapper!.unmount();
+    wrapper = mount(CKeyValueInput, {
+      props: { ariaLabel: 'Labels', modelValue: [], readonly: true },
+      slots: { empty: 'No labels' },
+    });
+    expect(wrapper.text()).toBe('No labels');
   });
 
   it('readonly has no buttons and readonly inputs; disabled disables', async () => {

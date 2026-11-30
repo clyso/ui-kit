@@ -3,6 +3,7 @@
   import { hasContent } from '../../helpers/slots';
   import { DESCRIPTION_LIST_KEY } from '../CDescriptionList/context';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
+  import NoValue from './NoValue.vue';
 
   interface Props {
     /** What the value is: "Owner". Markup goes in `#label`. */
@@ -70,10 +71,7 @@
     </dt>
     <dd
       class="c-description-item__value"
-      :class="{
-        'c-description-item__value--id': type === 'id',
-        'c-description-item__value--empty': !list?.loading.value && !hasValue(),
-      }"
+      :class="{ 'c-description-item__value--id': type === 'id' }"
     >
       <CSkeleton
         v-if="list?.loading.value"
@@ -81,7 +79,10 @@
         :width="skeletonWidth"
       />
       <slot v-else-if="hasValue()"></slot>
-      <template v-else>—</template>
+      <NoValue
+        v-else
+        :label="list?.noValueLabel.value ?? 'No value'"
+      />
     </dd>
   </div>
 </template>
@@ -140,9 +141,5 @@
     font-family: var(--font-mono);
     font-size: 0.92em;
     word-break: break-all;
-  }
-
-  .c-description-item__value--empty {
-    color: var(--desc-label-fg);
   }
 </style>

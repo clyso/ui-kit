@@ -28,8 +28,8 @@ export interface KeyValueLabels {
   value: string;
   /** The button that adds a row. */
   add: string;
-  /** Shown in place of the rows while there are none. */
-  empty: string;
+  /** What a screen reader says for the dash an empty read-only field shows. */
+  noValue: string;
   /** Accessible name of a row's key input: "Key 2". */
   keyName: (index: number) => string;
   /** Accessible name of a row's value input: "Value 2". */

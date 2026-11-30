@@ -643,6 +643,7 @@
   --desc-label-fg: var(--fg-3);
   --desc-value-fg: var(--fg-1);
   --desc-title-fg: var(--fg-3);
+  --no-value-fg: var(--fg-3);
   --toast-bg: #ffffff;
   --toast-frame: var(--bw-hair) solid var(--border);
   --toast-shadow: var(--shadow-lg);
@@ -2079,6 +2080,7 @@ body.color-scheme-hc,
   --desc-label-fg: #ffffff;
   --desc-value-fg: #ffffff;
   --desc-title-fg: #ffffff;
+  --no-value-fg: #ffffff;
   --toast-bg: var(--bg);
   --toast-frame: var(--bw-base) solid #ffffff;
   --toast-shadow: none;

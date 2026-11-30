@@ -34,6 +34,9 @@
 
     /** The values are on their way: a skeleton for each, the labels shown. */
     loading?: boolean;
+
+    /** What a screen reader says for a value left empty, shown as a dash. */
+    noValueLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -42,6 +45,7 @@
     size: 'md',
     title: undefined,
     loading: false,
+    noValueLabel: 'No value',
   });
 
   defineSlots<{
@@ -107,6 +111,7 @@
     columns,
     placement,
     loading: computed(() => props.loading),
+    noValueLabel: computed(() => props.noValueLabel),
   });
 </script>
 

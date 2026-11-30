@@ -68,7 +68,11 @@ describe('CDescriptionList', () => {
   it('shows a dash for an empty value, and skeletons while loading', async () => {
     const wrapper = list({}, [item('Lifecycle rule')]);
 
-    expect(wrapper.find('dd').text()).toBe('—');
+    expect(wrapper.get('dd [aria-hidden="true"]').text()).toBe('—');
+    expect(wrapper.get('dd .c-visually-hidden').text()).toBe('No value');
+
+    await wrapper.setProps({ noValueLabel: 'Not set' });
+    expect(wrapper.get('dd .c-visually-hidden').text()).toBe('Not set');
 
     await wrapper.setProps({ loading: true });
     expect(

@@ -8,3 +8,13 @@ p,
 .body {
   font-size: var(--d-text-base);
 }
+
+/* Text for a screen reader only: kept in the page, out of sight. */
+.c-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
