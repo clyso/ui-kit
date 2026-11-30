@@ -2,8 +2,10 @@
 // a renamed prop left in one is passed on and ignored without a word. Every
 // key they give a component, and every literal value, must be one it takes
 // (dev/api.json); so must the props, models, events and slots their prose
-// names in code.
+// names in code, and a name it writes alone must not be a retired one
+// (scripts/retired-names.json).
 import { describe, expect, it } from 'vitest';
+import RETIRED from '../../scripts/retired-names.json';
 import { API, type PropMeta } from '../api';
 import { DEMOS } from '../registry';
 import type { ComponentDemo } from '../types';
@@ -21,11 +23,13 @@ const PLAIN = new Set([
 const NATIVE_EVENTS = new Set(['click', 'keydown', 'focus', 'blur', 'input']);
 
 // Code in a demo's prose that is not an API: the syntax a code block colours,
-// an address, the `v-model` of the controls inside a form.
+// an address, the `v-model` of the controls inside a form, the `tone` field
+// of a terminal's line.
 const NOT_API: Record<string, string[]> = {
   CCodeBlock: [':prop', '@event'],
   CAnchor: ['#lifecycle'],
   CForm: ['v-model'],
+  CTerminal: ['tone'],
 };
 
 const camel = (name: string) =>
@@ -177,8 +181,19 @@ function problemsOf(demo: ComponentDemo): string[] {
           problems.push(`${where}: no \`${code}\` on ${owners.join(', ')}`);
         }
       } else if ((match = /^:?([a-z][\w-]*)(?:="([^"]*)")?$/.exec(code))) {
-        // A bare word is any word; written with `:` or `=` it is a prop.
+        // A bare word is any word, unless it is a retired prop name none of
+        // these components takes: `progress` for `percentage`. Written with
+        // `:` or `=` it is a prop.
         if (!code.startsWith(':') && match[2] === undefined) {
+          const use = (RETIRED.props as Record<string, string>)[match[1]];
+
+          if (
+            use &&
+            !has((api) => api.props.some((p) => p.name === match![1]))
+          ) {
+            problems.push(`${where}: \`${code}\` is retired → \`${use}\``);
+          }
+
           continue;
         }
 

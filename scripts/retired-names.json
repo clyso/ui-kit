@@ -1,0 +1,43 @@
+{
+  "props": {
+    "open": "show",
+    "visible": "show",
+    "delay": "showDelay",
+    "percent": "percentage",
+    "progress": "percentage",
+    "kind": "type",
+    "subtitle": "description",
+    "footnote": "note",
+    "query": "search",
+    "emptyTitle": "emptyText",
+    "noResultsTitle": "noMatchText",
+    "noResultsDescription": "noMatchDescription",
+    "as": "tag",
+    "tabs": "items",
+    "steps": "items",
+    "links": "items",
+    "entries": "data",
+    "rows": "data",
+    "lines": "lineClamp",
+    "searchable": "filterable",
+    "tone": "color",
+    "level": "filter"
+  },
+  "events": {
+    "update:value": "update:modelValue",
+    "update:active": "update:modelValue",
+    "update:current": "update:modelValue",
+    "update:selected": "update:selectedKey or update:checkedRowKeys",
+    "update:expanded": "update:expandedRowKeys",
+    "update:level": "update:filter",
+    "update:query": "update:search"
+  },
+  "slots": {
+    "head": "#header",
+    "foot": "#footer",
+    "drawer-foot": "#drawer-footer",
+    "item-start": "#item-prefix",
+    "item-end": "#item-suffix",
+    "no-results": "#no-match"
+  }
+}

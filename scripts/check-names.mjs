@@ -9,55 +9,25 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const api = JSON.parse(readFileSync(resolve(root, 'dev/api.json'), 'utf8'));
 
-// A retired prop name and the one to use. `allowed` keeps it where it means
-// something else, with the reason in docs/api-conventions.md.
-const PROPS = {
-  open: { use: 'show' },
-  visible: { use: 'show' },
-  delay: { use: 'showDelay' },
-  percent: { use: 'percentage' },
-  progress: { use: 'percentage' },
-  kind: { use: 'type' },
-  subtitle: { use: 'description' },
-  footnote: { use: 'note' },
-  query: { use: 'search' },
-  emptyTitle: { use: 'emptyText' },
-  noResultsTitle: { use: 'noMatchText' },
-  noResultsDescription: { use: 'noMatchDescription' },
-  as: { use: 'tag' },
-  tabs: { use: 'items' },
-  steps: { use: 'items' },
-  links: { use: 'items' },
-  entries: { use: 'data' },
+// The retired names and the ones to use: scripts/retired-names.json, which
+// the playground's demo test also reads.
+const RETIRED = JSON.parse(
+  readFileSync(resolve(root, 'scripts/retired-names.json'), 'utf8'),
+);
+
+// Where a retired prop name means something else, it stays; the reason is
+// in docs/api-conventions.md.
+const ALLOWED = {
   // A number of lines on screen, as `<textarea rows>`; a list of rows is `data`.
-  rows: { use: 'data', allowed: (prop) => prop.type === 'number' },
+  rows: (prop) => prop.type === 'number',
   // A list of lines; a number of lines before the cut is `lineClamp`.
-  lines: { use: 'lineClamp', allowed: (prop) => prop.type !== 'number' },
+  lines: (prop) => prop.type !== 'number',
   // Finding in a terminal's output, which hides nothing.
-  searchable: { use: 'filterable', allowed: (_, name) => name === 'CTerminal' },
+  searchable: (_, name) => name === 'CTerminal',
   // The emphasis of text; a colour is `color`.
-  tone: { use: 'color', allowed: (_, name) => name === 'CText' },
+  tone: (_, name) => name === 'CText',
   // A heading's level; a log's level filter is `v-model:filter`.
-  level: { use: 'filter', allowed: (prop) => /^[\d |]+$/.test(prop.type) },
-};
-
-const EVENTS = {
-  'update:value': 'update:modelValue',
-  'update:active': 'update:modelValue',
-  'update:current': 'update:modelValue',
-  'update:selected': 'update:selectedKey or update:checkedRowKeys',
-  'update:expanded': 'update:expandedRowKeys',
-  'update:level': 'update:filter',
-  'update:query': 'update:search',
-};
-
-const SLOTS = {
-  head: '#header',
-  foot: '#footer',
-  'drawer-foot': '#drawer-footer',
-  'item-start': '#item-prefix',
-  'item-end': '#item-suffix',
-  'no-results': '#no-match',
+  level: (prop) => /^[\d |]+$/.test(prop.type),
 };
 
 const COLOURS = ['success', 'warning', 'error', 'info', 'neutral'];
@@ -65,10 +35,10 @@ const problems = [];
 
 for (const [name, entry] of Object.entries(api)) {
   for (const prop of entry.props ?? []) {
-    const rule = PROPS[prop.name];
+    const use = RETIRED.props[prop.name];
 
-    if (rule && !rule.allowed?.(prop, name)) {
-      problems.push(`${name}: prop \`${prop.name}\` → \`${rule.use}\``);
+    if (use && !ALLOWED[prop.name]?.(prop, name)) {
+      problems.push(`${name}: prop \`${prop.name}\` → \`${use}\``);
     }
 
     if (
@@ -102,17 +72,17 @@ for (const [name, entry] of Object.entries(api)) {
   }
 
   for (const event of entry.events ?? []) {
-    if (EVENTS[event.name]) {
+    if (RETIRED.events[event.name]) {
       problems.push(
-        `${name}: event \`${event.name}\` → \`${EVENTS[event.name]}\``,
+        `${name}: event \`${event.name}\` → \`${RETIRED.events[event.name]}\``,
       );
     }
   }
 
   for (const slot of entry.slots ?? []) {
-    if (SLOTS[slot.name]) {
+    if (RETIRED.slots[slot.name]) {
       problems.push(
-        `${name}: slot \`#${slot.name}\` → \`${SLOTS[slot.name]}\``,
+        `${name}: slot \`#${slot.name}\` → \`${RETIRED.slots[slot.name]}\``,
       );
     }
   }
