@@ -2779,7 +2779,7 @@ One column of a `CDataTable`.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `key` | `string` | yes | The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table. |
-| `label` | `string` | no | The heading. |
+| `label` | `string` | no | The heading, and the name of a sortable column's sort button, whatever `#head-<key>` draws beside it (a help tip's own name stays out of it). |
 | `width` | `number \| string` | no | A fixed width: pixels or a CSS length. |
 | `minWidth` | `number \| string` | no | The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable. |
 | `align` | `'left' \| 'right' \| 'center'` | no | Left unless the column is compared by magnitude (a size, a cost): a console table is read as labelled columns, and one right-aligned column in the middle breaks the scan. |
