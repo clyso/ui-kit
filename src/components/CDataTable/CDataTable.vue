@@ -21,6 +21,7 @@
   import { useDelayedShow, useHeldFocus } from '../CLoading/useLoadingOverlay';
   import CResult from '../CResult/CResult.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
+  import { leadColumn } from './leadColumn';
 
   const props = withDefaults(
     defineProps<{
@@ -34,13 +35,21 @@
       rowKey: keyof Row | ((row: Row) => string | number);
 
       /**
-       * Where a row leads: the row opens it on a click or Enter, and in a
-       * new tab on a middle or ⌘/Ctrl click. A row with nowhere to go is
-       * not clickable.
+       * Where a row leads. The lead column's text (the first column with a
+       * heading, which the column picker never hides) is the row's link:
+       * Enter, a right click, a middle or ⌘/Ctrl click open it as on any
+       * link; a click anywhere on the row opens it too. Its `#cell-<key>`
+       * slot holds nothing to press. A row with nowhere to go is not
+       * clickable.
        */
       rowTo?: (row: Row) => RouteTo | undefined;
 
-      /** Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page. */
+      /**
+       * Rows are clickable and emit `row-click`: for a row that opens a
+       * drawer, not a page. The lead column's text is the row's button, the
+       * way in for the keyboard and a screen reader; its `#cell-<key>` slot
+       * holds nothing to press.
+       */
       clickable?: boolean;
 
       /**
@@ -274,6 +283,15 @@
 
   const shownColumns = computed(() =>
     props.columns.filter((column) => !column.hidden),
+  );
+
+  // The column whose text is a clickable row's link or button.
+  const leadKey = computed(
+    () =>
+      (
+        leadColumn(shownColumns.value) ??
+        shownColumns.value.find((column) => column.type !== 'actions')
+      )?.key,
   );
 
   // ── Open rows ──
@@ -623,12 +641,26 @@
     }
   }
 
-  function onRowKeydown(row: Row, event: KeyboardEvent): void {
-    if (
-      event.target === event.currentTarget &&
-      (event.key === 'Enter' || event.key === ' ') &&
-      isClickable(row)
-    ) {
+  // The row's link or button, in the lead column: what the keyboard and a
+  // screen reader reach. A link keeps the browser's own ways to open it in
+  // a new tab; a plain click goes through the router.
+  function leadAttrs(row: Row): Record<string, string> {
+    const to = props.rowTo?.(row);
+
+    return to === undefined ? { type: 'button' } : { href: hrefOf(to) };
+  }
+
+  function onLeadClick(row: Row, event: MouseEvent): void {
+    const plainClick =
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey;
+
+    if (props.rowTo?.(row) === undefined) {
+      open(row, event);
+    } else if (plainClick) {
       event.preventDefault();
       open(row, event);
     }
@@ -873,25 +905,38 @@
               }"
               :aria-sort="ariaSort(column)"
             >
-              <button
+              <!-- The heading is not inside the button, so what it holds can
+                   be pressed itself (a help tip); the button is named by it
+                   and covers it, so a click anywhere on it sorts. -->
+              <span
                 v-if="column.sortable"
-                type="button"
                 class="c-data-table__sort"
-                @click="toggleSort(column)"
               >
-                <slot
-                  :name="`head-${column.key}`"
-                  :column="column"
-                  >{{ column.label }}</slot
+                <span
+                  :id="`${tableId}-head-${column.key}`"
+                  class="c-data-table__sort-label"
+                  ><slot
+                    :name="`head-${column.key}`"
+                    :column="column"
+                    >{{ column.label }}</slot
+                  ></span
                 >
-                <CIcon
-                  class="c-data-table__sort-icon"
-                  :class="{
-                    'c-data-table__sort-icon--desc': orderOf(column) === 'desc',
-                  }"
-                  name="chevron-up"
-                />
-              </button>
+                <button
+                  type="button"
+                  class="c-data-table__sort-button"
+                  :aria-labelledby="`${tableId}-head-${column.key}`"
+                  @click="toggleSort(column)"
+                >
+                  <CIcon
+                    class="c-data-table__sort-icon"
+                    :class="{
+                      'c-data-table__sort-icon--desc':
+                        orderOf(column) === 'desc',
+                    }"
+                    name="chevron-up"
+                  />
+                </button>
+              </span>
               <slot
                 v-else
                 :name="`head-${column.key}`"
@@ -920,11 +965,8 @@
                 'c-data-table__row--selected': isSelected(row),
                 'c-data-table__row--open': isExpanded(row),
               }"
-              :tabindex="isClickable(row) ? 0 : undefined"
-              :aria-selected="checkable ? isSelected(row) : undefined"
               @click="onRowClick(row, $event)"
               @auxclick="onRowAuxClick(row, $event)"
-              @keydown="onRowKeydown(row, $event)"
             >
               <td
                 v-if="checkable"
@@ -990,6 +1032,24 @@
                     :selected="isSelected(row)"
                   ></slot>
                 </div>
+                <component
+                  :is="rowTo?.(row) === undefined ? 'button' : 'a'"
+                  v-else-if="column.key === leadKey && isClickable(row)"
+                  v-bind="leadAttrs(row)"
+                  class="c-data-table__row-action"
+                  @click="onLeadClick(row, $event)"
+                >
+                  <slot
+                    :name="`cell-${column.key}`"
+                    :row="row"
+                    :value="valueOf(row, column.key)"
+                    :index="index"
+                    :expanded="isExpanded(row)"
+                    :toggle-expanded="() => toggleExpanded(row)"
+                    :selected="isSelected(row)"
+                    >{{ textOf(row, column) }}</slot
+                  >
+                </component>
                 <slot
                   v-else
                   :name="`cell-${column.key}`"
@@ -1251,20 +1311,40 @@
     --icon-size: 11px;
     --icon-stroke: 2;
 
+    position: relative;
     display: flex;
     gap: 5px;
     align-items: center;
     width: 100%;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+  }
+
+  .c-data-table__sort-button {
+    display: grid;
+    flex: none;
+    place-items: center;
     padding: 0;
     margin: 0;
-    font: inherit;
-    letter-spacing: inherit;
-    text-transform: inherit;
     color: inherit;
-    cursor: pointer;
+    cursor: inherit;
     background: none;
     border: none;
-    border-radius: var(--radius-sm);
+    outline: none;
+  }
+
+  /* The button's press area is the whole heading. */
+  .c-data-table__sort-button::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  /* What the heading holds that is pressed on its own sits over it. */
+  .c-data-table__sort-label
+    :where(a, button, input, select, textarea, [tabindex]) {
+    position: relative;
+    z-index: 1;
   }
 
   .c-data-table__cell--right .c-data-table__sort {
@@ -1276,7 +1356,7 @@
   }
 
   /* Transparent: forced colours draw it, as they drop the shadow. */
-  .c-data-table__sort:focus-visible {
+  .c-data-table__sort:has(.c-data-table__sort-button:focus-visible) {
     outline: 2px solid transparent;
     box-shadow: var(--ring-out);
   }
@@ -1368,13 +1448,25 @@
     background: var(--table-row-hover);
   }
 
-  .c-data-table__row--clickable:focus-visible {
+  /* The row's link or button reads as the cell's text; its focus rings
+     the whole row. */
+  .c-data-table__row-action {
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    text-decoration: none;
+    cursor: inherit;
+    background: none;
+    border: 0;
     outline: none;
   }
 
   /* One ring round the row: each cell draws its top and bottom edge, the
      first and the last cell the ends, so no edge runs between cells. */
-  .c-data-table__row--clickable:focus-visible > .c-data-table__cell {
+  .c-data-table__row--clickable:has(.c-data-table__row-action:focus-visible)
+    > .c-data-table__cell {
     --_ring-w: var(--focus-ring-width);
     --_ring-c: var(--focus-ring-color);
     --_ring-y:
@@ -1384,14 +1476,15 @@
     box-shadow: var(--_ring-y);
   }
 
-  .c-data-table__row--clickable:focus-visible
+  .c-data-table__row--clickable:has(.c-data-table__row-action:focus-visible)
     > .c-data-table__cell:first-child {
     box-shadow:
       var(--_ring-y),
       inset var(--_ring-w) 0 var(--_ring-c);
   }
 
-  .c-data-table__row--clickable:focus-visible > .c-data-table__cell:last-child {
+  .c-data-table__row--clickable:has(.c-data-table__row-action:focus-visible)
+    > .c-data-table__cell:last-child {
     box-shadow:
       var(--_ring-y),
       inset calc(-1 * var(--_ring-w)) 0 var(--_ring-c);
@@ -1399,7 +1492,7 @@
 
   /* Forced colours drop the shadow: the row keeps a ring of its own. */
   @media (forced-colors: active) {
-    .c-data-table__row--clickable:focus-visible {
+    .c-data-table__row--clickable:has(.c-data-table__row-action:focus-visible) {
       outline: var(--focus-ring-width) solid Highlight;
       outline-offset: calc(-1 * var(--focus-ring-width));
     }

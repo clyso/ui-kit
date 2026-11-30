@@ -93,7 +93,7 @@ export const cDataTableDemo: ComponentDemo = {
     {
       title: 'Clickable rows and row actions',
       description:
-        '`clickable` makes a row react to a click and emit `row-click`, for a row that opens a drawer; `row-to` instead makes it a link to a page. A column with `type: "actions"` holds buttons, filled in `#cell-actions`: a click on a button is the button’s, and a click that misses one in that cell does nothing.',
+        '`clickable` makes a row react to a click and emit `row-click`, for a row that opens a drawer; `row-to` instead makes it a link to a page. The first column with a heading carries the row’s button or link, which the keyboard reaches with [[tab]] (a link opens in a new tab from its menu, too); keep that column’s `#cell-<key>` slot free of anything to press. A column with `type: "actions"` holds buttons, filled in `#cell-actions`: a click on a button is the button’s, and a click that misses one in that cell does nothing.',
       ...live(TableActions, tableActionsSource),
     },
     {

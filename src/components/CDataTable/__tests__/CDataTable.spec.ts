@@ -74,6 +74,22 @@ describe('CDataTable', () => {
     expect(names(wrapper)).toEqual(['Photos', 'invoices', 'Backups']);
   });
 
+  it('names the sort button by its heading, and keeps a help button out of it', () => {
+    const wrapper = mount(CDataTable, {
+      props: { columns: COLUMNS, data: ROWS, rowKey: 'id' },
+      slots: {
+        'head-size': () => ['Size ', h('button', { 'aria-label': 'Help' })],
+      },
+    });
+    const head = wrapper.findAll('th')[1]!;
+    const sort = head.get('.c-data-table__sort-button');
+    const label = head.get(`#${sort.attributes('aria-labelledby')}`);
+
+    expect(label.text()).toBe('Size');
+    expect(sort.find('[aria-label="Help"]').exists()).toBe(false);
+    expect(head.find('button[aria-label="Help"]').exists()).toBe(true);
+  });
+
   it('sorts text ignoring case, and leaves the order to the app with manualSort', () => {
     const sorted = mount(CDataTable, {
       props: {
@@ -108,22 +124,61 @@ describe('CDataTable', () => {
         onRowClick,
       },
       slots: {
-        'cell-name': ({ row }: { row: Bucket }) => h('button', row.name),
+        'cell-size': () => h('button', 'Resize'),
         'cell-actions': () => h('button', 'Edit'),
       },
     });
     const row = wrapper.findAll('tbody tr')[0];
 
-    await row?.findAll('td')[1]?.trigger('click');
+    // A click anywhere on the row opens it.
+    await row?.findAll('td')[0]?.trigger('click');
     expect(onRowClick).toHaveBeenCalledTimes(1);
 
-    await row?.find('td button').trigger('click');
+    // Not from a control, nor from the actions cell.
+    await row?.findAll('td')[1]?.find('button').trigger('click');
     await row?.findAll('td')[2]?.trigger('click');
     expect(onRowClick).toHaveBeenCalledTimes(1);
 
-    await row?.trigger('keydown', { key: 'Enter' });
+    // The keyboard's way in: the lead column's text is a button; the row
+    // itself takes no focus and claims no selection.
+    const action = row!.get('td .c-data-table__row-action');
+
+    expect(action.element.tagName).toBe('BUTTON');
+    expect(action.text()).toBe('Photos');
+    await action.trigger('click');
     expect(onRowClick).toHaveBeenCalledTimes(2);
-    expect(row?.attributes('tabindex')).toBe('0');
+    expect(row?.attributes('tabindex')).toBeUndefined();
+    expect(row?.attributes('aria-selected')).toBeUndefined();
+  });
+
+  it('makes a row that leads somewhere a link, opened by the browser in a new tab', async () => {
+    const wrapper = mount(CDataTable, {
+      props: {
+        columns: [
+          { key: 'size', type: 'number' },
+          ...COLUMNS.filter((column) => column.key !== 'size'),
+        ] as TableColumn<Bucket>[],
+        data: ROWS,
+        rowKey: 'id',
+        rowTo: (row: Bucket) => `/buckets/${row.id}`,
+      },
+    });
+    const link = wrapper.get('tbody tr .c-data-table__row-action');
+
+    // The lead column: the first with a heading, as the picker keeps it.
+    expect(link.element.tagName).toBe('A');
+    expect(link.attributes('href')).toBe('/buckets/a');
+    expect(link.text()).toBe('Photos');
+
+    // A ⌘/Ctrl click is left to the browser: a new tab.
+    const event = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      metaKey: true,
+    });
+
+    link.element.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('keeps blank text last both ways, and turns a comparator around', () => {
@@ -286,7 +341,10 @@ describe('CDataTable', () => {
       });
       const root = wrapper.find('.c-data-table').element as HTMLElement;
 
-      (wrapper.find('tbody tr').element as HTMLElement).focus();
+      (
+        wrapper.find('tbody tr .c-data-table__row-action')
+          .element as HTMLElement
+      ).focus();
       await wrapper.setProps({ loading: true });
       vi.advanceTimersByTime(200);
       await nextTick();

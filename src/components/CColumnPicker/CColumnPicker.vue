@@ -7,6 +7,7 @@
   import CDropdown from '../CDropdown/CDropdown.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CText from '../CText/CText.vue';
+  import { leadColumn } from '../CDataTable/leadColumn';
 
   const props = withDefaults(
     defineProps<{
@@ -54,9 +55,8 @@
     columns.value.filter((column) => column.label && column.type !== 'actions'),
   );
 
-  const lockedKey = computed(
-    () => listed.value.find((column) => !column.hidden)?.key,
-  );
+  // The table's lead column names each row: it stays.
+  const lockedKey = computed(() => leadColumn(columns.value)?.key);
 
   const changed = computed(() =>
     columns.value.some(
