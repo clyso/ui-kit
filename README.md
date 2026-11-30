@@ -30,6 +30,13 @@
 
 </div>
 
+<p align="center">
+  <a href="https://clyso.github.io/ui-kit/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/console-dark.png">
+    <img src=".github/assets/console-light.png" alt="A storage console built with the kit: a cluster's page with its numbers, its throughput over a day and its buckets" width="100%">
+  </picture></a>
+</p>
+
 > [!NOTE]
 > **Alpha.** Version 2 is published as pre-releases (`2.0.0-alpha.*`), and
 > the API may change between them. Version 1 is
@@ -51,6 +58,31 @@ npm install -E @clyso/ui-kit@alpha
 ```
 
 While the kit is in alpha, pin the exact version (`-E`, no `^`).
+
+## Requirements
+
+- **Vue 3.5** or newer, the one peer dependency.
+- **Browsers** from 2023 on: Chrome and Edge 117, Firefox 121, Safari 16.2.
+  The kit draws with `:has()`, container queries, `color-mix()`, subgrid
+  and `<dialog>` in the top layer, and does not fall back without them.
+- **Server rendering** (Nuxt, Vite SSR): the kit renders on a server. Each
+  component imports its own CSS, which Node does not load, so the server
+  build takes the kit in rather than leaving it to Node, as with Vuetify:
+
+  ```ts
+  // vite.config.ts
+  export default defineConfig({ ssr: { noExternal: ['@clyso/ui-kit'] } });
+
+  // nuxt.config.ts
+  export default defineNuxtConfig({ build: { transpile: ['@clyso/ui-kit'] } });
+  ```
+
+  What only a browser can do waits for the page: the terminal loads xterm
+  once it is mounted.
+- **The stylesheet styles the page**, not only the components: the design
+  system's text on `html` and `body`, headings, paragraphs and links, thin
+  scrollbars, and less motion for those who ask for it. See
+  [what it sets](docs/theming.md#what-the-stylesheet-sets-on-the-page).
 
 ## Usage
 
