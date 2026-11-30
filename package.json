@@ -5,6 +5,17 @@
   "packageManager": "yarn@4.6.0",
   "description": "CLYSO Vue 3 Component Library. Implements the CLYSO Design System. Uses TypeScript.",
   "author": "CLYSO GmbH",
+  "homepage": "https://clyso.github.io/ui-kit/",
+  "keywords": [
+    "vue",
+    "vue3",
+    "components",
+    "component-library",
+    "ui-kit",
+    "design-system",
+    "typescript",
+    "clyso"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/clyso/ui-kit.git"
@@ -14,6 +25,7 @@
   },
   "type": "module",
   "module": "./dist/es/index.js",
+  "types": "./dist/types/index.d.ts",
   "sideEffects": [
     "**/*.css"
   ],
@@ -28,7 +40,8 @@
       "import": "./dist/es/index.js"
     },
     "./styles": "./dist/styles/index.css",
-    "./styles.css": "./dist/styles/index.css"
+    "./styles.css": "./dist/styles/index.css",
+    "./package.json": "./package.json"
   },
   "scripts": {
     "dev": "vite",
