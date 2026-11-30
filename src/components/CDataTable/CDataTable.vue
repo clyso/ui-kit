@@ -720,6 +720,9 @@
   const scroller = ref<HTMLElement | null>(null);
   const moreStart = ref(false);
   const moreEnd = ref(false);
+  // Rows or columns past the box's edge: the keyboard scrolls it once it
+  // has the focus, which a table of text alone would never give it.
+  const overflows = ref(false);
   // The visible width, so a result in an empty table stays in view while
   // its columns are wider than the frame.
   const viewWidth = ref(0);
@@ -762,6 +765,9 @@
     moreEnd.value = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
     viewWidth.value = box.clientWidth;
     viewHeight.value = box.clientHeight;
+    overflows.value =
+      box.scrollHeight > box.clientHeight + 1 ||
+      box.scrollWidth > box.clientWidth + 1;
   }
 
   let resizeObserver: ResizeObserver | undefined;
@@ -866,6 +872,9 @@
       ref="scroller"
       class="c-data-table__scroll"
       :style="{ maxHeight: length(maxHeight) }"
+      :tabindex="overflows ? 0 : undefined"
+      :role="overflows ? 'region' : undefined"
+      :aria-label="overflows ? ariaLabel : undefined"
       @scroll.passive="measureScroll"
     >
       <table
@@ -936,6 +945,13 @@
                 >
                 <!-- Named by the column's label: a help tip in the heading
                      would add its own name to the heading's text. -->
+                <CIcon
+                  class="c-data-table__sort-icon"
+                  :class="{
+                    'c-data-table__sort-icon--desc': orderOf(column) === 'desc',
+                  }"
+                  name="chevron-up"
+                />
                 <button
                   type="button"
                   class="c-data-table__sort-button"
@@ -944,16 +960,7 @@
                     column.label ? undefined : `${tableId}-head-${column.key}`
                   "
                   @click="toggleSort(column)"
-                >
-                  <CIcon
-                    class="c-data-table__sort-icon"
-                    :class="{
-                      'c-data-table__sort-icon--desc':
-                        orderOf(column) === 'desc',
-                    }"
-                    name="chevron-up"
-                  />
-                </button>
+                ></button>
               </span>
               <slot
                 v-else
@@ -1264,6 +1271,13 @@
     overscroll-behavior-x: contain;
   }
 
+  .c-data-table__scroll:focus-visible {
+    /* Transparent: forced colours draw it, as they drop the shadow. */
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: calc(-1 * var(--focus-ring-width));
+    box-shadow: var(--ring-in);
+  }
+
   .c-data-table__body {
     transition:
       opacity var(--loading-fade) var(--ease-precise),
@@ -1312,6 +1326,12 @@
     border-bottom: var(--bw-hair) solid var(--table-head-line);
   }
 
+  /* The sort button's frame: a heading cell that does not stick. No
+     weight, so a sticky header or column keeps its own position. */
+  :where(.c-data-table__head:has(> .c-data-table__sort)) {
+    position: relative;
+  }
+
   .c-data-table--scrolls .c-data-table__head {
     position: sticky;
     top: 0;
@@ -1329,7 +1349,6 @@
     --icon-size: 11px;
     --icon-stroke: 2;
 
-    position: relative;
     display: flex;
     gap: 5px;
     align-items: center;
@@ -1338,24 +1357,17 @@
     border-radius: var(--radius-sm);
   }
 
+  /* The button covers the whole heading cell, its padding too: a press
+     anywhere on it sorts, and the target is the cell's size. */
   .c-data-table__sort-button {
-    display: grid;
-    flex: none;
-    place-items: center;
+    position: absolute;
+    inset: 0;
     padding: 0;
     margin: 0;
-    color: inherit;
-    cursor: inherit;
+    cursor: pointer;
     background: none;
     border: none;
     outline: none;
-  }
-
-  /* The button's press area is the whole heading. */
-  .c-data-table__sort-button::after {
-    position: absolute;
-    inset: 0;
-    content: '';
   }
 
   /* What the heading holds that is pressed on its own sits over it. */
