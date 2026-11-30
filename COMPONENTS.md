@@ -37,21 +37,23 @@ Wrap the application once so theme and density reach every component:
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `single` | `boolean` | `false` | no | One section open at a time: opening one closes the other. |
-| `modelValue` | `AccordionName[]` | `[]` | no | The `name`s of the open sections. |
+| `modelValue` | `Key[]` | `[]` | no | The `name`s of the open sections. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[value: AccordionName[]]` | `v-model`: the new value. |
+| `update:modelValue` | `[value: Key[]]` | `v-model`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | The sections: `CAccordionItem`s. |
 
+Types: [`Key`](#key)
+
 ## CAccordionItem
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `name` | `AccordionName` | — | yes | Unique in the accordion; `v-model` carries it. |
+| `name` | `Key` | — | yes | Unique in the accordion; `v-model` carries it. |
 | `title` | `string` | `undefined` | no | The section's heading. Markup goes in `#title`. |
 | `extra` | `string` | `undefined` | no | At the header's end: a count or a state ("3 fields", "on"). Markup goes in `#extra`. |
 | `disabled` | `boolean` | `false` | no | Shown but not opened or closed. |
@@ -61,6 +63,8 @@ Wrap the application once so theme and density reach every component:
 | `default` | — | What the section holds. |
 | `extra` | — | The header's end with markup: a tag, a count. |
 | `title` | — | The heading with markup of its own. |
+
+Types: [`Key`](#key)
 
 ## CAlert
 
@@ -330,13 +334,13 @@ Types: [`ChoiceValue`](#choicevalue)
 |---|---|---|---|---|
 | `label` | `string` | `"Columns"` | no | The button's text, and the menu's heading. |
 | `resetText` | `string` | `"Reset"` | no | The button that shows every column hidden by the user again, as the app first set them. |
-| `columns` | `TableColumn<Row>[]` | — | yes | The table's columns: the picker flips their `hidden`. Pass the same array to the table. A column with no label (the actions) is not listed, and the first listed one that shows, the rows' name, cannot be hidden. |
+| `columns` | `TableColumn[]` | — | yes | The table's columns: the picker flips their `hidden`. Pass the same array to the table. A column with no label (the actions) is not listed, and the first listed one that shows, the rows' name, cannot be hidden. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:columns` | `[value: TableColumn<Row>[]]` | `v-model:columns`: the new value. |
+| `update:columns` | `[value: TableColumn[]]` | `v-model:columns`: the new value. |
 
-Types: [`TableColumn`](#tablecolumn)
+Types: [`TableColumn`](#tablecolumn), [`TableColumnKey`](#tablecolumnkey)
 
 ## CCommandPalette
 
@@ -422,10 +426,10 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `columns` | `TableColumn<Row>[]` | — | yes | What the table shows and how; cells and headings with markup go in `#cell-<key>` and `#head-<key>`. |
-| `data` | `Row[]` | — | yes | The rows, in the order given; a sortable column orders them when clicked. |
-| `rowKey` | `keyof Row \| ((row: Row) => string \| number)` | — | yes | A row's unique id: a field of the row, or a function of it. |
-| `rowTo` | `((row: Row) => RouteTo \| undefined)` | `undefined` | no | Where a row leads. The lead column's text (the first column with a heading, which the column picker never hides) is the row's link: Enter, a right click, a middle or ⌘/Ctrl click open it as on any link; a click anywhere on the row opens it too. Its `#cell-<key>` slot holds nothing to press. A row with nowhere to go is not clickable. |
+| `columns` | `TableColumn[]` | — | yes | What the table shows and how; cells and headings with markup go in `#cell-<key>` and `#head-<key>`. |
+| `data` | `object[]` | — | yes | The rows, in the order given; a sortable column orders them when clicked. |
+| `rowKey` | `keyof object \| ((row: object) => string \| number)` | — | yes | A row's unique id: a field of the row, or a function of it. |
+| `rowTo` | `((row: object) => RouteTo \| undefined)` | `undefined` | no | Where a row leads. The lead column's text (the first column with a heading, which the column picker never hides) is the row's link: Enter, a right click, a middle or ⌘/Ctrl click open it as on any link; a click anywhere on the row opens it too. Its `#cell-<key>` slot holds nothing to press. A row with nowhere to go is not clickable. |
 | `clickable` | `boolean` | `false` | no | Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page. The lead column's text is the row's button, the way in for the keyboard and a screen reader; its `#cell-<key>` slot holds nothing to press. |
 | `loading` | `boolean` | `false` | no | Waiting for rows. With none yet, skeleton rows stand under the header. With rows (a refresh, a new sort or filter from the server), they stay in place, dimmed and out of reach, with a spinner over the body (as `CLoading`: after 200 ms, held at least 300 ms); the header stays live. |
 | `skeletonRows` | `number` | `5` | no | How many skeleton rows a first load shows. |
@@ -436,11 +440,11 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 | `maxHeight` | `string \| number` | `undefined` | no | The tallest the table gets before it scrolls on its own, its header staying in place. Left out, the page scrolls. |
 | `manualSort` | `boolean` | `false` | no | Sorting is the app's: the table only reports the column and the order through `v-model:sort`, for rows sorted on the server. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the table: what its rows are. |
-| `rowLabel` | `((row: Row) => string)` | `undefined` | no | A row's name for a screen reader, in its checkbox and its expand button ("Select Photos"). Left out, the row's key. |
+| `rowLabel` | `((row: object) => string)` | `undefined` | no | A row's name for a screen reader, in its checkbox and its expand button ("Select Photos"). Left out, the row's key. |
 | `checkable` | `boolean` | `false` | no | A checkbox on every row and one in the header for all of them; the keys in `v-model:checked-row-keys`. |
-| `rowCheckable` | `((row: Row) => boolean)` | `undefined` | no | Whether a row can be selected; one that cannot shows a disabled checkbox. |
+| `rowCheckable` | `((row: object) => boolean)` | `undefined` | no | Whether a row can be selected; one that cannot shows a disabled checkbox. |
 | `expandColumn` | `boolean` | `true` | no | With an `#expanded` slot, a column of chevrons on the left opens and closes rows. Off when only a control of the row's own opens it (an Edit button among the actions, through `toggleExpanded`). |
-| `rowExpandable` | `((row: Row) => boolean)` | `undefined` | no | Whether a row has anything to open; one that has not gets no chevron. |
+| `rowExpandable` | `((row: object) => boolean)` | `undefined` | no | Whether a row has anything to open; one that has not gets no chevron. |
 | `single` | `boolean` | `false` | no | One row open at a time: opening one closes the other. |
 | `density` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | How tall the rows are, for this table only: `compact` for a log or an audit, `comfortable` for a short list read at leisure. Left out, the page's density. |
 | `resultSize` | `"md" \| "sm" \| "lg" \| "auto"` | `"auto"` | no | How big the empty, nothing-matching and failed results are. `auto` follows the table's width: `sm` in a narrow table (a card, a drawer), `md` in a wider one. `lg` for a table that is the whole page: its empty and failed results get the illustrations. |
@@ -461,7 +465,7 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 
 | Event | Payload | Description |
 |---|---|---|
-| `row-click` | `[row: Row, event: MouseEvent \| KeyboardEvent]` | A clickable row was clicked, not on a control inside it. |
+| `row-click` | `[row: object, event: MouseEvent \| KeyboardEvent]` | A clickable row was clicked, not on a control inside it. |
 | `retry` | `[]` | The retry in the error state was pressed. |
 | `load-more` | `[]` | The end of the rows is near and `has-more` is on: read the next ones. |
 | `update:sort` | `[value: TableSort \| null]` | `v-model:sort`: the new value. |
@@ -470,21 +474,21 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 
 | Slot | Props | Description |
 |---|---|---|
-| `cell-<key>` | `(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any` | A cell of the column with this key. `toggleExpanded` opens the row from a control in it: an Edit button among the actions. |
+| `cell-<key>` | `(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any` | A cell of the column with this key. In a column of a row's field, `value` is that field's value, typed as the field (a numeric `size` gives `#cell-size` a number); a column of the app's own (the actions) gets `unknown`. `toggleExpanded` opens the row from a control in it: an Edit button among the actions. |
 | `empty` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when there are no rows and nothing narrows them: what is missing and how to add the first one. `size` is the result's size the table would use (`result-size`), for a `CResult` of your own. |
 | `error` | `{ message: string \| undefined; retry: () => void; size: "md" \| "sm" \| "lg"; }` | Shown on `error`: what failed and why. |
-| `expanded` | `{ row: Row; collapse: () => void; }` | What a row opens to, under it, as wide as the table's frame. |
+| `expanded` | `{ row: object; collapse: () => void; }` | What a row opens to, under it, as wide as the table's frame. |
 | `head-<key>` | `(props: { column: TableColumn<Row>; }) => any` | The heading of the column with this key. |
 | `no-match` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when `filtered` hides every row: repeat the filters, offer to clear them. |
 
-Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tablesort), [`SortOrder`](#sortorder)
+Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tablesort), [`TableColumnKey`](#tablecolumnkey), [`SortOrder`](#sortorder)
 
 ## CDateTimePicker
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00`), or a range of days, with or without times. |
-| `format` | `"locale" \| "iso" \| (string & {})` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
+| `format` | `"locale" \| (string & {}) \| "iso"` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
 | `mask` | `boolean` | `false` | no | Typing fits the format as a mask, as Ant's `format.type: 'mask'`: the whole pattern stays in the field and digits take its letters' places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour locale, `DD.MM.YYYY HH:mm`. |
 | `inputReadOnly` | `boolean` | `false` | no | The field cannot be typed in: a value is picked in the panel only, and a phone shows no keyboard (Ant's `inputReadOnly`). A press or Enter opens the panel. |
 | `placeholder` | `string` | `undefined` | no | Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`. |
@@ -569,16 +573,16 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `cancelText` | `string` | `"Cancel"` | no | The way out of a `confirm`. |
 | `danger` | `boolean` | `false` | no | An action that cannot be undone: a warning sign before the title, the dialog announced as an alert, the confirm button red, and Cancel holds the focus unless `focus` says otherwise. |
 | `focus` | `"confirm" \| "cancel"` | `undefined` | no | Which button holds the focus as it opens, so Enter presses it. Left out: the confirm button, Cancel in a `danger` dialog. |
-| `loading` | `boolean` | `false` | no | The action runs: the confirm button spins, Cancel, Esc and a click outside do nothing. |
+| `loading` | `boolean` | `false` | no | The action runs elsewhere (a store, a job): the confirm button spins, Cancel, Esc and a click outside do nothing. A promise from `@confirm` does this by itself. |
 | `width` | `string \| number` | `420` | no | The panel's width. |
 | `confirmName` | `string` | `undefined` | no | The resource's name, typed to confirm: for an action that cannot be undone (deleting a bucket). A field asks for it under the message, holds the focus, and the confirm button stays disabled until the name matches; spaces around it do not count. |
 | `confirmNameText` | `string` | `"Type the name to confirm"` | no | Above the name field. |
-| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. Not closed by confirming: the app does that. |
+| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again. As `CPopconfirm` and `useDialog` do. |
+| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. Confirming closes it, at once or when the promise `@confirm` returns resolves. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
-| `confirm` | `[]` | The confirm button was pressed, or Enter outside a button. |
 | `cancel` | `[]` | Closed without confirming: Cancel, Esc, a click outside, the close button. |
 
 | Slot | Props | Description |
@@ -634,8 +638,8 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `options` | `DropdownOption<K>[]` | — | yes | The commands: items, groups with a heading, dividers. |
-| `modelValue` | `K \| null` | `undefined` | no | The chosen key, for a dropdown that picks one of several (a sort order, a preset): its items become radio items with a tick on the chosen one. Bind with `v-model`; `null` is nothing chosen. Leave it out for a dropdown of plain commands. |
+| `options` | `DropdownOption[]` | — | yes | The commands: items, groups with a heading, dividers. |
+| `modelValue` | `Key \| null` | `undefined` | no | The chosen key, for a dropdown that picks one of several (a sort order, a preset): its items become radio items with a tick on the chosen one. Bind with `v-model`; `null` is nothing chosen. Leave it out for a dropdown of plain commands. |
 | `show` | `boolean` | `undefined` | no | Open or closed, for an app that holds that state itself (in a store, or to keep the menu open while something else is open). Bind with `v-model:show`; left out, the dropdown keeps it. |
 | `placement` | `"bottom-start" \| "bottom-end"` | `"bottom-start"` | no | Under the trigger, against its left (`bottom-start`) or right (`bottom-end`) edge. It flips above, and shifts along, when there is no room. |
 | `width` | `string \| number` | `undefined` | no | `'trigger'`: as wide as the trigger. A number of pixels or a CSS length: that width. Left out: at least 200 px, wider for long labels. |
@@ -644,18 +648,18 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[key: K]` | `v-model`: the new value. |
+| `update:modelValue` | `[key: Key]` | `v-model`: the new value. |
 | `update:show` | `[show: boolean]` | `v-model:show`: the new value. |
-| `select` | `[key: K, item: DropdownItem<K>]` | An item was chosen. Not emitted for a disabled one. |
+| `select` | `[key: Key, item: DropdownItem]` | An item was chosen. Not emitted for a disabled one. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | The trigger: one element, a button usually. It gets the ARIA and the keys. |
 | `footer` | `{ close: () => void; }` | Under the items: a note. |
 | `header` | `{ close: () => void; }` | Above the items: a heading with an action, a filter field. |
-| `item` | `{ option: DropdownItem<K>; checked: boolean; }` | Content of an item in place of its label and description. |
+| `item` | `{ option: DropdownItem; checked: boolean; }` | Content of an item in place of its label and description. |
 
-Types: [`DropdownOption`](#dropdownoption), [`DropdownItem`](#dropdownitem), [`DropdownGroup`](#dropdowngroup), [`DropdownDivider`](#dropdowndivider), [`IconName`](#iconname), [`RouteTo`](#routeto), [`Key`](#key)
+Types: [`DropdownOption`](#dropdownoption), [`Key`](#key), [`DropdownItem`](#dropdownitem), [`DropdownGroup`](#dropdowngroup), [`DropdownDivider`](#dropdowndivider), [`IconName`](#iconname), [`RouteTo`](#routeto)
 
 ## CEllipsis
 
@@ -690,7 +694,7 @@ Types: [`DropdownOption`](#dropdownoption), [`DropdownItem`](#dropdownitem), [`D
 | `label-after` | — | Right after the label's text, outside the label, so it is not part of the field's name: a `CHelpTip` that explains the field. |
 | `label-end` | — | At the end of the label's line, outside the label: an action about the field, such as "Generate" or "Forgot password?". |
 
-Types: [`FormRule`](#formrule)
+Types: [`FormRule`](#formrule), [`FormValidator`](#formvalidator), [`FormValidatorResult`](#formvalidatorresult)
 
 ## CFooter
 
@@ -807,7 +811,7 @@ misspelt name is then an error, and each `validator` gets its field's type.
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `model` | `object` | — | yes | The values the fields edit, as one `reactive` object. The form does not bind them: each control keeps its own `v-model="model.bucket"`, and the `CField` around it with `name="bucket"` tells the form which value to check there. `reset()` puts back what the model held when the form was set up; after loading a record, `reset(record)`. |
-| `rules` | `NoInfer<FormRules<Model>>` | `{}` | no | The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as `FormRules<typeof model>`, a misspelt name is an error. A field's own `rules` run after these. Only the fields on screen are checked: a rule with no `CField` of its name checks nothing. |
+| `rules` | `NoInfer<FormRules>` | `{}` | no | The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as `FormRules<typeof model>`, a misspelt name is an error. A field's own `rules` run after these. Only the fields on screen are checked: a rule with no `CField` of its name checks nothing. |
 | `validateOn` | `FormValidateOn` | `"submit"` | no | When a field is first checked: `submit` (nothing turns red before the first submit), `blur` (from the first time the field is left) or `change` (from the first change). After a submit, each change and blur checks the field again. |
 | `disabled` | `boolean` | `false` | no | Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled="false"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state. |
 | `readonly` | `boolean` | `false` | no | Every control shows its value, stays focusable but takes no change, and the form cannot be sent (its `type="submit"` buttons are off): a settings page before Edit is pressed. As with `disabled`, a modal, a drawer or a popover inside keeps its own state. |
@@ -815,7 +819,7 @@ misspelt name is then an error, and each `validator` gets its field's type.
 
 | Event | Payload | Description |
 |---|---|---|
-| `submit` | `[model: Model]` | Sent and every check passed (Enter in a field, or a `type="submit"` button): the model, to save. |
+| `submit` | `[model: object]` | Sent and every check passed (Enter in a field, or a `type="submit"` button): the model, to save. |
 | `reset` | `[]` | `reset()` ran, or a `type="reset"` button was pressed. |
 | `invalid` | `[errors: FormErrors]` | Sent with a check failing: the messages by name. The first wrong field already has the focus. |
 
@@ -824,7 +828,15 @@ misspelt name is then an error, and each `validator` gets its field's type.
 | `actions` | — | The buttons at the end, in a row: Reset (`type="reset"`), then Submit (`type="submit"`) last. Disabled with the form. |
 | `default` | — | The fields: `CField`s with a `name`, and anything around them. |
 
-Types: [`FormRules`](#formrules), [`FormValidateOn`](#formvalidateon), [`FormLabels`](#formlabels), [`FormErrors`](#formerrors), [`FormRule`](#formrule), [`FormPath`](#formpath), [`FormPathValue`](#formpathvalue), [`Key`](#key)
+| Exposed | Type | Description |
+|---|---|---|
+| `validate` | `(names?: string[]) => Promise<boolean>` | Checks every field on screen, or the `names` given, and shows the messages; from then on each change checks its field again. Resolves whether all passed. |
+| `validateField` | `(name: string) => Promise<boolean>` | Checks one field and shows its message. Resolves whether it passed. |
+| `reset` | `(values?: Model) => void` | Puts back the values the model held when the form was set up, and clears every message. Given `values` (the record just loaded), puts those in the model and makes them what a later reset goes back to. |
+| `clearValidate` | `(names?: string[]) => void` | Takes the messages away, of the `names` given or of every field, without changing a value. |
+| `errors` | `Readonly<FormErrors>` | The messages on screen, by name. |
+
+Types: [`FormRules`](#formrules), [`FormValidateOn`](#formvalidateon), [`FormLabels`](#formlabels), [`FormErrors`](#formerrors), [`FormExpose`](#formexpose), [`FormRule`](#formrule), [`FormPath`](#formpath), [`FormPathValue`](#formpathvalue), [`FormValidator`](#formvalidator), [`Key`](#key), [`FormValidatorResult`](#formvalidatorresult)
 
 ## CGauge
 
@@ -923,7 +935,7 @@ Types: [`IconName`](#iconname)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `"search" \| "text" \| "password"` | `"text"` | no | `password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put "Search" on its Enter key; add `clearable` for a search that filters as you type. Numbers have their own input. |
+| `type` | `"search" \| "text" \| "password" \| "email" \| "url" \| "tel"` | `"text"` | no | `password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put "Search" on its Enter key; add `clearable` for a search that filters as you type. `email`, `url` and `tel` give a phone the keyboard for them and the browser its own autofill. Numbers have their own input. |
 | `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar or a field in a table row, `lg` (44) for a prominent single field, `touch` (44 or more) where a finger is the input. |
 | `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
 | `icon` | `IconName` | `undefined` | no | An icon at the start. A search field has the magnifier already. |
@@ -1309,9 +1321,11 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto)
 | `showArrow` | `boolean` | `true` | no | The arrow pointing at the button. |
 | `disabled` | `boolean` | `false` | no | No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger. |
 | `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again. |
+| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`, for a page that opens it from elsewhere or must know it is open. Left unbound, its trigger opens it. |
 
 | Event | Payload | Description |
 |---|---|---|
+| `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
 | `cancel` | `[]` | Cancel, Escape or a click elsewhere. |
 
 | Slot | Props | Description |
@@ -1435,7 +1449,7 @@ Types: [`IconName`](#iconname)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `options` | `SegmentedOption<T>[]` | — | yes | The choices: two to four, short. |
+| `options` | `SegmentedOption[]` | — | yes | The choices: two to four, short. |
 | `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) beside a small field or in a toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a finger is the input. |
 | `block` | `boolean` | `false` | no | As wide as its container, the choices sharing it equally. |
 | `disabled` | `boolean` | `false` | no | Every choice is off. |
@@ -1446,7 +1460,7 @@ Types: [`IconName`](#iconname)
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[value: T]` | `v-model`: the new value. |
+| `update:modelValue` | `[value: string \| number]` | `v-model`: the new value. |
 
 Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 
@@ -1475,7 +1489,7 @@ Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 | Event | Payload | Description |
 |---|---|---|
 | `clear` | `[]` | The clear button emptied the select. |
-| `update:modelValue` | `[value: T \| undefined]` | `v-model`: the new value. |
+| `update:modelValue` | `[value: SelectValue \| SelectValue[] \| null \| undefined]` | `v-model`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -1483,6 +1497,10 @@ Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 | `loading` | — | Beside the spinner while `loading`. |
 | `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
 | `option` | `{ option: SelectOption; selected: boolean; }` | Content of a row in place of its label and description: a status dot, an icon. |
+
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the focus in the select. |
 
 Types: [`SelectEntry`](#selectentry), [`SelectValue`](#selectvalue), [`SelectOption`](#selectoption), [`SelectGroup`](#selectgroup), [`IconName`](#iconname)
 
@@ -1694,17 +1712,17 @@ Types: [`StepItem`](#stepitem)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `items` | `TabItem<K>[]` | — | yes | The tabs, in order. |
+| `items` | `TabItem[]` | — | yes | The tabs, in order. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the row of tabs: what they switch. |
 | `modelValue` | `Key` | — | yes | The key of the open tab. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[value: K]` | `v-model`: the new value. |
+| `update:modelValue` | `[value: Key]` | `v-model`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | `{ active: K; }` | The open tab's content, under the tabs. It fades out and the next one in on a switch. Left out, the tabs are only the row, and the app draws the content itself. |
+| `default` | `{ active: Key; }` | The open tab's content, under the tabs. It fades out and the next one in on a switch. Left out, the tabs are only the row, and the app draws the content itself. |
 
 Types: [`TabItem`](#tabitem), [`Key`](#key)
 
@@ -1792,7 +1810,7 @@ Types: [`IconName`](#iconname)
 | `clear` | `() => void` | Clears the screen and its scrollback; the prompt stays. |
 | `focus` | `() => void` | Puts the caret in the terminal. |
 
-Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandler), [`TerminalLabels`](#terminallabels), [`TerminalTone`](#terminaltone), [`TerminalRunContext`](#terminalruncontext), [`TerminalRunResult`](#terminalrunresult)
+Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandler), [`TerminalConnection`](#terminalconnection), [`TerminalLabels`](#terminallabels), [`TerminalTone`](#terminaltone), [`TerminalRunContext`](#terminalruncontext), [`TerminalRunResult`](#terminalrunresult)
 
 ## CText
 
@@ -1862,7 +1880,7 @@ Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandl
 | `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | no | The heading's level, 1 to 6: its size (26, 22, 20, 18, 16, 14 px) and, without `tag`, its tag `h1`–`h6`. |
 | `tag` | `"div" \| "span" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `undefined` | no | The tag, when the page's outline needs another than the level's: a modal's title looks like level 5 and is an `h2`. `span` or `div` for a title that is not a heading (a `div` holds a heading of its own). |
 | `font` | `"accent" \| "sans"` | `"accent"` | no | `accent`, the design system's display font (NeueMachina today), or `sans`, the text font (Noto Sans), for a quieter heading. |
-| `size` | `number` | `undefined` | no | Any size in pixels, over the level's own: a hero title on a home page. Left out, the level's size from the scale. |
+| `size` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "display"` | `undefined` | no | The look of another level, over this one's: an `h2` that reads as a level 1. `display` is the design system's display size, for a home page's hero title. Left out, the level's own size. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -1949,7 +1967,7 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `TreeNode[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
+| `data` | `TreeNode<Key, unknown>[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
 | `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "Any bucket". |
 | `filterable` | `boolean` | `false` | no | Typing in the field narrows the tree to the nodes whose label holds the text, with the folders on the way to them opened. It searches what is loaded. |
 | `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array of keys, the tree gets checkboxes, the picked ones are tokens in the field, and the tree stays open while you pick. The field takes typing, as `filterable` does. |
@@ -1957,7 +1975,7 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 | `leafOnly` | `boolean` | `false` | no | Only nodes that hold nothing can be picked: a click or Enter on a folder opens or closes it. For a pick that must be an object, an OSD, not a bucket or a host. |
 | `showPath` | `boolean` | `false` | no | The field shows the picked node's path, its folders first (`default / rack-2 / osd.14`), not its label alone. |
 | `defaultExpandAll` | `boolean` | `false` | no | Every folder in `data` starts open. |
-| `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | Fetches a folder's children when it first opens, as a `CTree`'s `onLoad`: for a node with `isLeaf: false` and no `children`. They are kept while the select lives, so reopening asks no more. |
+| `onLoad` | `((node: TreeNode<Key, unknown>) => Promise<void \| TreeNode<Key, unknown>[]>)` | `undefined` | no | Fetches a folder's children when it first opens, as a `CTree`'s `onLoad`: for a node with `isLeaf: false` and no `children`. They are kept while the select lives, so reopening asks no more. |
 | `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. |
 | `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
 | `loading` | `boolean` | `false` | no | The nodes are on their way: a spinner in the field, a note in the panel. |
@@ -1975,16 +1993,20 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 | Event | Payload | Description |
 |---|---|---|
 | `clear` | `[]` | The clear button emptied the select. |
-| `update:modelValue` | `[value: T \| undefined]` | `v-model`: the new value. |
+| `update:modelValue` | `[value: Key \| Key[] \| null \| undefined]` | `v-model`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `empty` | `{ search: string; }` | The tree has nothing to show; `search` is the typed text. |
 | `loading` | — | Beside the spinner while `loading`. |
 | `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
-| `suffix` | `{ node: TreeNode; }` | The row's end with markup: a count, a status. |
+| `suffix` | `{ node: TreeNode<Key, unknown>; }` | The row's end with markup: a count, a status. |
 
-Types: [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`Key`](#key), [`IconName`](#iconname)
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the focus in the select. |
+
+Types: [`Key`](#key), [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`IconName`](#iconname)
 
 ## CUploadDrop
 
@@ -2342,6 +2364,18 @@ The messages on screen, by the field's `name`.
 
 `Record<string, string>`
 
+### `FormExpose`
+
+What a form's `ref` holds: `const form = ref<FormExpose | null>(null)`, then `<CForm ref="form">`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `validate` | `(names?: string[]) => Promise<boolean>` | yes | Checks every field on screen, or the `names` given, and shows the messages; from then on each change checks its field again. Resolves whether all passed. |
+| `validateField` | `(name: string) => Promise<boolean>` | yes | Checks one field and shows its message. Resolves whether it passed. |
+| `reset` | `(values?: Model) => void` | yes | Puts back the values the form started with and clears every message. Given `values` (the record just loaded), puts those in the model and makes them what a later reset goes back to. |
+| `clearValidate` | `(names?: string[]) => void` | yes | Takes the messages away, of the `names` given or of every field, without changing a value. |
+| `errors` | `Readonly<FormErrors>` | yes | The messages on screen, by name. |
+
 ### `FormLabels`
 
 The messages of the built-in checks, for another language.
@@ -2380,6 +2414,7 @@ One rule of a field. The checks of a rule run in this order: `required`, `min`/`
 | `min` | `number` | no | The least it may be: characters of a text, items of an array, the value of a number. |
 | `max` | `number` | no | The most it may be: characters of a text, items of an array, the value of a number. |
 | `pattern` | `RegExp` | no | The text must match it: `/^[a-z0-9-]+$/`. |
+| `validator` | `FormValidator<Value, Model>` | no | A check of the app's own, sync or async: returns the message, or nothing when the value passes. An async one that a newer check overtakes is ignored. A check that throws (the server is down) fails with the rule's `message`; the error goes to the console, not to the user. |
 | `message` | `string` | no | The message when this rule fails, over the form's `labels`: "Lowercase letters, digits and hyphens only." |
 
 ### `FormRules`
@@ -2393,6 +2428,18 @@ The rules of a form, by the `name` of the field (`'bucket'`, `'quota.size'`). Gi
 When a field is checked before the form is first sent. After the first submit (or `validate()`), every field is checked on each change and blur, whatever this says. - `submit` — not before the first submit: nothing turns red while the form is filled in for the first time. - `blur` — from the first time the field is left, then on each change: the timing `CField` recommends. - `change` — from the first change.
 
 `'submit' \| 'blur' \| 'change'`
+
+### `FormValidator`
+
+A custom check on one value: "Name taken". Gets the value and the whole model, for a check that compares two fields. Typed by the form's model when the rules are `FormRules<Model>`.
+
+`( value: Value, model: Model, ) => FormValidatorResult \| Promise<FormValidatorResult>`
+
+### `FormValidatorResult`
+
+What a custom check returns: a message says what is wrong, anything else (`undefined`, `''`, `true`) passes. `false` fails with the rule's `message`. A Promise of any of these for a check that asks a server.
+
+`string \| boolean \| undefined \| null \| void`
 
 ### `GaugeDetail`
 
@@ -2778,7 +2825,7 @@ One column of a `CDataTable`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `string` | yes | The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table. |
+| `key` | `TableColumnKey<Row>` | yes | The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table. |
 | `label` | `string` | no | The heading, and the name of a sortable column's sort button, whatever `#head-<key>` draws beside it (a help tip's own name stays out of it). |
 | `width` | `number \| string` | no | A fixed width: pixels or a CSS length. |
 | `minWidth` | `number \| string` | no | The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable. |
@@ -2789,6 +2836,12 @@ One column of a `CDataTable`.
 | `hidden` | `boolean` | no | Not shown: a column picker turns it off. |
 | `format` | `(value: unknown, row: Row) => string` | no | The cell's text from the value, when no `#cell-<key>` slot is given. |
 
+### `TableColumnKey`
+
+A column's key: a field of the row, offered as you type and its value typed in `#cell-<key>`, or any other name for a column of the app's own (the row's actions, two fields in one cell).
+
+`Extract<keyof Row, string> \| (string & {})`
+
 ### `TableSort`
 
 The column a table is sorted by, and which way.
@@ -2797,6 +2850,16 @@ The column a table is sorted by, and which way.
 |---|---|---|---|
 | `key` | `string` | yes | The `key` of the sorted column. |
 | `order` | `SortOrder` | yes | Which way it is sorted. |
+
+### `TerminalConnection`
+
+A live session on a server (a shell over a WebSocket): every key goes to it, and it prints everything, the echo of typed keys too.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `send` | `(data: string) => void` | yes | The user's keys and pastes, as a terminal sends them. |
+| `subscribe` | `(write: (data: string) => void) => () => void` | yes | Starts the server's output; returns a function that stops it. |
+| `resize` | `(cols: number, rows: number) => void` | no | The screen's size changed: tell the server's terminal. |
 
 ### `TerminalLabels`
 
@@ -2836,6 +2899,7 @@ What a `run` handler gets besides the command.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `signal` | `AbortSignal` | yes | Aborted when the user presses Ctrl+C: stop the work. |
+| `write` | `(text: string) => void` | yes | Prints output while the command runs, as it arrives. |
 
 ### `TerminalRunHandler`
 
@@ -2910,18 +2974,18 @@ Which checked nodes a multiple `CTreeSelect` puts in its `v-model`, as naive's `
 
 ### `TreeNode`
 
-One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise.
+One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise. `K` is the keys' type and `D` the app's `data`, so the tree's events, slots and `v-model`s hand them back as they went in.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `Key` | yes | Unique in the whole tree. `v-model`s carry it. |
+| `key` | `K` | yes | Unique in the whole tree. `v-model`s carry it. |
 | `label` | `string` | yes | The row's text: a bucket, a prefix, a file. |
-| `children` | `TreeNode[]` | no | What the folder holds. Leave out, with `isLeaf: false`, to load it on opening. |
+| `children` | `TreeNode<K, D>[]` | no | What the folder holds. Leave out, with `isLeaf: false`, to load it on opening. |
 | `isLeaf` | `boolean` | no | `false`: a folder whose children `onLoad` fetches when it opens. Leave out to tell by `children`. |
 | `icon` | `IconName` | no | In place of the folder or file icon. |
 | `suffix` | `string` | no | At the row's end, in mono: a size, a count ("847 GiB", "1.2 M obj"). |
 | `disabled` | `boolean` | no | Shown, opened and closed, but not selected or checked. |
-| `data` | `unknown` | no | The app's own object behind the row (a bucket, a prefix record): handed back with the node in events and slots, never read by the tree. |
+| `data` | `D` | no | The app's own object behind the row (a bucket, a prefix record): handed back with the node in events and slots, never read by the tree. |
 
 ### `UploadItemLabels`
 

@@ -11,7 +11,7 @@
       },
       {
         "name": "modelValue",
-        "type": "AccordionName[]",
+        "type": "Key[]",
         "values": null,
         "default": "[]",
         "required": false,
@@ -21,7 +21,7 @@
     "events": [
       {
         "name": "update:modelValue",
-        "payload": "[value: AccordionName[]]",
+        "payload": "[value: Key[]]",
         "description": "`v-model`: the new value."
       }
     ],
@@ -32,13 +32,20 @@
         "description": "The sections: `CAccordionItem`s."
       }
     ],
-    "types": []
+    "types": [
+      {
+        "name": "Key",
+        "params": [],
+        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
+        "alias": "string | number"
+      }
+    ]
   },
   "CAccordionItem": {
     "props": [
       {
         "name": "name",
-        "type": "AccordionName",
+        "type": "Key",
         "values": null,
         "default": null,
         "required": true,
@@ -87,7 +94,14 @@
         "description": "The heading with markup of its own."
       }
     ],
-    "types": []
+    "types": [
+      {
+        "name": "Key",
+        "params": [],
+        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
+        "alias": "string | number"
+      }
+    ]
   },
   "CAlert": {
     "props": [
@@ -179,6 +193,7 @@
     "types": [
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -255,18 +270,21 @@
         "fields": [
           {
             "name": "id",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The `id` of the section's heading (or of the section itself)."
           },
           {
             "name": "title",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What the entry says: the heading's text, or a shorter one."
           },
           {
             "name": "children",
+            "method": false,
             "type": "Omit<AnchorItem, 'children'>[]",
             "required": false,
             "description": "The sections under it, one level deeper; the list goes no deeper."
@@ -423,24 +441,28 @@
         "fields": [
           {
             "name": "name",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Their name: the letters come from it, and the tooltip of `+N` lists it."
           },
           {
             "name": "src",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "A picture; the letters show while it loads and if it fails."
           },
           {
             "name": "initials",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "The letters, in place of those taken from `name`."
           },
           {
             "name": "shape",
+            "method": false,
             "type": "AvatarShape",
             "required": false,
             "description": "Their own shape: a bot square among people."
@@ -450,6 +472,7 @@
       },
       {
         "name": "AvatarShape",
+        "params": [],
         "description": "One of these values.",
         "alias": "\"circle\" | \"square\""
       }
@@ -621,30 +644,35 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "string | number",
             "required": false,
             "description": "Unique among the rows; the label when left out."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The row's name: a bucket, a pool, a tenant."
           },
           {
             "name": "value",
+            "method": false,
             "type": "number",
             "required": true,
             "description": "The bar's length, printed at its end."
           },
           {
             "name": "to",
+            "method": false,
             "type": "RouteTo",
             "required": false,
             "description": "Makes the row a link to a page of the app (a `RouterLink`, no reload)."
           },
           {
             "name": "href",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "Makes the row a link elsewhere: a plain `<a href>`."
@@ -654,6 +682,7 @@
       },
       {
         "name": "ChartFormat",
+        "params": [],
         "description": "Turns a value into the text a chart prints: axis, readout, legend.",
         "alias": "(value: number) => string"
       },
@@ -663,90 +692,105 @@
         "fields": [
           {
             "name": "loading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A point or cell with no value, in a readout: \"no reading\"."
           },
           {
             "name": "noData",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A gauge with no value: \"no data\"."
           },
           {
             "name": "gaugeLimit",
+            "method": false,
             "type": "(percent: string) => string",
             "required": true,
             "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
           },
           {
             "name": "lineRange",
+            "method": false,
             "type": "(name: string, first: string, last: string) => string",
             "required": true,
             "description": "A line's summary: \"Frankfurt from 412 to 581\"."
           },
           {
             "name": "lineEmpty",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
           },
           {
             "name": "lineChart",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
           },
           {
             "name": "stackedBar",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a stacked bar: \"Stacked bar\"."
           },
           {
             "name": "heatmap",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a heatmap: \"Heatmap\"."
           },
           {
             "name": "heatmapRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
           },
           {
             "name": "heatmapPeak",
+            "method": false,
             "type": "(row: string, column: string, value: string) => string",
             "required": true,
             "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
           },
           {
             "name": "heatmapQuiet",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heatmap's summary with nothing in it: \"no activity\"."
           },
           {
             "name": "keysHint",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "How to read the values with the keyboard, after a chart's summary."
           },
           {
             "name": "lineRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a line chart's plot: \"line chart\"."
           },
           {
             "name": "stackedRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
@@ -756,6 +800,7 @@
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       }
@@ -800,18 +845,21 @@
         "fields": [
           {
             "name": "yes",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "`true`."
           },
           {
             "name": "no",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "`false`."
           },
           {
             "name": "unknown",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "`null`: not known, not loaded, does not apply."
@@ -855,60 +903,70 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "Key",
             "required": true,
             "description": "Unique within the bar; `select` carries it."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The place's name under the icon, short: one word fits."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": true,
             "description": "The place's icon."
           },
           {
             "name": "to",
+            "method": false,
             "type": "RouteTo",
             "required": false,
             "description": "The page it leads to, a path or a named route: the item is a `RouterLink`. Left out, the item is a button that emits `select`, for a place that is not a page (a pane, a picker)."
           },
           {
             "name": "active",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "The reader is at this place: the item is lit. Left out for a `to` item, the current path decides, by `match`."
           },
           {
             "name": "match",
+            "method": false,
             "type": "'prefix' | 'exact'",
             "required": false,
             "description": "How a `to` item matches the current path: `prefix` (the default) also lights it on every page below it (`/clusters` on `/clusters/7`), `exact` only on its own. Give a home item (`/`) `exact`."
           },
           {
             "name": "count",
+            "method": false,
             "type": "number",
             "required": false,
             "description": "A number on the icon's corner: what waits there. Hidden at 0."
           },
           {
             "name": "countColor",
+            "method": false,
             "type": "'primary' | 'warning'",
             "required": false,
             "description": "The count's colour: `primary` for news (new replies), `warning` for what waits on the reader (approvals). `primary` by default."
           },
           {
             "name": "countLabel",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "What the count means, read out after the label (\"2 new replies\"). Left out, the number alone is read."
           },
           {
             "name": "hidden",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Left out of the bar."
@@ -918,16 +976,19 @@
       },
       {
         "name": "Key",
+        "params": [],
         "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
         "alias": "string | number"
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       }
@@ -969,36 +1030,42 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "Key",
             "required": false,
             "description": "Unique within the trail; the label is used when left out."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The step's name as shown. Ignored while `loading`."
           },
           {
             "name": "to",
+            "method": false,
             "type": "RouteTo",
             "required": false,
             "description": "The page of this step: a path or a named route (`{ name: 'cluster', params: { id: 7 } }`). Left out, the step is plain text, for a level with no page of its own (\"S3 Management\")."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": false,
             "description": "Before the label."
           },
           {
             "name": "pill",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Drawn as a pill: the crumb that is the thing the page is about, such as the cluster in scope, so it is found at a glance."
           },
           {
             "name": "loading",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "The label is still loading (an id resolving to a name): a placeholder."
@@ -1008,16 +1075,19 @@
       },
       {
         "name": "Key",
+        "params": [],
         "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
         "alias": "string | number"
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -1167,11 +1237,13 @@
     "types": [
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       }
@@ -1289,6 +1361,7 @@
     "types": [
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       }
@@ -1378,6 +1451,7 @@
     "types": [
       {
         "name": "ChoiceValue",
+        "params": [],
         "description": "What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.",
         "alias": "string | number | boolean"
       }
@@ -1459,6 +1533,7 @@
     "types": [
       {
         "name": "ChoiceValue",
+        "params": [],
         "description": "What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.",
         "alias": "string | number | boolean"
       }
@@ -1599,7 +1674,7 @@
       },
       {
         "name": "columns",
-        "type": "TableColumn<Row>[]",
+        "type": "TableColumn[]",
         "values": null,
         "default": null,
         "required": true,
@@ -1609,7 +1684,7 @@
     "events": [
       {
         "name": "update:columns",
-        "payload": "[value: TableColumn<Row>[]]",
+        "payload": "[value: TableColumn[]]",
         "description": "`v-model:columns`: the new value."
       }
     ],
@@ -1621,66 +1696,84 @@
         "fields": [
           {
             "name": "key",
-            "type": "string",
+            "method": false,
+            "type": "TableColumnKey<Row>",
             "required": true,
             "description": "The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "The heading, and the name of a sortable column's sort button, whatever `#head-<key>` draws beside it (a help tip's own name stays out of it)."
           },
           {
             "name": "width",
+            "method": false,
             "type": "number | string",
             "required": false,
             "description": "A fixed width: pixels or a CSS length."
           },
           {
             "name": "minWidth",
+            "method": false,
             "type": "number | string",
             "required": false,
             "description": "The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable."
           },
           {
             "name": "align",
+            "method": false,
             "type": "'left' | 'right' | 'center'",
             "required": false,
             "description": "Left unless the column is compared by magnitude (a size, a cost): a console table is read as labelled columns, and one right-aligned column in the middle breaks the scan."
           },
           {
             "name": "type",
+            "method": false,
             "type": "'text' | 'number' | 'id' | 'actions'",
             "required": false,
             "description": "`number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row."
           },
           {
             "name": "sortable",
+            "method": false,
             "type": "boolean | ((a: Row, b: Row) => number)",
             "required": false,
             "description": "Sortable by a click on its heading; a function compares two rows its own way."
           },
           {
             "name": "sticky",
+            "method": false,
             "type": "'start' | 'end'",
             "required": false,
             "description": "Stays in place while the table scrolls sideways: `start` for the name, `end` for the actions. One column a side."
           },
           {
             "name": "hidden",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Not shown: a column picker turns it off."
           },
           {
             "name": "format",
+            "method": false,
             "type": "(value: unknown, row: Row) => string",
             "required": false,
             "description": "The cell's text from the value, when no `#cell-<key>` slot is given."
           }
         ],
         "alias": null
+      },
+      {
+        "name": "TableColumnKey",
+        "params": [
+          "Row"
+        ],
+        "description": "A column's key: a field of the row, offered as you type and its value typed in `#cell-<key>`, or any other name for a column of the app's own (the row's actions, two fields in one cell).",
+        "alias": "Extract<keyof Row, string> | (string & {})"
       }
     ]
   },
@@ -1836,6 +1929,7 @@
     "types": [
       {
         "name": "SelectEntry",
+        "params": [],
         "description": "One entry of a select's `options`.",
         "alias": "SelectOption | SelectGroup"
       },
@@ -1845,42 +1939,49 @@
         "fields": [
           {
             "name": "type",
+            "method": false,
             "type": "'option'",
             "required": false,
             "description": "Left out: every entry without a `type` is an option."
           },
           {
             "name": "value",
+            "method": false,
             "type": "SelectValue",
             "required": true,
             "description": "What `v-model` carries; unique within the select."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The value's name, as shown in the list and in the field. The filter and typing match it."
           },
           {
             "name": "description",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too."
           },
           {
             "name": "disabled",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Shown but not picked; the arrow keys pass over it."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": false,
             "description": "An icon before the label, in a select, a menu and a command palette: the page a row opens, as the app's menu draws it."
           },
           {
             "name": "shortcut",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "A keyboard shortcut at the row's end in a command palette, as `CKbd` takes it (`mod+r`, `g d`). Shown only: the app binds it."
@@ -1890,6 +1991,7 @@
       },
       {
         "name": "SelectValue",
+        "params": [],
         "description": "What a `CSelect` option stands for in its `v-model`: an id, a name, a number.",
         "alias": "string | number"
       },
@@ -1899,24 +2001,28 @@
         "fields": [
           {
             "name": "type",
+            "method": false,
             "type": "'group'",
             "required": true,
             "description": "Marks a group."
           },
           {
             "name": "key",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Unique within the select."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heading, also the group's accessible name."
           },
           {
             "name": "children",
+            "method": false,
             "type": "SelectOption[]",
             "required": true,
             "description": "The group's options."
@@ -1926,6 +2032,7 @@
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -2056,24 +2163,28 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "Key",
             "required": true,
             "description": "Unique among the formats."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Its name in the menu: \"chorusctl\", \"curl\"."
           },
           {
             "name": "code",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What is put on the clipboard: the action, filled in with the form's values."
           },
           {
             "name": "description",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "A second line in the menu: what it is for (\"for a runbook\")."
@@ -2083,6 +2194,7 @@
       },
       {
         "name": "Key",
+        "params": [],
         "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
         "alias": "string | number"
       }
@@ -2179,7 +2291,7 @@
     "props": [
       {
         "name": "columns",
-        "type": "TableColumn<Row>[]",
+        "type": "TableColumn[]",
         "values": null,
         "default": null,
         "required": true,
@@ -2187,7 +2299,7 @@
       },
       {
         "name": "data",
-        "type": "Row[]",
+        "type": "object[]",
         "values": null,
         "default": null,
         "required": true,
@@ -2195,7 +2307,7 @@
       },
       {
         "name": "rowKey",
-        "type": "keyof Row | ((row: Row) => string | number)",
+        "type": "keyof object | ((row: object) => string | number)",
         "values": null,
         "default": null,
         "required": true,
@@ -2203,7 +2315,7 @@
       },
       {
         "name": "rowTo",
-        "type": "((row: Row) => RouteTo | undefined)",
+        "type": "((row: object) => RouteTo | undefined)",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -2291,7 +2403,7 @@
       },
       {
         "name": "rowLabel",
-        "type": "((row: Row) => string)",
+        "type": "((row: object) => string)",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -2307,7 +2419,7 @@
       },
       {
         "name": "rowCheckable",
-        "type": "((row: Row) => boolean)",
+        "type": "((row: object) => boolean)",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -2323,7 +2435,7 @@
       },
       {
         "name": "rowExpandable",
-        "type": "((row: Row) => boolean)",
+        "type": "((row: object) => boolean)",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -2478,7 +2590,7 @@
     "events": [
       {
         "name": "row-click",
-        "payload": "[row: Row, event: MouseEvent | KeyboardEvent]",
+        "payload": "[row: object, event: MouseEvent | KeyboardEvent]",
         "description": "A clickable row was clicked, not on a control inside it."
       },
       {
@@ -2511,7 +2623,7 @@
       {
         "name": "cell-<key>",
         "props": "(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any",
-        "description": "A cell of the column with this key. `toggleExpanded` opens the row from a control in it: an Edit button among the actions."
+        "description": "A cell of the column with this key. In a column of a row's field, `value` is that field's value, typed as the field (a numeric `size` gives `#cell-size` a number); a column of the app's own (the actions) gets `unknown`. `toggleExpanded` opens the row from a control in it: an Edit button among the actions."
       },
       {
         "name": "empty",
@@ -2525,7 +2637,7 @@
       },
       {
         "name": "expanded",
-        "props": "{ row: Row; collapse: () => void; }",
+        "props": "{ row: object; collapse: () => void; }",
         "description": "What a row opens to, under it, as wide as the table's frame."
       },
       {
@@ -2546,60 +2658,70 @@
         "fields": [
           {
             "name": "key",
-            "type": "string",
+            "method": false,
+            "type": "TableColumnKey<Row>",
             "required": true,
             "description": "The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "The heading, and the name of a sortable column's sort button, whatever `#head-<key>` draws beside it (a help tip's own name stays out of it)."
           },
           {
             "name": "width",
+            "method": false,
             "type": "number | string",
             "required": false,
             "description": "A fixed width: pixels or a CSS length."
           },
           {
             "name": "minWidth",
+            "method": false,
             "type": "number | string",
             "required": false,
             "description": "The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable."
           },
           {
             "name": "align",
+            "method": false,
             "type": "'left' | 'right' | 'center'",
             "required": false,
             "description": "Left unless the column is compared by magnitude (a size, a cost): a console table is read as labelled columns, and one right-aligned column in the middle breaks the scan."
           },
           {
             "name": "type",
+            "method": false,
             "type": "'text' | 'number' | 'id' | 'actions'",
             "required": false,
             "description": "`number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row."
           },
           {
             "name": "sortable",
+            "method": false,
             "type": "boolean | ((a: Row, b: Row) => number)",
             "required": false,
             "description": "Sortable by a click on its heading; a function compares two rows its own way."
           },
           {
             "name": "sticky",
+            "method": false,
             "type": "'start' | 'end'",
             "required": false,
             "description": "Stays in place while the table scrolls sideways: `start` for the name, `end` for the actions. One column a side."
           },
           {
             "name": "hidden",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Not shown: a column picker turns it off."
           },
           {
             "name": "format",
+            "method": false,
             "type": "(value: unknown, row: Row) => string",
             "required": false,
             "description": "The cell's text from the value, when no `#cell-<key>` slot is given."
@@ -2609,6 +2731,7 @@
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       },
@@ -2618,12 +2741,14 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The `key` of the sorted column."
           },
           {
             "name": "order",
+            "method": false,
             "type": "SortOrder",
             "required": true,
             "description": "Which way it is sorted."
@@ -2632,7 +2757,16 @@
         "alias": null
       },
       {
+        "name": "TableColumnKey",
+        "params": [
+          "Row"
+        ],
+        "description": "A column's key: a field of the row, offered as you type and its value typed in `#cell-<key>`, or any other name for a column of the app's own (the row's actions, two fields in one cell).",
+        "alias": "Extract<keyof Row, string> | (string & {})"
+      },
+      {
         "name": "SortOrder",
+        "params": [],
         "description": "Which way a column is sorted: `asc` puts the smallest, or A, first.",
         "alias": "'asc' | 'desc'"
       }
@@ -2656,7 +2790,7 @@
       },
       {
         "name": "format",
-        "type": "\"locale\" | \"iso\" | (string & {})",
+        "type": "\"locale\" | (string & {}) | \"iso\"",
         "values": null,
         "default": "\"iso\"",
         "required": false,
@@ -2831,6 +2965,7 @@
     "types": [
       {
         "name": "DateTimeType",
+        "params": [],
         "description": "What a date and time picker picks: a day, a time of day, both, or a range of days with or without times (Element's and naive's names).",
         "alias": "'date' | 'time' | 'datetime' | 'daterange' | 'datetimerange'"
       },
@@ -2840,144 +2975,168 @@
         "fields": [
           {
             "name": "previousMonth",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The head's left arrow on the days."
           },
           {
             "name": "nextMonth",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The head's right arrow on the days."
           },
           {
             "name": "previousYear",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The left arrow on the month page."
           },
           {
             "name": "nextYear",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The right arrow on the month page."
           },
           {
             "name": "previousYears",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The left arrow on the year page."
           },
           {
             "name": "nextYears",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The right arrow on the year page."
           },
           {
             "name": "chooseMonth",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Read before the month's name in the head, which opens the month page."
           },
           {
             "name": "chooseYear",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Read before the year in the head, which opens the year page."
           },
           {
             "name": "backToDays",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The year page's title, back to the days."
           },
           {
             "name": "now",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The foot's left button: today, or this minute."
           },
           {
             "name": "clear",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The × at the end of a range field."
           },
           {
             "name": "confirm",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The foot's right button when a value takes two picks."
           },
           {
             "name": "dialog",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Accessible name of the panel."
           },
           {
             "name": "timeDialog",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Accessible name of the panel when it picks a time only."
           },
           {
             "name": "time",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Heading of the time list and note by the range's times: the zone."
           },
           {
             "name": "startDate",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A range field's first half."
           },
           {
             "name": "endDate",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A range field's second half."
           },
           {
             "name": "pickStart",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The foot of a range while its start is picked."
           },
           {
             "name": "pickEnd",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The foot of a range while its end is picked."
           },
           {
             "name": "from",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Before a range's start time in the foot."
           },
           {
             "name": "to",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Before a range's end time in the foot."
           },
           {
             "name": "startTime",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Accessible name of a range's start time."
           },
           {
             "name": "endTime",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Accessible name of a range's end time."
           },
           {
             "name": "days",
+            "method": false,
             "type": "(count: number) => string",
             "required": true,
             "description": "The foot of a picked range: how many days it holds, ends counted."
@@ -2987,6 +3146,7 @@
       },
       {
         "name": "DateTimeRange",
+        "params": [],
         "description": "A range's two ends as ISO text, start first.",
         "alias": "[start: string, end: string]"
       }
@@ -3234,7 +3394,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "The action runs: the confirm button spins, Cancel, Esc and a click outside do nothing."
+        "description": "The action runs elsewhere (a store, a job): the confirm button spins, Cancel, Esc and a click outside do nothing. A promise from `@confirm` does this by itself."
       },
       {
         "name": "width",
@@ -3261,12 +3421,20 @@
         "description": "Above the name field."
       },
       {
+        "name": "onConfirm",
+        "type": "(() => unknown)",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again. As `CPopconfirm` and `useDialog` do."
+      },
+      {
         "name": "show",
         "type": "boolean",
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Open or closed: `v-model:show`. Not closed by confirming: the app does that."
+        "description": "Open or closed: `v-model:show`. Confirming closes it, at once or when the promise `@confirm` returns resolves."
       }
     ],
     "events": [
@@ -3274,11 +3442,6 @@
         "name": "update:show",
         "payload": "[value: boolean]",
         "description": "`v-model:show`: the new value."
-      },
-      {
-        "name": "confirm",
-        "payload": "[]",
-        "description": "The confirm button was pressed, or Enter outside a button."
       },
       {
         "name": "cancel",
@@ -3532,7 +3695,7 @@
     "props": [
       {
         "name": "options",
-        "type": "DropdownOption<K>[]",
+        "type": "DropdownOption[]",
         "values": null,
         "default": null,
         "required": true,
@@ -3540,7 +3703,7 @@
       },
       {
         "name": "modelValue",
-        "type": "K | null",
+        "type": "Key | null",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -3593,7 +3756,7 @@
     "events": [
       {
         "name": "update:modelValue",
-        "payload": "[key: K]",
+        "payload": "[key: Key]",
         "description": "`v-model`: the new value."
       },
       {
@@ -3603,7 +3766,7 @@
       },
       {
         "name": "select",
-        "payload": "[key: K, item: DropdownItem<K>]",
+        "payload": "[key: Key, item: DropdownItem]",
         "description": "An item was chosen. Not emitted for a disabled one."
       }
     ],
@@ -3625,15 +3788,24 @@
       },
       {
         "name": "item",
-        "props": "{ option: DropdownItem<K>; checked: boolean; }",
+        "props": "{ option: DropdownItem; checked: boolean; }",
         "description": "Content of an item in place of its label and description."
       }
     ],
     "types": [
       {
         "name": "DropdownOption",
+        "params": [
+          "K"
+        ],
         "description": "One entry of a dropdown's `options`.",
         "alias": "DropdownItem<K> | DropdownGroup<K> | DropdownDivider"
+      },
+      {
+        "name": "Key",
+        "params": [],
+        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
+        "alias": "string | number"
       },
       {
         "name": "DropdownItem",
@@ -3641,60 +3813,70 @@
         "fields": [
           {
             "name": "type",
+            "method": false,
             "type": "'item'",
             "required": false,
             "description": "Left out: every entry without a `type` is an item."
           },
           {
             "name": "key",
+            "method": false,
             "type": "K",
             "required": true,
             "description": "Unique within the dropdown; `select` and `v-model` carry it."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The command's name, as shown and read out. Typing its first letters jumps to it."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": false,
             "description": "Before the label."
           },
           {
             "name": "description",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "A second, muted line under the label: what the choice means."
           },
           {
             "name": "shortcut",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "A keyboard shortcut at the end of the row, as `CKbd` takes it: `mod+r` is ⌘R on a Mac and Ctrl R elsewhere. Shown only: the app binds it."
           },
           {
             "name": "disabled",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Shown but not chosen; the arrow keys pass over it."
           },
           {
             "name": "danger",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "A destructive command, in red, put last by convention."
           },
           {
             "name": "to",
+            "method": false,
             "type": "RouteTo",
             "required": false,
             "description": "A page of the app: the item is a `RouterLink` to it."
           },
           {
             "name": "checked",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "A setting the item turns on and off, such as \"Show full document\": the item is a checkbox, shows a tick while `true`, and the dropdown stays open when it is chosen. The app flips it on `select`."
@@ -3708,24 +3890,28 @@
         "fields": [
           {
             "name": "type",
+            "method": false,
             "type": "'group'",
             "required": true,
             "description": "Marks a group."
           },
           {
             "name": "key",
+            "method": false,
             "type": "Key",
             "required": true,
             "description": "Unique within the dropdown."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heading, also the group's accessible name."
           },
           {
             "name": "children",
+            "method": false,
             "type": "DropdownItem<K>[]",
             "required": true,
             "description": "The group's items."
@@ -3739,12 +3925,14 @@
         "fields": [
           {
             "name": "type",
+            "method": false,
             "type": "'divider'",
             "required": true,
             "description": "Marks a divider."
           },
           {
             "name": "key",
+            "method": false,
             "type": "Key",
             "required": false,
             "description": "Unique within the dropdown, if dividers are reordered."
@@ -3754,18 +3942,15 @@
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
-      },
-      {
-        "name": "Key",
-        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
-        "alias": "string | number"
       }
     ]
   },
@@ -3918,36 +4103,63 @@
         "fields": [
           {
             "name": "required",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "A value is needed. Empty is `undefined`, `null`, an empty array, and text with nothing but spaces in it."
           },
           {
             "name": "min",
+            "method": false,
             "type": "number",
             "required": false,
             "description": "The least it may be: characters of a text, items of an array, the value of a number."
           },
           {
             "name": "max",
+            "method": false,
             "type": "number",
             "required": false,
             "description": "The most it may be: characters of a text, items of an array, the value of a number."
           },
           {
             "name": "pattern",
+            "method": false,
             "type": "RegExp",
             "required": false,
             "description": "The text must match it: `/^[a-z0-9-]+$/`."
           },
           {
+            "name": "validator",
+            "method": true,
+            "type": "FormValidator<Value, Model>",
+            "required": false,
+            "description": "A check of the app's own, sync or async: returns the message, or nothing when the value passes. An async one that a newer check overtakes is ignored. A check that throws (the server is down) fails with the rule's `message`; the error goes to the console, not to the user."
+          },
+          {
             "name": "message",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "The message when this rule fails, over the form's `labels`: \"Lowercase letters, digits and hyphens only.\""
           }
         ],
         "alias": null
+      },
+      {
+        "name": "FormValidator",
+        "params": [
+          "Value",
+          "Model"
+        ],
+        "description": "A custom check on one value: \"Name taken\". Gets the value and the whole model, for a check that compares two fields. Typed by the form's model when the rules are `FormRules<Model>`.",
+        "alias": "( value: Value, model: Model, ) => FormValidatorResult | Promise<FormValidatorResult>"
+      },
+      {
+        "name": "FormValidatorResult",
+        "params": [],
+        "description": "What a custom check returns: a message says what is wrong, anything else (`undefined`, `''`, `true`) passes. `false` fails with the rule's `message`. A Promise of any of these for a check that asks a server.",
+        "alias": "string | boolean | undefined | null | void"
       }
     ]
   },
@@ -4020,24 +4232,28 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "Key",
             "required": false,
             "description": "Unique within the row; the label is used when left out."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The link's text, translated by the app."
           },
           {
             "name": "href",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "An address outside the app (the company's site, the imprint); it opens in a new tab. The address may depend on the language: pass the one for the current locale."
           },
           {
             "name": "to",
+            "method": false,
             "type": "RouteTo",
             "required": false,
             "description": "A page of the app: a path or a named route."
@@ -4047,11 +4263,13 @@
       },
       {
         "name": "Key",
+        "params": [],
         "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
         "alias": "string | number"
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       }
@@ -4069,7 +4287,7 @@
       },
       {
         "name": "rules",
-        "type": "NoInfer<FormRules<Model>>",
+        "type": "NoInfer<FormRules>",
         "values": null,
         "default": "{}",
         "required": false,
@@ -4115,7 +4333,7 @@
     "events": [
       {
         "name": "submit",
-        "payload": "[model: Model]",
+        "payload": "[model: object]",
         "description": "Sent and every check passed (Enter in a field, or a `type=\"submit\"` button): the model, to save."
       },
       {
@@ -4144,11 +4362,15 @@
     "types": [
       {
         "name": "FormRules",
+        "params": [
+          "Model"
+        ],
         "description": "The rules of a form, by the `name` of the field (`'bucket'`, `'quota.size'`). Give it the model's type, `FormRules<Bucket>`, and a misspelt name is an error and each `validator` gets its field's type.",
         "alias": "{ [Path in FormPath<Model>]?: | FormRule<FormPathValue<Model, Path>, Model> | FormRule<FormPathValue<Model, Path>, Model>[]; }"
       },
       {
         "name": "FormValidateOn",
+        "params": [],
         "description": "When a field is checked before the form is first sent. After the first submit (or `validate()`), every field is checked on each change and blur, whatever this says. - `submit` — not before the first submit: nothing turns red while the form is filled in for the first time. - `blur` — from the first time the field is left, then on each change: the timing `CField` recommends. - `change` — from the first change.",
         "alias": "'submit' | 'blur' | 'change'"
       },
@@ -4158,54 +4380,63 @@
         "fields": [
           {
             "name": "required",
+            "method": false,
             "type": "(label?: string) => string",
             "required": true,
             "description": "A `required` field left empty; gets the field's label, if it has one."
           },
           {
             "name": "minLength",
+            "method": false,
             "type": "(min: number) => string",
             "required": true,
             "description": "A text shorter than `min`."
           },
           {
             "name": "maxLength",
+            "method": false,
             "type": "(max: number) => string",
             "required": true,
             "description": "A text longer than `max`."
           },
           {
             "name": "minItems",
+            "method": false,
             "type": "(min: number) => string",
             "required": true,
             "description": "An array with fewer than `min` items."
           },
           {
             "name": "maxItems",
+            "method": false,
             "type": "(max: number) => string",
             "required": true,
             "description": "An array with more than `max` items."
           },
           {
             "name": "minValue",
+            "method": false,
             "type": "(min: number) => string",
             "required": true,
             "description": "A number under `min`."
           },
           {
             "name": "maxValue",
+            "method": false,
             "type": "(max: number) => string",
             "required": true,
             "description": "A number over `max`."
           },
           {
             "name": "pattern",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A text that does not match `pattern`."
           },
           {
             "name": "invalid",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A `validator` that returned `false`, with no `message` on its rule."
@@ -4215,8 +4446,51 @@
       },
       {
         "name": "FormErrors",
+        "params": [],
         "description": "The messages on screen, by the field's `name`.",
         "alias": "Record<string, string>"
+      },
+      {
+        "name": "FormExpose",
+        "description": "What a form's `ref` holds: `const form = ref<FormExpose | null>(null)`, then `<CForm ref=\"form\">`.",
+        "fields": [
+          {
+            "name": "validate",
+            "method": false,
+            "type": "(names?: string[]) => Promise<boolean>",
+            "required": true,
+            "description": "Checks every field on screen, or the `names` given, and shows the messages; from then on each change checks its field again. Resolves whether all passed."
+          },
+          {
+            "name": "validateField",
+            "method": false,
+            "type": "(name: string) => Promise<boolean>",
+            "required": true,
+            "description": "Checks one field and shows its message. Resolves whether it passed."
+          },
+          {
+            "name": "reset",
+            "method": false,
+            "type": "(values?: Model) => void",
+            "required": true,
+            "description": "Puts back the values the form started with and clears every message. Given `values` (the record just loaded), puts those in the model and makes them what a later reset goes back to."
+          },
+          {
+            "name": "clearValidate",
+            "method": false,
+            "type": "(names?: string[]) => void",
+            "required": true,
+            "description": "Takes the messages away, of the `names` given or of every field, without changing a value."
+          },
+          {
+            "name": "errors",
+            "method": false,
+            "type": "Readonly<FormErrors>",
+            "required": true,
+            "description": "The messages on screen, by name."
+          }
+        ],
+        "alias": null
       },
       {
         "name": "FormRule",
@@ -4224,30 +4498,42 @@
         "fields": [
           {
             "name": "required",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "A value is needed. Empty is `undefined`, `null`, an empty array, and text with nothing but spaces in it."
           },
           {
             "name": "min",
+            "method": false,
             "type": "number",
             "required": false,
             "description": "The least it may be: characters of a text, items of an array, the value of a number."
           },
           {
             "name": "max",
+            "method": false,
             "type": "number",
             "required": false,
             "description": "The most it may be: characters of a text, items of an array, the value of a number."
           },
           {
             "name": "pattern",
+            "method": false,
             "type": "RegExp",
             "required": false,
             "description": "The text must match it: `/^[a-z0-9-]+$/`."
           },
           {
+            "name": "validator",
+            "method": true,
+            "type": "FormValidator<Value, Model>",
+            "required": false,
+            "description": "A check of the app's own, sync or async: returns the message, or nothing when the value passes. An async one that a newer check overtakes is ignored. A check that throws (the server is down) fails with the rule's `message`; the error goes to the console, not to the user."
+          },
+          {
             "name": "message",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "The message when this rule fails, over the form's `labels`: \"Lowercase letters, digits and hyphens only.\""
@@ -4257,18 +4543,42 @@
       },
       {
         "name": "FormPath",
+        "params": [
+          "Model",
+          "Depth"
+        ],
         "description": "Every field name of a model, dotted: `'bucket'`, `'quota.size'`, `'tags.0'`. A plain `Record<string, unknown>` gives any string.",
         "alias": "[Depth] extends [never] ? never : Model extends readonly (infer Item)[] ? `${number}` | `${number}.${FormPath<NonNullable<Item>, Down[Depth]>}` : Model extends object ? { [Key in keyof Model & string]: | Key | (NonNullable<Model[Key]> extends Leaf ? never : NonNullable<Model[Key]> extends object ? `${Key}.${FormPath<NonNullable<Model[Key]>, Down[Depth]>}` : never); }[keyof Model & string] : never"
       },
       {
         "name": "FormPathValue",
+        "params": [
+          "Model",
+          "Path"
+        ],
         "description": "The value at a dotted field name of a model.",
         "alias": "Path extends `${infer Key}.${infer Rest}` ? Key extends keyof Model ? FormPathValue<NonNullable<Model[Key]>, Rest> : Model extends readonly (infer Item)[] ? FormPathValue<NonNullable<Item>, Rest> : unknown : Path extends keyof Model ? Model[Path] : Model extends readonly (infer Item)[] ? Item : unknown"
       },
       {
+        "name": "FormValidator",
+        "params": [
+          "Value",
+          "Model"
+        ],
+        "description": "A custom check on one value: \"Name taken\". Gets the value and the whole model, for a check that compares two fields. Typed by the form's model when the rules are `FormRules<Model>`.",
+        "alias": "( value: Value, model: Model, ) => FormValidatorResult | Promise<FormValidatorResult>"
+      },
+      {
         "name": "Key",
+        "params": [],
         "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
         "alias": "string | number"
+      },
+      {
+        "name": "FormValidatorResult",
+        "params": [],
+        "description": "What a custom check returns: a message says what is wrong, anything else (`undefined`, `''`, `true`) passes. `false` fails with the rule's `message`. A Promise of any of these for a check that asks a server.",
+        "alias": "string | boolean | undefined | null | void"
       }
     ]
   },
@@ -4356,12 +4666,14 @@
         "fields": [
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What the line is: \"Used\", \"Free\", \"Limit\"."
           },
           {
             "name": "value",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The exact value, already in its unit: \"847.2 TiB\"."
@@ -4375,90 +4687,105 @@
         "fields": [
           {
             "name": "loading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A point or cell with no value, in a readout: \"no reading\"."
           },
           {
             "name": "noData",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A gauge with no value: \"no data\"."
           },
           {
             "name": "gaugeLimit",
+            "method": false,
             "type": "(percent: string) => string",
             "required": true,
             "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
           },
           {
             "name": "lineRange",
+            "method": false,
             "type": "(name: string, first: string, last: string) => string",
             "required": true,
             "description": "A line's summary: \"Frankfurt from 412 to 581\"."
           },
           {
             "name": "lineEmpty",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
           },
           {
             "name": "lineChart",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
           },
           {
             "name": "stackedBar",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a stacked bar: \"Stacked bar\"."
           },
           {
             "name": "heatmap",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a heatmap: \"Heatmap\"."
           },
           {
             "name": "heatmapRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
           },
           {
             "name": "heatmapPeak",
+            "method": false,
             "type": "(row: string, column: string, value: string) => string",
             "required": true,
             "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
           },
           {
             "name": "heatmapQuiet",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heatmap's summary with nothing in it: \"no activity\"."
           },
           {
             "name": "keysHint",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "How to read the values with the keyboard, after a chart's summary."
           },
           {
             "name": "lineRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a line chart's plot: \"line chart\"."
           },
           {
             "name": "stackedRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
@@ -4700,6 +5027,7 @@
     "types": [
       {
         "name": "ChartFormat",
+        "params": [],
         "description": "Turns a value into the text a chart prints: axis, readout, legend.",
         "alias": "(value: number) => string"
       },
@@ -4709,90 +5037,105 @@
         "fields": [
           {
             "name": "loading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A point or cell with no value, in a readout: \"no reading\"."
           },
           {
             "name": "noData",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A gauge with no value: \"no data\"."
           },
           {
             "name": "gaugeLimit",
+            "method": false,
             "type": "(percent: string) => string",
             "required": true,
             "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
           },
           {
             "name": "lineRange",
+            "method": false,
             "type": "(name: string, first: string, last: string) => string",
             "required": true,
             "description": "A line's summary: \"Frankfurt from 412 to 581\"."
           },
           {
             "name": "lineEmpty",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
           },
           {
             "name": "lineChart",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
           },
           {
             "name": "stackedBar",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a stacked bar: \"Stacked bar\"."
           },
           {
             "name": "heatmap",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a heatmap: \"Heatmap\"."
           },
           {
             "name": "heatmapRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
           },
           {
             "name": "heatmapPeak",
+            "method": false,
             "type": "(row: string, column: string, value: string) => string",
             "required": true,
             "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
           },
           {
             "name": "heatmapQuiet",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heatmap's summary with nothing in it: \"no activity\"."
           },
           {
             "name": "keysHint",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "How to read the values with the keyboard, after a chart's summary."
           },
           {
             "name": "lineRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a line chart's plot: \"line chart\"."
           },
           {
             "name": "stackedRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
@@ -4901,6 +5244,7 @@
     "types": [
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -4910,15 +5254,18 @@
     "props": [
       {
         "name": "type",
-        "type": "\"search\" | \"text\" | \"password\"",
+        "type": "\"search\" | \"text\" | \"password\" | \"email\" | \"url\" | \"tel\"",
         "values": [
           "search",
           "text",
-          "password"
+          "password",
+          "email",
+          "url",
+          "tel"
         ],
         "default": "\"text\"",
         "required": false,
-        "description": "`password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put \"Search\" on its Enter key; add `clearable` for a search that filters as you type. Numbers have their own input."
+        "description": "`password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put \"Search\" on its Enter key; add `clearable` for a search that filters as you type. `email`, `url` and `tel` give a phone the keyboard for them and the browser its own autofill. Numbers have their own input."
       },
       {
         "name": "size",
@@ -5062,6 +5409,7 @@
     "types": [
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -5432,12 +5780,14 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The name: `env`, `owner`, `content-language`."
           },
           {
             "name": "value",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What it is set to; may be empty."
@@ -5451,66 +5801,77 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heading over the keys, and the start of each key's accessible name."
           },
           {
             "name": "value",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heading over the values, and the start of each value's accessible name."
           },
           {
             "name": "add",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The button that adds a row."
           },
           {
             "name": "noValue",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader says for the dash an empty read-only field shows."
           },
           {
             "name": "keyName",
+            "method": false,
             "type": "(index: number) => string",
             "required": true,
             "description": "Accessible name of a row's key input: \"Key 2\"."
           },
           {
             "name": "valueName",
+            "method": false,
             "type": "(index: number) => string",
             "required": true,
             "description": "Accessible name of a row's value input: \"Value 2\"."
           },
           {
             "name": "remove",
+            "method": false,
             "type": "(key: string, index: number) => string",
             "required": true,
             "description": "Accessible name of a row's remove button, by its key (or its number)."
           },
           {
             "name": "required",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The message under a row with a value and no key."
           },
           {
             "name": "duplicate",
+            "method": false,
             "type": "(key: string) => string",
             "required": true,
             "description": "The message under each row whose key another row has too."
           },
           {
             "name": "pattern",
+            "method": false,
             "type": "(key: string) => string",
             "required": true,
             "description": "The message under a row whose key does not match `keyPattern`."
           },
           {
             "name": "limit",
+            "method": false,
             "type": "(count: number, max: number) => string",
             "required": true,
             "description": "In the add button's place at `max`: \"10 of 10\", or \"12 of 10\" when the rows came in over it."
@@ -5524,18 +5885,21 @@
         "fields": [
           {
             "name": "index",
+            "method": false,
             "type": "number",
             "required": true,
             "description": "The row's place in `v-model`, from 0."
           },
           {
             "name": "field",
+            "method": false,
             "type": "'key' | 'value'",
             "required": true,
             "description": "The input the message is about."
           },
           {
             "name": "message",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The message shown under the row."
@@ -5707,48 +6071,56 @@
         "fields": [
           {
             "name": "id",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Unique: the selection and `v-model:selected-key` carry it."
           },
           {
             "name": "at",
+            "method": false,
             "type": "Date | number | string",
             "required": true,
             "description": "When it happened: shown in UTC, with how long ago."
           },
           {
             "name": "impact",
+            "method": false,
             "type": "LedgerImpact",
             "required": true,
             "description": "Its class: `destructive` red, `high` (high-impact config) amber."
           },
           {
             "name": "action",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The verb and the kind of thing: \"Delete · bucket\"."
           },
           {
             "name": "target",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The thing itself, by its full name: \"mcb-archive-2024-q3\"."
           },
           {
             "name": "reason",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "Why, as the operator wrote it: required for a destructive action."
           },
           {
             "name": "facts",
+            "method": false,
             "type": "string[]",
             "required": false,
             "description": "The impact in short facts: \"2.4 TB freed\", \"incident: none\"."
           },
           {
             "name": "actor",
+            "method": false,
             "type": "LedgerActor",
             "required": true,
             "description": "Who did it."
@@ -5762,54 +6134,63 @@
         "fields": [
           {
             "name": "all",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The filter's choice for every entry."
           },
           {
             "name": "destructive",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The filter's choice for destructive actions, and a destructive entry's class as a screen reader hears it."
           },
           {
             "name": "config",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The filter's choice for high-impact config changes."
           },
           {
             "name": "bots",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The filter's choice for automation."
           },
           {
             "name": "filter",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Accessible name of the filter."
           },
           {
             "name": "empty",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "In place of the entries when none match."
           },
           {
             "name": "bot",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "After a bot's name, so it is never taken for a person."
           },
           {
             "name": "high",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A high-impact entry's class as a screen reader hears it."
           },
           {
             "name": "routine",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A routine entry's class as a screen reader hears it."
@@ -5819,6 +6200,7 @@
       },
       {
         "name": "LedgerImpact",
+        "params": [],
         "description": "One of these values.",
         "alias": "\"destructive\" | \"high\" | \"routine\""
       },
@@ -5828,30 +6210,35 @@
         "fields": [
           {
             "name": "name",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Their name, or the bot's: \"Camila Ortega\", \"flux-cd\"."
           },
           {
             "name": "role",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "What they are: \"SRE · platform\", \"bot · automation\"."
           },
           {
             "name": "via",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "How it reached the cluster: \"via web · MFA · 84.16.219.4\". A bot's line names the human change behind it: \"on behalf of"
           },
           {
             "name": "bot",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "An automation: Ansible, a GitOps reconcile, a scheduled job."
           },
           {
             "name": "initials",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "The avatar's letters; left out, taken from the name (\"CO\")."
@@ -5943,48 +6330,56 @@
         "fields": [
           {
             "name": "id",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Unique: the selection and `v-model:selected-key` carry it."
           },
           {
             "name": "at",
+            "method": false,
             "type": "Date | number | string",
             "required": true,
             "description": "When it happened: shown in UTC, with how long ago."
           },
           {
             "name": "impact",
+            "method": false,
             "type": "LedgerImpact",
             "required": true,
             "description": "Its class: `destructive` red, `high` (high-impact config) amber."
           },
           {
             "name": "action",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The verb and the kind of thing: \"Delete · bucket\"."
           },
           {
             "name": "target",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The thing itself, by its full name: \"mcb-archive-2024-q3\"."
           },
           {
             "name": "reason",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "Why, as the operator wrote it: required for a destructive action."
           },
           {
             "name": "facts",
+            "method": false,
             "type": "string[]",
             "required": false,
             "description": "The impact in short facts: \"2.4 TB freed\", \"incident: none\"."
           },
           {
             "name": "actor",
+            "method": false,
             "type": "LedgerActor",
             "required": true,
             "description": "Who did it."
@@ -5994,6 +6389,7 @@
       },
       {
         "name": "LedgerImpact",
+        "params": [],
         "description": "One of these values.",
         "alias": "\"destructive\" | \"high\" | \"routine\""
       },
@@ -6003,30 +6399,35 @@
         "fields": [
           {
             "name": "name",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Their name, or the bot's: \"Camila Ortega\", \"flux-cd\"."
           },
           {
             "name": "role",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "What they are: \"SRE · platform\", \"bot · automation\"."
           },
           {
             "name": "via",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "How it reached the cluster: \"via web · MFA · 84.16.219.4\". A bot's line names the human change behind it: \"on behalf of"
           },
           {
             "name": "bot",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "An automation: Ansible, a GitOps reconcile, a scheduled job."
           },
           {
             "name": "initials",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "The avatar's letters; left out, taken from the name (\"CO\")."
@@ -6166,12 +6567,14 @@
         "fields": [
           {
             "name": "name",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "In the legend and the readout."
           },
           {
             "name": "data",
+            "method": false,
             "type": "(number | null)[]",
             "required": true,
             "description": "One reading per `xLabels` entry, oldest first. `null` is a missing reading: the line breaks there instead of inventing a value."
@@ -6181,6 +6584,7 @@
       },
       {
         "name": "ChartFormat",
+        "params": [],
         "description": "Turns a value into the text a chart prints: axis, readout, legend.",
         "alias": "(value: number) => string"
       },
@@ -6190,90 +6594,105 @@
         "fields": [
           {
             "name": "loading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A point or cell with no value, in a readout: \"no reading\"."
           },
           {
             "name": "noData",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A gauge with no value: \"no data\"."
           },
           {
             "name": "gaugeLimit",
+            "method": false,
             "type": "(percent: string) => string",
             "required": true,
             "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
           },
           {
             "name": "lineRange",
+            "method": false,
             "type": "(name: string, first: string, last: string) => string",
             "required": true,
             "description": "A line's summary: \"Frankfurt from 412 to 581\"."
           },
           {
             "name": "lineEmpty",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
           },
           {
             "name": "lineChart",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
           },
           {
             "name": "stackedBar",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a stacked bar: \"Stacked bar\"."
           },
           {
             "name": "heatmap",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a heatmap: \"Heatmap\"."
           },
           {
             "name": "heatmapRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
           },
           {
             "name": "heatmapPeak",
+            "method": false,
             "type": "(row: string, column: string, value: string) => string",
             "required": true,
             "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
           },
           {
             "name": "heatmapQuiet",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heatmap's summary with nothing in it: \"no activity\"."
           },
           {
             "name": "keysHint",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "How to read the values with the keyboard, after a chart's summary."
           },
           {
             "name": "lineRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a line chart's plot: \"line chart\"."
           },
           {
             "name": "stackedRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
@@ -6386,6 +6805,7 @@
     "types": [
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       }
@@ -6556,30 +6976,35 @@
         "fields": [
           {
             "name": "id",
+            "method": false,
             "type": "string | number",
             "required": false,
             "description": "A stable key; left out, the line's place is its key."
           },
           {
             "name": "time",
+            "method": false,
             "type": "string | number | Date",
             "required": false,
             "description": "When it happened. A string is shown as it is; a `Date` or epoch milliseconds as the local `14:08:22.184`, or by the viewer's `format`."
           },
           {
             "name": "level",
+            "method": false,
             "type": "LogLevel",
             "required": false,
             "description": "Its level; left out, the line has no level column of its own."
           },
           {
             "name": "source",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "What wrote it: a daemon, a worker, a host (`osd.12`, `worker-3`)."
           },
           {
             "name": "message",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The text."
@@ -6593,84 +7018,98 @@
         "fields": [
           {
             "name": "loading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "In the head while lines load, and while older lines are fetched: \"Loading…\"."
           },
           {
             "name": "count",
+            "method": false,
             "type": "(total: number) => string",
             "required": true,
             "description": "The count: \"12,448 lines\"."
           },
           {
             "name": "countFiltered",
+            "method": false,
             "type": "(shown: number, total: number) => string",
             "required": true,
             "description": "The count while the filter or the search hides lines: \"3 of 12,448 lines\"."
           },
           {
             "name": "levelFilter",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Accessible name of the level filter: \"Log level\"."
           },
           {
             "name": "all",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The filter's option for every line: \"all\"."
           },
           {
             "name": "debug",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The filter's option for `debug` lines: \"debug\"."
           },
           {
             "name": "info",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The filter's option for `info` lines: \"info\"."
           },
           {
             "name": "warn",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The filter's option for `warn` lines: \"warn\"."
           },
           {
             "name": "error",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The filter's option for `error` lines: \"error\"."
           },
           {
             "name": "search",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The search field's placeholder and accessible name: \"Search the log\"."
           },
           {
             "name": "tailing",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Beside the dot while the view follows the newest line: \"tailing\"."
           },
           {
             "name": "latest",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The button back to the newest line: \"Latest\"."
           },
           {
             "name": "noMatch",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "In the body when the filter or the search leaves no line: \"No lines match.\"."
           },
           {
             "name": "empty",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "In the body when there are no lines: \"No lines yet.\"."
@@ -6680,11 +7119,13 @@
       },
       {
         "name": "LogLevelFilter",
+        "params": [],
         "description": "The level filter: one level, or every line.",
         "alias": "LogLevel | 'all'"
       },
       {
         "name": "LogLevel",
+        "params": [],
         "description": "One of these values.",
         "alias": "\"debug\" | \"info\" | \"warn\" | \"error\""
       }
@@ -6896,48 +7337,56 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "string | number",
             "required": true,
             "description": "Unique among the items; events carry it."
           },
           {
             "name": "type",
+            "method": false,
             "type": "NotificationType",
             "required": true,
             "description": "What kind of event: its colour, its icon and its tab."
           },
           {
             "name": "title",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What happened, in one line: \"Quorum lost on frankfurt-1\"."
           },
           {
             "name": "description",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "One line of detail under it: \"2 of 5 monitors reachable\"."
           },
           {
             "name": "time",
+            "method": false,
             "type": "Date | number | string",
             "required": true,
             "description": "When it happened: a `Date`, epoch milliseconds or an ISO string."
           },
           {
             "name": "read",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Seen already: no dot, a quieter title."
           },
           {
             "name": "to",
+            "method": false,
             "type": "RouteTo",
             "required": false,
             "description": "A page of the app the row leads to: a `RouterLink`, no reload."
           },
           {
             "name": "href",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "Where the row leads elsewhere: a plain `<a href>`."
@@ -6951,102 +7400,119 @@
         "fields": [
           {
             "name": "title",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The panel's heading, and the bell's accessible name."
           },
           {
             "name": "bellUnread",
+            "method": false,
             "type": "string | ((count: number) => string)",
             "required": true,
             "description": "The bell's accessible name with unread events: `{count}` is replaced, or a function of the count for plurals."
           },
           {
             "name": "all",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The tab of every event."
           },
           {
             "name": "unread",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The tab of the events not yet seen."
           },
           {
             "name": "mentions",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The tab of the events that name the reader."
           },
           {
             "name": "alerts",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The tab of the errors and warnings."
           },
           {
             "name": "newCount",
+            "method": false,
             "type": "string | ((count: number) => string)",
             "required": true,
             "description": "The tag by the heading (\"4 new\"): `{count}` replaced, or a function."
           },
           {
             "name": "markAllRead",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The head's button that marks every event seen."
           },
           {
             "name": "unreadDot",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Read for a row's dot."
           },
           {
             "name": "today",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The day heading of today's events."
           },
           {
             "name": "yesterday",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The day heading of yesterday's events."
           },
           {
             "name": "caughtUp",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The Unread tab with nothing left."
           },
           {
             "name": "caughtUpDescription",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The line under `caughtUp`."
           },
           {
             "name": "empty",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Any other tab with nothing in it."
           },
           {
             "name": "loading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Read while loading."
           },
           {
             "name": "undated",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heading of events with no readable time, after the rest."
           },
           {
             "name": "types",
+            "method": false,
             "type": "Partial<Record<NotificationType, string>>",
             "required": true,
             "description": "Read before each row: what kind of event it is (\"Error\")."
@@ -7056,16 +7522,19 @@
       },
       {
         "name": "NotificationFilter",
+        "params": [],
         "description": "The notification center's tabs.",
         "alias": "'all' | 'unread' | 'mentions' | 'alerts'"
       },
       {
         "name": "NotificationType",
+        "params": [],
         "description": "One of these values.",
         "alias": "\"success\" | \"info\" | \"warning\" | \"error\" | \"mention\""
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       }
@@ -7141,36 +7610,42 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "Key",
             "required": false,
             "description": "Unique within the trail; the label is used when left out."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The step's name as shown. Ignored while `loading`."
           },
           {
             "name": "to",
+            "method": false,
             "type": "RouteTo",
             "required": false,
             "description": "The page of this step: a path or a named route (`{ name: 'cluster', params: { id: 7 } }`). Left out, the step is plain text, for a level with no page of its own (\"S3 Management\")."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": false,
             "description": "Before the label."
           },
           {
             "name": "pill",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Drawn as a pill: the crumb that is the thing the page is about, such as the cluster in scope, so it is found at a glance."
           },
           {
             "name": "loading",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "The label is still loading (an id resolving to a name): a placeholder."
@@ -7180,16 +7655,19 @@
       },
       {
         "name": "Key",
+        "params": [],
         "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
         "alias": "string | number"
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -7464,9 +7942,22 @@
         "default": "undefined",
         "required": false,
         "description": "The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again."
+      },
+      {
+        "name": "show",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Open or closed: `v-model:show`, for a page that opens it from elsewhere or must know it is open. Left unbound, its trigger opens it."
       }
     ],
     "events": [
+      {
+        "name": "update:show",
+        "payload": "[value: boolean]",
+        "description": "`v-model:show`: the new value."
+      },
       {
         "name": "cancel",
         "payload": "[]",
@@ -7493,6 +7984,7 @@
     "types": [
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -7663,6 +8155,7 @@
     "types": [
       {
         "name": "PopoverTrigger",
+        "params": [],
         "description": "What opens a popover: a `click`, the pointer resting (`hover`), the keyboard's or a click's `focus`, or only the app (`manual`, through `v-model:show`).",
         "alias": "'click' | 'hover' | 'focus' | 'manual'"
       }
@@ -7813,6 +8306,7 @@
     "types": [
       {
         "name": "ChoiceValue",
+        "params": [],
         "description": "What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.",
         "alias": "string | number | boolean"
       }
@@ -7894,6 +8388,7 @@
     "types": [
       {
         "name": "ChoiceValue",
+        "params": [],
         "description": "What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.",
         "alias": "string | number | boolean"
       }
@@ -8001,6 +8496,7 @@
     "types": [
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -8010,7 +8506,7 @@
     "props": [
       {
         "name": "options",
-        "type": "SegmentedOption<T>[]",
+        "type": "SegmentedOption[]",
         "values": null,
         "default": null,
         "required": true,
@@ -8081,7 +8577,7 @@
     "events": [
       {
         "name": "update:modelValue",
-        "payload": "[value: T]",
+        "payload": "[value: string | number]",
         "description": "`v-model`: the new value."
       }
     ],
@@ -8093,30 +8589,35 @@
         "fields": [
           {
             "name": "value",
+            "method": false,
             "type": "T",
             "required": true,
             "description": "What `v-model` carries; unique within the control."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The choice's name, shown, and read out when only the icon is."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": false,
             "description": "Before the label."
           },
           {
             "name": "iconOnly",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Only the icon is shown; the label is its tooltip and accessible name."
           },
           {
             "name": "disabled",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Shown but not chosen."
@@ -8126,6 +8627,7 @@
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -8283,7 +8785,7 @@
       },
       {
         "name": "update:modelValue",
-        "payload": "[value: T | undefined]",
+        "payload": "[value: SelectValue | SelectValue[] | null | undefined]",
         "description": "`v-model`: the new value."
       }
     ],
@@ -8312,11 +8814,13 @@
     "types": [
       {
         "name": "SelectEntry",
+        "params": [],
         "description": "One entry of a select's `options`.",
         "alias": "SelectOption | SelectGroup"
       },
       {
         "name": "SelectValue",
+        "params": [],
         "description": "What a `CSelect` option stands for in its `v-model`: an id, a name, a number.",
         "alias": "string | number"
       },
@@ -8326,42 +8830,49 @@
         "fields": [
           {
             "name": "type",
+            "method": false,
             "type": "'option'",
             "required": false,
             "description": "Left out: every entry without a `type` is an option."
           },
           {
             "name": "value",
+            "method": false,
             "type": "SelectValue",
             "required": true,
             "description": "What `v-model` carries; unique within the select."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The value's name, as shown in the list and in the field. The filter and typing match it."
           },
           {
             "name": "description",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too."
           },
           {
             "name": "disabled",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Shown but not picked; the arrow keys pass over it."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": false,
             "description": "An icon before the label, in a select, a menu and a command palette: the page a row opens, as the app's menu draws it."
           },
           {
             "name": "shortcut",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "A keyboard shortcut at the row's end in a command palette, as `CKbd` takes it (`mod+r`, `g d`). Shown only: the app binds it."
@@ -8375,24 +8886,28 @@
         "fields": [
           {
             "name": "type",
+            "method": false,
             "type": "'group'",
             "required": true,
             "description": "Marks a group."
           },
           {
             "name": "key",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Unique within the select."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heading, also the group's accessible name."
           },
           {
             "name": "children",
+            "method": false,
             "type": "SelectOption[]",
             "required": true,
             "description": "The group's options."
@@ -8402,6 +8917,7 @@
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -8497,12 +9013,14 @@
         "fields": [
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Its heading: \"Global\", \"Navigate\", \"On this page\"."
           },
           {
             "name": "children",
+            "method": false,
             "type": "ShortcutItem[]",
             "required": true,
             "description": "The shortcuts, in the order they are listed."
@@ -8516,18 +9034,21 @@
         "fields": [
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What it does: \"Open command palette\"."
           },
           {
             "name": "keys",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Its keys as `CKbd` reads them: `+` joins keys pressed together, a space separates steps (`mod+k`, `shift+backspace`, `g c`)."
           },
           {
             "name": "keysLabel",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "What a screen reader says instead of the key names (\"Strg K\")."
@@ -8652,30 +9173,35 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "Key",
             "required": true,
             "description": "Unique within the menu."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "Its heading. Leave it out for a group with no heading."
           },
           {
             "name": "children",
+            "method": false,
             "type": "SidebarItem[]",
             "required": true,
             "description": "The rows. A group with none left to show is left out."
           },
           {
             "name": "hidden",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Left out of the menu, rows and all."
           },
           {
             "name": "pinned",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Pushed to the foot of the menu: pages that belong to no scope."
@@ -8689,72 +9215,84 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "Key",
             "required": true,
             "description": "Unique within the menu."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The row's name as shown, and as read out."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": false,
             "description": "Before the label: it is all that shows when the menu is folded."
           },
           {
             "name": "to",
+            "method": false,
             "type": "RouteTo",
             "required": false,
             "description": "A route: rendered as vue-router's `RouterLink`."
           },
           {
             "name": "href",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "An address outside the app: a plain `<a>`."
           },
           {
             "name": "external",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Open `href` in a new tab."
           },
           {
             "name": "active",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Whether the row is the current page. Leave it out for a `to` row and the router decides, by `match`."
           },
           {
             "name": "match",
+            "method": false,
             "type": "'prefix' | 'exact'",
             "required": false,
             "description": "How a `to` row matches the current path: `prefix` (the default) also lights it on every page below it (`/clusters` on `/clusters/7`), `exact` only on its own. Give a root row (`/`) `exact`."
           },
           {
             "name": "hidden",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Left out of the menu: a page the user's role or the app's flags hide."
           },
           {
             "name": "disabled",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Shown but not followed: dimmed, no hover, skipped by Tab — a page that is not there yet, or not for this user."
           },
           {
             "name": "count",
+            "method": false,
             "type": "number",
             "required": false,
             "description": "A number at the end of the row. `plain` is a total (\"122 clusters\"); `chip` counts what waits for you (\"2 running tasks\"), is filled, and hides itself at 0."
           },
           {
             "name": "countStyle",
+            "method": false,
             "type": "'plain' | 'chip'",
             "required": false,
             "description": "`plain` (the default) or `chip`; see `count`."
@@ -8764,16 +9302,19 @@
       },
       {
         "name": "Key",
+        "params": [],
         "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
         "alias": "string | number"
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       },
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       }
@@ -8864,6 +9405,7 @@
     "types": [
       {
         "name": "SkeletonLength",
+        "params": [],
         "description": "A length: a number of pixels, or any CSS length (`'60%'`, `'2em'`).",
         "alias": "number | string"
       }
@@ -9206,12 +9748,14 @@
         "fields": [
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "In the legend and the tooltip: a pool, a size range."
           },
           {
             "name": "value",
+            "method": false,
             "type": "number",
             "required": true,
             "description": "In the total's unit; the share is worked out from it."
@@ -9221,6 +9765,7 @@
       },
       {
         "name": "ChartFormat",
+        "params": [],
         "description": "Turns a value into the text a chart prints: axis, readout, legend.",
         "alias": "(value: number) => string"
       },
@@ -9230,90 +9775,105 @@
         "fields": [
           {
             "name": "loading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Read while the skeleton stands in: \"Loading\"."
           },
           {
             "name": "noReading",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A point or cell with no value, in a readout: \"no reading\"."
           },
           {
             "name": "noData",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "A gauge with no value: \"no data\"."
           },
           {
             "name": "gaugeLimit",
+            "method": false,
             "type": "(percent: string) => string",
             "required": true,
             "description": "Where a gauge's danger starts, read after its value: \"limit 80 %\"."
           },
           {
             "name": "lineRange",
+            "method": false,
             "type": "(name: string, first: string, last: string) => string",
             "required": true,
             "description": "A line's summary: \"Frankfurt from 412 to 581\"."
           },
           {
             "name": "lineEmpty",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "A line's summary when it has no reading: \"Frankfurt with no readings\"."
           },
           {
             "name": "lineChart",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The chart's name in its summary when it has no `title`: \"Line chart\"."
           },
           {
             "name": "stackedBar",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a stacked bar: \"Stacked bar\"."
           },
           {
             "name": "heatmap",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The same for a heatmap: \"Heatmap\"."
           },
           {
             "name": "heatmapRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls the heatmap's grid: \"heatmap\"."
           },
           {
             "name": "heatmapPeak",
+            "method": false,
             "type": "(row: string, column: string, value: string) => string",
             "required": true,
             "description": "The heatmap's summary: \"busiest Mon at 14, 812\"."
           },
           {
             "name": "heatmapQuiet",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The heatmap's summary with nothing in it: \"no activity\"."
           },
           {
             "name": "keysHint",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "How to read the values with the keyboard, after a chart's summary."
           },
           {
             "name": "lineRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a line chart's plot: \"line chart\"."
           },
           {
             "name": "stackedRole",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
@@ -9468,6 +10028,7 @@
     "types": [
       {
         "name": "RouteTo",
+        "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
       }
@@ -9564,18 +10125,21 @@
         "fields": [
           {
             "name": "title",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "What the step is: \"Map targets\"."
           },
           {
             "name": "description",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "A line under it: what it asks, or what was chosen there."
           },
           {
             "name": "disabled",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Not reachable yet: a clickable stepper does not go there."
@@ -9656,7 +10220,7 @@
     "props": [
       {
         "name": "items",
-        "type": "TabItem<K>[]",
+        "type": "TabItem[]",
         "values": null,
         "default": null,
         "required": true,
@@ -9682,14 +10246,14 @@
     "events": [
       {
         "name": "update:modelValue",
-        "payload": "[value: K]",
+        "payload": "[value: Key]",
         "description": "`v-model`: the new value."
       }
     ],
     "slots": [
       {
         "name": "default",
-        "props": "{ active: K; }",
+        "props": "{ active: Key; }",
         "description": "The open tab's content, under the tabs. It fades out and the next one in on a switch. Left out, the tabs are only the row, and the app draws the content itself."
       }
     ],
@@ -9700,30 +10264,35 @@
         "fields": [
           {
             "name": "key",
+            "method": false,
             "type": "K",
             "required": true,
             "description": "Unique among the tabs; `v-model` carries it."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The tab's name, as shown and read out."
           },
           {
             "name": "count",
+            "method": false,
             "type": "number | null",
             "required": false,
             "description": "A number beside the label: how many rows the tab holds. `null` keeps its room with no number, so the label does not move while it loads."
           },
           {
             "name": "countColor",
+            "method": false,
             "type": "'warning' | 'error'",
             "required": false,
             "description": "The count is something waiting on the reader: a badge in this colour instead of a grey number, shown only above zero. `warning` for alerts to look at, `error` for unread (as the notification center's)."
           },
           {
             "name": "disabled",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Shown but not chosen; the arrow keys pass over it."
@@ -9733,6 +10302,7 @@
       },
       {
         "name": "Key",
+        "params": [],
         "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
         "alias": "string | number"
       }
@@ -9791,6 +10361,7 @@
     "types": [
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -10116,24 +10687,28 @@
         "fields": [
           {
             "name": "id",
+            "method": false,
             "type": "string | number",
             "required": false,
             "description": "A stable key, unique among the lines (`1` and `'1'` are two); left out, the line's place is its key."
           },
           {
             "name": "type",
+            "method": false,
             "type": "'command' | 'output'",
             "required": false,
             "description": "`command` is drawn after the prompt; `output` (the default) is printed text."
           },
           {
             "name": "text",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The text, as a CLI prints it: ANSI colours (`\\u001b[32m`) are drawn in the design system's colours (green as `ok`, yellow `warn`, red `error`, blue, cyan and magenta `info`, grey `dim`), and every other terminal code acts as in a terminal — a carriage return rewrites the line, so a progress bar shows its last state. A line break starts a new line."
           },
           {
             "name": "tone",
+            "method": false,
             "type": "TerminalTone",
             "required": false,
             "description": "The whole line's colour, over any in its text."
@@ -10143,8 +10718,37 @@
       },
       {
         "name": "TerminalRunHandler",
+        "params": [],
         "description": "A command typed at an interactive terminal: print its output and return when it is done. While its promise is pending the prompt waits.",
         "alias": "( command: string, context: TerminalRunContext, ) => TerminalRunResult | Promise<TerminalRunResult>"
+      },
+      {
+        "name": "TerminalConnection",
+        "description": "A live session on a server (a shell over a WebSocket): every key goes to it, and it prints everything, the echo of typed keys too.",
+        "fields": [
+          {
+            "name": "send",
+            "method": true,
+            "type": "(data: string) => void",
+            "required": true,
+            "description": "The user's keys and pastes, as a terminal sends them."
+          },
+          {
+            "name": "subscribe",
+            "method": true,
+            "type": "(write: (data: string) => void) => () => void",
+            "required": true,
+            "description": "Starts the server's output; returns a function that stops it."
+          },
+          {
+            "name": "resize",
+            "method": true,
+            "type": "(cols: number, rows: number) => void",
+            "required": false,
+            "description": "The screen's size changed: tell the server's terminal."
+          }
+        ],
+        "alias": null
       },
       {
         "name": "TerminalLabels",
@@ -10152,78 +10756,91 @@
         "fields": [
           {
             "name": "search",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The search button and field: \"Search the output\"."
           },
           {
             "name": "previous",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The previous match."
           },
           {
             "name": "next",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The next match."
           },
           {
             "name": "closeSearch",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Closes the search."
           },
           {
             "name": "matches",
+            "method": false,
             "type": "(current: number, total: number) => string",
             "required": true,
             "description": "Where the match is among them: \"3 of 12\"."
           },
           {
             "name": "noMatches",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The search found nothing."
           },
           {
             "name": "copy",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Copies the whole output."
           },
           {
             "name": "copied",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "After copying."
           },
           {
             "name": "copyFailed",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The browser refused the clipboard."
           },
           {
             "name": "download",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Saves the output as a file."
           },
           {
             "name": "clear",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Clears the screen."
           },
           {
             "name": "latest",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Back to the newest output, shown once the user scrolled up."
           },
           {
             "name": "leave",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "How to leave a terminal that keeps Tab (a shell, completion): read out with its input, and shown as keys while the keyboard is in it."
@@ -10233,6 +10850,7 @@
       },
       {
         "name": "TerminalTone",
+        "params": [],
         "description": "One of these values.",
         "alias": "\"ok\" | \"warn\" | \"error\" | \"info\" | \"dim\""
       },
@@ -10242,15 +10860,24 @@
         "fields": [
           {
             "name": "signal",
+            "method": false,
             "type": "AbortSignal",
             "required": true,
             "description": "Aborted when the user presses Ctrl+C: stop the work."
+          },
+          {
+            "name": "write",
+            "method": true,
+            "type": "(text: string) => void",
+            "required": true,
+            "description": "Prints output while the command runs, as it arrives."
           }
         ],
         "alias": null
       },
       {
         "name": "TerminalRunResult",
+        "params": [],
         "description": "What a command printed when it ended: a string (line breaks start new lines), the lines, or nothing.",
         "alias": "string | (string | TerminalLine)[] | void"
       }
@@ -10561,11 +11188,11 @@
       },
       {
         "name": "size",
-        "type": "number",
+        "type": "1 | 2 | 3 | 4 | 5 | 6 | \"display\"",
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Any size in pixels, over the level's own: a hero title on a home page. Left out, the level's size from the scale."
+        "description": "The look of another level, over this one's: an `h2` that reads as a level 1. `display` is the design system's display size, for a home page's hero title. Left out, the level's own size."
       }
     ],
     "events": [],
@@ -10680,6 +11307,7 @@
     "types": [
       {
         "name": "ToastColor",
+        "params": [],
         "description": "What happened to the action: `info`, `success`, `warning`, `error`, and `primary` for news in the product's own colour that is none of them (\"A new version is out\").",
         "alias": "Exclude<Color, 'neutral'>"
       },
@@ -10689,12 +11317,14 @@
         "fields": [
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The button's text: \"Retry\"."
           },
           {
             "name": "onClick",
+            "method": false,
             "type": "() => void",
             "required": false,
             "description": "What it does; the toast closes after it. Left out, it only closes the toast."
@@ -10704,11 +11334,13 @@
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       },
       {
         "name": "Color",
+        "params": [],
         "description": "One of these values.",
         "alias": "\"neutral\" | \"primary\" | \"info\" | \"success\" | \"warning\" | \"error\""
       }
@@ -10961,53 +11593,61 @@
     "types": [
       {
         "name": "TreeNode",
-        "description": "One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise.",
+        "description": "One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise. `K` is the keys' type and `D` the app's `data`, so the tree's events, slots and `v-model`s hand them back as they went in.",
         "fields": [
           {
             "name": "key",
-            "type": "Key",
+            "method": false,
+            "type": "K",
             "required": true,
             "description": "Unique in the whole tree. `v-model`s carry it."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The row's text: a bucket, a prefix, a file."
           },
           {
             "name": "children",
-            "type": "TreeNode[]",
+            "method": false,
+            "type": "TreeNode<K, D>[]",
             "required": false,
             "description": "What the folder holds. Leave out, with `isLeaf: false`, to load it on opening."
           },
           {
             "name": "isLeaf",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "`false`: a folder whose children `onLoad` fetches when it opens. Leave out to tell by `children`."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": false,
             "description": "In place of the folder or file icon."
           },
           {
             "name": "suffix",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "At the row's end, in mono: a size, a count (\"847 GiB\", \"1.2 M obj\")."
           },
           {
             "name": "disabled",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Shown, opened and closed, but not selected or checked."
           },
           {
             "name": "data",
-            "type": "unknown",
+            "method": false,
+            "type": "D",
             "required": false,
             "description": "The app's own object behind the row (a bucket, a prefix record): handed back with the node in events and slots, never read by the tree."
           }
@@ -11016,11 +11656,13 @@
       },
       {
         "name": "Key",
+        "params": [],
         "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
         "alias": "string | number"
       },
       {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -11030,7 +11672,7 @@
     "props": [
       {
         "name": "data",
-        "type": "TreeNode[]",
+        "type": "TreeNode<Key, unknown>[]",
         "values": null,
         "default": null,
         "required": true,
@@ -11098,7 +11740,7 @@
       },
       {
         "name": "onLoad",
-        "type": "((node: TreeNode) => Promise<void | TreeNode[]>)",
+        "type": "((node: TreeNode<Key, unknown>) => Promise<void | TreeNode<Key, unknown>[]>)",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -11222,7 +11864,7 @@
       },
       {
         "name": "update:modelValue",
-        "payload": "[value: T | undefined]",
+        "payload": "[value: Key | Key[] | null | undefined]",
         "description": "`v-model`: the new value."
       }
     ],
@@ -11244,60 +11886,74 @@
       },
       {
         "name": "suffix",
-        "props": "{ node: TreeNode; }",
+        "props": "{ node: TreeNode<Key, unknown>; }",
         "description": "The row's end with markup: a count, a status."
       }
     ],
     "types": [
       {
+        "name": "Key",
+        "params": [],
+        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
+        "alias": "string | number"
+      },
+      {
         "name": "TreeNode",
-        "description": "One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise.",
+        "description": "One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise. `K` is the keys' type and `D` the app's `data`, so the tree's events, slots and `v-model`s hand them back as they went in.",
         "fields": [
           {
             "name": "key",
-            "type": "Key",
+            "method": false,
+            "type": "K",
             "required": true,
             "description": "Unique in the whole tree. `v-model`s carry it."
           },
           {
             "name": "label",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The row's text: a bucket, a prefix, a file."
           },
           {
             "name": "children",
-            "type": "TreeNode[]",
+            "method": false,
+            "type": "TreeNode<K, D>[]",
             "required": false,
             "description": "What the folder holds. Leave out, with `isLeaf: false`, to load it on opening."
           },
           {
             "name": "isLeaf",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "`false`: a folder whose children `onLoad` fetches when it opens. Leave out to tell by `children`."
           },
           {
             "name": "icon",
+            "method": false,
             "type": "IconName",
             "required": false,
             "description": "In place of the folder or file icon."
           },
           {
             "name": "suffix",
+            "method": false,
             "type": "string",
             "required": false,
             "description": "At the row's end, in mono: a size, a count (\"847 GiB\", \"1.2 M obj\")."
           },
           {
             "name": "disabled",
+            "method": false,
             "type": "boolean",
             "required": false,
             "description": "Shown, opened and closed, but not selected or checked."
           },
           {
             "name": "data",
-            "type": "unknown",
+            "method": false,
+            "type": "D",
             "required": false,
             "description": "The app's own object behind the row (a bucket, a prefix record): handed back with the node in events and slots, never read by the tree."
           }
@@ -11306,16 +11962,13 @@
       },
       {
         "name": "TreeCheckStrategy",
+        "params": [],
         "description": "Which checked nodes a multiple `CTreeSelect` puts in its `v-model`, as naive's `checkStrategy` and Ant's `showCheckedStrategy`: - `parent`: a folder whose contents are all checked stands for them, and what it holds is left out. `[\"photos/\"]`, not every prefix inside. - `child`: only what holds nothing: the leaves, and a folder whose contents are not loaded yet. - `all`: every checked node, folders and what they hold.",
         "alias": "'parent' | 'child' | 'all'"
       },
       {
-        "name": "Key",
-        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
-        "alias": "string | number"
-      },
-      {
         "name": "IconName",
+        "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
         "alias": null
       }
@@ -11467,18 +12120,21 @@
         "fields": [
           {
             "name": "file",
+            "method": false,
             "type": "File",
             "required": true,
             "description": "The file as the browser gave it."
           },
           {
             "name": "reason",
+            "method": false,
             "type": "'type' | 'size' | 'count'",
             "required": true,
             "description": "`type`: not in `accept`. `size`: over `maxSize`. `count`: past `maxCount`, or a second file where `multiple` is off."
           },
           {
             "name": "path",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Where it sat in a dropped folder: `certs/eu/ca.pem`; else its name."
@@ -11587,72 +12243,84 @@
         "fields": [
           {
             "name": "pending",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The status text of a file waiting for its turn."
           },
           {
             "name": "success",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The status text of a stored file."
           },
           {
             "name": "error",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The status text of a failed file, where no `message` says why."
           },
           {
             "name": "deleting",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The status text while a stored file is removed."
           },
           {
             "name": "remove",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "Accessible name of the button on a file not uploaded yet."
           },
           {
             "name": "delete",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "Accessible name of the button on an uploaded file."
           },
           {
             "name": "cancel",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "Accessible name of the button that stops an upload."
           },
           {
             "name": "retry",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "Accessible name of the button that uploads a failed file again."
           },
           {
             "name": "removing",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "Accessible name of the busy button while the file is removed."
           },
           {
             "name": "confirmDelete",
+            "method": false,
             "type": "(name: string) => string",
             "required": true,
             "description": "The question before a stored file is deleted."
           },
           {
             "name": "confirmDeleteOk",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "The confirm button of that question."
           },
           {
             "name": "confirmDeleteCancel",
+            "method": false,
             "type": "string",
             "required": true,
             "description": "Its cancel button."
