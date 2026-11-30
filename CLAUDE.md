@@ -25,7 +25,10 @@ is why v2 exists.
 - **Temporary — until the owner starts the translation stage:** translations
   come last, for the whole kit at once. Until then nothing language-related:
   no new `labels` objects, `*Label` props or locale work. Renaming by the
-  naming dictionary (`docs/api-conventions.md`) is allowed.
+  naming dictionary (`docs/api-conventions.md`) is allowed, and so is a text
+  accessibility needs (what a screen reader hears, how to leave a terminal):
+  add it now, in English, replaceable as the component's other words are
+  (owner, 2026-11-30).
   The owner removes this line when that stage starts.
 
 ## The backlog
