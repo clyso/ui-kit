@@ -32,7 +32,8 @@
   "files": [
     "dist",
     "docs",
-    "COMPONENTS.md"
+    "COMPONENTS.md",
+    "llms.txt"
   ],
   "exports": {
     ".": {

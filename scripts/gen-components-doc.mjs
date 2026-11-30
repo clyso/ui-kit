@@ -5,8 +5,12 @@
 // to open forty .vue files. It is generated, never hand-edited, so it cannot
 // drift from the code the way a hand-written API doc does.
 //
-// Two outputs from one parse:
-//   COMPONENTS.md   the human/agent-readable index
+// Outputs from one parse:
+//   COMPONENTS.md   the human/agent-readable index, every component in one file
+//   docs/components/<Name>.md, and llms.txt listing them: one file a
+//                   component, so an assistant reads the rules and the list,
+//                   then only the components it uses (as Nuxt UI and shadcn
+//                   publish theirs)
 //   dev/api.json    the same metadata for the dev playground, which builds its
 //                   prop controls from it — so a new component gets controls
 //                   without anything being written twice
@@ -19,7 +23,14 @@
 // without the index being regenerated fails before the push, the same way
 // `tokens:check` guards the vendored token copy. Nothing regenerates the file
 // silently: a stale index is a visible failure, not a surprise rewrite.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -450,6 +461,99 @@ function functionDoc(path, name) {
   return match ? oneLine(match[1].replace(/^\s*\*\s?/gm, ' ')) : '';
 }
 
+// What `defineExpose` hands a template ref, read from the source where the
+// component meta has none (a generic component's): each key with its JSDoc
+// and the signature of the function it names. A `satisfies` type is named
+// too: a form's ref is a `FormExpose`.
+function exposedFromSource(path) {
+  const script = /<script setup[^>]*>([\s\S]*?)<\/script>/.exec(
+    readFileSync(path, 'utf8'),
+  )?.[1];
+
+  if (!script || !script.includes('defineExpose(')) {
+    return { members: [], typeNames: [] };
+  }
+
+  const source = ts.createSourceFile(
+    'expose.ts',
+    script,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const functions = new Map();
+  let call;
+
+  (function visit(node) {
+    if (ts.isFunctionDeclaration(node) && node.name) {
+      functions.set(node.name.text, node);
+    }
+
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === 'defineExpose'
+    ) {
+      call = node;
+    }
+
+    ts.forEachChild(node, visit);
+  })(source);
+
+  let object = call?.arguments[0];
+  const typeNames = [];
+
+  if (object && ts.isSatisfiesExpression(object)) {
+    typeNames.push(object.type.getText(source));
+    object = object.expression;
+  }
+
+  if (!object || !ts.isObjectLiteralExpression(object)) {
+    return { members: [], typeNames };
+  }
+
+  const signature = (fn) =>
+    oneLine(
+      `(${fn.parameters.map((param) => param.getText(source)).join(', ')}) => ${
+        fn.type?.getText(source) ??
+        (fn.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword)
+          ? 'Promise<void>'
+          : 'void')
+      }`,
+    );
+  const jsDoc = (node) =>
+    oneLine((ts.getJSDocCommentsAndTags(node)[0]?.comment ?? '').toString());
+
+  const members = object.properties.map((property) => {
+    const name = property.name.getText(source);
+    const named = ts.isShorthandPropertyAssignment(property)
+      ? functions.get(name)
+      : ts.isPropertyAssignment(property) &&
+          ts.isIdentifier(property.initializer)
+        ? functions.get(property.initializer.text)
+        : undefined;
+    const inline =
+      ts.isPropertyAssignment(property) &&
+      (ts.isArrowFunction(property.initializer) ||
+        ts.isFunctionExpression(property.initializer))
+        ? property.initializer
+        : ts.isMethodDeclaration(property)
+          ? property
+          : undefined;
+    const fn = named ?? inline;
+
+    return {
+      name,
+      type: fn ? signature(fn) : 'unknown',
+      description: jsDoc(property) || (named ? jsDoc(named) : ''),
+    };
+  });
+
+  return { members, typeNames };
+}
+
+// The library's types each component's API names, for its own file.
+const componentTypes = new Map();
+
 const sections = componentFiles.map(({ name, path }) => {
   const meta = checker.getComponentMeta(path);
   const describeEvent = eventDocs(path);
@@ -567,6 +671,10 @@ const sections = componentFiles.map(({ name, path }) => {
       '',
     );
     types.forEach((type) => usedTypes.add(type.name));
+    componentTypes.set(
+      name,
+      types.map((type) => type.name),
+    );
   }
 
   api[name] = {
@@ -756,6 +864,107 @@ ${[...usedTypes]
 const content = `${PREAMBLE}\n${sections.join('\n')}\n${COMPOSABLES_SECTION}\n${TYPES_SECTION}\n${ICONS_SECTION}`;
 const apiContent = `${JSON.stringify(api, null, 2)}\n`;
 
+// ── One file a component, and llms.txt ──
+
+const docsDir = resolve(root, 'docs/components');
+const GENERATED =
+  '<!-- Generated by `yarn docs:components` from the sources. Do not edit. -->';
+
+// What each component is for, in one sentence: the first of its playground
+// page's summary.
+function readSummaries() {
+  const demos = resolve(root, 'dev/demos');
+  const summaries = new Map();
+
+  for (const file of readdirSync(demos).filter((each) =>
+    /^c-[\w-]+\.ts$/.test(each),
+  )) {
+    const text = readFileSync(resolve(demos, file), 'utf8');
+    const name = /name:\s*'(C[A-Za-z]+)'/.exec(text)?.[1];
+    const summary = /summary:\s*(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/.exec(text);
+
+    if (name && summary) {
+      const plainText = summary[2]
+        .replace(/\\(['"`])/g, '$1')
+        .replace(/\[\[([^\]]+)\]\]/g, '$1');
+
+      summaries.set(
+        name,
+        /^(.+?[.!?])(\s|$)/.exec(plainText)?.[1] ?? plainText,
+      );
+    }
+  }
+
+  return summaries;
+}
+
+const summaries = readSummaries();
+const docFiles = new Map();
+
+componentFiles.forEach(({ name }, index) => {
+  const own = (componentTypes.get(name) ?? []).sort();
+  const summary = summaries.get(name);
+  const typesPart = own.length
+    ? `\n## Types\n\n${own.map((type) => typeSection(TYPES.get(type))).join('\n')}`
+    : '';
+
+  docFiles.set(
+    resolve(docsDir, `${name}.md`),
+    `${GENERATED}\n\n${sections[index].replace(/^## /, '# ').replace('\n\n', summary ? `\n\n${summary}\n\n` : '\n\n')}\n${typesPart}`,
+  );
+});
+docFiles.set(
+  resolve(docsDir, 'composables.md'),
+  `${GENERATED}\n\n${COMPOSABLES_SECTION.replace(/^## /, '# ')}`,
+);
+docFiles.set(
+  resolve(docsDir, 'icons.md'),
+  `${GENERATED}\n\n${ICONS_SECTION.replace(/^## /, '# ')}`,
+);
+
+// The guides, by their first heading, in the playground's order.
+const guides = readdirSync(resolve(root, 'docs'))
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => ({
+    file,
+    title:
+      /^# (.+)$/m.exec(
+        readFileSync(resolve(root, 'docs', file), 'utf8'),
+      )?.[1] ?? file,
+  }));
+
+const LLMS = `# @clyso/ui-kit
+
+> The Vue 3 component library of the CLYSO design system: the components
+> of CLYSO's storage consoles, with their themes, density and icons.
+
+Read the rules below, then only the files of the components you use.
+Every component, type and icon in one file: [COMPONENTS.md](COMPONENTS.md).
+
+${PREAMBLE.slice(PREAMBLE.indexOf('## Using the library')).trim()}
+
+## Guides
+
+${guides.map(({ file, title }) => `- [${title}](docs/${file})`).join('\n')}
+
+## Components
+
+${componentFiles
+  .map(({ name }) => {
+    const summary = summaries.get(name);
+
+    return `- [${name}](docs/components/${name}.md)${summary ? `: ${summary}` : ''}`;
+  })
+  .join('\n')}
+
+## Optional
+
+- [Composables](docs/components/composables.md): the kit's functions, \`useToast\` and the rest
+- [Icons](docs/components/icons.md): every icon name
+`;
+
+docFiles.set(resolve(root, 'llms.txt'), LLMS);
+
 function isStale(path, expected) {
   try {
     return readFileSync(path, 'utf8') !== expected;
@@ -765,10 +974,21 @@ function isStale(path, expected) {
 }
 
 if (process.argv.includes('--check')) {
-  if (isStale(outputPath, content) || isStale(apiPath, apiContent)) {
+  const strayFiles = existsSync(docsDir)
+    ? readdirSync(docsDir).filter(
+        (file) => !docFiles.has(resolve(docsDir, file)),
+      )
+    : [];
+
+  if (
+    isStale(outputPath, content) ||
+    isStale(apiPath, apiContent) ||
+    strayFiles.length > 0 ||
+    [...docFiles].some(([path, text]) => isStale(path, text))
+  ) {
     process.stderr.write(
       [
-        'COMPONENTS.md or dev/api.json is out of date.',
+        'COMPONENTS.md, docs/components, llms.txt or dev/api.json is out of date.',
         '',
         'A component API changed without the index being regenerated, so any',
         'consumer reading it — including Claude — would be given wrong props.',
@@ -786,6 +1006,15 @@ if (process.argv.includes('--check')) {
 
 writeFileSync(outputPath, content, 'utf8');
 writeFileSync(apiPath, apiContent, 'utf8');
+mkdirSync(docsDir, { recursive: true });
+
+for (const file of readdirSync(docsDir)) {
+  if (!docFiles.has(resolve(docsDir, file))) {
+    rmSync(resolve(docsDir, file));
+  }
+}
+
+docFiles.forEach((text, path) => writeFileSync(path, text, 'utf8'));
 
 process.stdout.write(
   `COMPONENTS.md + dev/api.json: ${componentFiles.length} components documented\n`,

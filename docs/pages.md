@@ -258,6 +258,7 @@ the server answers.
 - **No hand-made styling of kit parts**: no colours, sizes or spacing over
   the components. Your own markup between them uses the tokens
   (`var(--space-4)`, `var(--fg-2)`; see [Themes and density](theming.md)).
-- **Look up props, never guess**: `COMPONENTS.md` lists every component's props,
-  events and slots and every icon name; the playground shows each in every
+- **Look up props, never guess**: `llms.txt` lists the components, and each
+  one's file in `docs/components/` its props, events, slots and types
+  (`COMPONENTS.md` has them all at once); the playground shows each in every
   state with its code.

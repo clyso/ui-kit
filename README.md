@@ -118,10 +118,14 @@ import '@clyso/ui-kit/styles.css';
   [API conventions](https://clyso.github.io/ui-kit/guide/api-conventions):
   one name for one idea in every component.
 - **API reference**: `COMPONENTS.md` in the package, every prop, event, slot
-  and icon name.
+  and icon name; the same, one file a component, in `docs/components/`.
+- **For an assistant**: `llms.txt` in the package, the rules and the list of
+  components with a line each, so it reads only the ones it uses.
 
-Building with an AI assistant? Point it at `node_modules/@clyso/ui-kit/`:
-`docs/app-shell.md`, then `docs/pages.md`, then `COMPONENTS.md`.
+Building with an AI assistant? Point it at
+`node_modules/@clyso/ui-kit/llms.txt`: the rules, the guides
+(`docs/app-shell.md` and `docs/pages.md` first) and the components, each in
+a file of its own.
 
 ## Development
 

@@ -55,8 +55,9 @@ the open questions — and wait. Do not edit files to "get started".
 
 ## The four things that break silently
 
-- **JSDoc on every prop.** `COMPONENTS.md` is generated from it, and that file
-  is how a consuming project's Claude learns the API.
+- **JSDoc on every prop.** `COMPONENTS.md`, `docs/components/` and `llms.txt`
+  are generated from it, and they are how a consuming project's Claude learns
+  the API.
 - **`yarn docs:components`** after any API change. `yarn lint` fails while the
   index is stale; nothing regenerates it for you.
 - **The status table in the status notes** is updated when a component lands, and

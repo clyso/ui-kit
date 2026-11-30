@@ -77,8 +77,10 @@ to be installed) or `href`.
   every state, with the code for each example. Switch theme and density in its
   header.
 - **`COMPONENTS.md`** lists every component with its props, events and slots,
-  and every icon name. It is generated from the sources, so it is never out of
-  date. Point your editor's assistant at it.
+  and every icon name; `docs/components/` has the same, one file a component.
+  Both are generated from the sources, so they are never out of date. Point
+  your editor's assistant at `llms.txt`: the rules and the list of
+  components, from which it opens only the files of the ones it uses.
 - **The other guides**: [The app shell](app-shell.md) (the frame every
   console is built in), [Building a page](pages.md) (recipes for list, detail,
   form and dashboard pages), [Themes and density](theming.md) and
