@@ -298,6 +298,41 @@ describe('CTerminal', () => {
     expect(last().keyHandler?.(tab)).toBe(true);
   });
 
+  it('lets Esc, then Tab, leave where Tab completes, and says so', async () => {
+    const wrapper = mount(CTerminal, {
+      props: { interactive: true, complete: () => ['ceph -s'] },
+      attachTo: document.body,
+    });
+    const key = (name: string, shiftKey = false) =>
+      last().keyHandler?.(
+        new KeyboardEvent('keydown', { key: name, shiftKey }),
+      );
+
+    expect(key('Tab')).toBe(true);
+    expect(key('Escape')).toBe(true);
+    expect(key('Tab')).toBe(false);
+
+    // Shift+Tab too: Shift alone does not cancel the way out.
+    key('Escape');
+    key('Shift', true);
+    expect(key('Tab', true)).toBe(false);
+
+    // Anything else in between, and Tab completes again.
+    key('Escape');
+    key('a');
+    expect(key('Tab')).toBe(true);
+
+    const hint = document.getElementById(
+      last().textarea.getAttribute('aria-describedby')!,
+    );
+
+    expect(hint?.textContent).toBe('Esc, then Tab, leaves the terminal');
+
+    await wrapper.trigger('focusin');
+    expect(wrapper.find('.c-terminal__leave').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it('hands keys to a server session and prints what it sends', () => {
     let write: (data: string) => void = () => undefined;
     const stop = vi.fn();

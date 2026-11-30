@@ -64,7 +64,7 @@ async function run(command: string, { signal, write }: TerminalRunContext) {
     {
       title: 'A console to type in',
       description:
-        '`interactive` with a `run` handler: whatever it returns is printed, then the prompt comes back. Type `help`. A long command prints as it goes through `context.write`; Ctrl+C aborts `context.signal` (try `ceph -w`). Tab completes through `complete`, ↑ and ↓ go through history, Ctrl+L or `clear` clears; Ctrl+R searches back through history. Keys typed while a command runs wait for the next prompt. `lines` is shown before the first prompt. The bar’s tools are switched on one by one: `searchable` (and Ctrl+F), `copyable`, `clearable`.',
+        '`interactive` with a `run` handler: whatever it returns is printed, then the prompt comes back. Type `help`. A long command prints as it goes through `context.write`; Ctrl+C aborts `context.signal` (try `ceph -w`). Tab completes through `complete`, so [[esc]] then [[tab]] leaves the terminal (shown in its corner while the keyboard is in); ↑ and ↓ go through history, Ctrl+L or `clear` clears; Ctrl+R searches back through history. Keys typed while a command runs wait for the next prompt. `lines` is shown before the first prompt. The bar’s tools are switched on one by one: `searchable` (and Ctrl+F), `copyable`, `clearable`.',
       items: [],
       live: { component: TerminalShell, source: terminalShellSource },
     },
@@ -78,7 +78,7 @@ async function run(command: string, { signal, write }: TerminalRunContext) {
     {
       title: 'A shell on a server',
       description:
-        '`connection` hands every key to the server and prints all it sends back — its prompt and the echo of the keys too — so full-screen programs work. Wrap a WebSocket in `send` and `subscribe`; `resize` tells the server the screen’s size. `rows` keeps the height fixed.',
+        '`connection` hands every key to the server and prints all it sends back — its prompt and the echo of the keys too — so full-screen programs work. Wrap a WebSocket in `send` and `subscribe`; `resize` tells the server the screen’s size. `rows` keeps the height fixed. Tab goes to the shell: [[esc]] then [[tab]] leaves the terminal.',
       items: [],
       live: { component: TerminalServer, source: terminalServerSource },
     },

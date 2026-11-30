@@ -83,4 +83,9 @@ export interface TerminalLabels {
   clear: string;
   /** Back to the newest output, shown once the user scrolled up. */
   latest: string;
+  /**
+   * How to leave a terminal that keeps Tab (a shell, completion): read
+   * out with its input, and shown as keys while the keyboard is in it.
+   */
+  leave: string;
 }

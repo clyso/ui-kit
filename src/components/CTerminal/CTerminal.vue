@@ -10,12 +10,14 @@
     onBeforeUnmount,
     onMounted,
     ref,
+    useId,
     watch,
   } from 'vue';
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CCopyButton from '../CCopyButton/CCopyButton.vue';
   import CInput from '../CInput/CInput.vue';
+  import CKbd from '../CKbd/CKbd.vue';
   import CText from '../CText/CText.vue';
   import type {
     TerminalConnection,
@@ -40,6 +42,7 @@
     download: 'Download the output',
     clear: 'Clear',
     latest: 'Latest',
+    leave: 'Esc, then Tab, leaves the terminal',
   };
 
   interface Props {
@@ -75,14 +78,16 @@
     /**
      * Tab at the prompt: the whole commands that could finish what is typed
      * before the caret ("ceph osd t" → `['ceph osd tree', 'ceph osd tier']`).
-     * One fills the line; several are listed under it.
+     * One fills the line; several are listed under it. Tab no longer
+     * leaves the terminal then: Esc, then Tab, does, and says so.
      */
     complete?: (input: string) => string[];
 
     /**
      * A live shell on a server: every key goes to it and it prints all the
      * output, its prompt and the echo of the keys included. Takes the place
-     * of `interactive`, `run` and `lines`.
+     * of `interactive`, `run` and `lines`. Tab goes to the shell: Esc, then
+     * Tab, leaves the terminal, and says so.
      */
     connection?: TerminalConnection;
 
@@ -616,10 +621,51 @@
     term?.focus();
   }
 
+  // ── Leaving ──
+  // Where Tab goes to the shell or completes a command, the keyboard could
+  // not leave (WCAG 2.1.2): Esc, then Tab or Shift+Tab, leaves, as in
+  // CodeMirror. The Esc still reaches the shell, for vim. The way out is
+  // read out with the input, and shown while the keyboard is in.
+  const keepsTab = computed(
+    () => !!props.connection || (props.interactive && !!props.complete),
+  );
+  const leaveId = useId();
+  const keyboardIn = ref(false);
+  let leaving = false;
+  let pressedAt = 0;
+
+  function onPagePointer(): void {
+    pressedAt = Date.now();
+  }
+
+  // Focus that comes right after a press came from the pointer.
+  function onFocusIn(): void {
+    keyboardIn.value = Date.now() - pressedAt > 100;
+  }
+
+  function onFocusOut(event: FocusEvent): void {
+    if (!root.value?.contains(event.relatedTarget as Node | null)) {
+      keyboardIn.value = false;
+    }
+  }
+
+  const MODIFIERS = ['Shift', 'Control', 'Alt', 'Meta'];
+
   // ── Keys the terminal keeps out of the shell ──
   function onKey(event: KeyboardEvent): boolean {
     if (event.type !== 'keydown' || !term) {
       return true;
+    }
+
+    if (!MODIFIERS.includes(event.key)) {
+      const leaves = leaving && event.key === 'Tab';
+
+      leaving = event.key === 'Escape';
+
+      // Not taken by xterm: the browser moves the focus on.
+      if (leaves) {
+        return false;
+      }
     }
 
     // Ctrl+C on a selection copies it; Ctrl+C alone interrupts.
@@ -716,6 +762,20 @@
     cleanups.push(() => viewport?.removeEventListener('scroll', onScrolled));
     term.attachCustomKeyEventHandler(onKey);
     term.textarea?.setAttribute('aria-label', props.inputLabel);
+
+    if (keepsTab.value) {
+      term.textarea?.setAttribute('aria-describedby', leaveId);
+    }
+
+    window.addEventListener('pointerdown', onPagePointer, {
+      capture: true,
+      passive: true,
+    });
+    cleanups.push(() =>
+      window.removeEventListener('pointerdown', onPagePointer, {
+        capture: true,
+      }),
+    );
     hideCursorUnlessTyping();
 
     if (props.connection) {
@@ -843,6 +903,8 @@
     role="group"
     :aria-label="title || ariaLabel"
     :aria-busy="busy || undefined"
+    @focusin="onFocusIn"
+    @focusout="onFocusOut"
   >
     <div
       v-if="title || hasTools"
@@ -964,6 +1026,19 @@
         ref="screen"
         class="c-terminal__screen"
       ></div>
+      <template v-if="keepsTab">
+        <span
+          :id="leaveId"
+          class="c-visually-hidden"
+          >{{ words.leave }}</span
+        >
+        <span
+          v-if="keyboardIn"
+          class="c-terminal__leave"
+          aria-hidden="true"
+          ><CKbd keys="esc tab"
+        /></span>
+      </template>
     </div>
 
     <!-- Where the theme's colours and face are read from the tokens. -->
@@ -1063,6 +1138,15 @@
   .c-terminal__body {
     position: relative;
     padding: var(--space-3) 14px;
+  }
+
+  /* The way out, at the corner while the keyboard is in. */
+  .c-terminal__leave {
+    position: absolute;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    z-index: 1;
+    pointer-events: none;
   }
 
   /* The focus ring over the screen, which would hide an inset shadow. */
