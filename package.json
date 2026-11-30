@@ -70,6 +70,7 @@
     "tokens:hash": "node scripts/check-tokens.mjs --print",
     "icons:generate": "node scripts/gen-icons.mjs",
     "test": "vitest run",
+    "test:ssr": "node scripts/check-ssr.mjs",
     "test:unit": "vitest",
     "test:e2e": "playwright test",
     "docs:components": "node scripts/gen-components-doc.mjs"

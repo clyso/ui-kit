@@ -42,6 +42,10 @@ jobs:
       - name: Build
         run: yarn build
 
+      # The built package installed as an app gets it, rendered on a server.
+      - name: On a server
+        run: yarn test:ssr
+
   # Every playground page in a browser, at 1440 and 390 px: no error in the
   # console, nothing wider than the window, no example drawn empty.
   e2e:
