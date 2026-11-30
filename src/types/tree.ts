@@ -1,18 +1,19 @@
 import type { Key } from './key';
 import type { IconName } from '../icons/registry';
 
-/** A node's key: unique in the whole tree, as Ant's `key` and naive's `key`. */
 /**
  * One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is
- * `false` and the children come later from `onLoad`; a leaf otherwise.
+ * `false` and the children come later from `onLoad`; a leaf otherwise. `K`
+ * is the keys' type and `D` the app's `data`, so the tree's events, slots
+ * and `v-model`s hand them back as they went in.
  */
-export interface TreeNode {
+export interface TreeNode<K extends Key = Key, D = unknown> {
   /** Unique in the whole tree. `v-model`s carry it. */
-  key: Key;
+  key: K;
   /** The row's text: a bucket, a prefix, a file. */
   label: string;
   /** What the folder holds. Leave out, with `isLeaf: false`, to load it on opening. */
-  children?: TreeNode[];
+  children?: TreeNode<K, D>[];
   /**
    * `false`: a folder whose children `onLoad` fetches when it opens. Leave
    * out to tell by `children`.
@@ -28,5 +29,5 @@ export interface TreeNode {
    * The app's own object behind the row (a bucket, a prefix record): handed
    * back with the node in events and slots, never read by the tree.
    */
-  data?: unknown;
+  data?: D;
 }

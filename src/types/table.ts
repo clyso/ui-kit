@@ -1,10 +1,17 @@
+/**
+ * A column's key: a field of the row, offered as you type and its value
+ * typed in `#cell-<key>`, or any other name for a column of the app's own
+ * (the row's actions, two fields in one cell).
+ */
+export type TableColumnKey<Row> = Extract<keyof Row, string> | (string & {});
+
 /** One column of a `CDataTable`. */
 export interface TableColumn<Row = Record<string, unknown>> {
   /**
    * The row field it shows, and the name of its slots: `#cell-<key>` for
    * the cells, `#head-<key>` for the heading. Unique in the table.
    */
-  key: string;
+  key: TableColumnKey<Row>;
 
   /**
    * The heading, and the name of a sortable column's sort button, whatever

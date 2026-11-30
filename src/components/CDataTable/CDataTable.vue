@@ -258,12 +258,25 @@
       }) => unknown;
     } & {
       /**
-       * A cell of the column with this key. `toggleExpanded` opens the row
-       * from a control in it: an Edit button among the actions.
+       * A cell of the column with this key. In a column of a row's field,
+       * `value` is that field's value, typed as the field (a numeric
+       * `size` gives `#cell-size` a number); a column of the app's own (the
+       * actions) gets `unknown`. `toggleExpanded` opens the row from a
+       * control in it: an Edit button among the actions.
        */
       [name: `cell-${string}`]: (props: {
         row: Row;
         value: unknown;
+        index: number;
+        expanded: boolean;
+        toggleExpanded: () => void;
+        selected: boolean;
+      }) => unknown;
+    } & {
+      // A column that shows a field of the row: its value typed by it.
+      [Field in Extract<keyof Row, string> as `cell-${Field}`]?: (props: {
+        row: Row;
+        value: Row[Field];
         index: number;
         expanded: boolean;
         toggleExpanded: () => void;

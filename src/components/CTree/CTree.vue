@@ -1,11 +1,10 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="K extends Key, D = unknown">
   import {
     computed,
     nextTick,
     provide,
     ref,
     shallowReactive,
-    toRef,
     useSlots,
     watch,
   } from 'vue';
@@ -27,107 +26,110 @@
   // not to the frame that holds it and its loading spinner.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
-    /** The top-level nodes; a node's `children` hold the next level. */
-    data: TreeNode[];
+  const props = withDefaults(
+    defineProps<{
+      /** The top-level nodes; a node's `children` hold the next level. */
+      data: TreeNode<K, D>[];
 
-    /** The tree's accessible name: "Buckets", "Prefixes of photos". */
-    ariaLabel?: string;
+      /** The tree's accessible name: "Buckets", "Prefixes of photos". */
+      ariaLabel?: string;
 
-    /** Open folders, by key. Leave unbound to let the tree keep them. */
-    expandedKeys?: Key[];
+      /** Open folders, by key. Leave unbound to let the tree keep them. */
+      expandedKeys?: K[];
 
-    /**
-     * With `expandedKeys` unbound: every folder starts open, those in data
-     * that arrives after the tree is shown too, until a folder is toggled.
-     */
-    defaultExpandAll?: boolean;
+      /**
+       * With `expandedKeys` unbound: every folder starts open, those in data
+       * that arrives after the tree is shown too, until a folder is toggled.
+       */
+      defaultExpandAll?: boolean;
 
-    /** The selected node's key. Leave unbound to let the tree keep it. */
-    selectedKey?: Key | null;
+      /** The selected node's key. Leave unbound to let the tree keep it. */
+      selectedKey?: K | null;
 
-    /** `false`: rows open and close but are never selected. */
-    selectable?: boolean;
+      /** `false`: rows open and close but are never selected. */
+      selectable?: boolean;
 
-    /**
-     * A checkbox on every row. Checking a folder checks everything in it;
-     * a folder with some of its contents checked shows a dash.
-     */
-    checkable?: boolean;
+      /**
+       * A checkbox on every row. Checking a folder checks everything in it;
+       * a folder with some of its contents checked shows a dash.
+       */
+      checkable?: boolean;
 
-    /**
-     * Checked nodes, by key. A folder listed checks all it holds, whether
-     * its contents are listed or not; once a box is clicked the value lists
-     * every checked node, a fully checked folder too.
-     */
-    checkedKeys?: Key[];
+      /**
+       * Checked nodes, by key. A folder listed checks all it holds, whether
+       * its contents are listed or not; once a box is clicked the value lists
+       * every checked node, a fully checked folder too.
+       */
+      checkedKeys?: K[];
 
-    /** The folder and file icons before each label. */
-    showIcon?: boolean;
+      /** The folder and file icons before each label. */
+      showIcon?: boolean;
 
-    /**
-     * Fetches a folder's children when it first opens: for a node with
-     * `isLeaf: false` and no `children`. Return them; a rejected promise
-     * leaves the folder closed, to be opened again.
-     */
-    onLoad?: (node: TreeNode) => Promise<TreeNode[] | void>;
+      /**
+       * Fetches a folder's children when it first opens: for a node with
+       * `isLeaf: false` and no `children`. Return them; a rejected promise
+       * leaves the folder closed, to be opened again.
+       */
+      onLoad?: (node: TreeNode<K, D>) => Promise<TreeNode<K, D>[] | void>;
 
-    /** Shown in place of the rows when `data` is empty. */
-    emptyText?: string;
+      /** Shown in place of the rows when `data` is empty. */
+      emptyText?: string;
 
-    /**
-     * How a row's checkbox reads, over the tree's own count: for a tree
-     * that shows part of a larger one (a filtered tree select), whose
-     * folders are checked or mixed by what is hidden too. `undefined`
-     * leaves a row to the tree.
-     */
-    checkStateOf?: (node: TreeNode) => 'on' | 'off' | 'mixed' | undefined;
+      /**
+       * How a row's checkbox reads, over the tree's own count: for a tree
+       * that shows part of a larger one (a filtered tree select), whose
+       * folders are checked or mixed by what is hidden too. `undefined`
+       * leaves a row to the tree.
+       */
+      checkStateOf?: (
+        node: TreeNode<K, D>,
+      ) => 'on' | 'off' | 'mixed' | undefined;
 
-    /**
-     * Waiting for the top level. With no rows yet, skeleton rows in the
-     * tree's place; with rows, they stay, dimmed and out of reach under a
-     * spinner, as in `CDataTable`.
-     */
-    loading?: boolean;
+      /**
+       * Waiting for the top level. With no rows yet, skeleton rows in the
+       * tree's place; with rows, they stay, dimmed and out of reach under a
+       * spinner, as in `CDataTable`.
+       */
+      loading?: boolean;
 
-    /** Read while a folder's children or the tree load. */
-    loadingLabel?: string;
-  }
-
-  const props = withDefaults(defineProps<Props>(), {
-    ariaLabel: undefined,
-    expandedKeys: undefined,
-    defaultExpandAll: false,
-    selectedKey: undefined,
-    selectable: true,
-    checkable: false,
-    checkedKeys: undefined,
-    showIcon: true,
-    onLoad: undefined,
-    emptyText: 'Nothing here',
-    checkStateOf: undefined,
-    loading: false,
-    loadingLabel: 'Loading',
-  });
+      /** Read while a folder's children or the tree load. */
+      loadingLabel?: string;
+    }>(),
+    {
+      ariaLabel: undefined,
+      expandedKeys: undefined,
+      defaultExpandAll: false,
+      selectedKey: undefined,
+      selectable: true,
+      checkable: false,
+      checkedKeys: undefined,
+      showIcon: true,
+      onLoad: undefined,
+      emptyText: 'Nothing here',
+      checkStateOf: undefined,
+      loading: false,
+      loadingLabel: 'Loading',
+    },
+  );
 
   const emit = defineEmits<{
-    'update:expandedKeys': [keys: Key[]];
-    'update:selectedKey': [key: Key | null];
-    'update:checkedKeys': [keys: Key[]];
+    'update:expandedKeys': [keys: K[]];
+    'update:selectedKey': [key: K | null];
+    'update:checkedKeys': [keys: K[]];
     /**
      * A row was chosen: a click, Enter, or Space when the tree has no
      * checkboxes (with them Space checks). Not sent with `selectable` off.
      */
-    select: [node: TreeNode];
+    select: [node: TreeNode<K, D>];
     /** A folder opened or closed. */
-    expand: [node: TreeNode, open: boolean];
+    expand: [node: TreeNode<K, D>, open: boolean];
   }>();
 
   defineSlots<{
     /** The row's label with markup of its own: a tag, a highlight. */
-    label?: (props: { node: TreeNode }) => unknown;
+    label?: (props: { node: TreeNode<K, D> }) => unknown;
     /** The row's end with markup: a count, a status. */
-    suffix?: (props: { node: TreeNode }) => unknown;
+    suffix?: (props: { node: TreeNode<K, D> }) => unknown;
     /** In place of the rows when `data` is empty: a result with an action. */
     empty?: () => unknown;
   }>();
@@ -269,7 +271,7 @@
     toggled = true;
     latest = keys;
     ownExpanded.value = keys;
-    emit('update:expandedKeys', keys);
+    emit('update:expandedKeys', keys as K[]);
     void nextTick(() => {
       latest = null;
     });
@@ -302,7 +304,7 @@
 
     const run = (async (): Promise<'ok' | 'failed'> => {
       try {
-        const children = await onLoad(node);
+        const children = await onLoad(node as TreeNode<K, D>);
         const current = index.value.get(node.key)?.node;
 
         if (!current || current.children) {
@@ -344,7 +346,7 @@
     }
 
     setExpanded([...currentExpanded(), node.key]);
-    emit('expand', node, true);
+    emit('expand', node as TreeNode<K, D>, true);
   }
 
   function close(node: TreeNode): void {
@@ -353,7 +355,7 @@
     }
 
     setExpanded(currentExpanded().filter((key) => key !== node.key));
-    emit('expand', node, false);
+    emit('expand', node as TreeNode<K, D>, false);
 
     // The focus does not stay on a row that has just been hidden.
     const focused = focusedKey.value;
@@ -469,8 +471,8 @@
     }
 
     ownSelected.value = node.key;
-    emit('update:selectedKey', node.key);
-    emit('select', node);
+    emit('update:selectedKey', node.key as K);
+    emit('select', node as TreeNode<K, D>);
   }
 
   // ── Checkboxes ──
@@ -544,7 +546,11 @@
   });
 
   function checkState(node: TreeNode): CheckState {
-    return props.checkStateOf?.(node) ?? states.value.get(node.key) ?? 'off';
+    return (
+      props.checkStateOf?.(node as TreeNode<K, D>) ??
+      states.value.get(node.key) ??
+      'off'
+    );
   }
 
   function check(node: TreeNode): void {
@@ -619,7 +625,7 @@
     const keys = [...next];
 
     ownChecked.value = keys;
-    emit('update:checkedKeys', keys);
+    emit('update:checkedKeys', keys as K[]);
   }
 
   // ── Focus and keys ──
@@ -844,15 +850,15 @@
   provide(TREE_KEY, {
     focusedKey,
     hasStop: (key) => stops.has(key),
-    checkable: toRef(props, 'checkable'),
-    selectable: toRef(props, 'selectable'),
-    showIcon: toRef(props, 'showIcon'),
+    checkable: computed(() => props.checkable),
+    selectable: computed(() => props.selectable),
+    showIcon: computed(() => props.showIcon),
     slots,
     childrenOf,
     isFolder,
     isOpen,
     isLoading: (key) => loading.value.has(key),
-    loadingLabel: toRef(props, 'loadingLabel'),
+    loadingLabel: computed(() => props.loadingLabel),
     isSelected,
     checkState,
     onRowClick,
