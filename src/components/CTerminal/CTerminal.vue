@@ -1,8 +1,7 @@
 <script setup lang="ts">
-  import { FitAddon } from '@xterm/addon-fit';
-  import { SearchAddon } from '@xterm/addon-search';
-  import { WebLinksAddon } from '@xterm/addon-web-links';
-  import { Terminal, type ITheme } from '@xterm/xterm';
+  import type { FitAddon } from '@xterm/addon-fit';
+  import type { SearchAddon } from '@xterm/addon-search';
+  import type { ITheme, Terminal } from '@xterm/xterm';
   import '@xterm/xterm/css/xterm.css';
   import {
     computed,
@@ -28,6 +27,7 @@
     TerminalTone,
   } from '../../types/terminal';
   import { LineEditor } from './lineEditor';
+  import { loadXterm } from './xterm';
 
   const LABELS: TerminalLabels = {
     search: 'Search the output',
@@ -714,8 +714,15 @@
     }
   }
 
-  onMounted(() => {
-    if (!screen.value) {
+  // Drawn in the browser only, once xterm has loaded; gone by then, it
+  // draws nothing.
+  let unmounted = false;
+
+  onMounted(async () => {
+    const { Terminal, FitAddon, SearchAddon, WebLinksAddon } =
+      await loadXterm();
+
+    if (unmounted || !screen.value) {
       return;
     }
 
@@ -867,6 +874,7 @@
   watch(() => [props.rows, props.maxRows], resize);
 
   onBeforeUnmount(() => {
+    unmounted = true;
     cancelAnimationFrame(textFrame);
     runId += 1;
     running?.abort();

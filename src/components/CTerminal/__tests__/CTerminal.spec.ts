@@ -113,13 +113,23 @@ const plain = (text: string) => text.replace(CODES, '').replace(/\r/g, '');
 
 const last = () => terms[terms.length - 1];
 
+// The terminal loads xterm once mounted, in the browser only: a mount is
+// done when that has.
+async function mountTerminal(options: Record<string, unknown> = {}) {
+  const wrapper = mount(CTerminal, options as never);
+
+  await flushPromises();
+
+  return wrapper;
+}
+
 beforeEach(() => {
   terms.length = 0;
 });
 
 describe('CTerminal', () => {
-  it('prints commands after the prompt and output as it is', () => {
-    mount(CTerminal, {
+  it('prints commands after the prompt and output as it is', async () => {
+    await mountTerminal({
       props: {
         lines: [{ type: 'command', text: 'ceph -s' }, 'HEALTH_OK'],
         prompt: '#',
@@ -129,15 +139,15 @@ describe('CTerminal', () => {
     expect(plain(last().written)).toBe('# ceph -s\nHEALTH_OK');
   });
 
-  it('is read-only and shows no cursor unless interactive', () => {
-    mount(CTerminal, { props: { lines: ['x'] } });
+  it('is read-only and shows no cursor unless interactive', async () => {
+    await mountTerminal({ props: { lines: ['x'] } });
 
     expect(last().options.disableStdin).toBe(true);
     expect(last().written).toContain('\u001b[?25l');
   });
 
   it('shows the title bar only with a title, and names the terminal', async () => {
-    const wrapper = mount(CTerminal, { props: { lines: [] } });
+    const wrapper = await mountTerminal({ props: { lines: [] } });
 
     expect(wrapper.find('.c-terminal__head').exists()).toBe(false);
     expect(wrapper.attributes('aria-label')).toBe('Terminal');
@@ -148,8 +158,8 @@ describe('CTerminal', () => {
     expect(wrapper.attributes('aria-label')).toBe('ceph · stockholm-1');
   });
 
-  it('colours a whole line by its tone, over its own codes', () => {
-    mount(CTerminal, {
+  it('colours a whole line by its tone, over its own codes', async () => {
+    await mountTerminal({
       props: { lines: [{ text: 'set \u001b[32mok\u001b[0m', tone: 'warn' }] },
     });
 
@@ -157,7 +167,7 @@ describe('CTerminal', () => {
   });
 
   it('prints only the lines added at the end', async () => {
-    const wrapper = mount(CTerminal, { props: { lines: ['one'] } });
+    const wrapper = await mountTerminal({ props: { lines: ['one'] } });
 
     await wrapper.setProps({ lines: ['one', 'two'] });
 
@@ -165,7 +175,7 @@ describe('CTerminal', () => {
   });
 
   it('prints all again when an earlier line changes', async () => {
-    const wrapper = mount(CTerminal, { props: { lines: ['10%'] } });
+    const wrapper = await mountTerminal({ props: { lines: ['10%'] } });
 
     await wrapper.setProps({ lines: ['20%'] });
 
@@ -174,7 +184,7 @@ describe('CTerminal', () => {
 
   it('runs a typed command and prints what it returns, then a prompt', async () => {
     const run = vi.fn(() => ['HEALTH_OK']);
-    const wrapper = mount(CTerminal, { props: { interactive: true, run } });
+    const wrapper = await mountTerminal({ props: { interactive: true, run } });
 
     last().type('ceph -s');
     last().type('\r');
@@ -187,7 +197,7 @@ describe('CTerminal', () => {
 
   it('waits for a promise, printing what is written meanwhile', async () => {
     let finish: (value: string) => void = () => undefined;
-    const wrapper = mount(CTerminal, {
+    const wrapper = await mountTerminal({
       props: {
         interactive: true,
         run: (_command: string, context: { write(text: string): void }) => {
@@ -214,7 +224,7 @@ describe('CTerminal', () => {
   it('stops a running command on Ctrl+C and drops its late output', async () => {
     let signal: AbortSignal | undefined;
     let finish: (value: string) => void = () => undefined;
-    const wrapper = mount(CTerminal, {
+    const wrapper = await mountTerminal({
       props: {
         interactive: true,
         run: (_command: string, context: { signal: AbortSignal }) => {
@@ -241,7 +251,7 @@ describe('CTerminal', () => {
   });
 
   it('prints an error the handler throws, then a prompt', async () => {
-    mount(CTerminal, {
+    await mountTerminal({
       props: {
         interactive: true,
         run: () => Promise.reject(new Error('Error ENOENT: no such pool')),
@@ -255,7 +265,7 @@ describe('CTerminal', () => {
   });
 
   it('clears the screen on Ctrl+L and says so', async () => {
-    const wrapper = mount(CTerminal, {
+    const wrapper = await mountTerminal({
       props: { interactive: true, lines: ['old output'] },
     });
 
@@ -266,12 +276,12 @@ describe('CTerminal', () => {
     expect(plain(last().written)).not.toContain('old output');
   });
 
-  it('copies a selection on Ctrl+C instead of interrupting', () => {
+  it('copies a selection on Ctrl+C instead of interrupting', async () => {
     const writeText = vi.fn(() => Promise.resolve());
 
     Object.assign(navigator, { clipboard: { writeText } });
 
-    const wrapper = mount(CTerminal, { props: { interactive: true } });
+    const wrapper = await mountTerminal({ props: { interactive: true } });
 
     last().selection = 'HEALTH_OK';
 
@@ -284,14 +294,14 @@ describe('CTerminal', () => {
     expect(wrapper.emitted('interrupt')).toBeUndefined();
   });
 
-  it('lets Tab leave the terminal unless it completes', () => {
-    mount(CTerminal, { props: { interactive: true } });
+  it('lets Tab leave the terminal unless it completes', async () => {
+    await mountTerminal({ props: { interactive: true } });
 
     const tab = new KeyboardEvent('keydown', { key: 'Tab' });
 
     expect(last().keyHandler?.(tab)).toBe(false);
 
-    mount(CTerminal, {
+    await mountTerminal({
       props: { interactive: true, complete: () => ['ceph -s'] },
     });
 
@@ -299,7 +309,7 @@ describe('CTerminal', () => {
   });
 
   it('lets Esc, then Tab, leave where Tab completes, and says so', async () => {
-    const wrapper = mount(CTerminal, {
+    const wrapper = await mountTerminal({
       props: { interactive: true, complete: () => ['ceph -s'] },
       attachTo: document.body,
     });
@@ -333,11 +343,11 @@ describe('CTerminal', () => {
     wrapper.unmount();
   });
 
-  it('hands keys to a server session and prints what it sends', () => {
+  it('hands keys to a server session and prints what it sends', async () => {
     let write: (data: string) => void = () => undefined;
     const stop = vi.fn();
     const send = vi.fn();
-    const wrapper = mount(CTerminal, {
+    const wrapper = await mountTerminal({
       props: {
         connection: {
           send,
@@ -361,22 +371,22 @@ describe('CTerminal', () => {
     expect(stop).toHaveBeenCalledOnce();
   });
 
-  it('names the field the user types in', () => {
-    mount(CTerminal, {
+  it('names the field the user types in', async () => {
+    await mountTerminal({
       props: { interactive: true, inputLabel: 'Ceph command' },
     });
 
     expect(last().textarea.getAttribute('aria-label')).toBe('Ceph command');
   });
 
-  it('has no tools unless asked for', () => {
-    const wrapper = mount(CTerminal, { props: { lines: ['x'] } });
+  it('has no tools unless asked for', async () => {
+    const wrapper = await mountTerminal({ props: { lines: ['x'] } });
 
     expect(wrapper.find('.c-terminal__head').exists()).toBe(false);
   });
 
-  it('draws a bar for the tools asked for, even without a title', () => {
-    const wrapper = mount(CTerminal, {
+  it('draws a bar for the tools asked for, even without a title', async () => {
+    const wrapper = await mountTerminal({
       props: { lines: ['x'], searchable: true, copyable: true },
     });
     const names = wrapper
@@ -388,7 +398,7 @@ describe('CTerminal', () => {
   });
 
   it('opens the search from its button, in the labels given', async () => {
-    const wrapper = mount(CTerminal, {
+    const wrapper = await mountTerminal({
       props: {
         lines: ['x'],
         searchable: true,
@@ -406,7 +416,7 @@ describe('CTerminal', () => {
   });
 
   it('clears the screen from the Clear button', async () => {
-    const wrapper = mount(CTerminal, {
+    const wrapper = await mountTerminal({
       props: { lines: ['old output'], clearable: true },
     });
 
@@ -426,7 +436,7 @@ describe('CTerminal', () => {
       revokeObjectURL: vi.fn(),
     });
 
-    const wrapper = mount(CTerminal, {
+    const wrapper = await mountTerminal({
       props: { lines: ['x'], downloadable: 'osd-tree.txt' },
     });
 
