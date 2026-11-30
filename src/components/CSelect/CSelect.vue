@@ -21,6 +21,7 @@
   import CResult from '../CResult/CResult.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import FieldToken from './FieldToken.vue';
+  import { useRemovedStatus } from './removedStatus';
   import MatchText from './MatchText.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
   import CText from '../CText/CText.vue';
@@ -109,6 +110,9 @@
 
       /** Accessible name of a token's remove button, before the token's label. */
       removeLabel?: string;
+
+      /** What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". */
+      removedLabel?: string;
     }>(),
     {
       placeholder: undefined,
@@ -125,6 +129,7 @@
       ariaLabel: undefined,
       clearLabel: 'Clear',
       removeLabel: 'Remove',
+      removedLabel: 'Removed',
     },
   );
 
@@ -461,8 +466,11 @@
     control.value?.focus();
   }
 
+  const { said, announce } = useRemovedStatus();
+
   function remove(value: SelectValue): void {
     setModel(values.value.filter((item) => item !== value));
+    announce(`${props.removedLabel} ${optionOf(value).label}`);
     control.value?.focus();
   }
 
@@ -829,6 +837,11 @@
         :shrink="maxTagCount !== undefined"
         @remove="remove(token.value)"
         >{{ token.label }}</FieldToken
+      >
+      <span
+        class="c-visually-hidden"
+        role="status"
+        >{{ said }}</span
       >
 
       <CTooltip

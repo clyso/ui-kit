@@ -13,6 +13,7 @@
   import CTooltip from '../CTooltip/CTooltip.vue';
   import CTree from '../CTree/CTree.vue';
   import FieldToken from '../CSelect/FieldToken.vue';
+  import { useRemovedStatus } from '../CSelect/removedStatus';
   import MatchText from '../CSelect/MatchText.vue';
   import { useFormState } from '../../composables/useFormState';
 
@@ -123,6 +124,9 @@
       /** Accessible name of a token's remove button, before the token's label. */
       removeLabel?: string;
 
+      /** What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". */
+      removedLabel?: string;
+
       /** Shown beside the spinner while the tree or a folder's children load; read out too. */
       loadingText?: string;
     }>(),
@@ -145,6 +149,7 @@
       ariaLabel: undefined,
       clearLabel: 'Clear',
       removeLabel: 'Remove',
+      removedLabel: 'Removed',
       loadingText: 'Loading',
     },
   );
@@ -779,8 +784,12 @@
     );
   }
 
+  const { said, announce } = useRemovedStatus();
+
   function remove(key: Key): void {
     const node = index.value.get(key)?.node;
+
+    announce(`${props.removedLabel} ${labelOf(key)}`);
 
     // Under `all` a folder's token takes what it holds with it; a key the
     // tree does not know, or a disabled one, just goes.
@@ -1182,6 +1191,11 @@
         :shrink="maxTagCount !== undefined"
         @remove="remove(token.key)"
         >{{ token.label }}</FieldToken
+      >
+      <span
+        class="c-visually-hidden"
+        role="status"
+        >{{ said }}</span
       >
 
       <CTooltip

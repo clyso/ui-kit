@@ -11,6 +11,7 @@
   import { controlAttrs } from '../../helpers/attrs';
   import CIcon from '../CIcon/CIcon.vue';
   import FieldToken from '../CSelect/FieldToken.vue';
+  import { useRemovedStatus } from '../CSelect/removedStatus';
   import { useFormState } from '../../composables/useFormState';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
@@ -70,6 +71,9 @@
       /** Accessible name of a tag's remove button, before the tag. */
       removeLabel?: string;
 
+      /** What a screen reader hears when a tag is taken out, before it: "Removed staging". */
+      removedLabel?: string;
+
       /** Accessible name of the clear button. */
       clearLabel?: string;
     }>(),
@@ -85,6 +89,7 @@
       invalid: false,
       ariaLabel: undefined,
       removeLabel: 'Remove',
+      removedLabel: 'Removed',
       clearLabel: 'Clear',
     },
   );
@@ -189,6 +194,8 @@
     emit('add', tag);
   }
 
+  const { said, announce } = useRemovedStatus();
+
   function removeAt(index: number): void {
     const tag = model.value[index];
 
@@ -197,6 +204,7 @@
     }
 
     model.value = model.value.filter((_, at) => at !== index);
+    announce(`${props.removedLabel} ${tag}`);
     emit('remove', tag);
   }
 
@@ -438,6 +446,11 @@
           >{{ tag }}</slot
         >
       </FieldToken>
+      <span
+        class="c-visually-hidden"
+        role="status"
+        >{{ said }}</span
+      >
 
       <input
         v-bind="controlAttrs($attrs)"

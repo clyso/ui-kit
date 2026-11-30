@@ -15,6 +15,10 @@
  */
 
 :root {
+  /* The least a pointer target takes (WCAG 2.5.8): a small control's press
+     area grows to it, its look unchanged. */
+  --target-min: 24px;
+
   /* ── Button: geometry, the same in every theme ── */
   --btn-radius: var(--radius-sm);
   --btn-gap: var(--space-2);

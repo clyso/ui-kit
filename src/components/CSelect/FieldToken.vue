@@ -100,6 +100,7 @@
   }
 
   .c-token__remove {
+    position: relative;
     display: grid;
     flex: none;
     place-items: center;
@@ -112,6 +113,21 @@
     transition:
       opacity 120ms,
       transform 120ms;
+  }
+
+  /* The press area: as wide as a target must be, as tall as a row of
+     tokens and half the gaps around it, so it meets no other token's. */
+  .c-token__remove::before {
+    position: absolute;
+    inset: calc(
+        (
+            var(--select-token-icon) - var(--select-token-h) -
+              var(--select-token-gap)
+          ) /
+          2
+      )
+      calc((var(--select-token-icon) - var(--target-min)) / 2);
+    content: '';
   }
 
   .c-token__remove:hover {

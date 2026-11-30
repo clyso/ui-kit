@@ -317,9 +317,12 @@
     const thumb = (event.target as HTMLElement).closest<HTMLElement>(
       '.c-slider__thumb',
     );
-    const index = thumb
-      ? Number(thumb.dataset.index)
-      : nearest(valueAt(event.clientX));
+    // A thumb's press area is wider than the thumb: where two thumbs'
+    // areas meet, the nearer thumb is taken.
+    const index =
+      thumb && !(props.range && values.value[0] !== values.value[1])
+        ? Number(thumb.dataset.index)
+        : nearest(valueAt(event.clientX));
 
     pressed = current();
     last = null;
@@ -647,6 +650,15 @@
     outline: none;
     box-shadow: var(--slider-thumb-ring);
     transition: box-shadow var(--dur-base) var(--ease-precise);
+  }
+
+  /* The press area: at least a target's size, the look unchanged. Two
+     thumbs close together share some of it: the press takes the nearer. */
+  .c-slider__thumb::before {
+    position: absolute;
+    inset: min(0px, calc((var(--_thumb) - var(--target-min)) / 2));
+    content: '';
+    border-radius: 50%;
   }
 
   .c-slider__thumb--from {

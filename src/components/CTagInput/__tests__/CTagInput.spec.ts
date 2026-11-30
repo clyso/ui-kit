@@ -1,6 +1,6 @@
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
-import { h, ref } from 'vue';
+import { h, nextTick, ref } from 'vue';
 import CField from '../../CField/CField.vue';
 import CTagInput from '../CTagInput.vue';
 
@@ -258,5 +258,14 @@ describe('CTagInput attributes', () => {
     expect(input().attributes('id')).toBe('cities');
     expect(input().attributes('aria-describedby')).toBe('cities-help');
     expect(wrapper.get('.c-tag-input').classes()).toContain('wide');
+  });
+
+  it('says which tag was taken out', async () => {
+    mountTags({ modelValue: ['prod', 'staging'] });
+
+    await wrapper!.findAll('.c-token__remove')[1]!.trigger('click');
+    await nextTick();
+
+    expect(wrapper!.get('[role="status"]').text()).toBe('Removed staging');
   });
 });
