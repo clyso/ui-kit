@@ -523,8 +523,12 @@
       node,
       {
         id: triggerIdOf(),
-        'aria-haspopup': 'dialog',
-        'aria-expanded': String(isOpen.value),
+        // A panel opened by the focus is a field's companion, not one the
+        // field opens: a text field takes no `aria-expanded` (only a
+        // combobox does), and the field's own role stays.
+        'aria-haspopup': props.trigger === 'focus' ? undefined : 'dialog',
+        'aria-expanded':
+          props.trigger === 'focus' ? undefined : String(isOpen.value),
         'aria-controls': isOpen.value ? panelId : undefined,
         onClick: onTriggerClick,
         onKeydown: onTriggerKeydown,
