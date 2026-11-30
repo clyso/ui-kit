@@ -11,7 +11,6 @@
     CHeader,
   } from '../../src';
   import type { BottomBarItem } from '../../src';
-  import ConsoleBody from './ConsoleBody.vue';
   import { PREVIEW_MENU } from './menu';
 
   const params = new URLSearchParams(window.location.search);
@@ -34,9 +33,6 @@
   const minimal = params.get('bar') === 'minimal';
   // A short page shows the footer held at the bottom of the screen.
   const paragraphs = params.get('short') === '1' ? 1 : 14;
-  // `content=console`: a console's page instead of the text, for the
-  // README's picture.
-  const consolePage = params.get('content') === 'console';
 
   const FOOTER_LINKS = [
     { label: 'About Clyso', href: 'https://clyso.com/about-us/' },
@@ -204,9 +200,8 @@
         >
       </template>
     </CPageHeader>
-    <ConsoleBody v-if="consolePage" />
     <p
-      v-for="n in consolePage ? 0 : paragraphs"
+      v-for="n in paragraphs"
       :key="n"
       class="text"
     >

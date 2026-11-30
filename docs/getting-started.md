@@ -71,6 +71,23 @@ Every component is a named export. Import only what a file uses:
 Buttons that navigate take `to` (vue-router's `RouterLink`, so the router has
 to be installed) or `href`.
 
+## Server rendering
+
+The kit renders on a server (Nuxt, Vite SSR). Each component imports its own
+CSS, which Node does not load, so the server build takes the kit in rather
+than leaving it to Node, as with Vuetify:
+
+```ts
+// vite.config.ts
+export default defineConfig({ ssr: { noExternal: ['@clyso/ui-kit'] } });
+
+// nuxt.config.ts
+export default defineNuxtConfig({ build: { transpile: ['@clyso/ui-kit'] } });
+```
+
+What only a browser can do waits for the page: the terminal loads xterm once
+it is mounted.
+
 ## Where to look things up
 
 - **The playground** (`yarn dev` in this repository) shows every component in
