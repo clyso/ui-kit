@@ -76,9 +76,8 @@ export const cDateTimePickerDemo: ComponentDemo = {
         {
           props: {
             modelValue: '2026-09-24',
-            format: 'D MMMM YYYY',
-            locale: 'ru',
-            label: 'Дата',
+            format: 'D MMM YYYY',
+            ariaLabel: 'Date',
           },
           label: 'D MMM YYYY',
           context: { style: BOX },

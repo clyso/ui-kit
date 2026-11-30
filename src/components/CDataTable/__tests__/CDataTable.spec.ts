@@ -396,21 +396,23 @@ describe('CDataTable', () => {
         props: {
           columns: COLUMNS,
           rowKey: 'id',
-          errorTitle: 'Lecture impossible',
-          retryLabel: 'Réessayer',
-          emptyTitle: 'Rien ici',
-          noResultsTitle: 'Aucun résultat',
-          noResultsDescription: 'Changez les filtres.',
+          errorTitle: 'Cannot read the buckets',
+          retryText: 'Read again',
+          emptyText: 'No buckets yet',
+          noMatchText: 'No bucket matches',
+          noMatchDescription: 'Clear the filters.',
           ...props,
         },
       }).text();
 
-    expect(states({ rows: [], error: true })).toContain('Lecture impossible');
-    expect(states({ rows: [], error: true })).toContain('Réessayer');
-    expect(states({ rows: [] })).toContain('Rien ici');
-    expect(states({ rows: [], filtered: true })).toContain('Aucun résultat');
-    expect(states({ rows: [], filtered: true })).toContain(
-      'Changez les filtres.',
+    expect(states({ data: [], error: true })).toContain(
+      'Cannot read the buckets',
+    );
+    expect(states({ data: [], error: true })).toContain('Read again');
+    expect(states({ data: [] })).toContain('No buckets yet');
+    expect(states({ data: [], filtered: true })).toContain('No bucket matches');
+    expect(states({ data: [], filtered: true })).toContain(
+      'Clear the filters.',
     );
 
     const table = mount(CDataTable, {
@@ -419,13 +421,13 @@ describe('CDataTable', () => {
         data: ROWS.slice(0, 1),
         rowKey: 'id',
         rowLabel: (row: Bucket) => row.name,
-        selectable: true,
-        expanded: [],
-        selectAllLabel: 'Tout sélectionner',
-        selectRowLabel: (name: string) => `Sélectionner ${name}`,
-        openRowLabel: (name: string) => `Ouvrir ${name}`,
-        closeRowLabel: (name: string) => `Fermer ${name}`,
-        expandColumnLabel: 'Détails',
+        checkable: true,
+        expandedRowKeys: [],
+        selectAllLabel: 'Tick every bucket',
+        selectRowLabel: (name: string) => `Tick ${name}`,
+        openRowLabel: (name: string) => `Show ${name}`,
+        closeRowLabel: (name: string) => `Hide ${name}`,
+        expandColumnLabel: 'More',
       },
       slots: { expanded: '<p>Details</p>' },
     });
@@ -437,10 +439,10 @@ describe('CDataTable', () => {
           each.element.closest('label')?.textContent?.trim(),
       );
 
-    expect(table.text()).toContain('Détails');
-    expect(labels.join('|')).toContain('Tout sélectionner');
-    expect(labels.join('|')).toContain(`Sélectionner ${ROWS[0]!.name}`);
-    expect(labels.join('|')).toContain(`Ouvrir ${ROWS[0]!.name}`);
+    expect(table.text()).toContain('More');
+    expect(labels.join('|')).toContain('Tick every bucket');
+    expect(labels.join('|')).toContain(`Tick ${ROWS[0]!.name}`);
+    expect(labels.join('|')).toContain(`Show ${ROWS[0]!.name}`);
   });
 
   it('takes a state of the app’s own', () => {
