@@ -70,7 +70,9 @@ describe('CAvatar', () => {
 
     expect(wrapper.element.tagName).toBe('BUTTON');
     expect(wrapper.attributes('type')).toBe('button');
-    expect(wrapper.attributes('aria-label')).toBe('Camila Ortega');
+    // Named by its text, the full name; the initials it shows are hidden.
+    expect(wrapper.get('.c-visually-hidden').text()).toBe('Camila Ortega');
+    expect(wrapper.attributes('aria-label')).toBeUndefined();
     expect(wrapper.attributes('role')).toBeUndefined();
     expect(wrapper.attributes('aria-hidden')).toBeUndefined();
     expect(wrapper.classes()).toContain('c-avatar--interactive');
@@ -88,7 +90,7 @@ describe('CAvatar', () => {
     expect(wrapper.element.tagName).toBe('A');
     expect(wrapper.attributes('href')).toBe('/bots/flux-cd');
     expect(wrapper.attributes('type')).toBeUndefined();
-    expect(wrapper.attributes('aria-label')).toBe('flux-cd');
+    expect(wrapper.get('.c-visually-hidden').text()).toBe('flux-cd');
     expect(wrapper.classes()).toContain('c-avatar--square');
   });
 

@@ -120,9 +120,16 @@
     :type="tag === 'button' ? 'button' : undefined"
     :href="href"
     :role="named && !interactive ? 'img' : undefined"
-    :aria-label="named ? person : undefined"
+    :aria-label="named && !interactive ? person : undefined"
     :aria-hidden="named || interactive ? undefined : 'true'"
   >
+    <!-- A button or a link is named by its text, the full name, as the
+         initials it shows are a part of it (WCAG 2.5.3): read, not seen. -->
+    <span
+      v-if="named && interactive"
+      class="c-visually-hidden"
+      >{{ person }}</span
+    >
     <span
       v-if="letters"
       class="c-avatar__letters"
