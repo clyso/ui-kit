@@ -725,7 +725,9 @@
   --log-frame: var(--bw-hair) solid var(--code-border);
   --log-rule: var(--bw-hair) solid var(--code-border);
   --log-radius: var(--radius-md);
-  --log-muted: var(--code-comment);
+  /* The muted grey of code: a comment, a log's time, a terminal's dim text. */
+  --code-muted-fg: var(--code-comment);
+  --log-muted: var(--code-muted-fg);
   /* The level is the only colour in a row. */
   --log-info: var(--code-string);
   --log-warn: var(--code-keyword);
@@ -744,14 +746,14 @@
   --diff-rule: var(--bw-hair) solid var(--code-border);
   --diff-radius: var(--radius-md);
   /* The comment's ink: 4.5:1 on the head and the code ground. */
-  --diff-muted: var(--code-comment);
+  --diff-muted: var(--code-muted-fg);
   --diff-gutter-fg: var(--code-gutter-fg);
   --diff-add-bg: var(--code-diff-add-bg);
   --diff-add-fg: var(--code-diff-add-fg);
   --diff-del-bg: var(--code-diff-del-bg);
   --diff-del-fg: var(--code-diff-del-fg);
   --diff-fold-bg: var(--code-bg-header);
-  --diff-fold-fg: var(--code-comment);
+  --diff-fold-fg: var(--code-muted-fg);
   --diff-fold-hover-bg: var(--code-line-highlight-bg);
   --diff-fold-hover-fg: var(--code-fg);
   /* The terminal, too: warm paper on light, the deep console ground on
@@ -771,7 +773,7 @@
   --term-error-bg: transparent;
   --term-error-pad: 0;
   --term-info: var(--code-function);
-  --term-dim: var(--code-comment);
+  --term-dim: var(--code-muted-fg);
   --term-selection: var(--code-selection-bg);
   --term-selection-fg: transparent;
   --term-match: var(--code-find-match-bg);
@@ -1411,7 +1413,7 @@
   --hl-function: var(--code-function);
   --hl-number: var(--code-number);
   --hl-operator: var(--code-operator);
-  --hl-comment: var(--code-comment);
+  --hl-comment: var(--code-muted-fg);
   --crumbs-bg-press: initial;
   --dropdown-disabled-decoration: initial;
   --dropdown-disabled-opacity: initial;
@@ -1531,6 +1533,9 @@ body.color-scheme-dark,
 .pin-dark {
   --focus-ring-color: var(--clyso-lime);
   --notif-title-fg: #ffffff;
+  /* The DS's comment grey, white 45%, is 4.49 : 1 on the console ground,
+     short of the 4.5 : 1 it claims; 48% is 4.9 : 1. */
+  --code-muted-fg: rgba(255, 255, 255, 0.48);
   /* Key–value input and tree select. */
   --kv-empty-fg: rgba(255, 255, 255, 0.52);
   /* Avatar: a person a lighter navy, a bot olive with dark letters. */
@@ -1760,7 +1765,6 @@ body.color-scheme-dark,
   --inp-bg: var(--input-bg-subtle);
   --inp-bg-hover: var(--hover-overlay);
   --inp-bg-focus: rgba(215, 255, 132, 0.04);
-  --inp-placeholder-fg: var(--fg-disabled);
   --inp-bg-disabled: var(--bg-elev);
   --inp-fg-disabled: var(--fg-disabled);
 
