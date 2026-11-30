@@ -1343,6 +1343,9 @@
   --alert-warning-border: initial;
   --alert-warning-title: initial;
   --alert-fg: var(--fg-1);
+  /* A quiet link button in an alert: the muted grey is too faint on the
+     tinted ground (4.2 : 1 on the error tint), the body's grey is not. */
+  --alert-link-fg: var(--fg-2);
   --alert-neutral-bg: var(--bg-deep);
   --alert-neutral-stripe: var(--fg-3);
   --alert-neutral-icon: var(--fg-2);

@@ -178,6 +178,7 @@
   .c-alert {
     --icon-size: 18px;
     --icon-stroke: 1.5;
+    --btn-link-fg: var(--alert-link-fg);
 
     position: relative;
     display: flex;
