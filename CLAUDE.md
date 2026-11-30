@@ -24,7 +24,8 @@ is why v2 exists.
   page; no example, demo or test carries other-language text.
 - **Temporary — until the owner starts the translation stage:** translations
   come last, for the whole kit at once. Until then nothing language-related:
-  no new `labels` / `*Label` work.
+  no new `labels` objects, `*Label` props or locale work. Renaming by the
+  naming dictionary (`docs/api-conventions.md`) is allowed.
   The owner removes this line when that stage starts.
 
 ## The backlog
@@ -49,7 +50,7 @@ slot replaces the whole result.
 Present the plan first — the files you will add or change, the design decisions,
 the open questions — and wait. Do not edit files to "get started".
 
-## The three things that break silently
+## The four things that break silently
 
 - **JSDoc on every prop.** `COMPONENTS.md` is generated from it, and that file
   is how a consuming project's Claude learns the API.
@@ -57,6 +58,11 @@ the open questions — and wait. Do not edit files to "get started".
   index is stale; nothing regenerates it for you.
 - **The status table in the status notes** is updated when a component lands, and
   design-system questions go to the design-system notes — never into a code comment.
+- **Docs that describe the code.** An API or behaviour change updates, in the
+  same change, everything that describes it: the JSDoc, the component's
+  `usage.md`, the guides in `docs/`, the demo and its prose. `yarn lint`,
+  `yarn test` and `yarn build` catch a wrong name, value or type; what the
+  text says the component does, reread yourself.
 
 ## Reuse, never copy
 

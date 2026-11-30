@@ -103,6 +103,11 @@ the last vendoring.
 **Done also means**
 
 - A test exists, `COMPONENTS.md` is regenerated, the row in the status notes is marked.
+- Everything that describes the component says what the code does. An API or
+  behaviour change updates, in the same change, the JSDoc, the component's
+  `usage.md`, the guides in `docs/`, the demo and its prose. `yarn lint`,
+  `yarn test` and `yarn build` catch a wrong name, value or type; what the
+  text says the component does, reread yourself.
 
 ## 3. What a component is
 

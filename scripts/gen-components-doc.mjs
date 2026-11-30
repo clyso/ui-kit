@@ -57,9 +57,6 @@ Wrap the application once so theme and density reach every component:
 - Theme and density are attributes on an ancestor, set by \`CConfigProvider\`.
   Components take no \`theme\` prop.
 - Props are union types. A value not in the union is not a supported state.
-- Turn on \`vueCompilerOptions.strictTemplates\` in the app's tsconfig: a
-  misspelled prop (\`nowrap\` for \`wrap\`) is then an error instead of an
-  attribute that silently does nothing.
 - Two Vue apps on one page (a widget in a host that uses the kit too): give
   each its own \`app.config.idPrefix\`, as panels find their layer by id.
 - A German app passes \`locale\` and the \`labels\` (or \`…Text\`, \`…Label\`)
