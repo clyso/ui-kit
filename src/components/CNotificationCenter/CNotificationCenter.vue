@@ -119,7 +119,7 @@
 
   // Only Unread is counted, as a red badge: what the reader has to look
   // at. A total on every tab is noise.
-  const tabs = computed<TabItem[]>(() => [
+  const tabs = computed<TabItem<NotificationFilter>[]>(() => [
     { key: 'all', label: text.value.all },
     {
       key: 'unread',

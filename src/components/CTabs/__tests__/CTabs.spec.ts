@@ -4,7 +4,7 @@ import { h, nextTick } from 'vue';
 import type { TabItem } from '../../../types/tabs';
 import CTabs from '../CTabs.vue';
 
-const TABS: TabItem[] = [
+const TABS: TabItem<string>[] = [
   { key: 'servers', label: 'Servers', count: 48 },
   { key: 'archive', label: 'Archive', disabled: true },
   { key: 'drives', label: 'Drives', count: null },

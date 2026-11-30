@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { computed } from 'vue';
-  import type { Key } from '../../types/key';
   import { useBound } from '../../helpers/model';
   import { useTheme } from '../../composables/useTheme';
   import type { IconName } from '../../icons/registry';
@@ -64,7 +63,7 @@
 
   const nameOf = (theme: Theme) => props.labels[theme] ?? NAMES[theme];
 
-  const options = computed<DropdownOption[]>(() =>
+  const options = computed<DropdownOption<Theme>[]>(() =>
     THEMES.map((theme) => ({
       key: theme,
       label: nameOf(theme),
@@ -72,9 +71,7 @@
     })),
   );
 
-  function choose(key: Key): void {
-    const theme = key as Theme;
-
+  function choose(theme: Theme): void {
     if (!isBound()) {
       page.setTheme(theme);
     }

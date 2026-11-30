@@ -4,7 +4,7 @@
 
   const tab = ref('servers');
 
-  const tabs: TabItem[] = [
+  const tabs: TabItem<string>[] = [
     { key: 'servers', label: 'Servers', count: 48 },
     { key: 'drives', label: 'Drives', count: 312 },
     { key: 'alerts', label: 'Alerts', count: 3, countColor: 'warning' },
