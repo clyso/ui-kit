@@ -19,8 +19,6 @@
 
   const emit = defineEmits<{ search: [] }>();
 
-  const DESIGN_SYSTEM = '';
-
   const FACTS = [
     { value: PROGRESS.done, label: 'components' },
     { value: THEMES.length, label: 'themes' },
@@ -203,14 +201,6 @@
           size="sm"
           :href="href(`${GUIDE_PREFIX}getting-started`)"
           >Guides</CButton
-        >
-        <CButton
-          variant="ghost"
-          size="sm"
-          :href="DESIGN_SYSTEM"
-          target="_blank"
-          rel="noopener"
-          >Design system ↗</CButton
         >
         <CButton
           class="landing__search"
