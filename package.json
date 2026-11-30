@@ -36,6 +36,8 @@
     "build:playground": "vite build --mode playground && cp dist-playground/index.html dist-playground/404.html",
     "lint:types": "vue-tsc -p tsconfig.app.json --noEmit",
     "lint:docs": "node scripts/gen-components-doc.mjs --check",
+    "lint:names": "node scripts/check-names.mjs",
+    "lint:usage": "node scripts/check-usage.mjs",
     "lint:icons": "node scripts/gen-icons.mjs --check",
     "lint:eslint": "eslint --no-fix --max-warnings 0",
     "lint:oxlint": "oxlint . -D correctness",

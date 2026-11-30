@@ -30,7 +30,7 @@ export const cAlertDemo: ComponentDemo = {
     {
       title: 'Actions, and closing',
       description:
-        'Small buttons in `#actions`, under the text: `size="sm"`, `tertiary` for the main one and `ghost` for the other, so they take no accent colour from the alert’s. `closable` adds a close button: the alert folds away and emits `close`. `v-model:show` brings it back when there is news. Space alerts with a margin on the alert (its `class`), not a `gap` on the list: the margin folds away with it.',
+        'Small `CButton`s in `#actions`, under the text: `size="sm"`, `soft` for the main one and `ghost` for the other, so they take no accent colour from the alert’s. `closable` adds a close button: the alert folds away and emits `close`. `v-model:show` brings it back when there is news. Space alerts with a margin on the alert (its `class`), not a `gap` on the list: the margin folds away with it.',
       items: [],
       live: { component: AlertActions, source: alertActionsSource },
     },

@@ -54,7 +54,7 @@ export const cLogViewerDemo: ComponentDemo = {
     {
       title: 'Dates in UTC, no level filter',
       description:
-        'A `Date` or epoch-milliseconds `time` reads as local `HH:mm:ss.SSS`; pass `format` to show it another way, here with the date in UTC. The time column is 13 characters wide; a longer text is cut. `:filter="false"` leaves out the level filter, for a log whose lines have no level.',
+        'A `Date` or epoch-milliseconds `time` reads as local `HH:mm:ss.SSS`; pass `format` to show it another way, here with the date in UTC. The time column is 13 characters wide; a longer text is cut. `:show-filter="false"` leaves out the level filter, for a log whose lines have no level.',
       items: [],
       live: { component: LogDates, source: logDatesSource },
     },

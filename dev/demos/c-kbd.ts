@@ -32,7 +32,7 @@ export const cKbdDemo: ComponentDemo = {
     {
       title: 'In a field, a tooltip, a row of hints',
       description:
-        'In a field’s `#suffix` as an inert hint, in a tooltip after the action’s name. `plain` shows the keys as text, for a row of hints or a menu; the default slot takes keys of your own (`↑ ↓`).',
+        'In a `CInput`’s `#suffix` as an inert hint, in a tooltip after the action’s name. `plain` shows the keys as text, for a row of hints or a menu; the default slot takes keys of your own (`↑ ↓`).',
       items: [],
       live: { component: KbdInPlace, source: kbdInPlaceSource },
     },

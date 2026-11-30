@@ -33,7 +33,7 @@
   <CLogViewer
     :lines="lines"
     :format="utc"
-    :filter="false"
+    :show-filter="false"
     height="auto"
     aria-label="Upgrade of cluster fra-1"
   />

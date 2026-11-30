@@ -24,7 +24,7 @@ const entries: LedgerRecord[] = [];`,
     {
       title: 'Without the filter',
       description:
-        '`:filterable="false"` for a short list, on a resource’s page: only its own entries.',
+        '`:show-filter="false"` for a short list, on a resource’s page: only its own entries.',
       items: [
         {
           props: {

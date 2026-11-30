@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 export const cNotificationCenterDemo: ComponentDemo = {
   name: 'CNotificationCenter',
   summary:
-    'The inbox of system events that outlast a `CToast`: a bell for the header’s `#end` with the unread count, and a panel of the events by day, filtered by All, Unread, Mentions and Alerts. Pass the events as `items`. Choosing a row fires `@select` (go to what it is about) and `@read`; the app sets `read` on those items.',
+    'The inbox of system events that outlast a `CToast`: a bell for `CHeader`’s `#end` with the unread count, and a panel of the events by day, filtered by All, Unread, Mentions and Alerts. Pass the events as `items`. Choosing a row fires `@select` (go to what it is about) and `@read`; the app sets `read` on those items.',
   component: CNotificationCenter,
   scene: NotificationScene,
   playgroundStyle: 'width: 100%',

@@ -184,7 +184,7 @@
       : undefined,
   );
 
-  // A load or another kind takes away what the readout pointed at.
+  // A load or another type takes away what the readout pointed at.
   watch(
     () => [props.loading, props.type],
     () => {
