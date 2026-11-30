@@ -11,9 +11,13 @@
 <template>
   <div class="anchor-scene">
     <!-- The box scrolls in place of the window, so the anchor follows it. -->
+    <!-- A box that scrolls takes the focus, so the keyboard scrolls it. -->
     <div
       ref="box"
       class="anchor-scene__box"
+      tabindex="0"
+      role="region"
+      aria-label="Report"
     >
       <section
         v-for="item in props.items"

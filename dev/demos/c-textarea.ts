@@ -66,12 +66,21 @@ export const cTextareaDemo: ComponentDemo = {
           context: { style: BOX },
         },
         {
-          props: { modelValue: CONFIG, mono: true, readonly: true },
+          props: {
+            modelValue: CONFIG,
+            mono: true,
+            readonly: true,
+            ariaLabel: 'Replication config',
+          },
           label: 'readonly',
           context: { style: BOX },
         },
         {
-          props: { modelValue: 'Created by the operator.', disabled: true },
+          props: {
+            modelValue: 'Created by the operator.',
+            disabled: true,
+            ariaLabel: 'Note',
+          },
           label: 'disabled',
           context: { style: BOX },
         },
