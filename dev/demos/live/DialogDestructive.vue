@@ -23,16 +23,12 @@
     'Past retention: not read in 221 days. Confirmed with Anna Berg in PR #4421.',
   );
   const open = ref(false);
-  const running = ref(false);
   const enough = computed(() => reason.value.trim().length >= 10);
 
-  function remove(): void {
-    running.value = true;
-    window.setTimeout(() => {
-      running.value = false;
-      open.value = false;
-      toast.success({ title: `Bucket ${NAME} deleted` });
-    }, 1200);
+  // The dialog spins while the promise runs and closes when it resolves.
+  async function remove(): Promise<void> {
+    await new Promise((done) => window.setTimeout(done, 1200));
+    toast.success({ title: `Bucket ${NAME} deleted` });
   }
 
   // Single quotes: nothing typed in the reason runs in a shell.
@@ -68,7 +64,6 @@
       danger
       :confirm-name="NAME"
       confirm-text="Delete bucket"
-      :loading="running"
       :width="520"
       @confirm="remove"
     >

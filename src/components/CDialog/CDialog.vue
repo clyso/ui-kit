@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     computed,
+    getCurrentInstance,
     nextTick,
     onBeforeUnmount,
     ref,
@@ -8,6 +9,7 @@
     useSlots,
     watch,
   } from 'vue';
+  import { reportError } from '../../helpers/reportError';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CField from '../CField/CField.vue';
@@ -47,8 +49,9 @@
     focus?: 'confirm' | 'cancel';
 
     /**
-     * The action runs: the confirm button spins, Cancel, Esc and a click
-     * outside do nothing.
+     * The action runs elsewhere (a store, a job): the confirm button spins,
+     * Cancel, Esc and a click outside do nothing. A promise from `@confirm`
+     * does this by itself.
      */
     loading?: boolean;
 
@@ -65,6 +68,15 @@
 
     /** Above the name field. */
     confirmNameText?: string;
+
+    /**
+     * The confirm handler, bound as `@confirm`: the confirm button, or
+     * Enter outside a button. While a Promise it returns runs, the button
+     * spins and the dialog waits; it closes when the promise resolves and
+     * stays open when it rejects, so the action can be tried again. As
+     * `CPopconfirm` and `useDialog` do.
+     */
+    onConfirm?: () => unknown;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -78,11 +90,10 @@
     width: 420,
     confirmName: undefined,
     confirmNameText: 'Type the name to confirm',
+    onConfirm: undefined,
   });
 
   const emit = defineEmits<{
-    /** The confirm button was pressed, or Enter outside a button. */
-    confirm: [];
     /** Closed without confirming: Cancel, Esc, a click outside, the close button. */
     cancel: [];
   }>();
@@ -92,8 +103,16 @@
     default?: () => unknown;
   }>();
 
-  /** Open or closed: `v-model:show`. Not closed by confirming: the app does that. */
+  /**
+   * Open or closed: `v-model:show`. Confirming closes it, at once or when
+   * the promise `@confirm` returns resolves.
+   */
   const show = defineModel<boolean>('show', { default: false });
+
+  // A promise `@confirm` returned, still running.
+  const busy = ref(false);
+  const instance = getCurrentInstance();
+  const isBusy = computed(() => props.loading || busy.value);
 
   const slots = useSlots();
 
@@ -158,10 +177,33 @@
     { immediate: true },
   );
 
-  function confirm(): void {
-    if (!props.loading && nameMatches.value) {
-      emit('confirm');
+  // As CPopconfirm: while a promise the handler returns runs, the button
+  // spins; it closes when the promise resolves and stays open when it
+  // rejects, so the action can be tried again.
+  async function confirm(): Promise<void> {
+    if (isBusy.value || !nameMatches.value) {
+      return;
     }
+
+    const result = props.onConfirm?.();
+
+    if (result instanceof Promise) {
+      busy.value = true;
+
+      try {
+        await result;
+      } catch (error) {
+        // Stays open for another try; the error goes where the app's
+        // errors go.
+        reportError(error, instance, 'CDialog @confirm');
+
+        return;
+      } finally {
+        busy.value = false;
+      }
+    }
+
+    show.value = false;
   }
 
   function onShow(value: boolean): void {
@@ -245,7 +287,7 @@
     :title="title"
     :description="description"
     :danger="danger"
-    :persistent="loading"
+    :persistent="isBusy"
     :width="width"
     @update:show="onShow"
   >
@@ -273,7 +315,7 @@
           :placeholder="confirmName"
           autocomplete="off"
           spellcheck="false"
-          :readonly="loading"
+          :readonly="isBusy"
         />
       </CField>
     </form>
@@ -286,7 +328,7 @@
         <CButton
           v-if="type === 'confirm'"
           :autofocus="(!asksName && focusCancel) || undefined"
-          :disabled="loading"
+          :disabled="isBusy"
           @click="onShow(false)"
           >{{ cancelText }}</CButton
         >
@@ -295,7 +337,7 @@
           :color="danger ? 'error' : 'primary'"
           :autofocus="(!asksName && !focusCancel) || undefined"
           :disabled="!nameMatches"
-          :loading="loading"
+          :loading="isBusy"
           @click="confirm"
           >{{ confirmLabel }}</CButton
         >

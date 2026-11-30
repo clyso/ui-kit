@@ -2,9 +2,9 @@
   import { watch } from 'vue';
   import { CButton, CDialog } from '../../../src';
 
-  // The playground's dialog, opened from a button. Confirming closes it, as
-  // the app does once the action is done; with `loading` on, the action
-  // runs for a moment and then the dialog closes.
+  // The playground's dialog, opened from a button. Confirming closes it by
+  // itself. `loading` on stands for an action running elsewhere: the dialog
+  // waits, and the scene closes it a moment later, as the app would.
   defineOptions({ inheritAttrs: false });
 
   const props = defineProps<{
@@ -33,6 +33,5 @@
     :show="show"
     :loading="loading"
     @update:show="emit('update:show', $event)"
-    @confirm="emit('update:show', false)"
   />
 </template>

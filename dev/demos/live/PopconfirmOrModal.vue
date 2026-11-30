@@ -5,8 +5,8 @@
   const toast = useToast();
   const show = ref(false);
 
+  // Confirming closes the dialog.
   function remove(): void {
-    show.value = false;
     toast.success('Bucket Photos deleted');
   }
 </script>

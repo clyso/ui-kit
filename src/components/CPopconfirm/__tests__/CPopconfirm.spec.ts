@@ -101,6 +101,23 @@ describe('CPopconfirm', () => {
     expect(wrapper.emitted('cancel')).toHaveLength(1);
   });
 
+  it('opens and closes through v-model:show, and reports what it does', async () => {
+    const wrapper = mountConfirm({ show: true });
+
+    await settle();
+    expect(panel()).not.toBeNull();
+
+    await wrapper.setProps({ show: false });
+    await settle();
+    expect(panel()).toBeNull();
+
+    await wrapper.setProps({ show: true });
+    await settle();
+    button('Cancel').click();
+    await settle();
+    expect(wrapper.emitted('update:show')?.at(-1)).toEqual([false]);
+  });
+
   it('waits for a confirm that returns a promise, and stays on failure', async () => {
     let fail: (reason: Error) => void = () => undefined;
     const onConfirm = () =>
@@ -117,10 +134,16 @@ describe('CPopconfirm', () => {
     expect(button('Delete').getAttribute('aria-busy')).toBe('true');
     expect(button('Cancel').disabled).toBe(true);
 
-    fail(new Error('Server said no'));
+    // No errorHandler in the app: the error goes to the console.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const failure = new Error('Server said no');
+
+    fail(failure);
     await settle();
 
     expect(panel()).not.toBeNull();
+    expect(error).toHaveBeenCalledWith(failure);
+    error.mockRestore();
     expect(button('Delete').getAttribute('aria-busy')).not.toBe('true');
   });
 

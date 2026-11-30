@@ -33,7 +33,7 @@ export const cDialogDemo: ComponentDemo = {
     {
       title: 'In place',
       description:
-        '`v-model:show` and the `confirm` and `cancel` events, for a dialog the page keeps: confirming does not close it, so the page can run the action with `loading` first.',
+        '`v-model:show`, `@confirm` and `@cancel`, for a dialog the page keeps. A promise from `@confirm` spins the button and holds the dialog until it resolves, then closes it; a rejected one keeps it open for another try, as `CPopconfirm` and `useDialog` do. `loading` is for an action that runs elsewhere.',
       items: [],
       live: { component: DialogInPlace, source: dialogInPlaceSource },
     },

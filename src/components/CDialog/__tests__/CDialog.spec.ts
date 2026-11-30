@@ -24,6 +24,21 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+// Each dialog's confirm handler, bound as `@confirm`: a test that needs its
+// own passes `onConfirm` in its props.
+const confirms = vi.fn();
+
+function mountDialog(
+  options: { props?: Record<string, unknown> } & Record<string, unknown>,
+) {
+  confirms.mockClear();
+
+  return mount(CDialog, {
+    ...options,
+    props: { onConfirm: confirms, ...options.props },
+  } as never);
+}
+
 function dialogElements(): HTMLDialogElement[] {
   return [...document.body.querySelectorAll('dialog')];
 }
@@ -46,7 +61,7 @@ async function settle(): Promise<void> {
 
 describe('CDialog', () => {
   it('asks with Cancel and the confirm button, the confirm button last', async () => {
-    const wrapper = mount(CDialog, {
+    const wrapper = mountDialog({
       props: {
         show: true,
         title: 'Pause replication?',
@@ -78,7 +93,7 @@ describe('CDialog', () => {
     expect(button('Pause')?.hasAttribute('autofocus')).toBe(true);
 
     button('Pause')?.click();
-    expect(wrapper.emitted('confirm')).toHaveLength(1);
+    expect(confirms).toHaveBeenCalledTimes(1);
 
     button('Cancel')?.click();
     expect(wrapper.emitted('cancel')).toHaveLength(1);
@@ -86,7 +101,7 @@ describe('CDialog', () => {
   });
 
   it('gives Cancel the focus in a danger dialog, announced as an alert', async () => {
-    mount(CDialog, {
+    mountDialog({
       props: { show: true, title: 'Delete bucket?', danger: true },
       attachTo: document.body,
     });
@@ -99,7 +114,7 @@ describe('CDialog', () => {
   });
 
   it('has one button in an alert', async () => {
-    mount(CDialog, {
+    mountDialog({
       props: { show: true, title: 'Replication paused', type: 'alert' },
       attachTo: document.body,
     });
@@ -111,7 +126,7 @@ describe('CDialog', () => {
   });
 
   it('confirms on Enter outside a button, and cancels on Escape', async () => {
-    const wrapper = mount(CDialog, {
+    const wrapper = mountDialog({
       props: { show: true, title: 'Pause replication?' },
       attachTo: document.body,
     });
@@ -123,7 +138,7 @@ describe('CDialog', () => {
     element.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
     );
-    expect(wrapper.emitted('confirm')).toHaveLength(1);
+    expect(confirms).toHaveBeenCalledTimes(1);
 
     element.dispatchEvent(
       new KeyboardEvent('keydown', {
@@ -136,7 +151,7 @@ describe('CDialog', () => {
   });
 
   it('never confirms a danger dialog on Enter outside its buttons', async () => {
-    const wrapper = mount(CDialog, {
+    mountDialog({
       props: { show: true, title: 'Delete the rule?', danger: true },
       attachTo: document.body,
     });
@@ -146,11 +161,11 @@ describe('CDialog', () => {
     dialogElements()[0]!.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
     );
-    expect(wrapper.emitted('confirm')).toBeUndefined();
+    expect(confirms).not.toHaveBeenCalled();
   });
 
   it('keeps the dialog while loading', async () => {
-    const wrapper = mount(CDialog, {
+    const wrapper = mountDialog({
       props: { show: true, title: 'Pause replication?', loading: true },
       attachTo: document.body,
     });
@@ -166,6 +181,51 @@ describe('CDialog', () => {
     );
     expect(wrapper.emitted('cancel')).toBeUndefined();
     expect(button('Cancel')?.disabled).toBe(true);
+  });
+
+  it('waits for a promise from @confirm: spins, closes when it resolves, stays when it rejects', async () => {
+    let outcome:
+      { resolve: () => void; reject: (error: Error) => void } | undefined;
+    const errorHandler = vi.fn();
+    const wrapper = mountDialog({
+      global: { config: { errorHandler } },
+      props: {
+        show: true,
+        title: 'Pause replication?',
+        confirmText: 'Pause',
+        onConfirm: () =>
+          new Promise<void>((resolve, reject) => {
+            outcome = { resolve, reject };
+          }),
+      },
+      attachTo: document.body,
+    });
+
+    await settle();
+    button('Pause')?.click();
+    await settle();
+    expect(
+      button('Pause')?.getAttribute('aria-busy') ?? button('Pause')?.disabled,
+    ).toBeTruthy();
+
+    // Rejected: open for another try, the error where the app's errors go.
+    const failure = new Error('500 from the server');
+
+    outcome!.reject(failure);
+    await settle();
+    expect(wrapper.emitted('update:show')).toBeUndefined();
+    expect(errorHandler).toHaveBeenCalledWith(
+      failure,
+      expect.anything(),
+      'CDialog @confirm',
+    );
+
+    button('Pause')?.click();
+    await settle();
+    outcome!.resolve();
+    await settle();
+    expect(wrapper.emitted('update:show')?.at(-1)).toEqual([false]);
+    expect(wrapper.emitted('cancel')).toBeUndefined();
   });
 });
 
@@ -225,11 +285,16 @@ describe('useDialog', () => {
         fail ? Promise.reject(new Error('no')) : Promise.resolve(),
     });
 
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
     await settle();
     button('Confirm')?.click();
     await settle();
     expect(dialogs).toHaveLength(1);
     expect(document.body.textContent).toContain('Delete?');
+    // The refusal is reported, once: the region's own guard is no error.
+    expect(error).toHaveBeenCalledTimes(1);
+    error.mockRestore();
 
     fail = false;
     button('Confirm')?.click();
@@ -343,7 +408,7 @@ describe('useDialog', () => {
 
 describe('CDialog confirmName', () => {
   async function opened(props: Record<string, unknown> = {}) {
-    const wrapper = mount(CDialog, {
+    const wrapper = mountDialog({
       props: {
         show: true,
         title: 'Delete bucket archive',
@@ -381,17 +446,17 @@ describe('CDialog confirmName', () => {
   });
 
   it('confirms on the button and on Enter, only when the name matches', async () => {
-    const wrapper = await opened();
+    await opened();
     const form = dialogElements().at(-1)!.querySelector('form')!;
 
     form.dispatchEvent(new Event('submit'));
-    expect(wrapper.emitted('confirm')).toBeUndefined();
+    expect(confirms).not.toHaveBeenCalled();
 
     await type('archive');
     button('Delete')!.click();
     form.dispatchEvent(new Event('submit'));
 
-    expect(wrapper.emitted('confirm')).toHaveLength(2);
+    expect(confirms).toHaveBeenCalledTimes(2);
   });
 
   it('puts the cursor in the name field and starts empty on each opening', async () => {
@@ -431,7 +496,7 @@ describe('CDialog confirmName', () => {
   });
 
   it('confirms nothing while loading', async () => {
-    const wrapper = await opened({ loading: true });
+    await opened({ loading: true });
 
     await type('archive');
     dialogElements()
@@ -439,7 +504,7 @@ describe('CDialog confirmName', () => {
       .querySelector('form')!
       .dispatchEvent(new Event('submit'));
 
-    expect(wrapper.emitted('confirm')).toBeUndefined();
+    expect(confirms).not.toHaveBeenCalled();
   });
 
   it('asks for the name from code too', async () => {

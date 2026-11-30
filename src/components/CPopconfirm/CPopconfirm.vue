@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { ref, useId, useSlots, type VNode } from 'vue';
+  import { getCurrentInstance, ref, useId, useSlots, type VNode } from 'vue';
+  import { reportError } from '../../helpers/reportError';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
@@ -88,7 +89,11 @@
     description?: () => unknown;
   }>();
 
-  const show = ref(false);
+  /**
+   * Open or closed: `v-model:show`, for a page that opens it from
+   * elsewhere or must know it is open. Left unbound, its trigger opens it.
+   */
+  const show = defineModel<boolean>('show', { default: false });
   const busy = ref(false);
   const descriptionId = useId();
 
@@ -114,6 +119,8 @@
     }
   }
 
+  const instance = getCurrentInstance();
+
   async function confirm(): Promise<void> {
     const result = props.onConfirm?.();
 
@@ -122,7 +129,10 @@
 
       try {
         await result;
-      } catch {
+      } catch (error) {
+        // Stays open for another try; the error goes where the app's
+        // errors go.
+        reportError(error, instance, 'CPopconfirm @confirm');
         busy.value = false;
 
         return;

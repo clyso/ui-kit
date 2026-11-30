@@ -31,7 +31,10 @@
     setTimeout(() => removeDialog(entry.id), LEAVE_MS);
   }
 
+  // The dialog waits on what this returns, as on any `@confirm`: it closes
+  // when it resolves and stays when it rejects, the app's error reported.
   async function onConfirm(entry: DialogEntry): Promise<void> {
+    // Already running or closing: nothing to do, and no error.
     if (busyDialogs.has(entry.id) || !isOpen(entry)) {
       return;
     }
@@ -39,31 +42,16 @@
     // Busy before it runs: a dialog it asks at once opens in front.
     busyDialogs.add(entry.id);
 
-    let result: unknown;
-
     try {
-      result = entry.options.onConfirm?.();
-    } catch {
+      await entry.options.onConfirm?.();
+    } catch (refused) {
+      // Refused: the dialog stays, for another try.
       busyDialogs.delete(entry.id);
 
-      return;
+      throw refused;
     }
 
-    if (!(result instanceof Promise)) {
-      busyDialogs.delete(entry.id);
-    } else {
-      try {
-        await result;
-      } catch {
-        // Refused: the dialog stays, for another try.
-        busyDialogs.delete(entry.id);
-
-        return;
-      }
-
-      busyDialogs.delete(entry.id);
-    }
-
+    busyDialogs.delete(entry.id);
     close(entry, true);
   }
 

@@ -3,13 +3,11 @@
   import { CButton, CDialog } from '../../../src';
 
   const show = ref(false);
-  const busy = ref(false);
 
+  // A promise: the button spins while it runs, and the dialog closes when
+  // it resolves.
   async function revoke(): Promise<void> {
-    busy.value = true;
     await new Promise((done) => setTimeout(done, 1200));
-    busy.value = false;
-    show.value = false;
   }
 </script>
 
@@ -22,7 +20,6 @@
     description="Applications using it stop working at once."
     confirm-text="Revoke key"
     danger
-    :loading="busy"
     @confirm="revoke"
   />
 </template>
