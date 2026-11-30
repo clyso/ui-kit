@@ -1,4 +1,4 @@
-import { mount, type VueWrapper } from '@vue/test-utils';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import CPagination from '../CPagination.vue';
 
@@ -19,7 +19,7 @@ function mountPager(props: Record<string, unknown>): VueWrapper {
 const places = (wrapper: VueWrapper) =>
   wrapper
     .findAll(
-      '.c-pagination__pages > :not([aria-label$="page"], .c-pagination__of)',
+      '.c-pagination__pages > :not([aria-label$="page"], .c-pagination__of, [role="status"])',
     )
     .map((place) => place.text());
 
@@ -97,12 +97,41 @@ describe('CPagination', () => {
     expect((wrapper.props() as { page: number }).page).toBe(2);
   });
 
-  it('has "7 / 24" for a narrow place, read as "Page 7 of 24"', () => {
+  it('has "7 / 24" for a narrow place, read as "Page 7 of 24" at any change', async () => {
     const wrapper = mountPager({ total: 240, page: 7, pageSize: 10 });
     const of = wrapper.get('.c-pagination__of');
+    const status = wrapper.get('[role="status"]');
 
-    expect(of.get('[aria-hidden="true"]').text()).toBe('7 / 24');
-    expect(of.get('.c-pagination__sr').text()).toBe('Page 7 of 24');
+    expect(of.attributes('aria-hidden')).toBe('true');
+    expect(of.text()).toBe('7 / 24');
+    expect(status.text()).toBe('Page 7 of 24');
+
+    await wrapper.get('[aria-label="Next page"]').trigger('click');
+    expect(wrapper.get('[role="status"]').text()).toBe('Page 8 of 24');
+  });
+
+  it('puts the focus on the page picked, now the current one', async () => {
+    const wrapper: VueWrapper = mount(CPagination, {
+      props: {
+        total: 240,
+        page: 5,
+        pageSize: 10,
+        'onUpdate:page': (page: number) => void wrapper.setProps({ page }),
+      },
+      attachTo: document.body,
+    });
+    const six = wrapper
+      .findAll('.c-pagination__number')
+      .find((button) => button.text() === '6')!;
+
+    (six.element as HTMLElement).focus();
+    await six.trigger('click');
+    await flushPromises();
+
+    expect(document.activeElement?.getAttribute('aria-current')).toBe('page');
+    expect(document.activeElement?.textContent?.trim()).toBe('6');
+
+    wrapper.unmount();
   });
 
   it('shows one page with the arrows off, and no select unless asked', () => {

@@ -198,8 +198,10 @@
 
   const root = ref<HTMLElement | null>(null);
 
-  // The list closes and the focus lands on the page picked. Given back to
-  // the gap instead, the focus would open the list again.
+  // The focus lands on the page picked, now the current one: the numbers
+  // are keyed by place, so the button pressed may show another number now
+  // ("6" becomes "7"). From the gap's list, given back to the gap, the
+  // focus would open the list again.
   async function pick(target: number): Promise<void> {
     openGap.value = null;
     go(target);
@@ -268,7 +270,7 @@
               type="button"
               class="c-pagination__page c-pagination__number"
               :aria-current="slot.page === page ? 'page' : undefined"
-              @click="go(slot.page)"
+              @click="pick(slot.page)"
             >
               {{ slot.page.toLocaleString('en') }}
             </button>
@@ -321,14 +323,19 @@
           </template>
 
           <!-- Narrow, in place of the numbers: where you are, out of how many. -->
-          <span class="c-pagination__of"
-            ><span aria-hidden="true"
-              >{{ page.toLocaleString('en') }} /
-              {{ pageCount.toLocaleString('en') }}</span
-            ><span class="c-pagination__sr"
-              >Page {{ page.toLocaleString('en') }} of
-              {{ pageCount.toLocaleString('en') }}</span
-            ></span
+          <span
+            class="c-pagination__of"
+            aria-hidden="true"
+            >{{ page.toLocaleString('en') }} /
+            {{ pageCount.toLocaleString('en') }}</span
+          >
+          <!-- Read out at every change, by the arrows too; there at any
+               width, unlike the narrow "7 / 24". -->
+          <span
+            class="c-visually-hidden"
+            role="status"
+            >Page {{ page.toLocaleString('en') }} of
+            {{ pageCount.toLocaleString('en') }}</span
           >
 
           <button
@@ -512,15 +519,6 @@
     font-size: var(--d-text-base);
     font-variant-numeric: tabular-nums;
     color: var(--pagination-fg);
-    white-space: nowrap;
-  }
-
-  .c-pagination__sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
     white-space: nowrap;
   }
 
