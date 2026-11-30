@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { h } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import CButton from '../../CButton/CButton.vue';
 import CResult from '../CResult.vue';
 
@@ -49,6 +49,29 @@ describe('CResult', () => {
       expect(wrapper.findAll('img')).toHaveLength(2);
       expect(wrapper.find('.c-result__icon').exists()).toBe(false);
     }
+  });
+
+  it('loads its picture when shown, keeping the place meanwhile', async () => {
+    const wrapper = mount(CResult, {
+      props: { illustration: 'error', title: 'Could not load the buckets' },
+    });
+    const images = () =>
+      wrapper.findAll('img').map((img) => img.attributes('src'));
+
+    expect(images()).toHaveLength(2);
+    // An address of the picture, or the picture itself once built.
+    const PICTURE = /error-(light|dark)\.svg|^data:image\/svg/;
+
+    await vi.waitFor(() =>
+      expect(images().every((src) => PICTURE.test(src ?? ''))).toBe(true),
+    );
+
+    // Drawn again, the picture is there at once.
+    const again = mount(CResult, {
+      props: { illustration: 'error', title: 'Could not load the buckets' },
+    });
+
+    expect(again.find('img').attributes('src')).toMatch(PICTURE);
   });
 
   it('takes the description with markup', () => {

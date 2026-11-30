@@ -1,9 +1,5 @@
 <script setup lang="ts">
-  import { computed, useSlots } from 'vue';
-  import emptyDark from '../../assets/illustrations/empty-dark.svg';
-  import emptyLight from '../../assets/illustrations/empty-light.svg';
-  import errorDark from '../../assets/illustrations/error-dark.svg';
-  import errorLight from '../../assets/illustrations/error-light.svg';
+  import { computed, shallowRef, useSlots, watch } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
@@ -11,6 +7,11 @@
   import CText from '../CText/CText.vue';
   import CTitle from '../CTitle/CTitle.vue';
   import ResultActions from './ResultActions.vue';
+  import {
+    type Illustration,
+    loadedIllustration,
+    loadIllustration,
+  } from './illustrations';
 
   interface Props {
     /** What happened, in a few words: "No buckets match these filters". */
@@ -93,13 +94,24 @@
 
   const shownIcon = computed(() => props.icon ?? TYPE_ICONS[props.color]);
 
-  const ILLUSTRATIONS = {
-    empty: { light: emptyLight, dark: emptyDark },
-    error: { light: errorLight, dark: errorDark },
-  };
+  // The picture loads when it is first shown; its place is kept at its
+  // size meanwhile, so nothing moves when it arrives.
+  const picture = shallowRef<Illustration>();
 
-  const picture = computed(() =>
-    props.illustration ? ILLUSTRATIONS[props.illustration] : undefined,
+  watch(
+    () => props.illustration,
+    (name) => {
+      picture.value = name ? loadedIllustration(name) : undefined;
+
+      if (name && !picture.value) {
+        void loadIllustration(name).then((loaded) => {
+          if (props.illustration === name) {
+            picture.value = loaded;
+          }
+        });
+      }
+    },
+    { immediate: true },
   );
 </script>
 
@@ -110,15 +122,15 @@
   >
     <!-- Both pictures are drawn and the theme shows one: the theme can be
          set on any element above, which no media query can see. -->
-    <template v-if="picture">
+    <template v-if="illustration">
       <img
         class="c-result__illustration c-result__illustration--light"
-        :src="picture.light"
+        :src="picture?.light"
         alt=""
       />
       <img
         class="c-result__illustration c-result__illustration--dark"
-        :src="picture.dark"
+        :src="picture?.dark"
         alt=""
       />
     </template>
