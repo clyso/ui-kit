@@ -4,6 +4,7 @@
     onBeforeUnmount,
     onBeforeUpdate,
     onMounted,
+    onUpdated,
     provide,
     readonly,
     ref,
@@ -113,6 +114,31 @@
     railTop.value = Math.max(0, headerHeight - window.scrollY);
   }
 
+  // Read on every render, not cached: a slot can come and go with a `v-if`.
+  const hasBottombar = (): boolean =>
+    isMobile.value && slots.bottombar !== undefined;
+
+  // On a phone the header sticks and the bottom bar floats over the page:
+  // what takes the focus (Tab, a link to a section) scrolls clear of both.
+  // The page itself scrolls, so the room is kept on <html>, and given back
+  // as it was when the layout goes.
+  let pageScrollPadding: { top: string; bottom: string } | null = null;
+
+  function padScroll(): void {
+    if (!pageScrollPadding) {
+      return;
+    }
+
+    const style = document.documentElement.style;
+
+    style.scrollPaddingTop = isMobile.value
+      ? `${headerHeight}px`
+      : pageScrollPadding.top;
+    style.scrollPaddingBottom = hasBottombar()
+      ? 'calc(var(--layout-bottombar-room) + env(safe-area-inset-bottom, 0px))'
+      : pageScrollPadding.bottom;
+  }
+
   function onScroll(): void {
     if (frame === 0) {
       frame = window.requestAnimationFrame(place);
@@ -124,6 +150,7 @@
       observer = new ResizeObserver(([entry]) => {
         headerHeight = entry?.contentRect.height ?? 0;
         place();
+        padScroll();
       });
       observer.observe(header.value);
     }
@@ -131,13 +158,31 @@
     headerHeight = header.value?.offsetHeight ?? 0;
     place();
     window.addEventListener('scroll', onScroll, { passive: true });
+
+    const style = document.documentElement.style;
+
+    pageScrollPadding = {
+      top: style.scrollPaddingTop,
+      bottom: style.scrollPaddingBottom,
+    };
+    padScroll();
   });
+
+  // The header turns sticky, the bottom bar comes and goes with a `v-if`.
+  watch(isMobile, () => padScroll(), { flush: 'post' });
+  onUpdated(padScroll);
 
   onBeforeUnmount(() => {
     releaseBreakpoint();
     observer?.disconnect();
     window.removeEventListener('scroll', onScroll);
     window.cancelAnimationFrame(frame);
+
+    if (pageScrollPadding) {
+      document.documentElement.style.scrollPaddingTop = pageScrollPadding.top;
+      document.documentElement.style.scrollPaddingBottom =
+        pageScrollPadding.bottom;
+    }
   });
 
   // The link keeps its `href` for what it is, but moves the focus itself: a
@@ -147,10 +192,6 @@
   function skipToMain(): void {
     main.value?.focus();
   }
-
-  // Read on every render, not cached: a slot can come and go with a `v-if`.
-  const hasBottombar = (): boolean =>
-    isMobile.value && slots.bottombar !== undefined;
 </script>
 
 <template>

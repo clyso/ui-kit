@@ -100,6 +100,31 @@ describe('CLayout', () => {
     expect(wrapper.classes()).toContain('c-layout--with-bottombar');
   });
 
+  it('keeps what takes the focus clear of the phone header and bottom bar', async () => {
+    vi.useFakeTimers();
+    await resizeTo(1280);
+    const page = document.documentElement.style;
+    const wrapper = mount(CLayout, { slots });
+
+    expect(page.scrollPaddingBottom).toBe('');
+
+    await resizeTo(DEFAULT_MOBILE_BREAKPOINT - 1);
+
+    expect(page.scrollPaddingTop).toMatch(/px$/);
+    expect(page.scrollPaddingBottom).toContain('--layout-bottombar-room');
+
+    await resizeTo(1280);
+
+    expect(page.scrollPaddingTop).toBe('');
+    expect(page.scrollPaddingBottom).toBe('');
+
+    await resizeTo(DEFAULT_MOBILE_BREAKPOINT - 1);
+    wrapper.unmount();
+
+    expect(page.scrollPaddingTop).toBe('');
+    expect(page.scrollPaddingBottom).toBe('');
+  });
+
   it('takes its breakpoint from the prop', async () => {
     vi.useFakeTimers();
     await resizeTo(1000);
