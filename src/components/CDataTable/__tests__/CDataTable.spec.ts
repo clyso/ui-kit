@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { h, nextTick, type Component } from 'vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import type { TableColumn } from '../../../types/table';
 import Table from '../CDataTable.vue';
 
@@ -179,6 +180,32 @@ describe('CDataTable', () => {
 
     link.element.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('resolves a row link from the page shown, and follows it as it changes', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', component: { render: () => null } },
+        { path: '/buckets', component: { render: () => null } },
+      ],
+    });
+    const wrapper = mount(CDataTable, {
+      props: {
+        columns: COLUMNS,
+        data: ROWS,
+        rowKey: 'id',
+        rowTo: (row: Bucket) => ({ query: { bucket: row.id } }),
+      },
+      global: { plugins: [router] },
+    });
+
+    await router.push('/buckets');
+    await nextTick();
+
+    expect(wrapper.get('.c-data-table__row-action').attributes('href')).toBe(
+      '/buckets?bucket=a',
+    );
   });
 
   it('keeps blank text last both ways, and turns a comparator around', () => {

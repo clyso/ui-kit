@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
+  import { useRoute } from 'vue-router';
   import { CButton, CDataTable, CText, type TableColumn } from '../../../src';
   import { BUCKETS, type Bucket } from '../table-data';
 
@@ -11,6 +12,11 @@
   ];
 
   const said = ref('');
+
+  // Rows that lead to a page: a bucket's own. The examples' router follows
+  // the link; the playground's address stays where it is.
+  const route = useRoute();
+  const linkColumns = columns.filter((column) => column.type !== 'actions');
 </script>
 
 <template>
@@ -42,6 +48,21 @@
     </CDataTable>
     <CText tag="p">
       {{ said || 'Click a row, or a button in it.' }}
+    </CText>
+
+    <CDataTable
+      :columns="linkColumns"
+      :data="BUCKETS.slice(0, 3)"
+      row-key="id"
+      aria-label="Buckets, each a link"
+      :row-to="(row) => `/buckets/${row.id}`"
+    />
+    <CText tag="p">
+      {{
+        route.path.startsWith('/buckets/')
+          ? `Went to ${route.path}`
+          : 'Each row here is a link to its bucket: ⌘ or Ctrl and a click, or its menu, opens it in a new tab.'
+      }}
     </CText>
   </div>
 </template>
