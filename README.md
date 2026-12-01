@@ -97,7 +97,7 @@ yarn lint              # every lint and the types
 yarn test              # unit tests
 yarn build             # the library
 yarn build:playground  # the demo
-yarn test:e2e          # every demo page in a browser
+yarn test:e2e          # the built demo in Chrome, Firefox and WebKit, with axe
 ```
 
 See [`DEVELOPMENT.md`](DEVELOPMENT.md) and [`RELEASING.md`](RELEASING.md).

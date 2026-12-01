@@ -53,7 +53,9 @@ jobs:
         run: yarn test:ssr
 
   # Every playground page in a browser, at 1440 and 390 px: no error in the
-  # console, nothing wider than the window, no example drawn empty.
+  # console, nothing wider than the window, no example drawn empty; axe in
+  # each theme; the overlays' focus, Escape and position. Pages and overlays
+  # in Chrome, Firefox and Safari's engine.
   e2e:
     runs-on: ubuntu-latest
     steps:
@@ -70,8 +72,8 @@ jobs:
       - name: Build the playground
         run: yarn build:playground
 
-      - name: Install the browser
-        run: yarn playwright install --with-deps chromium
+      - name: Install the browsers
+        run: yarn playwright install --with-deps chromium firefox webkit
 
       - name: Pages in a browser
         run: yarn test:e2e
