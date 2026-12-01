@@ -647,9 +647,12 @@
     outline: none;
   }
 
-  /* Until the first position is computed it would flash at the corner. */
+  /* Until the first position is computed it would flash at the corner.
+     Transparent, not hidden: the focus goes in at that moment, and
+     focus() skips a hidden element (under reduced motion every change of
+     visibility becomes a 0.01 ms transition). */
   .c-dropdown:not([data-placed]) {
-    visibility: hidden;
+    opacity: 0;
   }
 
   .c-dropdown--trigger-width {

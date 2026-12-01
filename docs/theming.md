@@ -123,5 +123,8 @@ components, and it reaches past them:
 A rule of the app's own with more weight wins over all of them:
 `.article a { … }` over `a`. A movement that must go on for those who ask
 for less, as a spinner's does, sets its duration with `!important` in a
-`prefers-reduced-motion` block of its own, as `CSpinner` does. A variable
+`prefers-reduced-motion` block of its own, as `CSpinner` does. An element
+shown and focused at once is hidden with `opacity: 0`, not
+`visibility: hidden`: under the rule `visibility` changes over 0.01 ms, and
+`focus()` skips the element until then. A variable
 of the app named as one of the design system's takes another name.

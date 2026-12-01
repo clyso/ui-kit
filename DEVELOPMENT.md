@@ -177,7 +177,10 @@ Facts that cost time once and are not visible in the code.
   control, so a stray `autocomplete` lands on the control.
 - **The blanket `prefers-reduced-motion` rule in `density.css` freezes
   animations mid-frame.** Anything animated needs a deliberate static state —
-  `CButton` closes its spinner ring instead of leaving a broken arc.
+  `CButton` closes its spinner ring instead of leaving a broken arc. It also
+  turns every change of `visibility` into a 0.01 ms transition, so `focus()`
+  right after showing an element finds it still hidden: a panel hidden until
+  it is placed is transparent (`opacity: 0`), not `visibility: hidden`.
 - **Fonts are woff2, never TTF.** The design system ships seven Noto TTFs
   (4.2 MB) that the kit does not; `src/tokens/fonts.css` declares the same faces
   as woff2 subsets and must stay imported _after_ `colors_and_type.css`, with
