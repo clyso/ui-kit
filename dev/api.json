@@ -2786,7 +2786,7 @@
         ],
         "default": "\"date\"",
         "required": false,
-        "description": "A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00`), or a range of days, with or without times."
+        "description": "A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or without times."
       },
       {
         "name": "format",
@@ -2866,7 +2866,7 @@
         "values": null,
         "default": "true",
         "required": false,
-        "description": "Today and Now are taken in UTC, as the times are; off, in the browser's zone."
+        "description": "Times are UTC: Today and Now are taken in UTC, and a date with a time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and `CTime` take it. One given without `Z` is read as UTC too. Off, all is in the browser's zone and the value has no zone."
       },
       {
         "name": "locale",
@@ -2951,7 +2951,7 @@
         "values": null,
         "default": "null",
         "required": false,
-        "description": "The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off; no time zone is added."
+        "description": "The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00Z`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off: a date with a time then ends in `Z`, and is taken with or without it. With `utc` off it is the browser's time, with no zone: `2026-09-24T14:00`."
       }
     ],
     "events": [
@@ -3426,7 +3426,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again. As `CPopconfirm` and `useDialog` do."
+        "description": "The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. As `CPopconfirm` and `useDialog` do. An inline handler returns what it assigns: `@confirm=\"open = false\"` keeps it open; use a block, `@confirm=\"() => { open = false }\"`."
       },
       {
         "name": "show",
@@ -3434,7 +3434,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Open or closed: `v-model:show`. Confirming closes it, at once or when the promise `@confirm` returns resolves."
+        "description": "Open or closed: `v-model:show`. Confirming closes it, at once or when the promise `@confirm` returns resolves; never when `@confirm` returns `false`."
       }
     ],
     "events": [
@@ -4153,7 +4153,7 @@
           "Model"
         ],
         "description": "A custom check on one value: \"Name taken\". Gets the value and the whole model, for a check that compares two fields. Typed by the form's model when the rules are `FormRules<Model>`.",
-        "alias": "( value: Value, model: Model, ) => FormValidatorResult | Promise<FormValidatorResult>"
+        "alias": "(value: Value, model: Model) => FormValidatorResult | Promise<FormValidatorResult>"
       },
       {
         "name": "FormValidatorResult",
@@ -4566,7 +4566,7 @@
           "Model"
         ],
         "description": "A custom check on one value: \"Name taken\". Gets the value and the whole model, for a check that compares two fields. Typed by the form's model when the rules are `FormRules<Model>`.",
-        "alias": "( value: Value, model: Model, ) => FormValidatorResult | Promise<FormValidatorResult>"
+        "alias": "(value: Value, model: Model) => FormValidatorResult | Promise<FormValidatorResult>"
       },
       {
         "name": "Key",
@@ -7941,7 +7941,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again."
+        "description": "The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. An inline handler returns what it assigns: `@confirm=\"enabled = false\"` keeps it open; use a block, `@confirm=\"() => { enabled = false }\"`."
       },
       {
         "name": "show",
@@ -10720,7 +10720,7 @@
         "name": "TerminalRunHandler",
         "params": [],
         "description": "A command typed at an interactive terminal: print its output and return when it is done. While its promise is pending the prompt waits.",
-        "alias": "( command: string, context: TerminalRunContext, ) => TerminalRunResult | Promise<TerminalRunResult>"
+        "alias": "(command: string, context: TerminalRunContext) => TerminalRunResult | Promise<TerminalRunResult>"
       },
       {
         "name": "TerminalConnection",
@@ -11672,7 +11672,7 @@
     "props": [
       {
         "name": "data",
-        "type": "TreeNode<Key, unknown>[]",
+        "type": "TreeNode[]",
         "values": null,
         "default": null,
         "required": true,
@@ -11740,7 +11740,7 @@
       },
       {
         "name": "onLoad",
-        "type": "((node: TreeNode<Key, unknown>) => Promise<void | TreeNode<Key, unknown>[]>)",
+        "type": "((node: TreeNode) => Promise<void | TreeNode[]>)",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -11886,17 +11886,11 @@
       },
       {
         "name": "suffix",
-        "props": "{ node: TreeNode<Key, unknown>; }",
+        "props": "{ node: TreeNode; }",
         "description": "The row's end with markup: a count, a status."
       }
     ],
     "types": [
-      {
-        "name": "Key",
-        "params": [],
-        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
-        "alias": "string | number"
-      },
       {
         "name": "TreeNode",
         "description": "One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise. `K` is the keys' type and `D` the app's `data`, so the tree's events, slots and `v-model`s hand them back as they went in.",
@@ -11965,6 +11959,12 @@
         "params": [],
         "description": "Which checked nodes a multiple `CTreeSelect` puts in its `v-model`, as naive's `checkStrategy` and Ant's `showCheckedStrategy`: - `parent`: a folder whose contents are all checked stands for them, and what it holds is left out. `[\"photos/\"]`, not every prefix inside. - `child`: only what holds nothing: the leaves, and a folder whose contents are not loaded yet. - `all`: every checked node, folders and what they hold.",
         "alias": "'parent' | 'child' | 'all'"
+      },
+      {
+        "name": "Key",
+        "params": [],
+        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
+        "alias": "string | number"
       },
       {
         "name": "IconName",

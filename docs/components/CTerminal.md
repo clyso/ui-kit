@@ -94,7 +94,7 @@ What a `run` handler gets besides the command.
 
 A command typed at an interactive terminal: print its output and return when it is done. While its promise is pending the prompt waits.
 
-`( command: string, context: TerminalRunContext, ) => TerminalRunResult \| Promise<TerminalRunResult>`
+`(command: string, context: TerminalRunContext) => TerminalRunResult \| Promise<TerminalRunResult>`
 
 ### `TerminalRunResult`
 

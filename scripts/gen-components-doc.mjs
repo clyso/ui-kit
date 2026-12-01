@@ -148,6 +148,17 @@ function oneLine(text) {
   return text.replace(/\s+/g, ' ').trim();
 }
 
+// A method's or a function type's signature, built from its parts: the
+// source text of one broken over several lines keeps the breaks and the
+// trailing comma, `( value: Value, model: Model, ) => …` on one line.
+function signatureOf(fn, source) {
+  const params = fn.parameters.map((param) => param.getText(source));
+
+  return oneLine(
+    `(${params.join(', ')}) => ${fn.type?.getText(source) ?? 'void'}`,
+  );
+}
+
 function docOf(node) {
   const doc = ts
     .getJSDocCommentsAndTags(node)
@@ -224,9 +235,7 @@ for (const path of [...typeSources, ...composableTypeSources]) {
           name: member.name.getText(source),
           method: ts.isMethodSignature(member),
           type: ts.isMethodSignature(member)
-            ? oneLine(
-                `(${member.parameters.map((param) => param.getText(source)).join(', ')}) => ${member.type?.getText(source) ?? 'void'}`,
-              )
+            ? signatureOf(member, source)
             : oneLine(member.type.getText(source)),
           required: !member.questionToken,
           description: docOf(member),
@@ -243,7 +252,9 @@ for (const path of [...typeSources, ...composableTypeSources]) {
     }
 
     if (ts.isTypeAliasDeclaration(statement)) {
-      let alias = oneLine(statement.type.getText(source));
+      let alias = ts.isFunctionTypeNode(statement.type)
+        ? signatureOf(statement.type, source)
+        : oneLine(statement.type.getText(source));
       const listed = /^\(typeof (\w+)\)\[number\]$/.exec(alias);
 
       // A `(typeof X)[number]` union is written out as its literals: a
@@ -507,7 +518,7 @@ function functionDoc(path, name) {
 // and the signature of the function it names. A `satisfies` type is named
 // too: a form's ref is a `FormExpose`.
 function exposedFromSource(path) {
-  const script = /<script setup[^>]*>([\s\S]*?)<\/script>/.exec(
+  const script = /<script\s+setup[^>]*>([\s\S]*?)<\/script>/.exec(
     readFileSync(path, 'utf8'),
   )?.[1];
 

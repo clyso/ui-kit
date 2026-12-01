@@ -15,7 +15,7 @@ A question asked right at the button, before an action that is small but hard to
 | `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room. |
 | `showArrow` | `boolean` | `true` | no | The arrow pointing at the button. |
 | `disabled` | `boolean` | `false` | no | No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger. |
-| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again. |
+| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. An inline handler returns what it assigns: `@confirm="enabled = false"` keeps it open; use a block, `@confirm="() => { enabled = false }"`. |
 | `show` | `boolean` | `false` | no | Open or closed: `v-model:show`, for a page that opens it from elsewhere or must know it is open. Left unbound, its trigger opens it. |
 
 | Event | Payload | Description |

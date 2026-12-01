@@ -2,11 +2,11 @@
 
 # CDateTimePicker
 
-A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00`, `[start, end]`; `type` picks which.
+A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00Z`, `[start, end]`; `type` picks which.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00`), or a range of days, with or without times. |
+| `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or without times. |
 | `format` | `"locale" \| (string & {}) \| "iso"` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
 | `mask` | `boolean` | `false` | no | Typing fits the format as a mask, as Ant's `format.type: 'mask'`: the whole pattern stays in the field and digits take its letters' places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour locale, `DD.MM.YYYY HH:mm`. |
 | `inputReadOnly` | `boolean` | `false` | no | The field cannot be typed in: a value is picked in the panel only, and a phone shows no keyboard (Ant's `inputReadOnly`). A press or Enter opens the panel. |
@@ -16,7 +16,7 @@ A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `202
 | `disabledDate` | `((day: string) => boolean)` | `undefined` | no | Days that cannot be picked besides those outside `min` and `max`: weekends, holidays. |
 | `timeStep` | `number` | `30` | no | Minutes between the times in the list. Any minute can still be typed. |
 | `firstDayOfWeek` | `number` | `1` | no | The day a week starts on: 0 Sunday, 1 Monday. |
-| `utc` | `boolean` | `true` | no | Today and Now are taken in UTC, as the times are; off, in the browser's zone. |
+| `utc` | `boolean` | `true` | no | Times are UTC: Today and Now are taken in UTC, and a date with a time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and `CTime` take it. One given without `Z` is read as UTC too. Off, all is in the browser's zone and the value has no zone. |
 | `locale` | `string` | `undefined` | no | The language of the month and day names and of `format="locale"`; left out, the browser's. |
 | `clearable` | `boolean` | `false` | no | A × at the end of the field, while it has a value, that empties it without opening the panel. |
 | `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density; `touch` also takes the panel's cells to 40 px. |
@@ -26,7 +26,7 @@ A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `202
 | `invalidText` | `string` | `"Not a date this field takes."` | no | Inside a `CField`: the message for typed text the picker does not take (not a date, outside `min` and `max`, a `disabledDate`). It stands in place of the field's other message until the text is put right, and a `CForm` is not sent while it shows. |
 | `ariaLabel` | `string` | — | no | Accessible name for a picker with no visible label. |
 | `labels` | `Partial<DateTimeLabels>` | `{}` | no | The words in the panel, for translation. |
-| `modelValue` | `string \| DateTimeRange \| null` | `null` | no | The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off; no time zone is added. |
+| `modelValue` | `string \| DateTimeRange \| null` | `null` | no | The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00Z`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off: a date with a time then ends in `Z`, and is taken with or without it. With `utc` off it is the browser's time, with no zone: `2026-09-24T14:00`. |
 
 | Event | Payload | Description |
 |---|---|---|

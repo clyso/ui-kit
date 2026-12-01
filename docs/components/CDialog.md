@@ -17,8 +17,8 @@ A question asked from code: `await dialog.confirm({ … })` is `true` or `false`
 | `width` | `string \| number` | `420` | no | The panel's width. |
 | `confirmName` | `string` | `undefined` | no | The resource's name, typed to confirm: for an action that cannot be undone (deleting a bucket). A field asks for it under the message, holds the focus, and the confirm button stays disabled until the name matches; spaces around it do not count. |
 | `confirmNameText` | `string` | `"Type the name to confirm"` | no | Above the name field. |
-| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again. As `CPopconfirm` and `useDialog` do. |
-| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. Confirming closes it, at once or when the promise `@confirm` returns resolves. |
+| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. As `CPopconfirm` and `useDialog` do. An inline handler returns what it assigns: `@confirm="open = false"` keeps it open; use a block, `@confirm="() => { open = false }"`. |
+| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. Confirming closes it, at once or when the promise `@confirm` returns resolves; never when `@confirm` returns `false`. |
 
 | Event | Payload | Description |
 |---|---|---|

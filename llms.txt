@@ -71,7 +71,7 @@ Wrap the application once so theme and density reach every component:
 - [CCopyAs](docs/components/CCopyAs.md): Beside every button that does a real operation: the same operation as chorusctl, curl, kubectl or Terraform, filled in with the form’s values, so an operator can paste it into a runbook.
 - [CCopyButton](docs/components/CCopyButton.md): Puts `value` on the clipboard: a command, a key, an id.
 - [CDataTable](docs/components/CDataTable.md): A table of records: buckets, users, tasks.
-- [CDateTimePicker](docs/components/CDateTimePicker.md): A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00`, `[start, end]`; `type` picks which.
+- [CDateTimePicker](docs/components/CDateTimePicker.md): A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00Z`, `[start, end]`; `type` picks which.
 - [CDensityPicker](docs/components/CDensityPicker.md): The density button for a header: it opens a menu of `compact`, `cozy` and `comfortable`, and its icon shows the one in use.
 - [CDescriptionItem](docs/components/CDescriptionItem.md)
 - [CDescriptionList](docs/components/CDescriptionList.md): Facts about one thing, as label and value: a drawer’s sections, a card, a details page.

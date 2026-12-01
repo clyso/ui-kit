@@ -487,7 +487,7 @@ Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tabl
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00`), or a range of days, with or without times. |
+| `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or without times. |
 | `format` | `"locale" \| (string & {}) \| "iso"` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
 | `mask` | `boolean` | `false` | no | Typing fits the format as a mask, as Ant's `format.type: 'mask'`: the whole pattern stays in the field and digits take its letters' places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour locale, `DD.MM.YYYY HH:mm`. |
 | `inputReadOnly` | `boolean` | `false` | no | The field cannot be typed in: a value is picked in the panel only, and a phone shows no keyboard (Ant's `inputReadOnly`). A press or Enter opens the panel. |
@@ -497,7 +497,7 @@ Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tabl
 | `disabledDate` | `((day: string) => boolean)` | `undefined` | no | Days that cannot be picked besides those outside `min` and `max`: weekends, holidays. |
 | `timeStep` | `number` | `30` | no | Minutes between the times in the list. Any minute can still be typed. |
 | `firstDayOfWeek` | `number` | `1` | no | The day a week starts on: 0 Sunday, 1 Monday. |
-| `utc` | `boolean` | `true` | no | Today and Now are taken in UTC, as the times are; off, in the browser's zone. |
+| `utc` | `boolean` | `true` | no | Times are UTC: Today and Now are taken in UTC, and a date with a time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and `CTime` take it. One given without `Z` is read as UTC too. Off, all is in the browser's zone and the value has no zone. |
 | `locale` | `string` | `undefined` | no | The language of the month and day names and of `format="locale"`; left out, the browser's. |
 | `clearable` | `boolean` | `false` | no | A × at the end of the field, while it has a value, that empties it without opening the panel. |
 | `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density; `touch` also takes the panel's cells to 40 px. |
@@ -507,7 +507,7 @@ Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tabl
 | `invalidText` | `string` | `"Not a date this field takes."` | no | Inside a `CField`: the message for typed text the picker does not take (not a date, outside `min` and `max`, a `disabledDate`). It stands in place of the field's other message until the text is put right, and a `CForm` is not sent while it shows. |
 | `ariaLabel` | `string` | — | no | Accessible name for a picker with no visible label. |
 | `labels` | `Partial<DateTimeLabels>` | `{}` | no | The words in the panel, for translation. |
-| `modelValue` | `string \| DateTimeRange \| null` | `null` | no | The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off; no time zone is added. |
+| `modelValue` | `string \| DateTimeRange \| null` | `null` | no | The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00Z`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off: a date with a time then ends in `Z`, and is taken with or without it. With `utc` off it is the browser's time, with no zone: `2026-09-24T14:00`. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -577,8 +577,8 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `width` | `string \| number` | `420` | no | The panel's width. |
 | `confirmName` | `string` | `undefined` | no | The resource's name, typed to confirm: for an action that cannot be undone (deleting a bucket). A field asks for it under the message, holds the focus, and the confirm button stays disabled until the name matches; spaces around it do not count. |
 | `confirmNameText` | `string` | `"Type the name to confirm"` | no | Above the name field. |
-| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again. As `CPopconfirm` and `useDialog` do. |
-| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. Confirming closes it, at once or when the promise `@confirm` returns resolves. |
+| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. As `CPopconfirm` and `useDialog` do. An inline handler returns what it assigns: `@confirm="open = false"` keeps it open; use a block, `@confirm="() => { open = false }"`. |
+| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. Confirming closes it, at once or when the promise `@confirm` returns resolves; never when `@confirm` returns `false`. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -1320,7 +1320,7 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto)
 | `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room. |
 | `showArrow` | `boolean` | `true` | no | The arrow pointing at the button. |
 | `disabled` | `boolean` | `false` | no | No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger. |
-| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again. |
+| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. An inline handler returns what it assigns: `@confirm="enabled = false"` keeps it open; use a block, `@confirm="() => { enabled = false }"`. |
 | `show` | `boolean` | `false` | no | Open or closed: `v-model:show`, for a page that opens it from elsewhere or must know it is open. Left unbound, its trigger opens it. |
 
 | Event | Payload | Description |
@@ -1967,7 +1967,7 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `TreeNode<Key, unknown>[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
+| `data` | `TreeNode[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
 | `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "Any bucket". |
 | `filterable` | `boolean` | `false` | no | Typing in the field narrows the tree to the nodes whose label holds the text, with the folders on the way to them opened. It searches what is loaded. |
 | `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array of keys, the tree gets checkboxes, the picked ones are tokens in the field, and the tree stays open while you pick. The field takes typing, as `filterable` does. |
@@ -1975,7 +1975,7 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 | `leafOnly` | `boolean` | `false` | no | Only nodes that hold nothing can be picked: a click or Enter on a folder opens or closes it. For a pick that must be an object, an OSD, not a bucket or a host. |
 | `showPath` | `boolean` | `false` | no | The field shows the picked node's path, its folders first (`default / rack-2 / osd.14`), not its label alone. |
 | `defaultExpandAll` | `boolean` | `false` | no | Every folder in `data` starts open. |
-| `onLoad` | `((node: TreeNode<Key, unknown>) => Promise<void \| TreeNode<Key, unknown>[]>)` | `undefined` | no | Fetches a folder's children when it first opens, as a `CTree`'s `onLoad`: for a node with `isLeaf: false` and no `children`. They are kept while the select lives, so reopening asks no more. |
+| `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | Fetches a folder's children when it first opens, as a `CTree`'s `onLoad`: for a node with `isLeaf: false` and no `children`. They are kept while the select lives, so reopening asks no more. |
 | `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. |
 | `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
 | `loading` | `boolean` | `false` | no | The nodes are on their way: a spinner in the field, a note in the panel. |
@@ -2000,13 +2000,13 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 | `empty` | `{ search: string; }` | The tree has nothing to show; `search` is the typed text. |
 | `loading` | — | Beside the spinner while `loading`. |
 | `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
-| `suffix` | `{ node: TreeNode<Key, unknown>; }` | The row's end with markup: a count, a status. |
+| `suffix` | `{ node: TreeNode; }` | The row's end with markup: a count, a status. |
 
 | Exposed | Type | Description |
 |---|---|---|
 | `focus` | `() => void` | Puts the focus in the select. |
 
-Types: [`Key`](#key), [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`IconName`](#iconname)
+Types: [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`Key`](#key), [`IconName`](#iconname)
 
 ## CUploadDrop
 
@@ -2300,7 +2300,7 @@ What `useDialog().confirm()` asks.
 |---|---|---|---|
 | `cancelText` | `string` | no | The way out. |
 | `focus` | `'confirm' \| 'cancel'` | no | Which button holds the focus as the dialog opens, so Enter presses it. Left out: the confirm button, and Cancel in a `danger` dialog, so a stray Enter destroys nothing. |
-| `onConfirm` | `() => unknown` | no | Runs on confirm, before the dialog closes. While a Promise it returns runs, the button spins and the dialog stays; it closes when the Promise resolves and stays open when it rejects, so the user can try again. |
+| `onConfirm` | `() => unknown` | no | Runs on confirm, before the dialog closes. While a Promise it returns runs, the button spins and the dialog stays; it closes when the Promise resolves and stays open when it rejects, so the user can try again, the error reported as Vue reports a handler's. Returning `false`, or a Promise of `false`, keeps it open with nothing reported: the app declined on purpose (a second question was refused). |
 | `confirmName` | `string` | no | The resource's name, typed to confirm: the confirm button waits until it matches. For an action that cannot be undone. |
 | `confirmNameText` | `string` | no | Above the name field: "Type the name to confirm" when left out. |
 
@@ -2433,7 +2433,7 @@ When a field is checked before the form is first sent. After the first submit (o
 
 A custom check on one value: "Name taken". Gets the value and the whole model, for a check that compares two fields. Typed by the form's model when the rules are `FormRules<Model>`.
 
-`( value: Value, model: Model, ) => FormValidatorResult \| Promise<FormValidatorResult>`
+`(value: Value, model: Model) => FormValidatorResult \| Promise<FormValidatorResult>`
 
 ### `FormValidatorResult`
 
@@ -2905,7 +2905,7 @@ What a `run` handler gets besides the command.
 
 A command typed at an interactive terminal: print its output and return when it is done. While its promise is pending the prompt waits.
 
-`( command: string, context: TerminalRunContext, ) => TerminalRunResult \| Promise<TerminalRunResult>`
+`(command: string, context: TerminalRunContext) => TerminalRunResult \| Promise<TerminalRunResult>`
 
 ### `TerminalRunResult`
 

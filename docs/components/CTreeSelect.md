@@ -6,7 +6,7 @@ A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRU
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `TreeNode<Key, unknown>[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
+| `data` | `TreeNode[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
 | `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "Any bucket". |
 | `filterable` | `boolean` | `false` | no | Typing in the field narrows the tree to the nodes whose label holds the text, with the folders on the way to them opened. It searches what is loaded. |
 | `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array of keys, the tree gets checkboxes, the picked ones are tokens in the field, and the tree stays open while you pick. The field takes typing, as `filterable` does. |
@@ -14,7 +14,7 @@ A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRU
 | `leafOnly` | `boolean` | `false` | no | Only nodes that hold nothing can be picked: a click or Enter on a folder opens or closes it. For a pick that must be an object, an OSD, not a bucket or a host. |
 | `showPath` | `boolean` | `false` | no | The field shows the picked node's path, its folders first (`default / rack-2 / osd.14`), not its label alone. |
 | `defaultExpandAll` | `boolean` | `false` | no | Every folder in `data` starts open. |
-| `onLoad` | `((node: TreeNode<Key, unknown>) => Promise<void \| TreeNode<Key, unknown>[]>)` | `undefined` | no | Fetches a folder's children when it first opens, as a `CTree`'s `onLoad`: for a node with `isLeaf: false` and no `children`. They are kept while the select lives, so reopening asks no more. |
+| `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | Fetches a folder's children when it first opens, as a `CTree`'s `onLoad`: for a node with `isLeaf: false` and no `children`. They are kept while the select lives, so reopening asks no more. |
 | `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. |
 | `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
 | `loading` | `boolean` | `false` | no | The nodes are on their way: a spinner in the field, a note in the panel. |
@@ -39,13 +39,13 @@ A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRU
 | `empty` | `{ search: string; }` | The tree has nothing to show; `search` is the typed text. |
 | `loading` | — | Beside the spinner while `loading`. |
 | `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
-| `suffix` | `{ node: TreeNode<Key, unknown>; }` | The row's end with markup: a count, a status. |
+| `suffix` | `{ node: TreeNode; }` | The row's end with markup: a count, a status. |
 
 | Exposed | Type | Description |
 |---|---|---|
 | `focus` | `() => void` | Puts the focus in the select. |
 
-Types: [`Key`](#key), [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`IconName`](#iconname)
+Types: [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`Key`](#key), [`IconName`](#iconname)
 
 
 ## Types

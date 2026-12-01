@@ -45,7 +45,7 @@ One rule of a field. The checks of a rule run in this order: `required`, `min`/`
 
 A custom check on one value: "Name taken". Gets the value and the whole model, for a check that compares two fields. Typed by the form's model when the rules are `FormRules<Model>`.
 
-`( value: Value, model: Model, ) => FormValidatorResult \| Promise<FormValidatorResult>`
+`(value: Value, model: Model) => FormValidatorResult \| Promise<FormValidatorResult>`
 
 ### `FormValidatorResult`
 
