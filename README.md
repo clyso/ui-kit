@@ -53,6 +53,9 @@ While the kit is in alpha, pin the exact version (`-E`, no `^`).
 
 - **Vue 3.5.3** or newer.
 - **Browsers** from 2023 on: Chrome and Edge 117, Firefox 121, Safari 16.2.
+- **TypeScript** with `"moduleResolution": "bundler"` (the default of Vite
+  and Nuxt projects): the kit's types import without file extensions, which
+  `node16` and `nodenext` do not resolve.
 
 Server rendering takes one setting:
 [Getting started](docs/getting-started.md#server-rendering). What the
@@ -88,7 +91,7 @@ in every state with its code, and how to build a console with them.
 In the package, `COMPONENTS.md` lists every prop, event and slot, and
 `llms.txt` points an assistant at the file of each component it uses.
 
-## Development
+## Contributing
 
 ```bash
 yarn                   # install (Yarn 4, Node 22)
@@ -100,7 +103,10 @@ yarn build:playground  # the demo
 yarn test:e2e          # the built demo in Chrome, Firefox and WebKit, with axe
 ```
 
-See [`DEVELOPMENT.md`](DEVELOPMENT.md) and [`RELEASING.md`](RELEASING.md).
+How to report a bug or send a change: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+How the kit is built: [`DEVELOPMENT.md`](DEVELOPMENT.md); how it is released:
+[`RELEASING.md`](RELEASING.md); who maintains it:
+[`MAINTAINERS.md`](MAINTAINERS.md).
 
 ## License
 

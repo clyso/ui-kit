@@ -22,22 +22,30 @@ the window or an example drawn empty fails it.
 
 ## Releasing a version
 
-On `main`, with everything for the release merged:
+A release is the last commit of its branch, merged into `main` by a pull
+request with **Rebase and merge** (the only merge the repository allows),
+and tagged there.
+
+```bash
+# On the release branch, everything else in it already:
+yarn version 2.0.0-alpha.1            # sets "version" in package.json
+git commit -s -am "chore: release 2.0.0-alpha.1"
+git push
+```
+
+Open the pull request to `main` (or let the open one take the commit), wait
+for CI, and merge it with "Rebase and merge". The rebase gives every commit
+a new hash, so the tag goes on `main` after the merge:
 
 ```bash
 git switch main && git pull
-yarn version 2.0.0-alpha.1            # sets "version" in package.json
-git commit -am "chore: release 2.0.0-alpha.1"
 git tag v2.0.0-alpha.1
-git push && git push origin v2.0.0-alpha.1
+git push origin v2.0.0-alpha.1
 ```
 
 The Release workflow takes it from there. A few minutes later the version
-is on npm and the release is on GitHub.
-
-If `main` only takes pull requests, make the version change one
-(`chore: release 2.0.0-alpha.1`), merge it, then tag the merge commit on
-`main` and push the tag.
+is on npm and the release is on GitHub. `npm publish` from anywhere else
+stops at `prepublishOnly`: the package is published from CI only.
 
 ## Versions
 
@@ -91,6 +99,18 @@ at the top: what changed and what to write instead.
 | Published by mistake                          | Unpublishing is possible for 72 hours, and the number is still spent | Prefer `npm deprecate @clyso/ui-kit@<version> "Use <version>"`: installing it then warns    |
 
 ## Setup, once
+
+**Actions.** Allowed for the repository. If the organization allows only
+selected actions, allow the ones created by GitHub (`actions/*`): the
+workflows use no other.
+
+**Merging.** Settings → General → Pull Requests: "Allow rebase merging"
+only. Settings → Branches: `main` takes pull requests only, from the
+maintainers ([MAINTAINERS.md](MAINTAINERS.md)), with the `check` and `e2e`
+jobs passing (they can be picked once they have run once).
+
+**Security.** Settings → Security → "Private vulnerability reporting" on:
+[SECURITY.md](SECURITY.md) sends reports there.
 
 **Pages.** Settings → Pages → Source: GitHub Actions. On a private
 repository Pages needs a paid GitHub plan, and the site is public.
