@@ -7,7 +7,7 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dropTtfFaces } from './drop-ttf-faces.mjs';
+import { dropUnshippedFaces } from './drop-unshipped-faces.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -30,9 +30,10 @@ for (const [from, to] of TARGETS) {
   await cp(resolve(root, from), dest, { recursive: true });
 }
 
-// The vendored tokens without the TTF faces the kit does not ship.
+// The vendored tokens without the faces the kit does not ship: the TTFs
+// and the paid NeueMachina.
 const tokens = resolve(root, 'dist/tokens/colors_and_type.css');
 
-await writeFile(tokens, dropTtfFaces(await readFile(tokens, 'utf8')));
+await writeFile(tokens, dropUnshippedFaces(await readFile(tokens, 'utf8')));
 
 process.stdout.write(`assets: ${TARGETS.length} targets copied\n`);

@@ -16,7 +16,8 @@ the next alpha, which may rename a prop, arrives on its own.
 ## Set up
 
 Import the stylesheet once, at the application entry point. It carries the
-fonts, the palette for all three themes, the density scale and the
+text fonts (the heading font is your app's, see
+[Theming](theming.md#the-heading-font)), the palette for all three themes, the density scale and the
 component-level tokens.
 
 ```ts

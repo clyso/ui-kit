@@ -185,10 +185,15 @@ Facts that cost time once and are not visible in the code.
   (4.2 MB) that the kit does not; `src/tokens/fonts.css` declares the same faces
   as woff2 subsets and must stay imported _after_ `colors_and_type.css`, with
   weight ranges that mirror the vendored ones. The vendored TTF `@font-face`
-  blocks are dropped on the way in (`scripts/drop-ttf-faces.mjs`: a PostCSS
-  plugin for the dev server and the build, and `copy-assets` for `dist`); the
-  vendored file itself stays verbatim. Left in, a character outside the woff2
-  subsets (`↵`, `⌘`) asked for a TTF the server does not have.
+  blocks are dropped on the way in (`scripts/drop-unshipped-faces.mjs`: a
+  PostCSS plugin for the dev server and the build, and `copy-assets` for
+  `dist`); the vendored file itself stays verbatim. Left in, a character
+  outside the woff2 subsets (`↵`, `⌘`) asked for a TTF the server does not
+  have.
+- **NeueMachina is never in the repository or the package.** It is a paid
+  font (PP Neue Machina, Pangram Pangram); its vendored `@font-face` is
+  dropped the same way, and an app with a licence declares it itself
+  (`docs/theming.md`, "The heading font").
 - **That Noto set has no Light or Medium upright**: `300` resolves to Regular,
   `500` to SemiBold.
 - **TypeScript is capped at 6.0.3.** `typescript-eslint` requires `<6.1`, and

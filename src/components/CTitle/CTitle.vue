@@ -16,8 +16,9 @@
     tag?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'span' | 'div';
 
     /**
-     * `accent`, the design system's display font (NeueMachina today), or
-     * `sans`, the text font (Noto Sans), for a quieter heading.
+     * `accent`, the design system's display font (NeueMachina where the app
+     * loads it, see Theming, else Noto Sans), or `sans`, the text font (Noto
+     * Sans), for a quieter heading.
      */
     font?: 'accent' | 'sans';
 

@@ -16,9 +16,9 @@ truth for these values.
 Excluded from stylelint (`ignoreFiles`) and prettier (`.prettierignore`): our rules must not
 apply to a file we do not own.
 
-Its TTF `@font-face` blocks are dropped on the way into the page and into `dist`
-(`scripts/drop-ttf-faces.mjs`), never edited out of this file: the kit ships Noto as the woff2
-subsets in `fonts.css`, and no TTF.
+Its TTF `@font-face` blocks and the NeueMachina one are dropped on the way into the page and
+into `dist` (`scripts/drop-unshipped-faces.mjs`), never edited out of this file: the kit ships
+Noto as the woff2 subsets in `fonts.css`, no TTF, and no NeueMachina.
 
 ### Updating
 
@@ -90,8 +90,13 @@ face — labels, eyebrows, table headers and pills are Noto Sans.
 
 ### NeueMachina — `--font-display`
 
-Came from v1 (`src/assets/fonts`); the same file the design system ships. Licensed commercially,
-no OFL text to carry.
+Not shipped. PP Neue Machina, by Pangram Pangram, is a paid font: its licence does not let the
+file be given away, so it is in neither the repository nor the package. The kit only names it
+(`--font-display: "NeueMachina", "Noto Sans", …`); an app with a licence puts the woff2 among
+its own assets and declares the face (`docs/theming.md`, "The heading font"). Elsewhere headings
+are in Noto Sans. The vendored `@font-face` that points at `./fonts/NeueMachina.woff2` is dropped
+on the way in, so no page asks for a file that is not there. The design system is asked to move
+that face out of the shared file. v1's package (`@clyso/clyso-ui-kit`) still carries the file.
 
 ### Weight
 

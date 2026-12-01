@@ -106,6 +106,24 @@ The tokens you will reach for most:
 The full list is in `src/tokens/colors_and_type.css`, copied from the design
 system.
 
+## The heading font
+
+Headings (`CTitle`, `--font-display`) are set in NeueMachina (PP Neue
+Machina, by Pangram Pangram), a paid font: the kit names it but does not
+ship the file. An app with a licence puts the woff2 among its own assets
+and declares it once, under the name the kit asks for:
+
+```css
+@font-face {
+  font-family: 'NeueMachina';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/NeueMachina.woff2') format('woff2');
+}
+```
+
+Without it, headings are in Noto Sans, which the kit ships.
+
 ## What the stylesheet sets on the page
 
 `@clyso/ui-kit/styles` carries the design system's base as well as the

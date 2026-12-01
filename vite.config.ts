@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue';
 import vueDevTools from 'vite-plugin-vue-devtools';
 import path from 'node:path';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
-import { dropTtfFacesPlugin } from './scripts/drop-ttf-faces.mjs';
+import { dropUnshippedFacesPlugin } from './scripts/drop-unshipped-faces.mjs';
 import pkg from './package.json' with { type: 'json' };
 import { themeScript } from './src/helpers/themeScript';
 
@@ -63,7 +63,7 @@ export default defineConfig(({ command, mode }) => ({
   css: {
     devSourcemap: true,
     postcss: {
-      plugins: [dropTtfFacesPlugin()],
+      plugins: [dropUnshippedFacesPlugin()],
     },
   },
 }));
