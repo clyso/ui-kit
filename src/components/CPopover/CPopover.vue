@@ -422,9 +422,11 @@
   // ── Keys ──
 
   // Opened by the pointer, Esc anywhere closes it, the focus staying where
-  // it is (WCAG 1.4.13); a dialog under it stays open.
+  // it is (WCAG 1.4.13); a dialog under it stays open. A click counts too:
+  // Safari leaves the focus on the page, not on the button it clicks.
   useEscapeToDismiss({
-    isOpen: () => isOpen.value && props.trigger === 'hover',
+    isOpen: () =>
+      isOpen.value && (props.trigger === 'hover' || props.trigger === 'click'),
     floating: () => panel.value,
     trigger: () => triggerEl.value,
     dismiss: () => close(false),

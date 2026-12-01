@@ -331,6 +331,27 @@ describe('CPopover', () => {
     expect(esc.defaultPrevented).toBe(true);
   });
 
+  it('closes on Esc anywhere when a click opened it and the focus is on the page', async () => {
+    const wrapper = mountPopover();
+
+    // Safari: the clicked button does not take the focus.
+    click(wrapper.get('button').element, 1);
+    await settle();
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(panel()).not.toBeNull();
+
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await settle();
+
+    expect(wrapper.emitted('update:show')?.at(-1)).toEqual([false]);
+  });
+
   it('lets an Esc meant for an open list through, closing all the same', async () => {
     const wrapper = mountPopover({ trigger: 'hover', showDelay: 0 });
     const list = document.createElement('button');
@@ -369,8 +390,10 @@ describe('CPopover', () => {
     click(wrapper.get('button').element, 1);
     await settle();
 
-    const inner = panel()!.querySelector('.inner')!;
+    const inner = panel()!.querySelector<HTMLElement>('.inner')!;
 
+    // The modal holds the focus.
+    inner.focus();
     inner.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
     );
