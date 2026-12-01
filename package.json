@@ -77,7 +77,7 @@
     "docs:components": "node scripts/gen-components-doc.mjs"
   },
   "peerDependencies": {
-    "vue": "^3.5.41"
+    "vue": "^3.5.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

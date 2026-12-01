@@ -581,7 +581,7 @@ __metadata:
     vue-router: "npm:^4.6.4"
     vue-tsc: "npm:^3.3.11"
   peerDependencies:
-    vue: ^3.5.41
+    vue: ^3.5.3
   languageName: unknown
   linkType: soft
 

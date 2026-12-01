@@ -10,7 +10,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@clyso/ui-kit"><img src="https://img.shields.io/npm/v/@clyso/ui-kit/alpha?label=npm&color=d7ff84&labelColor=1d2531" alt="npm version (alpha)"></a>
-  <img src="https://img.shields.io/badge/Vue-3.5%2B-42b883?labelColor=1d2531" alt="Vue 3.5+">
+  <img src="https://img.shields.io/badge/Vue-3.5.3%2B-42b883?labelColor=1d2531" alt="Vue 3.5.3+">
   <img src="https://img.shields.io/badge/types-included-3178c6?labelColor=1d2531" alt="TypeScript types included">
   <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?labelColor=1d2531" alt="License: Apache-2.0"></a>
 </p>
@@ -38,7 +38,7 @@
   terminal, a command palette and the app shell.
 - **Three themes and three densities**, switched at runtime.
 - **Keyboard and screen-reader support** in every component.
-- **No UI framework underneath**: the only peer dependency is Vue 3.5+.
+- **No UI framework underneath**: the only peer dependency is Vue 3.5.3+.
 - **Typed**, with every prop, event and slot documented.
 
 ## Install
@@ -51,7 +51,7 @@ While the kit is in alpha, pin the exact version (`-E`, no `^`).
 
 ## Requirements
 
-- **Vue 3.5** or newer.
+- **Vue 3.5.3** or newer.
 - **Browsers** from 2023 on: Chrome and Edge 117, Firefox 121, Safari 16.2.
 
 Server rendering takes one setting:

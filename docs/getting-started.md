@@ -1,7 +1,7 @@
 # Getting started
 
 `@clyso/ui-kit` is the Vue 3 component library of the CLYSO design system. It
-has one peer dependency, Vue 3.5 or newer, and no UI framework underneath.
+has one peer dependency, Vue 3.5.3 or newer, and no UI framework underneath.
 
 ## Install
 
