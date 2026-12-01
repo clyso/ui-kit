@@ -5,13 +5,13 @@
 **Never hand-edit.** Copied verbatim from the design system, which is the single source of
 truth for these values.
 
-|                |                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------- |
-| Source         | Claude Design, project `the CLYSO design system` ("My Design System") |
-| Path in source | `colors_and_type.css`                                                              |
-| Copied on      | 2026-11-02                                                                         |
-| SHA-256        | `12e0fb43582fcdf5c4d8b17a101e5d0aebaa73d0f600c8a2c513d83beb12f46e`                 |
-| Tokens         | 209                                                                                |
+|                |                                                                    |
+| -------------- | ------------------------------------------------------------------ |
+| Source         | Claude Design, the CLYSO design system ("My Design System")        |
+| Path in source | `colors_and_type.css`                                              |
+| Copied on      | 2026-11-02                                                         |
+| SHA-256        | `12e0fb43582fcdf5c4d8b17a101e5d0aebaa73d0f600c8a2c513d83beb12f46e` |
+| Tokens         | 209                                                                |
 
 Excluded from stylelint (`ignoreFiles`) and prettier (`.prettierignore`): our rules must not
 apply to a file we do not own.

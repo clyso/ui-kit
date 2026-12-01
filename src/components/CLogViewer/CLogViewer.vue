@@ -690,8 +690,8 @@
     width: 100%;
     min-width: 0;
     overflow: hidden;
-    /* Mono, unlike the DS's Noto Sans: times and ids stand in
-       columns and read character by character. */
+    /* Mono, unlike the DS's Noto Sans: times and ids stand in columns and
+       read character by character. */
     font-family: var(--font-mono);
     font-size: var(--log-size);
     line-height: 1.7;

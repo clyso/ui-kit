@@ -1,9 +1,7 @@
 # CLAUDE.md
 
 **Read `DEVELOPMENT.md` first.** It holds the pipeline for a component, the
-definition of done and the pitfalls. Where each component stands is in
-the status notes, the design system's open questions in the design-system notes: look
-things up there, they are not read whole. This file is only what you are most
+definition of done and the pitfalls. This file is only what you are most
 likely to get wrong.
 
 ## Where you are
@@ -31,13 +29,6 @@ is why v2 exists.
   (owner, 2026-11-30).
   The owner removes this line when that stage starts.
 
-## The backlog
-
-the backlog notes lists what was left for a later version. Add an item there the
-moment something is deferred. When a change builds a backlog item, remove it
-in the same change. Before a commit, check the backlog against what the
-commit builds, so nothing done stays listed.
-
 ## Empty states
 
 Every empty state, in the kit and in every app built on it, is a `CResult`:
@@ -53,15 +44,13 @@ slot replaces the whole result.
 Present the plan first — the files you will add or change, the design decisions,
 the open questions — and wait. Do not edit files to "get started".
 
-## The four things that break silently
+## The three things that break silently
 
 - **JSDoc on every prop.** `COMPONENTS.md`, `docs/components/` and `llms.txt`
   are generated from it, and they are how a consuming project's Claude learns
   the API.
 - **`yarn docs:components`** after any API change. `yarn lint` fails while the
   index is stale; nothing regenerates it for you.
-- **The status table in the status notes** is updated when a component lands, and
-  design-system questions go to the design-system notes — never into a code comment.
 - **Docs that describe the code.** An API or behaviour change updates, in the
   same change, everything that describes it: the JSDoc, the component's
   `usage.md`, the guides in `docs/`, the demo and its prose. `yarn lint`,

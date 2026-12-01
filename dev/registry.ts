@@ -211,8 +211,7 @@ export interface MenuGroup {
  * Every component the library will have, grouped by what it is for, as Ant
  * Design groups them (MUI, naive-ui and Element Plus group much the same
  * way). Those with a page are done; the rest show greyed out, so the menu
- * tells how far the library is without opening the status notes. Names follow
- * the kit, not the design system (`CSwitch`, not Toggle). A component in the
+ * tells how far the library is. Names follow the kit, not the design system (`CSwitch`, not Toggle). A component in the
  * code but not listed here lands in "Other".
  */
 const GROUPS: { title: string; names: string[] }[] = [

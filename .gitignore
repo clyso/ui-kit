@@ -47,3 +47,10 @@ storybook-static
 # Playwright
 /test-results/
 /playwright-report/
+
+# Kept on this disk only, never committed: the component status, the
+# design system's questions, the backlog, and the local agent rules.
+/STATUS.md
+/DS-QUESTIONS.md
+/BACKLOG.md
+/CLAUDE.local.md

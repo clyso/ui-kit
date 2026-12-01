@@ -5,9 +5,6 @@ The one document for working on this library.
 | File | What it is |
 |---|---|
 | `DEVELOPMENT.md` | this — the pipeline, the rules, the pitfalls; read it first |
-| the status notes | where each component stands, what is next, and what was decided on the way: look things up, no need to read it whole |
-| the design-system notes | what the kit added or wants changed in the design system |
-| the backlog notes | what is left, the audit's findings included |
 | `docs/api-conventions.md` | the naming dictionary: one name for one idea, each from a known library. `yarn lint` fails on a retired name (`lint:names`) and on a kit tag written with what its component does not take (`lint:usage`); a new prop takes its name from there |
 | `README.md` | the front page: what the package is, links to the guides |
 | `docs/*.md` | guides for the consumer, on what spans the whole kit: getting started, themes and density, icons. How one component behaves goes on its own playground page, not here. Also shown in the playground under Guides; a new guide is added to `ORDER` in `dev/guides.ts` |
@@ -16,8 +13,8 @@ The one document for working on this library.
 | `src/tokens/VENDORED.md` | how the vendored token files are updated |
 | `dev/` | the playground: `yarn dev`, built from the kit itself — `CLayout`, `CHeader` (search ⌘K → `CCommandPalette`, `CThemePicker`, `CDensityPicker`; on a phone they go to the header's sheet), `CSidebar` that does not fold (names without the `C`, words apart: "Input Number"; a dot at the end of a row not reviewed yet, the components not built yet greyed out), `CAnchor` beside each page. Addresses are paths, `/CButton`, `/guide/icons`, and the hash is the section's: `/CButton#sizes` (`dev/router.ts`, 2026-11-23; it was `#/CButton`). The dev server answers every path with `index.html`; a host serving the built playground must do the same (an SPA fallback), or a reload of `/CButton` is a 404. One page per component, every page the same: the name and its code name, Playground (props in a `CAccordion` under it; a frame for a whole-screen component), examples, API (on `CDataTable`), the API of its parts |
 
-Design system: Claude Design project `the CLYSO design system`
-("My Design System"). It is the source of truth for every value. Start at
+Design system: the CLYSO design system in Claude Design ("My Design
+System"). It is the source of truth for every value. Start at
 `preview/library.html`, the index. Specs are the component pages in its
 Components group; real values are in `preview/_lib.css` and
 `colors_and_type.css`. Every design-system change since the fork (base v0.4.3)
@@ -54,10 +51,8 @@ the last vendoring.
 7. **Docs.** `yarn docs:components` — writes `COMPONENTS.md` and `dev/api.json`,
    which is what gives the playground its prop controls. `yarn lint` fails while
    either is stale, and nothing regenerates them for you.
-8. **Status.** Mark the row in the status notes. Put any question the design
-   system has to answer in the design-system notes — not in a code comment.
-9. **Verify.** `yarn lint && yarn lint:types && yarn test && yarn build && yarn tokens:check`
-10. **Commit.** `git commit -s -m "feat: add CX"`.
+8. **Verify.** `yarn lint && yarn lint:types && yarn test && yarn build && yarn tokens:check`
+9. **Commit.** `git commit -s -m "feat: add CX"`.
 
 ## 2. Definition of done
 
@@ -102,7 +97,7 @@ the last vendoring.
 
 **Done also means**
 
-- A test exists, `COMPONENTS.md` is regenerated, the row in the status notes is marked.
+- A test exists and `COMPONENTS.md` is regenerated.
 - Everything that describes the component says what the code does. An API or
   behaviour change updates, in the same change, the JSDoc, the component's
   `usage.md`, the guides in `docs/`, the demo and its prose. `yarn lint`,

@@ -868,8 +868,8 @@
   --persona-frame: 0 solid transparent;
   --persona-hover-frame: 0 solid transparent;
   --persona-radius: var(--radius-pill);
-  /* Avatar: navy; the `square` shape's corners. A bot's avatar
-     is olive, set by the ledger and the persona over the avatar's tokens. */
+  /* Avatar: navy; the `square` shape's corners. A bot's avatar is olive,
+     set by the ledger and the persona over the avatar's tokens. */
   --avatar-fg: #ffffff;
   --avatar-bg: var(--clyso-navy-900);
   --avatar-frame: 0 solid transparent;
