@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { getCurrentInstance, ref, useId, useSlots, type VNode } from 'vue';
-  import { reportError } from '../../helpers/reportError';
+  import { runConfirm } from '../../helpers/confirm';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
@@ -58,7 +58,12 @@
     /**
      * The confirm handler, bound as `@confirm`. While a Promise it returns
      * runs, the button spins; the panel closes when it resolves and stays
-     * open when it rejects, so the operator can try again.
+     * open when it rejects, so the operator can try again, the error
+     * reported as Vue reports a handler's. Returning `false`, or a promise
+     * of `false`, keeps it open with nothing reported: the app declined on
+     * purpose. An inline handler returns what it assigns:
+     * `@confirm="enabled = false"` keeps it open; use a block,
+     * `@confirm="() => { enabled = false }"`.
      */
     onConfirm?: () => unknown;
   }
@@ -121,28 +126,19 @@
 
   const instance = getCurrentInstance();
 
+  // As CDialog: closes when the handler went through; stays open when its
+  // promise rejects (the error reported) or it declines with `false`.
   async function confirm(): Promise<void> {
-    const result = props.onConfirm?.();
-
-    if (result instanceof Promise) {
-      busy.value = true;
-
-      try {
-        await result;
-      } catch (error) {
-        // Stays open for another try; the error goes where the app's
-        // errors go.
-        reportError(error, instance, 'CPopconfirm @confirm');
-        busy.value = false;
-
-        return;
-      }
-
-      busy.value = false;
-    }
-
-    confirmed = true;
-    setShow(false);
+    await runConfirm(
+      props.onConfirm,
+      busy,
+      () => {
+        confirmed = true;
+        setShow(false);
+      },
+      instance,
+      'CPopconfirm @confirm',
+    );
   }
 
   function cancel(): void {

@@ -7,6 +7,7 @@
     shownDialogs,
     type DialogEntry,
   } from '../../composables/dialogStore';
+  import { declined } from '../../helpers/confirm';
   import CDialog from './CDialog.vue';
 
   // The answered dialog fades out (the modal's 120 ms and a frame) before
@@ -32,8 +33,10 @@
   }
 
   // The dialog waits on what this returns, as on any `@confirm`: it closes
-  // when it resolves and stays when it rejects, the app's error reported.
-  async function onConfirm(entry: DialogEntry): Promise<void> {
+  // when it resolves, stays when it rejects (the app's error reported) and
+  // stays, with nothing reported, when the app's `onConfirm` declined with
+  // `false`.
+  async function onConfirm(entry: DialogEntry): Promise<false | undefined> {
     // Already running or closing: nothing to do, and no error.
     if (busyDialogs.has(entry.id) || !isOpen(entry)) {
       return;
@@ -42,16 +45,20 @@
     // Busy before it runs: a dialog it asks at once opens in front.
     busyDialogs.add(entry.id);
 
-    try {
-      await entry.options.onConfirm?.();
-    } catch (refused) {
-      // Refused: the dialog stays, for another try.
-      busyDialogs.delete(entry.id);
+    let result: unknown;
 
-      throw refused;
+    try {
+      result = await entry.options.onConfirm?.();
+    } finally {
+      // Refused (rethrown, for the dialog to report), declined or done.
+      busyDialogs.delete(entry.id);
     }
 
-    busyDialogs.delete(entry.id);
+    // Declined: the dialog stays, its call still unanswered.
+    if (declined(result)) {
+      return false;
+    }
+
     close(entry, true);
   }
 

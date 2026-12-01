@@ -225,7 +225,7 @@ by what is lost:
 | What happens                                                                                                                                              | Ask with                                                  |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | Undoable, or loses nothing (archive, hide, move)                                                                                                          | nothing: do it, and offer **Undo** in a toast (`actions`) |
-| One small thing, said in one line: revoke a key, delete a stored file, remove a tag, end a session                                                        | `CPopconfirm` on the button, `danger`              |
+| One small thing, said in one line: revoke a key, delete a stored file, remove a tag, end a session                                                        | `CPopconfirm` on the button, `danger`                     |
 | Much lost for good (a cluster, a bucket with data), consequences to read, a name to type, an option (also delete the data), or many selected rows at once | `CModal danger`                                           |
 
 ```vue
@@ -242,7 +242,10 @@ by what is lost:
 
 The question names the thing, the button is the verb ("Revoke", never "OK"),
 and a `@confirm` that returns a Promise keeps the panel open, spinning, until
-the server answers.
+the server answers. One that returns `false` keeps it open with nothing
+reported: the app declined on purpose. An inline handler returns what it
+assigns, so `@confirm="enabled = false"` keeps it open too: write a block,
+`@confirm="() => { enabled = false }"`.
 
 ## Rules every page follows
 

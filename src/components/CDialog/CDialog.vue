@@ -9,7 +9,7 @@
     useSlots,
     watch,
   } from 'vue';
-  import { reportError } from '../../helpers/reportError';
+  import { runConfirm } from '../../helpers/confirm';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CField from '../CField/CField.vue';
@@ -73,8 +73,12 @@
      * The confirm handler, bound as `@confirm`: the confirm button, or
      * Enter outside a button. While a Promise it returns runs, the button
      * spins and the dialog waits; it closes when the promise resolves and
-     * stays open when it rejects, so the action can be tried again. As
-     * `CPopconfirm` and `useDialog` do.
+     * stays open when it rejects, so the action can be tried again, the
+     * error reported as Vue reports a handler's. Returning `false`, or a
+     * promise of `false`, keeps it open with nothing reported: the app
+     * declined on purpose. As `CPopconfirm` and `useDialog` do. An inline
+     * handler returns what it assigns: `@confirm="open = false"` keeps it
+     * open; use a block, `@confirm="() => { open = false }"`.
      */
     onConfirm?: () => unknown;
   }
@@ -105,7 +109,8 @@
 
   /**
    * Open or closed: `v-model:show`. Confirming closes it, at once or when
-   * the promise `@confirm` returns resolves.
+   * the promise `@confirm` returns resolves; never when `@confirm` returns
+   * `false`.
    */
   const show = defineModel<boolean>('show', { default: false });
 
@@ -178,32 +183,22 @@
   );
 
   // As CPopconfirm: while a promise the handler returns runs, the button
-  // spins; it closes when the promise resolves and stays open when it
-  // rejects, so the action can be tried again.
+  // spins; it closes when the promise resolves, and stays open when it
+  // rejects (the error reported) or the handler declines with `false`.
   async function confirm(): Promise<void> {
     if (isBusy.value || !nameMatches.value) {
       return;
     }
 
-    const result = props.onConfirm?.();
-
-    if (result instanceof Promise) {
-      busy.value = true;
-
-      try {
-        await result;
-      } catch (error) {
-        // Stays open for another try; the error goes where the app's
-        // errors go.
-        reportError(error, instance, 'CDialog @confirm');
-
-        return;
-      } finally {
-        busy.value = false;
-      }
-    }
-
-    show.value = false;
+    await runConfirm(
+      props.onConfirm,
+      busy,
+      () => {
+        show.value = false;
+      },
+      instance,
+      'CDialog @confirm',
+    );
   }
 
   function onShow(value: boolean): void {

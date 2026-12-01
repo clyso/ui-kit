@@ -134,8 +134,10 @@ describe('CPopconfirm', () => {
     expect(button('Delete').getAttribute('aria-busy')).toBe('true');
     expect(button('Cancel').disabled).toBe(true);
 
-    // No errorHandler in the app: the error goes to the console.
+    // No errorHandler in the app: the error goes to the console (with
+    // Vue's development warning).
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const failure = new Error('Server said no');
 
     fail(failure);
@@ -144,7 +146,36 @@ describe('CPopconfirm', () => {
     expect(panel()).not.toBeNull();
     expect(error).toHaveBeenCalledWith(failure);
     error.mockRestore();
+    warning.mockRestore();
     expect(button('Delete').getAttribute('aria-busy')).not.toBe('true');
+  });
+
+  it('stays open with nothing reported when confirm returns false, or a promise of false', async () => {
+    let answer: unknown = false;
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const wrapper = mountConfirm({ onConfirm: () => answer });
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+    button('Delete').click();
+    await settle();
+    expect(panel()).not.toBeNull();
+
+    answer = Promise.resolve(false);
+    button('Delete').click();
+    await settle();
+    expect(panel()).not.toBeNull();
+    expect(button('Delete').getAttribute('aria-busy')).not.toBe('true');
+    expect(wrapper.emitted('cancel')).toBeUndefined();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+
+    // Anything but `false` goes through.
+    answer = undefined;
+    button('Delete').click();
+    await settle();
+    expect(panel()).toBeNull();
+    expect(wrapper.emitted('cancel')).toBeUndefined();
   });
 
   it('puts the focus on Cancel for a danger question, its confirm button red', async () => {

@@ -36,7 +36,7 @@ export const cPopconfirmDemo: ComponentDemo = {
     {
       title: 'Waiting for the server',
       description:
-        'Return a Promise from `@confirm` and the panel stays open with the button spinning; it closes when the Promise resolves and stays when it rejects, so the user can try again. This one fails the first time.',
+        'Return a Promise from `@confirm` and the panel stays open with the button spinning; it closes when the Promise resolves and stays when it rejects, so the user can try again. A `@confirm` that returns `false`, or a Promise of `false`, keeps it open with nothing reported. This one fails the first time.',
       items: [],
       live: { component: PopconfirmAsync, source: popconfirmAsyncSource },
     },

@@ -217,12 +217,49 @@ describe('CDialog', () => {
     expect(errorHandler).toHaveBeenCalledWith(
       failure,
       expect.anything(),
-      'CDialog @confirm',
+      expect.any(String),
     );
 
     button('Pause')?.click();
     await settle();
     outcome!.resolve();
+    await settle();
+    expect(wrapper.emitted('update:show')?.at(-1)).toEqual([false]);
+    expect(wrapper.emitted('cancel')).toBeUndefined();
+  });
+
+  it('stays open with nothing reported when @confirm returns false, or a promise of false', async () => {
+    let answer: unknown = false;
+    const errorHandler = vi.fn();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const wrapper = mountDialog({
+      global: { config: { errorHandler } },
+      props: {
+        show: true,
+        title: 'Pause replication?',
+        confirmText: 'Pause',
+        onConfirm: () => answer,
+      },
+      attachTo: document.body,
+    });
+
+    await settle();
+    button('Pause')?.click();
+    await settle();
+    expect(wrapper.emitted('update:show')).toBeUndefined();
+
+    answer = Promise.resolve(false);
+    button('Pause')?.click();
+    await settle();
+    expect(wrapper.emitted('update:show')).toBeUndefined();
+    expect(button('Pause')?.getAttribute('aria-busy')).not.toBe('true');
+    expect(errorHandler).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+
+    // Anything but `false` goes through.
+    answer = undefined;
+    button('Pause')?.click();
     await settle();
     expect(wrapper.emitted('update:show')?.at(-1)).toEqual([false]);
     expect(wrapper.emitted('cancel')).toBeUndefined();
@@ -286,6 +323,8 @@ describe('useDialog', () => {
     });
 
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    // Vue's development build warns of an error the app does not handle.
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     await settle();
     button('Confirm')?.click();
@@ -295,6 +334,7 @@ describe('useDialog', () => {
     // The refusal is reported, once: the region's own guard is no error.
     expect(error).toHaveBeenCalledTimes(1);
     error.mockRestore();
+    warning.mockRestore();
 
     fail = false;
     button('Confirm')?.click();
@@ -332,6 +372,7 @@ describe('useDialog', () => {
 
   it('opens a dialog asked from a running onConfirm in front, then goes back', async () => {
     const dialog = useDialog();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     let inner: Promise<boolean> | undefined;
     const outer = dialog.confirm({
       title: 'Restart the gateway?',
@@ -339,9 +380,8 @@ describe('useDialog', () => {
       onConfirm: async () => {
         inner = dialog.confirm({ title: 'Drain it first?', cancelText: 'No' });
 
-        if (!(await inner)) {
-          throw new Error('kept');
-        }
+        // Declined: the outer dialog stays, nothing reported.
+        return (await inner) ? undefined : false;
       },
     });
 
@@ -371,6 +411,8 @@ describe('useDialog', () => {
 
     // Refused: the outer one is back, not busy, and can be answered.
     expect(dialogs).toHaveLength(1);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
     button('Cancel')?.click();
     expect(await outer).toBe(false);
   });

@@ -59,7 +59,8 @@
   }
 
   // A question asked while the first one's action runs opens in front of
-  // it; refusing it keeps the first dialog open.
+  // it; refusing it returns `false`, which keeps the first dialog open with
+  // nothing reported.
   async function migrate(): Promise<void> {
     const confirmed = await dialog.confirm({
       title: 'Move Invoices to the cold tier?',
@@ -72,7 +73,7 @@
         });
 
         if (!stop) {
-          throw new Error('kept');
+          return false;
         }
 
         await new Promise((done) => setTimeout(done, 800));

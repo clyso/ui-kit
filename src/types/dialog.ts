@@ -40,7 +40,10 @@ export interface DialogConfirmOptions extends DialogAlertOptions {
   /**
    * Runs on confirm, before the dialog closes. While a Promise it returns
    * runs, the button spins and the dialog stays; it closes when the Promise
-   * resolves and stays open when it rejects, so the user can try again.
+   * resolves and stays open when it rejects, so the user can try again,
+   * the error reported as Vue reports a handler's. Returning `false`, or a
+   * Promise of `false`, keeps it open with nothing reported: the app
+   * declined on purpose (a second question was refused).
    */
   onConfirm?: () => unknown;
 

@@ -26,14 +26,14 @@ export const cDialogDemo: ComponentDemo = {
     {
       title: 'From code',
       description:
-        '`const dialog = useDialog()`. `dialog.confirm` takes a title, or the options: `description` (a render function for markup), `confirmText`, `cancelText`, `danger`, `focus`, `width`, `onConfirm`. It resolves `true` on confirm, `false` on Cancel, [[esc]], a click outside or the close button. `danger` gives Cancel the focus, so a stray Enter destroys nothing. With `onConfirm` returning a Promise, the button spins and the dialog stays until it resolves; when it rejects, the dialog stays for another try. `dialog.alert` has one button and resolves when closed. Calls made while one is open wait in line; one made from a running `onConfirm` opens in front of its dialog, which waits for the answer (Ask while busy).',
+        '`const dialog = useDialog()`. `dialog.confirm` takes a title, or the options: `description` (a render function for markup), `confirmText`, `cancelText`, `danger`, `focus`, `width`, `onConfirm`. It resolves `true` on confirm, `false` on Cancel, [[esc]], a click outside or the close button. `danger` gives Cancel the focus, so a stray Enter destroys nothing. With `onConfirm` returning a Promise, the button spins and the dialog stays until it resolves; when it rejects, the dialog stays for another try and the error is reported. An `onConfirm` that returns `false`, or a Promise of `false`, keeps it open with nothing reported: the app declined on purpose. `dialog.alert` has one button and resolves when closed. Calls made while one is open wait in line; one made from a running `onConfirm` opens in front of its dialog, which waits for the answer. In Ask while busy, refusing the second question makes the first one’s `onConfirm` return `false`, and the first dialog stays.',
       items: [],
       live: { component: DialogCalls, source: dialogCallsSource },
     },
     {
       title: 'In place',
       description:
-        '`v-model:show`, `@confirm` and `@cancel`, for a dialog the page keeps. A promise from `@confirm` spins the button and holds the dialog until it resolves, then closes it; a rejected one keeps it open for another try, as `CPopconfirm` and `useDialog` do. `loading` is for an action that runs elsewhere.',
+        '`v-model:show`, `@confirm` and `@cancel`, for a dialog the page keeps. A promise from `@confirm` spins the button and holds the dialog until it resolves, then closes it; a rejected one keeps it open for another try, and a `false` from `@confirm` keeps it open with nothing reported, as `CPopconfirm` and `useDialog` do. `loading` is for an action that runs elsewhere.',
       items: [],
       live: { component: DialogInPlace, source: dialogInPlaceSource },
     },
