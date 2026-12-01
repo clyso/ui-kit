@@ -420,6 +420,9 @@
 
   /* Only the body scrolls in a dialog taller than the window. */
   .c-modal__body {
+    /* Bold here, a `b` or the kit's CText, in the body's own strong colour. */
+    --text-strong-fg: var(--modal-strong-fg);
+
     flex: 1 1 auto;
     min-height: 0;
     padding: 20px var(--modal-pad) 0;

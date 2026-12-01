@@ -13,8 +13,19 @@
     title="Pause replication?"
   >
     <CText tag="p">
-      New files keep arriving in <b>Production</b> but are not copied to
-      <b>Backup</b> until you resume. Backup falls further behind while paused.
+      New files keep arriving in
+      <CText
+        tone="strong"
+        strong
+        >Production</CText
+      >
+      but are not copied to
+      <CText
+        tone="strong"
+        strong
+        >Backup</CText
+      >
+      until you resume. Backup falls further behind while paused.
     </CText>
     <template #footer>
       <CButton @click="show = false">Cancel</CButton>

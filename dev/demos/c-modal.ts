@@ -51,7 +51,7 @@ export const cModalDemo: ComponentDemo = {
     {
       title: 'Wider, a title of its own, no close button',
       description:
-        '`width` (px or any CSS length) for a body that needs room, such as two columns of facts. The `#title` slot takes markup: a name in bold, a tag. `:closable="false"` with `persistent` for a step the user cannot skip, as signing in again: only the footer’s button closes it.',
+        '`width` (px or any CSS length) for a body that needs room, such as two columns of facts. The `#title` slot takes markup: a tag after the words. `:closable="false"` with `persistent` for a step the user cannot skip, as signing in again: only the footer’s button closes it.',
       items: [],
       live: { component: ModalCustom, source: modalCustomSource },
     },

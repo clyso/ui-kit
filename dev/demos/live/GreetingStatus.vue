@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CButton, CGreetingBanner } from '../../../src';
+  import { CButton, CGreetingBanner, CText } from '../../../src';
 </script>
 
 <template>
@@ -9,7 +9,12 @@
     color="blue"
     :level="1"
   >
-    <b>2 migrations</b> in flight;
+    <CText
+      size="lg"
+      strong
+      >2 migrations</CText
+    >
+    in flight;
     <CButton
       variant="link"
       color="primary"

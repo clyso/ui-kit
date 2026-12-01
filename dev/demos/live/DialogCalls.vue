@@ -23,7 +23,7 @@
       description: () =>
         h('p', [
           'Objects in ',
-          h('b', 'Invoices'),
+          h(CText, { tone: 'strong', strong: true }, () => 'Invoices'),
           ' stop moving to the cold tier. Those already moved stay there.',
         ]),
       confirmText: 'Delete rule',

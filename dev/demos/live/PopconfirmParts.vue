@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CPopconfirm, CSwitch, useToast } from '../../../src';
+  import { CButton, CPopconfirm, CSwitch, CText, useToast } from '../../../src';
 
   const toast = useToast();
   // Off: the delete runs at once, with no question.
@@ -22,7 +22,8 @@
       @confirm="toast.success('Tag removed')"
     >
       <template #description>
-        <b>14 buckets</b> carry it; their cost reports lose the team.
+        <CText strong>14 buckets</CText> carry it; their cost reports lose the
+        team.
       </template>
       <CButton
         variant="soft"

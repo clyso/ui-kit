@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { h } from 'vue';
-  import { CButton, useToast } from '../../../src';
+  import { CButton, CText, useToast } from '../../../src';
 
   const toast = useToast();
 
@@ -17,7 +17,7 @@
       title: 'Couldn’t reach the endpoint',
       description: () =>
         h('span', [
-          h('b', 'rgw.frankfurt.example.io'),
+          h(CText, { strong: true }, () => 'rgw.frankfurt.example.io'),
           ' timed out after 30 s. Check TLS and the firewall.',
         ]),
       actions: [{ label: 'Ignore' }, { label: 'Retry', onClick: failed }],

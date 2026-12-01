@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CButton, CResult } from '../../../src';
+  import { CButton, CResult, CText } from '../../../src';
 </script>
 
 <template>
@@ -17,8 +17,18 @@
       >
       is read-only
     </template>
-    The bucket passed its quota of <b>1,000 GB</b>; writes start again when
-    <b>Anna Berg</b> raises it or old versions expire.
+    The bucket passed its quota of
+    <CText
+      tone="strong"
+      strong
+      >1,000 GB</CText
+    >; writes start again when
+    <CText
+      tone="strong"
+      strong
+      >Anna Berg</CText
+    >
+    raises it or old versions expire.
     <template #actions>
       <CButton variant="solid">Raise the quota</CButton>
       <CButton variant="link">See the lifecycle rules</CButton>

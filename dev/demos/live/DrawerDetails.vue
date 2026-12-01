@@ -7,6 +7,7 @@
     CDescriptionList,
     CDrawer,
     CTag,
+    CText,
     type TableColumn,
   } from '../../../src';
   import { BUCKETS, STATUS_TAGS, formatSize, type Bucket } from '../table-data';
@@ -39,7 +40,11 @@
       @row-click="show"
     >
       <template #cell-name="{ row }">
-        <b>{{ row.name }}</b>
+        <CText
+          tone="strong"
+          strong
+          >{{ row.name }}</CText
+        >
       </template>
       <template #cell-status="{ row }">
         <CTag

@@ -23,7 +23,12 @@
         847 TiB
       </CText>
       <template #content>
-        <strong>931,322,574,966,784</strong> bytes, at 14:02 UTC
+        <CText
+          size="sm"
+          strong
+          >931,322,574,966,784</CText
+        >
+        bytes, at 14:02 UTC
       </template>
     </CTooltip>
   </div>

@@ -259,6 +259,8 @@
 
   .c-result .c-result__description {
     --text-fg: var(--result-text-fg);
+    /* Bold here, a `b` or the kit's CText, in the result's strong colour. */
+    --text-strong-fg: var(--result-strong-fg);
 
     max-width: 48ch;
     margin: var(--_text-gap) 0 0;

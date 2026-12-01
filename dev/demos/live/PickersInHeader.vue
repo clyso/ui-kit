@@ -14,8 +14,8 @@
 <template>
   <div class="pickers-in-header">
     <CText class="pickers-in-header__now"
-      >The page is <b>{{ theme }}</b
-      >, <b>{{ density }}</b
+      >The page is <CText strong>{{ theme }}</CText
+      >, <CText strong>{{ density }}</CText
       >.</CText
     >
     <span class="pickers-in-header__end">

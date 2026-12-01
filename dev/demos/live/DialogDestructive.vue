@@ -68,9 +68,13 @@
       @confirm="remove"
     >
       <CText tag="p">
-        This bucket holds <b>2.4 TB across 18,402 objects</b>. Deletion is
-        immediate and removes all replicas across 3 clusters. This cannot be
-        undone.
+        This bucket holds
+        <CText
+          tone="strong"
+          strong
+          >2.4 TB across 18,402 objects</CText
+        >. Deletion is immediate and removes all replicas across 3 clusters.
+        This cannot be undone.
       </CText>
       <CDescriptionList size="sm">
         <CDescriptionItem

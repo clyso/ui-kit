@@ -5,6 +5,7 @@
     CButton,
     CDataTable,
     CTag,
+    CText,
     type TableColumn,
   } from '../../../src';
   import { BUCKETS, STATUS_TAGS, formatSize, type Bucket } from '../table-data';
@@ -114,7 +115,11 @@
       checkable
     >
       <template #cell-name="{ row }">
-        <b>{{ row.name }}</b>
+        <CText
+          tone="strong"
+          strong
+          >{{ row.name }}</CText
+        >
       </template>
       <template #cell-status="{ row }">
         <CTag

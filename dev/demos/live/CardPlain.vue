@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CCard, CTag } from '../../../src';
+  import { CCard, CTag, CText } from '../../../src';
 </script>
 
 <template>
@@ -16,8 +16,8 @@
         >
       </template>
       <template #description>
-        Copies every bucket to <b>Backup</b> in Stockholm, eight workers at a
-        time.
+        Copies every bucket to <CText strong>Backup</CText> in Stockholm, eight
+        workers at a time.
       </template>
     </CCard>
 

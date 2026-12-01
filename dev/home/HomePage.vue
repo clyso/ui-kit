@@ -3,6 +3,7 @@
   import {
     CButton,
     CKbd,
+    CText,
     CThemePicker,
     DENSITIES,
     THEMES,
@@ -248,7 +249,13 @@
         :key="fact.label"
         class="landing__fact"
       >
-        <b>{{ shown[index] }}</b> {{ fact.label }}
+        <CText
+          class="landing__count"
+          tone="strong"
+          strong
+          >{{ shown[index] }}</CText
+        >
+        {{ fact.label }}
       </span>
       <span class="landing__fact landing__version">v{{ VERSION }}</span>
     </footer>
@@ -634,12 +641,10 @@
     color: var(--ink-soft);
   }
 
-  .landing__fact b {
+  .landing__fact .landing__count {
     font-family: var(--font-display);
     font-size: var(--fs-h4);
-    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--ink);
   }
 
   .landing__version {

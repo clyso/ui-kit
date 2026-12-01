@@ -44,8 +44,13 @@
       @confirm="remove"
     >
       <CText tag="p">
-        All 1,204 files in <b>Photos</b> are deleted, with every version of
-        them. This cannot be undone.
+        All 1,204 files in
+        <CText
+          tone="strong"
+          strong
+          >Photos</CText
+        >
+        are deleted, with every version of them. This cannot be undone.
       </CText>
     </CDialog>
   </div>

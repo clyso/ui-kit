@@ -35,7 +35,7 @@
       >Switch cluster</CButton
     >
     <CText>
-      You are in <b>{{ name }}</b
+      You are in <CText strong>{{ name }}</CText
       >.
     </CText>
   </div>

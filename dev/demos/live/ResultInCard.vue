@@ -5,6 +5,7 @@
     CCard,
     CDataTable,
     CResult,
+    CText,
     type TableColumn,
   } from '../../../src';
   import { BUCKETS, type Bucket } from '../table-data';
@@ -33,7 +34,18 @@
         icon="filter"
         title="No buckets match these filters"
       >
-        Region is <b>Stockholm</b> and the search is <b>“photos”</b>.
+        Region is
+        <CText
+          tone="strong"
+          strong
+          >Stockholm</CText
+        >
+        and the search is
+        <CText
+          tone="strong"
+          strong
+          >“photos”</CText
+        >.
         <template #actions>
           <CButton
             size="sm"

@@ -1,5 +1,11 @@
 <script setup lang="ts">
-  import { CDataTable, CHelpTip, CTag, type TableColumn } from '../../../src';
+  import {
+    CDataTable,
+    CHelpTip,
+    CTag,
+    CText,
+    type TableColumn,
+  } from '../../../src';
   import { BUCKETS, STATUS_TAGS, type Bucket } from '../table-data';
 
   const columns: TableColumn<Bucket>[] = [
@@ -26,7 +32,11 @@
     aria-label="Buckets"
   >
     <template #cell-name="{ row }">
-      <b>{{ row.name }}</b>
+      <CText
+        tone="strong"
+        strong
+        >{{ row.name }}</CText
+      >
     </template>
 
     <template #cell-status="{ row }">

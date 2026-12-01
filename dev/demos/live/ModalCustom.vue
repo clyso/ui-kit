@@ -31,7 +31,7 @@
     :width="640"
   >
     <template #title>
-      Apply <b>photos-frankfurt</b> policy
+      Apply photos-frankfurt policy
       <CTag
         color="warning"
         dot

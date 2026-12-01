@@ -1412,6 +1412,9 @@
   }
 
   .c-data-table__cell {
+    /* Bold in a cell, a `b` or the kit's CText, in the table's colour. */
+    --text-strong-fg: var(--table-strong-fg);
+
     padding: var(--d-cell-py) var(--d-cell-px);
     vertical-align: middle;
     border-top: var(--bw-hair) solid var(--table-line);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { CAlert } from '../../../src';
+  import { CAlert, CText } from '../../../src';
 </script>
 
 <template>
@@ -30,14 +30,16 @@
       color="success"
       title="Migration complete"
     >
-      <b>Photos</b> moved to Stockholm in 14 minutes: 412 GB, no errors.
+      <CText strong>Photos</CText> moved to Stockholm in 14 minutes: 412 GB, no
+      errors.
     </CAlert>
 
     <CAlert
       color="warning"
       title="Disk space is running low"
     >
-      <b>Production</b> is 86% full and will fill up in about 9 days.
+      <CText strong>Production</CText> is 86% full and will fill up in about 9
+      days.
     </CAlert>
 
     <CAlert

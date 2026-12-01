@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { CButton, CLogViewer, CResult } from '../../../src';
+  import { CButton, CLogViewer, CResult, CText } from '../../../src';
   import { logLines } from '../log-data';
 
   const lines = logLines(30);
@@ -21,7 +21,11 @@
         :title="lines.length ? 'No lines match' : 'No lines yet'"
       >
         Nothing in the last {{ lines.length }} lines mentions
-        <b>“{{ search }}”</b>.
+        <CText
+          tone="strong"
+          strong
+          >“{{ search }}”</CText
+        >.
         <template #actions>
           <CButton
             size="sm"

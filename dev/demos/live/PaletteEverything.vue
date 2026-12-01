@@ -70,7 +70,7 @@
       >Search everything</CButton
     >
     <CText v-if="opened">
-      Opened <b>{{ opened }}</b>
+      Opened <CText strong>{{ opened }}</CText>
     </CText>
   </div>
 

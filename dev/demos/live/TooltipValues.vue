@@ -12,7 +12,7 @@
   >
     Photos holds
     <CTooltip content="931,322,574,966,784 bytes">
-      <b>847 TiB</b>
+      <CText strong>847 TiB</CText>
     </CTooltip>
     and was last backed up
     <CTime :value="backedUp" />
