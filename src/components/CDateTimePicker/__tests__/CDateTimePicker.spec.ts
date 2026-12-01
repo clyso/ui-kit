@@ -1,6 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick } from 'vue';
+import { toDate } from '../../../helpers/time';
 import CDateTimePicker from '../CDateTimePicker.vue';
 
 let wrapper: VueWrapper | undefined;
@@ -211,7 +212,7 @@ describe('CDateTimePicker', () => {
     button('Confirm').click();
     await flushPromises();
 
-    expect(model()).toMatch(/^\d{4}-\d{2}-\d{2}T09:00$/);
+    expect(model()).toMatch(/^\d{4}-\d{2}-\d{2}T09:00Z$/);
     expect(input().element.value).toMatch(/ 09:00$/);
   });
 
@@ -223,7 +224,7 @@ describe('CDateTimePicker', () => {
     button('Now').click();
     await flushPromises();
 
-    expect(model()).toBe('2026-11-11T08:15');
+    expect(model()).toBe('2026-11-11T08:15Z');
   });
 
   it('clears from the field only when clearable', async () => {
@@ -259,7 +260,7 @@ describe('CDateTimePicker', () => {
     await input().setValue('2026-09-20 18:00');
     await input().trigger('keydown', { key: 'Enter' });
 
-    expect(model()).toBe('2026-09-20T18:00');
+    expect(model()).toBe('2026-09-20T18:00Z');
 
     wrapper!.unmount();
     mountPicker({ type: 'time', min: '9:00' });
@@ -442,7 +443,7 @@ describe('CDateTimePicker', () => {
       button('Confirm').click();
       await flushPromises();
 
-      expect(range()).toEqual(['2026-09-08T14:00', '2026-09-15T23:59']);
+      expect(range()).toEqual(['2026-09-08T14:00Z', '2026-09-15T23:59Z']);
     });
 
     it('starts a new range on a press inside a whole one', async () => {
@@ -701,7 +702,7 @@ describe('CDateTimePicker', () => {
     await input().trigger('keydown', { key: 'Enter' });
     await flushPromises();
 
-    expect(model()).toBe('2026-09-20T11:00');
+    expect(model()).toBe('2026-09-20T11:00Z');
   });
 
   it('keeps a typed end when the start is pressed before it', async () => {
@@ -743,7 +744,7 @@ describe('CDateTimePicker', () => {
     );
     await flushPromises();
 
-    expect(model()).toEqual(['2026-09-01T10:00', '2026-09-05T20:00']);
+    expect(model()).toEqual(['2026-09-01T10:00Z', '2026-09-05T20:00Z']);
   });
 });
 
@@ -777,5 +778,136 @@ describe('CDateTimePicker readonly and attributes', () => {
       field.element,
     );
     expect(wrapper.get('.c-dtp').classes()).toContain('wide');
+  });
+});
+
+describe('CDateTimePicker in UTC', () => {
+  const range = () =>
+    (wrapper!.props() as Record<string, unknown>).modelValue as
+      [string, string] | null;
+  // 24 September 2026, 14:00 UTC.
+  const AT = Date.UTC(2026, 8, 24, 14, 0);
+
+  it('writes a date with a time with Z, read as that UTC moment', async () => {
+    mountPicker({ type: 'datetime' });
+    await input().setValue('2026-09-24 14:00');
+    await input().trigger('keydown', { key: 'Enter' });
+
+    expect(model()).toBe('2026-09-24T14:00Z');
+    expect(Date.parse(model()!)).toBe(AT);
+    expect(new Date(model()!).toISOString()).toBe('2026-09-24T14:00:00.000Z');
+    // What `CTime` reads a value with.
+    expect(toDate(model()!)?.getTime()).toBe(AT);
+  });
+
+  it('writes both ends of a range with times with Z', async () => {
+    mountPicker({ type: 'datetimerange' });
+
+    const [start, end] = wrapper!.findAll<HTMLInputElement>('input');
+
+    await start!.setValue('2026-09-08 14:00');
+    await end!.setValue('2026-09-15 16:30');
+    await end!.trigger('keydown', { key: 'Enter' });
+
+    expect(range()).toEqual(['2026-09-08T14:00Z', '2026-09-15T16:30Z']);
+    expect(range()!.map((each) => Date.parse(each))).toEqual([
+      Date.UTC(2026, 8, 8, 14, 0),
+      Date.UTC(2026, 8, 15, 16, 30),
+    ]);
+  });
+
+  it('reads a value with Z', async () => {
+    mountPicker({ type: 'datetime', modelValue: '2026-09-24T14:00Z' });
+
+    expect(input().element.value).toBe('2026-09-24 14:00');
+
+    await input().trigger('click');
+
+    expect(button(/September 24, 2026/).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(button('14:00').getAttribute('aria-pressed')).toBe('true');
+
+    wrapper!.unmount();
+    mountPicker({ type: 'datetime', modelValue: '2026-09-24T14:00:00.000Z' });
+
+    expect(input().element.value).toBe('2026-09-24 14:00');
+  });
+
+  it('reads a value without Z as UTC and writes it back with Z', async () => {
+    mountPicker({ type: 'datetime', modelValue: '2026-09-24T14:00' });
+
+    expect(input().element.value).toBe('2026-09-24 14:00');
+
+    await input().trigger('click');
+    button('Confirm').click();
+    await flushPromises();
+
+    expect(model()).toBe('2026-09-24T14:00Z');
+    expect(Date.parse(model()!)).toBe(AT);
+  });
+
+  it('reads range ends with or without Z', async () => {
+    mountPicker({
+      type: 'datetimerange',
+      modelValue: ['2026-09-08T14:00Z', '2026-09-15T16:30'],
+    });
+
+    const [start, end] = wrapper!.findAll<HTMLInputElement>('input');
+
+    expect(start!.element.value).toBe('2026-09-08 14:00');
+    expect(end!.element.value).toBe('2026-09-15 16:30');
+
+    await start!.trigger('click');
+    button('Confirm').click();
+    await flushPromises();
+
+    expect(range()).toEqual(['2026-09-08T14:00Z', '2026-09-15T16:30Z']);
+  });
+
+  it('reads min and max with Z', async () => {
+    mountPicker({
+      type: 'datetime',
+      min: '2026-09-24T14:00Z',
+      max: '2026-09-24T18:00Z',
+    });
+    await input().setValue('2026-09-24 13:30');
+    await input().trigger('keydown', { key: 'Enter' });
+
+    expect(model()).toBeNull();
+    expect(input().attributes('aria-invalid')).toBe('true');
+
+    await input().setValue('2026-09-24 18:30');
+    await input().trigger('keydown', { key: 'Enter' });
+
+    expect(model()).toBeNull();
+
+    await input().setValue('2026-09-24 14:00');
+    await input().trigger('keydown', { key: 'Enter' });
+
+    expect(model()).toBe('2026-09-24T14:00Z');
+  });
+
+  it('keeps a day and a time of day without a zone', async () => {
+    mountPicker();
+    await input().setValue('2026-09-24');
+    await input().trigger('keydown', { key: 'Enter' });
+
+    expect(model()).toBe('2026-09-24');
+
+    wrapper!.unmount();
+    mountPicker({ type: 'time' });
+    await input().setValue('14:00');
+    await input().trigger('keydown', { key: 'Enter' });
+
+    expect(model()).toBe('14:00');
+  });
+
+  it('writes no zone with utc off', async () => {
+    mountPicker({ type: 'datetime', utc: false });
+    await input().setValue('2026-09-24 14:00');
+    await input().trigger('keydown', { key: 'Enter' });
+
+    expect(model()).toBe('2026-09-24T14:00');
   });
 });

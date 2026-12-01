@@ -46,7 +46,8 @@
     defineProps<{
       /**
        * A day (`2026-09-24`), a time of day (`14:00`), both
-       * (`2026-09-24T14:00`), or a range of days, with or without times.
+       * (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or
+       * without times.
        */
       type?: DateTimeType;
 
@@ -95,7 +96,12 @@
       /** The day a week starts on: 0 Sunday, 1 Monday. */
       firstDayOfWeek?: number;
 
-      /** Today and Now are taken in UTC, as the times are; off, in the browser's zone. */
+      /**
+       * Times are UTC: Today and Now are taken in UTC, and a date with a
+       * time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and
+       * `CTime` take it. One given without `Z` is read as UTC too. Off, all
+       * is in the browser's zone and the value has no zone.
+       */
       utc?: boolean;
 
       /** The language of the month and day names and of `format="locale"`; left out, the browser's. */
@@ -165,8 +171,10 @@
 
   /**
    * The value as ISO text, or `null`: `2026-09-24`, `14:00` or
-   * `2026-09-24T14:00`; for a range, `[start, end]` in the same forms. In
-   * UTC unless `utc` is off; no time zone is added.
+   * `2026-09-24T14:00Z`; for a range, `[start, end]` in the same forms. In
+   * UTC unless `utc` is off: a date with a time then ends in `Z`, and is
+   * taken with or without it. With `utc` off it is the browser's time,
+   * with no zone: `2026-09-24T14:00`.
    */
   const model = defineModel<string | DateTimeRange | null>({ default: null });
 
@@ -285,6 +293,28 @@
 
   // ── Values and text ──
 
+  // With `utc`, a date with a time ends in `Z` in the model. The picker
+  // works without it: `Z` is added as a value goes out and dropped as one
+  // comes in, given or not.
+  const zoned = computed(() => props.utc && base.value === 'datetime');
+
+  const unzoned = (time: string) =>
+    zoned.value ? time.replace(/Z$/i, '') : time;
+
+  function toModel(
+    value: string | DateTimeRange | null,
+  ): string | DateTimeRange | null {
+    const zone = (each: string) => (zoned.value ? `${each}Z` : each);
+
+    if (value === null) {
+      return null;
+    }
+
+    return Array.isArray(value)
+      ? [zone(value[0]), zone(value[1])]
+      : zone(value);
+  }
+
   // The model's ISO text, and a min or a max, as a day and a time.
   function isoParts(value: string | null): {
     day: string | null;
@@ -304,7 +334,7 @@
       return { day: time ? null : parseDay(day), time: null };
     }
 
-    return { day: parseDay(day), time: parseTime(time) };
+    return { day: parseDay(day), time: parseTime(unzoned(time)) };
   }
 
   const ISO = {
@@ -399,7 +429,7 @@
       return parsedDay;
     }
 
-    return `${parsedDay}T${parseTime(time) ?? (end ? '23:59' : '00:00')}`;
+    return `${parsedDay}T${parseTime(unzoned(time)) ?? (end ? '23:59' : '00:00')}`;
   }
 
   const minValue = computed(() => bound(props.min, false));
@@ -499,7 +529,7 @@
     const value = parse(typed.value);
 
     if (value && isAllowed(value)) {
-      model.value = value;
+      model.value = toModel(value);
       typed.value = display(value);
       typedWrong.value = false;
     } else {
@@ -543,7 +573,7 @@
     const end = parseHalf(typedEnd.value, true);
 
     if (start && end && start <= end && isAllowed(start) && isAllowed(end)) {
-      model.value = [start, end];
+      model.value = toModel([start, end]);
       showModel();
     } else {
       typedWrong.value = true;
@@ -897,7 +927,7 @@
   );
 
   function settle(value: string | DateTimeRange | null): void {
-    model.value = value;
+    model.value = toModel(value);
     showModel();
     close(true);
   }

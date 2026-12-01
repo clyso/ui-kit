@@ -25,7 +25,7 @@
       <CDateTimePicker
         v-model="model.start"
         type="datetime"
-        :min="`${today}T00:00`"
+        :min="`${today}T00:00Z`"
         :disabled-date="
           (day: string) => [0, 6].includes(new Date(day).getUTCDay())
         "

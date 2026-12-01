@@ -8,7 +8,7 @@ const BOX = 'display: block; width: 220px';
 export const cDateTimePickerDemo: ComponentDemo = {
   name: 'CDateTimePicker',
   summary:
-    'A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00`, `[start, end]`; `type` picks which. A value can always be typed; the panel under the field only speeds that up. The month and the year in the panel’s head open a page of twelve. Arrows move by a day, [[pageup]] and [[pagedown]] by a month (with [[shift]] a year), [[home]] and [[end]] to the week’s ends, [[esc]] closes and gives the value back. [[down]] in the field opens the panel with the keyboard in it.',
+    'A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00Z`, `[start, end]`; `type` picks which. A value can always be typed; the panel under the field only speeds that up. The month and the year in the panel’s head open a page of twelve. Arrows move by a day, [[pageup]] and [[pagedown]] by a month (with [[shift]] a year), [[home]] and [[end]] to the week’s ends, [[esc]] closes and gives the value back. [[down]] in the field opens the panel with the keyboard in it.',
   component: CDateTimePicker,
   playgroundStyle: 'width: 240px',
   playgroundProps: { modelValue: '2026-09-24', ariaLabel: 'Date' },
@@ -16,7 +16,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
     {
       title: 'Three modes',
       description:
-        '`type`: `date` is set by one press on a day; `time` by one on a time; `datetime` takes both and waits for Confirm. `clearable` adds a × that empties the field while it has a value. Times are UTC; with `utc` off, Today and Now are taken in the browser’s zone.',
+        '`type`: `date` is set by one press on a day; `time` by one on a time; `datetime` takes both and waits for Confirm. `clearable` adds a × that empties the field while it has a value. Times are UTC, and a date with a time ends in `Z` (`2026-09-24T14:00Z`), as `new Date()` and `CTime` read it; one given without `Z` is read as UTC too. With `utc` off, Today and Now are taken in the browser’s zone and the value has no zone.',
       alignTop: true,
       items: [
         {
@@ -36,7 +36,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
         {
           props: {
             type: 'datetime',
-            modelValue: '2026-09-24T14:00',
+            modelValue: '2026-09-24T14:00Z',
             ariaLabel: 'Date and time',
           },
           label: 'datetime',
@@ -85,7 +85,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
         {
           props: {
             type: 'datetime',
-            modelValue: '2026-09-24T14:00',
+            modelValue: '2026-09-24T14:00Z',
             format: 'MMM D, YYYY h:mm A',
             locale: 'en-US',
             ariaLabel: 'Date and time',
@@ -185,7 +185,7 @@ export const cDateTimePickerDemo: ComponentDemo = {
         {
           props: {
             type: 'datetimerange',
-            modelValue: ['2026-09-08T14:00', '2026-09-15T16:30'],
+            modelValue: ['2026-09-08T14:00Z', '2026-09-15T16:30Z'],
             clearable: true,
             ariaLabel: 'Period',
           },
