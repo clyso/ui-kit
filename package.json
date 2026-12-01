@@ -6,6 +6,9 @@
   "description": "CLYSO Vue 3 Component Library. Implements the CLYSO Design System. Uses TypeScript.",
   "author": "CLYSO GmbH",
   "homepage": "https://clyso.github.io/ui-kit/",
+  "bugs": {
+    "url": "https://github.com/clyso/ui-kit/issues"
+  },
   "keywords": [
     "vue",
     "vue3",
