@@ -15,9 +15,6 @@ export const DENSITIES = ['compact', 'cozy', 'comfortable'] as const;
 
 export type Density = (typeof DENSITIES)[number];
 
-/** Status colour role. Drives `--<tone>`, `--<tone>-ink`, `--<tone>-tint`. */
-export type Tone = 'info' | 'success' | 'warning' | 'error';
-
 /** Content type of the surface. Set as `data-surface` on `<body>`. */
 export type Surface = 'product' | 'prose';
 
