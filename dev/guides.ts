@@ -68,8 +68,8 @@ function slugOf(path: string): string {
 // `[Icons](icons.md)` between guides becomes a playground route.
 function toRoutes(html: string): string {
   return html.replace(
-    /href="([a-z-]+)\.md"/g,
-    (_, slug: string) => `href="${href(`guide/${slug}`)}"`,
+    /href="([a-z-]+)\.md(#[^"]*)?"/g,
+    (_, slug: string, hash = '') => `href="${href(`guide/${slug}`)}${hash}"`,
   );
 }
 

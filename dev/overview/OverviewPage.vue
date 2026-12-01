@@ -10,6 +10,7 @@
     CText,
     CTooltip,
   } from '../../src';
+  import { href } from '../base';
   import { displayName } from '../names';
   import { DEMOS, MENU, PROGRESS } from '../registry';
   import OverviewArt from './OverviewArt.vue';
@@ -122,7 +123,7 @@
               <a
                 v-if="item.hasDemo"
                 class="ov__card"
-                :href="`/${item.name}`"
+                :href="href(item.name)"
               >
                 <CCard
                   variant="strip"
