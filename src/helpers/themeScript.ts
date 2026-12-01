@@ -40,13 +40,18 @@ export function themeScript(): string {
   });
 
   // Kept as text: it runs before any module. A stored value is read as
-  // LocalStorageHelper reads it, JSON included.
+  // LocalStorageHelper reads it: JSON, or plain text written before.
   return `(function () {
   var c = ${constants};
   function read(key) {
     try {
       var item = localStorage.getItem(key);
-      return item && /[[{].*[}\\]]/.test(item) ? JSON.parse(item) : item;
+      if (item === null) return null;
+      try {
+        return JSON.parse(item);
+      } catch (e) {
+        return item;
+      }
     } catch (e) {
       return null;
     }

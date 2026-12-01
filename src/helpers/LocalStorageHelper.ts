@@ -1,12 +1,15 @@
 /**
- * Ported from v1. The difference: every access is guarded.
+ * `localStorage` that keeps a value's type and never throws: what was set is
+ * what `get` returns — a string stays a string (`'007'`, `'true'`), a number
+ * or a boolean comes back as one, an object or an array as itself.
  *
- * The library reads storage at module-evaluation time (see `useTheme`), and
- * `localStorage` is not always there — it throws in Safari private mode, and it
- * does not exist during server-side rendering. v1 could assume a browser
- * because it only ran inside an app shell; a library cannot.
+ * Every value is stored as JSON. Plain text written before (by v1, or by
+ * hand) reads back as that text, unless it is itself JSON: `true`, `42`. Storage that is not there (a server,
+ * Safari's private mode, a sandboxed frame) or is full is skipped: `get`
+ * returns `null`, `set` and `remove` do nothing.
  */
 export default abstract class LocalStorageHelper {
+  /** The stored value, or `null` when there is none or storage is out of reach. */
   static get<T>(itemName: string): T | null {
     if (typeof window === 'undefined') {
       return null;
@@ -14,43 +17,43 @@ export default abstract class LocalStorageHelper {
 
     try {
       const item = window.localStorage.getItem(itemName);
-      const numPattern = /^\d+$/;
-      const jsonPattern = /[[{].*[}\]]/;
 
-      if (!item) {
+      if (item === null) {
         return null;
       }
 
-      if (jsonPattern.test(item)) {
-        return JSON.parse(item);
+      try {
+        return JSON.parse(item) as T;
+      } catch {
+        // Written as plain text: the text itself.
+        return item as T;
       }
-
-      if (numPattern.test(item)) {
-        return parseFloat(item) as T;
-      }
-
-      return item as T;
     } catch {
       return null;
     }
   }
 
+  /** Stores the value as JSON; `undefined` (or a function) removes it. */
   static set<T>(itemName: string, item: T): void {
     if (typeof window === 'undefined') {
       return;
     }
 
     try {
-      const stringifiedValue =
-        typeof item === 'string' ? item : JSON.stringify(item);
+      const text = JSON.stringify(item) as string | undefined;
 
-      window.localStorage.setItem(itemName, stringifiedValue);
+      if (text === undefined) {
+        window.localStorage.removeItem(itemName);
+      } else {
+        window.localStorage.setItem(itemName, text);
+      }
     } catch {
       // Storage full or blocked. Losing a persisted preference is not worth
       // breaking the app over.
     }
   }
 
+  /** Removes the value. */
   static remove(itemName: string): void {
     if (typeof window === 'undefined') {
       return;

@@ -63,6 +63,18 @@ describe('themeScript', () => {
     setDensity('cozy');
   });
 
+  it('takes a choice stored as plain text, as v1 stored it', () => {
+    system({ contrast: false, dark: false });
+    localStorage.setItem('clyso-lib-theme', 'hc');
+    localStorage.setItem('clyso-lib-density', 'comfortable');
+    run();
+
+    expect(root.dataset.theme).toBe('hc');
+    expect(root.dataset.density).toBe('comfortable');
+
+    localStorage.clear();
+  });
+
   it('ignores a stored value it does not know', () => {
     system({ contrast: false, dark: true });
     localStorage.setItem('clyso-lib-theme', 'sepia');
