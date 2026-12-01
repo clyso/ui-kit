@@ -1,4 +1,8 @@
-<script setup lang="ts" generic="T extends Key | Key[] | null">
+<script
+  setup
+  lang="ts"
+  generic="T extends Key | Key[] | null, K extends Key, D = unknown"
+>
   import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { useFieldControl } from '../../composables/useField';
@@ -24,7 +28,7 @@
   const props = withDefaults(
     defineProps<{
       /** The nodes to pick from, as a `CTree` takes them. */
-      data: TreeNode[];
+      data: TreeNode<K, D>[];
 
       /** Shown while nothing is picked: what picking means, such as "Any bucket". */
       placeholder?: string;
@@ -72,7 +76,7 @@
        * `onLoad`: for a node with `isLeaf: false` and no `children`. They
        * are kept while the select lives, so reopening asks no more.
        */
-      onLoad?: (node: TreeNode) => Promise<TreeNode[] | void>;
+      onLoad?: (node: TreeNode<K, D>) => Promise<TreeNode<K, D>[] | void>;
 
       /**
        * With `multiple`, the most tokens shown; the rest is a count whose
@@ -179,7 +183,7 @@
     /** The count of tokens `maxTagCount` hides. */
     more?: (props: { count: number }) => unknown;
     /** The row's end with markup: a count, a status. */
-    suffix?: (props: { node: TreeNode }) => unknown;
+    suffix?: (props: { node: TreeNode<K, D> }) => unknown;
   }>();
 
   const {
@@ -285,7 +289,7 @@
       return Promise.resolve(known);
     }
 
-    return props.onLoad!(node).then((children) => {
+    return props.onLoad!(node as TreeNode<K, D>).then((children) => {
       const list = Array.isArray(children) ? children : [];
 
       // Kept once the tree has taken them: given back in its data at once,
@@ -1395,7 +1399,7 @@
         >
           <slot
             name="suffix"
-            :node="node"
+            :node="node as TreeNode<K, D>"
           />
         </template>
       </CTree>
