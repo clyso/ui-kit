@@ -56,8 +56,17 @@ jobs:
   # console, nothing wider than the window, no example drawn empty; axe in
   # each theme; the overlays' focus, Escape and position. Pages and overlays
   # in Chrome, Firefox and Safari's engine.
+  #
+  # In Playwright's own image, the version package.json pins: the three
+  # browsers and their system libraries are in it already (installing them on
+  # the runner took over 20 minutes). Its tag moves with `@playwright/test`,
+  # by hand: Dependabot does not update it. Not as root, as Playwright's docs
+  # ask: Firefox does not start as root with another user's home.
   e2e:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -71,9 +80,6 @@ jobs:
 
       - name: Build the playground
         run: yarn build:playground
-
-      - name: Install the browsers
-        run: yarn playwright install --with-deps chromium firefox webkit
 
       - name: Pages in a browser
         run: yarn test:e2e
