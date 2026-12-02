@@ -1,0 +1,202 @@
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, nextTick, onMounted } from 'vue';
+import CModal from '../CModal.vue';
+
+enableAutoUnmount(afterEach);
+
+// jsdom has the element but not its modal behaviour.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal(
+    this: HTMLDialogElement,
+  ) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.removeAttribute('open');
+  };
+});
+
+function dialog(): HTMLDialogElement | null {
+  return document.body.querySelector('dialog');
+}
+
+async function opened(props: Record<string, unknown> = {}, slots = {}) {
+  const wrapper = mount(CModal, {
+    props: { show: true, title: 'Pause replication?', ...props },
+    slots,
+    attachTo: document.body,
+  });
+
+  await nextTick();
+  await nextTick();
+
+  return wrapper;
+}
+
+describe('CModal', () => {
+  it('opens as a modal dialog named by its title', async () => {
+    await opened({ description: 'Backup falls behind.' });
+    const element = dialog();
+
+    expect(element?.hasAttribute('open')).toBe(true);
+    expect(element?.getAttribute('role')).toBeNull();
+    expect(
+      document.getElementById(element?.getAttribute('aria-labelledby') ?? '')
+        ?.textContent,
+    ).toContain('Pause replication?');
+    expect(
+      document.getElementById(element?.getAttribute('aria-describedby') ?? '')
+        ?.textContent,
+    ).toContain('Backup falls behind.');
+  });
+
+  it('is not drawn while closed', () => {
+    mount(CModal, { props: { show: false }, attachTo: document.body });
+
+    expect(dialog()).toBeNull();
+  });
+
+  it.each([
+    [
+      'Esc',
+      () => dialog()?.dispatchEvent(new Event('cancel', { cancelable: true })),
+    ],
+    [
+      'a click outside',
+      () => {
+        dialog()?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        dialog()?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      },
+    ],
+    [
+      'the close button',
+      () =>
+        (document.body.querySelector('.c-modal__close') as HTMLElement).click(),
+    ],
+  ])('closes on %s', async (_, act) => {
+    const wrapper = await opened();
+
+    act();
+
+    expect(wrapper.emitted('update:show')).toEqual([[false]]);
+  });
+
+  it('draws its body only once the dialog is open, so it can measure itself', async () => {
+    const openOnMount: boolean[] = [];
+    const Measures = defineComponent({
+      setup() {
+        let element: HTMLElement | null = null;
+
+        onMounted(() =>
+          openOnMount.push(!!element?.closest('dialog')?.hasAttribute('open')),
+        );
+
+        return () => h('p', { ref: (e) => (element = e as HTMLElement) });
+      },
+    });
+
+    const wrapper = await opened(
+      { show: false },
+      { default: () => h(Measures) },
+    );
+
+    await wrapper.setProps({ show: true });
+    await nextTick();
+    await nextTick();
+
+    expect(openOnMount).toEqual([true]);
+  });
+
+  it('focuses an autofocus control of the body, as showModal() would', async () => {
+    await opened(
+      {},
+      { default: () => h('input', { autofocus: true, class: 'own' }) },
+    );
+    await nextTick();
+
+    expect(document.activeElement).toBe(document.body.querySelector('.own'));
+  });
+
+  it('ignores a click inside the panel', async () => {
+    const wrapper = await opened({}, { default: '<p>Body</p>' });
+
+    (document.body.querySelector('.c-modal__body p') as HTMLElement).click();
+
+    expect(wrapper.emitted('update:show')).toBeUndefined();
+  });
+
+  it('stays open while persistent', async () => {
+    const wrapper = await opened({ persistent: true });
+    const cancel = new Event('cancel', { cancelable: true });
+
+    dialog()?.dispatchEvent(cancel);
+    dialog()?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(wrapper.emitted('update:show')).toBeUndefined();
+    expect(
+      (document.body.querySelector('.c-modal__close') as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  });
+
+  it('is an alert dialog with a warning sign when it deletes', async () => {
+    await opened({ danger: true });
+
+    expect(dialog()?.getAttribute('role')).toBe('alertdialog');
+    expect(document.body.querySelector('.c-modal__icon')).not.toBeNull();
+  });
+
+  it('puts the actions in the footer and unmounts when closed', async () => {
+    vi.useFakeTimers();
+    const wrapper = await opened(
+      {},
+      { footer: '<button>Cancel</button><button>Pause</button>' },
+    );
+
+    expect(
+      document.body.querySelectorAll('.c-modal__footer button'),
+    ).toHaveLength(2);
+
+    await wrapper.setProps({ show: false });
+    await vi.runAllTimersAsync();
+
+    expect(dialog()).toBeNull();
+    expect(document.documentElement.style.overflow).toBe('');
+    vi.useRealTimers();
+  });
+
+  it('keeps Esc from the browser, so a persistent dialog stays open', async () => {
+    const wrapper = await opened({ persistent: true });
+    const esc = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    dialog()?.dispatchEvent(esc);
+
+    expect(esc.defaultPrevented).toBe(true);
+    expect(wrapper.emitted('update:show')).toBeUndefined();
+  });
+
+  it('stays open when a drag from inside ends outside', async () => {
+    const wrapper = await opened({}, { default: '<p>Body</p>' });
+
+    document.body
+      .querySelector('.c-modal__body p')
+      ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    dialog()?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(wrapper.emitted('update:show')).toBeUndefined();
+  });
+
+  it('follows the browser when it closes the dialog anyway', async () => {
+    const wrapper = await opened();
+
+    dialog()?.dispatchEvent(new Event('close'));
+
+    expect(wrapper.emitted('update:show')).toEqual([[false]]);
+  });
+});

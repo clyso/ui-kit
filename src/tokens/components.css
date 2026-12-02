@@ -1,0 +1,2559 @@
+/*
+ * Component-level tokens.
+ *
+ * The layer boundary: components read ONLY tokens from this file (and the
+ * --d-* density scale). They never read semantic tokens directly and never
+ * read primitives (--clyso-*). This file is where a component's appearance is
+ * bound to the design system, and it is the only place a theme name appears.
+ *
+ * Most values derive from semantic tokens, so they follow every theme — and
+ * every .pin-* block in colors_and_type.css — without being restated. Only
+ * genuinely divergent values get a per-theme override below.
+ *
+ * The theme selectors mirror those in colors_and_type.css, .pin-* included,
+ * so a pinned showcase block renders its components correctly too.
+ */
+
+:root {
+  /* The least a pointer target takes (WCAG 2.5.8): a small control's press
+     area grows to it, its look unchanged. */
+  --target-min: 24px;
+
+  /* ── Button: geometry, the same in every theme ── */
+  --btn-radius: var(--radius-sm);
+  --btn-gap: var(--space-2);
+  /* A disclosure's chevron: smaller than the text, close to it. */
+  --btn-disclosure-icon: 12px;
+  --btn-disclosure-stroke: 2;
+  --btn-disclosure-gap: var(--space-1);
+  --btn-pad-md: 14px;
+  --btn-icon-md: var(--ico-md);
+  /* Inside a table row only. */
+  --btn-h-xs: 26px;
+  --btn-pad-xs: 10px;
+  --btn-gap-xs: 6px;
+  --btn-font-xs: var(--fs-xs);
+  --btn-icon-xs: 13px;
+  --btn-h-sm: 30px;
+  --btn-pad-sm: 12px;
+  --btn-font-sm: var(--fs-xs);
+  --btn-icon-sm: var(--ico-sm);
+  --btn-h-lg: 44px;
+  --btn-pad-lg: 20px;
+  --btn-font-lg: var(--fs-base);
+  --btn-icon-lg: var(--ico-md);
+  /* The 44px touch target: anywhere a finger is the input. */
+  --btn-h-touch: 44px;
+  --btn-pad-touch: 18px;
+  --btn-icon-touch: var(--ico-md);
+  --btn-icon-stroke: 1.75;
+  /* The loading spinner, by size: smaller than the icon it stands in for. */
+  --btn-spinner-xs: 10px;
+  --btn-spinner-sm: 11px;
+  --btn-spinner-md: 12px;
+  --btn-spinner-lg: 14px;
+  --btn-spinner-touch: 14px;
+  --btn-disabled-opacity: 0.4;
+
+  /* ── Field and input: geometry ── (text sizes: the density block) */
+  --inp-radius: var(--radius-sm);
+  --inp-h-sm: 30px;
+  --inp-px-sm: 10px;
+  --inp-font-sm: var(--fs-xs);
+  --inp-h-lg: 44px;
+  --inp-px-lg: 14px;
+  --inp-font-lg: var(--fs-base);
+  --inp-h-touch: 44px;
+  /* An affix is a full-height target at least this wide; its glyph sits 6 px
+     from the border. */
+  /* Buttons in a field sit close: 20 px each, the glyph 14 px, so two
+     side by side read as one group. A finger gets 36 px (`touch`). */
+  --inp-affix-min: 20px;
+  --inp-affix-min-touch: 36px;
+  --inp-affix-inset: 6px;
+  --inp-affix-icon: var(--ico-sm);
+  --inp-step-w: var(--inp-affix-min);
+
+  /* Checkbox, radio, switch. Sizes follow the density (the density block
+     below). */
+  --choice-border-width: 1.5px;
+  --choice-radius: 2px;
+  --choice-mark-size: 10px;
+  --choice-dot-size: 8px;
+  --choice-gap: 8px;
+  --choice-row-gap: 18px;
+  --switch-gap: 10px;
+  --inp-step-w-touch: var(--inp-affix-min-touch);
+  --inp-textarea-min-h: 80px;
+
+  /* ── App layout ── */
+  /* The page's own gutters: 8 between the header and the body, 12 round the
+     menu. There is no gap between menu and page: the page carries its own
+     24 px side margin. */
+  --layout-gap: var(--space-2);
+  --layout-gutter: 12px;
+  --layout-main-pad-x: var(--space-6);
+  --layout-main-pad-x-mobile: var(--space-4);
+  /* Room kept under the page for the phone's floating bottom bar. */
+  --layout-bottombar-room: 84px;
+  /* Above every sticky header a page sets (up to 30), under the drawers. */
+  --layout-z-header: 30;
+  /* On a phone, with the header's sheet open: the menus' layer. */
+  --layout-z-header-open: var(--dropdown-z);
+  --layout-z-rail: 32;
+  --layout-z-skip: 60;
+
+  /* ── Sidebar: geometry ── */
+  --sidebar-width: 240px;
+  /* 8 + 14 + 20 + 14 + 8 + 2 borders: the icon sits in the middle of the
+     rail and keeps its place when the menu folds. */
+  --sidebar-width-collapsed: 66px;
+  --sidebar-pad: 24px var(--space-2) var(--space-2);
+  --sidebar-radius: var(--radius-md);
+  --sidebar-gap: var(--space-4);
+  --sidebar-group-gap: calc(var(--space-4) + 8px);
+  --sidebar-item-h: 40px;
+  --sidebar-item-pad: 14px;
+  --sidebar-icon: var(--ico-lg);
+  --sidebar-drawer-width: min(300px, 86vw);
+  --sidebar-drawer-head-h: 56px;
+  --sidebar-motion: 200ms var(--ease-precise);
+  --sidebar-z-scrim: 35;
+  --sidebar-z-drawer: 40;
+
+  /* ── Header ── */
+  /* Chrome, not a surface: no fill and no rule inside the app; the menu card
+     under it does the framing. On a phone the layout sticks it and gives it
+     the page's ground and a hairline. */
+  --header-h: 56px;
+  /* The × icon's inset in its button: the action buttons end at the icon. */
+  --toast-close-inset: calc((var(--btn-h-sm) - var(--btn-icon-sm)) / 2);
+  --toast-top: calc(var(--header-h) + 12px);
+  --header-pad-x: var(--space-6);
+  --header-gap: var(--space-4);
+  --header-start-gap: var(--space-3);
+  --header-end-gap: var(--space-2);
+  --header-mobile-pad: 0 var(--space-3) 0 var(--space-1);
+  --header-mobile-gap: var(--space-2);
+  /* Signed-out pages: taller, nothing beside the brand. */
+  --header-minimal-h: 72px;
+
+  /* ── Brand lockup ── */
+  --logo-clyso-h: 11px;
+  --logo-clyso-only-h: 16px;
+  --logo-product-size: var(--fs-xl);
+
+  /* ── Breadcrumbs and page header ── */
+  --crumbs-gap: var(--space-2);
+  --crumbs-line: 18px;
+  /* The description's line length: a readable measure on a wide screen. */
+  --page-desc-max-w: 72ch;
+  /* Help tip: a quiet "?" beside a line of text, its 26 px button
+     overhanging the line instead of making it taller. */
+  --help-tip-fg: var(--fg-3);
+  --help-tip-gap: var(--space-1);
+  --help-tip-overhang: -6px;
+
+  /* ── Footer ── */
+  /* After the page, never fixed; the layout pushes it to the bottom of a
+     short page. */
+  --footer-pad: var(--space-6) 0;
+
+  /* ── Dropdown ── */
+  --dropdown-min-width: 200px;
+  --dropdown-pad: var(--space-1) 0;
+  --dropdown-item-h: 36px;
+  --dropdown-item-gap: 10px;
+  --dropdown-icon: var(--ico-sm);
+  --dropdown-icon-stroke: 1.75;
+  /* The layers, low to high: sticky bars 30, the phone's menu 35–40, toasts
+     45, lists, menus and popovers 50, tooltips 60. A toast waits at the side;
+     a menu or a tooltip is what the user works with, so it covers a toast.
+     A modal or a drawer is the browser's top layer, above all of these;
+     what opens inside it, toasts included, is moved into it. */
+  --toast-z: 45;
+  --dropdown-z: 50;
+  --tooltip-z: 60;
+  /* ── Kbd: sized in em, so a key follows the text it sits in ── */
+  --kbd-font: var(--font-mono);
+  --kbd-size: 0.85em;
+  --kbd-h: 1.7em;
+  --kbd-min-w: 1.7em;
+  --kbd-pad: 0.4em;
+  --kbd-gap: 0.25em;
+  --kbd-overhang: -0.35em;
+  /* ⌘ ⇧ ↵ ↑ from the system face, which has them at the cap's size. */
+  --kbd-symbol-font: system-ui, -apple-system, 'Segoe UI Symbol', sans-serif;
+  --kbd-symbol-size: 1.15em;
+
+  /* ── Log viewer ── (its text size: the density block below) */
+  --log-row-h: calc(1.7em + 4px);
+
+  --popover-pad: 12px;
+  --popover-head-pad: 10px;
+  /* Left to its content, a panel stops here; `width` sets its own. */
+  --popover-max-w: 480px;
+  --popover-arrow-size: 8px;
+
+  /* ── Popconfirm ── */
+  --popconfirm-max-w: 300px;
+  --popconfirm-gap: 8px;
+  --popconfirm-icon: 14px;
+  /* The icon sits on the title's first line, not above it. */
+  --popconfirm-icon-nudge: 2px;
+  --popconfirm-line-gap: 4px;
+  --popconfirm-actions-gap: 10px;
+  --popconfirm-button-gap: 6px;
+  --tooltip-max-width: 320px;
+  --tooltip-radius: var(--radius-sm);
+  --tooltip-arrow-inset: -4px;
+
+  /* ── Modal ── 24 px inside, 32 px from the window's top and bottom. */
+  --modal-pad: 24px;
+  --modal-edge: 32px;
+  --modal-radius: var(--radius-md);
+  --modal-blur: 4px;
+
+  /* ── Command palette ── high on the screen, 560 wide. */
+  --palette-top: 12vh;
+  --palette-width: 560px;
+  --palette-search-h: 48px;
+  --palette-search-fs: var(--fs-base);
+  /* A palette's rows: roomier than a menu's, rounder corners. */
+  --palette-row-h: 44px;
+  --palette-foot-h: 48px;
+  --palette-radius: 6px;
+
+  /* ── Code block ── the accent rail is the brand cue. */
+  --codeblock-radius: var(--radius-md);
+  --codeblock-rail-width: var(--bw-accent);
+  --codeblock-head-h: 32px;
+  /* The diff's and the terminal's heads: as tall as a code block's. */
+  --diff-head-h: var(--codeblock-head-h);
+  --term-head-h: var(--codeblock-head-h);
+
+  /* ── Tabs ── room each side of a tab's name. */
+  --tabs-pad-x: var(--space-3);
+  /* `none`: each tab as wide as its name; `1 1 auto` to share a narrow row. */
+  --tabs-tab-flex: none;
+  /* How short a shared tab's name may get before the row scrolls instead. */
+  --tabs-label-min: 0;
+  /* Between a tab's name and its count. */
+  --tabs-count-gap: 6px;
+
+  /* ── Segmented ── the input's heights, measured on the bar. */
+  --seg-px: 12px;
+  --seg-px-sm: 9px;
+  --seg-px-lg: 16px;
+  --seg-px-touch: 18px;
+  --seg-px-icon: 9px;
+  --seg-px-icon-sm: 7px;
+  --seg-gap: 6px;
+  --seg-icon: 14px;
+
+  /* ── Card ── a border, never a shadow: elevation is for what floats. */
+  --card-head-h: 44px;
+  --card-px: 16px;
+  --card-pad: 18px;
+  --card-head-h-sm: 36px;
+  --card-px-sm: 12px;
+  --card-pad-sm: 14px;
+
+  /* ── Tag ── a pill of small capitals; colours come from the palette in
+     the component, so they follow every theme scope. */
+  --tag-px: 8px;
+  --tag-gap: 5px;
+  --tag-dot: 5px;
+  --tag-tracking: 0.02em;
+
+  /* ── Badge ── a dot standing in the line, beside a host or a check. */
+  --badge-dot-inline: 8px;
+
+  /* ── Alert ── a tint and a straight stripe on the left; colours come from
+     the palette in the component. */
+  --alert-radius: var(--radius-md);
+  --alert-stripe-width: 3px;
+  /* Not set: the title takes the alert's own text colour. */
+  --alert-neutral-title: initial;
+  --alert-info-title: initial;
+  --alert-success-title: initial;
+
+  /* ── Select ── the list shares the dropdown's frame and row height. */
+  --select-tick: 14px;
+  --select-option-gap: 8px;
+  --select-token-h: 18px;
+  --select-token-gap: 4px;
+  /* From the last tag to the text typed after it: wider than between two
+     tags, so the text does not read as one more tag. */
+  --select-token-text-gap: var(--space-2);
+  --select-token-icon: 10px;
+
+  /* ── Key–value input ── rows of two inputs; a field's rhythm. */
+  --kv-gap: var(--space-2);
+  --kv-row-gap: var(--space-2);
+  --kv-stack-gap: var(--space-1);
+  --kv-message-gap: var(--space-1);
+
+  /* ── Tree select ── the filter's match: weight, in every theme. */
+
+  /* ── Bottom bar (phone) ── */
+  --bottom-bar-h: 62px;
+  --bottom-bar-max-width: 340px;
+  --bottom-bar-gap: 12px;
+  --bottom-bar-fade-h: 96px;
+  --bottom-bar-icon: var(--ico-lg);
+
+  /* ── Icon ── */
+  /* The design system's 1.5 stroke on the 24-unit grid. A container that
+     needs another weight sets --icon-stroke (the button sets 1.75), and one
+     that sizes its icons sets --icon-size. */
+  --icon-stroke-default: var(--bw-thin);
+
+  /* ── Spinner ── */
+  --spinner-size-sm: var(--spin-sm);
+  --spinner-size-md: var(--spin-md);
+  --spinner-size-lg: var(--spin-lg);
+  /* In units of the 44-unit viewBox, so the stroke scales with the box. */
+  --spinner-stroke: 4;
+  --spinner-duration: 2s;
+  --spinner-duration-reduced: 3s;
+
+  /* ── Loading overlay ── */
+  --loading-gap: var(--space-2);
+  --loading-inset: var(--space-8);
+  /* The busy content, softened: text under the label does not fight it. */
+  --loading-blur: 0.5px;
+  --loading-indicator-pad: 0;
+  /* In a block under 60 px tall. */
+  --loading-indicator-pad-sm: 0;
+  /* The spinner and its label by `size`: small by default. */
+  --loading-spinner-sm: var(--spin-sm);
+  --loading-spinner-md: var(--spin-md);
+  --loading-spinner-lg: var(--spin-lg);
+  --loading-label-sm: var(--fs-2xs);
+  --loading-label-md: var(--fs-xs);
+  --loading-label-lg: var(--fs-sm);
+  --loading-label-weight: 600;
+  --loading-label-lh: var(--lh-snug);
+  --loading-fade: var(--dur-base);
+  /* The spinner stays in the middle of this much of a tall block. */
+
+  /* ── Slider ── */
+  --slider-thumb: 14px;
+  --slider-thumb-touch: 20px;
+  --slider-band-touch: 44px;
+  --slider-tick-w: 1px;
+  --slider-tick-h: 4px;
+  --slider-hover-halo: 4px;
+  /* The exact field beside a slider: room for a 4-digit value and − +. */
+  --slider-end-w: 128px;
+
+  /* ── Upload ── */
+  --upload-drop-min-h: 132px;
+  --upload-drop-pad: 20px;
+  --upload-drop-icon: 30px;
+  --upload-list-gap: 8px;
+  --upload-item-pad: 9px 11px;
+  --upload-item-gap: 10px;
+  --upload-item-icon: 22px;
+  --upload-act-size: 26px;
+  --upload-act-icon: 14px;
+  --upload-status-icon: 14px;
+  --upload-status-spinner: 12px;
+  /* Avatar: the design system's sm / md / lg, and xs for a chip in prose. */
+  --avatar-xs: 16px;
+  --avatar-sm: 24px;
+  --avatar-md: 32px;
+  --avatar-lg: 40px;
+  --avatar-fs-xs: 10px;
+  --avatar-fs-sm: var(--fs-tiny);
+  --avatar-fs-md: var(--fs-xs);
+  --avatar-fs-lg: var(--fs-sm);
+  /* Yes/no indicator. */
+  --bool-gap: var(--space-1);
+  --bool-icon-sm: var(--ico-sm);
+  --bool-icon-md: var(--ico-md);
+}
+
+/*
+ * What follows the density, declared on every density scope too: a custom
+ * property resolves where it is declared, so a value set on :root alone
+ * would carry the page's density into a part of the page a CConfigProvider
+ * gives another one.
+ */
+:root,
+[data-density] {
+  --choice-size: var(--d-check-size);
+  --switch-w: var(--d-toggle-w);
+  --switch-h: var(--d-toggle-h);
+  --switch-thumb: var(--d-toggle-thumb);
+  --log-size: var(--d-text-meta);
+  --text-2xs-size: var(--d-tag-fs);
+  --text-xs-size: var(--d-text-meta);
+  --text-sm-size: var(--d-text-sm);
+  --text-md-size: var(--d-text-base);
+  --text-lg-size: var(--d-text-lg);
+  --accordion-row-h: calc(var(--d-row-h) + 8px);
+  --tree-row-h: calc(var(--d-row-h) - 4px);
+  --fld-label-size: var(--d-text-sm);
+  --fld-hint-size: var(--d-text-meta);
+  --crumbs-font: var(--d-text-base);
+  --kv-head-size: var(--d-text-meta);
+  --kv-message-size: var(--d-text-meta);
+  --kv-empty-size: var(--d-text-base);
+  /* Yes/no indicator: `sm` as a table row's text, `md` as body text. */
+  --bool-fs-sm: var(--d-text-sm);
+  --bool-fs-md: var(--d-text-base);
+}
+
+/*
+ * Focus ring and button colours.
+ *
+ * Declared on every theme scope, not only :root: a custom property that reads
+ * a semantic token resolves where it is declared, so a value set on :root
+ * alone would carry the page theme into a .surface-* or .pin-* block of
+ * another theme. The theme blocks after this one restate only what differs.
+ *
+ * A button state the design system leaves out falls back to the resting value
+ * (see CButton), so only the states that change are listed.
+ */
+:root,
+.surface-light,
+.surface-dark,
+.surface-hc,
+.pin-light,
+.pin-dark,
+.pin-hc {
+  /* The ring sits 2px off the control, in the page colour, so it shows even
+     on a button filled with the ring's own colour. Solid accent, as in
+     supercompute-ui: the design system's translucent ring is lost on dark. */
+  --focus-ring-color: var(--primary);
+  --focus-ring-width: 2px;
+  --ring-out:
+    0 0 0 2px var(--bg),
+    0 0 0 calc(2px + var(--focus-ring-width)) var(--focus-ring-color);
+  /* On a control with an error the ring is red, so focus does not hide it. */
+  --ring-out-error:
+    0 0 0 2px var(--bg), 0 0 0 calc(2px + var(--focus-ring-width)) var(--error);
+  /* Inside a frame (a menu row, a table row) the ring is drawn inward, so the
+     frame does not cut it off. */
+  --ring-in: inset 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+
+  --btn-border-width: var(--bw-hair);
+  --btn-danger-marker-display: none;
+
+  --btn-primary-fg: var(--on-accent);
+  --btn-primary-bg: var(--accent);
+  --btn-primary-overlay-hover: rgba(255, 255, 255, 0.14);
+  /* Pressed goes the other way from hover: darker than at rest, the DS's
+     darker primary, so the press is seen. */
+  --btn-primary-bg-active: var(--primary-hover);
+  --btn-primary-overlay-active: transparent;
+
+  --btn-secondary-fg: var(--fg-1);
+  --btn-secondary-border: var(--input-border);
+  --btn-secondary-fg-hover: var(--primary);
+  --btn-secondary-border-hover: var(--primary);
+  --btn-secondary-fg-active: var(--primary);
+  --btn-secondary-bg-active: var(--hover-overlay);
+  --btn-secondary-border-active: var(--primary);
+  --btn-secondary-overlay-active: var(--hover-overlay);
+
+  /* Tertiary: a soft navy tint and no edge, navy ink; the tint deepens a
+     step on hover and another on press. */
+  --btn-tertiary-fg: var(--clyso-navy-900);
+  --btn-tertiary-bg: color-mix(in srgb, var(--clyso-navy-600) 12%, transparent);
+  --btn-tertiary-overlay-hover: color-mix(
+    in srgb,
+    var(--clyso-navy-600) 6%,
+    transparent
+  );
+  --btn-tertiary-overlay-active: color-mix(
+    in srgb,
+    var(--clyso-navy-600) 12%,
+    transparent
+  );
+
+  --btn-ghost-fg: var(--fg-2);
+  --btn-ghost-fg-hover: var(--fg-1);
+  --btn-ghost-bg-hover: var(--hover-overlay);
+  --btn-ghost-fg-active: var(--fg-1);
+  --btn-ghost-bg-active: var(--hover-overlay);
+  --btn-ghost-overlay-active: var(--hover-overlay);
+
+  /* Not in the design system yet: a ghost with no ground, from supercompute-ui.
+     Only the ink moves. */
+  /* Muted at rest: on light --fg-2 and --primary are nearly the same ink
+     (#333639, #424450), so a hover from --fg-2 would not show. */
+  --btn-link-fg: var(--fg-3);
+  --btn-link-fg-hover: var(--primary);
+  --btn-link-fg-active: var(--primary-pressed);
+  /* A link in a sentence: the DS `a` colour. */
+  --btn-link-accent-fg: var(--primary);
+  --btn-link-accent-fg-hover: var(--primary-hover);
+  --btn-link-accent-fg-active: var(--primary-pressed);
+
+  --btn-danger-fg: #ffffff;
+  --btn-danger-bg: var(--error);
+  --btn-danger-overlay-hover: rgba(255, 255, 255, 0.14);
+  --btn-danger-overlay-active: rgba(255, 255, 255, 0.07);
+
+  --btn-danger-outline-fg: var(--error-ink);
+  --btn-danger-outline-border: var(--error);
+  --btn-danger-outline-bg-hover: var(--error-tint);
+  --btn-danger-outline-bg-active: color-mix(
+    in oklab,
+    var(--error) 24%,
+    transparent
+  );
+
+  --sidebar-bg: var(--card-bg);
+  --sidebar-border: var(--bw-hair) solid var(--card-border);
+  --sidebar-title-fg: var(--fg-3);
+  --sidebar-item-fg: var(--fg-2);
+  --sidebar-item-fg-disabled: var(--fg-disabled);
+  --sidebar-item-disabled-opacity: initial;
+  --sidebar-icon-fg: var(--fg-3);
+  --sidebar-item-fg-hover: var(--fg-1);
+  --sidebar-item-bg-hover: var(--hover-overlay);
+  --sidebar-item-bg-press: var(--press-overlay);
+  --sidebar-item-fg-active: var(--fg-1);
+  --sidebar-item-bg-active: var(--bg-deep);
+  --sidebar-icon-fg-active: var(--primary);
+  --sidebar-item-weight-active: 500;
+  --sidebar-count-fg: var(--fg-3);
+  --sidebar-chip-fg: var(--fg-2);
+  --sidebar-chip-bg: var(--bg-deep);
+  --sidebar-chip-ring: none;
+  /* A chip's count on the folded rail: a dot on the icon's corner. */
+  --sidebar-rail-dot-bg: var(--accent);
+  --sidebar-rail-dot-ring: 0 0 0 2px var(--sidebar-bg);
+  --sidebar-shadow-peek: var(--shadow-lg);
+  --sidebar-scrim: var(--scrim);
+
+  --header-sheet-bg: var(--bg-elev);
+  --header-sheet-border: var(--border);
+  --header-sheet-shadow: var(--shadow-md);
+
+  --logo-clyso-fg: var(--fg-3);
+  --logo-clyso-only-fg: var(--clyso-navy-900);
+  --logo-rule: var(--border);
+  --logo-product-fg: var(--fg-1);
+
+  --crumbs-fg: var(--fg-3);
+  --crumbs-sep-fg: var(--fg-3);
+  --crumbs-fg-hover: var(--primary);
+  --crumbs-fg-press: var(--clyso-navy-900);
+  --crumbs-current-fg: var(--fg-1);
+  --crumbs-current-weight: 500;
+  --crumbs-pill-fg: var(--fg-2);
+  --crumbs-pill-bg: var(--bg-deep);
+  --crumbs-pill-border: var(--border);
+
+  /* Skeleton: the shape of content still arriving. The hover overlays are
+     far too faint to stand in for content (4 % white on dark), so it has
+     its own resting tone and a clearly brighter sweep. */
+  --skeleton-bg: rgba(7, 11, 24, 0.09);
+  --skeleton-sweep: rgba(7, 11, 24, 0.03);
+  --skeleton-border: none;
+  --skeleton-radius: var(--radius-sm);
+  --skeleton-gap: var(--space-2);
+  /* Loading overlay: content that is there but busy fades back (opacity),
+     the spinner takes the accent ink. A veil of the card's own ground under
+     the spinner and its label keeps the words clear of the text below. */
+  --loading-dim: 0.25;
+  --loading-fg: var(--primary);
+  --loading-label-fg: var(--fg-1);
+  --loading-indicator-bg: transparent;
+  --loading-indicator-frame: none;
+  --loading-indicator-radius: var(--radius-md);
+  --page-title-fg: var(--fg-1);
+  --page-desc-fg: var(--fg-3);
+
+  --footer-rule: var(--border);
+  --footer-link-fg: var(--fg-2);
+  --footer-link-fg-hover: var(--primary);
+  --footer-meta-fg: var(--fg-3);
+  --footer-mark-fg: var(--fg-2);
+
+  --dropdown-bg: var(--bg-elev);
+  --dropdown-border: var(--bw-hair) solid var(--border);
+  --dropdown-radius: var(--radius-sm);
+  --dropdown-shadow: var(--shadow-md);
+
+  /* Tooltip: inverted to the opposite surface, navy on light. */
+  --tooltip-bg: var(--clyso-navy-900);
+  --tooltip-fg: #ffffff;
+  --tooltip-frame: none;
+  --tooltip-shadow: var(--shadow-sm);
+
+  /* Modal: the page behind under the DS scrim, blurred. */
+  --modal-scrim: var(--scrim);
+  --modal-frame: none;
+  --modal-shadow: var(--shadow-modal);
+  --palette-frame: var(--bw-hair) solid var(--border);
+  --palette-shadow: var(--shadow-md);
+  --palette-sep: var(--border);
+
+  /* Data table: a hairline frame; the header pressed in, a little darker
+     than the rows. */
+  --table-frame: var(--bw-hair) solid var(--border);
+  --pagination-fg: var(--fg-2);
+  --pagination-fg-hover: var(--fg-1);
+  --pagination-bg-hover: rgba(7, 11, 24, 0.06);
+  --pagination-border-hover: initial;
+  --pagination-current-fg: var(--primary);
+  --pagination-current-bg: initial;
+  --pagination-current-border: var(--primary);
+  --pagination-current-weight: 600;
+  --pagination-gap-fg: var(--fg-3);
+  --pagination-radius: var(--radius-sm);
+  /* What the widest layout (seven places, three digits) needs, with and
+     without the size select; narrower, it shows "7 / 24". The container
+     queries in CPagination repeat these less a pixel. */
+  --pagination-full-w: 350px;
+  --pagination-full-w-size: 540px;
+  --pagination-fg-disabled: var(--fg-disabled);
+  /* Five rows of 28 and the list's padding: a pagination sits low on a
+     page, so its list stays short and scrolls. */
+  --pagination-hidden-max-h: calc(5 * 28px + 2 * var(--space-1));
+  --tabs-line: var(--border);
+  --tabs-fg: var(--fg-2);
+  --tabs-fg-hover: var(--fg-1);
+  --tabs-bg-hover: var(--hover-overlay);
+  --tabs-bg-press: var(--press-overlay);
+  --tabs-outline-hover: initial;
+  --tabs-fg-press: initial;
+  --tabs-active-fg: var(--fg-1);
+  --tabs-active-weight: 500;
+  --tabs-active-rule: 2px solid var(--primary);
+  --tabs-count-fg: var(--fg-3);
+  --tabs-count-fg-on: initial;
+  --tabs-disabled-decoration: initial;
+  --tabs-disabled-opacity: initial;
+  --tabs-radius: var(--radius-sm);
+  --tabs-fg-disabled: var(--fg-disabled);
+  --drawer-scrim: var(--modal-scrim);
+  --drawer-bg: var(--bg-elev);
+  --drawer-frame: none;
+  --drawer-shadow: -4px 0 16px rgba(7, 11, 24, 0.08);
+  --drawer-line: var(--border);
+  --drawer-eyebrow-fg: var(--fg-3);
+  --drawer-title-fg: var(--fg-1);
+  --drawer-text-fg: var(--fg-3);
+  --drawer-body-fg: var(--fg-2);
+  --drawer-edge-hover: var(--primary);
+  --drawer-fg: var(--fg-1);
+  --desc-label-fg: var(--fg-3);
+  --desc-value-fg: var(--fg-1);
+  --desc-title-fg: var(--fg-3);
+  --no-value-fg: var(--fg-3);
+  --toast-bg: #ffffff;
+  --toast-frame: var(--bw-hair) solid var(--border);
+  --toast-shadow: var(--shadow-lg);
+  --toast-radius: var(--d-radius, 4px);
+  --toast-title-fg: var(--fg-1);
+  --toast-text-fg: var(--fg-2);
+  --toast-info: var(--info);
+  --toast-error: var(--error-ink);
+  --toast-timer-opacity: initial;
+  --toast-fg: var(--fg-1);
+  --toast-meta-fg: var(--fg-3);
+  --toast-success: var(--success);
+  --toast-warning: var(--warning);
+  --toast-primary: var(--accent);
+  --stat-bg: linear-gradient(180deg, #ffffff, #fcfcfd);
+  --stat-frame: var(--bw-hair) solid var(--border);
+  --stat-radius: var(--radius-md);
+  --stat-shadow:
+    0 1px 2px rgba(7, 11, 24, 0.06), 0 8px 20px -14px rgba(7, 11, 24, 0.3);
+  --stat-shadow-hover: var(--shadow-md);
+  --stat-frame-hover: var(--input-border-hover);
+  --stat-sheen: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.9) 20%,
+    rgba(255, 255, 255, 0.9) 80%,
+    transparent
+  );
+  --stat-rail: linear-gradient(
+    180deg,
+    var(--border),
+    color-mix(in oklab, var(--border) 30%, transparent)
+  );
+  --stat-go-frame: var(--bw-hair) solid var(--border);
+  --stat-go-fg-hover: #ffffff;
+  --stat-go-bg-hover: var(--primary);
+  --stat-rail-tone: initial;
+  --stat-rail-error-w: initial;
+  --stat-rail-hover: initial;
+  --stat-wash: initial;
+  --stat-lift: initial;
+  --stat-label-fg: var(--fg-3);
+  --stat-value-fg: var(--fg-1);
+  --stat-text-fg: var(--fg-2);
+  --stat-good-fg: var(--success-ink);
+  --stat-bad-fg: var(--error-ink);
+  --stat-stale-fg: var(--warning-ink);
+  --stat-go-fg: var(--fg-3);
+  --stat-go-radius: initial;
+  --stat-stale-value-fg: var(--fg-2);
+  --stat-info: var(--info);
+  --stat-success: var(--success);
+  --stat-warning: var(--warning);
+  --stat-error: var(--error);
+  --progress-speed: 600ms;
+  --progress-ease: linear;
+  --progress-track: var(--track-bg);
+  --progress-default: var(--clyso-olive);
+  --progress-success: var(--success);
+  --progress-warning: var(--warning);
+  --progress-error: var(--error);
+  --progress-frame: initial;
+  --progress-frame-w: initial;
+  --progress-radius: initial;
+  --progress-label-fg: var(--fg-2);
+  --progress-note-fg: var(--fg-3);
+  --progress-sheen-opacity: initial;
+  /* The wave that runs while a bar is `processing`: light over the olive
+     fill, dark over the lime one, so it shows on either. */
+  --progress-sheen: rgba(255, 255, 255, 0.6);
+  /* The log is drawn in the code tokens, as the code block is. */
+  --log-fg: var(--code-fg);
+  --log-bg: var(--code-bg);
+  --log-head-bg: var(--code-bg-header);
+  --log-frame: var(--bw-hair) solid var(--code-border);
+  --log-rule: var(--bw-hair) solid var(--code-border);
+  --log-radius: var(--radius-md);
+  /* The muted grey of code: a comment, a log's time, a terminal's dim text. */
+  --code-muted-fg: var(--code-comment);
+  --log-muted: var(--code-muted-fg);
+  /* The level is the only colour in a row. */
+  --log-info: var(--code-string);
+  --log-warn: var(--code-keyword);
+  --log-error: var(--code-number);
+  --log-error-bg: transparent;
+  --log-error-pad: 0;
+  --log-row-hover: var(--code-line-highlight-bg);
+  --log-match-bg: var(--code-find-match-bg);
+  --log-dot: var(--clyso-olive);
+  /* The diff is drawn in the code tokens too; added and removed lines
+     carry a + or − beside their tint, never the tint alone. */
+  --diff-fg: var(--code-fg);
+  --diff-bg: var(--code-bg);
+  --diff-head-bg: var(--code-bg-header);
+  --diff-frame: var(--bw-hair) solid var(--code-border);
+  --diff-rule: var(--bw-hair) solid var(--code-border);
+  --diff-radius: var(--radius-md);
+  /* The comment's ink: 4.5:1 on the head and the code ground. */
+  --diff-muted: var(--code-muted-fg);
+  --diff-gutter-fg: var(--code-gutter-fg);
+  --diff-add-bg: var(--code-diff-add-bg);
+  --diff-add-fg: var(--code-diff-add-fg);
+  --diff-del-bg: var(--code-diff-del-bg);
+  --diff-del-fg: var(--code-diff-del-fg);
+  --diff-fold-bg: var(--code-bg-header);
+  --diff-fold-fg: var(--code-muted-fg);
+  --diff-fold-hover-bg: var(--code-line-highlight-bg);
+  --diff-fold-hover-fg: var(--code-fg);
+  /* The terminal, too: warm paper on light, the deep console ground on
+     dark, from the same code tokens. */
+  --term-fg: var(--code-fg);
+  --term-bg: var(--code-bg);
+  --term-head-bg: var(--code-bg-header);
+  --term-frame: var(--bw-hair) solid var(--code-border);
+  --term-rule: var(--bw-hair) solid var(--code-border);
+  --term-radius: var(--radius-md);
+  --term-dot: var(--scrollbar-thumb);
+  --term-prompt: var(--code-string);
+  --term-cursor: var(--code-string);
+  --term-ok: var(--code-string);
+  --term-warn: var(--code-keyword);
+  --term-error: var(--code-number);
+  --term-error-bg: transparent;
+  --term-error-pad: 0;
+  --term-info: var(--code-function);
+  --term-dim: var(--code-muted-fg);
+  --term-selection: var(--code-selection-bg);
+  --term-selection-fg: transparent;
+  --term-match: var(--code-find-match-bg);
+  --term-match-active: var(--code-selection-bg);
+  --term-match-border: transparent;
+  /* Notification center: the panel's rows, the event's colour on its icon. */
+  --notif-w: 380px;
+  /* Greeting banner: the design system's wave art behind live copy. */
+  --greeting-min-h: 166px;
+  --greeting-tall-min-h: 196px;
+  --greeting-fg: var(--fg-1);
+  --greeting-eyebrow-fg: var(--fg-2);
+  --greeting-sub-fg: var(--fg-2);
+  --greeting-bg: var(--bg-deep);
+  --greeting-frame: 0 solid transparent;
+  --greeting-radius: var(--radius-sm);
+  --greeting-art-light: block;
+  --greeting-art-dark: none;
+  --greeting-scrim: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bg-deep) 88%, transparent) 0%,
+    color-mix(in srgb, var(--bg-deep) 72%, transparent) 45%,
+    transparent 72%
+  );
+  --greeting-scrim-narrow: color-mix(in srgb, var(--bg-deep) 78%, transparent);
+  /* Destructive confirm: the operator's reason, quoted. */
+
+  /* Title and text: the kit's scale. Text follows the density: 10, 11, 12,
+     13 and 15 px in cozy (13 the interface's text, 15 a paragraph to read);
+     titles 26 to 14 px in every density. */
+  --title-fg: var(--fg-1);
+  --title-font-accent: var(--font-display);
+  --title-font-sans: var(--font-sans);
+  --title-weight: 600;
+  --title-1-weight: 700;
+  --title-lh: var(--lh-tight);
+  --title-tracking: var(--tracking-tight);
+  --title-1-size: 26px;
+  --title-2-size: var(--fs-h4);
+  --title-3-size: var(--fs-xl);
+  --title-4-size: var(--fs-h5);
+  --title-5-size: 16px;
+  --title-6-size: var(--fs-base);
+  /* A home page's hero title: the design system's display size. */
+  --title-display-size: var(--fs-display);
+  /* No --text-fg here: a CText takes its colour from where it stands (a
+     page, a modal's body, an alert), unless a component sets --text-fg. */
+  --text-font: var(--font-sans);
+  /* The sizes: the density block. */
+  --text-strong-fg: var(--fg-1);
+  --text-muted-fg: var(--fg-3);
+  --text-strong-weight: 600;
+  --text-mono-font: var(--font-mono);
+  --text-eyebrow-size: var(--fs-tiny);
+  --text-eyebrow-weight: 600;
+  --text-eyebrow-tracking: var(--tracking-loose);
+  --text-eyebrow-fg: var(--fg-3);
+
+  /* Trust ledger: the stream and its entries. */
+  --ledger-bg: var(--card-bg);
+  --ledger-frame: var(--card-frame);
+  --ledger-radius: var(--card-radius);
+  --ledger-rule: var(--bw-hair) solid var(--line);
+  --ledger-head-fg: var(--fg-3);
+  --ledger-abs-fg: var(--fg-1);
+  --ledger-why-fg: var(--fg-2);
+  --ledger-meta-fg: var(--fg-3);
+  --ledger-tinted-meta-fg: var(--fg-2);
+  --ledger-rail-w: var(--bw-accent);
+  --ledger-routine-bg: transparent;
+  --ledger-routine-rail: var(--ledger-rail-w) solid transparent;
+  --ledger-destructive-bg: var(--error-tint);
+  --ledger-destructive-rail: var(--ledger-rail-w) solid var(--error);
+  --ledger-high-bg: var(--warning-tint);
+  --ledger-high-rail: var(--ledger-rail-w) solid var(--warning);
+  --ledger-verb-frame: 0 solid transparent;
+  --ledger-verb-routine-fg: var(--fg-2);
+  --ledger-verb-routine-bg: var(--lag-fine-tint);
+  --ledger-verb-destructive-fg: var(--error-ink);
+  --ledger-verb-destructive-bg: var(--card-bg);
+  --ledger-verb-high-fg: var(--lag-watch-ink);
+  --ledger-verb-high-bg: var(--card-bg);
+  --ledger-hover-shadow: inset 0 0 0 9999px
+    color-mix(in srgb, var(--fg-1) 4%, transparent);
+  --ledger-selected-ring: var(--primary);
+  --ledger-selected-w: 2px;
+  --ledger-fg: var(--fg-1);
+  /* Persona: a person or a bot named inline, as a chip. */
+  --persona-fg: var(--fg-1);
+  --persona-bg: var(--lag-fine-tint);
+  --persona-hover-bg: var(--line);
+  --persona-frame: 0 solid transparent;
+  --persona-hover-frame: 0 solid transparent;
+  --persona-radius: var(--radius-pill);
+  /* Avatar: navy; the `square` shape's corners. A bot's avatar is olive,
+     set by the ledger and the persona over the avatar's tokens. */
+  --avatar-fg: #ffffff;
+  --avatar-bg: var(--clyso-navy-900);
+  --avatar-frame: 0 solid transparent;
+  --avatar-ring: none;
+  --avatar-weight: 600;
+  --avatar-bot-fg: #ffffff;
+  --avatar-bot-bg: var(--clyso-olive);
+  --avatar-square-radius: 28%;
+  /* A group's avatars overlap, each ringed in the app's ground. */
+  --avatar-group-ring: var(--bg);
+  --avatar-group-ring-w: 2px;
+  --avatar-hover-ring: 0 0 0 2px var(--line);
+  --avatar-focus-ring: var(--ring-out);
+  /* Yes/no indicator: the word carries it, the icon's colour reinforces. */
+  --bool-yes-fg: var(--fg-1);
+  --bool-yes-icon: var(--success);
+  --bool-no-fg: var(--fg-1);
+  --bool-no-icon: var(--fg-3);
+  --bool-unknown-fg: var(--fg-3);
+  --bool-unknown-icon: var(--fg-3);
+  /* Copy button: the tick once copied, the cross when the clipboard
+     refused, each for a moment. */
+  --copy-done-fg: var(--success-ink);
+  --copy-failed-fg: var(--error-ink);
+  --notif-list-max-h: 420px;
+  --notif-title-fg: var(--fg-1);
+  --notif-row-fg: var(--fg-1);
+  --notif-row-read-fg: var(--fg-2);
+  --notif-meta-fg: var(--fg-3);
+  --notif-row-hover: var(--hover-overlay);
+  --notif-row-press: var(--press-overlay);
+  --notif-row-hover-ring: none;
+  --notif-rule: var(--bw-hair) solid var(--border);
+  --notif-ic-border: 0;
+  --notif-ic-success-bg: var(--success-tint);
+  --notif-ic-success-fg: var(--success);
+  --notif-ic-info-bg: var(--info-tint);
+  --notif-ic-info-fg: var(--info-ink);
+  --notif-ic-warning-bg: var(--warning-tint);
+  --notif-ic-warning-fg: var(--warning-ink);
+  --notif-ic-error-bg: var(--error-tint);
+  --notif-ic-error-fg: var(--error-ink);
+  --notif-ic-mention-bg: var(--hover-overlay);
+  --notif-ic-mention-fg: var(--primary);
+  --notif-press-badge-bg: var(--accent);
+  /* Shortcut overlay: columns of groups under a small heading. */
+  --shortcuts-w: 880px;
+  --shortcuts-group-fg: var(--fg-3);
+  --shortcuts-label-fg: var(--fg-1);
+  --shortcuts-rule: var(--bw-hair) solid var(--line);
+  --shortcuts-note-fg: var(--fg-3);
+  --kbd-fg: var(--fg-1);
+  --kbd-bg: var(--bg-elev);
+  --kbd-border: var(--bw-hair) solid var(--border);
+  --kbd-radius: var(--radius-sm);
+  /* A deeper foot, as on a key cap. */
+  --kbd-edge: inset 0 -1px 0 var(--border);
+  --kbd-then-fg: var(--fg-3);
+  --popover-arrow-inset: -4px;
+  /* The panel's shadow, carried on the arrow's outer sides. */
+  --popover-arrow-shadow: rgba(0, 0, 0, 0.14);
+  --popover-rule: var(--bw-hair) solid var(--border);
+  --popover-title-fg: var(--fg-1);
+  --popover-fg: var(--fg-1);
+  --popconfirm-icon-fg: var(--warning);
+  --popconfirm-danger-icon-fg: var(--error);
+  --popconfirm-title-fg: var(--fg-1);
+  --popconfirm-text-fg: var(--fg-2);
+  --upload-drop-border-w: var(--bw-thin);
+  --upload-drop-border-style: dashed;
+  --upload-drop-border-color: var(--input-border);
+  --upload-drop-radius: var(--radius-md);
+  --upload-drop-icon-fg: var(--fg-3);
+  --upload-drop-text-fg: var(--fg-1);
+  --upload-drop-meta-fg: var(--fg-3);
+  /* Hover, press and dragover are one look: dragging a file over the zone
+     makes the same promise as pointing at it. */
+  --upload-drop-hover-border: var(--success);
+  --upload-drop-hover-bg: var(--row-zebra);
+  --upload-drop-hover-icon: var(--success);
+  --upload-drop-error-border: var(--error);
+  --upload-drop-error-border-w: var(--bw-thin);
+  --upload-drop-error-border-style: dashed;
+  --upload-drop-disabled-opacity: 0.5;
+  --upload-drop-disabled-border-style: dashed;
+  --upload-drop-disabled-fg: initial;
+  --upload-item-border: var(--bw-hair) solid var(--border);
+  --upload-item-radius: var(--radius-md);
+  --upload-item-icon-fg: var(--fg-3);
+  --upload-item-name-fg: var(--fg-1);
+  --upload-item-meta-fg: var(--fg-3);
+  --upload-item-link-hover-fg: var(--primary);
+  --upload-act-fg: var(--fg-3);
+  --upload-act-radius: var(--radius-sm);
+  --upload-act-hover-bg: var(--row-zebra);
+  --upload-act-hover-outline: none;
+  --upload-act-danger: var(--error-ink);
+  --upload-act-retry: var(--warning-ink);
+  --upload-act-disabled-fg: var(--fg-disabled);
+  --upload-success-fg: var(--success-ink);
+  --upload-error-fg: var(--error-ink);
+  --upload-progress-rule: none;
+  --slider-rail-h: 4px;
+  --slider-rail-radius: 2px;
+  --slider-rail-bg: var(--track-bg);
+  --slider-rail-ring: none;
+  /* The accent, as the DS draws it: lime on dark, the slate on light. */
+  --slider-fill: var(--accent);
+  --slider-thumb-bg: var(--accent);
+  --slider-thumb-radius: 50%;
+  --slider-thumb-ring: 0 0 0 0 transparent;
+  /* Hover and focus are one halo at two strengths: a border on a 14 px
+     thumb reads as a change of size, not of state. */
+  --slider-hover-ring: 0 0 0 var(--slider-hover-halo)
+    color-mix(in oklab, var(--accent) 24%, transparent);
+  --slider-error: var(--error);
+  --slider-invalid-fill: var(--slider-error);
+  --slider-invalid-thumb-bg: var(--slider-error);
+  --slider-invalid-thumb-ring: var(--slider-thumb-ring);
+  --slider-disabled-fill: var(--fg-disabled);
+  --slider-disabled-thumb-bg: var(--fg-disabled);
+  --slider-disabled-thumb-ring: 0 0 0 0 transparent;
+  --slider-disabled-rail-ring: none;
+  --slider-tick: var(--border);
+  --slider-scale-fg: var(--fg-3);
+  --spark-neutral: var(--fg-2);
+  --spark-good: var(--lag-good-ink);
+  --spark-good-fill: var(--clyso-olive);
+  --spark-good-fill-opacity: initial;
+  --spark-info: var(--info);
+  /* A line needs 3:1 on the page: the ink of warning, as good uses its
+     ink, not the fill (2.1:1 on light). */
+  --spark-warn: var(--warning-ink);
+  --spark-bad: var(--error);
+  --spark-width: initial;
+  --spark-area-display: initial;
+  --accordion-bg: var(--bg-elev);
+  --accordion-frame: var(--bw-hair) solid var(--border);
+  --accordion-line: var(--bw-hair) solid var(--border);
+  --accordion-radius: var(--radius-sm);
+  /* The header row; its hover fill runs from frame to frame. */
+  --accordion-pad-x: 16px;
+  --accordion-body-gap: 8px;
+  --accordion-body-pb: 16px;
+  --accordion-hover-bg: var(--hover-overlay);
+  --accordion-press-bg: var(--press-overlay);
+  --accordion-hover-fg: initial;
+  --accordion-title-fg: var(--fg-1);
+  --accordion-chevron-fg: var(--fg-3);
+  --accordion-extra-fg: var(--fg-3);
+  --accordion-body-fg: var(--fg-2);
+  --accordion-open-fg: initial;
+  --accordion-disabled-opacity: initial;
+  --accordion-disabled-fg: var(--fg-disabled);
+  /* Tree: rows as the sidebar's (the density block), 16px in per level. */
+  --tree-indent: 16px;
+  --tree-pad-x: 8px;
+  --tree-gap: 6px;
+  --tree-chevron: 14px;
+  --tree-icon: 16px;
+  --tree-radius: var(--radius-sm);
+  --tree-fg: var(--fg-2);
+  --tree-fg-hover: var(--fg-1);
+  --tree-bg-hover: var(--hover-overlay);
+  --tree-outline-hover: 0;
+  --tree-bg-press: var(--press-overlay);
+  --tree-fg-press: initial;
+  --tree-fg-selected: var(--fg-1);
+  --tree-bg-selected: var(--bg-deep);
+  --tree-weight-selected: 500;
+  --tree-fg-disabled: var(--fg-disabled);
+  --tree-chevron-fg: var(--fg-3);
+  --tree-icon-fg: var(--fg-3);
+  --tree-icon-fg-hover: initial;
+  --tree-icon-fg-selected: var(--fg-1);
+  --tree-aux-fg-selected: initial;
+  /* The cursor rule on the selected row: the accent, or what shows on it. */
+  --tree-rule-selected: var(--select-option-rule-active);
+  /* The keyboard's cursor: a select's lit row and its rule. */
+  --tree-cursor-fg: var(--select-option-fg-active);
+  --tree-cursor-bg: var(--select-option-bg-active);
+  --tree-cursor-rule: var(--select-option-rule-active);
+  /* A row's hover and press; the chevron's turn. */
+  --tree-motion: var(--dur-fast);
+  --tree-chevron-motion: var(--dur-slow) var(--ease-out-soft);
+  --tree-check-border-selected: var(--choice-border);
+  --tree-check-on-selected: var(--choice-on-bg);
+  --tree-check-mark-selected: var(--choice-mark);
+  --tree-meta-fg: var(--fg-3);
+  /* Charts: series 1–3 in a fixed order, a recessive grid, mono axes. */
+  --chart-series-1: var(--chart-s1);
+  --chart-series-2: var(--chart-s2);
+  --chart-series-3: var(--chart-s3);
+  --chart-tip-1: var(--chart-tip-s1);
+  --chart-tip-2: var(--chart-tip-s2);
+  --chart-tip-3: var(--chart-tip-s3);
+  --chart-grid: var(--border);
+  --chart-axis-fg: var(--fg-3);
+  --chart-label-fg: var(--fg-3);
+  --chart-legend-fg: var(--fg-2);
+  --chart-line-w: 1.75px;
+  --chart-key-w: 2px;
+  --chart-s3-dash: none;
+  --chart-s3-key-style: solid;
+  --chart-area-opacity: 0.12;
+  --chart-cross: var(--fg-2);
+  --chart-dot-ring: var(--card-bg);
+  --chart-head-gap: 14px;
+  --chart-readout-head-opacity: 0.7;
+  --chart-threshold: var(--error);
+  --chart-threshold-fg: var(--error-ink);
+  --chart-legend-off-opacity: 0.45;
+  --bars-label-fg: var(--fg-2);
+  --bars-value-fg: var(--fg-1);
+  --bars-radius: var(--radius-1);
+  --bars-muted-bg: color-mix(in oklab, var(--chart-series-1) 28%, transparent);
+  --bars-muted-ring: none;
+  --bars-focus-bg: var(--chart-series-1);
+  --bars-row-hover: var(--hover-overlay);
+  --bars-row-press: var(--press-overlay);
+  --bars-row-hover-ring: none;
+  --stack-radius: var(--radius-1);
+  --stack-k1: var(--chart-series-1);
+  --stack-k2: var(--chart-series-2);
+  --stack-k3: var(--chart-series-3);
+  --stack-k4: color-mix(in oklab, var(--fg-2) 30%, transparent);
+  --stack-k5: color-mix(in oklab, var(--fg-2) 16%, transparent);
+  --stack-seq-k2: color-mix(in oklab, var(--chart-series-1) 72%, transparent);
+  --stack-seq-k3: color-mix(in oklab, var(--chart-series-1) 50%, transparent);
+  --stack-seq-k4: color-mix(in oklab, var(--chart-series-1) 32%, transparent);
+  --stack-seq-k5: color-mix(in oklab, var(--chart-series-1) 16%, transparent);
+  --stack-k5-ring: none;
+  --stack-pct-fg: var(--fg-1);
+  --stack-cat-fg: var(--fg-2);
+  --gauge-track: var(--track-bg);
+  --gauge-zone: var(--error-tint);
+  --gauge-zone-w: 6;
+  --gauge-value: var(--chart-series-1);
+  --gauge-over: var(--error);
+  --gauge-num-fg: var(--fg-1);
+  --gauge-over-fg: var(--error-ink);
+  --gauge-sub-fg: var(--fg-3);
+  --heat-l0: #eceef0;
+  --heat-l1: #e4edc4;
+  --heat-l2: var(--lag-good);
+  --heat-l3: #4d5814;
+  --heat-cell-ring: none;
+  --heat-radius-ratio: 0.1;
+  --heat-label-fg: var(--fg-3);
+  --heat-hover: var(--fg-1);
+  --steps-line: var(--input-border);
+  --steps-marker-bg: var(--bg-elev);
+  --steps-marker-frame: 1.5px solid var(--input-border);
+  --steps-done: var(--clyso-olive);
+  --steps-done-fg: #ffffff;
+  --steps-current-frame: 2px solid var(--clyso-olive);
+  --steps-current-fg: var(--primary);
+  --steps-error: var(--error);
+  --steps-hover-fg: var(--primary);
+  --steps-marker-fg: var(--fg-2);
+  --steps-title-fg: var(--fg-2);
+  --steps-title-on-fg: var(--fg-1);
+  --steps-current-title-fg: initial;
+  --steps-current-weight: initial;
+  --steps-text-fg: var(--fg-3);
+  --anchor-rail: var(--bw-hair) solid var(--border);
+  --anchor-rail-w: 2px;
+  --anchor-fg: var(--fg-3);
+  --anchor-fg-hover: var(--fg-1);
+  --anchor-active: var(--primary);
+  --anchor-active-fg: var(--fg-1);
+  --table-radius: var(--radius-md);
+  --table-head-bg: color-mix(in oklab, var(--fg-1) 5%, transparent);
+  --table-head-solid-bg: color-mix(in oklab, var(--fg-1) 5%, var(--card-bg));
+  --table-row-hover: var(--row-zebra);
+  --table-seam-start: 1px 0 0 var(--line), 8px 0 10px -8px rgba(0, 0, 0, 0.16);
+  --table-seam-end: -1px 0 0 var(--line), -8px 0 10px -8px rgba(0, 0, 0, 0.16);
+  --table-fade: rgba(0, 0, 0, 0.08);
+  --table-selected-bg: color-mix(in oklab, var(--primary) 7%, transparent);
+  --table-selected-solid-bg: color-mix(
+    in oklab,
+    var(--primary) 7%,
+    var(--card-bg)
+  );
+  --table-detail-bg: var(--row-zebra);
+  --dropdown-sep: var(--border);
+  --dropdown-item-fg: var(--fg-1);
+  --dropdown-item-fg-hover: var(--fg-1);
+  --dropdown-item-bg-hover: var(--hover-overlay);
+  --dropdown-item-bg-press: var(--press-overlay);
+  --dropdown-danger-fg: var(--error-ink);
+  --dropdown-disabled-fg: var(--fg-disabled);
+  --dropdown-meta-fg: var(--fg-3);
+  /* A group after rows or another group stands apart by this much above
+     its heading, as the palette's groups do. */
+  --dropdown-group-gap: var(--space-3);
+  --card-frame: var(--bw-hair) solid var(--border);
+  --card-radius: var(--radius-md);
+  /* The DS's small shadow under every card, each theme its own: on light
+     it is what makes a white card read on the near-white page. */
+  --card-shadow: var(--shadow-sm);
+  --card-frame-hover: var(--input-border-hover);
+  --card-shadow-hover: var(--shadow-md);
+  /* The chosen segment is filled solid in the primary, as a pressed key:
+     it reads at a glance on every surface. */
+  --seg-border: var(--bw-hair) solid var(--input-border);
+  --seg-radius: var(--radius-md);
+  --seg-fg: var(--fg-2);
+  --seg-fg-hover: var(--fg-1);
+  --seg-bg-hover: var(--hover-overlay);
+  --seg-bg-press: var(--press-overlay);
+  --seg-on-bg: var(--primary);
+  --seg-on-fg: var(--on-primary);
+  --seg-on-weight: 500;
+  --seg-disabled-opacity: 0.55;
+  /* The keyboard cursor: a ground and a rule, legible on a selected row. */
+  --select-option-bg-active: var(--hover-overlay);
+  /* What was typed, marked in a row on the design system's swath for
+     search hits: a select's filter and the palette's search. */
+  --match-bg: var(--row-highlight);
+  --match-fg: inherit;
+  --select-option-fg-active: var(--dropdown-item-fg);
+  --select-option-rule-active: var(--accent);
+  --select-option-fg-selected: var(--primary);
+  /* A tag in a field is a neutral CTag's ground: darker than the field on
+     dark, grey on white on light, so it reads as a tag. */
+  --select-token-bg: var(--tag-neutral-bg);
+  /* In a disabled field, whose ground is the tag's own grey on light: the
+     tag turns white so it still reads. */
+  --select-token-bg-disabled: var(--bg-elev);
+  --select-token-fg: var(--fg-1);
+  --select-token-shadow: none;
+  /* Key–value input: the headings as a field's label, the messages as its
+     error, a rule between pairs once they stack. */
+  --kv-head-fg: var(--fg-2);
+  --kv-empty-fg: var(--fg-3);
+  --kv-error-fg: var(--error);
+  --kv-stack-rule: var(--bw-hair) solid var(--border);
+  /* Tree select: the filter's match in the strongest ink. */
+  /* Date and time picker: today a ring, the picked day a fill, the
+     keyboard cursor a ring in the accent that shows on the fill too. */
+  --picker-cell-radius: var(--radius-sm);
+  --picker-cell-bg-hover: var(--dropdown-item-bg-hover);
+  --picker-cell-fg-hover: var(--fg-1);
+  --picker-cell-outline-hover: none;
+  --picker-selected-bg: var(--primary);
+  --picker-selected-fg: var(--on-primary);
+  --picker-today-ring: var(--bw-base) var(--input-border-hover);
+  --picker-cursor-ring: var(--bw-base) var(--accent);
+  --picker-out-fg: var(--fg-3);
+  --picker-out-opacity: 1;
+  --picker-disabled-fg: var(--fg-disabled);
+  --picker-week-fg: var(--fg-3);
+  --picker-sep: var(--dropdown-sep);
+  /* A range: the days between its ends tinted as a selected row. */
+  --picker-range-bg: var(--row-selected);
+  --picker-range-fg: var(--fg-1);
+  --picker-range-mark: 0 0 0 transparent;
+  --picker-preview-line: var(--input-border-hover);
+  --picker-range-sep: var(--fg-3);
+  /* The mask's rest of the pattern: a guide, fainter than a placeholder. */
+  --picker-mask-fg: var(--fg-disabled);
+  --picker-fg: var(--fg-1);
+  --picker-nav-fg: var(--fg-2);
+  --picker-label-fg: var(--fg-2);
+  --picker-note-fg: var(--fg-3);
+  --picker-half-mark: var(--accent);
+  /* Scrollbars: thin, the thumb in the strong border, darker under the pointer. */
+  --scrollbar-fg: var(--border-strong);
+  --scrollbar-fg-hover: var(--fg-3);
+  --scrollbar-radius: 5px;
+
+  --fld-label-fg: var(--fg-2);
+  --fld-hint-fg: var(--fg-3);
+  --fld-error-fg: var(--error);
+  --fld-required-fg: var(--error);
+  --inp-fg: var(--fg-1);
+  --inp-bg: var(--bg-elev);
+  --inp-bg-hover: var(--inp-bg);
+  --inp-bg-focus: var(--inp-bg);
+  --inp-border-width: var(--bw-hair);
+  --inp-border: var(--input-border);
+  --inp-border-hover: var(--input-border-hover);
+  --inp-border-focus: var(--primary);
+  --inp-border-error: var(--error);
+  --inp-error-border-style: solid;
+  --inp-error-border-width: var(--inp-border-width);
+  --inp-placeholder-fg: var(--fg-3);
+  --inp-bg-disabled: var(--bg-deep);
+  --inp-fg-disabled: var(--fg-3);
+  --inp-disabled-border-style: solid;
+  --inp-affix-fg: var(--fg-3);
+  --inp-affix-fg-hover: var(--fg-1);
+  --inp-step-fg-disabled: var(--fg-disabled);
+
+  --choice-fg: var(--fg-1);
+  --choice-bg: var(--bg-elev);
+  --choice-border: var(--input-border-hover);
+  --choice-border-hover: var(--primary);
+  --choice-on-bg: var(--primary);
+  --choice-on-border: var(--primary);
+  --choice-mark: #ffffff;
+  --radio-on-bg: var(--choice-bg);
+  --radio-dot: var(--primary);
+  --choice-error: var(--error);
+  --choice-error-mark: #ffffff;
+  --radio-error-on-bg: var(--error);
+  --radio-error-dot: #ffffff;
+  --choice-error-border-style: solid;
+  --choice-error-border-width: var(--choice-border-width);
+  /* A ring round a ticked box or an "on" switch in error, where the fill
+     alone does not tell it apart (HC). */
+  --choice-error-on-outline: none;
+  --choice-error-on-outline-offset: 2px;
+  /* An empty shadow, never `none`: the switch lists it with others, and a
+     list holding `none` is dropped whole. */
+  --choice-hover-ring: 0 0 0 0 transparent;
+  --choice-disabled-fg: var(--fg-disabled);
+  --choice-disabled-border-style: solid;
+  --choice-disabled-on-bg: var(--fg-disabled);
+  --choice-disabled-mark: #ffffff;
+  --radio-disabled-dot: var(--bg);
+  --switch-track: var(--track-bg);
+  --switch-track-ring: 0 0 0 0 transparent;
+  --switch-on-track: var(--primary);
+  --switch-on-ring: 0 0 0 0 transparent;
+  --switch-thumb-bg: #ffffff;
+  --switch-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --switch-on-thumb-bg: #ffffff;
+  --switch-error-track: var(--error-tint);
+  --switch-error-ring: inset 0 0 0 1.5px var(--error);
+  --switch-error-on-track: var(--error);
+  --switch-disabled-track: var(--track-bg);
+  --switch-disabled-on-track: var(--fg-disabled);
+  --switch-disabled-thumb-bg: var(--switch-thumb-bg);
+  --switch-disabled-on-thumb-bg: var(--switch-on-thumb-bg);
+  --switch-disabled-outline: none;
+
+  --bottom-bar-bg: color-mix(in srgb, var(--card-bg) 72%, transparent);
+  --bottom-bar-border: var(--bw-hair) solid
+    color-mix(in srgb, var(--border-strong) 70%, transparent);
+  --bottom-bar-shadow: var(--shadow-lg), inset 0 1px 0 var(--border);
+  --bottom-bar-blur: blur(18px) saturate(160%);
+  --bottom-bar-item-fg: var(--fg-2);
+  --bottom-bar-icon-fg: var(--fg-3);
+  --bottom-bar-item-bg-press: var(--press-overlay);
+  --bottom-bar-item-bg-active: color-mix(
+    in srgb,
+    var(--sidebar-item-bg-active) 85%,
+    transparent
+  );
+  --bottom-bar-fade-bg: var(--bg);
+  --bottom-bar-item-fg-active: var(--sidebar-item-fg-active);
+  --bottom-bar-icon-fg-active: var(--sidebar-icon-fg-active);
+  --bottom-bar-item-weight-active: var(--sidebar-item-weight-active);
+  --bottom-bar-count-fg: var(--on-accent);
+  --bottom-bar-count-bg: var(--accent);
+  --bottom-bar-count-warning-fg: var(--clyso-navy-900);
+  --bottom-bar-count-warning-bg: var(--warning);
+
+  /* What the dark and HC blocks set and the light theme leaves to a
+     fallback, put back here: a light surface inside a dark or HC page
+     would otherwise inherit them. `initial` reads as "not set", so the
+     component's own fallback applies. */
+  --alert-border-left-width: initial;
+  --alert-error-border: initial;
+  --alert-error-title: initial;
+  --alert-info-border: initial;
+  --alert-neutral-border: initial;
+  --alert-radius: var(--radius-md);
+  --alert-stripe-width: 3px;
+  --alert-success-border: initial;
+  --alert-warning-border: initial;
+  --alert-warning-title: initial;
+  --alert-fg: var(--fg-1);
+  /* A quiet link button in an alert: the muted grey is too faint on the
+     tinted ground (4.2 : 1 on the error tint), the body's grey is not. */
+  --alert-link-fg: var(--fg-2);
+  --alert-neutral-bg: var(--bg-deep);
+  --alert-neutral-stripe: var(--fg-3);
+  --alert-neutral-icon: var(--fg-2);
+  --alert-primary-bg: var(--lag-good-tint);
+  --alert-primary-stripe: var(--clyso-lime);
+  --alert-primary-icon: var(--accent);
+  --alert-primary-border: initial;
+  --alert-primary-title: initial;
+  --alert-info-bg: var(--info-tint);
+  --alert-info-stripe: var(--info);
+  --alert-info-icon: var(--info);
+  --alert-success-bg: var(--success-tint);
+  --alert-success-stripe: var(--success);
+  --alert-success-icon: var(--success);
+  --alert-warning-bg: var(--warning-tint);
+  --alert-warning-stripe: var(--warning);
+  --alert-warning-icon: var(--warning-ink);
+  --alert-error-bg: var(--error-tint);
+  --alert-error-stripe: var(--error);
+  --alert-error-icon: var(--error-ink);
+  --badge-primary-bg: var(--accent);
+  --badge-primary-fg: var(--on-accent);
+  --badge-error-bg: var(--error-ink);
+  --badge-fg: initial;
+  --badge-info-bg: var(--info-ink);
+  --badge-neutral-bg: var(--fg-2);
+  --badge-ring: var(--bg-elev);
+  --badge-success-bg: var(--success-ink);
+  --badge-warning-bg: var(--warning-ink);
+  --btn-danger-bg-active: initial;
+  --btn-danger-bg-hover: initial;
+  --btn-danger-border: initial;
+  --btn-danger-border-active: initial;
+  --btn-danger-border-hover: initial;
+  --btn-danger-fg-active: initial;
+  --btn-danger-outline-fg-active: initial;
+  --btn-danger-outline-fg-hover: initial;
+  --btn-ghost-outline-hover: initial;
+  --btn-tertiary-bg-active: initial;
+  --btn-tertiary-border: initial;
+  --btn-tertiary-border-active: initial;
+  --btn-tertiary-border-hover: initial;
+  --btn-tertiary-fg-active: initial;
+  --btn-tertiary-fg-hover: initial;
+  --btn-primary-bg-hover: initial;
+  --btn-primary-border: initial;
+  --btn-primary-border-active: initial;
+  --btn-primary-border-hover: initial;
+  --btn-primary-fg-active: initial;
+  --codeblock-radius: var(--radius-md);
+  --codeblock-bg: var(--code-bg);
+  --codeblock-head-bg: var(--code-bg-header);
+  --codeblock-border: var(--code-border);
+  --codeblock-rail: var(--primary);
+  --codeblock-title-fg: var(--fg-2);
+  --codeblock-fg: var(--code-fg);
+  /* Syntax colours of the code block and the diff view (hljs.css). */
+  --hl-punctuation: var(--code-punctuation);
+  --hl-keyword: var(--code-keyword);
+  --hl-type: var(--code-type);
+  --hl-string: var(--code-string);
+  --hl-string-escape: var(--code-string-escape);
+  --hl-function: var(--code-function);
+  --hl-number: var(--code-number);
+  --hl-operator: var(--code-operator);
+  --hl-comment: var(--code-muted-fg);
+  --crumbs-bg-press: initial;
+  --dropdown-disabled-decoration: initial;
+  --dropdown-disabled-opacity: initial;
+  --dropdown-item-fg-press: initial;
+  --dropdown-item-outline-hover: initial;
+  --modal-blur: 4px;
+  --modal-eyebrow-fg: var(--fg-3);
+  --modal-icon-frame: initial;
+  --modal-radius: var(--radius-md);
+  --modal-strong-fg: var(--fg-1);
+  --modal-text-fg: var(--fg-2);
+  --modal-title-fg: var(--fg-1);
+  --modal-fg: var(--fg-1);
+  --modal-bg: var(--card-bg);
+  --modal-icon-fg: var(--error-ink);
+  --modal-icon-bg: var(--error-tint);
+  --palette-bg: var(--bg-elev);
+  --palette-foot-fg: var(--fg-3);
+  --palette-radius: 6px;
+  --palette-fg: var(--fg-1);
+  --seg-disabled-outline: initial;
+  --seg-on-disabled-outline: initial;
+  --seg-outline-hover: initial;
+  --seg-fg-disabled: var(--fg-disabled);
+  --sidebar-item-fg-press: initial;
+  --sidebar-item-outline-hover: initial;
+  --sidebar-rule: var(--card-border);
+  --tag-border-width: initial;
+  --tag-primary-bg: color-mix(in oklab, var(--primary) 16%, transparent);
+  --tag-primary-border: initial;
+  --tag-primary-fg: var(--fg-1);
+  --tag-error-bg: var(--error-tint);
+  --tag-error-border: initial;
+  --tag-error-dot: var(--error);
+  --tag-error-fg: var(--error-ink);
+  --tag-info-bg: var(--info-tint);
+  --tag-info-border: initial;
+  --tag-info-dot: var(--info);
+  --tag-info-fg: var(--info-ink);
+  --tag-neutral-bg: var(--bg-deep);
+  --tag-neutral-border: initial;
+  --tag-neutral-border-style: initial;
+  --tag-neutral-dot: var(--fg-3);
+  --tag-neutral-fg: var(--fg-2);
+  --tag-success-bg: var(--success-tint);
+  --tag-success-border: initial;
+  --tag-success-dot: var(--success);
+  --tag-success-fg: var(--success-ink);
+  --tag-warning-bg: var(--warning-tint);
+  --tag-warning-border: initial;
+  --tag-warning-dot: var(--warning);
+  --tag-warning-fg: var(--warning-ink);
+  --tooltip-arrow-inset: -4px;
+  --tooltip-radius: var(--radius-sm);
+  --result-icon-fg: var(--fg-3);
+  --result-illo-dark: none;
+  --result-illo-filter: none;
+  --result-illo-light: block;
+  /* The icon grows faster than the title: about twice its size on a
+     small result, three times on a page (64 on lg; the DS says 48). */
+  --result-icon-xs: var(--ico-xl);
+  --result-icon-sm: var(--ico-2xl);
+  --result-icon-md: var(--ico-3xl);
+  --result-icon-lg: 64px;
+  /* The picture's side, by the result's size. */
+  --result-illo-xs: 48px;
+  --result-illo-sm: 80px;
+  --result-illo-md: 120px;
+  --result-illo-lg: 160px;
+  --result-meta-bg: var(--hover-overlay);
+  --result-meta-frame: initial;
+  --result-strong-fg: var(--fg-1);
+  --result-text-fg: var(--fg-2);
+  --result-title-fg: var(--fg-1);
+  --result-muted-fg: var(--fg-3);
+  --result-info: var(--info);
+  --result-error: var(--error);
+  --result-warning: var(--warning);
+  --result-success: var(--success);
+  --table-fg: var(--fg-2);
+  --table-head-fg: var(--fg-3);
+  --table-id-fg: var(--fg-3);
+  --table-line: var(--line);
+  --table-sorted-fg: var(--primary);
+  --table-bg: var(--card-bg);
+  --table-head-line: var(--border);
+  --table-strong-fg: var(--fg-1);
+  --table-number-fg: var(--fg-1);
+  --table-row-hover-solid: var(--fg-1);
+
+  /* Card, config provider, dialog, layout and search list colours. */
+  --card-fg: var(--fg-1);
+  --card-surface: var(--card-bg);
+  --card-meta-fg: var(--fg-3);
+  --card-text-fg: var(--fg-2);
+  --card-strip-title-fg: var(--fg-3);
+  --config-provider-fg: var(--fg-1);
+  --config-provider-bg: var(--bg);
+  --dialog-code-fg: var(--fg-1);
+  --layout-bg: var(--bg);
+  --layout-header-line: var(--border);
+  --layout-skip-fg: var(--on-accent);
+  --layout-skip-bg: var(--accent);
+  --search-list-group-gap: var(--space-3);
+  --search-list-lead-icon: var(--ico-md);
+  --search-list-row-h-sm: 32px;
+  /* Group headings muted against their rows. */
+  --search-list-group-fg: var(--fg-3);
+  --search-list-icon-fg: var(--fg-3);
+  --search-list-meta-fg: var(--fg-3);
+}
+
+:root[data-theme='dark'],
+body.color-scheme-dark,
+.theme-dark,
+.surface-dark,
+.pin-dark {
+  --focus-ring-color: var(--clyso-lime);
+  --notif-title-fg: #ffffff;
+  /* The DS's comment grey, white 45%, is 4.49 : 1 on the console ground,
+     short of the 4.5 : 1 it claims; 48% is 4.9 : 1. */
+  --code-muted-fg: rgba(255, 255, 255, 0.48);
+  /* Key–value input and tree select. */
+  --kv-empty-fg: rgba(255, 255, 255, 0.52);
+  /* Avatar: a person a lighter navy, a bot olive with dark letters. */
+  --avatar-bg: var(--clyso-navy-600);
+  /* No lighter navy in the DS, and navy-600 is 1.02 : 1 on a card: a ring
+     inside the edge, as strong as a field's border, keeps the circle. */
+  --avatar-ring: inset 0 0 0 var(--bw-hair) var(--input-border);
+  --avatar-bot-fg: var(--clyso-navy-900);
+  /* Loading overlay: light text on a dark ground stays legible longer as it
+     fades, so it goes further back. */
+  --loading-dim: 0.2;
+  --ledger-selected-ring: var(--clyso-lime);
+  --ledger-hover-shadow: inset 0 0 0 9999px
+    color-mix(in srgb, #ffffff 4%, transparent);
+  --greeting-fg: #ffffff;
+  --greeting-eyebrow-fg: var(--clyso-lime);
+  --greeting-sub-fg: var(--fg-2);
+  --greeting-art-light: none;
+  --greeting-art-dark: block;
+  --greeting-scrim: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bg) 70%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 45%, transparent) 45%,
+    transparent 72%
+  );
+  --greeting-scrim-narrow: color-mix(in srgb, var(--bg) 62%, transparent);
+  --notif-row-fg: #ffffff;
+  --notif-rule: var(--bw-hair) solid var(--line);
+  --notif-ic-warning-fg: var(--warning);
+  --notif-ic-error-fg: var(--error);
+  --notif-ic-info-fg: var(--info);
+  --notif-ic-mention-fg: var(--clyso-lime);
+  --shortcuts-group-fg: var(--accent);
+
+  --btn-primary-bg-hover: var(--primary-hover);
+  --btn-primary-overlay-hover: transparent;
+  /* Pressed: the lime dimmed, below the rest; the DS has no darker lime. */
+  --btn-primary-bg-active: var(--primary);
+  --btn-primary-overlay-active: rgba(0, 0, 0, 0.14);
+
+  --btn-secondary-fg: var(--fg-2);
+
+  /* Tertiary on dark: a white tint, so it shows on the page and on a card
+     alike. */
+  --btn-tertiary-fg: var(--fg-1);
+  --btn-tertiary-bg: rgba(255, 255, 255, 0.1);
+  --btn-tertiary-overlay-hover: rgba(255, 255, 255, 0.05);
+  --btn-tertiary-overlay-active: rgba(255, 255, 255, 0.1);
+
+  --btn-ghost-fg-hover: var(--primary);
+  --btn-ghost-fg-active: var(--primary);
+
+  /* Dark tooltip (owner, 2026-11-30): the deep panel
+     colour with the theme's text, a lime edge at 45 % that the arrow
+     shares, the large shadow. */
+  --tooltip-bg: var(--clyso-deep);
+  --tooltip-fg: var(--fg-1);
+  --tooltip-frame: var(--bw-hair) solid
+    color-mix(in srgb, var(--clyso-lime) 45%, transparent);
+  --tooltip-shadow: var(--shadow-lg);
+
+  --modal-scrim: var(--scrim);
+  --modal-frame: var(--bw-hair) solid var(--card-border);
+  --modal-title-fg: #ffffff;
+  --modal-strong-fg: #ffffff;
+  --palette-bg: var(--card-bg);
+  --palette-frame: var(--bw-hair) solid var(--card-border);
+  --palette-shadow: var(--shadow-lg);
+  --palette-sep: var(--card-border);
+
+  --table-frame: var(--bw-hair) solid rgba(255, 255, 255, 0.1);
+  --pagination-fg-hover: #ffffff;
+  --pagination-bg-hover: var(--hover-overlay);
+  --pagination-current-fg: var(--clyso-lime);
+  --pagination-current-border: var(--clyso-lime);
+  --tabs-line: var(--line);
+  --tabs-fg-hover: #ffffff;
+  --tabs-active-fg: #ffffff;
+  --tabs-active-rule: 2px solid var(--clyso-lime);
+  --drawer-scrim: var(--modal-scrim);
+  --drawer-bg: var(--card-bg);
+  --drawer-frame: var(--bw-hair) solid var(--card-border);
+  --drawer-shadow: -4px 0 16px rgba(0, 0, 0, 0.24);
+  --drawer-line: var(--card-border);
+  --drawer-title-fg: #ffffff;
+  --drawer-edge-hover: var(--clyso-lime);
+  --toast-bg: var(--card-bg);
+  --toast-frame: var(--bw-hair) solid var(--card-border);
+  --toast-shadow: var(--shadow-modal);
+  --toast-title-fg: #ffffff;
+  --toast-error: var(--error);
+  --stat-bg: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--card-bg) 92%, #ffffff),
+    var(--card-bg)
+  );
+  --stat-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 24px -16px rgba(0, 0, 0, 0.8);
+  --stat-sheen: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0.1) 80%,
+    transparent
+  );
+  --stat-go-fg-hover: var(--clyso-navy-900);
+  --stat-go-bg-hover: var(--clyso-lime);
+  --upload-drop-hover-bg: var(--hover-overlay);
+  --popover-rule: var(--bw-hair) solid var(--line);
+  --kbd-bg: rgba(255, 255, 255, 0.06);
+  --kbd-border: var(--bw-hair) solid var(--line);
+  --kbd-edge: inset 0 -1px 0 var(--line);
+  --popover-arrow-shadow: rgba(0, 0, 0, 0.35);
+  --upload-act-hover-bg: var(--hover-overlay);
+  --upload-item-border: var(--bw-hair) solid var(--line);
+  --progress-default: var(--clyso-lime);
+  --progress-sheen: rgba(0, 0, 0, 0.28);
+  --spark-neutral: var(--lag-fine);
+  --spark-good: var(--clyso-lime);
+  --spark-good-fill: var(--clyso-lime);
+  --spark-good-fill-opacity: 0.12;
+  --accordion-bg: var(--card-bg);
+  --accordion-frame: var(--bw-hair) solid var(--card-border);
+  --accordion-line: var(--bw-hair) solid var(--card-border);
+  --accordion-title-fg: #ffffff;
+  --tree-fg-hover: #ffffff;
+  --tree-fg-selected: #ffffff;
+  --tree-bg-selected: var(--row-selected);
+  --tree-icon-fg-selected: var(--clyso-lime);
+  /* The meta on the selected row's ground: 4.5:1. */
+  --tree-aux-fg-selected: var(--fg-2);
+  /* The comment ink is 4.49:1 on the console ground: a touch more. */
+  --term-dim: rgba(255, 255, 255, 0.5);
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-axis-fg: rgba(255, 255, 255, 0.55);
+  --chart-cross: rgba(255, 255, 255, 0.5);
+  --heat-l0: rgba(255, 255, 255, 0.06);
+  --heat-l1: rgba(215, 255, 132, 0.3);
+  --heat-l2: rgba(215, 255, 132, 0.65);
+  --heat-l3: var(--clyso-lime);
+  --heat-label-fg: rgba(255, 255, 255, 0.6);
+  --steps-marker-bg: var(--card-bg);
+  --steps-done: var(--clyso-lime);
+  --steps-done-fg: var(--clyso-navy-900);
+  --steps-current-frame: 2px solid var(--clyso-lime);
+  --steps-current-fg: var(--clyso-lime);
+  --steps-hover-fg: var(--clyso-lime);
+  --steps-title-on-fg: #ffffff;
+  --anchor-active: var(--clyso-lime);
+  --anchor-active-fg: #ffffff;
+  --table-head-bg: rgba(0, 0, 0, 0.22);
+  --table-head-solid-bg: color-mix(in oklab, var(--card-bg) 82%, #000000);
+  --table-row-hover: var(--hover-overlay);
+  --table-seam-start: 1px 0 0 var(--line), 8px 0 10px -8px rgba(0, 0, 0, 0.5);
+  --table-seam-end: -1px 0 0 var(--line), -8px 0 10px -8px rgba(0, 0, 0, 0.5);
+  --table-fade: rgba(0, 0, 0, 0.35);
+  --table-selected-bg: color-mix(in oklab, var(--clyso-lime) 9%, transparent);
+  --table-selected-solid-bg: color-mix(
+    in oklab,
+    var(--clyso-lime) 9%,
+    var(--card-bg)
+  );
+  --table-detail-bg: rgba(0, 0, 0, 0.2);
+
+  --result-illo-light: none;
+  --result-illo-dark: block;
+
+  --btn-link-fg: var(--fg-2);
+
+  /* --error is the light semantic value here, so the ink is navy (white is
+     2.05:1) and the overlay darkens. */
+  --btn-danger-fg: var(--clyso-navy-900);
+  --btn-danger-overlay-hover: rgba(0, 8, 20, 0.1);
+  --btn-danger-overlay-active: rgba(0, 8, 20, 0.05);
+
+  --sidebar-item-bg-active: var(--success-tint);
+  --sidebar-chip-bg: var(--hover-overlay);
+
+  --header-sheet-bg: var(--clyso-navy-900);
+  --header-sheet-border: var(--hover-overlay);
+  --header-sheet-shadow: var(--shadow-lg);
+
+  --logo-clyso-only-fg: var(--clyso-lime);
+  --logo-rule: var(--input-border);
+
+  --crumbs-sep-fg: var(--fg-disabled);
+  --crumbs-fg-hover: var(--clyso-lime);
+  --crumbs-fg-press: #ffffff;
+  --crumbs-current-fg: #ffffff;
+  --crumbs-pill-bg: var(--hover-overlay);
+  --skeleton-bg: rgba(255, 255, 255, 0.12);
+  --skeleton-sweep: rgba(255, 255, 255, 0.24);
+  --page-title-fg: #ffffff;
+
+  --footer-rule: var(--line);
+  --footer-link-fg-hover: var(--clyso-lime);
+
+  --dropdown-bg: var(--card-bg);
+  --dropdown-border: var(--bw-hair) solid var(--line);
+  --dropdown-shadow: var(--shadow-lg);
+  --dropdown-sep: var(--line);
+  --dropdown-item-fg: var(--fg-2);
+  --dropdown-item-fg-hover: #ffffff;
+  --dropdown-danger-fg: var(--error);
+  --select-option-fg-active: #ffffff;
+  /* On dark a field's tag is a grey a step lighter than the field, as
+     Ant's: the DS's pressed overlay (white 10%) over the field's own 4%. */
+  --select-token-bg: var(--press-overlay);
+  --select-token-bg-disabled: var(--press-overlay);
+  --tag-primary-fg: var(--primary);
+  --card-frame: var(--bw-hair) solid var(--line);
+  /* The DS has no small shadow of its own on dark: the stat card's
+     closest layer, just enough to set the card off the ground. */
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  /* Badges fill with the light semantic value and navy ink on dark. */
+  --badge-success-bg: var(--success);
+  --badge-warning-bg: var(--warning);
+  --badge-error-bg: var(--error);
+  --badge-info-bg: var(--info);
+  --badge-neutral-bg: rgba(255, 255, 255, 0.85);
+  --badge-fg: var(--clyso-navy-900);
+  --badge-ring: var(--bg);
+  --seg-on-bg: var(--primary);
+  --seg-on-fg: var(--on-primary);
+
+  --fld-hint-fg: rgba(255, 255, 255, 0.52);
+  --inp-bg: var(--input-bg-subtle);
+  --inp-bg-hover: var(--hover-overlay);
+  --inp-bg-focus: rgba(215, 255, 132, 0.04);
+  --inp-bg-disabled: var(--bg-elev);
+  --inp-fg-disabled: var(--fg-disabled);
+
+  /* On dark an unchecked box is hollow, and the radio stays hollow when
+     chosen: only its ring and dot take the accent. */
+  --choice-bg: transparent;
+  --choice-border: var(--fg-disabled);
+  --choice-border-hover: var(--fg-2);
+  --choice-on-bg: var(--clyso-lime);
+  --choice-on-border: var(--clyso-lime);
+  --choice-mark: var(--clyso-navy-900);
+  --radio-dot: var(--clyso-lime);
+  --choice-error-mark: var(--clyso-navy-900);
+  --radio-error-on-bg: transparent;
+  --radio-error-dot: var(--error);
+  --choice-disabled-mark: var(--clyso-navy-900);
+  --switch-on-track: var(--clyso-lime);
+  --switch-thumb-bg: rgba(255, 255, 255, 0.85);
+  --switch-thumb-shadow: none;
+  --switch-on-thumb-bg: var(--clyso-navy-900);
+}
+
+:root[data-theme='hc'],
+body.color-scheme-hc,
+.theme-hc,
+.surface-hc,
+.pin-hc {
+  /* HC tells states apart by border and inversion, never by a tint. */
+  --focus-ring-color: #ffd60a;
+  --focus-ring-width: 3px;
+
+  --btn-border-width: var(--bw-base);
+  /* Every colour is the same yellow here, so a destructive button also
+     carries a cross. */
+  --btn-danger-marker-display: inline-flex;
+
+  --btn-primary-fg: var(--clyso-navy-900);
+  --btn-primary-border: var(--accent);
+  --btn-primary-bg-hover: #ffffff;
+  --btn-primary-border-hover: #ffffff;
+  --btn-primary-overlay-hover: transparent;
+  --btn-primary-fg-active: var(--accent);
+  --btn-primary-bg-active: var(--clyso-navy-900);
+  --btn-primary-border-active: var(--accent);
+  --btn-primary-overlay-active: transparent;
+
+  --btn-secondary-fg: #ffffff;
+  --btn-secondary-border: #ffffff;
+  --btn-secondary-fg-hover: var(--accent);
+  --btn-secondary-border-hover: var(--accent);
+  --btn-secondary-fg-active: var(--clyso-navy-900);
+  --btn-secondary-bg-active: var(--accent);
+  --btn-secondary-border-active: var(--accent);
+
+  /* HC: no soft fills; the tertiary is drawn as the secondary. */
+  --btn-tertiary-fg: #ffffff;
+  --btn-tertiary-bg: transparent;
+  --btn-tertiary-border: #ffffff;
+  --btn-tertiary-fg-hover: var(--accent);
+  --btn-tertiary-border-hover: var(--accent);
+  --btn-tertiary-overlay-hover: transparent;
+  --btn-tertiary-fg-active: var(--clyso-navy-900);
+  --btn-tertiary-bg-active: var(--accent);
+  --btn-tertiary-border-active: var(--accent);
+  --btn-tertiary-overlay-active: transparent;
+
+  --btn-ghost-fg: #ffffff;
+  --btn-ghost-fg-hover: var(--accent);
+  --btn-ghost-outline-hover: var(--bw-base) solid var(--accent);
+  --btn-ghost-fg-active: var(--clyso-navy-900);
+  --btn-ghost-bg-active: var(--accent);
+
+  --btn-link-fg: #ffffff;
+  --btn-link-fg-hover: var(--accent);
+  --btn-link-fg-active: var(--accent);
+  --btn-link-accent-fg: var(--accent);
+  --btn-link-accent-fg-hover: #ffffff;
+  --btn-link-accent-fg-active: #ffffff;
+
+  --btn-danger-fg: var(--clyso-navy-900);
+  --btn-danger-bg: var(--accent);
+  --btn-danger-border: var(--accent);
+  --btn-danger-bg-hover: #ffffff;
+  --btn-danger-border-hover: #ffffff;
+  --btn-danger-overlay-hover: transparent;
+  --btn-danger-fg-active: var(--accent);
+  --btn-danger-bg-active: var(--clyso-navy-900);
+  --btn-danger-border-active: var(--accent);
+  --btn-danger-overlay-active: transparent;
+
+  --btn-danger-outline-fg: #ffffff;
+  --btn-danger-outline-fg-hover: #000000;
+  --btn-danger-outline-bg-hover: var(--error);
+  --btn-danger-outline-fg-active: var(--error);
+  --btn-danger-outline-bg-active: #000000;
+
+  /* HC: no fills to tell states apart, so hover is an outline and the
+     current page a solid yellow row. */
+  --sidebar-bg: var(--bg);
+  --sidebar-border: var(--bw-base) solid #ffffff;
+  --sidebar-title-fg: #ffffff;
+  --sidebar-item-fg: #ffffff;
+  --sidebar-icon-fg: #ffffff;
+  --sidebar-item-fg-disabled: #ffffff;
+  --sidebar-item-disabled-opacity: 0.5;
+  --sidebar-item-fg-hover: var(--accent);
+  --sidebar-item-bg-hover: transparent;
+  --sidebar-item-outline-hover: var(--bw-base) solid var(--accent);
+  --sidebar-item-bg-press: var(--accent);
+  --sidebar-item-fg-press: var(--clyso-navy-900);
+  --sidebar-item-fg-active: var(--clyso-navy-900);
+  --sidebar-item-bg-active: var(--accent);
+  --sidebar-icon-fg-active: var(--clyso-navy-900);
+  --sidebar-item-weight-active: 700;
+  --sidebar-count-fg: #ffffff;
+  --sidebar-chip-fg: #ffffff;
+  --sidebar-chip-bg: transparent;
+  --sidebar-chip-ring: inset 0 0 0 1px #ffffff;
+  --sidebar-rail-dot-bg: #ffffff;
+  --sidebar-shadow-peek: none;
+
+  --header-sheet-bg: var(--bg);
+  --header-sheet-border: #ffffff;
+  --header-sheet-shadow: none;
+
+  --logo-clyso-fg: #ffffff;
+  --logo-clyso-only-fg: #ffffff;
+  --logo-rule: #ffffff;
+  --logo-product-fg: #ffffff;
+
+  --crumbs-fg: #ffffff;
+  --crumbs-sep-fg: #ffffff;
+  --crumbs-fg-hover: var(--accent);
+  --crumbs-fg-press: var(--clyso-navy-900);
+  --crumbs-bg-press: var(--accent);
+  --crumbs-current-fg: var(--accent);
+  --crumbs-current-weight: 700;
+  --crumbs-pill-fg: #ffffff;
+  --crumbs-pill-bg: transparent;
+  --crumbs-pill-border: #ffffff;
+  /* HC: no tints, so a skeleton is a dashed outline. */
+  --skeleton-bg: transparent;
+  --skeleton-sweep: transparent;
+  --skeleton-border: var(--bw-base) dashed #ffffff;
+  --skeleton-radius: 0;
+  --page-title-fg: var(--accent);
+  --page-desc-fg: #ffffff;
+
+  --footer-rule: #ffffff;
+  --footer-link-fg: #ffffff;
+  --footer-link-fg-hover: var(--accent);
+  --footer-meta-fg: #ffffff;
+  --footer-mark-fg: #ffffff;
+
+  /* HC: a black panel in a white frame; hover a yellow outline, pressed a
+     yellow fill. */
+  --dropdown-bg: var(--bg);
+  --dropdown-border: var(--bw-base) solid #ffffff;
+  --dropdown-radius: 0;
+  --dropdown-shadow: none;
+  --dropdown-sep: #ffffff;
+  --dropdown-item-fg: #ffffff;
+  --dropdown-item-fg-hover: var(--accent);
+  --dropdown-item-bg-hover: transparent;
+  --dropdown-item-outline-hover: var(--bw-base) solid var(--accent);
+  --dropdown-item-fg-press: var(--clyso-navy-900);
+  --dropdown-item-bg-press: var(--accent);
+  --dropdown-danger-fg: var(--accent);
+  --dropdown-disabled-fg: #ffffff;
+  --dropdown-disabled-opacity: 0.5;
+  --dropdown-disabled-decoration: line-through;
+  --dropdown-meta-fg: #ffffff;
+  /* HC: a hit on the yellow swath takes its ink. */
+  --match-fg: var(--on-highlight);
+  --select-option-bg-active: transparent;
+  --select-option-fg-active: var(--accent);
+  --select-option-fg-selected: var(--accent);
+  --select-token-bg: transparent;
+  --select-token-bg-disabled: transparent;
+  /* HC: a white frame; hover a yellow outline, chosen a yellow block,
+     disabled a dash, since grey reads as white here. */
+  --seg-border: var(--bw-base) solid #ffffff;
+  --seg-radius: 0;
+  --seg-fg: #ffffff;
+  --seg-fg-hover: var(--accent);
+  --seg-bg-hover: transparent;
+  --seg-outline-hover: var(--bw-base) solid var(--accent);
+  --seg-on-bg: var(--accent);
+  --seg-on-fg: var(--on-accent);
+  --seg-on-weight: 600;
+  --seg-disabled-outline: var(--bw-base) dashed var(--fg-disabled);
+  --seg-on-disabled-outline: var(--bw-base) dashed var(--on-accent);
+  --seg-disabled-opacity: 1;
+  --card-frame: var(--bw-base) solid #ffffff;
+  --card-radius: 0;
+  --card-shadow: none;
+  --card-frame-hover: var(--accent);
+  --card-shadow-hover: none;
+  /* HC tags: a white outline; yellow only for warning and error, error
+     filled; neutral dashed. Colour is not a signal here, the dot and the
+     word are. */
+  --tag-border-width: var(--bw-base);
+  --tag-success-bg: transparent;
+  --tag-success-fg: #ffffff;
+  --tag-success-dot: #ffffff;
+  --tag-success-border: #ffffff;
+  --tag-info-bg: transparent;
+  --tag-info-fg: #ffffff;
+  --tag-info-dot: #ffffff;
+  --tag-info-border: #ffffff;
+  --tag-neutral-bg: transparent;
+  --tag-neutral-fg: #ffffff;
+  --tag-neutral-dot: #ffffff;
+  --tag-neutral-border: #ffffff;
+  --tag-neutral-border-style: dashed;
+  --tag-warning-bg: transparent;
+  --tag-warning-fg: var(--accent);
+  --tag-warning-dot: var(--accent);
+  --tag-warning-border: var(--accent);
+  --tag-error-bg: var(--accent);
+  --tag-error-fg: var(--clyso-navy-900);
+  --tag-error-dot: var(--clyso-navy-900);
+  --tag-error-border: var(--accent);
+  --tag-primary-bg: transparent;
+  --tag-primary-fg: var(--accent);
+  --tag-primary-border: var(--accent);
+  /* HC badges: one yellow fill for every type. */
+  --badge-success-bg: var(--accent);
+  --badge-warning-bg: var(--accent);
+  --badge-error-bg: var(--accent);
+  --badge-info-bg: var(--accent);
+  --badge-neutral-bg: var(--accent);
+  --badge-primary-bg: var(--accent);
+  --badge-fg: var(--clyso-navy-900);
+  --badge-primary-fg: var(--clyso-navy-900);
+  --badge-ring: var(--clyso-navy-900);
+  /* HC alerts: a frame in place of the tint and the stripe, heavy on the
+     left. Warning is yellow, an error a yellow double frame, as a field's. */
+  --alert-radius: 0;
+  --alert-stripe-width: 0;
+  --alert-border-left-width: var(--bw-heavy);
+  --alert-neutral-border: var(--bw-base) dashed #ffffff;
+  --alert-info-border: var(--bw-base) solid #ffffff;
+  --alert-success-border: var(--bw-base) solid #ffffff;
+  --alert-warning-border: var(--bw-base) solid var(--accent);
+  --alert-primary-border: var(--bw-base) solid var(--accent);
+  --alert-warning-title: var(--accent);
+  --alert-error-border: var(--bw-heavy) double var(--accent);
+  --alert-error-title: var(--accent);
+  /* HC tooltip: black in a white frame, the arrow framed with it. */
+  --tooltip-bg: var(--bg);
+  --tooltip-fg: #ffffff;
+  --tooltip-frame: var(--bw-base) solid #ffffff;
+  --tooltip-shadow: none;
+  --tooltip-radius: 0;
+  --tooltip-arrow-inset: -6px;
+  /* HC modal: a solid backdrop, a black panel in a white frame, square. */
+  --modal-scrim: var(--scrim);
+  --modal-blur: 0;
+  --modal-frame: var(--bw-base) solid #ffffff;
+  --modal-radius: 0;
+  --modal-shadow: none;
+  --modal-eyebrow-fg: #ffffff;
+  --modal-title-fg: var(--accent);
+  --modal-text-fg: #ffffff;
+  --modal-strong-fg: var(--accent);
+  --modal-icon-frame: var(--bw-base) solid var(--error);
+  --palette-frame: var(--bw-base) solid #ffffff;
+  --palette-radius: 0;
+  --palette-shadow: none;
+  --palette-sep: #ffffff;
+  --palette-bg: var(--bg);
+  --palette-foot-fg: #ffffff;
+  /* HC result: white text, a yellow title, the dark picture in greys. */
+  --result-icon-fg: #ffffff;
+  --result-title-fg: var(--accent);
+  --result-text-fg: #ffffff;
+  --result-muted-fg: #ffffff;
+  --result-strong-fg: var(--accent);
+  --result-meta-bg: transparent;
+  --result-meta-frame: var(--bw-hair) solid #ffffff;
+  --result-illo-light: none;
+  --result-illo-dark: block;
+  --result-illo-filter: grayscale(1) contrast(1.4);
+  /* HC table: a white frame and white rules, yellow for the sorted column
+     and the hover. */
+  --table-frame: var(--bw-base) solid #ffffff;
+  --pagination-fg: #ffffff;
+  --pagination-fg-hover: var(--accent);
+  --pagination-bg-hover: transparent;
+  --pagination-border-hover: var(--accent);
+  --pagination-current-fg: var(--on-accent);
+  --pagination-current-bg: var(--accent);
+  --pagination-current-border: var(--accent);
+  --pagination-current-weight: 700;
+  --pagination-gap-fg: #ffffff;
+  --pagination-radius: 0;
+  --tabs-line: #ffffff;
+  --tabs-fg: #ffffff;
+  --tabs-fg-hover: var(--accent);
+  --tabs-bg-hover: transparent;
+  --tabs-outline-hover: var(--bw-base) solid var(--accent);
+  --tabs-bg-press: var(--accent);
+  --tabs-fg-press: var(--clyso-navy-900);
+  --tabs-active-fg: var(--accent);
+  --tabs-active-weight: 700;
+  --tabs-active-rule: var(--bw-heavy, 3px) solid var(--accent);
+  --tabs-count-fg: #ffffff;
+  --tabs-count-fg-on: var(--accent);
+  --tabs-disabled-decoration: line-through;
+  --tabs-disabled-opacity: 0.5;
+  --tabs-radius: 0;
+  /* HC: a solid backdrop, no transparency, as the modal's. */
+  --drawer-scrim: var(--modal-scrim);
+  --drawer-bg: var(--bg);
+  --drawer-frame: var(--bw-base) solid #ffffff;
+  --drawer-shadow: none;
+  --drawer-line: #ffffff;
+  --drawer-eyebrow-fg: #ffffff;
+  --drawer-title-fg: var(--accent);
+  --drawer-text-fg: #ffffff;
+  --drawer-body-fg: #ffffff;
+  --drawer-edge-hover: var(--accent);
+  --desc-label-fg: #ffffff;
+  --desc-value-fg: #ffffff;
+  --desc-title-fg: #ffffff;
+  --no-value-fg: #ffffff;
+  --toast-bg: var(--bg);
+  --toast-frame: var(--bw-base) solid #ffffff;
+  --toast-shadow: none;
+  --toast-radius: 0;
+  --toast-title-fg: #ffffff;
+  --toast-text-fg: #ffffff;
+  --toast-meta-fg: #ffffff;
+  --toast-info: var(--info, #ffffff);
+  --toast-error: var(--error);
+  --toast-timer-opacity: 1;
+  --stat-bg: transparent;
+  --stat-frame: var(--bw-base) solid #ffffff;
+  --stat-radius: 0;
+  --stat-shadow: none;
+  --stat-shadow-hover: none;
+  --stat-frame-hover: var(--accent);
+  --stat-sheen: none;
+  --stat-rail: #ffffff;
+  --stat-rail-tone: var(--accent);
+  --stat-rail-error-w: 6px;
+  --stat-rail-hover: var(--accent);
+  --stat-wash: none;
+  --stat-lift: none;
+  --stat-label-fg: #ffffff;
+  --stat-value-fg: #ffffff;
+  --stat-stale-value-fg: #ffffff;
+  --stat-text-fg: #ffffff;
+  --stat-good-fg: #ffffff;
+  --stat-bad-fg: #ffffff;
+  --stat-stale-fg: #ffffff;
+  --stat-go-frame: var(--bw-base) solid var(--accent);
+  --stat-go-fg: var(--accent);
+  --stat-go-radius: 0;
+  --progress-track: transparent;
+  --progress-default: var(--accent);
+  --progress-success: var(--accent);
+  --progress-warning: var(--accent);
+  --progress-error: var(--accent);
+  --progress-frame: var(--bw-base) solid #ffffff;
+  --progress-frame-w: var(--bw-base);
+  --progress-radius: 0;
+  --progress-label-fg: #ffffff;
+  --progress-note-fg: #ffffff;
+  --progress-sheen-opacity: 0;
+  --popover-arrow-inset: -5px;
+  --log-frame: var(--bw-base) solid #ffffff;
+  --log-rule: var(--bw-base) solid #ffffff;
+  --log-radius: 0;
+  --log-muted: #ffffff;
+  --log-dot: var(--accent);
+  /* Every code colour is yellow or white here: an error is a yellow
+     block, so it is not read as one more line. */
+  --log-info: #ffffff;
+  --log-warn: var(--accent);
+  --log-error: #000000;
+  --log-error-bg: var(--accent);
+  --log-error-pad: 3px;
+  --diff-frame: var(--bw-base) solid #ffffff;
+  --diff-rule: var(--bw-base) solid #ffffff;
+  --diff-radius: 0;
+  --diff-muted: #ffffff;
+  --diff-fold-fg: #ffffff;
+  --diff-fold-hover-bg: var(--accent);
+  --diff-fold-hover-fg: #000000;
+  --term-frame: var(--bw-base) solid #ffffff;
+  --term-rule: var(--bw-base) solid #ffffff;
+  --term-radius: 0;
+  --term-dot: #ffffff;
+  --term-prompt: var(--accent);
+  --term-cursor: var(--accent);
+  /* As in the log: white and yellow only, an error a yellow block. */
+  --term-ok: #ffffff;
+  --term-warn: var(--accent);
+  --term-error: #000000;
+  --term-error-bg: var(--accent);
+  --term-error-pad: 3px;
+  --term-info: #ffffff;
+  --term-dim: #ffffff;
+  --term-selection-fg: #000000;
+  /* A yellow ground would hide the white text: matches are framed. */
+  --term-match: transparent;
+  --term-match-active: transparent;
+  --term-match-border: var(--accent);
+  /* One accent: every icon a yellow outline, the event told by its shape. */
+  --notif-title-fg: var(--accent);
+  --notif-row-fg: #ffffff;
+  --notif-row-read-fg: #ffffff;
+  --notif-meta-fg: #ffffff;
+  --notif-row-hover: transparent;
+  --notif-row-hover-ring: inset 0 0 0 var(--bw-base) var(--accent);
+  --notif-row-press: var(--accent);
+  /* On the yellow press, black words. */
+  --notif-press-fg: #000000;
+  /* Key–value input: white headings and notes, a white rule; the message
+     is the one yellow. */
+  --kv-head-fg: #ffffff;
+  --kv-empty-fg: #ffffff;
+  --kv-stack-rule: var(--bw-hair) solid #ffffff;
+  /* Avatar: a person black in a white frame, a bot the accent with black
+     letters. */
+  --avatar-fg: #ffffff;
+  --avatar-bg: #000000;
+  --avatar-frame: var(--bw-base) solid #ffffff;
+  --avatar-bot-fg: #000000;
+  --avatar-bot-bg: var(--accent);
+  --avatar-hover-ring: 0 0 0 2px var(--accent);
+  /* Yes/no: white words, the glyph tells yes from no. */
+  --bool-yes-icon: var(--accent);
+  --bool-no-icon: #ffffff;
+  --bool-unknown-fg: #ffffff;
+  --bool-unknown-icon: #ffffff;
+  /* Loading overlay: no dimmed greys to read through, so the content fades
+     far back and the spinner and its label sit on black in a white frame. */
+  --loading-dim: 0.25;
+  --loading-fg: var(--accent);
+  --loading-blur: 0px;
+  --loading-label-fg: #ffffff;
+  --loading-indicator-bg: transparent;
+  --loading-indicator-frame: none;
+  --loading-indicator-radius: 0;
+  --ledger-frame: var(--bw-base) solid #ffffff;
+  --ledger-radius: 0;
+  --ledger-rule: var(--bw-base) solid #ffffff;
+  --ledger-head-fg: #ffffff;
+  --ledger-why-fg: #ffffff;
+  --ledger-meta-fg: #ffffff;
+  --ledger-tinted-meta-fg: #ffffff;
+  --ledger-rail-w: 6px;
+  --ledger-destructive-rail: var(--ledger-rail-w) solid var(--accent);
+  --ledger-high-rail: var(--ledger-rail-w) dashed var(--accent);
+  --ledger-verb-frame: var(--bw-base) solid currentColor;
+  --ledger-verb-routine-fg: #ffffff;
+  --ledger-verb-routine-bg: transparent;
+  --ledger-verb-destructive-fg: #000000;
+  --ledger-verb-destructive-bg: var(--accent);
+  --ledger-verb-high-fg: var(--accent);
+  --ledger-verb-high-bg: #000000;
+  --ledger-hover-shadow: inset 0 0 0 1px #ffffff;
+  --ledger-selected-ring: var(--accent);
+  --ledger-selected-w: 3px;
+  --persona-fg: #ffffff;
+  --persona-bg: #000000;
+  --persona-hover-bg: #000000;
+  --persona-hover-frame: var(--bw-base) solid var(--accent);
+  --persona-frame: var(--bw-base) solid #ffffff;
+  /* No wave art: a black ground in a white frame, the eyebrow yellow. */
+  --greeting-fg: #ffffff;
+  --greeting-eyebrow-fg: var(--accent);
+  --greeting-sub-fg: #ffffff;
+  --greeting-bg: #000000;
+  --greeting-frame: var(--bw-base) solid #ffffff;
+  --greeting-radius: 0;
+  --greeting-art-light: none;
+  --greeting-art-dark: none;
+  --greeting-scrim: none;
+  --greeting-scrim-narrow: none;
+  --notif-rule: var(--bw-base) solid #ffffff;
+  --notif-ic-border: var(--bw-base) solid currentColor;
+  --notif-ic-success-bg: transparent;
+  --notif-ic-success-fg: var(--accent);
+  --notif-ic-info-bg: transparent;
+  --notif-ic-info-fg: var(--accent);
+  --notif-ic-warning-bg: transparent;
+  --notif-ic-warning-fg: var(--accent);
+  --notif-ic-error-bg: transparent;
+  --notif-ic-error-fg: var(--accent);
+  --notif-ic-mention-bg: transparent;
+  --notif-ic-mention-fg: var(--accent);
+  --shortcuts-group-fg: var(--accent);
+  --shortcuts-label-fg: #ffffff;
+  --shortcuts-rule: var(--bw-base) solid #ffffff;
+  --shortcuts-note-fg: #ffffff;
+  --kbd-fg: #ffffff;
+  --kbd-bg: transparent;
+  --kbd-border: var(--bw-base) solid #ffffff;
+  --kbd-radius: 0;
+  --kbd-edge: none;
+  --kbd-then-fg: #ffffff;
+  --popover-arrow-shadow: transparent;
+  --popover-rule: var(--bw-base) solid #ffffff;
+  --popover-title-fg: #ffffff;
+  --popconfirm-icon-fg: var(--accent);
+  --popconfirm-danger-icon-fg: var(--accent);
+  --popconfirm-title-fg: #ffffff;
+  --popconfirm-text-fg: #ffffff;
+  /* The drop keeps its dash, the zone's whole identity, so disabled turns
+     dotted; status colour is gone, the glyph and the bar say the outcome. */
+  --upload-drop-border-color: #ffffff;
+  --upload-drop-radius: 0;
+  --upload-drop-icon-fg: #ffffff;
+  --upload-drop-hover-border: var(--accent);
+  --upload-drop-hover-bg: transparent;
+  --upload-drop-hover-icon: var(--accent);
+  --upload-drop-error-border-w: 4px;
+  --upload-drop-error-border-style: double;
+  --upload-drop-disabled-opacity: 1;
+  --upload-drop-disabled-border-style: dotted;
+  --upload-drop-disabled-fg: var(--fg-disabled);
+  --upload-item-border: var(--bw-base) solid #ffffff;
+  --upload-item-radius: 0;
+  --upload-item-icon-fg: #ffffff;
+  --upload-item-name-fg: #ffffff;
+  --upload-item-link-hover-fg: var(--accent);
+  --upload-act-fg: #ffffff;
+  --upload-act-radius: 0;
+  --upload-act-hover-bg: transparent;
+  --upload-act-hover-outline: var(--bw-base) solid var(--accent);
+  --upload-act-danger: var(--accent);
+  --upload-act-retry: var(--accent);
+  --upload-success-fg: #ffffff;
+  --upload-error-fg: #ffffff;
+  --upload-progress-rule: var(--bw-base) solid #ffffff;
+  /* A square thumb on a ruled track; no halo (there is no tint to mix one
+     from), so hover adds a yellow ring outside the thumb's own. */
+  --slider-rail-h: 6px;
+  --slider-rail-radius: 0;
+  --slider-rail-bg: transparent;
+  --slider-rail-ring: inset 0 0 0 var(--bw-base) #ffffff;
+  --slider-fill: var(--accent);
+  --slider-thumb-bg: var(--accent);
+  --slider-thumb-radius: 0;
+  --slider-thumb-ring: 0 0 0 var(--bw-base) var(--bg);
+  --slider-hover-ring:
+    0 0 0 var(--bw-base) var(--bg), 0 0 0 var(--slider-hover-halo) var(--accent);
+  --slider-disabled-fill: transparent;
+  /* --error is the accent's yellow here: an invalid thumb is hollow in a
+     double frame instead, as HC marks an error on a field. */
+  --slider-invalid-fill: var(--accent);
+  --slider-invalid-thumb-bg: var(--bg);
+  --slider-invalid-thumb-ring:
+    0 0 0 var(--bw-base) var(--error), 0 0 0 calc(var(--bw-base) * 2) var(--bg),
+    0 0 0 calc(var(--bw-base) * 3) var(--error);
+  --slider-disabled-thumb-bg: var(--bg);
+  --slider-disabled-thumb-ring: 0 0 0 var(--bw-base) var(--fg-disabled);
+  --slider-disabled-rail-ring: inset 0 0 0 var(--bw-base) var(--fg-disabled);
+  --slider-tick: #ffffff;
+  --slider-scale-fg: #ffffff;
+  --spark-neutral: #ffffff;
+  --spark-good: #ffffff;
+  --spark-info: #ffffff;
+  --spark-warn: var(--accent);
+  --spark-bad: var(--accent);
+  --spark-width: 2px;
+  --spark-area-display: none;
+  --accordion-bg: var(--bg);
+  --accordion-frame: var(--bw-base) solid #ffffff;
+  --accordion-line: var(--bw-base) solid #ffffff;
+  --accordion-radius: 0;
+  --accordion-hover-fg: var(--accent);
+  --accordion-title-fg: #ffffff;
+  --accordion-chevron-fg: #ffffff;
+  --accordion-extra-fg: #ffffff;
+  --accordion-body-fg: #ffffff;
+  --accordion-open-fg: var(--accent);
+  --accordion-disabled-opacity: 0.5;
+  --tree-radius: 0;
+  --tree-fg: #ffffff;
+  --tree-fg-hover: var(--accent);
+  --tree-bg-hover: transparent;
+  --tree-outline-hover: var(--bw-base) solid var(--accent);
+  --tree-bg-press: var(--accent);
+  --tree-fg-press: var(--clyso-navy-900);
+  --tree-fg-selected: var(--clyso-navy-900);
+  --tree-bg-selected: var(--accent);
+  --tree-weight-selected: 700;
+  --tree-fg-disabled: rgba(255, 255, 255, 0.5);
+  --tree-chevron-fg: #ffffff;
+  --tree-icon-fg: #ffffff;
+  --tree-icon-fg-hover: var(--accent);
+  --tree-icon-fg-selected: var(--clyso-navy-900);
+  --tree-aux-fg-selected: var(--clyso-navy-900);
+  --tree-rule-selected: var(--clyso-navy-900);
+  --tree-check-border-selected: var(--clyso-navy-900);
+  --tree-check-on-selected: var(--clyso-navy-900);
+  --tree-check-mark-selected: var(--accent);
+  --tree-meta-fg: #ffffff;
+  --chart-grid: rgba(255, 255, 255, 0.4);
+  --chart-axis-fg: #ffffff;
+  --chart-label-fg: #ffffff;
+  --chart-legend-fg: #ffffff;
+  --chart-line-w: 2.5px;
+  --chart-key-w: 3px;
+  --chart-s3-dash: 6 4;
+  --chart-s3-key-style: dashed;
+  --chart-threshold: var(--accent);
+  --chart-threshold-fg: var(--accent);
+  --chart-area-opacity: 0;
+  --chart-cross: #ffffff;
+  --chart-dot-ring: #000000;
+  --chart-readout-head-opacity: 1;
+  --bars-label-fg: #ffffff;
+  --bars-value-fg: #ffffff;
+  --bars-radius: 0;
+  --bars-muted-bg: transparent;
+  --bars-muted-ring: inset 0 0 0 2px #ffffff;
+  --bars-focus-bg: var(--accent);
+  --bars-row-hover: transparent;
+  --bars-row-press: transparent;
+  --bars-row-hover-ring: inset 0 0 0 2px var(--accent);
+  --stack-radius: 0;
+  --stack-k1: #ffffff;
+  --stack-k2: var(--accent);
+  --stack-k3: repeating-linear-gradient(
+    45deg,
+    #ffffff 0 2px,
+    transparent 2px 5px
+  );
+  --stack-k4: repeating-linear-gradient(
+    45deg,
+    var(--accent) 0 2px,
+    transparent 2px 5px
+  );
+  --stack-k5: transparent;
+  --stack-seq-k2: var(--accent);
+  --stack-seq-k3: repeating-linear-gradient(
+    45deg,
+    #ffffff 0 2px,
+    transparent 2px 5px
+  );
+  --stack-seq-k4: repeating-linear-gradient(
+    45deg,
+    var(--accent) 0 2px,
+    transparent 2px 5px
+  );
+  --stack-seq-k5: transparent;
+  --stack-k5-ring: inset 0 0 0 2px #ffffff;
+  --stack-pct-fg: #ffffff;
+  --stack-cat-fg: #ffffff;
+  --gauge-track: rgba(255, 255, 255, 0.3);
+  --gauge-zone: var(--accent);
+  --gauge-zone-w: 2;
+  --gauge-value: #ffffff;
+  --gauge-over: var(--accent);
+  --gauge-num-fg: #ffffff;
+  --gauge-over-fg: var(--accent);
+  --gauge-sub-fg: #ffffff;
+  --heat-l0: transparent;
+  --heat-l1: linear-gradient(#ffffff, #ffffff) center / 40% 40% no-repeat;
+  --heat-l2: linear-gradient(#ffffff, #ffffff) center / 72% 72% no-repeat;
+  --heat-l3: var(--accent);
+  --heat-cell-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  --heat-radius-ratio: 0;
+  --heat-label-fg: #ffffff;
+  --heat-hover: var(--accent);
+  --steps-line: #ffffff;
+  --steps-marker-bg: var(--bg);
+  --steps-marker-frame: var(--bw-base) solid #ffffff;
+  --steps-done: var(--accent);
+  --steps-done-fg: var(--clyso-navy-900);
+  --steps-current-frame: var(--bw-base) solid var(--accent);
+  --steps-current-fg: var(--accent);
+  --steps-error: var(--accent);
+  --steps-hover-fg: var(--accent);
+  --steps-marker-fg: #ffffff;
+  --steps-title-fg: #ffffff;
+  --steps-title-on-fg: #ffffff;
+  --steps-current-title-fg: var(--accent);
+  --steps-current-weight: 700;
+  --steps-text-fg: #ffffff;
+  --anchor-rail: var(--bw-base) solid #ffffff;
+  --anchor-rail-w: 3px;
+  --anchor-fg: #ffffff;
+  --anchor-fg-hover: var(--accent);
+  --anchor-active: var(--accent);
+  --anchor-active-fg: var(--accent);
+  --stat-go-fg-hover: var(--on-accent);
+  --stat-go-bg-hover: var(--accent);
+  --table-radius: 0;
+  --table-head-bg: transparent;
+  --table-head-solid-bg: var(--bg);
+  --table-head-fg: #ffffff;
+  --table-fg: #ffffff;
+  --table-id-fg: #ffffff;
+  --table-line: #ffffff;
+  --table-head-line: #ffffff;
+  --table-row-hover: rgba(255, 214, 10, 0.1);
+  --table-sorted-fg: var(--accent);
+  --table-seam-start: 1px 0 0 #ffffff;
+  --table-seam-end: -1px 0 0 #ffffff;
+  --table-fade: transparent;
+  --table-selected-bg: rgba(255, 214, 10, 0.12);
+  --table-selected-solid-bg: color-mix(in oklab, #ffd60a 12%, var(--bg));
+  --table-detail-bg: transparent;
+  --codeblock-radius: 0;
+  --select-token-shadow: inset 0 0 0 var(--bw-hair) var(--border);
+
+  /* HC: a 2 px frame; an error is a 4 px double frame, a disabled one dashed,
+     so neither depends on colour. */
+  --fld-label-fg: #ffffff;
+  --fld-hint-fg: #ffffff;
+  --inp-bg: var(--input-bg-subtle);
+  --inp-bg-hover: var(--inp-bg);
+  --inp-border-width: var(--bw-base);
+  --inp-error-border-style: double;
+  --inp-error-border-width: 4px;
+  --inp-bg-disabled: transparent;
+  --inp-fg-disabled: var(--fg-disabled);
+  --inp-disabled-border-style: dashed;
+  --inp-affix-fg: var(--fg-1);
+  --inp-affix-fg-hover: var(--accent);
+
+  /* HC: the box is a frame, filled yellow when on; hover thickens the
+     frame, an error doubles it, disabled is dashed. */
+  --choice-bg: transparent;
+  --choice-border: var(--border);
+  --choice-border-hover: var(--accent);
+  --choice-hover-ring: inset 0 0 0 var(--bw-base) var(--accent);
+  --choice-on-bg: var(--accent);
+  --choice-on-border: var(--accent);
+  --choice-mark: var(--on-accent);
+  --radio-on-bg: var(--accent);
+  --radio-dot: var(--on-accent);
+  --choice-error-border-style: double;
+  --choice-error-border-width: 3px;
+  --choice-error-mark: var(--on-accent);
+  /* A ticked box and an "on" switch are filled with the one yellow, so a
+     doubled frame would not show: an error rings them instead, a line clear
+     of the edge, as the double frame of an empty box reads. */
+  --choice-error-on-outline: var(--bw-base) solid var(--choice-error);
+  --choice-disabled-border-style: dashed;
+  --choice-disabled-on-bg: transparent;
+  --choice-disabled-mark: var(--fg-disabled);
+  --radio-disabled-dot: var(--fg-disabled);
+  --switch-track: transparent;
+  --switch-track-ring: inset 0 0 0 var(--bw-base) var(--border);
+  --switch-on-track: var(--accent);
+  --switch-on-ring: inset 0 0 0 var(--bw-base) var(--accent);
+  --switch-thumb-bg: var(--fg-1);
+  --switch-thumb-shadow: none;
+  --switch-on-thumb-bg: var(--on-accent);
+  --switch-disabled-track: transparent;
+  --switch-disabled-on-track: transparent;
+  --switch-disabled-thumb-bg: var(--fg-disabled);
+  --switch-disabled-on-thumb-bg: var(--fg-disabled);
+  --switch-disabled-outline: var(--bw-base) dashed var(--fg-disabled);
+
+  /* HC: a solid black capsule in a white frame, no glass. */
+  --bottom-bar-bg: var(--bg);
+  --bottom-bar-border: var(--bw-base) solid #ffffff;
+  --bottom-bar-shadow: none;
+  --bottom-bar-blur: none;
+  --bottom-bar-item-fg: #ffffff;
+  --bottom-bar-icon-fg: #ffffff;
+  --bottom-bar-item-bg-press: var(--accent);
+  --bottom-bar-item-bg-active: var(--accent);
+  --picker-cell-radius: 0;
+  --picker-cell-bg-hover: transparent;
+  --picker-cell-fg-hover: var(--accent);
+  --picker-cell-outline-hover: var(--bw-base) solid var(--accent);
+  --picker-today-ring: var(--bw-base) #ffffff;
+  --picker-cursor-ring: var(--bw-accent) var(--accent);
+  --picker-out-fg: #ffffff;
+  --picker-out-opacity: 0.55;
+  --picker-week-fg: var(--accent);
+  --picker-sep: #ffffff;
+  --picker-range-bg: transparent;
+  --picker-range-fg: var(--accent);
+  --picker-range-mark: inset 0 -2px 0 var(--accent);
+  --picker-preview-line: #ffffff;
+  --picker-range-sep: #ffffff;
+  --picker-mask-fg: rgba(255, 255, 255, 0.45);
+  --scrollbar-fg: var(--accent);
+  --scrollbar-fg-hover: var(--accent);
+  --scrollbar-radius: 0;
+}

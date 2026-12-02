@@ -1,0 +1,53 @@
+/* Shared by the code block and the diff view: highlight.js classes in
+   the code block's syntax tokens (`--hl-*`). */
+/* The design system's code palette: tags and keywords gold, attributes
+   teal, strings olive (lime on dark), functions blue, numbers red. */
+.c-hl .hljs-tag,
+.c-hl .hljs-punctuation {
+  color: var(--hl-punctuation);
+}
+
+.c-hl .hljs-name,
+.c-hl .hljs-keyword,
+.c-hl .hljs-section,
+.c-hl .hljs-selector-tag {
+  color: var(--hl-keyword);
+}
+
+.c-hl .hljs-attr,
+.c-hl .hljs-attribute,
+.c-hl .hljs-type,
+.c-hl .hljs-title.class_ {
+  color: var(--hl-type);
+}
+
+.c-hl .hljs-string,
+.c-hl .hljs-bullet {
+  color: var(--hl-string);
+}
+
+.c-hl .hljs-subst,
+.c-hl .hljs-variable,
+.c-hl .hljs-template-variable {
+  color: var(--hl-string-escape);
+}
+
+.c-hl .hljs-title.function_,
+.c-hl .hljs-built_in {
+  color: var(--hl-function);
+}
+
+.c-hl .hljs-number,
+.c-hl .hljs-literal {
+  color: var(--hl-number);
+}
+
+.c-hl .hljs-operator {
+  color: var(--hl-operator);
+}
+
+.c-hl .hljs-comment,
+.c-hl .hljs-meta {
+  font-style: italic;
+  color: var(--hl-comment);
+}

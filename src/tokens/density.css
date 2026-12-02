@@ -1,0 +1,110 @@
+/*
+ * CLYSO design system — density tokens.
+ *
+ * NOT vendored: the design system ships these values as prose (the density
+ * table in design_handoff_vue_library/README.md) and inline in preview/_lib.css,
+ * not as a standalone token file. This file is the library's transcription of
+ * that table. If the table changes, update here.
+ *
+ * Applied via [data-density] on an ancestor — set by CConfigProvider.
+ * Default is cozy, declared on :root so components work without a provider.
+ *
+ * Components read ONLY these tokens for sizing. No hardcoded heights.
+ * Text is never under 10 px, in any density.
+ */
+
+:root,
+[data-density='cozy'] {
+  --d-row-h: 36px;
+  --d-input-h: 36px;
+  --d-cell-py: 10px;
+  --d-cell-px: 12px;
+  --d-input-py: 8px;
+  --d-input-px: 12px;
+  --d-field-gap: 6px;
+  --d-stack: 16px;
+  --d-section: 40px;
+  --d-text-base: 13px;
+  --d-text-meta: 11px;
+  --d-text-sm: 12px;
+  --d-text-lg: 15px;
+  --d-tag-fs: 10px;
+  --d-tag-py: 3px;
+  --d-badge-size: 18px;
+  --d-text-stat: 32px;
+  --d-radius: 3px;
+  --d-pill-py: 3px;
+  --d-pill-fs: 10px;
+  --d-check-size: 16px;
+  --d-toggle-w: 32px;
+  --d-toggle-h: 18px;
+  --d-toggle-thumb: 14px;
+  --d-ico: 16px;
+}
+
+[data-density='compact'] {
+  --d-row-h: 28px;
+  --d-input-h: 30px;
+  --d-cell-py: 6px;
+  --d-cell-px: 10px;
+  --d-input-py: 5px;
+  --d-input-px: 10px;
+  --d-field-gap: 5px;
+  --d-stack: 10px;
+  --d-section: 28px;
+  --d-text-base: 12px;
+  --d-text-meta: 10px;
+  --d-text-sm: 11px;
+  --d-text-lg: 14px;
+  --d-tag-fs: 10px;
+  --d-tag-py: 2px;
+  --d-badge-size: 16px;
+  --d-text-stat: 26px;
+  --d-radius: 2px;
+  --d-pill-py: 2px;
+  --d-pill-fs: 10px;
+  --d-check-size: 14px;
+  --d-toggle-w: 28px;
+  --d-toggle-h: 16px;
+  --d-toggle-thumb: 12px;
+  --d-ico: 14px;
+}
+
+[data-density='comfortable'] {
+  --d-row-h: 48px;
+  --d-input-h: 44px;
+  --d-cell-py: 14px;
+  --d-cell-px: 16px;
+  --d-input-py: 11px;
+  --d-input-px: 14px;
+  --d-field-gap: 8px;
+  --d-stack: 24px;
+  --d-section: 56px;
+  --d-text-base: 14px;
+  --d-text-meta: 12px;
+  --d-text-sm: 13px;
+  --d-text-lg: 16px;
+  --d-tag-fs: 11px;
+  --d-tag-py: 4px;
+  --d-badge-size: 20px;
+  --d-text-stat: 40px;
+  --d-radius: 4px;
+  --d-pill-py: 4px;
+  --d-pill-fs: 11px;
+  --d-check-size: 18px;
+  --d-toggle-w: 38px;
+  --d-toggle-h: 22px;
+  --d-toggle-thumb: 18px;
+  --d-ico: 20px;
+}
+
+/* System overrides the library must honour (design_handoff_vue_library/README.md). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

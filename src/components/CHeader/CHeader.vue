@@ -1,0 +1,245 @@
+<script setup lang="ts">
+  import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+  import { useLayout } from '../../composables/useLayout';
+  import { useViewport } from '../../composables/useViewport';
+  import { isOnToast } from '../../helpers/overlay';
+  import CButton from '../CButton/CButton.vue';
+  import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
+  import OverlayLayer from '../CPopover/OverlayLayer';
+
+  interface Props {
+    /**
+     * For signed-out pages (sign-in, first run): taller, with only the
+     * brand and what the `end` slot gives it.
+     */
+    minimal?: boolean;
+
+    /** Accessible name of the phone's menu button. */
+    menuLabel?: string;
+
+    /** Accessible name of the phone's ⋮ button that opens the `sheet`. */
+    moreLabel?: string;
+  }
+
+  withDefaults(defineProps<Props>(), {
+    minimal: false,
+    menuLabel: 'Open menu',
+    moreLabel: 'More',
+  });
+
+  defineSlots<{
+    /** The brand, at the start: usually a `CLogo`. */
+    brand?: () => unknown;
+    /** After the brand. */
+    start?: (props: { mobile: boolean }) => unknown;
+    /**
+     * Pushed to the end: switches, buttons, the account menu. `mobile` says
+     * the bar is on a phone, so the app shows there only what fits.
+     */
+    end?: (props: { mobile: boolean }) => unknown;
+    /**
+     * Phone only: what did not fit in the bar. When given, a ⋮ button at
+     * the end opens it as a panel under the bar; `close` shuts it.
+     */
+    sheet?: (props: { close: () => void }) => unknown;
+  }>();
+
+  const layout = useLayout();
+  const viewport = useViewport();
+  const sheetId = useId();
+
+  const isMobile = computed(
+    () => layout?.isMobile.value ?? viewport.isMobile.value,
+  );
+  const showsMenuButton = computed(
+    () => isMobile.value && (layout?.hasSidebar.value ?? false),
+  );
+
+  const sheetOpen = ref(false);
+  const root = ref<HTMLElement | null>(null);
+
+  function closeSheet(): void {
+    sheetOpen.value = false;
+  }
+
+  function onDocumentKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing) {
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      closeSheet();
+    }
+  }
+
+  function onDocumentPointer(event: PointerEvent): void {
+    if (
+      !root.value?.contains(event.target as Node) &&
+      !isOnToast(event.target)
+    ) {
+      closeSheet();
+    }
+  }
+
+  function stopListening(): void {
+    document.removeEventListener('keydown', onDocumentKeydown);
+    document.removeEventListener('pointerdown', onDocumentPointer);
+  }
+
+  watch(sheetOpen, (open) => {
+    layout?.setHeaderSheet?.(open);
+
+    if (open) {
+      document.addEventListener('keydown', onDocumentKeydown);
+      document.addEventListener('pointerdown', onDocumentPointer);
+    } else {
+      stopListening();
+    }
+  });
+
+  watch(isMobile, (mobile) => {
+    if (!mobile) {
+      closeSheet();
+    }
+  });
+
+  onBeforeUnmount(() => {
+    stopListening();
+    layout?.setHeaderSheet?.(false);
+  });
+</script>
+
+<template>
+  <div
+    ref="root"
+    class="c-header-wrap"
+  >
+    <header
+      class="c-header"
+      :class="{
+        'c-header--mobile': isMobile,
+        'c-header--minimal': minimal,
+      }"
+    >
+      <CButton
+        v-if="showsMenuButton && !minimal"
+        class="c-header__menu"
+        variant="ghost"
+        icon="menu"
+        :label="menuLabel"
+        :aria-expanded="layout?.isSidebarOpen.value"
+        @click="layout?.toggleSidebar()"
+      />
+
+      <div
+        v-if="$slots.brand || $slots.start"
+        class="c-header__start"
+      >
+        <slot name="brand"></slot>
+        <slot
+          name="start"
+          :mobile="isMobile"
+        ></slot>
+      </div>
+
+      <div
+        v-if="$slots.end || (isMobile && $slots.sheet)"
+        class="c-header__end"
+      >
+        <slot
+          name="end"
+          :mobile="isMobile"
+        ></slot>
+
+        <CButton
+          v-if="isMobile && $slots.sheet"
+          variant="ghost"
+          icon="more-vertical"
+          :label="moreLabel"
+          :aria-expanded="sheetOpen"
+          :aria-controls="sheetId"
+          @click="sheetOpen = !sheetOpen"
+        />
+      </div>
+    </header>
+
+    <CCollapseTransition
+      v-if="isMobile && $slots.sheet"
+      :id="sheetId"
+      :show="sheetOpen"
+      class="c-header__sheet"
+    >
+      <!-- A popover or a list opened in the sheet opens into it, so a press
+           in its panel is not one outside that closes the sheet. -->
+      <OverlayLayer :id="sheetId">
+        <slot
+          name="sheet"
+          :close="closeSheet"
+        ></slot>
+      </OverlayLayer>
+    </CCollapseTransition>
+  </div>
+</template>
+
+<style scoped>
+  .c-header-wrap {
+    position: relative;
+  }
+
+  .c-header {
+    display: flex;
+    box-sizing: border-box;
+    gap: var(--header-gap);
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    height: var(--header-h);
+    padding: 0 var(--header-pad-x);
+  }
+
+  .c-header__start {
+    display: flex;
+    gap: var(--header-start-gap);
+    align-items: center;
+    min-width: 0;
+  }
+
+  .c-header__end {
+    display: flex;
+    gap: var(--header-end-gap);
+    align-items: center;
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  .c-header--minimal {
+    height: var(--header-minimal-h);
+  }
+
+  .c-header--mobile {
+    gap: var(--header-mobile-gap);
+    padding: var(--header-mobile-pad);
+  }
+
+  .c-header--mobile .c-header__start {
+    gap: var(--header-mobile-gap);
+  }
+
+  /* With no menu button the brand would touch the edge. */
+  .c-header--mobile:not(:has(.c-header__menu)) {
+    padding-left: var(--space-4);
+  }
+
+  .c-header__sheet {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    padding: var(--space-3) var(--space-4);
+    background: var(--header-sheet-bg);
+    border-bottom: var(--bw-hair) solid var(--header-sheet-border);
+    box-shadow: var(--header-sheet-shadow);
+  }
+</style>
