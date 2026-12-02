@@ -23,8 +23,9 @@ the window or an example drawn empty fails it.
 ## Releasing a version
 
 A release is the last commit of its branch, merged into `main` by a pull
-request with **Rebase and merge** (the only merge the repository allows),
-and tagged there.
+request with **Rebase and merge** (a pull request of more than 100 commits
+with **Create a merge commit**: GitHub rebases 100 at most), and tagged
+there.
 
 ```bash
 # On the release branch, everything else in it already:
@@ -34,8 +35,8 @@ git push
 ```
 
 Open the pull request to `main` (or let the open one take the commit), wait
-for CI, and merge it with "Rebase and merge". The rebase gives every commit
-a new hash, so the tag goes on `main` after the merge:
+for CI, and merge it. The merge makes new commits on `main` (a rebase gives
+every commit a new hash), so the tag goes on `main` after the merge:
 
 ```bash
 git switch main && git pull
@@ -104,8 +105,10 @@ at the top: what changed and what to write instead.
 selected actions, allow the ones created by GitHub (`actions/*`): the
 workflows use no other.
 
-**Merging.** Settings → General → Pull Requests: "Allow rebase merging"
-only. Settings → Branches: `main` takes pull requests only, from the
+**Merging.** Settings → General → Pull Requests: "Allow rebase merging",
+and "Allow merge commits" for a pull request of more than 100 commits:
+"Rebase and merge" takes 100 at most (a GitHub limit). Settings → Rules →
+Rulesets: a ruleset protects `main`: pull requests only, from the
 maintainers ([MAINTAINERS.md](MAINTAINERS.md)), with the `check` and `e2e`
 jobs passing (they can be picked once they have run once).
 
