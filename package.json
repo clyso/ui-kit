@@ -1,6 +1,6 @@
 {
   "name": "@clyso/ui-kit",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "license": "Apache-2.0",
   "packageManager": "yarn@4.6.0",
   "description": "CLYSO Vue 3 Component Library. Implements the CLYSO Design System. Uses TypeScript.",
