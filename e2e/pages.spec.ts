@@ -21,6 +21,14 @@ const IGNORED = [/favicon/i, /Download the Vue Devtools/i];
 async function visit(page: Page, path: string): Promise<string[]> {
   const errors: string[] = [];
 
+  // Requests still loading, counted here: after the scroll, Playwright's
+  // `networkidle` sometimes never comes in Firefox, with nothing loading.
+  let loading = 0;
+
+  page.on('request', () => (loading += 1));
+  page.on('requestfinished', () => (loading -= 1));
+  page.on('requestfailed', () => (loading -= 1));
+
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (
@@ -40,7 +48,11 @@ async function visit(page: Page, path: string): Promise<string[]> {
 
     window.scrollTo(0, 0);
   });
-  await page.waitForLoadState('networkidle');
+
+  // What the scroll started has loaded: nothing loading for 500 ms.
+  for (let quiet = 0; quiet < 5; quiet = loading === 0 ? quiet + 1 : 0) {
+    await page.waitForTimeout(100);
+  }
 
   return errors;
 }
