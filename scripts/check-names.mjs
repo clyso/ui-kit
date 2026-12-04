@@ -20,6 +20,9 @@ const RETIRED = JSON.parse(
 const ALLOWED = {
   // A number of lines on screen, as `<textarea rows>`; a list of rows is `data`.
   rows: (prop) => prop.type === 'number',
+  // A number of segments a bar is cut into (Ant `Progress`); a list of steps
+  // is `items`.
+  steps: (prop) => prop.type === 'number',
   // A list of lines; a number of lines before the cut is `lineClamp`.
   lines: (prop) => prop.type !== 'number',
   // Finding in a terminal's output, which hides nothing.

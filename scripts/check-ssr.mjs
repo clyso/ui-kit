@@ -81,6 +81,18 @@ export async function render() {
     }),
   );
 
+  // What opens over the page, rendered open: drawn on the server, opened
+  // in the browser, with nothing left running that needs a page.
+  await renderToString(
+    createSSRApp({
+      render: () => [
+        h(kit.CModal, { show: true, title: 'x' }),
+        h(kit.CDrawer, { show: true, title: 'x' }),
+        h(kit.CCommandPalette, { show: true, options: [] }),
+      ],
+    }),
+  );
+
   return { rendered, heavy };
 }
 `,
@@ -97,9 +109,19 @@ const server = await createServer({
 
 let failed = false;
 
+// A promise a component leaves failing on the server (it reached for the
+// page after an await) would take an app's server down.
+process.on('unhandledRejection', (error) => {
+  failed = true;
+  process.stderr.write(`ssr: a component fails after rendering:\n${error}\n`);
+});
+
 try {
   const { render } = await server.ssrLoadModule('/render.js');
   const { rendered, heavy } = await render();
+
+  // What a component started while rendering settles first.
+  await new Promise((settled) => setTimeout(settled, 50));
 
   if (rendered.length < 60) {
     failed = true;
