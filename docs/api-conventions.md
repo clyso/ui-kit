@@ -22,10 +22,16 @@ top of the kit, use the same names.
 | What a list shows: pages, tabs, steps, links | `items` |
 | What a picker offers | `options` |
 | Records: rows, nodes, readings | `data` |
+| A chart's series: a line chart's lines; the names of a grouped bar's values | `series` |
+| The time of each reading, in ms, for a time axis | `timestamps` |
+| The period a time axis is zoomed into, `[from, to]` | `v-model:zoom` |
+| Charts that share one cursor: the same name on each | `group` |
 | The current value | `v-model` |
 | The chosen item of a list | `v-model:selectedKey` |
 | Rows ticked with a checkbox | `checkable`, `v-model:checkedKeys`; a table's `v-model:checkedRowKeys` |
+| A box that is its row's own: a folder ticked alone, its contents left as they are | `checkStrictly` |
 | Rows open | `v-model:expandedKeys`; a table's `v-model:expandedRowKeys` |
+| Only the rows in sight drawn, for thousands of them | `virtualScroll` |
 | Typing hides what does not match | `filterable` |
 | Typing finds without hiding (a terminal's output) | `searchable` |
 | The typed text | `v-model:search` |
@@ -38,15 +44,20 @@ top of the kit, use the same names.
 | How many lines show before the text is cut | `lineClamp` |
 | The key of an item | `Key`: a string or a number |
 
-Three names mean one thing each, but not what they mean elsewhere:
+Five names mean one thing each, but not what they mean elsewhere:
 
 - `size` is the component's size on the scale (`sm`, `md`, `lg`), except a
   file's `size` in `CUploadItem`, which is bytes, as `File.size` is.
 - `danger` on `CModal`, `CDialog` and `CPopconfirm` is behaviour (an alert
-  dialog, Cancel focused), not a colour; a destructive button is
-  `color="error"`.
+  dialog, Cancel focused), not a colour; a destructive button is `solid` or
+  `outline` with `color="error"` (on `soft` and `ghost`, `error` is a
+  failure's colour: a Retry in an error alert).
 - `title` is a heading's text: a step's, an anchor's, a card's, a dialog's.
   A list item's text is `label`.
+- `steps` on `CProgress` is a number, the segments its bar is cut into
+  (Ant `Progress`); a list of steps is `items`.
+- `group` on `CLineChart` is a string, the name of the charts sharing one
+  cursor; a group of items is `{ key, label, children }`.
 
 ## Item fields
 
