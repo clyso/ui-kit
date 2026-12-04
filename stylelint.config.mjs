@@ -8,6 +8,24 @@ export default {
       files: ['**/*.vue'],
       customSyntax: 'postcss-html',
     },
+    {
+      // A component takes its sizes from the scales or from its own tokens
+      // in src/tokens/components.css, never a pixel literal. Zero stays (a
+      // calc() needs `0px`), and so do the conditions of @media and
+      // @container, which are not declarations and take no variable.
+      files: ['src/components/**/*.{vue,css}'],
+      rules: {
+        'declaration-property-value-disallowed-list': [
+          {
+            '/.*/': [/(?<![\w.#])-?(?:\d*\.)?\d*[1-9]\d*(?:\.\d+)?px(?![\w-])/],
+          },
+          {
+            message: (property, value) =>
+              `A pixel literal in "${property}: ${value}": take a scale (--space-*, --bw-*, --radius-*, --ico-*, --fs-*, --d-*, --focus-ring-*) or a component token from src/tokens/components.css`,
+          },
+        ],
+      },
+    },
   ],
   rules: {
     'no-descending-specificity': null,

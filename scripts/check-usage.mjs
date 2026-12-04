@@ -41,6 +41,7 @@ const PLAIN = new Set([
   'spellcheck',
   'inputmode',
   'enterkeyhint',
+  'form',
 ]);
 const NATIVE_EVENTS = new Set([
   'click',
