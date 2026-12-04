@@ -12,9 +12,22 @@ p,
 /* Text for a screen reader only: kept in the page, out of sight. */
 .c-visually-hidden {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--sr-only-size);
+  height: var(--sr-only-size);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* The design system's waves drift towards the corner where their box clips
+   them, so no edge shows: a page's waves, an animated banner's. Each wave
+   sets how far: --wave-drift-x, --wave-drift-y. */
+@keyframes c-wave-drift {
+  from {
+    transform: translate(0, 0);
+  }
+
+  to {
+    transform: translate(var(--wave-drift-x), var(--wave-drift-y));
+  }
 }

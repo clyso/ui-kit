@@ -98,13 +98,18 @@
   --d-ico: 20px;
 }
 
-/* System overrides the library must honour (design_handoff_vue_library/README.md). */
+/* System overrides the library must honour (design_handoff_vue_library/README.md).
+   0s, not a sliver of time: a property eased over even 0.01 ms (every
+   property of an element that declares no transition) lands a frame late,
+   and what is read or focused at once still finds the old value. No
+   transition runs, so no `transitionend` fires; an animation still ends
+   with `animationend`, and Vue's <Transition> finishes at once. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }

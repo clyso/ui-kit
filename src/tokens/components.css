@@ -18,6 +18,9 @@
   /* The least a pointer target takes (WCAG 2.5.8): a small control's press
      area grows to it, its look unchanged. */
   --target-min: 24px;
+  /* Out of sight in a box this small: text only a screen reader reads
+     (`.c-visually-hidden`) and a native input a control draws itself. */
+  --sr-only-size: 1px;
 
   /* ── Button: geometry, the same in every theme ── */
   --btn-radius: var(--radius-sm);
@@ -54,6 +57,8 @@
   --btn-spinner-lg: 14px;
   --btn-spinner-touch: 14px;
   --btn-disabled-opacity: 0.4;
+  /* A hover outline (high contrast) stands this far off the button. */
+  --btn-outline-offset-hover: 1px;
 
   /* ── Field and input: geometry ── (text sizes: the density block) */
   --inp-radius: var(--radius-sm);
@@ -85,6 +90,10 @@
   --switch-gap: 10px;
   --inp-step-w-touch: var(--inp-affix-min-touch);
   --inp-textarea-min-h: 80px;
+  /* The required mark's distance from the label; how far a field's
+     message drops in from. */
+  --fld-required-gap: 2px;
+  --fld-message-enter-y: -4px;
 
   /* ── App layout ── */
   /* The page's own gutters: 8 between the header and the body, 12 round the
@@ -120,6 +129,20 @@
   --sidebar-motion: 200ms var(--ease-precise);
   --sidebar-z-scrim: 35;
   --sidebar-z-drawer: 40;
+  --sidebar-scrollbar-w: 3px;
+  --sidebar-row-gap: 2px;
+  /* Under a group's title; a title that folds takes it above too. */
+  --sidebar-title-gap: 6px;
+  /* The drawer head's room after its ×. */
+  --sidebar-close-inset: 6px;
+  --sidebar-count-min-w: 18px;
+  --sidebar-chip-pad: 1px 6px;
+  --sidebar-chip-radius: 9px;
+  /* The dot on a row's icon: its size, how far it rises above the icon
+     and how far it reaches back over it. */
+  --sidebar-dot-size: 7px;
+  --sidebar-dot-raise: 2px;
+  --sidebar-dot-overlap: 5px;
 
   /* ── Header ── */
   /* Chrome, not a surface: no fill and no rule inside the app; the menu card
@@ -128,7 +151,14 @@
   --header-h: 56px;
   /* The × icon's inset in its button: the action buttons end at the icon. */
   --toast-close-inset: calc((var(--btn-h-sm) - var(--btn-icon-sm)) / 2);
-  --toast-top: calc(var(--header-h) + 12px);
+  --toast-top: calc(var(--header-h) + var(--space-3));
+  --toast-w: 400px;
+  --toast-min-h: 56px;
+  --toast-pad: 14px var(--space-2) 14px 14px;
+  --toast-icon: 18px;
+  --toast-icon-nudge: 1px;
+  --toast-title-gap: 2px;
+  --toast-actions-margin: 10px;
   --header-pad-x: var(--space-6);
   --header-gap: var(--space-4);
   --header-start-gap: var(--space-3);
@@ -139,15 +169,33 @@
   --header-minimal-h: 72px;
 
   /* ── Brand lockup ── */
-  --logo-clyso-h: 11px;
+  --logo-clyso-h: 16px;
   --logo-clyso-only-h: 16px;
   --logo-product-size: var(--fs-xl);
+  --logo-rule-h: 18px;
+  --logo-mark-size: 24px;
 
   /* ── Breadcrumbs and page header ── */
   --crumbs-gap: var(--space-2);
   --crumbs-line: 18px;
+  --crumbs-icon: 13px;
+  --crumbs-icon-gap: 6px;
+  /* Between the lines of a trail that wraps (a phone). */
+  --crumbs-row-gap: 6px;
+  --crumbs-pill-h: 22px;
+  --crumbs-pill-pad: 0 10px 0 var(--space-2);
   /* The description's line length: a readable measure on a wide screen. */
   --page-desc-max-w: 72ch;
+
+  /* ── Page layout: the widths a page gives its own columns ── */
+  /* A form's column of fields: a field and its message, not the page. */
+  --page-form-max-w: 640px;
+  /* The narrowest a card or a chart gets in a grid of them. */
+  --page-card-min-w: 320px;
+  /* The narrowest a stat card gets in a row of them. */
+  --page-stat-min-w: 240px;
+  /* The column of a CAnchor beside a page of sections. */
+  --page-aside-w: 184px;
   /* Help tip: a quiet "?" beside a line of text, its 26 px button
      overhanging the line instead of making it taller. */
   --help-tip-fg: var(--fg-3);
@@ -158,6 +206,64 @@
   /* After the page, never fixed; the layout pushes it to the bottom of a
      short page. */
   --footer-pad: var(--space-6) 0;
+  /* Between the lines of links or of meta that wrap. */
+  --footer-line-gap: 6px;
+  --footer-mark-h: 14px;
+
+  /* ── Sign-in page ── one card in two halves, the brand and the form;
+     they stack under 640 px. The product's name grows with its half. */
+  --sign-in-card-w: 880px;
+  --sign-in-card-min-h: 440px;
+  --sign-in-logo-h: 40px;
+  --sign-in-logo-h-narrow: 24px;
+  --sign-in-product-size: clamp(36px, 17cqi, 64px);
+  --sign-in-product-size-narrow: 28px;
+
+  /* ── Wave stage ── the design system's waves drawn large behind a whole
+     page; on a phone, a band at its top. */
+  --wave-stage-top-narrow: 56px;
+  --wave-stage-h-narrow: 42dvh;
+  /* How far down the phone's band the waves have faded. */
+  --wave-stage-faded-narrow: calc(var(--wave-stage-h-narrow) * 0.85);
+  /* Drawn as outlines (high contrast, forced colours), the waves are sharp
+     and keep clear of the words instead of fading: narrower, and on a
+     phone a band that ends a gap above where the words start. */
+  --wave-stage-outline-w: min(56vw, 980px);
+  --wave-stage-outline-h-narrow: calc(
+    var(--wave-stage-faded-narrow) - var(--space-6)
+  );
+  --wave-stage-stroke-w: 2px;
+  /* A cover page's content on a phone, under the band at the top: it
+     starts where the waves have faded. */
+  --cover-page-art-room-narrow: calc(
+    var(--wave-stage-top-narrow) + var(--wave-stage-faded-narrow) -
+      var(--header-minimal-h) - var(--bw-hair)
+  );
+  /* The waves' drift, the pointer's light and the aurora's blur. */
+  --wave-stage-drift-x: 20px;
+  --wave-stage-drift-y: 14px;
+  --wave-stage-glow-size: 600px;
+  --wave-stage-aurora-blur: 24px;
+  /* How far an animated banner's waves drift (the art's own size, scaled
+     with it). */
+  --wave-art-drift-x: 20px;
+  --wave-art-drift-y: 10px;
+  /* The ramp a page's veil over the waves fades in on, above its footer:
+     eased, so it draws no edge across the waves. A mask, so each veil
+     keeps its own colour. */
+  --wave-stage-foot-fade: 260px;
+  --wave-stage-foot-ramp: linear-gradient(
+    180deg,
+    transparent,
+    rgb(0 0 0 / 3.8%) calc(var(--wave-stage-foot-fade) * 0.125),
+    rgb(0 0 0 / 14.6%) calc(var(--wave-stage-foot-fade) * 0.25),
+    rgb(0 0 0 / 30.9%) calc(var(--wave-stage-foot-fade) * 0.375),
+    rgb(0 0 0 / 50%) calc(var(--wave-stage-foot-fade) * 0.5),
+    rgb(0 0 0 / 69.1%) calc(var(--wave-stage-foot-fade) * 0.625),
+    rgb(0 0 0 / 85.4%) calc(var(--wave-stage-foot-fade) * 0.75),
+    rgb(0 0 0 / 96.2%) calc(var(--wave-stage-foot-fade) * 0.875),
+    rgb(0 0 0) var(--wave-stage-foot-fade)
+  );
 
   /* ── Dropdown ── */
   --dropdown-min-width: 200px;
@@ -166,6 +272,13 @@
   --dropdown-item-gap: 10px;
   --dropdown-icon: var(--ico-sm);
   --dropdown-icon-stroke: 1.75;
+  /* A floating panel (a menu, a list, a picker, a popover, a tooltip) stays
+     this far from the window's edges. The script that places it reads it
+     too, so it is a length in px. */
+  --dropdown-edge: 8px;
+  --dropdown-head-gap: 6px;
+  /* Between the lines of a row's content. */
+  --dropdown-item-line-gap: 2px;
   /* The layers, low to high: sticky bars 30, the phone's menu 35–40, toasts
      45, lists, menus and popovers 50, tooltips 60. A toast waits at the side;
      a menu or a tooltip is what the user works with, so it covers a toast.
@@ -187,13 +300,25 @@
   --kbd-symbol-size: 1.15em;
 
   /* ── Log viewer ── (its text size: the density block below) */
-  --log-row-h: calc(1.7em + 4px);
+  --log-row-h: calc(1.7em + 2 * var(--log-row-py));
+  /* A wrapped row's padding above and below, in every row's height. */
+  --log-row-py: 2px;
+  --log-row-px: 14px;
+  --log-row-gap: 14px;
+  --log-body-py: 6px;
+  /* A loading or tailing mark beside its words. */
+  --log-status-gap: 6px;
+  --log-dot-size: 6px;
+  --log-search-w: 220px;
+  --log-search-min-w: 140px;
 
   --popover-pad: 12px;
   --popover-head-pad: 10px;
   /* Left to its content, a panel stops here; `width` sets its own. */
   --popover-max-w: 480px;
   --popover-arrow-size: 8px;
+  --popover-arrow-shadow-offset: 2px;
+  --popover-arrow-shadow-blur: 3px;
 
   /* ── Popconfirm ── */
   --popconfirm-max-w: 300px;
@@ -207,12 +332,18 @@
   --tooltip-max-width: 320px;
   --tooltip-radius: var(--radius-sm);
   --tooltip-arrow-inset: -4px;
+  --tooltip-pad: 6px 10px;
+  --tooltip-arrow-size: 8px;
 
   /* ── Modal ── 24 px inside, 32 px from the window's top and bottom. */
   --modal-pad: 24px;
   --modal-edge: 32px;
   --modal-radius: var(--radius-md);
   --modal-blur: 4px;
+  --modal-icon-box: 32px;
+  --modal-icon: 18px;
+  /* How far a modal rises as it opens. */
+  --modal-enter-y: 8px;
 
   /* ── Command palette ── high on the screen, 560 wide. */
   --palette-top: 12vh;
@@ -223,14 +354,29 @@
   --palette-row-h: 44px;
   --palette-foot-h: 48px;
   --palette-radius: 6px;
+  --palette-foot-gap: 6px var(--space-5);
+  /* How far the palette drops as it opens. */
+  --palette-enter-y: -6px;
 
   /* ── Code block ── the accent rail is the brand cue. */
   --codeblock-radius: var(--radius-md);
   --codeblock-rail-width: var(--bw-accent);
   --codeblock-head-h: 32px;
+  /* The copy button's room until it is measured: an `xs` button. */
+  --codeblock-copy-w: 84px;
+  --codeblock-copy-h: var(--btn-h-xs);
   /* The diff's and the terminal's heads: as tall as a code block's. */
   --diff-head-h: var(--codeblock-head-h);
   --term-head-h: var(--codeblock-head-h);
+  --diff-body-py: 6px;
+  --diff-num-px: 6px;
+  --diff-sym-w: 28px;
+  --diff-fold-py: 2px;
+  --term-head-gap: 10px;
+  --term-dot-size: 10px;
+  --term-dot-gap: 6px;
+  --term-body-px: 14px;
+  --term-search-max-w: 280px;
 
   /* ── Tabs ── room each side of a tab's name. */
   --tabs-pad-x: var(--space-3);
@@ -240,6 +386,8 @@
   --tabs-label-min: 0;
   /* Between a tab's name and its count. */
   --tabs-count-gap: 6px;
+  --tabs-h: 40px;
+  --tabs-gap: 2px;
 
   /* ── Segmented ── the input's heights, measured on the bar. */
   --seg-px: 12px;
@@ -250,6 +398,9 @@
   --seg-px-icon-sm: 7px;
   --seg-gap: 6px;
   --seg-icon: 14px;
+  /* Where a high-contrast outline sits: hover, and a disabled face. */
+  --seg-outline-hover-offset: -1px;
+  --seg-disabled-outline-offset: -3px;
 
   /* ── Card ── a border, never a shadow: elevation is for what floats. */
   --card-head-h: 44px;
@@ -258,6 +409,10 @@
   --card-head-h-sm: 36px;
   --card-px-sm: 12px;
   --card-pad-sm: 14px;
+  /* A strip card's description under the head's rule. */
+  --card-strip-text-gap: 14px;
+  /* A link card rises this much on hover. */
+  --card-lift: -1px;
 
   /* ── Tag ── a pill of small capitals; colours come from the palette in
      the component, so they follow every theme scope. */
@@ -265,9 +420,12 @@
   --tag-gap: 5px;
   --tag-dot: 5px;
   --tag-tracking: 0.02em;
+  /* A live dot's pulse, at its widest. */
+  --tag-live-halo: 3px;
 
   /* ── Badge ── a dot standing in the line, beside a host or a check. */
   --badge-dot-inline: 8px;
+  --badge-px: 5px;
 
   /* ── Alert ── a tint and a straight stripe on the left; colours come from
      the palette in the component. */
@@ -277,6 +435,13 @@
   --alert-neutral-title: initial;
   --alert-info-title: initial;
   --alert-success-title: initial;
+  --alert-icon: 18px;
+  --alert-icon-nudge: 1px;
+  /* From the edge, past the stripe, to the icon. */
+  --alert-pad-left: 17px;
+  --alert-text-gap: 2px;
+  --alert-list-indent: 18px;
+  --alert-close-overhang: -6px;
 
   /* ── Select ── the list shares the dropdown's frame and row height. */
   --select-tick: 14px;
@@ -287,6 +452,7 @@
      tags, so the text does not read as one more tag. */
   --select-token-text-gap: var(--space-2);
   --select-token-icon: 10px;
+  --select-token-px: 6px;
 
   /* ── Key–value input ── rows of two inputs; a field's rhythm. */
   --kv-gap: var(--space-2);
@@ -302,6 +468,9 @@
   --bottom-bar-gap: 12px;
   --bottom-bar-fade-h: 96px;
   --bottom-bar-icon: var(--ico-lg);
+  --bottom-bar-pad: 5px;
+  --bottom-bar-count-size: 16px;
+  --bottom-bar-count-top: 5px;
 
   /* ── Icon ── */
   /* The design system's 1.5 stroke on the 24-unit grid. A container that
@@ -360,12 +529,18 @@
   --upload-act-icon: 14px;
   --upload-status-icon: 14px;
   --upload-status-spinner: 12px;
+  --upload-actions-gap: 6px;
+  --upload-status-gap: 5px;
+  --upload-bottom-min-h: 18px;
+  /* A high-contrast hover outline, a pixel inside the button. */
+  --upload-act-hover-outline-offset: -1px;
   /* Avatar: the design system's sm / md / lg, and xs for a chip in prose. */
   --avatar-xs: 16px;
   --avatar-sm: 24px;
   --avatar-md: 32px;
   --avatar-lg: 40px;
-  --avatar-fs-xs: 10px;
+  /* Two of the widest letters ("WM") inside the 16 px circle. */
+  --avatar-fs-xs: 7px;
   --avatar-fs-sm: var(--fs-tiny);
   --avatar-fs-md: var(--fs-xs);
   --avatar-fs-lg: var(--fs-sm);
@@ -429,12 +604,15 @@
      supercompute-ui: the design system's translucent ring is lost on dark. */
   --focus-ring-color: var(--primary);
   --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
   --ring-out:
-    0 0 0 2px var(--bg),
-    0 0 0 calc(2px + var(--focus-ring-width)) var(--focus-ring-color);
+    0 0 0 var(--focus-ring-offset) var(--bg),
+    0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width))
+      var(--focus-ring-color);
   /* On a control with an error the ring is red, so focus does not hide it. */
   --ring-out-error:
-    0 0 0 2px var(--bg), 0 0 0 calc(2px + var(--focus-ring-width)) var(--error);
+    0 0 0 var(--focus-ring-offset) var(--bg),
+    0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--error);
   /* Inside a frame (a menu row, a table row) the ring is drawn inward, so the
      frame does not cut it off. */
   --ring-in: inset 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
@@ -507,6 +685,55 @@
     transparent
   );
 
+  /* Soft and ghost in a status colour (an alert's actions): the status's
+     ink, darkened toward navy so it holds 4.5 : 1 on its own tint over an
+     alert of the same colour, hover and press included; a tint of the
+     colour that deepens a step on hover and another on press. */
+  --btn-info-fg: color-mix(in srgb, var(--info-ink) 80%, var(--clyso-navy-900));
+  --btn-info-bg: color-mix(in srgb, var(--info) 10%, transparent);
+  --btn-info-overlay-hover: color-mix(in srgb, var(--info) 4%, transparent);
+  --btn-info-overlay-active: color-mix(in srgb, var(--info) 8%, transparent);
+  --btn-success-fg: color-mix(
+    in srgb,
+    var(--success-ink) 80%,
+    var(--clyso-navy-900)
+  );
+  --btn-success-bg: color-mix(in srgb, var(--success) 10%, transparent);
+  --btn-success-overlay-hover: color-mix(
+    in srgb,
+    var(--success) 4%,
+    transparent
+  );
+  --btn-success-overlay-active: color-mix(
+    in srgb,
+    var(--success) 8%,
+    transparent
+  );
+  --btn-warning-fg: color-mix(
+    in srgb,
+    var(--warning-ink) 80%,
+    var(--clyso-navy-900)
+  );
+  --btn-warning-bg: color-mix(in srgb, var(--warning) 10%, transparent);
+  --btn-warning-overlay-hover: color-mix(
+    in srgb,
+    var(--warning) 4%,
+    transparent
+  );
+  --btn-warning-overlay-active: color-mix(
+    in srgb,
+    var(--warning) 8%,
+    transparent
+  );
+  --btn-error-fg: color-mix(
+    in srgb,
+    var(--error-ink) 80%,
+    var(--clyso-navy-900)
+  );
+  --btn-error-bg: color-mix(in srgb, var(--error) 10%, transparent);
+  --btn-error-overlay-hover: color-mix(in srgb, var(--error) 4%, transparent);
+  --btn-error-overlay-active: color-mix(in srgb, var(--error) 8%, transparent);
+
   --sidebar-bg: var(--card-bg);
   --sidebar-border: var(--bw-hair) solid var(--card-border);
   --sidebar-title-fg: var(--fg-3);
@@ -558,6 +785,8 @@
   --skeleton-border: none;
   --skeleton-radius: var(--radius-sm);
   --skeleton-gap: var(--space-2);
+  /* A round shape with no height of its own. */
+  --skeleton-round-size: 32px;
   /* Loading overlay: content that is there but busy fades back (opacity),
      the spinner takes the accent ink. A veil of the card's own ground under
      the spinner and its label keeps the words clear of the text below. */
@@ -567,6 +796,9 @@
   --loading-indicator-bg: transparent;
   --loading-indicator-frame: none;
   --loading-indicator-radius: var(--radius-md);
+  /* Over the whole window: the page fades back under a veil of its own
+     ground, as far as busy content fades (1 - --loading-dim). */
+  --loading-screen-bg: color-mix(in srgb, var(--bg) 75%, transparent);
   --page-title-fg: var(--fg-1);
   --page-desc-fg: var(--fg-3);
 
@@ -575,6 +807,94 @@
   --footer-link-fg-hover: var(--primary);
   --footer-meta-fg: var(--fg-3);
   --footer-mark-fg: var(--fg-2);
+
+  /* Sign-in page: the brand half carries the colour, navy with a lime
+     tagline; the card floats a little higher than a page's cards. */
+  --sign-in-brand-bg: var(--clyso-navy-900);
+  --sign-in-brand-fg: #ffffff;
+  --sign-in-brand-accent: var(--clyso-lime);
+  --sign-in-brand-rule: 0 solid transparent;
+  --sign-in-brand-rule-stacked: 0 solid transparent;
+  --sign-in-title-fg: var(--fg-1);
+  --sign-in-card-bg: var(--card-bg);
+  --sign-in-card-shadow: var(--shadow-md);
+  /* The wave stage: the waves the brand's lime let into the page's ground,
+     deeper towards the back, under a light that follows the pointer and an
+     aurora. */
+  --wave-stage-1-from: var(--clyso-lime);
+  --wave-stage-1-to: var(--clyso-lime-deep);
+  --wave-stage-2-from: color-mix(
+    in oklab,
+    var(--clyso-lime-deep) 85%,
+    var(--bg)
+  );
+  --wave-stage-2-to: color-mix(in oklab, var(--clyso-lime-deep) 55%, var(--bg));
+  --wave-stage-3-from: color-mix(
+    in oklab,
+    var(--clyso-lime-deep) 60%,
+    var(--bg)
+  );
+  --wave-stage-3-to: color-mix(in oklab, var(--clyso-lime-deep) 32%, var(--bg));
+  --wave-stage-4-from: color-mix(
+    in oklab,
+    var(--clyso-lime-deep) 38%,
+    var(--bg)
+  );
+  --wave-stage-4-to: color-mix(in oklab, var(--clyso-lime-deep) 14%, var(--bg));
+  /* Light: the lights tint the white ground (multiply); on dark they
+     brighten it (soft-light). */
+  --wave-stage-light: color-mix(in oklab, var(--clyso-lime) 45%, transparent);
+  --wave-stage-light-blend: multiply;
+  --wave-stage-aurora-a: color-mix(
+    in oklab,
+    var(--clyso-lime) 55%,
+    transparent
+  );
+  --wave-stage-aurora-b: color-mix(
+    in oklab,
+    var(--clyso-lime-deep) 30%,
+    transparent
+  );
+  --wave-stage-aurora-c: color-mix(
+    in oklab,
+    var(--clyso-lime-2) 40%,
+    transparent
+  );
+  --wave-stage-glow: block;
+  /* The art fades out in a ring round the words on the left; the waves'
+     own left edge fades too; on a phone, their foot. */
+  --wave-stage-fade: radial-gradient(
+    ellipse 34% 46% at 24% 50%,
+    transparent 55%,
+    #000000 100%
+  );
+  --wave-stage-waves-w: min(68vw, 1180px);
+  --wave-stage-waves-h-narrow: var(--wave-stage-h-narrow);
+  --wave-stage-waves-fade: linear-gradient(90deg, transparent 0%, #000000 30%);
+  --wave-stage-waves-fade-narrow: linear-gradient(
+    180deg,
+    #000000 55%,
+    transparent 100%
+  );
+  --wave-stage-waves-fade-foot-narrow: linear-gradient(
+    0deg,
+    #000000 55%,
+    transparent 100%
+  );
+  --wave-stage-fills: inline;
+  --wave-stage-outlines: none;
+  --wave-stage-stroke: var(--fg-1);
+  --wave-stage-stroke-accent: var(--accent);
+  /* A cover page's waves sink into this ground above the footer, on the
+     stage's ramp, so its small words keep their contrast. */
+  --cover-page-foot-scrim: color-mix(in srgb, var(--bg) 92%, transparent);
+  /* On a phone the waves stand behind the footer: a lighter veil, so they
+     show through it and its words keep their contrast. */
+  --cover-page-foot-scrim-narrow: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--bg) 84%, transparent) var(--space-10)
+  );
 
   --dropdown-bg: var(--bg-elev);
   --dropdown-border: var(--bw-hair) solid var(--border);
@@ -616,7 +936,15 @@
   --pagination-fg-disabled: var(--fg-disabled);
   /* Five rows of 28 and the list's padding: a pagination sits low on a
      page, so its list stays short and scrolls. */
-  --pagination-hidden-max-h: calc(5 * 28px + 2 * var(--space-1));
+  --pagination-hidden-max-h: calc(
+    5 * var(--pagination-item-size) + 2 * var(--space-1)
+  );
+  --pagination-gap: 6px;
+  --pagination-item-size: 28px;
+  --pagination-item-px: 5px;
+  --pagination-icon: 13px;
+  --pagination-hidden-min-w: 56px;
+  --pagination-size-w: 128px;
   --tabs-line: var(--border);
   --tabs-fg: var(--fg-2);
   --tabs-fg-hover: var(--fg-1);
@@ -644,9 +972,17 @@
   --drawer-body-fg: var(--fg-2);
   --drawer-edge-hover: var(--primary);
   --drawer-fg: var(--fg-1);
+  /* The grip over the left edge that resizes the drawer. */
+  --drawer-grip-w: 8px;
+  --drawer-section-gap: 28px;
   --desc-label-fg: var(--fg-3);
   --desc-value-fg: var(--fg-1);
   --desc-title-fg: var(--fg-3);
+  --desc-gap-y: 10px;
+  --desc-gap-y-sm: 7px;
+  --desc-gap-y-lg: 15px;
+  --desc-gap-x-lg: 28px;
+  --desc-head-min-h: 20px;
   --no-value-fg: var(--fg-3);
   --toast-bg: #ffffff;
   --toast-frame: var(--bw-hair) solid var(--border);
@@ -687,7 +1023,8 @@
   --stat-rail-tone: initial;
   --stat-rail-error-w: initial;
   --stat-rail-hover: initial;
-  --stat-wash: initial;
+  /* How much of a coloured card's colour washes across its top. */
+  --stat-wash: 10%;
   --stat-lift: initial;
   --stat-label-fg: var(--fg-3);
   --stat-value-fg: var(--fg-1);
@@ -702,6 +1039,28 @@
   --stat-success: var(--success);
   --stat-warning: var(--warning);
   --stat-error: var(--error);
+  --stat-gap: 10px;
+  --stat-gap-sm: 7px;
+  --stat-gap-lg: 14px;
+  --stat-pad: 18px var(--space-5) var(--space-4);
+  --stat-pad-sm: var(--space-3) 14px 11px;
+  --stat-pad-lg: var(--space-6) 26px 22px;
+  /* The number's floor and ceiling, scaling with the card between. */
+  --stat-value-size: clamp(16px, 17cqw, 40px);
+  --stat-value-size-sm: clamp(15px, 13cqw, 24px);
+  --stat-value-size-lg: clamp(34px, 30cqw, 64px);
+  --stat-spark-h: 28px;
+  --stat-spark-h-lg: 44px;
+  --stat-spark-gap: 2px;
+  --stat-rail-w-hover: 6px;
+  /* The corner arrow of a link card: its circle, glyph, place and run. */
+  --stat-go-size: 20px;
+  --stat-go-size-sm: 18px;
+  --stat-go-size-lg: 26px;
+  --stat-go-icon: 10px;
+  --stat-go-right: 10px;
+  --stat-go-bottom-sm: 9px;
+  --stat-go-travel: 14px;
   --progress-speed: 600ms;
   --progress-ease: linear;
   --progress-track: var(--track-bg);
@@ -718,6 +1077,10 @@
   /* The wave that runs while a bar is `processing`: light over the olive
      fill, dark over the lime one, so it shows on either. */
   --progress-sheen: rgba(255, 255, 255, 0.6);
+  --progress-h: 4px;
+  --progress-h-xs: 2px;
+  --progress-h-lg: 8px;
+  --progress-head-gap: 6px;
   /* The log is drawn in the code tokens, as the code block is. */
   --log-fg: var(--code-fg);
   --log-bg: var(--code-bg);
@@ -779,11 +1142,34 @@
   --term-match: var(--code-find-match-bg);
   --term-match-active: var(--code-selection-bg);
   --term-match-border: transparent;
+  /* The code editor: the code tokens inside a field's frame (`--inp-*`),
+     its syntax in the code block's colours (`--hl-*`). The selection is a
+     tint the drawn code shows through, its text left to the drawing. */
+  --editor-fg: var(--code-fg);
+  --editor-bg: var(--code-bg);
+  --editor-gutter-fg: var(--code-gutter-fg);
+  --editor-caret: var(--code-fg);
+  --editor-selection: var(--code-selection-bg);
+  --editor-selection-fg: transparent;
   /* Notification center: the panel's rows, the event's colour on its icon. */
   --notif-w: 380px;
+  --notif-icon-size: 28px;
+  --notif-actions-gap: 2px;
+  --notif-row-py: 10px;
+  --notif-line-gap: 2px;
+  --notif-end-gap: 6px;
+  --notif-time-nudge: 2px;
+  --notif-foot-py: 10px;
   /* Greeting banner: the design system's wave art behind live copy. */
   --greeting-min-h: 166px;
   --greeting-tall-min-h: 196px;
+  /* The side padding follows the banner's width. */
+  --greeting-pad-x: clamp(var(--space-5), 4cqi, 48px);
+  --greeting-gap: 6px;
+  --greeting-copy-max-w: 640px;
+  --greeting-title-size: 32px;
+  --greeting-title-size-tall: 36px;
+  --greeting-title-size-narrow: 26px;
   --greeting-fg: var(--fg-1);
   --greeting-eyebrow-fg: var(--fg-2);
   --greeting-sub-fg: var(--fg-2);
@@ -792,6 +1178,10 @@
   --greeting-radius: var(--radius-sm);
   --greeting-art-light: block;
   --greeting-art-dark: none;
+  /* The wave art alone (the banner's, the sign-in page's): one drawing
+     per theme. */
+  --waves-art-light: block;
+  --waves-art-dark: none;
   --greeting-scrim: linear-gradient(
     90deg,
     color-mix(in srgb, var(--bg-deep) 88%, transparent) 0%,
@@ -860,6 +1250,17 @@
     color-mix(in srgb, var(--fg-1) 4%, transparent);
   --ledger-selected-ring: var(--primary);
   --ledger-selected-w: 2px;
+  /* The focus ring inside the open entry's ring, a ring's gap between. */
+  --ledger-focus-offset: calc(
+    -1 * var(--ledger-selected-w) - var(--focus-ring-offset) -
+      var(--focus-ring-width)
+  );
+  --ledger-when-min-w: 120px;
+  --ledger-when-max-w: 160px;
+  --ledger-who-min-w: 160px;
+  --ledger-who-max-w: 220px;
+  --ledger-line-gap: 2px;
+  --ledger-verb-py: 2px;
   --ledger-fg: var(--fg-1);
   /* Persona: a person or a bot named inline, as a chip. */
   --persona-fg: var(--fg-1);
@@ -868,6 +1269,10 @@
   --persona-frame: 0 solid transparent;
   --persona-hover-frame: 0 solid transparent;
   --persona-radius: var(--radius-pill);
+  --persona-gap: 6px;
+  /* Close round the avatar, roomier after the name. */
+  --persona-pad: 2px var(--space-2) 2px 3px;
+  --persona-focus-offset: 1px;
   /* Avatar: navy; the `square` shape's corners. A bot's avatar is olive,
      set by the ledger and the persona over the avatar's tokens. */
   --avatar-fg: #ffffff;
@@ -921,6 +1326,8 @@
   --shortcuts-label-fg: var(--fg-1);
   --shortcuts-rule: var(--bw-hair) solid var(--line);
   --shortcuts-note-fg: var(--fg-3);
+  --shortcuts-col-w: 220px;
+  --shortcuts-row-py: 6px;
   --kbd-fg: var(--fg-1);
   --kbd-bg: var(--bg-elev);
   --kbd-border: var(--bw-hair) solid var(--border);
@@ -989,6 +1396,9 @@
   --slider-invalid-fill: var(--slider-error);
   --slider-invalid-thumb-bg: var(--slider-error);
   --slider-invalid-thumb-ring: var(--slider-thumb-ring);
+  /* An invalid thumb's halo is the error's, as its fill is. */
+  --slider-invalid-hover-ring: 0 0 0 var(--slider-hover-halo)
+    color-mix(in oklab, var(--slider-error) 24%, transparent);
   --slider-disabled-fill: var(--fg-disabled);
   --slider-disabled-thumb-bg: var(--fg-disabled);
   --slider-disabled-thumb-ring: 0 0 0 0 transparent;
@@ -1006,6 +1416,9 @@
   --spark-bad: var(--error);
   --spark-width: initial;
   --spark-area-display: initial;
+  --spark-h: 24px;
+  /* The line's weight where --spark-width is not set. */
+  --spark-width-default: 1.5px;
   --accordion-bg: var(--bg-elev);
   --accordion-frame: var(--bw-hair) solid var(--border);
   --accordion-line: var(--bw-hair) solid var(--border);
@@ -1059,13 +1472,27 @@
   --tree-check-on-selected: var(--choice-on-bg);
   --tree-check-mark-selected: var(--choice-mark);
   --tree-meta-fg: var(--fg-3);
-  /* Charts: series 1–3 in a fixed order, a recessive grid, mono axes. */
-  --chart-series-1: var(--chart-s1);
-  --chart-series-2: var(--chart-s2);
-  --chart-series-3: var(--chart-s3);
-  --chart-tip-1: var(--chart-tip-s1);
-  --chart-tip-2: var(--chart-tip-s2);
-  --chart-tip-3: var(--chart-tip-s3);
+  /* Charts: series 1–5 in a fixed order, a recessive grid, mono axes.
+     The series take the first five hues of the validated dataviz
+     categorical palette, in its order (blue, orange, aqua, amber,
+     magenta), the same in light and dark: neighbours stay apart for
+     colour-blind readers, and each is 3:1 on white. */
+  --chart-palette-1: #3987e5;
+  --chart-palette-2: #d95926;
+  --chart-palette-3: #199e70;
+  --chart-palette-4: #c98500;
+  --chart-palette-5: #d55181;
+  --chart-series-1: var(--chart-palette-1);
+  --chart-series-2: var(--chart-palette-2);
+  --chart-series-3: var(--chart-palette-3);
+  --chart-series-4: var(--chart-palette-4);
+  --chart-series-5: var(--chart-palette-5);
+  /* The readout's keys are the series: each is 4.4:1 or more on it. */
+  --chart-tip-1: var(--chart-series-1);
+  --chart-tip-2: var(--chart-series-2);
+  --chart-tip-3: var(--chart-series-3);
+  --chart-tip-4: var(--chart-series-4);
+  --chart-tip-5: var(--chart-series-5);
   --chart-grid: var(--border);
   --chart-axis-fg: var(--fg-3);
   --chart-label-fg: var(--fg-3);
@@ -1074,14 +1501,29 @@
   --chart-key-w: 2px;
   --chart-s3-dash: none;
   --chart-s3-key-style: solid;
+  --chart-s4-dash: none;
+  --chart-s4-key-style: solid;
+  --chart-s5-dash: none;
+  --chart-s5-key-style: solid;
   --chart-area-opacity: 0.12;
   --chart-cross: var(--fg-2);
   --chart-dot-ring: var(--card-bg);
   --chart-head-gap: 14px;
+  /* The series key's length, and its gap to the series' name. */
+  --chart-key-len: 14px;
+  --chart-key-gap: 6px;
+  /* A series told apart by a hatch (forced colours, high contrast): its
+     line and its period. */
+  --chart-hatch-w: 2px;
+  --chart-hatch-period: 5px;
+  --chart-readout-min-w: 150px;
   --chart-readout-head-opacity: 0.7;
   --chart-threshold: var(--error);
   --chart-threshold-fg: var(--error-ink);
   --chart-legend-off-opacity: 0.45;
+  /* The period being dragged across a time axis to zoom into it. */
+  --chart-zoom-bg: var(--highlight-soft);
+  --chart-zoom-edge: var(--chart-cross);
   --bars-label-fg: var(--fg-2);
   --bars-value-fg: var(--fg-1);
   --bars-radius: var(--radius-1);
@@ -1091,6 +1533,23 @@
   --bars-row-hover: var(--hover-overlay);
   --bars-row-press: var(--press-overlay);
   --bars-row-hover-ring: none;
+  /* Grouped bars: series 3–5, and the rows a focus mutes. */
+  --bars-k3: var(--chart-series-3);
+  --bars-k4: var(--chart-series-4);
+  --bars-k5: var(--chart-series-5);
+  --bars-k5-ring: none;
+  --bars-group-muted-opacity: 0.35;
+  --bars-label-w: 140px;
+  --bars-label-w-narrow: 96px;
+  --bars-value-min-w: 56px;
+  --bars-value-min-w-narrow: 48px;
+  --bars-row-h: 28px;
+  --bars-row-px: 6px;
+  --bars-group-gap: 2px;
+  --bars-track-h: 16px;
+  --bars-track-h-group: 10px;
+  /* A value above nothing still shows as a sliver. */
+  --bars-min-w: 2px;
   --stack-radius: var(--radius-1);
   --stack-k1: var(--chart-series-1);
   --stack-k2: var(--chart-series-2);
@@ -1104,6 +1563,14 @@
   --stack-k5-ring: none;
   --stack-pct-fg: var(--fg-1);
   --stack-cat-fg: var(--fg-2);
+  --stack-h: 20px;
+  --stack-seg-gap: 2px;
+  --stack-seg-min-w: 2px;
+  /* From the bar to its legend. */
+  --stack-key-gap: 14px;
+  --stack-key-min-w: 140px;
+  --stack-key-row-gap: 6px;
+  --stack-swatch: 10px;
   --gauge-track: var(--track-bg);
   --gauge-zone: var(--error-tint);
   --gauge-zone-w: 6;
@@ -1112,6 +1579,12 @@
   --gauge-num-fg: var(--fg-1);
   --gauge-over-fg: var(--error-ink);
   --gauge-sub-fg: var(--fg-3);
+  --gauge-size: 144px;
+  --gauge-readout-inset: 22px;
+  --gauge-readout-gap: 6px;
+  --gauge-num-size: 24px;
+  --gauge-unit-gap: 1px;
+  --gauge-tip-min-w: 150px;
   --heat-l0: #eceef0;
   --heat-l1: #e4edc4;
   --heat-l2: var(--lag-good);
@@ -1120,6 +1593,8 @@
   --heat-radius-ratio: 0.1;
   --heat-label-fg: var(--fg-3);
   --heat-hover: var(--fg-1);
+  --heat-swatch: 14px;
+  --heat-active-offset: 1px;
   --steps-line: var(--input-border);
   --steps-marker-bg: var(--bg-elev);
   --steps-marker-frame: 1.5px solid var(--input-border);
@@ -1130,6 +1605,11 @@
   --steps-error: var(--error);
   --steps-hover-fg: var(--primary);
   --steps-marker-fg: var(--fg-2);
+  --steps-marker-size: 28px;
+  --steps-line-w: 2px;
+  /* A vertical line stops this short of the markers. */
+  --steps-line-gap-y: 6px;
+  --steps-text-gap: 2px;
   --steps-title-fg: var(--fg-2);
   --steps-title-on-fg: var(--fg-1);
   --steps-current-title-fg: initial;
@@ -1137,6 +1617,10 @@
   --steps-text-fg: var(--fg-3);
   --anchor-rail: var(--bw-hair) solid var(--border);
   --anchor-rail-w: 2px;
+  --anchor-link-py: 5px;
+  --anchor-link-px: 14px;
+  /* A nested link: one step further in. */
+  --anchor-nested-px: calc(var(--anchor-link-px) + var(--space-3));
   --anchor-fg: var(--fg-3);
   --anchor-fg-hover: var(--fg-1);
   --anchor-active: var(--primary);
@@ -1148,6 +1632,19 @@
   --table-seam-start: 1px 0 0 var(--line), 8px 0 10px -8px rgba(0, 0, 0, 0.16);
   --table-seam-end: -1px 0 0 var(--line), -8px 0 10px -8px rgba(0, 0, 0, 0.16);
   --table-fade: rgba(0, 0, 0, 0.08);
+  --table-fade-w: 24px;
+  --table-sort-icon: 11px;
+  --table-sort-gap: 5px;
+  --table-actions-gap: 2px;
+  /* The checkbox and chevron columns. */
+  --table-lead-w: 40px;
+  /* The chevron reaches into the cell's padding by its room in its `xs`
+     button, so it lines up with the text. */
+  --table-expand-pull: calc((var(--btn-h-xs) - var(--btn-icon-xs)) / 2);
+  --table-detail-pad-top: 14px;
+  /* The boxes that track scrolling and anchor a row's menu. */
+  --table-sentinel-size: 1px;
+  --table-menu-anchor-size: 1px;
   --table-selected-bg: color-mix(in oklab, var(--primary) 7%, transparent);
   --table-selected-solid-bg: color-mix(
     in oklab,
@@ -1191,6 +1688,7 @@
      search hits: a select's filter and the palette's search. */
   --match-bg: var(--row-highlight);
   --match-fg: inherit;
+  --match-px: 1px;
   --select-option-fg-active: var(--dropdown-item-fg);
   --select-option-rule-active: var(--accent);
   --select-option-fg-selected: var(--primary);
@@ -1237,6 +1735,32 @@
   --picker-label-fg: var(--fg-2);
   --picker-note-fg: var(--fg-3);
   --picker-half-mark: var(--accent);
+  /* A day's cell and the arrows; a finger gets bigger ones. */
+  --picker-cell-w: 36px;
+  --picker-cell-h: 30px;
+  --picker-cell-gap: 2px;
+  --picker-nav-size: 26px;
+  --picker-cell-w-touch: 40px;
+  --picker-cell-h-touch: 40px;
+  --picker-nav-size-touch: var(--btn-h-touch);
+  --picker-head-pad: var(--space-2) 0 6px;
+  --picker-title-pad: 3px;
+  /* A high-contrast hover outline, a pixel inside the cell. */
+  --picker-cell-outline-hover-offset: -1px;
+  --picker-week-h: 22px;
+  --picker-time-w: 78px;
+  --picker-time-w-alone: 132px;
+  --picker-time-label-pad: var(--space-2) 10px var(--space-1);
+  --picker-slots-max-h: 218px;
+  --picker-slots-pad: 0 6px var(--space-2);
+  --picker-slot-gap: 2px;
+  --picker-slot-pad: 5px var(--space-2);
+  --picker-slot-pad-touch: 11px 10px;
+  /* Its buttons, its padding and the rule above it. */
+  --picker-foot-min-h: calc(
+    var(--btn-h-sm) + 2 * var(--space-2) + var(--bw-hair)
+  );
+  --picker-times-gap: 6px;
   /* Scrollbars: thin, the thumb in the strong border, darker under the pointer. */
   --scrollbar-fg: var(--border-strong);
   --scrollbar-fg-hover: var(--fg-3);
@@ -1316,6 +1840,7 @@
   --bottom-bar-item-fg: var(--fg-2);
   --bottom-bar-icon-fg: var(--fg-3);
   --bottom-bar-item-bg-press: var(--press-overlay);
+  --bottom-bar-item-fg-press: var(--sidebar-item-fg-press);
   --bottom-bar-item-bg-active: color-mix(
     in srgb,
     var(--sidebar-item-bg-active) 85%,
@@ -1414,6 +1939,8 @@
   --hl-number: var(--code-number);
   --hl-operator: var(--code-operator);
   --hl-comment: var(--code-muted-fg);
+  --hl-addition: var(--code-diff-add-fg);
+  --hl-deletion: var(--code-diff-del-fg);
   --crumbs-bg-press: initial;
   --dropdown-disabled-decoration: initial;
   --dropdown-disabled-opacity: initial;
@@ -1478,6 +2005,7 @@
   --result-icon-sm: var(--ico-2xl);
   --result-icon-md: var(--ico-3xl);
   --result-icon-lg: 64px;
+  --result-meta-pad: 6px 10px;
   /* The picture's side, by the result's size. */
   --result-illo-xs: 48px;
   --result-illo-sm: 80px;
@@ -1503,6 +2031,10 @@
   --table-strong-fg: var(--fg-1);
   --table-number-fg: var(--fg-1);
   --table-row-hover-solid: var(--fg-1);
+  /* A resizable column's edge in its heading: at rest, and while hovered,
+     focused or dragged. */
+  --table-resize-line: var(--border-strong);
+  --table-resize-active: var(--primary);
 
   /* Card, config provider, dialog, layout and search list colours. */
   --card-fg: var(--fg-1);
@@ -1520,6 +2052,7 @@
   --search-list-group-gap: var(--space-3);
   --search-list-lead-icon: var(--ico-md);
   --search-list-row-h-sm: 32px;
+  --search-list-remove-size: 24px;
   /* Group headings muted against their rows. */
   --search-list-group-fg: var(--fg-3);
   --search-list-icon-fg: var(--fg-3);
@@ -1547,6 +2080,7 @@ body.color-scheme-dark,
   /* Loading overlay: light text on a dark ground stays legible longer as it
      fades, so it goes further back. */
   --loading-dim: 0.2;
+  --loading-screen-bg: color-mix(in srgb, var(--bg) 80%, transparent);
   --ledger-selected-ring: var(--clyso-lime);
   --ledger-hover-shadow: inset 0 0 0 9999px
     color-mix(in srgb, #ffffff 4%, transparent);
@@ -1555,6 +2089,8 @@ body.color-scheme-dark,
   --greeting-sub-fg: var(--fg-2);
   --greeting-art-light: none;
   --greeting-art-dark: block;
+  --waves-art-light: none;
+  --waves-art-dark: block;
   --greeting-scrim: linear-gradient(
     90deg,
     color-mix(in srgb, var(--bg) 70%, transparent) 0%,
@@ -1587,6 +2123,12 @@ body.color-scheme-dark,
 
   --btn-ghost-fg-hover: var(--primary);
   --btn-ghost-fg-active: var(--primary);
+
+  /* Status buttons on dark: the ink lightened toward white instead. */
+  --btn-info-fg: color-mix(in srgb, var(--info-ink) 60%, #ffffff);
+  --btn-success-fg: color-mix(in srgb, var(--success-ink) 60%, #ffffff);
+  --btn-warning-fg: color-mix(in srgb, var(--warning-ink) 60%, #ffffff);
+  --btn-error-fg: color-mix(in srgb, var(--error-ink) 60%, #ffffff);
 
   /* Dark tooltip (owner, 2026-11-30): the deep panel
      colour with the theme's text, a lime edge at 45 % that the arrow
@@ -1733,6 +2275,32 @@ body.color-scheme-dark,
   --footer-rule: var(--line);
   --footer-link-fg-hover: var(--clyso-lime);
 
+  --sign-in-brand-bg: var(--clyso-deep);
+  --sign-in-brand-rule: var(--bw-hair) solid var(--card-border);
+  --sign-in-title-fg: #ffffff;
+  /* The form half on the page's own ground, the brand half deeper. */
+  --sign-in-card-bg: var(--bg);
+  --sign-in-card-shadow: var(--shadow-lg);
+  --wave-stage-light: color-mix(in oklab, var(--clyso-lime) 22%, transparent);
+  --wave-stage-light-blend: soft-light;
+  --wave-stage-aurora-a: color-mix(
+    in oklab,
+    var(--clyso-lime) 38%,
+    transparent
+  );
+  --wave-stage-aurora-b: color-mix(
+    in oklab,
+    var(--clyso-lime-deep) 40%,
+    transparent
+  );
+  --wave-stage-aurora-c: rgba(255, 255, 255, 0.3);
+  /* The waves are brightest here: a closer veil under the phone's footer. */
+  --cover-page-foot-scrim-narrow: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--bg) 90%, transparent) var(--space-10)
+  );
+
   --dropdown-bg: var(--card-bg);
   --dropdown-border: var(--bw-hair) solid var(--line);
   --dropdown-shadow: var(--shadow-lg);
@@ -1861,6 +2429,25 @@ body.color-scheme-hc,
   --btn-danger-outline-fg-active: var(--error);
   --btn-danger-outline-bg-active: #000000;
 
+  /* Status buttons: unset, so soft and ghost keep their frame and ink;
+     every status is one yellow here. */
+  --btn-info-fg: initial;
+  --btn-info-bg: initial;
+  --btn-info-overlay-hover: initial;
+  --btn-info-overlay-active: initial;
+  --btn-success-fg: initial;
+  --btn-success-bg: initial;
+  --btn-success-overlay-hover: initial;
+  --btn-success-overlay-active: initial;
+  --btn-warning-fg: initial;
+  --btn-warning-bg: initial;
+  --btn-warning-overlay-hover: initial;
+  --btn-warning-overlay-active: initial;
+  --btn-error-fg: initial;
+  --btn-error-bg: initial;
+  --btn-error-overlay-hover: initial;
+  --btn-error-overlay-active: initial;
+
   /* HC: no fills to tell states apart, so hover is an outline and the
      current page a solid yellow row. */
   --sidebar-bg: var(--bg);
@@ -1918,6 +2505,34 @@ body.color-scheme-hc,
   --footer-link-fg-hover: var(--accent);
   --footer-meta-fg: #ffffff;
   --footer-mark-fg: #ffffff;
+
+  /* HC: no fill; a white rule parts the halves. */
+  --sign-in-brand-bg: transparent;
+  --sign-in-brand-accent: var(--accent);
+  --sign-in-brand-rule: var(--bw-base) solid #ffffff;
+  --sign-in-brand-rule-stacked: var(--bw-base) solid #ffffff;
+  --sign-in-title-fg: var(--accent);
+  --sign-in-card-bg: var(--bg);
+  --sign-in-card-shadow: none;
+  /* HC: the waves as outlines, sharp, clear of the words; no light, no
+     aurora, nothing moving. */
+  --wave-stage-glow: none;
+  --wave-stage-fade: none;
+  --wave-stage-waves-w: var(--wave-stage-outline-w);
+  --wave-stage-waves-h-narrow: var(--wave-stage-outline-h-narrow);
+  --wave-stage-waves-fade: none;
+  --wave-stage-waves-fade-narrow: none;
+  --wave-stage-waves-fade-foot-narrow: none;
+  --wave-stage-fills: none;
+  --cover-page-foot-scrim: none;
+  /* On a phone the outlines run behind the footer: its ground hides them
+     from its top rule down, so they keep clear of its words. */
+  --cover-page-foot-scrim-narrow: linear-gradient(
+    180deg,
+    transparent var(--space-10),
+    var(--bg) var(--space-10)
+  );
+  --wave-stage-outlines: inline;
 
   /* HC: a black panel in a white frame; hover a yellow outline, pressed a
      yellow fill. */
@@ -2113,7 +2728,7 @@ body.color-scheme-hc,
   --stat-rail-tone: var(--accent);
   --stat-rail-error-w: 6px;
   --stat-rail-hover: var(--accent);
-  --stat-wash: none;
+  --stat-wash: 0%;
   --stat-lift: none;
   --stat-label-fg: #ffffff;
   --stat-value-fg: #ffffff;
@@ -2171,6 +2786,8 @@ body.color-scheme-hc,
   --term-info: #ffffff;
   --term-dim: #ffffff;
   --term-selection-fg: #000000;
+  /* The selection is solid yellow: its text is drawn black over it. */
+  --editor-selection-fg: #000000;
   /* A yellow ground would hide the white text: matches are framed. */
   --term-match: transparent;
   --term-match-active: transparent;
@@ -2246,6 +2863,8 @@ body.color-scheme-hc,
   --greeting-radius: 0;
   --greeting-art-light: none;
   --greeting-art-dark: none;
+  --waves-art-light: none;
+  --waves-art-dark: none;
   --greeting-scrim: none;
   --greeting-scrim-narrow: none;
   --notif-rule: var(--bw-base) solid #ffffff;
@@ -2324,6 +2943,7 @@ body.color-scheme-hc,
   --slider-invalid-thumb-ring:
     0 0 0 var(--bw-base) var(--error), 0 0 0 calc(var(--bw-base) * 2) var(--bg),
     0 0 0 calc(var(--bw-base) * 3) var(--error);
+  --slider-invalid-hover-ring: var(--slider-hover-ring);
   --slider-disabled-thumb-bg: var(--bg);
   --slider-disabled-thumb-ring: 0 0 0 var(--bw-base) var(--fg-disabled);
   --slider-disabled-rail-ring: inset 0 0 0 var(--bw-base) var(--fg-disabled);
@@ -2376,6 +2996,20 @@ body.color-scheme-hc,
   --chart-key-w: 3px;
   --chart-s3-dash: 6 4;
   --chart-s3-key-style: dashed;
+  --chart-s4-dash: 6 4;
+  --chart-s4-key-style: dashed;
+  --chart-s5-dash: 0.5 5;
+  --chart-s5-key-style: dotted;
+  /* HC draws series in white and yellow, told apart by the dash: 1–3 as
+     the design system has them, 4 and 5 repeating 2's yellow and 1's
+     white. */
+  --chart-series-1: var(--chart-s1);
+  --chart-series-2: var(--chart-s2);
+  --chart-series-3: var(--chart-s3);
+  --chart-series-4: var(--accent);
+  --chart-series-5: #ffffff;
+  --chart-zoom-bg: transparent;
+  --chart-zoom-edge: var(--accent);
   --chart-threshold: var(--accent);
   --chart-threshold-fg: var(--accent);
   --chart-area-opacity: 0;
@@ -2387,6 +3021,12 @@ body.color-scheme-hc,
   --bars-radius: 0;
   --bars-muted-bg: transparent;
   --bars-muted-ring: inset 0 0 0 2px #ffffff;
+  /* Grouped bars told apart as the stacked bar's parts are. */
+  --bars-k3: var(--stack-k3);
+  --bars-k4: var(--stack-k4);
+  --bars-k5: var(--stack-k5);
+  --bars-k5-ring: var(--stack-k5-ring);
+  --bars-group-muted-opacity: 1;
   --bars-focus-bg: var(--accent);
   --bars-row-hover: transparent;
   --bars-row-press: transparent;
@@ -2396,25 +3036,25 @@ body.color-scheme-hc,
   --stack-k2: var(--accent);
   --stack-k3: repeating-linear-gradient(
     45deg,
-    #ffffff 0 2px,
-    transparent 2px 5px
+    #ffffff 0 var(--chart-hatch-w),
+    transparent var(--chart-hatch-w) var(--chart-hatch-period)
   );
   --stack-k4: repeating-linear-gradient(
     45deg,
-    var(--accent) 0 2px,
-    transparent 2px 5px
+    var(--accent) 0 var(--chart-hatch-w),
+    transparent var(--chart-hatch-w) var(--chart-hatch-period)
   );
   --stack-k5: transparent;
   --stack-seq-k2: var(--accent);
   --stack-seq-k3: repeating-linear-gradient(
     45deg,
-    #ffffff 0 2px,
-    transparent 2px 5px
+    #ffffff 0 var(--chart-hatch-w),
+    transparent var(--chart-hatch-w) var(--chart-hatch-period)
   );
   --stack-seq-k4: repeating-linear-gradient(
     45deg,
-    var(--accent) 0 2px,
-    transparent 2px 5px
+    var(--accent) 0 var(--chart-hatch-w),
+    transparent var(--chart-hatch-w) var(--chart-hatch-period)
   );
   --stack-seq-k5: transparent;
   --stack-k5-ring: inset 0 0 0 2px #ffffff;
