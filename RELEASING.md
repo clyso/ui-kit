@@ -29,10 +29,13 @@ there.
 
 ```bash
 # On the release branch, everything else in it already:
-yarn version 2.0.0-alpha.1            # sets "version" in package.json
+npm pkg set version=2.0.0-alpha.1     # sets "version" in package.json
 git commit -s -am "chore: release 2.0.0-alpha.1"
 git push
 ```
+
+`npm pkg set` changes only `"version"`. `yarn version` would also write a
+`"stableVersion"` field into `package.json` for a pre-release.
 
 Open the pull request to `main` (or let the open one take the commit), wait
 for CI, and merge it. The merge makes new commits on `main` (a rebase gives
@@ -94,7 +97,7 @@ at the top: what changed and what to write instead.
 | The tag and `package.json` disagree           | The workflow stops at its first step; nothing is published           | Delete the tag (`git tag -d v…`, `git push --delete origin v…`), fix the version, tag again |
 | The tag is not on `main`                      | It stops: "is not on main"; nothing is published                     | Merge to `main`, tag there                                                                  |
 | A check fails on the tag                      | Nothing is published; the version number is still free               | Fix it on `main`, then move the tag: `git tag -f v… <commit>`, `git push -f origin v…`      |
-| npm refuses the login                         | It fails at "Publish to npm"; the checks passed                      | Set up trusted publishing, or put a fresh `NPM_TOKEN`; then Re-run the job in Actions       |
+| npm refuses the login                         | It fails at "Publish to npm"; the checks passed                      | Check the trusted publisher on npmjs.com ("Setup, once"), then Re-run the job in Actions    |
 | Published, but the GitHub Release step failed | The version is on npm                                                | Re-run the job: the publish step sees the version and skips, the release is made            |
 | A published version has a bug                 | npm never takes the same version again, even after an unpublish      | Release the next one (`-alpha.2`, `2.0.1`)                                                  |
 | Published by mistake                          | Unpublishing is possible for 72 hours, and the number is still spent | Prefer `npm deprecate @clyso/ui-kit@<version> "Use <version>"`: installing it then warns    |
@@ -118,16 +121,8 @@ jobs passing (they can be picked once they have run once).
 **Pages.** Settings → Pages → Source: GitHub Actions. On a private
 repository Pages needs a paid GitHub plan, and the site is public.
 
-**npm.** The workflow logs in to npm one of two ways:
-
-1. **The first version: a token.** npm needs the package to exist before it
-   can trust a workflow, so the first publish uses a token. On npmjs.com:
-   Access Tokens → Generate New Token → Granular, with read and write on the
-   `@clyso` scope (and "bypass 2FA" if the organization requires 2FA). Save
-   it as the repository or organization secret `NPM_TOKEN`.
-2. **From then on: trusted publishing**, with no token. On npmjs.com:
-   `@clyso/ui-kit` → Settings → Trusted publisher → GitHub Actions:
-   organization `clyso`, repository `ui-kit`, workflow `release.yml`. npm
-   then lets that workflow publish through GitHub's own login. Delete the
-   token and the secret: write tokens expire (npm caps their lifetime), and
-   a release would fail on the day one does.
+**npm.** The workflow logs in to npm with trusted publishing: no token and
+no secret. On npmjs.com: `@clyso/ui-kit` → Settings → Trusted publisher →
+GitHub Actions, with organization `clyso`, repository `ui-kit`, workflow
+`release.yml`, and "Allow npm publish" on (the workflow publishes directly).
+npm then lets that workflow publish through GitHub's own login.

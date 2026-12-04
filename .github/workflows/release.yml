@@ -103,10 +103,6 @@ jobs:
             exit 0
           fi
           npm publish --tag "$NPM_TAG"
-        env:
-          # Used until trusted publishing is set up on npmjs.com; then npm
-          # logs in through GitHub and the secret can go.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: GitHub Release
         run: |
