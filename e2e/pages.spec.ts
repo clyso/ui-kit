@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
 
 // The playground's pages: every component with a page (the registry's
 // demos), every guide, the start page and the overview.
@@ -23,11 +23,20 @@ async function visit(page: Page, path: string): Promise<string[]> {
 
   // Requests still loading, counted here: after the scroll, Playwright's
   // `networkidle` sometimes never comes in Firefox, with nothing loading.
-  let loading = 0;
+  const loading = new Set<Request>();
+  let lastEvent = Date.now();
 
-  page.on('request', () => (loading += 1));
-  page.on('requestfinished', () => (loading -= 1));
-  page.on('requestfailed', () => (loading -= 1));
+  page.on('request', (request) => {
+    loading.add(request);
+    lastEvent = Date.now();
+  });
+
+  for (const event of ['requestfinished', 'requestfailed'] as const) {
+    page.on(event, (request) => {
+      loading.delete(request);
+      lastEvent = Date.now();
+    });
+  }
 
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -49,8 +58,18 @@ async function visit(page: Page, path: string): Promise<string[]> {
     window.scrollTo(0, 0);
   });
 
-  // What the scroll started has loaded: nothing loading for 500 ms.
-  for (let quiet = 0; quiet < 5; quiet = loading === 0 ? quiet + 1 : 0) {
+  // What the scroll started has loaded: nothing loading, and no request
+  // started or ended, for 500 ms. A request that never ends fails the page
+  // by its address after 10 s, not by the test's timeout.
+  const giveUp = Date.now() + 10_000;
+
+  while (loading.size > 0 || Date.now() - lastEvent < 500) {
+    if (Date.now() > giveUp) {
+      throw new Error(
+        `Still loading after 10 s: ${[...loading].map((request) => request.url()).join(', ')}`,
+      );
+    }
+
     await page.waitForTimeout(100);
   }
 
