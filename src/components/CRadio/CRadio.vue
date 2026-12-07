@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, useSlots, watch, type StyleValue } from 'vue';
-  import { controlAttrs } from '../../helpers/attrs';
+  import { controlAttrs, type InputAttributes } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import {
     RADIO_GROUP_KEY,
@@ -13,7 +13,12 @@
   // style go to the label, which is what a layout places.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and
+  // `style` to the `<label>` around it.
+  interface Props extends /* @vue-ignore */ Omit<
+    InputAttributes,
+    'value' | 'disabled' | 'readonly'
+  > {
     /** What the group's `v-model` becomes when this radio is chosen. */
     value: ChoiceValue;
 
@@ -131,6 +136,8 @@
   </label>
 </template>
 
+<style src="../CCheckbox/hidden-input.css"></style>
+
 <style scoped>
   .c-radio {
     --_border: var(--choice-border);
@@ -145,17 +152,6 @@
     font-size: var(--d-text-base);
     color: var(--choice-fg);
     cursor: pointer;
-  }
-
-  /* Hidden but focusable: the group is one Tab stop, the arrows move the
-     choice, and focus is drawn on the circle. */
-  .c-radio__input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    opacity: 0;
-    pointer-events: none;
   }
 
   .c-radio__box {

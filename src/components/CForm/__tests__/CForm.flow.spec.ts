@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   defineComponent,
   h,
@@ -12,6 +12,7 @@ import {
 import type { FormExpose, FormValidateOn } from '../../../types/form';
 import CButton from '../../CButton/CButton.vue';
 import CCheckbox from '../../CCheckbox/CCheckbox.vue';
+import CDrawer from '../../CDrawer/CDrawer.vue';
 import CField from '../../CField/CField.vue';
 import CInput from '../../CInput/CInput.vue';
 import CModal from '../../CModal/CModal.vue';
@@ -381,6 +382,24 @@ describe('CForm disabled and read-only reach every control', () => {
     expect(inside?.disabled).toBe(false);
   });
 
+  it('keeps a loading button busy in a disabled form, and out of reach', async () => {
+    const onClick = vi.fn();
+    const wrapper = inForm({ disabled: true }, () =>
+      h(CButton, { type: 'submit', loading: true, onClick }, () => 'Save'),
+    );
+    const save = wrapper.find('button');
+
+    // Off through the disabled fieldset; the loading class is what keeps
+    // it from being dimmed.
+    expect(wrapper.find('fieldset').attributes('disabled')).toBeDefined();
+    expect(save.classes()).toContain('c-button--loading');
+    expect(save.attributes('aria-busy')).toBe('true');
+    expect(save.find('.c-spinner').exists()).toBe(true);
+
+    await save.trigger('click');
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it('turns a submit button off in a read-only form, not the others', () => {
     const wrapper = inForm({ readonly: true }, () => [
       h(CButton, { type: 'submit' }, () => 'Save'),
@@ -391,4 +410,95 @@ describe('CForm disabled and read-only reach every control', () => {
     expect(save?.attributes('disabled')).toBeDefined();
     expect(edit?.attributes('disabled')).toBeUndefined();
   });
+});
+
+describe('CForm sent from the footer of a modal or a drawer', () => {
+  // jsdom has the element but not its modal behaviour.
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function showModal(
+      this: HTMLDialogElement,
+    ) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function close(
+      this: HTMLDialogElement,
+    ) {
+      this.removeAttribute('open');
+    };
+  });
+
+  it.each([
+    ['CModal', CModal],
+    ['CDrawer', CDrawer],
+  ])(
+    '%s: a footer button tied by `form` checks the form and sends it',
+    async (_, Overlay) => {
+      const model = reactive({ name: '' });
+      const onSubmit = vi.fn();
+      const onInvalid = vi.fn();
+
+      mount(
+        defineComponent({
+          setup: () => () =>
+            h(
+              Overlay,
+              { show: true, title: 'Rename bucket' },
+              {
+                default: () =>
+                  h(
+                    CForm,
+                    {
+                      id: 'rename-bucket',
+                      model,
+                      rules: { name: { required: true } },
+                      onSubmit,
+                      onInvalid,
+                    },
+                    () =>
+                      h(CField, { name: 'name', label: 'Name' }, () =>
+                        input(model, 'name'),
+                      ),
+                  ),
+                footer: () =>
+                  h(
+                    CButton,
+                    { type: 'submit', form: 'rename-bucket' },
+                    () => 'Rename',
+                  ),
+              },
+            ),
+        }),
+        { attachTo: document.body },
+      );
+      await flushPromises();
+
+      const form = document.querySelector('form')!;
+      const button = document.querySelector<HTMLButtonElement>(
+        'button[type="submit"]',
+      )!;
+
+      expect(form.id).toBe('rename-bucket');
+      expect(form.contains(button)).toBe(false);
+      expect(button.form).toBe(form);
+
+      button.click();
+      await flushPromises();
+
+      expect(onInvalid).toHaveBeenCalledTimes(1);
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(form.textContent).toContain('Name is required.');
+      expect(form.querySelector('input')?.getAttribute('aria-invalid')).toBe(
+        'true',
+      );
+
+      model.name = 'invoices-2027';
+      await flushPromises();
+      button.click();
+      await flushPromises();
+
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      expect(onSubmit).toHaveBeenCalledWith(model);
+      expect(form.textContent).not.toContain('Name is required.');
+    },
+  );
 });

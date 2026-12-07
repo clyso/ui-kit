@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, nextTick, useSlots, type StyleValue } from 'vue';
-  import { controlAttrs } from '../../helpers/attrs';
+  import { controlAttrs, type InputAttributes } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import { joinIds, useFieldControl } from '../../composables/useField';
   import { useFormState } from '../../composables/useFormState';
@@ -9,7 +9,12 @@
   // and a style go to the label, which is what a layout places.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and
+  // `style` to the `<label>` around it.
+  interface Props extends /* @vue-ignore */ Omit<
+    InputAttributes,
+    'disabled' | 'readonly'
+  > {
     /** Dimmed and not switchable; it keeps its state. */
     disabled?: boolean;
 
@@ -133,6 +138,8 @@
   </label>
 </template>
 
+<style src="../CCheckbox/hidden-input.css"></style>
+
 <style scoped>
   .c-switch {
     --_track: var(--switch-track);
@@ -149,22 +156,13 @@
     cursor: pointer;
   }
 
-  .c-switch__input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
   .c-switch__track {
     position: relative;
     flex: none;
     width: var(--switch-w);
     height: var(--switch-h);
     background: var(--_track);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     box-shadow: var(--_ring);
     transition:
       background-color var(--dur-base) var(--ease-precise),
@@ -233,7 +231,7 @@
     --_thumb: var(--switch-disabled-thumb-bg);
 
     outline: var(--switch-disabled-outline);
-    outline-offset: -2px;
+    outline-offset: calc(-1 * var(--bw-base));
     box-shadow: none;
   }
 

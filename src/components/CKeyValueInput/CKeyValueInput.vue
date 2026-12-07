@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, nextTick, provide, ref, toRaw, useId } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import {
     FIELD_INJECTION_KEY,
     joinIds,
@@ -17,7 +18,8 @@
   import CInput from '../CInput/CInput.vue';
   import { useFormState } from '../../composables/useFormState';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** An example key in an empty key input: `env`. */
     keyPlaceholder?: string;
 

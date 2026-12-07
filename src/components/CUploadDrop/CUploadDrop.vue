@@ -7,7 +7,7 @@
     useSlots,
     type StyleValue,
   } from 'vue';
-  import { controlAttrs } from '../../helpers/attrs';
+  import { controlAttrs, type InputAttributes } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import { formatBytes } from '../../helpers/bytes';
   import { joinIds, useFieldControl } from '../../composables/useField';
@@ -19,7 +19,12 @@
   // and a style go to the zone, which is what a layout places.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`InputHTMLAttributes`) go to the file `<input>`, `class`
+  // and `style` to the `<label>` around it, the area that takes a drop.
+  interface Props extends /* @vue-ignore */ Omit<
+    InputAttributes,
+    'accept' | 'multiple' | 'disabled' | 'readonly' | 'onSelect'
+  > {
     /**
      * The file types taken, as the input's `accept`: extensions and MIME
      * types, comma-separated (`.pem,.crt`, `image/*`). A dropped file is

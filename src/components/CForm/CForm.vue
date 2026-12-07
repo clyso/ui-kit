@@ -11,7 +11,9 @@
     warn,
     watch,
   } from 'vue';
+  import type { FormHTMLAttributes } from 'vue';
   import { FOCUSABLE } from '../../helpers/focus';
+  import { useHeldFocus } from '../CLoading/useLoadingOverlay';
   import { provideFormState } from '../../composables/useFormState';
   import { hasContent } from '../../helpers/slots';
   import type {
@@ -32,54 +34,61 @@
     type FormItemEntry,
   } from './formContext';
 
+  // Native attributes (`FormHTMLAttributes`) go to its `<form>`.
   const props = withDefaults(
-    defineProps<{
-      /**
-       * The values the fields edit, as one `reactive` object. The form does
-       * not bind them: each control keeps its own `v-model="model.bucket"`,
-       * and the `CField` around it with `name="bucket"` tells the form which
-       * value to check there. `reset()` puts back what the model held when
-       * the form was set up; after loading a record, `reset(record)`.
-       */
-      model: Model;
+    defineProps<
+      /* @vue-ignore */ Omit<
+        FormHTMLAttributes,
+        'onInvalid' | 'onSubmit' | 'onReset'
+      > & {
+        /**
+         * The values the fields edit, as one `reactive` object. The form does
+         * not bind them: each control keeps its own `v-model="model.bucket"`,
+         * and the `CField` around it with `name="bucket"` tells the form which
+         * value to check there. `reset()` puts back what the model held when
+         * the form was set up; after loading a record, `reset(record)`.
+         */
+        model: Model;
 
-      /**
-       * The checks, by the `name` of the field: `{ bucket: [{ required: true },
-       * { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as
-       * `FormRules<typeof model>`, a misspelt name is an error. A field's own
-       * `rules` run after these. Only the fields on screen are checked: a rule
-       * with no `CField` of its name checks nothing.
-       */
-      rules?: NoInfer<FormRules<Model>>;
+        /**
+         * The checks, by the `name` of the field: `{ bucket: [{ required: true },
+         * { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as
+         * `FormRules<typeof model>`, a misspelt name is an error. A field's own
+         * `rules` run after these. Only the fields on screen are checked: a rule
+         * with no `CField` of its name checks nothing.
+         */
+        rules?: NoInfer<FormRules<Model>>;
 
-      /**
-       * When a field is first checked: `submit` (nothing turns red before the
-       * first submit), `blur` (from the first time the field is left) or
-       * `change` (from the first change). After a submit, each change and
-       * blur checks the field again.
-       */
-      validateOn?: FormValidateOn;
+        /**
+         * When a field is first checked: `submit` (nothing turns red before the
+         * first submit), `blur` (from the first time the field is left) or
+         * `change` (from the first change). After a submit, each change and
+         * blur checks the field again.
+         */
+        validateOn?: FormValidateOn;
 
-      /**
-       * Every control and button in the form is disabled, however deep, and
-       * it cannot be sent: while it is saved, or for a user who may not change
-       * it. The form wins over a control's own `disabled="false"`. A modal, a
-       * drawer or a popover written inside is drawn apart from the form and
-       * keeps its own state.
-       */
-      disabled?: boolean;
+        /**
+         * Every control and button in the form is disabled, however deep, and
+         * it cannot be sent: while it is saved, or for a user who may not change
+         * it. The form wins over a control's own `disabled="false"`. A modal, a
+         * drawer or a popover written inside is drawn apart from the form and
+         * keeps its own state, and so does a button outside it tied by `form`
+         * (a modal's Submit): give that one `loading` while it saves.
+         */
+        disabled?: boolean;
 
-      /**
-       * Every control shows its value, stays focusable but takes no change,
-       * and the form cannot be sent (its `type="submit"` buttons are off): a
-       * settings page before Edit is pressed. As with `disabled`, a modal, a
-       * drawer or a popover inside keeps its own state.
-       */
-      readonly?: boolean;
+        /**
+         * Every control shows its value, stays focusable but takes no change,
+         * and the form cannot be sent (its `type="submit"` buttons are off): a
+         * settings page before Edit is pressed. As with `disabled`, a modal, a
+         * drawer or a popover inside keeps its own state.
+         */
+        readonly?: boolean;
 
-      /** The messages of the built-in checks, for another language. */
-      labels?: Partial<FormLabels>;
-    }>(),
+        /** The messages of the built-in checks, for another language. */
+        labels?: Partial<FormLabels>;
+      }
+    >(),
     {
       rules: () => ({}),
       validateOn: 'submit',
@@ -92,7 +101,8 @@
   const emit = defineEmits<{
     /**
      * Sent and every check passed (Enter in a field, or a `type="submit"`
-     * button): the model, to save.
+     * button, inside the form or tied to it by `form` with its `id`): the
+     * model, to save.
      */
     submit: [model: Model];
     /**
@@ -109,7 +119,8 @@
     default?: () => unknown;
     /**
      * The buttons at the end, in a row: Reset (`type="reset"`), then Submit
-     * (`type="submit"`) last. Disabled with the form.
+     * (`type="submit"`) last. Disabled with the form. In a modal or a
+     * drawer they go in its `#footer` instead, tied to the form by `form`.
      */
     actions?: () => unknown;
   }>();
@@ -371,45 +382,18 @@
     generation += 1;
   });
 
-  // A disabled fieldset takes the focus from the control in it: Enter in a
-  // field or a click on Submit, then the form is disabled while it saves,
-  // and the focus falls to the page. It goes back where it was once the
-  // form is enabled again, unless the user has put it somewhere since.
-  const formElement = ref<HTMLFormElement | null>(null);
-  let focusBeforeDisabled: HTMLElement | null = null;
-
-  watch(
-    () => props.disabled,
-    (isDisabled) => {
-      if (isDisabled) {
-        const focused = document.activeElement;
-
-        focusBeforeDisabled =
-          focused instanceof HTMLElement && formElement.value?.contains(focused)
-            ? focused
-            : null;
-
-        return;
-      }
-
-      const target = focusBeforeDisabled;
-
-      focusBeforeDisabled = null;
-      void nextTick(() => {
-        const focused = document.activeElement;
-
-        if (
-          target?.isConnected &&
-          (focused === null || focused === document.body)
-        ) {
-          target.focus({ preventScroll: true });
-        }
-      });
-    },
-  );
-
   const disabled = computed(() => props.disabled);
   const readonly = computed(() => props.readonly);
+
+  // A disabled fieldset takes the focus from the control in it: Enter in a
+  // field or a click on Submit, then the form is disabled while it saves,
+  // and the focus would fall to the page (out of a modal it is in). The
+  // form holds it meanwhile, and gives it back once it is enabled again,
+  // unless the user has put it somewhere since.
+  const formElement = ref<HTMLFormElement | null>(null);
+  const fieldset = ref<HTMLFieldSetElement | null>(null);
+
+  useHeldFocus(disabled, fieldset, formElement);
 
   // Every control inside, however deep, takes the form's state.
   provideFormState({ disabled, readonly });
@@ -501,6 +485,7 @@
     <!-- A disabled fieldset disables every native control and button in
          it, however deep, the Submit button too. -->
     <fieldset
+      ref="fieldset"
       class="c-form__body"
       :disabled="disabled"
     >
@@ -519,6 +504,11 @@
 <style scoped>
   .c-form {
     min-width: 0;
+  }
+
+  /* Holds the focus only while it is disabled, with nothing to act on. */
+  .c-form:focus {
+    outline: none;
   }
 
   /* The fieldset is only there to disable: no frame, no room of its own. */

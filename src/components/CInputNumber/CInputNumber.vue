@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, ref, watch } from 'vue';
+  import type { InputAttributes } from '../../helpers/attrs';
   import CIcon from '../CIcon/CIcon.vue';
   import CInput from '../CInput/CInput.vue';
   import { useFormState } from '../../composables/useFormState';
@@ -8,7 +9,19 @@
   // does.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`InputHTMLAttributes`) go to the `<input>` (a
+  // `CInput`'s), `class` and `style` to the box around it.
+  interface Props extends /* @vue-ignore */ Omit<
+    InputAttributes,
+    | 'min'
+    | 'max'
+    | 'step'
+    | 'placeholder'
+    | 'size'
+    | 'readonly'
+    | 'disabled'
+    | 'type'
+  > {
     /** The smallest value. The minus button stops there. */
     min?: number;
 
@@ -31,7 +44,10 @@
     /** An example value, shown while the field is empty. */
     placeholder?: string;
 
-    /** A button that empties the field, shown while it has a value. */
+    /**
+     * A button that empties the field, shown while it has a value. Its
+     * place is kept while the field is empty, so the field keeps its width.
+     */
     clearable?: boolean;
 
     /**

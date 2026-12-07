@@ -1,4 +1,13 @@
+<!--
+  The files of an upload, one `CUploadItem` each: under a `CUploadDrop`, or
+  alone for the files a form already has.
+-->
 <script setup lang="ts">
+  import type { HTMLAttributes } from 'vue';
+
+  // Native attributes (`HTMLAttributes`) go to its `<ul>`.
+  defineProps</* @vue-ignore */ HTMLAttributes>();
+
   defineSlots<{
     /** The `CUploadItem`s, one per file. */
     default?: () => unknown;

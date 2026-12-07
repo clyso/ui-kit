@@ -1,0 +1,15 @@
+/* The native input of a CCheckbox, a CRadio, a CSwitch and a CSegmented:
+   hidden but focusable. Tab and the keys reach the real input, and each
+   draws its focus on the part beside it (the box, the circle, the track,
+   the face). */
+.c-checkbox__input,
+.c-radio__input,
+.c-switch__input,
+.c-segmented__input {
+  position: absolute;
+  width: var(--sr-only-size);
+  height: var(--sr-only-size);
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+}
