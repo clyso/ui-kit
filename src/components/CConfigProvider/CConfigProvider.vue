@@ -9,6 +9,7 @@
     watchEffect,
     type Ref,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { provideOverlayLayer } from '../../composables/useOverlayLayer';
   import { THEMES, type Density, type Theme } from '../../types/theme';
   import {
@@ -20,7 +21,10 @@
     useGlobalDensityRef,
   } from '../../composables/useDensity';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its `tag` element, drawn with
+  // `target="self"`; with `target="root"` it draws no element and they reach
+  // none.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * Colour theme. Leave unset to follow the page-wide value, which starts
      * from the stored choice or, absent one, from the system preference;
@@ -40,7 +44,9 @@
      *
      * `root` — on `<html>`. The normal case: one provider wrapping the app,
      * and teleported content (modals, tooltips, dropdowns) inherits too,
-     * because it still lives inside `<html>`.
+     * because it still lives inside `<html>`. It draws no element of its
+     * own, so attributes given to it (`id`, `class`, `aria-*`) reach
+     * nothing.
      *
      * `self` — on this component's own element, and provided to descendants.
      * For a subtree that must differ from the page — a dark panel on a light

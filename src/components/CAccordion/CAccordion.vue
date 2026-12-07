@@ -1,9 +1,11 @@
 <script setup lang="ts">
   import { provide } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type { Key } from '../../types/key';
   import { ACCORDION_KEY } from './context';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** One section open at a time: opening one closes the other. */
     single?: boolean;
   }

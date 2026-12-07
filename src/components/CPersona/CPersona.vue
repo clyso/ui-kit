@@ -1,10 +1,13 @@
 <script setup lang="ts">
   import { useSlots } from 'vue';
+  import type { AnchorHTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import CAvatar from '../CAvatar/CAvatar.vue';
   import CEllipsis from '../CEllipsis/CEllipsis.vue';
 
-  interface Props {
+  // Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with
+  // `href`, else a `<span>`.
+  interface Props extends /* @vue-ignore */ Omit<AnchorHTMLAttributes, 'href'> {
     /** Who: a person's name, or a bot's ("Camila Ortega", "flux-cd"). */
     name: string;
 
@@ -63,7 +66,7 @@
       ><template v-else>{{ name }}</template></CEllipsis
     ><span
       v-if="bot"
-      class="c-persona__sr"
+      class="c-persona__sr c-visually-hidden"
       >, {{ botLabel }}</span
     >
   </component>
@@ -79,10 +82,10 @@
   /* A person or a bot named in text, a table cell or a list. */
   .c-persona {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--persona-gap);
     align-items: center;
     max-width: 100%;
-    padding: 2px var(--space-2) 2px 3px;
+    padding: var(--persona-pad);
     font-family: var(--font-sans);
     font-size: var(--d-text-sm);
     line-height: 1.4;
@@ -100,21 +103,12 @@
   }
 
   a.c-persona:focus-visible {
-    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
-    outline-offset: 1px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--persona-focus-offset);
   }
 
   /* Cut short in a narrow column; the tooltip has the whole name. */
   .c-persona__name {
     min-width: 0;
-  }
-
-  .c-persona__sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>

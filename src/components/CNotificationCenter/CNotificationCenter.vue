@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
   import type {
@@ -23,7 +24,12 @@
   import CTitle from '../CTitle/CTitle.vue';
   import ItemLink from '../link/ItemLink.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to the bell's `<span>` (a
+  // `CBadge`).
+  interface Props extends /* @vue-ignore */ Omit<
+    HTMLAttributes,
+    'onSelect' | 'color'
+  > {
     /** The events, in any order: shown newest first, grouped by day. */
     items: NotificationItem[];
 
@@ -477,7 +483,7 @@
                           size="sm"
                         />
                       </span>
-                      <span class="c-notif__sr"
+                      <span class="c-visually-hidden"
                         >{{ typeName(item.type) }}:
                       </span>
                       <span class="c-notif__body">
@@ -533,9 +539,9 @@
   /* The row's inset, icon column and gap: the day headings line up with
      the rows' titles from the same numbers. */
   .c-notif {
-    --_row-inset: 16px;
-    --_icon-col: 28px;
-    --_row-gap: 12px;
+    --_row-inset: var(--space-4);
+    --_icon-col: var(--notif-icon-size);
+    --_row-gap: var(--space-3);
 
     display: flex;
     flex: 1 1 auto;
@@ -549,7 +555,7 @@
     display: flex;
     gap: var(--space-2);
     align-items: center;
-    padding: 12px 8px 8px 16px;
+    padding: var(--space-3) var(--space-2) var(--space-2) var(--space-4);
   }
 
   /* A long single word ("Benachrichtigungen") breaks rather than push
@@ -564,7 +570,7 @@
 
   .c-notif__actions {
     display: flex;
-    gap: 2px;
+    gap: var(--notif-actions-gap);
     align-items: center;
     margin-left: auto;
   }
@@ -575,7 +581,7 @@
     --tabs-tab-flex: 0 1 auto;
     --tabs-label-min: 4ch;
 
-    padding: 0 8px;
+    padding: 0 var(--space-2);
   }
 
   .c-notif__list {
@@ -597,7 +603,7 @@
   /* In line with the rows' titles. */
   .c-notif__day-title {
     margin: 0;
-    padding: 12px var(--_row-inset) 4px
+    padding: var(--space-3) var(--_row-inset) var(--space-1)
       calc(var(--_row-inset) + var(--_icon-col) + var(--_row-gap));
     font-size: var(--text-eyebrow-size);
     --text-eyebrow-fg: var(--notif-meta-fg);
@@ -622,7 +628,7 @@
     box-sizing: border-box;
     width: 100%;
     margin: 0;
-    padding: 10px var(--_row-inset);
+    padding: var(--notif-row-py) var(--_row-inset);
     font: inherit;
     color: var(--_title);
     text-align: left;
@@ -659,8 +665,8 @@
     display: grid;
     place-items: center;
     box-sizing: border-box;
-    width: 28px;
-    height: 28px;
+    width: var(--notif-icon-size);
+    height: var(--notif-icon-size);
     color: var(--_icon);
     background: var(--_icon-bg);
     border: var(--notif-ic-border);
@@ -695,7 +701,7 @@
   .c-notif__body {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--notif-line-gap);
     min-width: 0;
   }
 
@@ -715,9 +721,9 @@
   .c-notif__end {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--notif-end-gap);
     align-items: flex-end;
-    padding-top: 2px;
+    padding-top: var(--notif-time-nudge);
   }
 
   .c-notif__time {
@@ -732,7 +738,7 @@
     gap: var(--space-3);
     align-items: center;
     justify-content: space-between;
-    padding: 10px 16px;
+    padding: var(--notif-foot-py) var(--space-4);
     border-top: var(--notif-rule);
   }
 
@@ -743,15 +749,6 @@
       forced-color-adjust: none;
       background: Highlight;
     }
-  }
-
-  .c-notif__sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .c-notif__note {

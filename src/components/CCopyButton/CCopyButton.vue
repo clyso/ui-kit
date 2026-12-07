@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type { ButtonSize } from '../../types/button';
   import type { CopyButtonVariant } from '../../types/copy-button';
   import CButton from '../CButton/CButton.vue';
@@ -7,7 +8,8 @@
   import CopyGlyph from './CopyGlyph.vue';
   import { useCopyState } from './useCopyState';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<span>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onCopy'> {
     /** What goes on the clipboard: a command, a key, an id. */
     value: string;
 
@@ -115,7 +117,7 @@
     </CTooltip>
     <!-- The result, said once to a screen reader: the tooltip only shows. -->
     <span
-      class="c-copy-button__status"
+      class="c-visually-hidden"
       role="status"
       >{{ state === 'idle' ? '' : tip }}</span
     >
@@ -127,14 +129,5 @@
     position: relative;
     display: inline-flex;
     flex: none;
-  }
-
-  .c-copy-button__status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>

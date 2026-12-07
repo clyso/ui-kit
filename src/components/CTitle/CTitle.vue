@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import type { HTMLAttributes } from 'vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its `tag` element.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * The heading's level, 1 to 6: its size (26, 22, 20, 18, 16, 14 px) and,
      * without `tag`, its tag `h1`–`h6`.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import type { ButtonHTMLAttributes } from 'vue';
   import { useBound } from '../../helpers/model';
   import { useDensity } from '../../composables/useDensity';
   import type { DropdownOption } from '../../types/dropdown';
@@ -12,7 +13,12 @@
   // the menu the dropdown teleports.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`ButtonHTMLAttributes`) go to its `<button>` (a
+  // `CButton`).
+  interface Props extends /* @vue-ignore */ Omit<
+    ButtonHTMLAttributes,
+    'color' | 'disabled' | 'type'
+  > {
     /** The names of the densities, as the menu shows them. */
     labels?: Partial<Record<Density, string>>;
 

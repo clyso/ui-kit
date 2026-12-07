@@ -1,10 +1,17 @@
 <script setup lang="ts">
   import { computed, ref, warn, watch } from 'vue';
+  import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'vue';
   import { initialsOf } from '../../helpers/initials';
   import type { AvatarShape, AvatarSize } from '../../types/avatar';
   import CIcon from '../CIcon/CIcon.vue';
 
-  interface Props {
+  // Native attributes (`AnchorHTMLAttributes`, `ButtonHTMLAttributes`) go to
+  // its root: an `<a>` with `href`, a `<button>` with `clickable`, else a
+  // `<span>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    AnchorHTMLAttributes & ButtonHTMLAttributes,
+    'name' | 'href'
+  > {
     /**
      * Whose avatar: a name ("Camila Ortega", "flux-cd").
      * The letters come from it, and it is the avatar's accessible name
@@ -236,8 +243,8 @@
     }
 
     .c-avatar--interactive:focus-visible {
-      outline: 2px solid Highlight;
-      outline-offset: 2px;
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: var(--focus-ring-offset);
     }
   }
 

@@ -1,10 +1,12 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import type { SVGAttributes } from 'vue';
   import { iconMarkup } from '../../icons/registry';
   import type { IconName } from '../../icons/registry';
   import type { IconSize } from '../../types/icon';
 
-  interface Props {
+  // Native attributes (`SVGAttributes`) go to its `<svg>`.
+  interface Props extends /* @vue-ignore */ Omit<SVGAttributes, 'name'> {
     /**
      * An icon of the design-system set, or one the application added with
      * `registerIcons`. A misspelled name is a type error.

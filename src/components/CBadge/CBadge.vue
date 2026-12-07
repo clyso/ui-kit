@@ -1,9 +1,11 @@
 <script setup lang="ts">
   import { computed, useSlots } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import type { Color } from '../../types/color';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<span>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'color'> {
     /** The count. Left out, or 0 without `showZero`, no badge shows. */
     value?: number;
 
@@ -78,8 +80,11 @@
 </template>
 
 <style scoped>
+  /* A layer of its own: the mark rises over the anchor it is pinned to,
+     never over what is outside the badge, such as a sticky bar. */
   .c-badge {
     position: relative;
+    isolation: isolate;
     display: inline-flex;
     vertical-align: middle;
   }
@@ -97,7 +102,7 @@
     justify-content: center;
     min-width: var(--d-badge-size);
     height: var(--d-badge-size);
-    padding: 0 5px;
+    padding: 0 var(--badge-px);
     font-family: var(--font-sans);
     font-size: var(--d-tag-fs);
     font-weight: 600;

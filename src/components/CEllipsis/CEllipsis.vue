@@ -13,12 +13,13 @@
     warn,
     watch,
   } from 'vue';
-  import type { VNode, VNodeArrayChildren } from 'vue';
+  import type { HTMLAttributes, VNode, VNodeArrayChildren } from 'vue';
   import { insideControl } from '../../helpers/control';
   import type { PopoverPlacement } from '../../types/popover';
   import CTooltip from '../CTooltip/CTooltip.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<span>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * How many lines the text may take before it is cut: one (the default)
      * cuts it on its line, more cut it after the last one.

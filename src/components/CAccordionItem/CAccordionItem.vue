@@ -1,12 +1,19 @@
+<!--
+  One section of a `CAccordion`: `name` is what the accordion's `v-model`
+  holds while it is open, `title` its heading, the default slot what it
+  holds.
+-->
 <script setup lang="ts">
   import { computed, inject, useId, useSlots, warn } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import type { Key } from '../../types/key';
   import { ACCORDION_KEY } from '../CAccordion/context';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CIcon from '../CIcon/CIcon.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /** Unique in the accordion; `v-model` carries it. */
     name: Key;
 
@@ -143,8 +150,8 @@
 
   /* Transparent: forced colours draw it, as they drop the shadow. */
   .c-accordion-item__header:focus-visible {
-    outline: 2px solid transparent;
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: calc(-1 * var(--focus-ring-width));
     box-shadow: var(--ring-in);
   }
 
@@ -179,7 +186,7 @@
   }
 
   .c-accordion-item__chevron {
-    --icon-size: 16px;
+    --icon-size: var(--ico-md);
 
     flex: none;
     color: var(--accordion-chevron-fg);

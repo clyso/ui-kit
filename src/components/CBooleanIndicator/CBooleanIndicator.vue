@@ -1,12 +1,14 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type {
     BooleanIndicatorSize,
     BooleanLabels,
   } from '../../types/boolean';
   import CIcon from '../CIcon/CIcon.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<span>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** Yes, no, or `null` when it is not known (not loaded, does not apply). */
     value: boolean | null;
 

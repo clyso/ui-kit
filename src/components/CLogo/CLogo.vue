@@ -1,9 +1,12 @@
 <script setup lang="ts">
   import { computed, resolveComponent, warn } from 'vue';
+  import type { AnchorHTMLAttributes } from 'vue';
   import type { RouteTo } from '../../types/route';
   import ClysoWordmark from './ClysoWordmark.vue';
 
-  interface Props {
+  // Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with
+  // `href` or `to`, else a `<span>`.
+  interface Props extends /* @vue-ignore */ Omit<AnchorHTMLAttributes, 'href'> {
     /**
      * The product's short name, in capitals as the design system sets it
      * (`CES`), after the CLYSO wordmark and a rule. Leave it out for the
@@ -162,8 +165,8 @@
 
   .c-logo__rule {
     flex: none;
-    width: 1px;
-    height: 18px;
+    width: var(--bw-hair);
+    height: var(--logo-rule-h);
     background: var(--logo-rule);
   }
 
@@ -182,8 +185,8 @@
   .c-logo__mark {
     display: block;
     flex: none;
-    width: 24px;
-    height: 24px;
+    width: var(--logo-mark-size);
+    height: var(--logo-mark-size);
   }
 
   .c-logo__mark > :deep(*) {
@@ -200,7 +203,8 @@
   }
 
   @media (forced-colors: active) {
-    .c-logo__clyso {
+    .c-logo__clyso,
+    .c-logo--clyso-only .c-logo__clyso {
       fill: CanvasText;
     }
   }

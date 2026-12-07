@@ -1,12 +1,14 @@
 <script setup lang="ts">
   import { computed, onMounted, ref } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import {
     detectPlatform,
     parseShortcut,
     type KeyPlatform,
   } from '../../helpers/keys';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<kbd>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * The shortcut: keys pressed together joined by `+`, steps one after
      * the other by a space. `mod` is ⌘ on a Mac and Ctrl elsewhere:
@@ -110,7 +112,7 @@
           >
         </template>
       </span>
-      <span class="c-kbd__spoken">{{ spoken }}</span>
+      <span class="c-kbd__spoken c-visually-hidden">{{ spoken }}</span>
     </template>
     <template v-else>
       <!-- A kbd has no role to carry a name: the label is read from a
@@ -122,7 +124,7 @@
       ></kbd>
       <span
         v-if="ariaLabel"
-        class="c-kbd__spoken"
+        class="c-kbd__spoken c-visually-hidden"
         >{{ ariaLabel }}</span
       >
     </template>
@@ -200,14 +202,5 @@
 
   .c-kbd--plain .c-kbd__keys {
     gap: 0.2em;
-  }
-
-  .c-kbd__spoken {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>

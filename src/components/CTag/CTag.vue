@@ -1,9 +1,11 @@
 <script setup lang="ts">
+  import type { HTMLAttributes } from 'vue';
   import type { IconName } from '../../icons/registry';
   import type { Color } from '../../types/color';
   import CIcon from '../CIcon/CIcon.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<span>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'color'> {
     /**
      * What the tag says about its thing. `neutral` for a state with no
      * urgency (paused, draft); `primary` marks what is Clyso's own and is
@@ -161,7 +163,8 @@
 
     50% {
       opacity: 1;
-      box-shadow: 0 0 0 3px color-mix(in oklab, var(--_dot) 35%, transparent);
+      box-shadow: 0 0 0 var(--tag-live-halo)
+        color-mix(in oklab, var(--_dot) 35%, transparent);
     }
   }
 

@@ -12,7 +12,7 @@
     useSlots,
     watch,
   } from 'vue';
-  import type { VNode } from 'vue';
+  import type { HTMLAttributes, VNode } from 'vue';
   import type { PopoverPlacement } from '../../types/popover';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useEscapeToDismiss } from '../../composables/useEscapeToDismiss';
@@ -25,7 +25,9 @@
   // go on to it.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its trigger, the default slot's
+  // element.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** The text: one short line, plain. Never the only place for something the user needs. */
     content?: string;
 
@@ -408,7 +410,7 @@
     box-sizing: border-box;
     width: max-content;
     max-width: var(--tooltip-max-width);
-    padding: 6px 10px;
+    padding: var(--tooltip-pad);
     font-family: var(--font-sans);
     font-size: var(--d-text-sm);
     font-weight: 500;
@@ -429,8 +431,8 @@
   .c-tooltip__arrow {
     position: absolute;
     box-sizing: border-box;
-    width: 8px;
-    height: 8px;
+    width: var(--tooltip-arrow-size);
+    height: var(--tooltip-arrow-size);
     background: inherit;
     border: inherit;
     border-radius: 0;
