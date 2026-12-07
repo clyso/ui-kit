@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, shallowRef, useSlots, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
   import type { IconName } from '../../icons/registry';
@@ -13,7 +14,11 @@
     loadIllustration,
   } from './illustrations';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    HTMLAttributes,
+    'title' | 'color'
+  > {
     /** What happened, in a few words: "No buckets match these filters". */
     title?: string;
 
@@ -274,7 +279,7 @@
   }
 
   .c-result__meta {
-    padding: 6px 10px;
+    padding: var(--result-meta-pad);
     margin-top: var(--_meta-gap);
     font-size: var(--d-text-meta);
     color: var(--result-muted-fg);
@@ -344,10 +349,18 @@
     --_actions-gap: var(--space-7);
     --_buttons-gap: var(--space-6);
 
-    padding: 96px var(--space-6);
+    padding: var(--space-12) var(--space-6);
   }
 
   .c-result--lg .c-result__description {
     max-width: 56ch;
+  }
+
+  /* Forced colours leave an icon its own colour, a theme's, which can
+     vanish on the system's ground: it takes the text's. */
+  @media (forced-colors: active) {
+    .c-result .c-result__icon {
+      color: CanvasText;
+    }
   }
 </style>

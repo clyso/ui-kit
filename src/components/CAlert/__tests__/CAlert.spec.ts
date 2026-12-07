@@ -1,5 +1,8 @@
 import { mount } from '@vue/test-utils';
+import { defineComponent, h } from 'vue';
 import { describe, expect, it } from 'vitest';
+import { resetButtonColor } from '../../../composables/useButtonColor';
+import CButton from '../../CButton/CButton.vue';
 import CIcon from '../../CIcon/CIcon.vue';
 import CAlert from '../CAlert.vue';
 
@@ -44,6 +47,59 @@ describe('CAlert', () => {
 
     expect(wrapper.get('.c-alert__title b').text()).toBe('2 days');
     expect(wrapper.get('.c-alert__actions button').text()).toBe('View metrics');
+  });
+
+  it('gives its colour to the buttons in its actions, not to its close button', () => {
+    const wrapper = mount(CAlert, {
+      props: { color: 'error', title: 'Scrub failed', closable: true },
+      slots: {
+        actions: () => [
+          h(CButton, { size: 'sm', variant: 'soft' }, () => 'Retry'),
+          h(CButton, { size: 'sm', variant: 'ghost' }, () => 'Show objects'),
+          h(
+            CButton,
+            { size: 'sm', variant: 'ghost', color: 'neutral' },
+            () => 'Snooze',
+          ),
+        ],
+      },
+    });
+    const [retry, show, snooze] = wrapper
+      .get('.c-alert__actions')
+      .findAll('button');
+
+    expect(retry!.classes()).toContain('c-button--color-error');
+    expect(show!.classes()).toContain('c-button--color-error');
+    expect(snooze!.classes().join(' ')).not.toContain('c-button--color-');
+    expect(wrapper.get('.c-alert__close').classes().join(' ')).not.toContain(
+      'c-button--color-',
+    );
+  });
+
+  it('keeps its colour from the buttons of an overlay declared in its actions', () => {
+    // What a modal or a popover's panel does round what it draws.
+    const Overlay = defineComponent({
+      setup(_, { slots }) {
+        resetButtonColor();
+
+        return () => slots.default?.();
+      },
+    });
+    const wrapper = mount(CAlert, {
+      props: { color: 'error', title: 'Scrub failed' },
+      slots: {
+        actions: () => [
+          h(CButton, { size: 'sm', variant: 'soft' }, () => 'Repair'),
+          h(Overlay, () =>
+            h(CButton, { size: 'sm', variant: 'ghost' }, () => 'Cancel'),
+          ),
+        ],
+      },
+    });
+    const [repair, cancel] = wrapper.get('.c-alert__actions').findAll('button');
+
+    expect(repair!.classes()).toContain('c-button--color-error');
+    expect(cancel!.classes().join(' ')).not.toContain('c-button--color-');
   });
 
   it('folds away and emits close when dismissed', async () => {
@@ -127,5 +183,29 @@ describe('CAlert', () => {
     expect(icon({ color: 'primary' }).props('name')).toBe('bell');
     expect(icon({ color: 'error', icon: 'lock' }).props('name')).toBe('lock');
     expect(icon({ icon: false }).exists()).toBe(false);
+  });
+
+  it('becomes a banner across the window, still an alert by its colour', async () => {
+    const wrapper = mount(CAlert, {
+      props: {
+        color: 'warning',
+        title: 'Maintenance tonight at 22:00',
+        closable: true,
+      },
+    });
+    const alert = wrapper.get('.c-alert');
+
+    expect(alert.classes()).not.toContain('c-alert--banner');
+
+    await wrapper.setProps({ banner: true });
+
+    expect(alert.classes()).toContain('c-alert--banner');
+    expect(alert.classes()).toContain('c-alert--warning');
+    expect(alert.attributes('role')).toBe('alert');
+    expect(wrapper.find('.c-alert__icon').exists()).toBe(true);
+
+    await wrapper.get('.c-alert__close').trigger('click');
+
+    expect(wrapper.emitted('update:show')).toEqual([[false]]);
   });
 });

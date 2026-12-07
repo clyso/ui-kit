@@ -65,6 +65,36 @@ describe('CLoading', () => {
     expect(wrapper.find('.c-loading__content p').exists()).toBe(true);
   });
 
+  it('tells its content while its own spinner is drawn', async () => {
+    const seen: boolean[] = [];
+    const wrapper = mount(CLoading, {
+      slots: {
+        default: ({ spinning }: { spinning: boolean }) => {
+          seen.push(spinning);
+
+          return h('p', spinning ? 'aside' : 'here');
+        },
+      },
+    });
+
+    expect(wrapper.text()).toBe('here');
+
+    await wrapper.setProps({ loading: true });
+    vi.advanceTimersByTime(199);
+    await nextTick();
+    expect(wrapper.find('p').text()).toBe('here');
+
+    vi.advanceTimersByTime(1);
+    await nextTick();
+    expect(wrapper.find('p').text()).toBe('aside');
+
+    await wrapper.setProps({ loading: false });
+    vi.advanceTimersByTime(300);
+    await nextTick();
+    expect(wrapper.find('p').text()).toBe('here');
+    expect(seen).toContain(true);
+  });
+
   it('never flashes for an answer faster than the delay', async () => {
     const wrapper = mount(CLoading, { props: { showDelay: 200 } });
 
@@ -131,9 +161,12 @@ describe('CLoading', () => {
     expect(status(wrapper).text()).toBe('Saving');
     expect(wrapper.find('.c-loading-veil__label').text()).toBe('Saving');
     // The drawing is hidden: the status already says it, once.
-    expect(wrapper.find('.c-loading-veil').attributes('aria-hidden')).toBe(
-      'true',
-    );
+    expect(
+      wrapper.find('.c-loading-veil__spinner').attributes('aria-hidden'),
+    ).toBe('true');
+    expect(
+      wrapper.find('.c-loading-veil__label').attributes('aria-hidden'),
+    ).toBe('true');
     // `md` by default; `size` sets it.
     expect(wrapper.find('.c-loading-veil--md').exists()).toBe(true);
 
@@ -244,5 +277,158 @@ describe('CLoading', () => {
     wrapper.unmount();
 
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('draws an indicator of its own in place of the spinner, read as it is', async () => {
+    const wrapper = mount(CLoading, {
+      props: { loading: true, showDelay: 0, label: 'Restoring photos' },
+      slots: {
+        default: () => h('p', 'photos · 412 GB'),
+        indicator: () =>
+          h('div', {
+            role: 'progressbar',
+            'aria-label': 'Restore',
+            'aria-valuenow': 40,
+          }),
+      },
+    });
+
+    await nextTick();
+
+    const bar = wrapper.get('.c-loading-veil [role="progressbar"]');
+
+    expect(wrapper.find('.c-loading-veil__spinner').exists()).toBe(false);
+    expect(bar.element.closest('[aria-hidden="true"]')).toBeNull();
+    expect(wrapper.get('.c-loading-veil__label').text()).toBe(
+      'Restoring photos',
+    );
+    expect(status(wrapper).text()).toBe('Restoring photos');
+  });
+
+  describe('fullscreen', () => {
+    const showModal = HTMLDialogElement.prototype.showModal;
+    const close = HTMLDialogElement.prototype.close;
+
+    // jsdom has the element but not its modal behaviour.
+    beforeEach(() => {
+      HTMLDialogElement.prototype.showModal = function (
+        this: HTMLDialogElement,
+      ) {
+        this.setAttribute('open', '');
+      };
+      HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+        this.removeAttribute('open');
+      };
+    });
+
+    afterEach(() => {
+      HTMLDialogElement.prototype.showModal = showModal;
+      HTMLDialogElement.prototype.close = close;
+    });
+
+    function screen(): HTMLDialogElement | null {
+      return document.body.querySelector('dialog.c-loading__screen');
+    }
+
+    async function settle(): Promise<void> {
+      for (let i = 0; i < 4; i += 1) {
+        await nextTick();
+      }
+    }
+
+    it('covers the window in a modal dialog, after the delay, and locks the scroll', async () => {
+      const wrapper = mount(CLoading, {
+        props: { fullscreen: true, label: 'Switching to ceph-prod-2' },
+        slots: { default: () => h('p', 'Clusters') },
+        attachTo: document.body,
+        global: { stubs: { transition: false } },
+      });
+
+      await wrapper.setProps({ loading: true });
+      await settle();
+      expect(screen()).toBeNull();
+
+      vi.advanceTimersByTime(200);
+      await settle();
+
+      const dialog = screen();
+
+      expect(dialog?.open).toBe(true);
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      // Named by what it says; no live region inside: the name is heard as
+      // the focus moves in.
+      expect(
+        document.getElementById(dialog?.getAttribute('aria-labelledby') ?? '')
+          ?.textContent,
+      ).toBe('Switching to ceph-prod-2');
+      expect(dialog?.querySelector('[role="status"]')).toBeNull();
+      expect(dialog?.querySelector('.c-loading-veil--screen')).not.toBeNull();
+      // The content stays as it is, under it: no veil, not dimmed, busy.
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(false);
+      expect(wrapper.classes()).not.toContain('c-loading--shown');
+      expect(content(wrapper).attributes('inert')).toBeUndefined();
+      expect(content(wrapper).attributes('aria-busy')).toBe('true');
+
+      wrapper.unmount();
+      expect(document.documentElement.style.overflow).toBe('');
+    });
+
+    it('ignores Esc, opens again if the browser closes it, and goes once done', async () => {
+      const wrapper = mount(CLoading, {
+        props: { fullscreen: true, loading: true, showDelay: 0 },
+        attachTo: document.body,
+        global: { stubs: { transition: false } },
+      });
+
+      await settle();
+
+      const dialog = screen() as HTMLDialogElement;
+      const escape = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      const cancel = new Event('cancel', { cancelable: true });
+
+      dialog.dispatchEvent(escape);
+      dialog.dispatchEvent(cancel);
+      expect(escape.defaultPrevented).toBe(true);
+      expect(cancel.defaultPrevented).toBe(true);
+
+      dialog.removeAttribute('open');
+      dialog.dispatchEvent(new Event('close'));
+      expect(dialog.open).toBe(true);
+
+      // Held its minimum, then it fades out and closes.
+      await wrapper.setProps({ loading: false });
+      vi.advanceTimersByTime(300);
+      await settle();
+      vi.runAllTimers();
+      await settle();
+
+      expect(screen()).toBeNull();
+      expect(document.documentElement.style.overflow).toBe('');
+      wrapper.unmount();
+    });
+
+    it('puts an indicator of its own on the screen', async () => {
+      const wrapper = mount(CLoading, {
+        props: { fullscreen: true, loading: true, showDelay: 0 },
+        slots: {
+          indicator: () =>
+            h('div', { class: 'restore-bar', role: 'progressbar' }),
+        },
+        attachTo: document.body,
+        global: { stubs: { transition: false } },
+      });
+
+      await settle();
+
+      expect(screen()?.querySelector('.restore-bar')).not.toBeNull();
+      expect(screen()?.querySelector('.c-loading-veil__spinner')).toBeNull();
+      // No block of its own to lay out.
+      expect(wrapper.find('.c-loading__content').exists()).toBe(false);
+      wrapper.unmount();
+    });
   });
 });
