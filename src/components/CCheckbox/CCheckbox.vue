@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, nextTick, useSlots, type StyleValue } from 'vue';
-  import { controlAttrs } from '../../helpers/attrs';
+  import { controlAttrs, type InputAttributes } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import { joinIds, useFieldControl } from '../../composables/useField';
   import {
@@ -14,7 +14,12 @@
   // and a style go to the label, which is what a layout places.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and
+  // `style` to the `<label>` around it.
+  interface Props extends /* @vue-ignore */ Omit<
+    InputAttributes,
+    'value' | 'indeterminate' | 'disabled' | 'readonly'
+  > {
     /**
      * Inside a `CCheckboxGroup`: what this box adds to the group's list
      * when ticked.
@@ -195,6 +200,8 @@
   </label>
 </template>
 
+<style src="../CCheckbox/hidden-input.css"></style>
+
 <style scoped>
   .c-checkbox {
     --_border: var(--choice-border);
@@ -209,17 +216,6 @@
     font-size: var(--d-text-base);
     color: var(--choice-fg);
     cursor: pointer;
-  }
-
-  /* Hidden but focusable: Tab and Space reach the real input, and its focus
-     is drawn on the box. */
-  .c-checkbox__input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    opacity: 0;
-    pointer-events: none;
   }
 
   .c-checkbox__box {

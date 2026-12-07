@@ -44,22 +44,18 @@ function setup(validator?: () => undefined) {
 
 describe('CForm focus while disabled', () => {
   // Enter in a field saves; the form is disabled while it saves, and the
-  // disabled fieldset takes the focus from the field (the browser blurs it).
-  it('puts the focus back where it was once the form is enabled again', async () => {
+  // disabled fieldset would take the focus from the field (the browser
+  // blurs it) and drop it to the page.
+  it('holds the focus while disabled and puts it back once enabled again', async () => {
     const { wrapper, disabled } = setup();
+    const form = wrapper.find('form').element;
     const input = wrapper.find('input').element as HTMLInputElement;
 
     input.focus();
     disabled.value = true;
     await nextTick();
-    // What a browser does to a control in a fieldset turned disabled (jsdom
-    // does not): the focus falls to the page.
-    const elsewhere = document.createElement('button');
 
-    document.body.append(elsewhere);
-    elsewhere.focus();
-    elsewhere.remove();
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement).toBe(form);
 
     disabled.value = false;
     await nextTick();

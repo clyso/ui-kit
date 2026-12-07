@@ -1,40 +1,44 @@
 <script setup lang="ts" generic="T extends string | number">
   import { computed, nextTick, ref, useId } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import type { SegmentedOption } from '../../types/segmented';
   import CIcon from '../CIcon/CIcon.vue';
   import { useFormState } from '../../composables/useFormState';
 
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   const props = withDefaults(
-    defineProps<{
-      /** The choices: two to four, short. */
-      options: SegmentedOption<T>[];
+    defineProps<
+      /* @vue-ignore */ HTMLAttributes & {
+        /** The choices: two to four, short. */
+        options: SegmentedOption<T>[];
 
-      /**
-       * `md` follows the density. `sm` (30) beside a small field or in a
-       * toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a
-       * finger is the input.
-       */
-      size?: 'sm' | 'md' | 'lg' | 'touch';
+        /**
+         * `md` follows the density. `sm` (30) beside a small field or in a
+         * toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a
+         * finger is the input.
+         */
+        size?: 'sm' | 'md' | 'lg' | 'touch';
 
-      /** As wide as its container, the choices sharing it equally. */
-      block?: boolean;
+        /** As wide as its container, the choices sharing it equally. */
+        block?: boolean;
 
-      /** Every choice is off. */
-      disabled?: boolean;
+        /** Every choice is off. */
+        disabled?: boolean;
 
-      /** Every choice is shown as it is and focusable, but the choice cannot change. */
-      readonly?: boolean;
+        /** Every choice is shown as it is and focusable, but the choice cannot change. */
+        readonly?: boolean;
 
-      /**
-       * Accessible name of a control with no field label above it: a view
-       * switch in a toolbar. Inside a `CField`, its label names the control.
-       */
-      ariaLabel?: string;
+        /**
+         * Accessible name of a control with no field label above it: a view
+         * switch in a toolbar. Inside a `CField`, its label names the control.
+         */
+        ariaLabel?: string;
 
-      /** The `name` the radios share; one is made up when left out. */
-      name?: string;
-    }>(),
+        /** The `name` the radios share; one is made up when left out. */
+        name?: string;
+      }
+    >(),
     {
       size: 'md',
       block: false,
@@ -59,7 +63,12 @@
     }
   }
 
-  /** The chosen option's `value`. */
+  /**
+   * The chosen option's `value`, of the options' own type: the component
+   * is generic over it, so with `SegmentedOption<'list' | 'board'>[]` a
+   * `ref<'list' | 'board'>` binds as is. Any union of strings or numbers
+   * works.
+   */
   const model = defineModel<T>({ required: true });
 
   const field = useFieldControl({ group: true });
@@ -134,7 +143,7 @@
           v-if="option.icon"
           :name="option.icon"
         />
-        <span :class="{ 'c-segmented__hidden': option.iconOnly }">{{
+        <span :class="{ 'c-visually-hidden': option.iconOnly }">{{
           option.label
         }}</span>
       </span>
@@ -142,9 +151,12 @@
   </div>
 </template>
 
+<style src="../CCheckbox/hidden-input.css"></style>
+
 <style scoped>
   /* One bar in the input's border, a divider between choices, as tall as
-     the input beside it. */
+     the input beside it. As wide as its choices wherever it is placed: a
+     field or a grid stretches what has no width of its own. */
   .c-segmented {
     --_h: var(--d-input-h);
     --_px: var(--seg-px);
@@ -153,6 +165,7 @@
 
     display: inline-flex;
     box-sizing: border-box;
+    width: fit-content;
     max-width: 100%;
     height: var(--_h);
     overflow: hidden;
@@ -224,15 +237,6 @@
     cursor: not-allowed;
   }
 
-  .c-segmented__input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    pointer-events: none;
-    opacity: 0;
-  }
-
   .c-segmented__face {
     display: inline-flex;
     flex: 1;
@@ -258,7 +262,7 @@
     color: var(--seg-fg-hover);
     background: var(--seg-bg-hover);
     outline: var(--seg-outline-hover, none);
-    outline-offset: -1px;
+    outline-offset: var(--seg-outline-hover-offset);
   }
 
   .c-segmented__item:active
@@ -278,7 +282,7 @@
   .c-segmented__input:disabled + .c-segmented__face {
     color: var(--seg-fg-disabled);
     outline: var(--seg-disabled-outline, none);
-    outline-offset: -3px;
+    outline-offset: var(--seg-disabled-outline-offset);
   }
 
   /* A setting that is on stays on when it cannot change. */
@@ -287,19 +291,10 @@
     outline: var(--seg-on-disabled-outline, none);
   }
 
-  .c-segmented__hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   @media (forced-colors: active) {
     .c-segmented__face--on {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
+      outline: var(--bw-base) solid Highlight;
+      outline-offset: calc(-1 * var(--bw-base));
     }
   }
 </style>

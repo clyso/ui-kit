@@ -1,5 +1,10 @@
+<!--
+  One file in a `CUploadList`: its `name` and `size`, and the `status` the
+  app sets as the upload goes, which brings the buttons that fit it.
+-->
 <script setup lang="ts">
   import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+  import type { LiHTMLAttributes } from 'vue';
   import { formatBytes } from '../../helpers/bytes';
   import type { UploadItemLabels, UploadStatus } from '../../types/upload';
   import CIcon from '../CIcon/CIcon.vue';
@@ -8,7 +13,8 @@
   import CProgress from '../CProgress/CProgress.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
 
-  interface Props {
+  // Native attributes (`LiHTMLAttributes`) go to its `<li>`.
+  interface Props extends /* @vue-ignore */ LiHTMLAttributes {
     /** The file's name. Too long for the row, it ends in an ellipsis. */
     name: string;
 
@@ -340,7 +346,7 @@
     />
 
     <span
-      class="c-upload-item__live"
+      class="c-visually-hidden"
       aria-live="polite"
       >{{ announcement }}</span
     >
@@ -385,7 +391,7 @@
   }
 
   .c-upload-item__name--link:focus-visible {
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
@@ -393,7 +399,7 @@
   .c-upload-item__actions {
     display: flex;
     flex: none;
-    gap: 6px;
+    gap: var(--upload-actions-gap);
     align-items: center;
     margin-left: auto;
   }
@@ -421,7 +427,7 @@
   .c-upload-item__act:hover:not([aria-disabled='true']) {
     background: var(--upload-act-hover-bg);
     outline: var(--upload-act-hover-outline);
-    outline-offset: -1px;
+    outline-offset: var(--upload-act-hover-outline-offset);
   }
 
   .c-upload-item__act--danger:hover:not([aria-disabled='true']) {
@@ -446,10 +452,10 @@
      file name. */
   .c-upload-item__bottom {
     display: flex;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: center;
     justify-content: space-between;
-    min-height: 18px;
+    min-height: var(--upload-bottom-min-h);
     padding-left: calc(var(--upload-item-icon) + var(--upload-item-gap));
   }
 
@@ -468,7 +474,7 @@
 
   .c-upload-item__status {
     display: flex;
-    gap: 5px;
+    gap: var(--upload-status-gap);
     align-items: center;
     min-width: 0;
     text-align: right;
@@ -505,15 +511,6 @@
     bottom: 0;
     left: 0;
     border-top: var(--upload-progress-rule);
-  }
-
-  .c-upload-item__live {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, useId } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import {
     CHECKBOX_GROUP_KEY,
@@ -8,7 +9,8 @@
   import type { ChoiceValue } from '../../types/choice';
   import { useFormState } from '../../composables/useFormState';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** Side by side, wrapping, instead of one under another. */
     row?: boolean;
 
