@@ -256,6 +256,29 @@ describe('a busy block and what floats out of it', () => {
     wrapper.unmount();
   });
 
+  it('tells the inner content it is not spun over when the outer spinner is drawn', async () => {
+    const wrapper = mount(
+      defineComponent(
+        () => () =>
+          h(CLoading, { loading: true, showDelay: 0 }, () =>
+            h(
+              CLoading,
+              { loading: true, showDelay: 0 },
+              {
+                default: ({ spinning }: { spinning: boolean }) =>
+                  h('p', spinning ? 'aside' : 'here'),
+              },
+            ),
+          ),
+      ),
+    );
+
+    await nextTick();
+    expect(wrapper.findAll('.c-loading-veil')).toHaveLength(1);
+    expect(wrapper.find('p').text()).toBe('here');
+    wrapper.unmount();
+  });
+
   it('draws one spinner for a busy CLoading inside a busy CLoading', async () => {
     const outer = ref(false);
     const inner = ref(false);

@@ -39,6 +39,17 @@ describe('CProgress', () => {
     expect(bar.attributes('aria-valuenow')).toBe('0');
   });
 
+  it('is named by the app’s aria-labelledby over its own label', () => {
+    const wrapper = mount(CProgress, {
+      props: { percentage: 30, label: 'Migrating' },
+      attrs: { 'aria-labelledby': 'migration-heading' },
+    });
+
+    expect(
+      wrapper.find('[role="progressbar"]').attributes('aria-labelledby'),
+    ).toBe('migration-heading');
+  });
+
   it('has no value when the total is not known', () => {
     const wrapper = mount(CProgress);
     const bar = wrapper.find('[role="progressbar"]');
@@ -120,5 +131,55 @@ describe('CProgress', () => {
         .get('[role="progressbar"]')
         .attributes('aria-valuetext'),
     ).toBeUndefined();
+  });
+
+  it('cuts the bar into steps, and is heard by the step', () => {
+    const wrapper = mount(CProgress, {
+      props: { steps: 5, percentage: 60, label: 'Adding ceph-prod-2' },
+    });
+    const bar = wrapper.get('[role="progressbar"]');
+    const segments = bar.findAll('i');
+
+    expect(segments).toHaveLength(5);
+    expect(
+      segments.map((segment) =>
+        segment.classes().includes('c-progress__step--filled'),
+      ),
+    ).toEqual([true, true, true, false, false]);
+    expect(bar.attributes('aria-valuemin')).toBe('0');
+    expect(bar.attributes('aria-valuemax')).toBe('5');
+    expect(bar.attributes('aria-valuenow')).toBe('3');
+    expect(bar.attributes('aria-valuetext')).toBe('Step 3 of 5');
+  });
+
+  it('fills the nearest whole step, and adds the outcome to the step', () => {
+    const wrapper = mount(CProgress, {
+      props: {
+        steps: 6,
+        percentage: (4 / 6) * 100,
+        color: 'error',
+        stepLabel: (step: number, steps: number) => `Stage ${step} of ${steps}`,
+      },
+    });
+    const bar = wrapper.get('[role="progressbar"]');
+
+    expect(bar.findAll('.c-progress__step--filled')).toHaveLength(4);
+    expect(bar.attributes('aria-valuetext')).toBe('Stage 4 of 6, Failed');
+  });
+
+  it('stays one bar without a percentage, or with no steps to cut', async () => {
+    const wrapper = mount(CProgress, { props: { steps: 4 } });
+    const bar = wrapper.get('[role="progressbar"]');
+
+    expect(bar.classes()).toContain('c-progress__track--indeterminate');
+    expect(bar.classes()).not.toContain('c-progress__track--steps');
+    expect(bar.findAll('i')).toHaveLength(1);
+    expect(bar.attributes('aria-valuemax')).toBe('100');
+
+    await wrapper.setProps({ percentage: 40, steps: 0 });
+
+    expect(bar.findAll('i')).toHaveLength(1);
+    expect(bar.attributes('aria-valuenow')).toBe('40');
+    expect(bar.attributes('aria-valuetext')).toBeUndefined();
   });
 });

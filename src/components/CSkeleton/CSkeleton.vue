@@ -10,10 +10,12 @@
     type InjectionKey,
     type VNode,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import type { SkeletonLength, SkeletonType } from '../../types/skeleton';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its `tag` element.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * `text`: lines of text. Each line takes the font size and line height
      * of where the skeleton stands, so put it where the text will be and N
@@ -181,7 +183,7 @@
 
     <span
       v-if="!nested"
-      class="c-skeleton__sr"
+      class="c-skeleton__sr c-visually-hidden"
       >{{ ariaLabel }}</span
     >
   </component>
@@ -201,6 +203,12 @@
     display: inline-flex;
     width: auto;
     vertical-align: middle;
+  }
+
+  /* A line of text in a line of text: on the baseline, as the words it
+     stands for, so the line keeps its height. */
+  .c-skeleton--inline.c-skeleton--text {
+    vertical-align: baseline;
   }
 
   .c-skeleton--hidden > * {
@@ -238,8 +246,8 @@
   }
 
   .c-skeleton--round > .c-skeleton__shape {
-    width: var(--sk-h, 32px);
-    height: var(--sk-h, 32px);
+    width: var(--sk-h, var(--skeleton-round-size));
+    height: var(--sk-h, var(--skeleton-round-size));
     border-radius: 50%;
   }
 
@@ -276,15 +284,6 @@
     transform: scaleY(0.6);
     transform-origin: 0 55%;
     animation: c-skeleton-sweep 2.4s ease-in-out infinite;
-  }
-
-  .c-skeleton__sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   @keyframes c-skeleton-sweep {

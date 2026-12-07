@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, useId, useSlots, type StyleValue } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { controlAttrs } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
@@ -10,7 +11,9 @@
   // id — to the bar itself.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to the bar, the `<div>` with
+  // `role="progressbar"`, `class` and `style` to the block around it.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'color'> {
     /**
      * How far along, 0 to 100. Left out, the total is not known: a sliver
      * runs along the track, and a screen reader hears "busy", not zero.
@@ -18,15 +21,20 @@
     percentage?: number;
 
     /**
-     * The outcome once the work ends: the bar takes its colour, its icon
-     * stands before the percentage (as in Ant and Element), and a screen
-     * reader hears its word (`colorLabels`). A bar with no head (`flush`,
-     * no label) has no room for the icon: the text around it says how it
-     * ended.
+     * The outcome once the work ends, or for a reading such as a quota how
+     * full it is (`warning` nearly, `error` full): the bar takes its
+     * colour, its icon stands before the percentage (as in Ant and
+     * Element), and a screen reader hears its word (`colorLabels`). The bar
+     * never picks it: it has no thresholds, the app sets it from its own. A
+     * bar with no head (`flush`, no label) has no room for the icon: the
+     * text around it says how it ended.
      */
     color?: 'neutral' | 'success' | 'warning' | 'error';
 
-    /** `xs` (2 px) on the edge of a row, a card or a toast; `lg` (8 px) for a page's main operation. */
+    /**
+     * `xs` (2 px) on the edge of a row, a card or a toast; `md` (4 px) in a
+     * list or a table cell; `lg` (8 px) for a page's main operation.
+     */
     size?: 'xs' | 'md' | 'lg';
 
     /** Still moving at this value: a sheen runs over the filled part, so a stalled bar looks stalled. */
@@ -35,7 +43,10 @@
     /** Square ends, for a bar laid on an edge. */
     flush?: boolean;
 
-    /** What is in progress, over the bar on the left; also the bar's accessible name. */
+    /**
+     * What is in progress, or the reading ("412 GB of 500 GB"), over the
+     * bar on the left; also the bar's accessible name.
+     */
     label?: string;
 
     /**
@@ -44,8 +55,29 @@
      */
     showPercentage?: boolean;
 
-    /** What a screen reader hears for each outcome, after the percentage. */
+    /**
+     * What a screen reader hears for each `color`, after the percentage:
+     * a job's "Done", "Warning" and "Failed" when left out. A quota gives
+     * its own: `{ warning: 'Nearly full', error: 'Full' }`.
+     */
     colorLabels?: Partial<Record<'success' | 'warning' | 'error', string>>;
+
+    /**
+     * Cuts the bar into this many segments, one a step ("step 3 of 5"):
+     * `percentage` fills the nearest whole number of them, so step 3 of 5
+     * is `60`. A screen reader hears the step (`stepLabel`), not the
+     * percentage. The percentage still shows over the bar; `#info` can
+     * write the step there instead. Needs a `percentage`: without one the
+     * sliver runs along a whole bar.
+     */
+    steps?: number;
+
+    /**
+     * What a screen reader hears as the bar's value when it is in `steps`:
+     * the steps filled and their number, "Step 3 of 5" when left out. The
+     * colour's word follows it.
+     */
+    stepLabel?: (step: number, steps: number) => string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -57,6 +89,8 @@
     label: undefined,
     showPercentage: true,
     colorLabels: () => ({}),
+    steps: undefined,
+    stepLabel: (step: number, steps: number) => `Step ${step} of ${steps}`,
   });
 
   defineSlots<{
@@ -101,6 +135,38 @@
           word: props.colorLabels[props.color] ?? OUTCOMES[props.color],
         },
   );
+
+  // A bar in steps: how many segments, none when it is a plain bar, and
+  // how many of them are filled.
+  const stepCount = computed(() => {
+    const steps = Number(props.steps);
+
+    return known.value && Number.isFinite(steps) && steps >= 1
+      ? Math.floor(steps)
+      : 0;
+  });
+
+  const filledSteps = computed(() =>
+    Math.round((stepCount.value * fill.value) / 100),
+  );
+
+  // The value as a screen reader hears it: the step, or the percentage with
+  // the outcome's word; left to the browser for a plain bar.
+  const valueText = computed(() => {
+    const words: string[] = [];
+
+    if (stepCount.value) {
+      words.push(props.stepLabel(filledSteps.value, stepCount.value));
+    } else if (outcome.value && known.value) {
+      words.push(`${value.value}%`);
+    }
+
+    if (outcome.value) {
+      words.push(outcome.value.word);
+    }
+
+    return words.length ? words.join(', ') : undefined;
+  });
 
   // The percentage over the bar, unless `#info` says more or the bar lies
   // on an edge.
@@ -159,22 +225,31 @@
           'c-progress__track--indeterminate': !known,
           'c-progress__track--processing': processing && known,
           'c-progress__track--flush': flush,
+          'c-progress__track--steps': stepCount,
         },
       ]"
       role="progressbar"
       aria-valuemin="0"
-      aria-valuemax="100"
-      :aria-valuenow="known ? value : undefined"
-      :aria-valuetext="
-        outcome
-          ? known
-            ? `${value}%, ${outcome.word}`
-            : outcome.word
-          : undefined
+      :aria-valuemax="stepCount || 100"
+      :aria-valuenow="known ? (stepCount ? filledSteps : value) : undefined"
+      :aria-valuetext="valueText"
+      :aria-labelledby="
+        ($attrs['aria-labelledby'] as string | undefined) ??
+        (label ? labelId : undefined)
       "
-      :aria-labelledby="label ? labelId : undefined"
     >
-      <i :style="known ? { width: `${fill}%` } : undefined"></i>
+      <template v-if="stepCount">
+        <i
+          v-for="step in stepCount"
+          :key="step"
+          class="c-progress__step"
+          :class="{ 'c-progress__step--filled': step <= filledSteps }"
+        ></i>
+      </template>
+      <i
+        v-else
+        :style="known ? { width: `${fill}%` } : undefined"
+      ></i>
     </div>
 
     <div
@@ -194,10 +269,10 @@
 
   .c-progress__head {
     display: flex;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: baseline;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: var(--progress-head-gap);
     font-size: var(--d-text-sm);
   }
 
@@ -247,7 +322,8 @@
 
   /* The only real variant is the height. */
   .c-progress__track {
-    --_h: 4px;
+    --_h: var(--progress-h);
+    --_fill: var(--progress-default);
 
     box-sizing: border-box;
     width: 100%;
@@ -259,11 +335,11 @@
   }
 
   .c-progress__track--xs {
-    --_h: 2px;
+    --_h: var(--progress-h-xs);
   }
 
   .c-progress__track--lg {
-    --_h: 8px;
+    --_h: var(--progress-h-lg);
   }
 
   .c-progress__track--flush {
@@ -274,22 +350,52 @@
     display: block;
     width: 0;
     height: 100%;
-    background: var(--progress-fill, var(--progress-default));
+    background: var(--progress-fill, var(--_fill));
     /* Longer than the usual step between updates, at an even pace: a bar
        fed every half second moves on, never stop and go. */
     transition: width var(--progress-speed) var(--progress-ease);
   }
 
-  .c-progress__track--success > i {
-    background: var(--progress-fill, var(--progress-success));
+  .c-progress__track--success {
+    --_fill: var(--progress-success);
   }
 
-  .c-progress__track--warning > i {
-    background: var(--progress-fill, var(--progress-warning));
+  .c-progress__track--warning {
+    --_fill: var(--progress-warning);
   }
 
-  .c-progress__track--error > i {
-    background: var(--progress-fill, var(--progress-error));
+  .c-progress__track--error {
+    --_fill: var(--progress-error);
+  }
+
+  /* In steps: a row of short tracks, each with the track's own ground,
+     ends and frame; the filled ones take the fill. */
+  .c-progress__track--steps {
+    display: flex;
+    gap: var(--space-1);
+    overflow: visible;
+    background: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .c-progress__track--steps > i {
+    flex: 1;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    background: var(--progress-track);
+    border: var(--progress-frame, none);
+    border-radius: var(--progress-radius, calc(var(--_h) / 2));
+    transition: background-color var(--progress-speed) var(--progress-ease);
+  }
+
+  .c-progress__track--steps > .c-progress__step--filled {
+    background: var(--progress-fill, var(--_fill));
+  }
+
+  .c-progress__track--steps.c-progress__track--flush > i {
+    border-radius: 0;
   }
 
   .c-progress__track--indeterminate > i {
@@ -302,6 +408,11 @@
   .c-progress__track--processing > i {
     position: relative;
     overflow: hidden;
+  }
+
+  /* In steps, only over the filled ones. */
+  .c-progress__track--steps > i:not(.c-progress__step--filled)::after {
+    display: none;
   }
 
   .c-progress__track--processing > i::after {
@@ -363,6 +474,20 @@
     }
 
     .c-progress__track > i {
+      background: Highlight;
+    }
+
+    /* In steps, each segment has the edge; the empty ones stay empty. */
+    .c-progress__track--steps {
+      border: none;
+    }
+
+    .c-progress__track--steps > i {
+      background: Canvas;
+      border: var(--bw-hair) solid CanvasText;
+    }
+
+    .c-progress__track--steps > .c-progress__step--filled {
       background: Highlight;
     }
   }

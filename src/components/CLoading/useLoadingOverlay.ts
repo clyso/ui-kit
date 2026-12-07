@@ -1,4 +1,56 @@
-import { nextTick, onBeforeUnmount, ref, watch, type Ref } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+  type ComputedRef,
+  type Ref,
+} from 'vue';
+
+/**
+ * Whether `loading` is a first load: the block has not yet been on screen
+ * without it since it mounted, so a skeleton stands in for what is not
+ * there. Once it has, `loading` is a refresh: what is shown stays, under
+ * the busy overlay, and the block keeps its height.
+ *
+ * On screen means `loading` went from on to off, or stayed off for a frame
+ * after the mount: a fetch an app starts as it mounts (`onMounted`) still
+ * gets the skeleton, not an empty block under a spinner.
+ */
+export function useFirstLoad(loading: () => boolean): ComputedRef<boolean> {
+  const shown = ref(false);
+  let frame = 0;
+
+  watch(loading, (now, was) => {
+    if (was && !now) {
+      shown.value = true;
+    }
+  });
+
+  onMounted(() => {
+    if (typeof requestAnimationFrame === 'undefined') {
+      return;
+    }
+
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+
+      if (!loading()) {
+        shown.value = true;
+      }
+    });
+  });
+
+  onBeforeUnmount(() => {
+    if (frame) {
+      cancelAnimationFrame(frame);
+    }
+  });
+
+  return computed(() => loading() && !shown.value);
+}
 
 /** Once shown, the overlay stays at least this long: a flash reads as a glitch. */
 export const LOADING_MIN_SHOWN = 300;
@@ -18,6 +70,9 @@ export function useDelayedShow(
   // When the current wait began, so a new `delay` counts from it.
   let busySince: number | undefined;
   let shownAt = 0;
+  // Rendered on a server: drawn as it stands, with no timer, which nothing
+  // would clear (a server never unmounts).
+  const onServer = typeof window === 'undefined';
 
   function show(): void {
     showTimer = undefined;
@@ -55,7 +110,7 @@ export function useDelayedShow(
 
         if (wait <= 0) {
           show();
-        } else {
+        } else if (!onServer) {
           showTimer = setTimeout(show, wait);
         }
 
@@ -67,10 +122,10 @@ export function useDelayedShow(
       if (shown.value) {
         const left = LOADING_MIN_SHOWN - (Date.now() - shownAt);
 
-        if (left > 0) {
-          hideTimer = setTimeout(hide, left);
-        } else {
+        if (left <= 0) {
           hide();
+        } else if (!onServer) {
+          hideTimer = setTimeout(hide, left);
         }
       }
     },

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, useAttrs, useSlots } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { controlAttrs } from '../../helpers/attrs';
   import { keepFocusPast } from '../../helpers/focus';
   import { hasContent } from '../../helpers/slots';
@@ -10,12 +11,18 @@
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CText from '../CText/CText.vue';
+  import AlertActions from './AlertActions.vue';
 
   // The alert takes the attributes (an id, a test id, aria-*); a class and
   // a style go to the block that folds, so a margin folds with it.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to the alert's `<div>`, `class` and
+  // `style` to the block around it that folds it away.
+  interface Props extends /* @vue-ignore */ Omit<
+    HTMLAttributes,
+    'color' | 'title'
+  > {
     /**
      * `neutral` states a fact that is no problem: something paused on
      * purpose. `info` is context the user may ignore, `success` a result
@@ -45,6 +52,13 @@
 
     /** Accessible name of the close button. */
     closeLabel?: string;
+
+    /**
+     * A strip across the whole window, at the very top of the app, for news
+     * about the whole system ("Maintenance tonight at 22:00"): square, with
+     * no stripe. Put it in `CLayout`'s `#header` slot, above the `CHeader`.
+     */
+    banner?: boolean;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -53,6 +67,7 @@
     icon: undefined,
     closable: false,
     closeLabel: 'Dismiss',
+    banner: false,
   });
 
   const emit = defineEmits<{
@@ -65,7 +80,11 @@
     default?: () => unknown;
     /** The title with markup of its own: a name in bold, a link. */
     title?: () => unknown;
-    /** Small buttons under the text: what to do about it (`sm`, `soft` and `ghost`). */
+    /**
+     * Small buttons under the text: what to do about it (`sm`, `soft` and
+     * `ghost`). They take the alert's colour unless they set a `color`;
+     * in a `neutral` or `primary` alert they stay neutral.
+     */
     actions?: () => unknown;
   }>();
 
@@ -119,7 +138,7 @@
       v-bind="controlAttrs(attrs)"
       ref="box"
       class="c-alert"
-      :class="`c-alert--${color}`"
+      :class="[`c-alert--${color}`, { 'c-alert--banner': banner }]"
       :role="role"
     >
       <CIcon
@@ -145,12 +164,12 @@
           <slot></slot>
         </div>
 
-        <div
+        <AlertActions
           v-if="has('actions')"
-          class="c-alert__actions"
+          :color="color"
         >
           <slot name="actions"></slot>
-        </div>
+        </AlertActions>
       </div>
 
       <CButton
@@ -176,17 +195,18 @@
   }
 
   .c-alert {
-    --icon-size: 18px;
+    --icon-size: var(--alert-icon);
     --icon-stroke: 1.5;
     --btn-link-fg: var(--alert-link-fg);
 
     position: relative;
     display: flex;
     box-sizing: border-box;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: flex-start;
     min-width: 0;
-    padding: var(--d-cell-py) var(--d-cell-px) var(--d-cell-py) 17px;
+    padding: var(--d-cell-py) var(--d-cell-px) var(--d-cell-py)
+      var(--alert-pad-left);
     overflow: hidden;
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
@@ -206,9 +226,22 @@
     background: var(--_stripe);
   }
 
+  /* Edge to edge of the window: no corners, no stripe, and the even inset
+     of the other side. A frame (high contrast) keeps its lines above and
+     below, where the strip meets the page. */
+  .c-alert--banner {
+    padding-left: var(--d-cell-px);
+    border-inline-width: 0;
+    border-radius: 0;
+  }
+
+  .c-alert--banner::before {
+    display: none;
+  }
+
   .c-alert__icon {
     flex: none;
-    margin-top: 1px;
+    margin-top: var(--alert-icon-nudge);
     color: var(--_icon);
   }
 
@@ -224,7 +257,7 @@
   }
 
   .c-alert__title + .c-alert__text {
-    margin-top: 2px;
+    margin-top: var(--alert-text-gap);
   }
 
   .c-alert__text :deep(:is(p, ul, ol)) {
@@ -232,7 +265,7 @@
   }
 
   .c-alert__text :deep(:is(ul, ol)) {
-    padding-left: 18px;
+    padding-left: var(--alert-list-indent);
   }
 
   .c-alert__actions {
@@ -244,7 +277,8 @@
 
   .c-alert__close {
     flex: none;
-    margin: -4px -6px -4px auto;
+    margin: calc(-1 * var(--space-1)) var(--alert-close-overhang)
+      calc(-1 * var(--space-1)) auto;
   }
 
   .c-alert--neutral {
