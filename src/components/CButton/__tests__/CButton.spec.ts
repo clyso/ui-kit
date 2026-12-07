@@ -1,7 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import { defineComponent, h, type PropType } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { describe, expect, it, vi } from 'vitest';
+import { provideButtonColor } from '../../../composables/useButtonColor';
 import { BUTTON_SIZES } from '../../../types/button';
+import type { Color } from '../../../types/color';
 import CButton from '../CButton.vue';
 
 const icon = '<svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>';
@@ -54,13 +57,95 @@ describe('CButton', () => {
   it('draws a pair the design system lacks in the variant’s colour, with a warning', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const wrapper = mount(CButton, {
-      props: { variant: 'ghost', color: 'error' },
+      props: { variant: 'outline', color: 'warning' },
       slots: { default: 'Go' },
     });
 
-    expect(wrapper.classes()).toContain('c-button--ghost');
+    expect(wrapper.classes()).toContain('c-button--secondary');
     expect(warn.mock.calls.flat().join(' ')).toContain('not drawn');
     warn.mockRestore();
+  });
+
+  it.each([
+    ['soft', 'tertiary'],
+    ['ghost', 'ghost'],
+  ] as const)(
+    'draws %s in a status colour as its own look in that colour',
+    (variant, look) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      for (const color of ['info', 'success', 'warning', 'error'] as const) {
+        const wrapper = mount(CButton, {
+          props: { variant, color },
+          slots: { default: 'Retry' },
+        });
+
+        expect(wrapper.classes()).toContain(`c-button--${look}`);
+        expect(wrapper.classes()).toContain(`c-button--color-${color}`);
+        // A status's tint, not a destructive action: no cross.
+        expect(wrapper.find('.c-button__marker').exists()).toBe(false);
+      }
+
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    },
+  );
+
+  describe('in a place that gives a colour', () => {
+    const Place = defineComponent({
+      props: { color: { type: String as PropType<Color>, required: true } },
+      setup(props, { slots }) {
+        provideButtonColor(() => props.color);
+
+        return () => slots.default?.();
+      },
+    });
+
+    const inPlace = (color: Color, button: Record<string, unknown>) =>
+      mount(Place, {
+        props: { color },
+        slots: { default: () => h(CButton, button, () => 'Retry') },
+      }).getComponent(CButton);
+
+    it.each(['soft', 'ghost'] as const)('a %s button takes it', (variant) => {
+      const button = inPlace('warning', { variant });
+
+      expect(button.classes()).toContain('c-button--color-warning');
+    });
+
+    it('its own colour wins', () => {
+      const button = inPlace('error', { variant: 'soft', color: 'neutral' });
+
+      expect(button.classes()).toContain('c-button--tertiary');
+      expect(button.classes().join(' ')).not.toContain('c-button--color-');
+    });
+
+    it('a solid, outline or link button keeps its own, with no warning', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      for (const [variant, look] of [
+        ['solid', 'primary'],
+        ['outline', 'secondary'],
+        ['link', 'link'],
+      ] as const) {
+        const button = inPlace('error', { variant });
+
+        expect(button.classes()).toContain(`c-button--${look}`);
+        expect(button.find('.c-button__marker').exists()).toBe(false);
+      }
+
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it('a neutral or primary place leaves it neutral', () => {
+      for (const color of ['neutral', 'primary'] as const) {
+        const button = inPlace(color, { variant: 'soft' });
+
+        expect(button.classes()).toContain('c-button--tertiary');
+        expect(button.classes().join(' ')).not.toContain('c-button--color-');
+      }
+    });
   });
 
   it.each(BUTTON_SIZES)('renders size %s', (size) => {
@@ -136,6 +221,33 @@ describe('CButton', () => {
 
     expect(wrapper.classes()).not.toContain('c-button--icon-only');
     expect(wrapper.attributes('aria-label')).toBeUndefined();
+  });
+
+  it('shows label as its text with no icon and no default slot', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(CButton, {
+      props: { label: 'Add cluster', disclosure: 'down' },
+    });
+
+    expect(wrapper.text()).toBe('Add cluster');
+    expect(wrapper.classes()).not.toContain('c-button--icon-only');
+    // The text names it: no aria-label over it, no tooltip repeating it.
+    expect(wrapper.attributes('aria-label')).toBeUndefined();
+    expect(wrapper.attributes('title')).toBeUndefined();
+    expect(wrapper.find('.c-button__disclosure').exists()).toBe(true);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('keeps label as the name of a button with an icon and no text', () => {
+    const wrapper = mount(CButton, {
+      props: { label: 'Export', icon: 'export' },
+      slots: { default: '  ' },
+    });
+
+    expect(wrapper.text()).toBe('');
+    expect(wrapper.classes()).toContain('c-button--icon-only');
+    expect(wrapper.attributes('aria-label')).toBe('Export');
   });
 
   it('treats whitespace-only text as no label', () => {
