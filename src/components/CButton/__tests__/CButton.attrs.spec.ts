@@ -18,6 +18,19 @@ describe('CButton and the attributes it is given', () => {
     expect(icon.attributes('aria-label')).toBe('Close');
   });
 
+  it('puts `type` and `form` on the native button, to send a form it is outside', () => {
+    const wrapper = mount(CButton, {
+      props: { type: 'submit' },
+      attrs: { form: 'rename-bucket' },
+      slots: { default: () => 'Rename' },
+    });
+    const button = wrapper.element as HTMLButtonElement;
+
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.type).toBe('submit');
+    expect(button.getAttribute('form')).toBe('rename-bucket');
+  });
+
   it('lets its own label win on an icon-only button', () => {
     const wrapper = mount(CButton, {
       props: { icon: 'x', label: 'Dismiss' },

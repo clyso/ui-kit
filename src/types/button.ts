@@ -19,6 +19,9 @@ export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 export const BUTTON_COLORS = [
   'neutral',
   'primary',
+  'info',
+  'success',
+  'warning',
   'error',
 ] as const satisfies readonly Color[];
 

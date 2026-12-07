@@ -7,7 +7,12 @@
     useSlots,
     warn,
   } from 'vue';
-  import type { FunctionalComponent, VNode } from 'vue';
+  import type {
+    AnchorHTMLAttributes,
+    ButtonHTMLAttributes,
+    FunctionalComponent,
+    VNode,
+  } from 'vue';
   import { useFormState } from '../../composables/useFormState';
   import { firstNode, hasContent } from '../../helpers/slots';
   import type { IconName } from '../../icons/registry';
@@ -17,6 +22,7 @@
     ButtonVariant,
   } from '../../types/button';
   import type { RouteTo } from '../../types/route';
+  import { BUTTON_COLOR_INJECTION_KEY } from '../../composables/useButtonColor';
   import {
     BUTTON_SIZE_INJECTION_KEY,
     useButtonSize,
@@ -28,7 +34,12 @@
   // around it.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`ButtonHTMLAttributes`, `AnchorHTMLAttributes`) go to
+  // the `<button>`, or to the `<a>` it draws with `href` or `to`.
+  interface Props extends /* @vue-ignore */ Omit<
+    ButtonHTMLAttributes & AnchorHTMLAttributes,
+    'color' | 'disabled' | 'type' | 'href' | 'onClick'
+  > {
     /**
      * How it looks. `outline` is the default: most buttons on a screen are
      * not the main action. `solid` is the main action, one per visible
@@ -46,8 +57,11 @@
      * What it means: `neutral` (the default; `primary` for `solid`),
      * `primary` for a `link` in a sentence in the link colour, `error` for a
      * destructive one (`solid` the final step, `outline` a quiet "Remove").
-     * The design system draws these pairs only; any other is drawn in the
-     * variant's own colour, with a warning in development.
+     * `soft` and `ghost` also come in `info`, `success`, `warning` and
+     * `error`: a status's ink and tint, not a destructive action. In an
+     * alert's `#actions` they take the alert's colour unless they set one.
+     * Only these pairs are drawn; any other is drawn in the variant's own
+     * colour, with a warning in development.
      */
     color?: ButtonColor;
 
@@ -59,13 +73,18 @@
      */
     size?: ButtonSize;
 
-    /** Blocks interaction and dims the button. `click` is not emitted. */
+    /**
+     * Blocks interaction and dims the button, unless it is `loading`.
+     * `click` is not emitted.
+     */
     disabled?: boolean;
 
     /**
      * Work started by this button is running. The label stays, a spinner
      * takes the icon's place, `aria-busy` is set and `click` is not emitted.
-     * The button is not dimmed: it is busy, not unavailable.
+     * The button is not dimmed: it is busy, not unavailable. That holds
+     * whatever else turns it off, its own `disabled` or a disabled `CForm`
+     * while it saves: it keeps the spinner and still cannot be pressed.
      */
     loading?: boolean;
 
@@ -79,15 +98,19 @@
     block?: boolean;
 
     /**
-     * Accessible name, and the tooltip, of a button with no text. Required
-     * then: an icon alone tells a screen reader nothing. A button is icon-only
-     * when its default slot is empty.
+     * The button's name. On an icon-only button (an icon and an empty
+     * default slot) it is the accessible name and the tooltip, and required
+     * there: an icon alone tells a screen reader nothing. With no icon and
+     * no default slot, it is the button's text, as the slot's would be.
      */
     label?: string;
 
     /**
      * The native `type`. Means what it means in HTML. A `submit` button in a
-     * read-only `CForm` is disabled: the form sends nothing.
+     * read-only `CForm` is disabled: the form sends nothing. A `submit`
+     * button outside its form (in a `CModal`'s or a `CDrawer`'s `#footer`)
+     * takes the HTML `form` attribute with the form's `id`: a click on it
+     * and Enter in a field then send that form.
      */
     type?: 'button' | 'submit' | 'reset';
 
@@ -144,9 +167,45 @@
   const ownColor = (variant: ButtonVariant): ButtonColor =>
     variant === 'solid' ? 'primary' : 'neutral';
 
-  const shownColor = computed(() => props.color ?? ownColor(props.variant));
+  // `soft` and `ghost` in a status colour: drawn as the neutral look, in
+  // the status's ink and tint.
+  const STATUS_COLORS: readonly ButtonColor[] = [
+    'info',
+    'success',
+    'warning',
+    'error',
+  ];
+
+  const takesStatus = (variant: ButtonVariant, color: ButtonColor): boolean =>
+    (variant === 'soft' || variant === 'ghost') &&
+    STATUS_COLORS.includes(color);
+
+  // The colour its place gives (an alert's actions), taken by a `soft` or
+  // `ghost` button with no colour of its own. A solid or outline one keeps
+  // its own: in an error alert it is not destructive.
+  const placeColor = inject(BUTTON_COLOR_INJECTION_KEY, undefined);
+
+  const shownColor = computed((): ButtonColor => {
+    if (props.color) {
+      return props.color;
+    }
+
+    const given = placeColor?.value;
+
+    return given && takesStatus(props.variant, given)
+      ? given
+      : ownColor(props.variant);
+  });
+
+  const statusColor = computed(() =>
+    takesStatus(props.variant, shownColor.value) ? shownColor.value : null,
+  );
 
   const look = computed(() => {
+    if (statusColor.value) {
+      return DRAWN[`${props.variant}:neutral`]!;
+    }
+
     const drawn = DRAWN[`${props.variant}:${shownColor.value}`];
 
     if (drawn) {
@@ -175,7 +234,10 @@
   }>();
 
   defineSlots<{
-    /** The label. Leave it empty for an icon-only button, and give `label`. */
+    /**
+     * The text. Leave it empty for an icon-only button, and give `label`;
+     * with no icon either, `label` is the text.
+     */
     default?: () => VNode[];
     /** Leading icon, drawn as it comes and sized to the button. Decorative: hidden from assistive technology. */
     icon?: () => VNode[];
@@ -185,8 +247,12 @@
   const attrs = useAttrs();
 
   // Slots are not reactive, so these are read on every render, not cached.
-  const iconOnly = (): boolean => !hasContent(slots.default?.());
+  const hasText = (): boolean => hasContent(slots.default?.());
   const hasIconSlot = (): boolean => hasContent(slots.icon?.());
+  // No text and no icon: `label` is the text.
+  const labelIsText = (): boolean =>
+    !hasText() && !props.icon && !hasIconSlot() && !!props.label;
+  const iconOnly = (): boolean => !hasText() && !labelIsText();
 
   const isRouterLink = computed(
     () => props.to !== undefined && !props.disabled,
@@ -245,7 +311,11 @@
       : {},
   );
 
-  const isDestructive = computed(() => shownColor.value === 'error');
+  // Destructive: the error pairs the design system draws, not a status's
+  // tint (a Retry in an error alert).
+  const isDestructive = computed(
+    () => look.value === 'danger' || look.value === 'danger-outline',
+  );
 
   function onClick(
     event: MouseEvent,
@@ -293,6 +363,7 @@
       :class="[
         `c-button--${look}`,
         `c-button--${shownSize}`,
+        statusColor && `c-button--color-${statusColor}`,
         {
           'c-button--block': block,
           'c-button--icon-only': iconOnly(),
@@ -341,7 +412,8 @@
         <CIcon name="x" />
       </span>
 
-      <slot v-if="!iconOnly()"></slot>
+      <template v-if="labelIsText()">{{ label }}</template>
+      <slot v-else-if="!iconOnly()"></slot>
 
       <!-- A disclosure's chevron, after the label: it turns as it opens. -->
       <span
@@ -362,6 +434,12 @@
     --_pad: var(--btn-pad-md);
     --_icon: var(--btn-icon-md);
     --_spinner: var(--btn-spinner-md);
+    /* A status colour (`.c-button--color-*`) over the soft and ghost looks;
+       unset, they keep their own. */
+    --_tone-fg: initial;
+    --_tone-bg: initial;
+    --_tone-overlay-hover: initial;
+    --_tone-overlay-active: initial;
 
     position: relative;
     /* The overlay below sits over the fill and under the label. */
@@ -410,7 +488,7 @@
     background-color: var(--_bg-hover);
     border-color: var(--_border-hover);
     outline: var(--_outline-hover);
-    outline-offset: 1px;
+    outline-offset: var(--btn-outline-offset-hover);
   }
 
   .c-button:hover::after {
@@ -436,6 +514,11 @@
   .c-button:disabled {
     cursor: not-allowed;
     box-shadow: none;
+  }
+
+  /* A loading button is busy, not unavailable: it keeps its look whatever
+     turns it off, its own `disabled` or a disabled form's fieldset. */
+  .c-button:disabled:not(.c-button--loading) {
     opacity: var(--btn-disabled-opacity);
   }
 
@@ -479,32 +562,74 @@
   }
 
   .c-button--tertiary {
-    --_fg: var(--btn-tertiary-fg);
-    --_bg: var(--btn-tertiary-bg);
+    --_fg: var(--_tone-fg, var(--btn-tertiary-fg));
+    --_bg: var(--_tone-bg, var(--btn-tertiary-bg));
     --_border: var(--btn-tertiary-border, transparent);
     --_fg-hover: var(--btn-tertiary-fg-hover, var(--_fg));
     --_bg-hover: var(--btn-tertiary-bg-hover, var(--_bg));
     --_border-hover: var(--btn-tertiary-border-hover, var(--_border));
-    --_overlay-hover: var(--btn-tertiary-overlay-hover, transparent);
+    --_overlay-hover: var(
+      --_tone-overlay-hover,
+      var(--btn-tertiary-overlay-hover, transparent)
+    );
     --_fg-active: var(--btn-tertiary-fg-active, var(--_fg));
     --_bg-active: var(--btn-tertiary-bg-active, var(--_bg));
     --_border-active: var(--btn-tertiary-border-active, var(--_border));
-    --_overlay-active: var(--btn-tertiary-overlay-active, transparent);
+    --_overlay-active: var(
+      --_tone-overlay-active,
+      var(--btn-tertiary-overlay-active, transparent)
+    );
   }
 
+  /* In a status colour, the ink holds on hover and press, and the tint is
+     the ground they show. */
   .c-button--ghost {
-    --_fg: var(--btn-ghost-fg);
+    --_fg: var(--_tone-fg, var(--btn-ghost-fg));
     --_bg: transparent;
     --_border: transparent;
-    --_fg-hover: var(--btn-ghost-fg-hover, var(--_fg));
-    --_bg-hover: var(--btn-ghost-bg-hover, var(--_bg));
+    --_fg-hover: var(--_tone-fg, var(--btn-ghost-fg-hover, var(--_fg)));
+    --_bg-hover: var(--_tone-bg, var(--btn-ghost-bg-hover, var(--_bg)));
     --_border-hover: transparent;
     --_overlay-hover: transparent;
     --_outline-hover: var(--btn-ghost-outline-hover, none);
-    --_fg-active: var(--btn-ghost-fg-active, var(--_fg));
-    --_bg-active: var(--btn-ghost-bg-active, var(--_bg));
+    --_fg-active: var(--_tone-fg, var(--btn-ghost-fg-active, var(--_fg)));
+    --_bg-active: var(--_tone-bg, var(--btn-ghost-bg-active, var(--_bg)));
     --_border-active: transparent;
-    --_overlay-active: var(--btn-ghost-overlay-active, transparent);
+    --_overlay-active: var(
+      --_tone-overlay-active,
+      var(--btn-ghost-overlay-active, transparent)
+    );
+  }
+
+  /* The status colours of `soft` and `ghost`. High contrast leaves them
+     unset: every status is one yellow there, and the buttons keep their
+     own frame and ink. */
+  .c-button--color-info {
+    --_tone-fg: var(--btn-info-fg);
+    --_tone-bg: var(--btn-info-bg);
+    --_tone-overlay-hover: var(--btn-info-overlay-hover);
+    --_tone-overlay-active: var(--btn-info-overlay-active);
+  }
+
+  .c-button--color-success {
+    --_tone-fg: var(--btn-success-fg);
+    --_tone-bg: var(--btn-success-bg);
+    --_tone-overlay-hover: var(--btn-success-overlay-hover);
+    --_tone-overlay-active: var(--btn-success-overlay-active);
+  }
+
+  .c-button--color-warning {
+    --_tone-fg: var(--btn-warning-fg);
+    --_tone-bg: var(--btn-warning-bg);
+    --_tone-overlay-hover: var(--btn-warning-overlay-hover);
+    --_tone-overlay-active: var(--btn-warning-overlay-active);
+  }
+
+  .c-button--color-error {
+    --_tone-fg: var(--btn-error-fg);
+    --_tone-bg: var(--btn-error-bg);
+    --_tone-overlay-hover: var(--btn-error-overlay-hover);
+    --_tone-overlay-active: var(--btn-error-overlay-active);
   }
 
   .c-button--link,
@@ -679,8 +804,8 @@
 
   @media (forced-colors: active) {
     .c-button:focus-visible {
-      outline: 2px solid Highlight;
-      outline-offset: 2px;
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: var(--focus-ring-offset);
     }
   }
 </style>
