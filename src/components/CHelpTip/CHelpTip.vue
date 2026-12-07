@@ -1,10 +1,12 @@
 <script setup lang="ts">
+  import type { HTMLAttributes } from 'vue';
   import type { PopoverPlacement } from '../../types/popover';
   import CButton from '../CButton/CButton.vue';
   import CPopover from '../CPopover/CPopover.vue';
   import CText from '../CText/CText.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<span>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** The help: a sentence or three. The default slot takes its place for text with a link. */
     content?: string;
 

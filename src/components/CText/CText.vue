@@ -1,5 +1,7 @@
 <script setup lang="ts">
-  interface Props {
+  import type { HTMLAttributes } from 'vue';
+  // Native attributes (`HTMLAttributes`) go to its `tag` element.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * Sizes in cozy; each follows the density. `md` 13 px, the interface's
      * text (the default); `lg` 15 px, a paragraph to read; `sm` 12 px,

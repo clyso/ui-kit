@@ -542,6 +542,7 @@ __metadata:
     "@floating-ui/dom": "npm:^1.8.0"
     "@playwright/test": "npm:1.63.0"
     "@tsconfig/node24": "npm:^24.0.5"
+    "@types/js-yaml": "npm:^4.0.9"
     "@types/jsdom": "npm:^30"
     "@types/node": "npm:^24.10.1"
     "@vitejs/plugin-vue": "npm:^6.0.8"
@@ -560,6 +561,7 @@ __metadata:
     eslint-plugin-oxlint: "npm:^1.80.0"
     eslint-plugin-vue: "npm:^10.10.0"
     highlight.js: "npm:11.11.1"
+    js-yaml: "npm:4.3.1"
     jsdom: "npm:^30.0.1"
     marked: "npm:^15.0.12"
     npm-run-all2: "npm:^9.0.3"
@@ -1316,6 +1318,13 @@ __metadata:
   version: 1.0.9
   resolution: "@types/estree@npm:1.0.9"
   checksum: 10c0/3ad3286ca2988cd550dafb8f2ad599c8474868e954fa601a36655bdfefd8039f7c714b8c1c7f2ae219ffbd58bd4660e66fa7479a0120fc02d4777057d4865387
+  languageName: node
+  linkType: hard
+
+"@types/js-yaml@npm:^4.0.9":
+  version: 4.0.9
+  resolution: "@types/js-yaml@npm:4.0.9"
+  checksum: 10c0/24de857aa8d61526bbfbbaa383aa538283ad17363fcd5bb5148e2c7f604547db36646440e739d78241ed008702a8920665d1add5618687b6743858fae00da211
   languageName: node
   linkType: hard
 
@@ -3539,7 +3548,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"js-yaml@npm:^4.1.0":
+"js-yaml@npm:4.3.1, js-yaml@npm:^4.1.0":
   version: 4.3.1
   resolution: "js-yaml@npm:4.3.1"
   dependencies:

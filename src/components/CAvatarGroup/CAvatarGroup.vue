@@ -1,5 +1,11 @@
+<!--
+  Several people as overlapping avatars, given as `items`: reviewers,
+  owners, who is on call; `max` shows the first few and one `+N` for the
+  rest.
+-->
 <script setup lang="ts">
   import { computed } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type {
     AvatarGroupItem,
     AvatarShape,
@@ -8,7 +14,8 @@
   import CAvatar from '../CAvatar/CAvatar.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** The people, in order: the first ones are shown. */
     items: AvatarGroupItem[];
 

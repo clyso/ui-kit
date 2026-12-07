@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type { Key } from '../../types/key';
   import type { CopyFormat } from '../../types/copy-as';
   import type { DropdownOption } from '../../types/dropdown';
@@ -9,7 +10,8 @@
   import CDropdown from '../CDropdown/CDropdown.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<span>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onCopy'> {
     /**
      * The same action written for other tools, already filled in with the
      * form's values: chorusctl, curl, kubectl, Terraform.
@@ -112,7 +114,7 @@
       </CDropdown>
     </CTooltip>
     <span
-      class="c-copy-as__status"
+      class="c-visually-hidden"
       role="status"
       >{{ state === 'idle' ? '' : tip }}</span
     >
@@ -126,12 +128,10 @@
     max-width: 100%;
   }
 
-  .c-copy-as__status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  /* The button fills the box, which hugs it unless its place stretches it
+     as it would a lone `CButton`: in a drawer's footer it is as wide as
+     the actions above and below it. */
+  .c-copy-as > .c-copy-as__button {
+    flex: 1 1 auto;
   }
 </style>

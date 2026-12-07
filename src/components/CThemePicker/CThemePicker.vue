@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import type { ButtonHTMLAttributes } from 'vue';
   import { useBound } from '../../helpers/model';
   import { useTheme } from '../../composables/useTheme';
   import type { IconName } from '../../icons/registry';
@@ -12,7 +13,12 @@
   // the menu the dropdown teleports.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`ButtonHTMLAttributes`) go to its `<button>` (a
+  // `CButton`).
+  interface Props extends /* @vue-ignore */ Omit<
+    ButtonHTMLAttributes,
+    'color' | 'disabled' | 'type'
+  > {
     /** The names of the themes, as the menu shows them. */
     labels?: Partial<Record<Theme, string>>;
 

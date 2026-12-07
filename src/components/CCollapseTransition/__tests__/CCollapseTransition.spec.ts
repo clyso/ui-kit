@@ -46,6 +46,27 @@ describe('CCollapseTransition', () => {
     expect(wrapper.find('.c-collapse-transition').exists()).toBe(true);
   });
 
+  it('slides, and opens and closes at once while disabled', async () => {
+    const wrapper = collapse(false);
+
+    await wrapper.setProps({ show: true });
+    expect(wrapper.find('.c-collapse-transition').classes()).toContain(
+      'c-collapse-enter-active',
+    );
+
+    const still = collapse(false);
+
+    await still.setProps({ show: true, disabled: true });
+
+    const block = still.find('.c-collapse-transition');
+
+    expect(block.classes()).not.toContain('c-collapse-enter-active');
+    expect(block.attributes('style') ?? '').not.toContain('max-height');
+
+    await still.setProps({ show: false });
+    expect(still.find('.c-collapse-transition').exists()).toBe(false);
+  });
+
   describe('in motion', () => {
     afterEach(() => {
       vi.unstubAllGlobals();

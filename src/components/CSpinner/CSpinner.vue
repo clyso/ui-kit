@@ -1,7 +1,9 @@
 <script setup lang="ts">
+  import type { SVGAttributes } from 'vue';
   import type { SpinnerSize } from '../../types/spinner';
 
-  interface Props {
+  // Native attributes (`SVGAttributes`) go to its `<svg>`.
+  interface Props extends /* @vue-ignore */ SVGAttributes {
     /**
      * `sm` (14) sits inside a button, `md` (20) beside a label or in a table
      * cell, `lg` (40) stands alone in a panel, a page or an empty state.

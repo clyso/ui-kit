@@ -72,6 +72,26 @@ Every component is a named export. Import only what a file uses:
 Buttons that navigate take `to` (vue-router's `RouterLink`, so the router has
 to be installed) or `href`.
 
+## Type-check templates
+
+With `vue-tsc`, turn on `strictTemplates` in the app's `tsconfig.app.json`: a
+misspelled prop (`nowrap` for `wrap`) is then an error instead of an
+attribute that silently does nothing.
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
+A component also takes the native attributes and listeners of the element
+they reach: `id`, `aria-label`, `autocomplete` on a `CInput`, `@focus`. Its
+section in `COMPONENTS.md` names that element. `dataAttributes` lets `data-*`
+through, on the kit's components and on plain elements alike.
+
 ## Server rendering
 
 The kit renders on a server (Nuxt, Vite SSR). Each component imports its own
@@ -86,8 +106,8 @@ export default defineConfig({ ssr: { noExternal: ['@clyso/ui-kit'] } });
 export default defineNuxtConfig({ build: { transpile: ['@clyso/ui-kit'] } });
 ```
 
-What only a browser can do waits for the page: the terminal loads xterm once
-it is mounted.
+What only a browser can do waits for the page: the terminal loads xterm and
+its stylesheet once it is mounted.
 
 ## Where to look things up
 

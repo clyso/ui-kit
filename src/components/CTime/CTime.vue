@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+  import type { TimeHTMLAttributes } from 'vue';
   import { insideControl } from '../../helpers/control';
   import {
     dateFormatter,
@@ -11,7 +12,8 @@
   import type { TimeFormat } from '../../types/time';
   import CTooltip from '../CTooltip/CTooltip.vue';
 
-  interface Props {
+  // Native attributes (`TimeHTMLAttributes`) go to its `<time>`.
+  interface Props extends /* @vue-ignore */ TimeHTMLAttributes {
     /**
      * The moment: a `Date`, milliseconds, or a string `Date` reads (ISO
      * 8601). A string that is no date is shown as it is, with no tooltip.

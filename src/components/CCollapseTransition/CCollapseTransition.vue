@@ -1,20 +1,30 @@
 <script setup lang="ts">
   import { onBeforeUnmount, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
 
   // Attributes (a class, a margin) go to the block that opens, so its own
   // spacing folds with it.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its `<div>`, drawn while `show`
+  // is on.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * Whether the content is there. It slides open from the top and closes
      * the same way; while closed it is not rendered.
      */
     show?: boolean;
+
+    /**
+     * No motion: the content appears and goes at once. For a change the
+     * reader did not make, such as a block opened as the page first loads.
+     */
+    disabled?: boolean;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     show: true,
+    disabled: false,
   });
 
   defineSlots<{
@@ -173,18 +183,25 @@
   }
 
   onBeforeUnmount(stopFollowing);
+
+  // Left out while disabled, with the CSS classes: the block is there or
+  // gone in the same render.
+  const motion = {
+    onEnter,
+    onAfterEnter,
+    onEnterCancelled,
+    onBeforeLeave,
+    onLeave,
+    onAfterLeave: release,
+    onLeaveCancelled: release,
+  };
 </script>
 
 <template>
   <Transition
     name="c-collapse"
-    @enter="onEnter"
-    @after-enter="onAfterEnter"
-    @enter-cancelled="onEnterCancelled"
-    @before-leave="onBeforeLeave"
-    @leave="onLeave"
-    @after-leave="release"
-    @leave-cancelled="release"
+    :css="!disabled"
+    v-bind="disabled ? {} : motion"
   >
     <div
       v-if="show"
