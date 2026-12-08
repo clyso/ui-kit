@@ -1,68 +1,95 @@
-import { createApp, h } from 'vue';
+import { effectScope, getCurrentInstance, type AppContext } from 'vue';
 import CToastRegion from '../components/CToast/CToastRegion.vue';
 import { topModalDialog } from '../helpers/overlay';
-import type { ToastColor, ToastHandle, ToastOptions } from '../types/toast';
+import { createRegion } from '../helpers/region';
+import type {
+  ToastColor,
+  ToastConfig,
+  ToastHandle,
+  ToastOptions,
+} from '../types/toast';
 import {
   removeToast,
+  toastDialog,
   toastLifetime,
+  toastPlacement,
   toasts,
   type ToastEntry,
 } from './toastStore';
+import { useViewport, type Viewport } from './useViewport';
 
 // More than this, and the oldest goes: a stack taller than that is not
 // read. A phone has room for fewer.
 const limits = { max: 5, maxOnPhone: 3 };
 
 /**
- * How many toasts show at once, set once for the app (in `main.ts`):
- * `max` on a wide screen (5 by default), `maxOnPhone` under 768 px (3).
+ * How many toasts show at once and where, set once for the app (in
+ * `main.ts`): `configureToasts({ placement: 'bottom-right' })`.
  */
-export function configureToasts(options: {
-  max?: number;
-  maxOnPhone?: number;
-}): void {
-  Object.assign(limits, options);
+export function configureToasts(options: ToastConfig): void {
+  const { placement, ...counts } = options;
+
+  Object.assign(limits, counts);
+
+  if (placement) {
+    toastPlacement.value = placement;
+  }
 }
 
-function limit(): number {
-  const phone =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(max-width: 767px)').matches;
+// The app's phone layout, under `CLayout`'s `breakpoint`, as the stack
+// draws it: followed from the first toast on, for the page's life.
+let viewport: Viewport | undefined;
 
-  return Math.max(1, phone ? limits.maxOnPhone : limits.max);
+function limit(): number {
+  viewport ??= effectScope(true).run(useViewport);
+
+  return Math.max(1, viewport?.isMobile.value ? limits.maxOnPhone : limits.max);
 }
 
 let nextId = 1;
 let host: HTMLElement | undefined;
+const drawRegion = createRegion(CToastRegion, 'c-toast');
 
 // An open modal dialog makes the rest of the page inert: a toast outside
 // it shows but cannot be pressed. The stack moves into the topmost one
 // while it is open, and back when it closes; moving keeps the toasts.
+// Inside it, the stack keeps clear of the dialog's head (CToastRegion).
 function placeHost(): void {
   if (!host) {
     return;
   }
 
-  const parent = topModalDialog() ?? document.body;
+  const dialog = topModalDialog();
+  const parent = dialog ?? document.body;
 
   if (host.parentElement !== parent || !host.isConnected) {
     parent.append(host);
   }
+
+  toastDialog.value = dialog ?? null;
 }
 
 // The stack is drawn once, the first time a toast shows: no provider to
-// place, and it works from a store as from a page.
-function ensureRegion(): void {
-  if (host || typeof document === 'undefined') {
-    placeHost();
-
+// place, and it works from a store as from a page. It is drawn with the
+// caller's app, and again when a toast comes from another app.
+function ensureRegion(context: AppContext | undefined): void {
+  if (typeof document === 'undefined') {
     return;
   }
 
-  host = document.createElement('div');
-  host.className = 'c-toast-host';
-  createApp({ render: () => h(CToastRegion) }).mount(host);
+  const first = !host;
+
+  if (!host) {
+    host = document.createElement('div');
+    host.className = 'c-toast-host';
+  }
+
+  drawRegion(host, context);
   placeHost();
+
+  if (!first) {
+    return;
+  }
 
   // A dialog opening or closing anywhere; one taken out of the body while
   // open (it would take the stack with it).
@@ -87,11 +114,12 @@ function ensureRegion(): void {
 }
 
 function show(
+  context: AppContext | undefined,
   color: ToastColor,
   options: ToastOptions | string,
   loading = false,
 ): ToastHandle {
-  ensureRegion();
+  ensureRegion(context);
 
   const entry: ToastEntry = {
     ...(typeof options === 'string' ? { title: options } : options),
@@ -152,7 +180,14 @@ function show(
 
 /**
  * Short confirmations of what the user just did, top right under the
- * header, gone after 8 s. Call it anywhere — a page, a store:
+ * header (`configureToasts({ placement })` puts them in another corner or
+ * the middle of the top or bottom edge), gone after 8 s. Call it anywhere
+ * — a page, a store. A
+ * `description` render function has the app's router (a `RouterLink`),
+ * global components, plugins and `app.provide`: called in a component,
+ * `useToast()` takes that component's app; outside one, the stack keeps
+ * the app it was drawn with. A store that may show the first toast passes
+ * the app's context, `useToast(app._context)`:
  *
  * ```ts
  * const toast = useToast();
@@ -163,16 +198,22 @@ function show(
  * saving.update({ color: 'success', title: 'Policy saved' });
  * ```
  */
-export function useToast() {
+export function useToast(appContext?: AppContext) {
+  const context = appContext ?? getCurrentInstance()?.appContext;
+
   return {
-    info: (options: ToastOptions | string) => show('info', options),
-    success: (options: ToastOptions | string) => show('success', options),
-    warning: (options: ToastOptions | string) => show('warning', options),
-    error: (options: ToastOptions | string) => show('error', options),
+    info: (options: ToastOptions | string) => show(context, 'info', options),
+    success: (options: ToastOptions | string) =>
+      show(context, 'success', options),
+    warning: (options: ToastOptions | string) =>
+      show(context, 'warning', options),
+    error: (options: ToastOptions | string) => show(context, 'error', options),
     /** News in the product's own colour, none of the four statuses. */
-    primary: (options: ToastOptions | string) => show('primary', options),
+    primary: (options: ToastOptions | string) =>
+      show(context, 'primary', options),
     /** Work under way: a spinner and no timer until `update` gives the result. */
-    loading: (options: ToastOptions | string) => show('info', options, true),
+    loading: (options: ToastOptions | string) =>
+      show(context, 'info', options, true),
     /** Closes every toast. */
     closeAll: () => [...toasts].forEach((toast) => removeToast(toast.id)),
   };

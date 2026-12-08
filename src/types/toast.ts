@@ -9,6 +9,33 @@ import type { Color } from './color';
  */
 export type ToastColor = Exclude<Color, 'neutral'>;
 
+/**
+ * Where the stack of toasts stands: a corner, or the middle of the top or
+ * bottom edge (`top`, `bottom`). The newest toast is the one nearest the
+ * edge. On a phone the stack spans the width, at the top or the bottom.
+ */
+export type ToastPlacement =
+  'top-right' | 'top' | 'top-left' | 'bottom-right' | 'bottom' | 'bottom-left';
+
+/** What `configureToasts()` sets for the whole app; each is optional. */
+export interface ToastConfig {
+  /** How many show at once on a wide screen. Default 5. */
+  max?: number;
+
+  /**
+   * How many show at once in the phone layout: under `CLayout`'s
+   * `breakpoint`, 768 px by default. Default 3.
+   */
+  maxOnPhone?: number;
+
+  /**
+   * Where the stack stands. Default `top-right`. A stack at the top stands
+   * under `CLayout`'s header, a banner above it included; one at the
+   * bottom, above a phone's `CBottomBar`.
+   */
+  placement?: ToastPlacement;
+}
+
 /** A button on a toast. Pressing it closes the toast. */
 export interface ToastAction {
   /** The button's text: "Retry". */
@@ -28,7 +55,10 @@ export interface ToastOptions {
    */
   key?: string | number;
 
-  /** The detail: what it was, what to do next. A render function for markup. */
+  /**
+   * The detail: what it was, what to do next. A render function for
+   * markup, drawn with the app's router, components and plugins.
+   */
   description?: string | (() => VNodeChild);
 
   /** A small line under it: "just now", a request ID. */
