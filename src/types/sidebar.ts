@@ -56,4 +56,10 @@ export interface SidebarGroup {
   hidden?: boolean;
   /** Pushed to the foot of the menu: pages that belong to no scope. */
   pinned?: boolean;
+  /**
+   * The heading opens and closes the rows under it, with a chevron at its
+   * end; the open groups are the menu's `v-model:expandedKeys`. Needs a
+   * `label`. On the rail every row shows, folded or not.
+   */
+  collapsible?: boolean;
 }

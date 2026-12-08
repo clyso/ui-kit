@@ -1,8 +1,10 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type { AnchorItem } from '../../types/anchor';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<nav>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onClick'> {
     /** The sections, in the page's order; `children` one level deeper. */
     items: AnchorItem[];
 
@@ -289,7 +291,7 @@
 
   .c-anchor__link {
     display: block;
-    padding: 5px 0 5px 14px;
+    padding: var(--anchor-link-py) 0 var(--anchor-link-py) var(--anchor-link-px);
     margin-left: calc(-1 * var(--anchor-rail-w));
     line-height: 1.4;
     color: var(--anchor-fg);
@@ -302,7 +304,7 @@
   }
 
   .c-anchor__list--nested .c-anchor__link {
-    padding-left: 26px;
+    padding-left: var(--anchor-nested-px);
   }
 
   .c-anchor__link:hover {

@@ -1,7 +1,8 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { defineComponent, h, nextTick } from 'vue';
+import { defineComponent, h, nextTick, reactive } from 'vue';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Key } from '../../../types/key';
 import type { SidebarGroup } from '../../../types/sidebar';
 import CLayout from '../../CLayout/CLayout.vue';
 import CSidebar from '../CSidebar.vue';
@@ -11,12 +12,13 @@ const Empty = defineComponent({ render: () => null });
 async function makeRouter(path = '/clusters'): Promise<Router> {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['/', '/clusters', '/clusters/:id', '/servers', '/support'].map(
-      (routePath) => ({
+    routes: [
+      ...['/', '/clusters', '/servers', '/support'].map((routePath) => ({
         path: routePath,
         component: Empty,
-      }),
-    ),
+      })),
+      { path: '/clusters/:id', name: 'cluster', component: Empty },
+    ],
   });
 
   await router.push(path);
@@ -84,6 +86,42 @@ const groups: SidebarGroup[] = [
         href: 'https://docs.clyso.com',
         external: true,
       },
+    ],
+  },
+];
+
+// Fleet and More fold; Console does not. Cluster 7 links by the route's name.
+const folding: SidebarGroup[] = [
+  {
+    key: 'fleet',
+    label: 'Fleet',
+    collapsible: true,
+    children: [
+      { key: 'clusters', label: 'Clusters', icon: 'clusters', to: '/clusters' },
+    ],
+  },
+  {
+    key: 'more',
+    label: 'More',
+    collapsible: true,
+    children: [
+      { key: 'servers', label: 'Servers', icon: 'server', to: '/servers' },
+      {
+        key: 'cluster-7',
+        label: 'Cluster 7',
+        icon: 'cluster',
+        to: { name: 'cluster', params: { id: 7 } },
+        match: 'exact',
+      },
+      { key: 'tasks', label: 'Tasks', icon: 'clock' },
+    ],
+  },
+  {
+    key: 'console',
+    label: 'Console',
+    pinned: true,
+    children: [
+      { key: 'support', label: 'Support', icon: 'headset', to: '/support' },
     ],
   },
 ];
@@ -172,6 +210,61 @@ describe('CSidebar', () => {
 
     expect(row(wrapper, 'Overview').attributes('aria-current')).toBe('page');
     expect(row(wrapper, 'Clusters').attributes('aria-current')).toBeUndefined();
+  });
+
+  it('marks no row before the router has made its first navigation', async () => {
+    // Mounted as most apps are, without waiting for `router.isReady()`:
+    // until the router goes to the history's address, it is on `/`.
+    const history = createMemoryHistory();
+
+    history.replace('/clusters');
+
+    const router = createRouter({
+      history,
+      routes: ['/', '/clusters'].map((routePath) => ({
+        path: routePath,
+        component: Empty,
+      })),
+    });
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.find('[aria-current]').exists()).toBe(false);
+
+    await flushPromises();
+
+    expect(row(wrapper, 'Overview').attributes('aria-current')).toBeUndefined();
+    expect(row(wrapper, 'Clusters').attributes('aria-current')).toBe('page');
+  });
+
+  it('marks the row of the first navigation that succeeds, after one that failed', async () => {
+    const history = createMemoryHistory();
+
+    history.replace('/servers');
+
+    const router = createRouter({
+      history,
+      routes: ['/', '/clusters', '/servers'].map((routePath) => ({
+        path: routePath,
+        component: Empty,
+      })),
+    });
+
+    // The first navigation is refused (a guard, a chunk that failed).
+    router.beforeEach((to) => to.path !== '/servers');
+
+    const wrapper = mount(CSidebar, {
+      props: { groups },
+      global: { plugins: [router] },
+    });
+
+    await flushPromises();
+    await router.push('/clusters');
+    await flushPromises();
+
+    expect(row(wrapper, 'Clusters').attributes('aria-current')).toBe('page');
   });
 
   it('lets the host decide what is active', async () => {
@@ -473,8 +566,354 @@ describe('CSidebar', () => {
     expect(wrapper.find('.c-sidebar__extra').exists()).toBe(false);
   });
 
+  describe('groups that fold', () => {
+    // A parent that binds `v-model:expandedKeys`, as an app does; the other
+    // props are changed through `state`.
+    function mountFolding(
+      props: Record<string, unknown> = {},
+      router?: Router,
+      { motion = false } = {},
+    ) {
+      const state = reactive<Record<string, unknown>>({
+        groups: folding,
+        ...props,
+      });
+      const wrapper = mount(
+        defineComponent({
+          setup: () => () =>
+            h(CSidebar, {
+              ...(state as { groups: SidebarGroup[] }),
+              'onUpdate:expandedKeys': (keys: Key[]) => {
+                state.expandedKeys = keys;
+              },
+            }),
+        }),
+        {
+          attachTo: document.body,
+          global: {
+            plugins: router ? [router] : [],
+            // The real transition, to see what slides.
+            stubs: motion ? { transition: false } : {},
+          },
+        },
+      );
+      const emitted = () =>
+        wrapper.findComponent(CSidebar).emitted('update:expandedKeys') ?? [];
+
+      return { wrapper, state, emitted };
+    }
+
+    function fold(wrapper: VueWrapper, label: string) {
+      const found = wrapper
+        .findAll('.c-sidebar__fold')
+        .find((node) => node.text() === label);
+
+      if (!found) {
+        throw new Error(`no folding heading ${label}`);
+      }
+
+      return found;
+    }
+
+    function rowLabels(wrapper: VueWrapper): string[] {
+      return wrapper
+        .findAll('.c-sidebar-row__label')
+        .map((node) => node.text());
+    }
+
+    it('gives each group safe ids, a key with a space included', () => {
+      const { wrapper } = mountFolding({
+        groups: [
+          {
+            key: 'my fleet',
+            label: 'My fleet',
+            children: [{ key: 'a', label: 'A', icon: 'home' }],
+          },
+          {
+            key: 'my more',
+            label: 'My more',
+            collapsible: true,
+            children: [{ key: 'b', label: 'B', icon: 'home' }],
+          },
+        ],
+      });
+      const lists = wrapper.findAll('ul');
+
+      expect(lists).toHaveLength(2);
+
+      for (const list of lists) {
+        const labelledBy = list.attributes('aria-labelledby') ?? '';
+
+        expect(labelledBy).not.toMatch(/\s/);
+        expect(list.attributes('id')).not.toMatch(/\s/);
+        expect(document.getElementById(labelledBy)?.textContent?.trim()).toBe(
+          list.element
+            .closest('.c-sidebar__group')
+            ?.firstElementChild?.textContent?.trim(),
+        );
+      }
+
+      const heading = fold(wrapper, 'My more');
+
+      expect(
+        document.getElementById(heading.attributes('aria-controls')!),
+      ).toBe(lists[1]?.element);
+    });
+
+    it('turns the heading into a button that folds the rows, all open at first', async () => {
+      const { wrapper, emitted } = mountFolding();
+      const fleet = fold(wrapper, 'Fleet');
+
+      expect(fleet.element.tagName).toBe('BUTTON');
+      expect(fleet.attributes('type')).toBe('button');
+      expect(fleet.find('.c-sidebar__chevron').exists()).toBe(true);
+      expect(fleet.attributes('aria-expanded')).toBe('true');
+      expect(document.getElementById(fleet.attributes('aria-controls')!)).toBe(
+        wrapper.find('ul').element,
+      );
+      expect(rowLabels(wrapper)).toEqual([
+        'Clusters',
+        'Servers',
+        'Cluster 7',
+        'Tasks',
+        'Support',
+      ]);
+
+      await fleet.trigger('click');
+
+      expect(emitted()).toEqual([[['more']]]);
+      expect(fleet.attributes('aria-expanded')).toBe('false');
+      expect(fleet.attributes('aria-controls')).toBeUndefined();
+      expect(rowLabels(wrapper)).not.toContain('Clusters');
+
+      await fleet.trigger('click');
+
+      expect(emitted()[1]).toEqual([['more', 'fleet']]);
+      expect(rowLabels(wrapper)).toContain('Clusters');
+    });
+
+    it('keeps the open groups itself when unbound', async () => {
+      const wrapper = mount(CSidebar, { props: { groups: folding } });
+      const more = wrapper.findAll('.c-sidebar__fold')[1]!;
+
+      await more.trigger('click');
+
+      expect(more.attributes('aria-expanded')).toBe('false');
+      expect(rowLabels(wrapper)).toEqual(['Clusters', 'Support']);
+    });
+
+    it('follows v-model:expandedKeys; a group without collapsible stays open', async () => {
+      const { wrapper, state } = mountFolding({ expandedKeys: ['more'] });
+
+      expect(fold(wrapper, 'Fleet').attributes('aria-expanded')).toBe('false');
+      expect(fold(wrapper, 'More').attributes('aria-expanded')).toBe('true');
+      expect(rowLabels(wrapper)).toEqual([
+        'Servers',
+        'Cluster 7',
+        'Tasks',
+        'Support',
+      ]);
+      expect(wrapper.findAll('.c-sidebar__fold')).toHaveLength(2);
+
+      state.expandedKeys = [];
+      await nextTick();
+
+      expect(rowLabels(wrapper)).toEqual(['Support']);
+    });
+
+    it('opens the group holding the current page, at the start and on each new page', async () => {
+      const router = await makeRouter('/clusters');
+      const { wrapper, state, emitted } = mountFolding(
+        { expandedKeys: [] },
+        router,
+      );
+
+      await flushPromises();
+
+      expect(emitted()).toEqual([[['fleet']]]);
+      expect(fold(wrapper, 'Fleet').attributes('aria-expanded')).toBe('true');
+
+      // Closed by the reader on that page, it stays closed as the data
+      // refreshes.
+      await fold(wrapper, 'Fleet').trigger('click');
+      state.groups = folding.map((group) => ({ ...group }));
+      await nextTick();
+
+      expect(emitted()).toHaveLength(2);
+      expect(fold(wrapper, 'Fleet').attributes('aria-expanded')).toBe('false');
+
+      await router.push('/servers');
+      await flushPromises();
+
+      expect(emitted().at(-1)).toEqual([['more']]);
+
+      // A route by its name: Cluster 7 in More, and Clusters, by prefix, in
+      // Fleet; both closed, both open.
+      await fold(wrapper, 'More').trigger('click');
+      expect(emitted().at(-1)).toEqual([[]]);
+
+      await router.push('/clusters/7');
+      await flushPromises();
+
+      expect(emitted().at(-1)).toEqual([['fleet', 'more']]);
+      expect(rowLabels(wrapper)).toContain('Cluster 7');
+    });
+
+    it('waits for the first navigation, before which every app is on /', async () => {
+      // Mounted as most apps are, without waiting for `router.isReady()`:
+      // the router goes to the history's address once installed.
+      const history = createMemoryHistory();
+
+      history.replace('/servers');
+
+      const router = createRouter({
+        history,
+        routes: [
+          ...['/', '/servers'].map((routePath) => ({
+            path: routePath,
+            component: Empty,
+          })),
+          { path: '/clusters/:id', name: 'cluster', component: Empty },
+        ],
+      });
+
+      const { emitted } = mountFolding(
+        {
+          groups: [
+            {
+              key: 'home',
+              label: 'Home',
+              collapsible: true,
+              children: [
+                {
+                  key: 'overview',
+                  label: 'Overview',
+                  icon: 'home',
+                  to: '/',
+                  match: 'exact',
+                },
+              ],
+            },
+            ...folding,
+          ],
+          expandedKeys: [],
+        },
+        router,
+      );
+
+      await flushPromises();
+
+      expect(emitted()).toEqual([[['more']]]);
+    });
+
+    it('opens the group the first load lands in at once, and slides the later ones', async () => {
+      const history = createMemoryHistory();
+
+      history.replace('/clusters');
+
+      const router = createRouter({
+        history,
+        routes: [
+          ...['/', '/clusters', '/servers'].map((routePath) => ({
+            path: routePath,
+            component: Empty,
+          })),
+          { path: '/clusters/:id', name: 'cluster', component: Empty },
+        ],
+      });
+      const { wrapper } = mountFolding({ expandedKeys: [] }, router, {
+        motion: true,
+      });
+      const block = (label: string) =>
+        wrapper
+          .findAll('.c-sidebar__group')
+          .find((group) => group.text().startsWith(label))
+          ?.find('.c-collapse-transition');
+
+      await flushPromises();
+
+      expect(block('Fleet')?.exists()).toBe(true);
+      expect(block('Fleet')?.classes()).not.toContain(
+        'c-collapse-enter-active',
+      );
+
+      await router.push('/servers');
+      await nextTick();
+
+      expect(block('More')?.classes()).toContain('c-collapse-enter-active');
+
+      await fold(wrapper, 'Fleet').trigger('click');
+      await fold(wrapper, 'Fleet').trigger('click');
+
+      expect(block('Fleet')?.classes()).toContain('c-collapse-enter-active');
+    });
+
+    it('opens the group of a row the app marks active', async () => {
+      const { wrapper, state, emitted } = mountFolding({ expandedKeys: [] });
+
+      expect(emitted()).toEqual([]);
+
+      state.groups = folding.map((group) =>
+        group.key === 'more'
+          ? {
+              ...group,
+              children: group.children.map((item) =>
+                item.key === 'tasks' ? { ...item, active: true } : item,
+              ),
+            }
+          : group,
+      );
+      await nextTick();
+
+      expect(emitted()).toEqual([[['more']]]);
+      expect(rowLabels(wrapper)).toContain('Tasks');
+    });
+
+    it('shows every row on the rail, the headings plain titles', async () => {
+      const { wrapper, state } = mountFolding({
+        collapsed: true,
+        expandedKeys: [],
+      });
+
+      expect(wrapper.find('.c-sidebar__fold').exists()).toBe(false);
+      expect(wrapper.find('.c-sidebar__title').element.tagName).toBe('DIV');
+      expect(rowLabels(wrapper)).toHaveLength(5);
+
+      // Pointed at, it opens over the page as a rail still.
+      await wrapper.find('nav').trigger('mouseenter');
+
+      expect(wrapper.find('nav').classes()).toContain('c-sidebar--overlay');
+      expect(wrapper.find('.c-sidebar__fold').exists()).toBe(false);
+      expect(rowLabels(wrapper)).toHaveLength(5);
+
+      state.collapsed = false;
+      await nextTick();
+
+      expect(wrapper.findAll('.c-sidebar__fold')).toHaveLength(2);
+      expect(rowLabels(wrapper)).toEqual(['Support']);
+    });
+
+    it('leaves a group with no label open, collapsible or not', () => {
+      const { wrapper, emitted } = mountFolding({
+        groups: [
+          {
+            key: 'bare',
+            collapsible: true,
+            children: [{ key: 'a', label: 'A', icon: 'home', active: true }],
+          },
+        ],
+        expandedKeys: [],
+      });
+
+      expect(emitted()).toEqual([]);
+      expect(wrapper.find('.c-sidebar__fold').exists()).toBe(false);
+      expect(wrapper.find('ul').attributes('aria-labelledby')).toBeUndefined();
+      expect(rowLabels(wrapper)).toEqual(['A']);
+    });
+  });
+
   describe('on a phone', () => {
-    async function mountInLayout() {
+    async function mountInLayout(menu: SidebarGroup[] = groups) {
       vi.useFakeTimers();
       window.innerWidth = 400;
       window.dispatchEvent(new Event('resize'));
@@ -488,7 +927,7 @@ describe('CSidebar', () => {
           sidebar: () =>
             h(
               CSidebar,
-              { groups, closeLabel: 'Hide the menu' },
+              { groups: menu, closeLabel: 'Hide the menu' },
               { brand: () => 'CLYSO' },
             ),
         },
@@ -622,6 +1061,25 @@ describe('CSidebar', () => {
         true,
       );
       remove.mockRestore();
+    });
+
+    it('folds a group in the drawer, which stays open', async () => {
+      const wrapper = await mountInLayout(folding);
+      const layout = layoutContext(wrapper);
+
+      layout.openSidebar();
+      await nextTick();
+
+      const fold = wrapper.find('.c-sidebar__fold');
+
+      expect(fold.text()).toBe('Fleet');
+      expect(fold.attributes('aria-expanded')).toBe('true');
+
+      await fold.trigger('click');
+
+      expect(fold.attributes('aria-expanded')).toBe('false');
+      expect(wrapper.text()).not.toContain('Clusters');
+      expect(layout.isSidebarOpen.value).toBe(true);
     });
   });
 });
