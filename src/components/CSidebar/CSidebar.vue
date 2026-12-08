@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     computed,
+    nextTick,
     onBeforeUnmount,
     ref,
     useId,
@@ -8,11 +9,18 @@
     warn,
     watch,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { tabbables } from '../../helpers/focus';
   import { useLayout } from '../../composables/useLayout';
+  import {
+    useRouteMatch,
+    useRouteReady,
+  } from '../../composables/useRouteMatch';
   import { useScrollLock } from '../../composables/useScrollLock';
+  import type { Key } from '../../types/key';
   import type { SidebarGroup, SidebarItem } from '../../types/sidebar';
   import CButton from '../CButton/CButton.vue';
+  import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CText from '../CText/CText.vue';
   import SidebarRow from './SidebarRow.vue';
@@ -20,7 +28,8 @@
   // Two roots on a phone (the scrim and the menu): attributes go to the menu.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its `<nav>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> {
     /**
      * The menu, as data: groups of rows, each with a label, an icon, a `to`
      * or `href`, and an optional count. Hidden rows are left out, and so is
@@ -42,6 +51,14 @@
      */
     collapsible?: boolean;
 
+    /**
+     * The keys of the open groups among those with `collapsible`. Bind it
+     * with `v-model:expandedKeys` and store it yourself if it should survive
+     * a reload. Left out, every group starts open. A group that comes to
+     * hold the current page opens itself.
+     */
+    expandedKeys?: Key[];
+
     /** Accessible name of the menu. */
     ariaLabel?: string;
 
@@ -58,6 +75,7 @@
   const props = withDefaults(defineProps<Props>(), {
     collapsed: false,
     collapsible: true,
+    expandedKeys: undefined,
     ariaLabel: 'Main',
     collapseText: 'Collapse',
     expandText: 'Expand',
@@ -66,6 +84,11 @@
 
   const emit = defineEmits<{
     'update:collapsed': [collapsed: boolean];
+    /**
+     * `v-model:expandedKeys`: a heading was clicked, or the group holding
+     * the current page opened itself.
+     */
+    'update:expandedKeys': [keys: Key[]];
     /** A row was chosen. Rows with neither `to` nor `href` only emit this. */
     select: [item: SidebarItem];
   }>();
@@ -171,6 +194,125 @@
         children: group.children.filter((item) => !item.hidden),
       }))
       .filter((group) => group.children.length > 0),
+  );
+
+  // Ids from the group's place, not its key: a key may hold a space.
+  function titleId(index: number): string {
+    return `${idPrefix}-group-${index}`;
+  }
+
+  function listId(index: number): string {
+    return `${idPrefix}-group-${index}-rows`;
+  }
+
+  // Unbound, every group with `collapsible` is open until one is toggled,
+  // groups that arrive later included.
+  const ownExpanded = ref<Key[] | null>(null);
+
+  // Keys set here, until the bound prop brings them back: the group holding
+  // the current page is open in the first render, not one update later.
+  const pending = ref<Key[] | null>(null);
+
+  watch(
+    () => props.expandedKeys,
+    () => {
+      pending.value = null;
+    },
+  );
+
+  const expanded = computed(
+    () =>
+      pending.value ??
+      props.expandedKeys ??
+      ownExpanded.value ??
+      props.groups
+        .filter((group) => group.collapsible)
+        .map((group) => group.key),
+  );
+  const expandedSet = computed(() => new Set(expanded.value));
+
+  // A heading folds only with a label to click, and never on the rail, which
+  // stays a column of every row's icon.
+  function isFoldable(group: SidebarGroup): boolean {
+    return !!group.collapsible && !!group.label && !isCollapsed.value;
+  }
+
+  function isGroupOpen(group: SidebarGroup): boolean {
+    return !isFoldable(group) || expandedSet.value.has(group.key);
+  }
+
+  function setExpanded(keys: Key[]): void {
+    ownExpanded.value = keys;
+    pending.value = keys;
+    emit('update:expandedKeys', keys);
+    void nextTick(() => {
+      pending.value = null;
+    });
+  }
+
+  function toggleGroup(key: Key): void {
+    setExpanded(
+      expandedSet.value.has(key)
+        ? expanded.value.filter((each) => each !== key)
+        : [...expanded.value, key],
+    );
+  }
+
+  // The current page, as each row marks it: none before the router's first
+  // navigation.
+  const matches = useRouteMatch();
+  const routeReady = useRouteReady();
+
+  function isCurrent(item: SidebarItem): boolean {
+    return (
+      !item.disabled &&
+      (item.active ?? (item.to !== undefined && matches(item.to, item.match)))
+    );
+  }
+
+  const currentRows = computed(() =>
+    visibleGroups.value
+      .filter((group) => group.collapsible && group.label)
+      .flatMap((group) =>
+        group.children
+          .filter(isCurrent)
+          .map((item) => ({ group: group.key, item: item.key })),
+      ),
+  );
+
+  // A group the page's first load opens (the router's first navigation, or
+  // the first render without one) is open at once; later ones slide.
+  const instant = ref(false);
+  let loaded = false;
+
+  // A row that becomes the current page opens its group. The same row
+  // staying current (new counts, a page below it) leaves a group the reader
+  // closed as it is.
+  watch(
+    [currentRows, routeReady],
+    ([now, ready], previous) => {
+      const firstLoad = !loaded;
+      // The first run's `previous` is empty.
+      const before: { item: Key }[] = previous[0] ?? [];
+      const closed = now
+        .filter((row) => !before.some((was) => was.item === row.item))
+        .map((row) => row.group)
+        .filter((key) => !expandedSet.value.has(key));
+
+      loaded = ready;
+
+      if (closed.length) {
+        if (firstLoad) {
+          instant.value = true;
+          void nextTick(() => {
+            instant.value = false;
+          });
+        }
+
+        setExpanded([...expanded.value, ...new Set(closed)]);
+      }
+    },
+    { immediate: true },
   );
 
   // After the fold control is clicked the pointer is still over the rail,
@@ -349,14 +491,36 @@
 
     <div class="c-sidebar__groups">
       <div
-        v-for="group in visibleGroups"
+        v-for="(group, index) in visibleGroups"
         :key="group.key"
         class="c-sidebar__group"
         :class="{ 'c-sidebar__group--pinned': group.pinned }"
       >
+        <button
+          v-if="isFoldable(group)"
+          :id="titleId(index)"
+          type="button"
+          class="c-sidebar__title c-sidebar__fold"
+          :class="{ 'c-sidebar__fold--open': isGroupOpen(group) }"
+          :aria-expanded="isGroupOpen(group)"
+          :aria-controls="isGroupOpen(group) ? listId(index) : undefined"
+          @click="toggleGroup(group.key)"
+        >
+          <CText
+            class="c-sidebar__fold-label"
+            eyebrow
+          >
+            {{ group.label }}
+          </CText>
+          <CIcon
+            class="c-sidebar__chevron"
+            name="chevron-down"
+          />
+        </button>
+
         <CText
-          v-if="group.label"
-          :id="`${idPrefix}-${group.key}`"
+          v-else-if="group.label"
+          :id="titleId(index)"
           class="c-sidebar__title"
           tag="div"
           eyebrow
@@ -364,54 +528,58 @@
           {{ group.label }}
         </CText>
 
-        <ul
-          class="c-sidebar__list"
-          :aria-labelledby="
-            group.label ? `${idPrefix}-${group.key}` : undefined
-          "
+        <CCollapseTransition
+          :show="isGroupOpen(group)"
+          :disabled="instant"
         >
-          <li
-            v-for="item in group.children"
-            :key="item.key"
+          <ul
+            :id="listId(index)"
+            class="c-sidebar__list"
+            :aria-labelledby="group.label ? titleId(index) : undefined"
           >
-            <SidebarRow
-              :item="item"
-              :folded="isFolded"
-              @select="onSelect"
+            <li
+              v-for="item in group.children"
+              :key="item.key"
             >
-              <template
-                v-if="$slots['item-prefix']"
-                #start
+              <SidebarRow
+                :item="item"
+                :folded="isFolded"
+                @select="onSelect"
               >
-                <slot
-                  name="item-prefix"
-                  :item="item"
-                  :folded="isFolded"
-                ></slot>
-              </template>
-              <template
-                v-if="$slots['item-label']"
-                #label
-              >
-                <slot
-                  name="item-label"
-                  :item="item"
-                  :folded="isFolded"
-                ></slot>
-              </template>
-              <template
-                v-if="$slots['item-suffix']"
-                #end
-              >
-                <slot
-                  name="item-suffix"
-                  :item="item"
-                  :folded="isFolded"
-                ></slot>
-              </template>
-            </SidebarRow>
-          </li>
-        </ul>
+                <template
+                  v-if="$slots['item-prefix']"
+                  #start
+                >
+                  <slot
+                    name="item-prefix"
+                    :item="item"
+                    :folded="isFolded"
+                  ></slot>
+                </template>
+                <template
+                  v-if="$slots['item-label']"
+                  #label
+                >
+                  <slot
+                    name="item-label"
+                    :item="item"
+                    :folded="isFolded"
+                  ></slot>
+                </template>
+                <template
+                  v-if="$slots['item-suffix']"
+                  #end
+                >
+                  <slot
+                    name="item-suffix"
+                    :item="item"
+                    :folded="isFolded"
+                  ></slot>
+                </template>
+              </SidebarRow>
+            </li>
+          </ul>
+        </CCollapseTransition>
       </div>
     </div>
 
@@ -477,7 +645,7 @@
   }
 
   .c-sidebar::-webkit-scrollbar {
-    width: 3px;
+    width: var(--sidebar-scrollbar-w);
   }
 
   .c-sidebar::-webkit-scrollbar-thumb {
@@ -505,7 +673,7 @@
   .c-sidebar__group {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--sidebar-row-gap);
   }
 
   /* The scope's own pages above, the app's own pages at the foot. */
@@ -518,15 +686,71 @@
     --text-eyebrow-fg: var(--sidebar-title-fg);
 
     position: relative;
-    padding: 0 var(--sidebar-item-pad) 6px;
+    padding: 0 var(--sidebar-item-pad) var(--sidebar-title-gap);
     overflow: hidden;
     white-space: nowrap;
+  }
+
+  /* A title that folds its group: the same words, and at its end the
+     accordion's chevron, turned up while the rows are open. As much room
+     above the words as below, so the focus ring sits even round them; the
+     margin keeps them where a plain title's are. */
+  .c-sidebar__fold {
+    display: flex;
+    box-sizing: border-box;
+    gap: var(--space-2);
+    align-items: center;
+    width: 100%;
+    margin: calc(-1 * var(--sidebar-title-gap)) 0 0;
+    padding-top: var(--sidebar-title-gap);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  .c-sidebar__fold-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .c-sidebar__chevron {
+    --icon-size: var(--ico-sm);
+
+    flex: none;
+    color: var(--sidebar-title-fg);
+    transition:
+      transform var(--dur-slow) var(--ease-out-soft),
+      color 120ms var(--ease-out-soft);
+  }
+
+  .c-sidebar__fold--open .c-sidebar__chevron {
+    transform: rotate(180deg);
+  }
+
+  .c-sidebar__fold:hover {
+    --text-eyebrow-fg: var(--sidebar-item-fg-hover);
+  }
+
+  .c-sidebar__fold:hover .c-sidebar__chevron {
+    color: var(--sidebar-item-fg-hover);
+  }
+
+  /* Transparent: forced colours draw it, as they drop the shadow. */
+  .c-sidebar__fold:focus-visible {
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: calc(-1 * var(--focus-ring-width));
+    box-shadow: var(--ring-in);
   }
 
   .c-sidebar__list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--sidebar-row-gap);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -579,7 +803,7 @@
   .c-sidebar__toggle:hover {
     background: var(--sidebar-item-bg-hover);
     outline: var(--sidebar-item-outline-hover, none);
-    outline-offset: -2px;
+    outline-offset: calc(-1 * var(--bw-base));
   }
 
   .c-sidebar__toggle:active {
@@ -668,7 +892,8 @@
     align-items: center;
     height: var(--sidebar-drawer-head-h);
     margin: 0 calc(-1 * var(--space-2));
-    padding: 0 6px 0 calc(var(--space-2) + var(--sidebar-item-pad));
+    padding: 0 var(--sidebar-close-inset) 0
+      calc(var(--space-2) + var(--sidebar-item-pad));
     border-bottom: var(--bw-hair) solid var(--sidebar-rule);
   }
 
@@ -680,7 +905,7 @@
   /* A 30 px cross with a 44 px place to press: a finger's minimum. */
   .c-sidebar__close::after {
     position: absolute;
-    inset: -7px;
+    inset: calc((var(--btn-h-sm) - var(--btn-h-touch)) / 2);
     content: '';
   }
 

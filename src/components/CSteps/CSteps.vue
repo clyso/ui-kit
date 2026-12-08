@@ -1,9 +1,11 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+  import type { OlHTMLAttributes } from 'vue';
   import type { StepItem } from '../../types/steps';
   import CIcon from '../CIcon/CIcon.vue';
 
-  interface Props {
+  // Native attributes (`OlHTMLAttributes`) go to its `<ol>`.
+  interface Props extends /* @vue-ignore */ OlHTMLAttributes {
     /** The steps, in order. */
     items: StepItem[];
 
@@ -148,11 +150,11 @@
             >{{ step.title
             }}<span
               v-if="stateOf(index) === 'done'"
-              class="c-steps__hidden"
+              class="c-visually-hidden"
               >, {{ doneLabel }}</span
             ><span
               v-else-if="stateOf(index) === 'current' && status === 'error'"
-              class="c-steps__hidden"
+              class="c-visually-hidden"
               >, {{ errorLabel }}</span
             ></span
           >
@@ -175,8 +177,11 @@
 </template>
 
 <style scoped>
-  /* Equal columns, titles wrap; the line after a done step fills. */
+  /* Equal columns, titles wrap; the line after a done step fills. A layer
+     of its own: the markers rise over the connecting lines, never over
+     what is outside the steps, such as a page's sticky bar. */
   .c-steps {
+    isolation: isolate;
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
@@ -193,13 +198,13 @@
 
   .c-steps__step:not(:last-child)::after {
     position: absolute;
-    top: 13px;
-    right: calc(-50% + 22px);
-    left: calc(50% + 22px);
-    height: 2px;
+    top: calc((var(--steps-marker-size) - var(--steps-line-w)) / 2);
+    right: calc(-50% + var(--steps-marker-size) / 2 + var(--space-2));
+    left: calc(50% + var(--steps-marker-size) / 2 + var(--space-2));
+    height: var(--steps-line-w);
     content: '';
     background: var(--steps-line);
-    border-radius: 1px;
+    border-radius: var(--radius-1);
   }
 
   .c-steps__step--done::after {
@@ -209,11 +214,11 @@
   .c-steps__inner {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: center;
     box-sizing: border-box;
     width: 100%;
-    padding: 0 8px;
+    padding: 0 var(--space-2);
     margin: 0;
     font: inherit;
     text-align: center;
@@ -241,7 +246,7 @@
   }
 
   .c-steps__marker {
-    --icon-size: 14px;
+    --icon-size: var(--ico-sm);
     --icon-stroke: 2.25;
 
     position: relative;
@@ -250,8 +255,8 @@
     flex: none;
     place-items: center;
     box-sizing: border-box;
-    width: 28px;
-    height: 28px;
+    width: var(--steps-marker-size);
+    height: var(--steps-marker-size);
     font-size: var(--fs-xs);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -277,19 +282,10 @@
     border-color: var(--steps-error);
   }
 
-  .c-steps__hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .c-steps__text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--steps-text-gap);
     min-width: 0;
   }
 
@@ -336,7 +332,7 @@
   .c-steps--vertical .c-steps__inner {
     flex-direction: row;
     align-items: flex-start;
-    padding: 0 0 24px;
+    padding: 0 0 var(--space-6);
     text-align: left;
   }
 
@@ -345,16 +341,16 @@
   }
 
   .c-steps--vertical .c-steps__step:not(:last-child)::after {
-    top: 34px;
+    top: calc(var(--steps-marker-size) + var(--steps-line-gap-y));
     right: auto;
-    bottom: 6px;
-    left: 13px;
-    width: 2px;
+    bottom: var(--steps-line-gap-y);
+    left: calc((var(--steps-marker-size) - var(--steps-line-w)) / 2);
+    width: var(--steps-line-w);
     height: auto;
   }
 
   .c-steps--vertical .c-steps__text {
-    padding-top: 4px;
+    padding-top: var(--space-1);
   }
 
   .c-steps--vertical .c-steps__title {

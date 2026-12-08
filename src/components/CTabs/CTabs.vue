@@ -1,20 +1,33 @@
 <script setup lang="ts" generic="K extends Key">
   import { computed, nextTick, ref, useId, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type { Key } from '../../types/key';
   import type { TabItem } from '../../types/tabs';
   import CBadge from '../CBadge/CBadge.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
 
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   const props = withDefaults(
-    defineProps<{
-      /** The tabs, in order. */
-      items: TabItem<K>[];
+    defineProps<
+      /* @vue-ignore */ HTMLAttributes & {
+        /** The tabs, in order. */
+        items: TabItem<K>[];
 
-      /** Accessible name of the row of tabs: what they switch. */
-      ariaLabel?: string;
-    }>(),
+        /** Accessible name of the row of tabs: what they switch. */
+        ariaLabel?: string;
+
+        /**
+         * What the arrow keys do. `automatic`: they open the tab they move
+         * to, for content shown at once. `manual`: they only move the focus,
+         * and Enter or Space opens the focused tab, for tabs that open pages
+         * (a route each): passing over a tab loads nothing.
+         */
+        activationMode?: 'automatic' | 'manual';
+      }
+    >(),
     {
       ariaLabel: undefined,
+      activationMode: 'automatic',
     },
   );
 
@@ -58,10 +71,14 @@
   }
 
   // Arrows move and open, as WAI-ARIA's tabs with automatic activation:
-  // what is focused is what is shown.
+  // what is focused is what is shown. With manual activation they only
+  // move, from the focused tab; Enter or Space presses it, which opens it.
   function onKeydown(event: KeyboardEvent): void {
     const keys = enabled.value.map((tab) => tab.key);
-    const at = keys.indexOf(focusKey.value ?? '');
+    const focused = keys.findIndex(
+      (key) => tabId(key) === (event.target as HTMLElement | null)?.id,
+    );
+    const at = focused === -1 ? keys.indexOf(focusKey.value ?? '') : focused;
     let next: K | undefined;
 
     switch (event.key) {
@@ -88,7 +105,10 @@
     event.preventDefault();
 
     if (next !== undefined) {
-      active.value = next;
+      if (props.activationMode === 'automatic') {
+        active.value = next;
+      }
+
       void nextTick(() => focusTab(next));
     }
   }
@@ -155,8 +175,9 @@
           width="1.5ch"
           height="0.75em"
         />
+        <!-- A coloured count shows only above zero: nothing waits. -->
         <span
-          v-else-if="tab.count !== undefined"
+          v-else-if="tab.count !== undefined && !tab.countColor"
           class="c-tabs__count"
           >{{ tab.count.toLocaleString('en') }}</span
         >
@@ -183,7 +204,10 @@
 </template>
 
 <style scoped>
+  /* A layer of its own: a focused tab rises over its neighbours, never
+     over what is outside the tabs, such as a page's sticky bar. */
   .c-tabs {
+    isolation: isolate;
     min-width: 0;
   }
 
@@ -192,7 +216,7 @@
      tabs overlapping it by a pixel made the row scroll a pixel up and down. */
   .c-tabs__list {
     display: flex;
-    gap: 2px;
+    gap: var(--tabs-gap);
     overflow: auto hidden;
     scrollbar-width: none;
     box-shadow: inset 0 calc(-1 * var(--bw-hair)) 0 var(--tabs-line);
@@ -230,7 +254,7 @@
     gap: var(--tabs-count-gap);
     align-items: center;
     box-sizing: border-box;
-    height: 40px;
+    height: var(--tabs-h);
     padding: 0 var(--tabs-pad-x);
     margin: 0;
     font-family: var(--font-sans);
@@ -240,7 +264,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-bottom: var(--bw-base) solid transparent;
     border-radius: var(--tabs-radius) var(--tabs-radius) 0 0;
     transition:
       background-color 120ms var(--ease-out-soft, ease-out),
@@ -252,7 +276,7 @@
     color: var(--tabs-fg-hover);
     background: var(--tabs-bg-hover);
     outline: var(--tabs-outline-hover, none);
-    outline-offset: -2px;
+    outline-offset: calc(-1 * var(--bw-base));
   }
 
   .c-tabs__tab:active {

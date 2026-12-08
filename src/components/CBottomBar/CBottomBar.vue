@@ -1,11 +1,12 @@
 <script setup lang="ts">
   import { computed, resolveComponent, warn } from 'vue';
-  import type { FunctionalComponent } from 'vue';
+  import type { FunctionalComponent, HTMLAttributes } from 'vue';
   import { useRouteMatch } from '../../composables/useRouteMatch';
   import type { BottomBarItem } from '../../types/bottom-bar';
   import CIcon from '../CIcon/CIcon.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> {
     /**
      * The few places a phone user goes most, two to five: the rest of the
      * app is in the menu drawer. Each is a page (`to`) or an action.
@@ -115,7 +116,7 @@
               class="c-bottom-bar__count"
               :class="`c-bottom-bar__count--${item.countColor ?? 'primary'}`"
               ><span aria-hidden="true">{{ item.count }}</span
-              ><span class="c-bottom-bar__sr">{{
+              ><span class="c-bottom-bar__sr c-visually-hidden">{{
                 item.countLabel ?? item.count
               }}</span></span
             >
@@ -140,7 +141,7 @@
             class="c-bottom-bar__count"
             :class="`c-bottom-bar__count--${item.countColor ?? 'primary'}`"
             ><span aria-hidden="true">{{ item.count }}</span
-            ><span class="c-bottom-bar__sr">{{
+            ><span class="c-bottom-bar__sr c-visually-hidden">{{
               item.countLabel ?? item.count
             }}</span></span
           >
@@ -183,11 +184,11 @@
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--_count), 1fr);
-    gap: 4px;
+    gap: var(--space-1);
     box-sizing: border-box;
-    width: min(calc(100vw - 48px), var(--bottom-bar-max-width));
+    width: min(calc(100vw - 2 * var(--space-6)), var(--bottom-bar-max-width));
     height: var(--bottom-bar-h);
-    padding: 5px;
+    padding: var(--bottom-bar-pad);
     pointer-events: auto;
     background: var(--bottom-bar-bg);
     border: var(--bottom-bar-border);
@@ -202,7 +203,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
     align-items: center;
     justify-content: center;
     min-width: 0;
@@ -226,6 +227,17 @@
 
   .c-bottom-bar__item:active {
     background: var(--bottom-bar-item-bg-press);
+  }
+
+  /* Its text and icon read on a press colour a theme fills solid (hc);
+     elsewhere they keep their own. */
+  .c-bottom-bar__item:not(.c-bottom-bar__item--active):active {
+    color: var(--bottom-bar-item-fg-press, var(--bottom-bar-item-fg));
+  }
+
+  .c-bottom-bar__item:not(.c-bottom-bar__item--active):active
+    .c-bottom-bar__icon {
+    color: var(--bottom-bar-item-fg-press, var(--bottom-bar-icon-fg));
   }
 
   .c-bottom-bar__item:focus-visible {
@@ -256,19 +268,19 @@
   /* On the icon's corner, so the row does not move when it comes and goes. */
   .c-bottom-bar__count {
     position: absolute;
-    top: 5px;
-    left: calc(50% + 4px);
+    top: var(--bottom-bar-count-top);
+    left: calc(50% + var(--space-1));
     box-sizing: border-box;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
+    min-width: var(--bottom-bar-count-size);
+    height: var(--bottom-bar-count-size);
+    padding: 0 var(--space-1);
     font-family: var(--font-mono);
     font-size: var(--fs-tiny);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    line-height: 16px;
+    line-height: var(--bottom-bar-count-size);
     text-align: center;
-    border-radius: 8px;
+    border-radius: calc(var(--bottom-bar-count-size) / 2);
   }
 
   .c-bottom-bar__count--primary {
@@ -281,19 +293,10 @@
     background: var(--bottom-bar-count-warning-bg);
   }
 
-  .c-bottom-bar__sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   @media (forced-colors: active) {
     .c-bottom-bar__item--active {
-      outline: 2px solid CanvasText;
-      outline-offset: -2px;
+      outline: var(--bw-base) solid CanvasText;
+      outline-offset: calc(-1 * var(--bw-base));
     }
   }
 </style>

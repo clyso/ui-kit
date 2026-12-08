@@ -1,13 +1,14 @@
 <script setup lang="ts">
   import { computed, resolveComponent, warn } from 'vue';
-  import type { FunctionalComponent } from 'vue';
+  import type { FunctionalComponent, HTMLAttributes } from 'vue';
   import { useLayout } from '../../composables/useLayout';
   import { useViewport } from '../../composables/useViewport';
   import type { BreadcrumbItem } from '../../types/breadcrumbs';
   import CIcon from '../CIcon/CIcon.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<nav>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * The trail, from the top down, each step a `RouterLink` to its page
      * (`to`: a path or a named route). The last step is the current page: it
@@ -195,7 +196,7 @@
 
   .c-breadcrumbs__crumb {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--crumbs-icon-gap);
     align-items: center;
     min-width: 0;
     color: var(--crumbs-fg);
@@ -232,9 +233,9 @@
   /* The thing the page is about. The negative margin keeps the line at the
      crumbs' height, so the page does not move when the pill appears. */
   .c-breadcrumbs__crumb--pill {
-    height: 22px;
-    margin: -2px 0;
-    padding: 0 10px 0 8px;
+    height: var(--crumbs-pill-h);
+    margin: calc((var(--crumbs-line) - var(--crumbs-pill-h)) / 2) 0;
+    padding: var(--crumbs-pill-pad);
     font-size: var(--d-text-sm);
     color: var(--crumbs-pill-fg);
     background: var(--crumbs-pill-bg);
@@ -248,12 +249,12 @@
   }
 
   .c-breadcrumbs__icon {
-    --icon-size: 13px;
+    --icon-size: var(--crumbs-icon);
   }
 
   .c-breadcrumbs--mobile .c-breadcrumbs__list {
     flex-wrap: wrap;
-    row-gap: 6px;
+    row-gap: var(--crumbs-row-gap);
   }
 
   /* Sized by their content, or they would all fit on one line. */

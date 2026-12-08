@@ -107,6 +107,44 @@ describe('CBottomBar', () => {
     expect(item(there, 'Fleet').attributes('aria-current')).toBe('page');
   });
 
+  it('lights nothing before the router has made its first navigation', async () => {
+    // Mounted as most apps are, without waiting for `router.isReady()`:
+    // until the router goes to the history's address, it is on `/`.
+    const history = createMemoryHistory();
+
+    history.replace('/support');
+
+    const router = createRouter({
+      history,
+      routes: [
+        { path: '/', component: Empty },
+        { path: '/support', component: Empty },
+      ],
+    });
+    const wrapper = mount(CBottomBar, {
+      props: {
+        items: [
+          {
+            key: 'fleet',
+            label: 'Fleet',
+            icon: 'fleet',
+            to: '/',
+            match: 'exact',
+          },
+          { key: 'support', label: 'Support', icon: 'headset', to: '/support' },
+        ],
+      },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.find('[aria-current]').exists()).toBe(false);
+
+    await flushPromises();
+
+    expect(item(wrapper, 'Fleet').attributes('aria-current')).toBeUndefined();
+    expect(item(wrapper, 'Support').attributes('aria-current')).toBe('page');
+  });
+
   it('lets the app decide what is lit', async () => {
     const wrapper = mount(CBottomBar, {
       props: { items },

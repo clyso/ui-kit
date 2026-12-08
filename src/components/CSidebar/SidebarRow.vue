@@ -214,7 +214,7 @@
 
   .c-sidebar-row__count {
     flex: none;
-    min-width: 18px;
+    min-width: var(--sidebar-count-min-w);
     font-size: var(--d-text-sm);
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
@@ -224,20 +224,22 @@
 
   /* Same box as a plain count, so the numbers line up down the menu. */
   .c-sidebar-row__count--chip {
-    padding: 1px 6px;
+    padding: var(--sidebar-chip-pad);
     color: var(--sidebar-chip-fg);
     background: var(--sidebar-chip-bg);
-    border-radius: 9px;
+    border-radius: var(--sidebar-chip-radius);
     box-shadow: var(--sidebar-chip-ring);
   }
 
   /* On the icon's corner, so nothing moves when it comes and goes. */
   .c-sidebar-row__dot {
     position: absolute;
-    top: calc(50% - var(--sidebar-icon) / 2 - 2px);
-    left: calc(var(--sidebar-item-pad) + var(--sidebar-icon) - 5px);
-    width: 7px;
-    height: 7px;
+    top: calc(50% - var(--sidebar-icon) / 2 - var(--sidebar-dot-raise));
+    left: calc(
+      var(--sidebar-item-pad) + var(--sidebar-icon) - var(--sidebar-dot-overlap)
+    );
+    width: var(--sidebar-dot-size);
+    height: var(--sidebar-dot-size);
     pointer-events: none;
     background: var(--sidebar-rail-dot-bg);
     border-radius: 50%;
@@ -269,7 +271,7 @@
     color: var(--sidebar-item-fg-hover);
     background: var(--sidebar-item-bg-hover);
     outline: var(--sidebar-item-outline-hover, none);
-    outline-offset: -2px;
+    outline-offset: calc(-1 * var(--bw-base));
   }
 
   .c-sidebar-row:not(.c-sidebar-row--disabled):hover .c-sidebar-row__icon {
@@ -321,13 +323,13 @@
     }
 
     .c-sidebar-row:focus-visible {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
     }
 
     .c-sidebar-row--active {
-      outline: 2px solid CanvasText;
-      outline-offset: -2px;
+      outline: var(--bw-base) solid CanvasText;
+      outline-offset: calc(-1 * var(--bw-base));
     }
   }
 </style>

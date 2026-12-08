@@ -72,6 +72,25 @@ describe('CTabs', () => {
     expect(tabs(w)[3]?.findComponent({ name: 'CBadge' }).exists()).toBe(true);
   });
 
+  it('shows no coloured count at zero, neither a badge nor a grey 0', () => {
+    wrapper = mount(CTabs, {
+      props: {
+        modelValue: 'all',
+        items: [
+          { key: 'all', label: 'All', count: 0 },
+          { key: 'alerts', label: 'Alerts', count: 0, countColor: 'warning' },
+        ],
+      },
+    });
+
+    expect(tabs(wrapper)[0]?.find('.c-tabs__count').text()).toBe('0');
+    expect(tabs(wrapper)[1]?.text()).not.toContain('0');
+    expect(tabs(wrapper)[1]?.findComponent({ name: 'CBadge' }).exists()).toBe(
+      false,
+    );
+    expect(tabs(wrapper)[1]?.find('.c-tabs__count').exists()).toBe(false);
+  });
+
   it('opens on a click, but not a disabled tab', async () => {
     const w = mountTabs();
 
@@ -105,6 +124,56 @@ describe('CTabs', () => {
 
     await press('End');
     expect(value(w)).toBe('alerts');
+  });
+
+  it('with manual activation, moves the focus only, and opens on Enter or Space', async () => {
+    const changes: unknown[] = [];
+
+    wrapper = mount(CTabs, {
+      attachTo: document.body,
+      props: {
+        items: TABS,
+        modelValue: 'servers',
+        activationMode: 'manual',
+        'onUpdate:modelValue': (modelValue: string | number) => {
+          changes.push(modelValue);
+          void wrapper?.setProps({ modelValue });
+        },
+      },
+    });
+
+    const w = wrapper;
+    const focused = () => document.activeElement as HTMLElement;
+    // A key goes to the focused tab, as in a browser.
+    const press = async (key: string) => {
+      focused().dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true }),
+      );
+      await nextTick();
+    };
+
+    (tabs(w)[0]!.element as HTMLElement).focus();
+
+    await press('ArrowRight');
+    expect(focused().textContent).toContain('Drives');
+    await press('ArrowRight');
+    expect(focused().textContent).toContain('Alerts');
+    await press('Home');
+    expect(focused().textContent).toContain('Servers');
+    await press('End');
+    expect(focused().textContent).toContain('Alerts');
+    expect(changes).toEqual([]);
+    // The open tab keeps the Tab stop: Tab leaves the row, and comes back
+    // to the open tab.
+    expect(tabs(w)[0]?.attributes('tabindex')).toBe('0');
+    expect(tabs(w)[3]?.attributes('tabindex')).toBe('-1');
+
+    // Enter and Space press the focused button, which opens its tab.
+    focused().click();
+    await nextTick();
+    expect(changes).toEqual(['alerts']);
+    expect(tabs(w)[3]?.attributes('aria-selected')).toBe('true');
+    expect(tabs(w)[3]?.attributes('tabindex')).toBe('0');
   });
 
   it('draws the open tab’s content in a panel labelled by it', async () => {

@@ -1,10 +1,12 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CPopover from '../CPopover/CPopover.vue';
   import CSelect from '../CSelect/CSelect.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<nav>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** How many rows there are in all, across the pages. */
     total: number;
 
@@ -400,29 +402,29 @@
 
   .c-pagination__bar {
     display: flex;
-    gap: 6px;
+    gap: var(--pagination-gap);
     align-items: center;
     justify-content: flex-end;
   }
 
   .c-pagination__pages {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1);
     align-items: center;
   }
 
   .c-pagination__page {
-    --icon-size: 13px;
+    --icon-size: var(--pagination-icon);
     --icon-stroke: 2;
 
     display: grid;
     place-items: center;
     box-sizing: border-box;
-    min-width: 28px;
-    height: 28px;
+    min-width: var(--pagination-item-size);
+    height: var(--pagination-item-size);
     /* As Ant's: two digits fit the 28 px, so up to page 99 the buttons keep
        their width while the numbers change. */
-    padding: 0 5px;
+    padding: 0 var(--pagination-item-px);
     margin: 0;
     font: inherit;
     font-size: var(--d-text-base);
@@ -484,8 +486,8 @@
   .c-pagination__hidden-page {
     box-sizing: border-box;
     width: 100%;
-    min-width: 56px;
-    height: 28px;
+    min-width: var(--pagination-hidden-min-w);
+    height: var(--pagination-item-size);
     padding: 0 var(--space-3);
     font: inherit;
     font-size: var(--d-text-base);
@@ -510,7 +512,7 @@
   }
 
   .c-pagination__size {
-    width: 128px;
+    width: var(--pagination-size-w);
   }
 
   .c-pagination__of {
@@ -552,13 +554,24 @@
   }
 
   /* Forced colours drop the fill: the current page in the system's
-     highlight. */
+     highlight. Adjusted by hand: the system would put a Canvas plate
+     behind the number, which hides it on the highlight; and so the focus,
+     a transparent outline the system no longer draws, is a frame in the
+     highlight's text colour, inset so the highlight shows round it. */
   @media (forced-colors: active) {
     .c-pagination__page[aria-current='page'],
     .c-pagination__page[aria-current='page']:hover:not(:disabled) {
       color: HighlightText;
       background: Highlight;
       border-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .c-pagination__page[aria-current='page']:focus-visible {
+      outline: var(--focus-ring-width) solid HighlightText;
+      outline-offset: calc(
+        -1 * (var(--focus-ring-width) + var(--focus-ring-offset))
+      );
     }
   }
 </style>
