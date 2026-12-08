@@ -1,0 +1,41 @@
+/* The dialog a CModal, a CDrawer and a CCommandPalette are drawn in: the
+   whole window, transparent, their panel inside it, so a click on the
+   dialog itself is a click outside. Each sets its padding, its colour,
+   where its panel sits and how it moves. */
+.c-modal,
+.c-drawer,
+.c-command-palette {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  /* Clipped, not hidden: opening focuses a control while the panel is
+     still moving in, and the browser would scroll a hidden box to show it,
+     cancelling the motion. A clipped box cannot be scrolled. */
+  overflow: clip;
+  background: transparent;
+  border: none;
+}
+
+.c-modal[open],
+.c-drawer[open],
+.c-command-palette[open] {
+  display: flex;
+}
+
+/* The page stays in view but out of focus. */
+.c-modal::backdrop,
+.c-drawer::backdrop,
+.c-command-palette::backdrop {
+  backdrop-filter: blur(var(--modal-blur));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .c-modal::backdrop,
+  .c-drawer::backdrop,
+  .c-command-palette::backdrop {
+    backdrop-filter: none;
+  }
+}

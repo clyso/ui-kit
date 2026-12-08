@@ -1,19 +1,24 @@
 <script setup lang="ts">
-  import { nextTick, onBeforeUnmount, ref, useId, useSlots, watch } from 'vue';
-  import {
-    provideOverlayLayer,
-    useOverlayTarget,
-  } from '../../composables/useOverlayLayer';
-  import { resetFormState } from '../../composables/useFormState';
-  import { useScrollLock } from '../../composables/useScrollLock';
-  import { dialogFocusDelegate, showModalOnTop } from '../../helpers/overlay';
+  import { useAttrs, useSlots } from 'vue';
+  import type { DialogHTMLAttributes } from 'vue';
+  import { useModalDialog } from '../../composables/useModalDialog';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CText from '../CText/CText.vue';
   import CTitle from '../CTitle/CTitle.vue';
 
-  interface Props {
+  // Attributes (an id, a test id, aria-*, a class) go to the `<dialog>`: it
+  // is drawn in the overlay layer, so there is no root for them to fall to.
+  defineOptions({ inheritAttrs: false });
+
+  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its
+  // `<dialog>`, the layer over the whole window that holds the panel, drawn
+  // while it is open.
+  interface Props extends /* @vue-ignore */ Omit<
+    DialogHTMLAttributes,
+    'title' | 'open'
+  > {
     /** What the user is asked, as a question or a command: "Pause replication?". */
     title?: string;
 
@@ -61,158 +66,41 @@
   const show = defineModel<boolean>('show', { default: false });
 
   defineSlots<{
-    /** The message: a sentence or two, the values a form chose. Markup of its own. */
+    /** The message: a sentence or two, the values a form chose, or a `CForm` asking for one value. Markup of its own. */
     default?: () => unknown;
     /** The title with markup of its own. */
     title?: () => unknown;
-    /** The actions, at the end: the secondary one, then the main one last. */
+    /**
+     * The actions, at the end: the secondary one, then the main one last.
+     * They are outside a `CForm` in the body: its Submit is a
+     * `type="submit"` button with `form` set to the form's `id`.
+     */
     footer?: () => unknown;
   }>();
 
   const slots = useSlots();
+  const attrs = useAttrs();
 
   // Slots are not reactive: asked on every render.
   const has = (name: 'default' | 'title' | 'footer') =>
     hasContent(slots[name]?.());
 
-  const dialog = ref<HTMLDialogElement | null>(null);
-  // Drawn while open, and while it fades out after closing.
-  const rendered = ref(show.value);
-  const leaving = ref(false);
-  // The body's slot, drawn only while the dialog is open.
-  const bodyShown = ref(false);
-  const dialogId = useId();
-  const titleId = useId();
-
-  // The dialog is in the browser's top layer and the page under it is
-  // inert: lists and tooltips opened inside go into the dialog.
-  // Where it opens from: the body, or the element of a scoped theme or of
-  // the overlay around it, whose theme it takes.
-  const overlayTarget = useOverlayTarget();
-
-  provideOverlayLayer(dialogId);
-  // Drawn apart from the page: a form around it does not disable it.
-  resetFormState();
-  const descriptionId = useId();
-
-  let leaveTimer: ReturnType<typeof setTimeout> | undefined;
-
-  const scroll = useScrollLock();
-
-  async function open(): Promise<void> {
-    clearTimeout(leaveTimer);
-    leaving.value = false;
-
-    if (rendered.value && dialog.value?.open) {
-      return;
-    }
-
-    rendered.value = true;
-    await nextTick();
-    showModalOnTop(dialog.value);
-    scroll.lock();
-
-    // The body comes once the dialog is open: closed, the dialog is not laid
-    // out, and what measures itself on mount (a list's columns) would measure
-    // nothing and jump. `showModal()` chose the focus without it: chosen
-    // again with it, as the browser would have.
-    const focused = document.activeElement;
-
-    bodyShown.value = true;
-    await nextTick();
-
-    if (dialog.value?.open && document.activeElement === focused) {
-      dialogFocusDelegate(dialog.value)?.focus();
-    }
-  }
-
-  function finishClose(): void {
-    dialog.value?.close();
-    rendered.value = false;
-    bodyShown.value = false;
-    leaving.value = false;
-    scroll.unlock();
-  }
-
-  function close(): void {
-    if (!rendered.value || leaving.value) {
-      return;
-    }
-
-    const duration = parseFloat(
-      getComputedStyle(dialog.value as Element).getPropertyValue(
-        '--modal-leave-ms',
-      ),
-    );
-
-    leaving.value = true;
-    leaveTimer = setTimeout(finishClose, Number.isNaN(duration) ? 0 : duration);
-  }
-
-  watch(show, (isOpen) => (isOpen ? void open() : close()), {
-    immediate: true,
-  });
-
-  function dismiss(): void {
-    if (!props.persistent) {
-      show.value = false;
-    }
-  }
-
-  // Esc is the dialog's to handle: the browser would close it behind the
-  // model's back, and stops letting a page refuse a second Esc in a row.
-  function onKeydown(event: KeyboardEvent): void {
-    if (
-      event.key === 'Escape' &&
-      !event.defaultPrevented &&
-      !event.isComposing
-    ) {
-      event.preventDefault();
-      dismiss();
-    }
-  }
-
-  // Any other way the browser asks to close (a phone's back gesture).
-  function onCancel(event: Event): void {
-    event.preventDefault();
-    dismiss();
-  }
-
-  // Closed by the browser anyway: the model follows, or a persistent dialog
-  // comes straight back.
-  function onNativeClose(): void {
-    if (!show.value || leaving.value || !rendered.value) {
-      return;
-    }
-
-    if (props.persistent) {
-      showModalOnTop(dialog.value);
-    } else {
-      show.value = false;
-    }
-  }
-
-  // The dialog fills the window; a click that both starts and ends on it,
-  // not on the panel inside, is a click outside. A text selection dragged
-  // out of the panel ends on the dialog too, and must not close it.
-  let pressedOutside = false;
-
-  function onPointerdown(event: PointerEvent): void {
-    pressedOutside = event.target === dialog.value;
-  }
-
-  function onClick(event: MouseEvent): void {
-    if (event.target === dialog.value && pressedOutside) {
-      dismiss();
-    }
-
-    pressedOutside = false;
-  }
-
-  onBeforeUnmount(() => {
-    clearTimeout(leaveTimer);
-    // Closed before it goes, so the browser puts the focus back.
-    dialog.value?.close();
+  const {
+    dialog,
+    rendered,
+    leaving,
+    bodyShown,
+    dialogId,
+    titleId,
+    descriptionId,
+    overlayTarget,
+    dismiss,
+    events,
+  } = useModalDialog({
+    show,
+    persistent: () => props.persistent,
+    leaveVar: '--modal-leave-ms',
+    id: () => attrs.id as string | undefined,
   });
 </script>
 
@@ -230,11 +118,8 @@
       :role="danger ? 'alertdialog' : undefined"
       :aria-labelledby="title || has('title') ? titleId : undefined"
       :aria-describedby="description ? descriptionId : undefined"
-      @keydown="onKeydown"
-      @cancel="onCancel"
-      @close="onNativeClose"
-      @pointerdown="onPointerdown"
-      @click="onClick"
+      v-bind="$attrs"
+      v-on="events"
     >
       <div
         class="c-modal__panel"
@@ -310,6 +195,9 @@
   </Teleport>
 </template>
 
+<!-- The dialog the panel sits in, shared with CDrawer and CCommandPalette. -->
+<style src="./dialog.css"></style>
+
 <style scoped>
   /* The dialog is the whole window, the panel sits in its middle: a click
      on the dialog itself is a click outside. No dividers: spacing
@@ -317,31 +205,17 @@
   .c-modal {
     --modal-leave-ms: 120;
 
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: none;
     padding: var(--modal-edge) var(--space-4);
-    margin: 0;
-    /* Clipped, not hidden: the browser scrolls a hidden box to show what
-       opening focuses, which cancels the panel's rise. */
-    overflow: clip;
     color: var(--modal-fg);
-    background: transparent;
-    border: none;
   }
 
   .c-modal[open] {
-    display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  /* The page stays in view but out of focus. */
   .c-modal::backdrop {
     background: var(--modal-scrim);
-    backdrop-filter: blur(var(--modal-blur, 4px));
     animation: c-modal-fade var(--dur-base) var(--ease-precise);
   }
 
@@ -398,15 +272,15 @@
   }
 
   .c-modal__icon {
-    --icon-size: 18px;
+    --icon-size: var(--modal-icon);
     --icon-stroke: 1.5;
 
     display: grid;
     flex: none;
     place-items: center;
     box-sizing: border-box;
-    width: 32px;
-    height: 32px;
+    width: var(--modal-icon-box);
+    height: var(--modal-icon-box);
     color: var(--modal-icon-fg);
     background: var(--modal-icon-bg);
     border: var(--modal-icon-frame, none);
@@ -415,7 +289,7 @@
 
   .c-modal__close {
     flex: none;
-    margin: -4px -8px 0 0;
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
   }
 
   /* Only the body scrolls in a dialog taller than the window. */
@@ -425,7 +299,7 @@
 
     flex: 1 1 auto;
     min-height: 0;
-    padding: 20px var(--modal-pad) 0;
+    padding: var(--space-5) var(--modal-pad) 0;
     overflow-y: auto;
     font-size: var(--d-text-base);
     line-height: 1.55;
@@ -470,7 +344,7 @@
   @keyframes c-modal-in {
     from {
       opacity: 0;
-      transform: translateY(8px) scale(0.98);
+      transform: translateY(var(--modal-enter-y)) scale(0.98);
     }
   }
 
@@ -488,12 +362,6 @@
     .c-modal__panel,
     .c-modal::backdrop {
       animation: none;
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .c-modal::backdrop {
-      backdrop-filter: none;
     }
   }
 </style>

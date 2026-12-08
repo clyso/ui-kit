@@ -1,26 +1,30 @@
 <script setup lang="ts">
   import {
     computed,
-    nextTick,
     onBeforeUnmount,
     ref,
-    useId,
+    useAttrs,
     useSlots,
     watch,
   } from 'vue';
-  import {
-    provideOverlayLayer,
-    useOverlayTarget,
-  } from '../../composables/useOverlayLayer';
-  import { resetFormState } from '../../composables/useFormState';
-  import { useScrollLock } from '../../composables/useScrollLock';
-  import { dialogFocusDelegate, showModalOnTop } from '../../helpers/overlay';
+  import type { DialogHTMLAttributes } from 'vue';
+  import { useModalDialog } from '../../composables/useModalDialog';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
   import CText from '../CText/CText.vue';
   import CTitle from '../CTitle/CTitle.vue';
 
-  interface Props {
+  // Attributes (an id, a test id, aria-*, a class) go to the `<dialog>`: it
+  // is drawn in the overlay layer, so there is no root for them to fall to.
+  defineOptions({ inheritAttrs: false });
+
+  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its
+  // `<dialog>`, the layer over the whole window that holds the panel, drawn
+  // while it is open.
+  interface Props extends /* @vue-ignore */ Omit<
+    DialogHTMLAttributes,
+    'title' | 'open'
+  > {
     /** The resource it shows: "ceph-prod-1". */
     title?: string;
 
@@ -77,7 +81,9 @@
     tabs?: () => unknown;
     /**
      * The actions at the foot, each as wide as the drawer, one under the
-     * other: the main one first. A read-only drawer has none.
+     * other: the main one first. A read-only drawer has none. They are
+     * outside a `CForm` in the body: its Submit is a `type="submit"` button
+     * with `form` set to the form's `id`.
      */
     footer?: () => unknown;
     /** Under the actions: what the main one will do ("Restarts every manager once"). */
@@ -85,137 +91,32 @@
   }>();
 
   const slots = useSlots();
+  const attrs = useAttrs();
 
   // Slots are not reactive: asked on every render.
   const has = (
     name: 'default' | 'title' | 'description' | 'tabs' | 'footer' | 'note',
   ) => hasContent(slots[name]?.());
 
-  const dialog = ref<HTMLDialogElement | null>(null);
-  const rendered = ref(show.value);
-  const leaving = ref(false);
-  // The body's slot, drawn only while the dialog is open.
-  const bodyShown = ref(false);
-  const dialogId = useId();
-  const titleId = useId();
-  const descriptionId = useId();
-
-  // In the browser's top layer, with the page inert: lists and tooltips
-  // opened inside go into the drawer.
-  // Where it opens from: the body, or the element of a scoped theme or of
-  // the overlay around it, whose theme it takes.
-  const overlayTarget = useOverlayTarget();
-
-  provideOverlayLayer(dialogId);
-  // Drawn apart from the page: a form around it does not disable it.
-  resetFormState();
-
-  const scroll = useScrollLock();
-  let leaveTimer: ReturnType<typeof setTimeout> | undefined;
-
-  async function open(): Promise<void> {
-    clearTimeout(leaveTimer);
-    leaving.value = false;
-
-    if (rendered.value && dialog.value?.open) {
-      return;
-    }
-
-    rendered.value = true;
-    await nextTick();
-    showModalOnTop(dialog.value);
-    scroll.lock();
-
-    // The body comes once the dialog is open: closed, the dialog is not laid
-    // out, and what measures itself on mount (a list's columns) would measure
-    // nothing and jump. `showModal()` chose the focus without it: chosen
-    // again with it, as the browser would have.
-    const focused = document.activeElement;
-
-    bodyShown.value = true;
-    await nextTick();
-
-    if (dialog.value?.open && document.activeElement === focused) {
-      (dialogFocusDelegate(dialog.value) ?? dialog.value).focus();
-    }
-  }
-
-  function finishClose(): void {
-    dialog.value?.close();
-    rendered.value = false;
-    bodyShown.value = false;
-    leaving.value = false;
-    scroll.unlock();
-  }
-
-  function close(): void {
-    if (!rendered.value || leaving.value) {
-      return;
-    }
-
-    const duration = parseFloat(
-      getComputedStyle(dialog.value as Element).getPropertyValue(
-        '--drawer-leave-ms',
-      ),
-    );
-
-    leaving.value = true;
-    leaveTimer = setTimeout(finishClose, Number.isNaN(duration) ? 0 : duration);
-  }
-
-  watch(show, (isOpen) => (isOpen ? void open() : close()), {
-    immediate: true,
+  const {
+    dialog,
+    rendered,
+    leaving,
+    bodyShown,
+    dialogId,
+    titleId,
+    descriptionId,
+    overlayTarget,
+    dismiss,
+    events,
+  } = useModalDialog({
+    show,
+    persistent: () => props.persistent,
+    leaveVar: '--drawer-leave-ms',
+    // The dialog has `tabindex="-1"`: with nothing else, it takes the focus.
+    focusSelf: true,
+    id: () => attrs.id as string | undefined,
   });
-
-  function dismiss(): void {
-    if (!props.persistent) {
-      show.value = false;
-    }
-  }
-
-  // Esc is the drawer's to handle, not the browser's: see CModal.
-  function onKeydown(event: KeyboardEvent): void {
-    if (
-      event.key === 'Escape' &&
-      !event.defaultPrevented &&
-      !event.isComposing
-    ) {
-      event.preventDefault();
-      dismiss();
-    }
-  }
-
-  function onCancel(event: Event): void {
-    event.preventDefault();
-    dismiss();
-  }
-
-  function onNativeClose(): void {
-    if (!show.value || leaving.value || !rendered.value) {
-      return;
-    }
-
-    if (props.persistent) {
-      showModalOnTop(dialog.value);
-    } else {
-      show.value = false;
-    }
-  }
-
-  // A click that starts and ends on the scrim, not in the panel, closes it.
-  let pressedOutside = false;
-
-  function onPointerdown(event: PointerEvent): void {
-    pressedOutside = event.target === dialog.value;
-  }
-
-  function onClick(event: MouseEvent): void {
-    if (event.target === dialog.value && pressedOutside) {
-      dismiss();
-    }
-
-    pressedOutside = false;
-  }
 
   // ── Width ──
 
@@ -302,11 +203,7 @@
     width.value = DEFAULT_WIDTH;
   }
 
-  onBeforeUnmount(() => {
-    clearTimeout(leaveTimer);
-    window.removeEventListener('resize', onResize);
-    dialog.value?.close();
-  });
+  onBeforeUnmount(() => window.removeEventListener('resize', onResize));
 </script>
 
 <template>
@@ -325,11 +222,8 @@
       :aria-describedby="
         description || has('description') ? descriptionId : undefined
       "
-      @keydown="onKeydown"
-      @cancel="onCancel"
-      @close="onNativeClose"
-      @pointerdown="onPointerdown"
-      @click="onClick"
+      v-bind="$attrs"
+      v-on="events"
     >
       <div
         class="c-drawer__panel"
@@ -427,6 +321,9 @@
   </Teleport>
 </template>
 
+<!-- The dialog the panel sits in, shared with CModal and CCommandPalette. -->
+<style src="../CModal/dialog.css"></style>
+
 <style scoped>
   /* The dialog is the whole window, the panel on its right edge at full
      height, over the top bar: a click on the dialog itself is outside.
@@ -434,30 +331,16 @@
   .c-drawer {
     --drawer-leave-ms: 200;
 
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: none;
     padding: 0;
-    margin: 0;
-    /* Not hidden: opening focuses the close button while the panel is
-       still off the edge, and the browser would scroll a hidden box to
-       show it, skipping the slide. A clipped box cannot be scrolled. */
-    overflow: clip;
     color: var(--drawer-fg);
-    background: transparent;
-    border: none;
   }
 
   .c-drawer[open] {
-    display: flex;
     justify-content: flex-end;
   }
 
   .c-drawer::backdrop {
     background: var(--drawer-scrim);
-    backdrop-filter: blur(var(--modal-blur, 4px));
     animation: c-drawer-fade 200ms cubic-bezier(0, 0, 0.2, 1);
   }
 
@@ -492,9 +375,9 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: -4px;
+    left: calc(-1 * var(--drawer-grip-w) / 2);
     z-index: 1;
-    width: 8px;
+    width: var(--drawer-grip-w);
     cursor: ew-resize;
     outline: none;
     touch-action: none;
@@ -504,8 +387,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 2.5px;
-    width: 3px;
+    left: calc((var(--drawer-grip-w) - var(--bw-accent)) / 2);
+    width: var(--bw-accent);
     content: '';
     background: transparent;
     transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -529,14 +412,14 @@
     flex: none;
     gap: var(--space-3);
     align-items: flex-start;
-    padding: 24px 24px 8px;
+    padding: var(--space-6) var(--space-6) var(--space-2);
   }
 
   .c-drawer__heading {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
     min-width: 0;
   }
 
@@ -567,12 +450,12 @@
 
   .c-drawer__close {
     flex: none;
-    margin: -4px -8px 0 0;
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
   }
 
   .c-drawer__tabs {
     flex: none;
-    padding: 0 24px;
+    padding: 0 var(--space-6);
   }
 
   /* Only the body scrolls; sections are 28 px apart. */
@@ -580,9 +463,9 @@
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 28px;
+    gap: var(--drawer-section-gap);
     min-height: 0;
-    padding: 16px 24px 24px;
+    padding: var(--space-4) var(--space-6) var(--space-6);
     overflow-y: auto;
     font-size: var(--d-text-base);
     line-height: 1.55;
@@ -600,7 +483,7 @@
     flex: none;
     flex-direction: column;
     gap: var(--space-2);
-    padding: 16px 24px;
+    padding: var(--space-4) var(--space-6);
     margin-top: auto;
     border-top: var(--bw-hair) solid var(--drawer-line);
   }
@@ -612,7 +495,7 @@
 
   .c-drawer__note {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--fs-xs);
     line-height: 1.5;
     color: var(--drawer-text-fg);
   }
@@ -637,12 +520,6 @@
     .c-drawer__panel,
     .c-drawer::backdrop {
       animation: none;
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .c-drawer::backdrop {
-      backdrop-filter: none;
     }
   }
 </style>

@@ -1,6 +1,9 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
-import { defineComponent, nextTick } from 'vue';
+import { defineComponent, h, nextTick } from 'vue';
+import { useOverlayTarget } from '../../../composables/useOverlayLayer';
+import CAlert from '../../CAlert/CAlert.vue';
+import CButton from '../../CButton/CButton.vue';
 import CTooltip from '../../CTooltip/CTooltip.vue';
 import CPopover from '../CPopover.vue';
 
@@ -32,6 +35,31 @@ async function settle() {
 }
 
 describe('CPopover', () => {
+  it('keeps the colour of an alert it is declared in from its panel’s buttons', async () => {
+    const wrapper = mount(CAlert, {
+      props: { color: 'error', title: 'Replication stopped' },
+      slots: {
+        actions: () =>
+          h(
+            CPopover,
+            {},
+            {
+              default: () => h('button', { class: 'trigger' }, 'Why?'),
+              content: () => h(CButton, { variant: 'ghost' }, () => 'Retry'),
+            },
+          ),
+      },
+      attachTo: document.body,
+    });
+
+    click(wrapper.get('.trigger').element, 1);
+    await settle();
+    const button = panel()?.querySelector('.c-button');
+
+    expect(button).not.toBeNull();
+    expect(button?.className).not.toMatch(/c-button--color-/);
+  });
+
   it('gives the trigger the ARIA and opens on a click', async () => {
     const wrapper = mountPopover();
     const trigger = wrapper.get('button');
@@ -115,6 +143,37 @@ describe('CPopover', () => {
 
     expect(wrapper.get('button').attributes('id')).toBe('display');
     expect(panel()?.getAttribute('aria-labelledby')).toBe('display');
+  });
+
+  it('takes the app’s id and name for its panel, the trigger and the layer inside following', async () => {
+    // What a select's list inside would be teleported to.
+    const Floating = defineComponent({
+      setup() {
+        const target = useOverlayTarget();
+
+        return () => h('p', { class: 'floating', 'data-to': target.value });
+      },
+    });
+    const wrapper = mount(CPopover, {
+      attrs: { id: 'display-panel', 'aria-labelledby': 'display-heading' },
+      slots: {
+        default: '<button>Display</button>',
+        content: () => h(Floating),
+      },
+      attachTo: document.body,
+    });
+
+    click(wrapper.get('button').element, 1);
+    await settle();
+
+    expect(panel()?.id).toBe('display-panel');
+    expect(wrapper.get('button').attributes('aria-controls')).toBe(
+      'display-panel',
+    );
+    expect(panel()?.getAttribute('aria-labelledby')).toBe('display-heading');
+    expect(
+      document.body.querySelector('.floating')?.getAttribute('data-to'),
+    ).toBe('#display-panel');
   });
 
   it('counts a click in a layer opened from the panel as inside', async () => {

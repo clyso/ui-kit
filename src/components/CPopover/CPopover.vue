@@ -5,11 +5,13 @@
     nextTick,
     onBeforeUnmount,
     ref,
+    useAttrs,
     useId,
     useSlots,
     watch,
     type VNode,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { FOCUSABLE, tabbables } from '../../helpers/focus';
   import { isOnToast } from '../../helpers/overlay';
@@ -24,7 +26,9 @@
   // app's own element in the default slot.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to the panel's `<div>`, drawn while
+  // it is open. The trigger is the default slot's own element.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
      * Open or closed, for an app that holds that state itself. Bind with
      * `v-model:show`; left out, the popover keeps it.
@@ -138,8 +142,14 @@
 
   const slots = useSlots();
   const overlayTarget = useOverlayTarget();
+  const attrs = useAttrs();
   const triggerId = useId();
-  const panelId = useId();
+  const ownPanelId = useId();
+  // The app's `id` on the panel, when it gives one, is the one the trigger
+  // and the parts inside point at.
+  const panelId = computed(
+    () => (attrs.id as string | undefined) || ownPanelId,
+  );
 
   // The app's own id on the trigger stays: a label, a link or a test may
   // point at it.
@@ -531,7 +541,7 @@
         'aria-haspopup': props.trigger === 'focus' ? undefined : 'dialog',
         'aria-expanded':
           props.trigger === 'focus' ? undefined : String(isOpen.value),
-        'aria-controls': isOpen.value ? panelId : undefined,
+        'aria-controls': isOpen.value ? panelId.value : undefined,
         onClick: onTriggerClick,
         onKeydown: onTriggerKeydown,
         onMouseenter: hoverOpen,
@@ -569,16 +579,20 @@
       :data-placement="placed"
       :style="
         widthStyle
-          ? { width: widthStyle, maxWidth: 'calc(100vw - 16px)' }
+          ? {
+              width: widthStyle,
+              maxWidth: 'calc(100vw - 2 * var(--dropdown-edge))',
+            }
           : undefined
       "
       role="dialog"
       :aria-labelledby="
-        ariaLabel
+        ($attrs['aria-labelledby'] as string | undefined) ??
+        (ariaLabel
           ? undefined
           : hasHeader()
             ? headerId
-            : triggerEl?.id || triggerIdOf()
+            : triggerEl?.id || triggerIdOf())
       "
       :aria-label="ariaLabel"
       tabindex="-1"
@@ -639,7 +653,10 @@
     /* Measured at its own width, not squeezed by the window's edge, so a
        side with no room is seen to have none and another is tried. */
     width: max-content;
-    max-width: min(var(--popover-max-w), calc(100vw - 16px));
+    max-width: min(
+      var(--popover-max-w),
+      calc(100vw - 2 * var(--dropdown-edge))
+    );
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
     line-height: 1.45;
@@ -654,13 +671,12 @@
   /* Until the first position is computed it would flash at the corner. */
   /* As wide as the trigger, however wide that is. */
   .c-popover--trigger-width {
-    max-width: calc(100vw - 16px);
+    max-width: calc(100vw - 2 * var(--dropdown-edge));
   }
 
   /* Until the first position is computed it would flash at the corner.
      Transparent, not hidden: the focus goes in at that moment, and
-     focus() skips a hidden element (under reduced motion every change of
-     visibility becomes a 0.01 ms transition). */
+     focus() skips a hidden element. */
   .c-popover:not([data-placed]) {
     opacity: 0;
   }
@@ -711,28 +727,36 @@
   }
 
   .c-popover[data-side='top'] > .c-popover__arrow {
-    box-shadow: 2px 2px 3px var(--popover-arrow-shadow);
+    box-shadow: var(--popover-arrow-shadow-offset)
+      var(--popover-arrow-shadow-offset) var(--popover-arrow-shadow-blur)
+      var(--popover-arrow-shadow);
     bottom: var(--popover-arrow-inset);
     border-top-color: transparent;
     border-left-color: transparent;
   }
 
   .c-popover[data-side='bottom'] > .c-popover__arrow {
-    box-shadow: -2px -2px 3px var(--popover-arrow-shadow);
+    box-shadow: calc(-1 * var(--popover-arrow-shadow-offset))
+      calc(-1 * var(--popover-arrow-shadow-offset))
+      var(--popover-arrow-shadow-blur) var(--popover-arrow-shadow);
     top: var(--popover-arrow-inset);
     border-right-color: transparent;
     border-bottom-color: transparent;
   }
 
   .c-popover[data-side='left'] > .c-popover__arrow {
-    box-shadow: 2px -2px 3px var(--popover-arrow-shadow);
+    box-shadow: var(--popover-arrow-shadow-offset)
+      calc(-1 * var(--popover-arrow-shadow-offset))
+      var(--popover-arrow-shadow-blur) var(--popover-arrow-shadow);
     right: var(--popover-arrow-inset);
     border-bottom-color: transparent;
     border-left-color: transparent;
   }
 
   .c-popover[data-side='right'] > .c-popover__arrow {
-    box-shadow: -2px 2px 3px var(--popover-arrow-shadow);
+    box-shadow: calc(-1 * var(--popover-arrow-shadow-offset))
+      var(--popover-arrow-shadow-offset) var(--popover-arrow-shadow-blur)
+      var(--popover-arrow-shadow);
     left: var(--popover-arrow-inset);
     border-top-color: transparent;
     border-right-color: transparent;

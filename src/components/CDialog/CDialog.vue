@@ -9,6 +9,7 @@
     useSlots,
     watch,
   } from 'vue';
+  import type { DialogHTMLAttributes } from 'vue';
   import { runConfirm } from '../../helpers/confirm';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
@@ -16,7 +17,12 @@
   import CInput from '../CInput/CInput.vue';
   import CModal from '../CModal/CModal.vue';
 
-  interface Props {
+  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the
+  // `<dialog>` of the `CModal` it is drawn in, while it is open.
+  interface Props extends /* @vue-ignore */ Omit<
+    DialogHTMLAttributes,
+    'title' | 'open' | 'onCancel'
+  > {
     /** The question, or what the user is told: "Pause replication?". */
     title: string;
 

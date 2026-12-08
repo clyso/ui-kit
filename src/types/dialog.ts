@@ -8,7 +8,7 @@ export interface DialogAlertOptions {
   /**
    * The consequence, in a sentence or two. A string is the dialog's
    * description (read out with the title); a render function puts markup
-   * in its body.
+   * in its body, drawn with the app's router, components and plugins.
    */
   description?: string | (() => VNodeChild);
 

@@ -1,11 +1,24 @@
 <script setup lang="ts">
-  import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+  import {
+    computed,
+    nextTick,
+    onActivated,
+    onBeforeUnmount,
+    onDeactivated,
+    ref,
+    useAttrs,
+    useId,
+    watch,
+  } from 'vue';
+  import type { DialogHTMLAttributes } from 'vue';
   import CKbd from '../CKbd/CKbd.vue';
   import { isPageHeld, showModalOnTop } from '../../helpers/overlay';
   import {
     provideOverlayLayer,
     useOverlayTarget,
   } from '../../composables/useOverlayLayer';
+  import { useDialogDismiss } from '../../composables/useModalDialog';
+  import { usePageKeydown } from '../../composables/usePageKeydown';
   import { useScrollLock } from '../../composables/useScrollLock';
   import type {
     SelectEntry,
@@ -15,7 +28,17 @@
   import { useBound } from '../../helpers/model';
   import SearchList from './SearchList.vue';
 
-  interface Props {
+  // Attributes (an id, a test id, aria-*, a class) go to the `<dialog>`: it
+  // is drawn in the overlay layer, so there is no root for them to fall to.
+  defineOptions({ inheritAttrs: false });
+
+  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its
+  // `<dialog>`, the layer over the whole window that holds the panel, drawn
+  // while it is open.
+  interface Props extends /* @vue-ignore */ Omit<
+    DialogHTMLAttributes,
+    'placeholder' | 'open' | 'onSelect'
+  > {
     /** What can be found: a select's options, groups and all ("Recent", "All clusters"). */
     options: SelectEntry[];
 
@@ -100,7 +123,11 @@
   }>();
 
   const dialog = ref<HTMLDialogElement | null>(null);
-  const dialogId = useId();
+  const attrs = useAttrs();
+  const ownId = useId();
+  // The app's `id`, when it gives one: the floating parts inside find their
+  // layer by it.
+  const dialogId = computed(() => (attrs.id as string | undefined) || ownId);
 
   // Where it opens: the body, or a scoped config provider's layer, so it
   // takes that provider's theme as a modal does.
@@ -109,15 +136,32 @@
   provideOverlayLayer(dialogId);
   const scroll = useScrollLock();
 
+  // On a page kept by `<KeepAlive>` and left: an open palette leaves the
+  // top layer with its page, so the next one is not held under it, and
+  // opens again when the page is back.
+  let away = false;
+  let openOnReturn = false;
+
+  function openDialog(): void {
+    if (away) {
+      openOnReturn = true;
+
+      return;
+    }
+
+    showModalOnTop(dialog.value);
+    scroll.lock();
+  }
+
   watch(
     show,
     async (isOpen) => {
       if (isOpen) {
         search.value = '';
         await nextTick();
-        showModalOnTop(dialog.value);
-        scroll.lock();
+        openDialog();
       } else {
+        openOnReturn = false;
         dialog.value?.close();
         scroll.unlock();
       }
@@ -125,49 +169,38 @@
     { immediate: true },
   );
 
+  onDeactivated(() => {
+    away = true;
+
+    if (dialog.value?.open) {
+      openOnReturn = true;
+      dialog.value.close();
+      scroll.unlock();
+    }
+  });
+
+  onActivated(() => {
+    away = false;
+
+    if (openOnReturn) {
+      openOnReturn = false;
+      openDialog();
+    }
+  });
+
   function onSelect(value: SelectValue, option: SelectOption): void {
     show.value = false;
     emit('select', value, option);
   }
 
-  // Esc is the palette's to handle, so the browser never closes the dialog
-  // behind the model's back.
-  function onDialogKeydown(event: KeyboardEvent): void {
-    if (
-      event.key === 'Escape' &&
-      !event.defaultPrevented &&
-      !event.isComposing
-    ) {
-      event.preventDefault();
-      show.value = false;
-    }
-  }
-
-  function onCancel(event: Event): void {
-    event.preventDefault();
-    show.value = false;
-  }
-
-  function onNativeClose(): void {
-    if (show.value) {
-      show.value = false;
-    }
-  }
-
-  // Only a click that starts and ends outside the panel closes it.
-  let pressedOutside = false;
-
-  function onPointerdown(event: PointerEvent): void {
-    pressedOutside = event.target === dialog.value;
-  }
-
-  function onClick(event: MouseEvent): void {
-    if (event.target === dialog.value && pressedOutside) {
-      show.value = false;
-    }
-
-    pressedOutside = false;
-  }
+  // Esc, a click outside and the browser's own ways to close it close the
+  // palette as they close a modal.
+  const { events } = useDialogDismiss({
+    dialog,
+    show,
+    // Closed by its page leaving, it is still open by its model.
+    isOpen: () => show.value && !away,
+  });
 
   function onKeydown(event: KeyboardEvent): void {
     if (
@@ -186,11 +219,8 @@
     }
   }
 
-  onMounted(() => window.addEventListener('keydown', onKeydown));
-  onBeforeUnmount(() => {
-    window.removeEventListener('keydown', onKeydown);
-    dialog.value?.close();
-  });
+  usePageKeydown(onKeydown);
+  onBeforeUnmount(() => dialog.value?.close());
 </script>
 
 <template>
@@ -204,11 +234,8 @@
       ref="dialog"
       class="c-command-palette"
       :aria-label="placeholder"
-      @keydown="onDialogKeydown"
-      @cancel="onCancel"
-      @close="onNativeClose"
-      @pointerdown="onPointerdown"
-      @click="onClick"
+      v-bind="$attrs"
+      v-on="events"
     >
       <div class="c-command-palette__panel">
         <!-- The list ticks a row only when the palette's value is bound:
@@ -274,34 +301,24 @@
   </Teleport>
 </template>
 
+<!-- The dialog the panel sits in, shared with CModal and CDrawer. -->
+<style src="../CModal/dialog.css"></style>
+
 <style scoped>
   /* Held high rather than centred: the list grows down from where the eye
      already is. */
   .c-command-palette {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: none;
     padding: var(--palette-top) var(--space-4) var(--space-4);
-    margin: 0;
-    /* Clipped, not hidden: the browser scrolls a hidden box to show what
-       opening focuses, which cancels the panel's rise. */
-    overflow: clip;
     color: var(--palette-fg);
-    background: transparent;
-    border: none;
   }
 
   .c-command-palette[open] {
-    display: flex;
     align-items: flex-start;
     justify-content: center;
   }
 
   .c-command-palette::backdrop {
-    background: var(--modal-scrim, rgba(7, 11, 24, 0.24));
-    backdrop-filter: blur(var(--modal-blur, 4px));
+    background: var(--modal-scrim);
   }
 
   .c-command-palette__panel {
@@ -332,7 +349,7 @@
   .c-command-palette__foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 20px;
+    gap: var(--palette-foot-gap);
     /* As tall as a row of the list: the keys sit in it with room. */
     box-sizing: border-box;
     align-items: center;
@@ -348,7 +365,7 @@
      text here). */
   .c-command-palette__foot > span {
     display: inline-flex;
-    gap: 4px;
+    gap: var(--space-1);
     align-items: center;
   }
 
@@ -362,19 +379,13 @@
   @keyframes c-palette-in {
     from {
       opacity: 0;
-      transform: translateY(-6px) scale(0.98);
+      transform: translateY(var(--palette-enter-y)) scale(0.98);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .c-command-palette__panel {
       animation: none;
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .c-command-palette::backdrop {
-      backdrop-filter: none;
     }
   }
 </style>

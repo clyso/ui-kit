@@ -1,6 +1,7 @@
 import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, onMounted } from 'vue';
+import { useOverlayTarget } from '../../../composables/useOverlayLayer';
 import CDrawer from '../CDrawer.vue';
 
 enableAutoUnmount(afterEach);
@@ -62,6 +63,45 @@ describe('CDrawer', () => {
     ).toContain('Frankfurt');
     expect(element?.textContent).toContain('Cluster');
     expect(element?.textContent).toContain('Reef 18.2.7');
+  });
+
+  it('gives its attributes to the dialog, whose id the lists inside follow', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const onKeydown = vi.fn();
+    // What a select's list inside would be teleported to.
+    const Floating = defineComponent({
+      setup() {
+        const target = useOverlayTarget();
+
+        return () => h('p', { class: 'floating', 'data-to': target.value });
+      },
+    });
+
+    await opened(
+      {
+        id: 'frankfurt',
+        class: 'wide',
+        'data-test': 'frankfurt',
+        'aria-label': 'Frankfurt',
+        onKeydown,
+      },
+      { default: () => h(Floating) },
+    );
+    const element = dialog();
+
+    expect(element?.id).toBe('frankfurt');
+    expect(element?.className).toBe('c-drawer wide');
+    expect(element?.dataset.test).toBe('frankfurt');
+    expect(element?.getAttribute('aria-label')).toBe('Frankfurt');
+    expect(element?.getAttribute('tabindex')).toBe('-1');
+    expect(
+      document.body.querySelector('.floating')?.getAttribute('data-to'),
+    ).toBe('#frankfurt');
+    element?.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+    expect(onKeydown).toHaveBeenCalledOnce();
+    // Vue's warning that a Teleport root drops them.
+    expect(warn.mock.calls.join(' ')).not.toContain('Extraneous');
+    warn.mockRestore();
   });
 
   it('draws its body only once the dialog is open, so it can measure itself', async () => {

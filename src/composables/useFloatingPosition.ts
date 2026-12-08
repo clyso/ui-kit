@@ -47,8 +47,21 @@ export interface FloatingOptions {
   arrow?: Ref<HTMLElement | null>;
 }
 
-// Room kept between the floating element and the window's edge.
-const EDGE = 8;
+/**
+ * Room kept between the floating element and the window's edge: the
+ * `--dropdown-edge` token, which the panels' CSS also takes off their widest
+ * size, read from the element as it opens. No token, no room.
+ */
+function edgeOf(element: HTMLElement): number {
+  const edge = parseFloat(
+    getComputedStyle(element).getPropertyValue('--dropdown-edge'),
+  );
+
+  return Number.isFinite(edge) ? edge : 0;
+}
+
+// The arrow keeps this far from the floating element's corners.
+const ARROW_PADDING = 8;
 
 const OPPOSITE = {
   top: 'bottom',
@@ -65,7 +78,10 @@ type Side = keyof typeof OPPOSITE;
  * opposite side in the same order.
  */
 /** The edge margin flip checks: full across the side, none along it. */
-function alongPadding(placement: Placement): {
+function alongPadding(
+  placement: Placement,
+  edge: number,
+): {
   top: number;
   right: number;
   bottom: number;
@@ -74,8 +90,8 @@ function alongPadding(placement: Placement): {
   const side = placement.split('-')[0];
 
   return side === 'top' || side === 'bottom'
-    ? { top: EDGE, bottom: EDGE, left: 0, right: 0 }
-    : { top: 0, bottom: 0, left: EDGE, right: EDGE };
+    ? { top: edge, bottom: edge, left: 0, right: 0 }
+    : { top: 0, bottom: 0, left: edge, right: edge };
 }
 
 export function fallbacks(placement: Placement): Placement[] {
@@ -169,6 +185,8 @@ export function useFloatingPosition(
   const arrowOffset = ref<{ x?: number; y?: number }>({});
   let stop: (() => void) | undefined;
   let widthSet = false;
+  // Read once per opening: a theme or density changed while closed counts.
+  let edge: number | undefined;
 
   async function update(): Promise<void> {
     const reference = anchor.value;
@@ -177,6 +195,8 @@ export function useFloatingPosition(
     if (!reference || !element) {
       return;
     }
+
+    const room = (edge ??= edgeOf(element));
 
     const result = await computePosition(reference, element, {
       strategy: 'fixed',
@@ -194,15 +214,15 @@ export function useFloatingPosition(
                 // Along the side the window's edge counts with no margin: a
                 // trigger 4 px from the edge keeps its side and lines up
                 // with it, and shift takes the last few pixels.
-                padding: alongPadding(options.placement()),
+                padding: alongPadding(options.placement(), room),
                 ...(options.realign?.()
                   ? { fallbackPlacements: fallbacks(options.placement()) }
                   : {}),
               }),
             ]),
-        shift({ padding: EDGE }),
+        shift({ padding: room }),
         size({
-          padding: EDGE,
+          padding: room,
           apply({ availableHeight, rects }) {
             const cap = options.maxHeight?.();
 
@@ -228,7 +248,12 @@ export function useFloatingPosition(
           },
         }),
         ...(options.arrow?.value
-          ? [arrowMiddleware({ element: options.arrow.value, padding: EDGE })]
+          ? [
+              arrowMiddleware({
+                element: options.arrow.value,
+                padding: ARROW_PADDING,
+              }),
+            ]
           : []),
         ...(options.hideDetached
           ? [hide({ strategy: 'referenceHidden' })]
@@ -268,6 +293,7 @@ export function useFloatingPosition(
 
   function start(): void {
     stop?.();
+    edge = undefined;
 
     if (!anchor.value || !floating.value) {
       return;
