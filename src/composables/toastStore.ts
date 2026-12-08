@@ -1,5 +1,5 @@
-import { shallowReactive } from 'vue';
-import type { ToastColor, ToastOptions } from '../types/toast';
+import { shallowReactive, shallowRef } from 'vue';
+import type { ToastColor, ToastOptions, ToastPlacement } from '../types/toast';
 
 export interface ToastEntry extends ToastOptions {
   id: number;
@@ -38,6 +38,15 @@ export function toastLifetime(toast: {
 
 /** The toasts on screen, newest first. One list for the whole page. */
 export const toasts = shallowReactive<ToastEntry[]>([]);
+
+/**
+ * The modal dialog the stack has moved into, while one is open: the stack
+ * keeps clear of its head.
+ */
+export const toastDialog = shallowRef<HTMLDialogElement | null>(null);
+
+/** Where the stack stands: set by `configureToasts({ placement })`. */
+export const toastPlacement = shallowRef<ToastPlacement>('top-right');
 
 export function removeToast(id: number): void {
   const index = toasts.findIndex((toast) => toast.id === id);

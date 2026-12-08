@@ -7,6 +7,7 @@
     watch,
     type VNodeChild,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { keepFocusPast } from '../../helpers/focus';
   import { modalLayer } from '../../helpers/overlay';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
@@ -19,7 +20,11 @@
   import CText from '../CText/CText.vue';
   import { toastLifetime } from '../../composables/toastStore';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    HTMLAttributes,
+    'color' | 'title'
+  > {
     /** What happened to the action. */
     color?: ToastColor;
 
@@ -276,15 +281,15 @@
     position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: 0 12px;
+    gap: 0 var(--space-3);
     align-items: flex-start;
     box-sizing: border-box;
     width: 100%;
-    max-width: 400px;
+    max-width: var(--toast-w);
     /* A message, not a row: its room does not follow the density, and one
        line still makes a toast, not a strip. */
-    min-height: 56px;
-    padding: 14px 8px 14px 14px;
+    min-height: var(--toast-min-h);
+    padding: var(--toast-pad);
     overflow: hidden;
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
@@ -297,14 +302,14 @@
   }
 
   .c-toast__icon {
-    --icon-size: 18px;
+    --icon-size: var(--toast-icon);
     --icon-stroke: 1.5;
 
     flex: none;
-    width: 18px;
-    height: 18px;
-    margin-top: 1px;
-    font-size: 18px;
+    width: var(--toast-icon);
+    height: var(--toast-icon);
+    margin-top: var(--toast-icon-nudge);
+    font-size: var(--toast-icon);
     color: var(--_tone);
   }
 
@@ -337,7 +342,7 @@
   .c-toast__body .c-toast__title {
     --text-fg: var(--toast-title-fg);
 
-    margin-bottom: 2px;
+    margin-bottom: var(--toast-title-gap);
   }
 
   .c-toast__description {
@@ -355,16 +360,16 @@
   .c-toast__actions {
     display: flex;
     flex-basis: 100%;
-    gap: 8px;
+    gap: var(--space-2);
     justify-content: flex-end;
     /* The last button ends where the × icon does, not its button. */
-    margin-top: 10px;
+    margin-top: var(--toast-actions-margin);
     margin-right: var(--toast-close-inset);
   }
 
   .c-toast__close {
     flex: none;
-    margin-top: -4px;
+    margin-top: calc(-1 * var(--space-1));
   }
 
   /* A title alone sits in the middle of the toast, its icon and × beside it. */
