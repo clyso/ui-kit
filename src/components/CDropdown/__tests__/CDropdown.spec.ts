@@ -97,6 +97,26 @@ describe('CDropdown', () => {
     expect(menu()?.parentElement).toBe(document.body);
   });
 
+  it('takes the app’s id and name for its menu, the trigger and its groups following', async () => {
+    wrapper = mount(CDropdown, {
+      attachTo: document.body,
+      props: { options },
+      attrs: { id: 'row-actions', 'aria-labelledby': 'actions-heading' },
+      slots: { default: () => h(CButton, null, () => 'Actions') },
+    });
+    await clickTrigger();
+
+    expect(menu()?.id).toBe('row-actions');
+    expect(trigger().getAttribute('aria-controls')).toBe('row-actions');
+    expect(menu()?.getAttribute('aria-labelledby')).toBe('actions-heading');
+    expect(
+      menu()?.querySelector('[role="group"]')?.getAttribute('aria-labelledby'),
+    ).toBe('row-actions-export');
+    expect(
+      document.getElementById('row-actions-export')?.textContent,
+    ).toContain('Export');
+  });
+
   it('gives items, groups and dividers their roles', async () => {
     mountDropdown();
     await clickTrigger();
@@ -311,6 +331,32 @@ describe('CDropdown', () => {
 
     await clickTrigger();
     expect(dropdown.emitted('update:show')?.at(-1)).toEqual([true]);
+  });
+
+  it('opened by the app from the keys starts on the first item, as a context menu', async () => {
+    // A row's control, focused from the keyboard (a text field always
+    // shows its focus): the menu key opens the menu through `show`.
+    const field = document.createElement('input');
+
+    document.body.append(field);
+    field.focus();
+
+    const dropdown = mountDropdown({ show: false });
+
+    await dropdown.setProps({ show: true });
+    await settle();
+
+    expect(document.activeElement).toBe(rows()[0]);
+
+    // Opened with nothing focused from the keys (a right click): the menu
+    // holds the focus, no item lit.
+    await dropdown.setProps({ show: false });
+    await settle();
+    (document.activeElement as HTMLElement | null)?.blur();
+    await dropdown.setProps({ show: true });
+    await settle();
+
+    expect(document.activeElement).toBe(menu());
   });
 
   it('follows a link item through the router', async () => {

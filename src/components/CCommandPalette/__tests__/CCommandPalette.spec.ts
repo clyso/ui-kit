@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { h, nextTick } from 'vue';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue';
 import type { SelectEntry } from '../../../types/select';
 import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 import CCommandPalette from '../CCommandPalette.vue';
@@ -85,6 +85,94 @@ describe('CCommandPalette', () => {
     expect(wrapper.emitted('update:show')).toEqual([[false]]);
   });
 
+  it('answers no key while its page, kept by KeepAlive, is away', async () => {
+    const page = ref<'kept' | 'other'>('kept');
+    const show = ref(false);
+    const KeptPage = defineComponent({
+      name: 'KeptPage',
+      setup: () => () =>
+        h(CCommandPalette, {
+          options: CLUSTERS,
+          show: show.value,
+          'onUpdate:show': (value: boolean) => (show.value = value),
+        }),
+    });
+    const OtherPage = defineComponent({
+      name: 'OtherPage',
+      render: () => h('p'),
+    });
+    const ctrlK = () =>
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }),
+      );
+
+    mount(
+      defineComponent({
+        setup: () => () =>
+          h(KeepAlive, null, [
+            page.value === 'kept' ? h(KeptPage) : h(OtherPage),
+          ]),
+      }),
+      { attachTo: document.body },
+    );
+    await settle();
+
+    page.value = 'other';
+    await settle();
+    ctrlK();
+    await settle();
+
+    expect(show.value).toBe(false);
+
+    page.value = 'kept';
+    await settle();
+    ctrlK();
+    await settle();
+
+    expect(show.value).toBe(true);
+  });
+
+  it('leaves with its page, kept by KeepAlive, and is open again when it is back', async () => {
+    const page = ref<'kept' | 'other'>('kept');
+    const KeptPage = defineComponent({
+      name: 'KeptPage',
+      setup: () => () =>
+        h(CCommandPalette, { options: CLUSTERS, show: true, hotkey: false }),
+    });
+    const OtherPage = defineComponent({
+      name: 'OtherPage',
+      render: () => h('p'),
+    });
+
+    mount(
+      defineComponent({
+        setup: () => () =>
+          h(KeepAlive, null, [
+            page.value === 'kept' ? h(KeptPage) : h(OtherPage),
+          ]),
+      }),
+      { attachTo: document.body },
+    );
+    await settle();
+
+    expect(dialog()?.hasAttribute('open')).toBe(true);
+
+    page.value = 'other';
+    await settle();
+    // The browser's `close` event, which follows a close.
+    dialog()?.dispatchEvent(new Event('close'));
+
+    // The next page is not held under a dialog it cannot see.
+    expect(document.querySelector('dialog[open]')).toBeNull();
+    expect(document.documentElement.style.overflow).toBe('');
+
+    page.value = 'kept';
+    await settle();
+
+    expect(dialog()?.hasAttribute('open')).toBe(true);
+    expect(document.documentElement.style.overflow).toBe('hidden');
+  });
+
   it('ignores the key when hotkey is off', async () => {
     const wrapper = mount(CCommandPalette, {
       props: { options: CLUSTERS, hotkey: false },
@@ -97,6 +185,34 @@ describe('CCommandPalette', () => {
     await settle();
 
     expect(wrapper.emitted('update:show')).toBeUndefined();
+  });
+
+  it('gives its attributes to the dialog', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    mount(CCommandPalette, {
+      props: {
+        options: CLUSTERS,
+        show: true,
+        hotkey: false,
+        id: 'go-to',
+        class: 'wide',
+        'data-test': 'go-to',
+        'aria-label': 'Go to',
+      },
+      attachTo: document.body,
+    });
+    await settle();
+    const element = dialog();
+
+    expect(element?.id).toBe('go-to');
+    expect(element?.className).toBe('c-command-palette wide');
+    expect(element?.dataset.test).toBe('go-to');
+    // The app's name in place of the search's placeholder.
+    expect(element?.getAttribute('aria-label')).toBe('Go to');
+    // Vue's warning that a Teleport root drops them.
+    expect(warn.mock.calls.join(' ')).not.toContain('Extraneous');
+    warn.mockRestore();
   });
 
   it('opens inside a scoped config provider, so it takes its theme', async () => {

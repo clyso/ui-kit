@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import CShortcutOverlay from '../CShortcutOverlay.vue';
 
@@ -42,6 +42,30 @@ afterEach(() => {
 });
 
 describe('CShortcutOverlay', () => {
+  it('gives its attributes to the dialog of its modal', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(CShortcutOverlay, {
+      props: {
+        groups: GROUPS,
+        show: true,
+        id: 'shortcuts',
+        'data-test': 'shortcuts',
+      },
+      attachTo: document.body,
+    });
+
+    await nextTick();
+    await nextTick();
+    const element = document.body.querySelector('dialog');
+
+    expect(element?.id).toBe('shortcuts');
+    expect(element?.dataset.test).toBe('shortcuts');
+    // Vue's warning that a Teleport root drops them.
+    expect(warn.mock.calls.join(' ')).not.toContain('Extraneous');
+    warn.mockRestore();
+    wrapper.unmount();
+  });
+
   it('opens on ? from the page', async () => {
     const wrapper = mount(CShortcutOverlay, {
       props: { groups: GROUPS },

@@ -5,11 +5,13 @@
     nextTick,
     onBeforeUnmount,
     ref,
+    useAttrs,
     useId,
     useSlots,
     watch,
     type VNode,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type { Key } from '../../types/key';
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
@@ -29,48 +31,52 @@
   // app's own element in the default slot.
   defineOptions({ inheritAttrs: false });
 
+  // Native attributes (`HTMLAttributes`) go to the menu's `<div>`, drawn while
+  // it is open. The trigger is the default slot's own element.
   const props = withDefaults(
-    defineProps<{
-      /** The commands: items, groups with a heading, dividers. */
-      options: DropdownOption<K>[];
+    defineProps<
+      /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> & {
+        /** The commands: items, groups with a heading, dividers. */
+        options: DropdownOption<K>[];
 
-      /**
-       * The chosen key, for a dropdown that picks one of several (a sort
-       * order, a preset): its items become radio items with a tick on the
-       * chosen one. Bind with `v-model`; `null` is nothing chosen.
-       * Leave it out for a dropdown of plain commands.
-       */
-      modelValue?: K | null;
+        /**
+         * The chosen key, for a dropdown that picks one of several (a sort
+         * order, a preset): its items become radio items with a tick on the
+         * chosen one. Bind with `v-model`; `null` is nothing chosen.
+         * Leave it out for a dropdown of plain commands.
+         */
+        modelValue?: K | null;
 
-      /**
-       * Open or closed, for an app that holds that state itself (in a store,
-       * or to keep the menu open while something else is open). Bind with
-       * `v-model:show`; left out, the dropdown keeps it.
-       */
-      show?: boolean;
+        /**
+         * Open or closed, for an app that holds that state itself (in a store,
+         * or to keep the menu open while something else is open). Bind with
+         * `v-model:show`; left out, the dropdown keeps it.
+         */
+        show?: boolean;
 
-      /**
-       * Under the trigger, against its left (`bottom-start`) or right
-       * (`bottom-end`) edge. It flips above, and shifts along, when there is
-       * no room.
-       */
-      placement?: DropdownPlacement;
+        /**
+         * Under the trigger, against its left (`bottom-start`) or right
+         * (`bottom-end`) edge. It flips above, and shifts along, when there is
+         * no room.
+         */
+        placement?: DropdownPlacement;
 
-      /**
-       * `'trigger'`: as wide as the trigger. A number of pixels or a CSS
-       * length: that width. Left out: at least 200 px, wider for long labels.
-       */
-      width?: 'trigger' | number | string;
+        /**
+         * `'trigger'`: as wide as the trigger. A number of pixels or a CSS
+         * length: that width. Left out: at least 200 px, wider for long labels.
+         */
+        width?: 'trigger' | number | string;
 
-      /** The tallest the menu gets before it scrolls, in pixels. */
-      maxHeight?: number;
+        /** The tallest the menu gets before it scrolls, in pixels. */
+        maxHeight?: number;
 
-      /**
-       * Accessible name of the menu. Left out, the trigger's own text or
-       * label names it.
-       */
-      ariaLabel?: string;
-    }>(),
+        /**
+         * Accessible name of the menu. Left out, the trigger's own text or
+         * label names it.
+         */
+        ariaLabel?: string;
+      }
+    >(),
     {
       modelValue: undefined,
       show: undefined,
@@ -101,8 +107,12 @@
 
   const slots = useSlots();
   const overlayTarget = useOverlayTarget();
+  const attrs = useAttrs();
   const triggerId = useId();
-  const menuId = useId();
+  const ownMenuId = useId();
+  // The app's `id` on the menu, when it gives one, is the one the trigger
+  // and the parts inside point at.
+  const menuId = computed(() => (attrs.id as string | undefined) || ownMenuId);
 
   // ── Open state: the app's when `show` is bound, the dropdown's otherwise ──
 
@@ -227,9 +237,11 @@
 
   // ── Opening and closing ──
 
-  let focusOnOpen: 'first' | 'last' | 'menu' = 'menu';
+  // Where opening puts the focus, set by the trigger's click and keys;
+  // left unset when the app opens it through `show` (below).
+  let focusOnOpen: 'first' | 'last' | 'menu' | undefined;
 
-  function open(focus: typeof focusOnOpen): void {
+  function open(focus: 'first' | 'last' | 'menu'): void {
     focusOnOpen = focus;
     setOpen(true);
   }
@@ -269,20 +281,26 @@
 
   watch(isOpen, async (opened) => {
     if (opened) {
+      // Opened by the app (a table row's context menu): from the keys,
+      // where the focus shows, it starts on the first item, as from its
+      // trigger; from a pointer, the menu holds the focus, no item lit.
+      const focus =
+        focusOnOpen ??
+        (document.activeElement?.matches(':focus-visible') ? 'first' : 'menu');
+
+      focusOnOpen = undefined;
       document.addEventListener('pointerdown', onDocumentPointer, true);
       await nextTick();
       await place();
       menu.value?.setAttribute('data-placed', '');
 
-      if (focusOnOpen === 'first') {
+      if (focus === 'first') {
         focusRow(0);
-      } else if (focusOnOpen === 'last') {
+      } else if (focus === 'last') {
         focusRow(-1);
       } else {
         menu.value?.focus({ preventScroll: true });
       }
-
-      focusOnOpen = 'menu';
     } else {
       document.removeEventListener('pointerdown', onDocumentPointer, true);
     }
@@ -484,7 +502,7 @@
         id: triggerIdOf(),
         'aria-haspopup': 'menu',
         'aria-expanded': String(isOpen.value),
-        'aria-controls': isOpen.value ? menuId : undefined,
+        'aria-controls': isOpen.value ? menuId.value : undefined,
         onClick: onTriggerClick,
         onKeydown: onTriggerKeydown,
         ref: setTrigger,
@@ -510,7 +528,10 @@
       :class="{ 'c-dropdown--trigger-width': width === 'trigger' }"
       :style="{ width: widthStyle }"
       role="menu"
-      :aria-labelledby="ariaLabel ? undefined : triggerIdOf()"
+      :aria-labelledby="
+        ($attrs['aria-labelledby'] as string | undefined) ??
+        (ariaLabel ? undefined : triggerIdOf())
+      "
       :aria-label="ariaLabel"
       tabindex="-1"
       @keydown="onMenuKeydown"
@@ -635,7 +656,7 @@
     flex-direction: column;
     box-sizing: border-box;
     min-width: var(--dropdown-min-width);
-    max-width: calc(100vw - 16px);
+    max-width: calc(100vw - 2 * var(--dropdown-edge));
     padding: var(--dropdown-pad);
     font-family: var(--font-sans);
     font-size: var(--d-text-base);
@@ -649,8 +670,7 @@
 
   /* Until the first position is computed it would flash at the corner.
      Transparent, not hidden: the focus goes in at that moment, and
-     focus() skips a hidden element (under reduced motion every change of
-     visibility becomes a 0.01 ms transition). */
+     focus() skips a hidden element. */
   .c-dropdown:not([data-placed]) {
     opacity: 0;
   }
@@ -702,7 +722,7 @@
   .c-dropdown__head {
     --text-eyebrow-fg: var(--dropdown-meta-fg);
 
-    padding: var(--space-2) var(--d-cell-px) 6px
+    padding: var(--space-2) var(--d-cell-px) var(--dropdown-head-gap)
       calc(var(--d-cell-px) + var(--bw-base));
   }
 

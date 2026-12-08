@@ -541,7 +541,7 @@
   }
 
   .c-search-list__search {
-    --icon-size: 16px;
+    --icon-size: var(--ico-md);
 
     display: flex;
     gap: var(--space-2);
@@ -696,8 +696,8 @@
     display: inline-grid;
     flex: none;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: var(--search-list-remove-size);
+    height: var(--search-list-remove-size);
     padding: 0;
     margin-left: auto;
     color: var(--search-list-meta-fg);
@@ -746,5 +746,25 @@
   /* The result brings its own room. */
   .c-search-list__empty {
     padding: 0;
+  }
+
+  /* Forced colours paint the lit row's ground over: the cursor is an
+     outline, as a select's, and the rule at the left is its row's only. */
+  @media (forced-colors: active) {
+    .c-search-list__option {
+      border-left-color: Canvas;
+    }
+
+    .c-search-list__option--active {
+      border-left-color: Highlight;
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+
+    /* An icon with a colour of its own keeps it, a theme's, which can
+       vanish on the system's ground: it takes the text's. */
+    .c-search-list__icon-lead {
+      color: CanvasText;
+    }
   }
 </style>

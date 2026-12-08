@@ -213,7 +213,7 @@
     color: var(--dropdown-item-fg-hover);
     background: var(--dropdown-item-bg-hover);
     outline: var(--dropdown-item-outline-hover, none);
-    outline-offset: -2px;
+    outline-offset: calc(-1 * var(--bw-base));
   }
 
   .c-dropdown-row:active {
@@ -277,7 +277,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--dropdown-item-line-gap);
     min-width: 0;
   }
 
@@ -292,8 +292,8 @@
 
   @media (forced-colors: active) {
     .c-dropdown-row:focus-visible {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
     }
   }
 </style>

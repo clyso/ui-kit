@@ -100,6 +100,30 @@ describe('CDialog', () => {
     expect(wrapper.emitted('update:show')?.[0]).toEqual([false]);
   });
 
+  it('gives its attributes to the dialog of its modal', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    mountDialog({
+      props: {
+        show: true,
+        title: 'Pause replication?',
+        id: 'pause',
+        class: 'wide',
+        'data-test': 'pause',
+      },
+      attachTo: document.body,
+    });
+    await settle();
+    const element = dialogElements()[0];
+
+    expect(element?.id).toBe('pause');
+    expect(element?.classList.contains('wide')).toBe(true);
+    expect(element?.dataset.test).toBe('pause');
+    // Vue's warning that a Teleport root drops them.
+    expect(warn.mock.calls.join(' ')).not.toContain('Extraneous');
+    warn.mockRestore();
+  });
+
   it('gives Cancel the focus in a danger dialog, announced as an alert', async () => {
     mountDialog({
       props: { show: true, title: 'Delete bucket?', danger: true },
@@ -505,8 +529,7 @@ describe('CDialog confirmName', () => {
     const wrapper = await opened();
     const input = () => dialogElements().at(-1)!.querySelector('input')!;
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(document.activeElement).toBe(input());
+    await vi.waitFor(() => expect(document.activeElement).toBe(input()));
 
     await type('archive');
     await wrapper.setProps({ show: false });
@@ -526,12 +549,12 @@ describe('CDialog confirmName', () => {
 
     try {
       await opened();
-      await new Promise((resolve) => setTimeout(resolve, 100));
 
       const input = dialogElements().at(-1)!.querySelector('input')!;
 
+      // A few frames, however busy the machine running the test.
+      await vi.waitFor(() => expect(scrolled).toContain(input));
       expect(document.activeElement).toBe(input);
-      expect(scrolled).toContain(input);
     } finally {
       Element.prototype.scrollIntoView = original;
     }

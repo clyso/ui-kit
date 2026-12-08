@@ -1,11 +1,7 @@
 <script setup lang="ts">
-  import {
-    computed,
-    onActivated,
-    onBeforeUnmount,
-    onDeactivated,
-    onMounted,
-  } from 'vue';
+  import { computed } from 'vue';
+  import type { DialogHTMLAttributes } from 'vue';
+  import { usePageKeydown } from '../../composables/usePageKeydown';
   import type { ShortcutGroup } from '../../types/shortcut';
   import CKbd from '../CKbd/CKbd.vue';
   import CModal from '../CModal/CModal.vue';
@@ -13,7 +9,12 @@
   import { isPageHeld } from '../../helpers/overlay';
   import { shortcutsInEnglish } from './labels';
 
-  interface Props {
+  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the
+  // `<dialog>` of the `CModal` it is drawn in, while it is open.
+  interface Props extends /* @vue-ignore */ Omit<
+    DialogHTMLAttributes,
+    'title' | 'open'
+  > {
     /**
      * The shortcuts, a column per group. Build them from the same table that
      * binds the keys (the routes, the page's actions), so the list cannot
@@ -99,18 +100,7 @@
     show.value = true;
   }
 
-  // A page kept by `<KeepAlive>` and left is deactivated, not unmounted:
-  // its overlay stops answering until the page is shown again.
-  const listen = () => window.addEventListener('keydown', onKeydown);
-  const stop = () => window.removeEventListener('keydown', onKeydown);
-
-  onMounted(listen);
-  onActivated(() => {
-    stop();
-    listen();
-  });
-  onDeactivated(stop);
-  onBeforeUnmount(stop);
+  usePageKeydown(onKeydown);
 </script>
 
 <template>
@@ -162,7 +152,7 @@
   /* Columns of groups with a rule between, as many as the width holds: a
      group is never split across two. */
   .c-shortcuts__groups {
-    column-width: 220px;
+    column-width: var(--shortcuts-col-w);
     column-gap: var(--space-8);
     column-rule: var(--shortcuts-rule);
   }
@@ -191,7 +181,7 @@
     gap: var(--space-3);
     align-items: center;
     justify-content: space-between;
-    padding: 6px 0;
+    padding: var(--shortcuts-row-py) 0;
   }
 
   .c-shortcuts__label {

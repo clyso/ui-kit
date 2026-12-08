@@ -1,6 +1,9 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, onMounted } from 'vue';
+import { useOverlayTarget } from '../../../composables/useOverlayLayer';
+import CAlert from '../../CAlert/CAlert.vue';
+import CButton from '../../CButton/CButton.vue';
 import CModal from '../CModal.vue';
 
 enableAutoUnmount(afterEach);
@@ -49,6 +52,48 @@ describe('CModal', () => {
       document.getElementById(element?.getAttribute('aria-describedby') ?? '')
         ?.textContent,
     ).toContain('Backup falls behind.');
+  });
+
+  it('gives its attributes to the dialog, whose id the lists inside follow', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const onClick = vi.fn();
+    // What a select's list inside would be teleported to.
+    const Floating = defineComponent({
+      setup() {
+        const target = useOverlayTarget();
+
+        return () => h('p', { class: 'floating', 'data-to': target.value });
+      },
+    });
+    const wrapper = await opened(
+      {
+        id: 'pause',
+        class: 'wide',
+        style: '--modal-pad: 0',
+        'data-test': 'pause',
+        'aria-label': 'Pause',
+        onClick,
+      },
+      { default: () => h(Floating) },
+    );
+    const element = dialog();
+
+    expect(element?.id).toBe('pause');
+    expect(element?.className).toBe('c-modal wide');
+    expect(element?.style.getPropertyValue('--modal-pad')).toBe('0');
+    expect(element?.dataset.test).toBe('pause');
+    expect(element?.getAttribute('aria-label')).toBe('Pause');
+    expect(
+      document.body.querySelector('.floating')?.getAttribute('data-to'),
+    ).toBe('#pause');
+    // A click outside still closes it, and the app hears the click.
+    element?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    element?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(wrapper.emitted('update:show')).toEqual([[false]]);
+    // Vue's warning that a Teleport root drops them.
+    expect(warn.mock.calls.join(' ')).not.toContain('Extraneous');
+    warn.mockRestore();
   });
 
   it('is not drawn while closed', () => {
@@ -198,5 +243,31 @@ describe('CModal', () => {
     dialog()?.dispatchEvent(new Event('close'));
 
     expect(wrapper.emitted('update:show')).toEqual([[false]]);
+  });
+
+  it('keeps the colour of an alert it is declared in from its buttons', async () => {
+    mount(CAlert, {
+      props: { color: 'error', title: 'Replication stopped' },
+      slots: {
+        actions: () =>
+          h(
+            CModal,
+            { show: true, title: 'Details' },
+            {
+              default: () => 'The gateway did not answer.',
+              footer: () => h(CButton, { variant: 'ghost' }, () => 'Retry'),
+            },
+          ),
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    const buttons = [...(dialog()?.querySelectorAll('.c-button') ?? [])];
+
+    expect(buttons).toHaveLength(2);
+    expect(
+      buttons.filter((button) => /c-button--color-/.test(button.className)),
+    ).toEqual([]);
   });
 });

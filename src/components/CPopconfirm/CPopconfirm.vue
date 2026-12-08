@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { getCurrentInstance, ref, useId, useSlots, type VNode } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { runConfirm } from '../../helpers/confirm';
   import { hasContent } from '../../helpers/slots';
   import CButton from '../CButton/CButton.vue';
@@ -9,7 +10,9 @@
   import type { PopoverPlacement } from '../../types/popover';
   import type { IconName } from '../../icons/registry';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to the panel's `<div>` (a
+  // `CPopover`'s), drawn while it is open.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
      * The question, naming the thing: "Delete osd-cluster-ca.crt?". It is
      * also the panel's accessible name.
