@@ -7,13 +7,18 @@
     ref,
     watch,
   } from 'vue';
+  import type { TextareaHTMLAttributes } from 'vue';
   import { joinIds, useFieldControl } from '../../composables/useField';
   import { useFormState } from '../../composables/useFormState';
 
   // Attributes go to the <textarea> itself: `maxlength`, `name`, `autofocus`.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`TextareaHTMLAttributes`) go to its `<textarea>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    TextareaHTMLAttributes,
+    'rows' | 'placeholder' | 'readonly' | 'disabled'
+  > {
     /** How many lines it shows empty. */
     rows?: number;
 
@@ -107,15 +112,20 @@
   }
 
   // As native `v-model` does, the value goes out once a word is composed
-  // (an IME), not with every keystroke that builds it.
-  let composing = false;
+  // (an IME), not with every keystroke that builds it. Meanwhile the field
+  // is drawn with the word as it stands, so drawing it again (any prop of
+  // the parent's changing) does not put the value before it back.
+  const composing = ref(false);
+  const composed = ref('');
 
   // A refused or changed value is put back: Vue does not touch a field
   // whose binding did not change.
   function onInput(event: Event): void {
     const element = event.target as HTMLTextAreaElement;
 
-    if (!composing) {
+    if (composing.value) {
+      composed.value = element.value;
+    } else {
       model.value = element.value;
       void nextTick(() => {
         const value = model.value ?? '';
@@ -130,12 +140,13 @@
     fit();
   }
 
-  function onCompositionStart(): void {
-    composing = true;
+  function onCompositionStart(event: CompositionEvent): void {
+    composed.value = (event.target as HTMLTextAreaElement).value;
+    composing.value = true;
   }
 
   function onCompositionEnd(event: CompositionEvent): void {
-    composing = false;
+    composing.value = false;
     onInput(event);
   }
 
@@ -189,7 +200,7 @@
       'c-textarea--grows': grows,
       'c-textarea--invalid': isInvalid,
     }"
-    :value="model"
+    :value="composing ? composed : model"
     :rows="rows"
     :placeholder="placeholder"
     :readonly="isReadonly"
@@ -291,7 +302,7 @@
 
   @media (forced-colors: active) {
     .c-textarea:focus {
-      outline: 2px solid Highlight;
+      outline: var(--focus-ring-width) solid Highlight;
     }
   }
 </style>

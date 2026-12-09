@@ -1,8 +1,21 @@
 import { mount } from '@vue/test-utils';
 import { h } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { SliderValue } from '../../../types/slider';
 import CField from '../../CField/CField.vue';
 import CSlider from '../CSlider.vue';
+
+type SliderProps<T extends SliderValue> = Parameters<typeof CSlider<T>>[0];
+
+/** What `change` hands a slider whose `v-model` is a `T`. */
+type Changed<T extends SliderValue> = Parameters<
+  NonNullable<SliderProps<T>['onChange']>
+>[0];
+
+/** What `update:modelValue` hands it. */
+type Moved<T extends SliderValue> = Parameters<
+  NonNullable<SliderProps<T>['onUpdate:modelValue']>
+>[0];
 
 function thumbs(wrapper: ReturnType<typeof mount>) {
   return wrapper.findAll('[role="slider"]');
@@ -213,6 +226,14 @@ describe('CSlider', () => {
         .find('[role="slider"]')
         .attributes('aria-valuenow'),
     ).toBe('100');
+  });
+
+  it('types change and update:modelValue as its model', () => {
+    // `yarn lint:types` checks these; at run time they do nothing.
+    expectTypeOf<Changed<number>>().toEqualTypeOf<number>();
+    expectTypeOf<Changed<[number, number]>>().toEqualTypeOf<[number, number]>();
+    expectTypeOf<Moved<number>>().toEqualTypeOf<number>();
+    expectTypeOf<Moved<[number, number]>>().toEqualTypeOf<[number, number]>();
   });
 
   it('tells change on a key when a parent holds the value', async () => {

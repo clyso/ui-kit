@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, type StyleValue } from 'vue';
-  import { controlAttrs } from '../../helpers/attrs';
+  import { controlAttrs, type InputAttributes } from '../../helpers/attrs';
   import { joinIds, useFieldControl } from '../../composables/useField';
   import type { IconName } from '../../icons/registry';
   import CIcon from '../CIcon/CIcon.vue';
@@ -12,7 +12,12 @@
   // and a style go to the box, which is what a layout places.
   defineOptions({ inheritAttrs: false });
 
-  interface Props {
+  // Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and
+  // `style` to the box around it.
+  interface Props extends /* @vue-ignore */ Omit<
+    InputAttributes,
+    'type' | 'size' | 'placeholder' | 'readonly' | 'disabled'
+  > {
     /**
      * `password` hides the value and adds a show/hide button. `search` draws
      * the magnifier, and tells a screen reader it is a search field and a
@@ -36,7 +41,10 @@
     /** An icon at the start. A search field has the magnifier already. */
     icon?: IconName;
 
-    /** A button that empties the field, shown while it has a value. */
+    /**
+     * A button that empties the field, shown while it has a value. Its
+     * place is kept while the field is empty, so the field keeps its width.
+     */
     clearable?: boolean;
 
     /**
@@ -132,7 +140,9 @@
   const isInvalid = computed(() => props.invalid || fieldInvalid.value);
   const isEditable = computed(() => !isDisabled.value && !isReadonly.value);
   // The spinner and the clear button share one place at the end, as the
-  // select's chevron and clear do: one control there at a time.
+  // select's chevron and clear do: one control there at a time. A
+  // clearable field keeps the button's place while it has nothing to
+  // clear, so it never changes width as a value comes and goes.
   const showsClear = computed(
     () =>
       props.clearable &&
@@ -159,14 +169,19 @@
   }
 
   // As native `v-model` does, the value goes out once a word is composed
-  // (an IME), not with every keystroke that builds it.
-  let composing = false;
+  // (an IME), not with every keystroke that builds it. Meanwhile the field
+  // is drawn with the word as it stands, so drawing it again (any prop of
+  // the parent's changing) does not put the value before it back.
+  const composing = ref(false);
+  const composed = ref('');
 
   // An app that refuses or changes the value (digits only) gets the field
   // put back to its model: Vue does not touch an input whose binding did
   // not change.
   function onInput(event: Event): void {
-    if (composing) {
+    if (composing.value) {
+      composed.value = (event.target as HTMLInputElement).value;
+
       return;
     }
 
@@ -182,12 +197,13 @@
     });
   }
 
-  function onCompositionStart(): void {
-    composing = true;
+  function onCompositionStart(event: CompositionEvent): void {
+    composed.value = (event.target as HTMLInputElement).value;
+    composing.value = true;
   }
 
   function onCompositionEnd(event: CompositionEvent): void {
-    composing = false;
+    composing.value = false;
     onInput(event);
   }
 
@@ -246,7 +262,7 @@
       ref="input"
       class="c-input__control"
       :type="nativeType"
-      :value="model"
+      :value="composing ? composed : model"
       :placeholder="placeholder"
       :disabled="isDisabled"
       :readonly="isReadonly"
@@ -276,10 +292,15 @@
       />
     </span>
 
+    <!-- Kept in place while there is nothing to clear, unseen and out of
+         reach, so the field does not widen when a value comes. -->
     <button
-      v-if="showsClear"
+      v-if="clearable && !loading"
       type="button"
       class="c-input__affix c-input__affix--end c-input__button"
+      :class="{ 'c-input__button--idle': !showsClear }"
+      :tabindex="showsClear ? undefined : -1"
+      :aria-hidden="!showsClear || undefined"
       :aria-label="clearLabel"
       @click="clear"
     >
@@ -436,7 +457,7 @@
   .c-input__affix {
     display: flex;
     flex: none;
-    gap: 4px;
+    gap: var(--space-1);
     align-items: center;
     align-self: stretch;
     justify-content: center;
@@ -506,9 +527,13 @@
     transform: none;
   }
 
+  .c-input__button--idle {
+    visibility: hidden;
+  }
+
   @media (forced-colors: active) {
     .c-input:focus-within {
-      outline: 2px solid Highlight;
+      outline: var(--focus-ring-width) solid Highlight;
     }
   }
 </style>

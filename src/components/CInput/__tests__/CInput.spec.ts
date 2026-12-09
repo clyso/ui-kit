@@ -58,20 +58,27 @@ describe('CInput', () => {
       props: {
         modelValue: '',
         clearable: true,
-        clearLabel: 'Leeren',
+        clearLabel: 'Empty the field',
         'onUpdate:modelValue': (v: string) =>
           wrapper.setProps({ modelValue: v }),
       },
       attachTo: document.body,
     });
 
-    expect(wrapper.find('button').exists()).toBe(false);
+    // Empty, the button keeps its place, hidden and out of the Tab order,
+    // so the field does not widen when a value comes.
+    expect(wrapper.find('button').classes()).toContain('c-input__button--idle');
+    expect(wrapper.find('button').attributes('aria-hidden')).toBe('true');
+    expect(wrapper.find('button').attributes('tabindex')).toBe('-1');
 
     await wrapper.setProps({ modelValue: 'osd' });
 
     const clear = wrapper.find('button');
 
-    expect(clear.attributes('aria-label')).toBe('Leeren');
+    expect(clear.classes()).not.toContain('c-input__button--idle');
+    expect(clear.attributes('aria-hidden')).toBeUndefined();
+    expect(clear.attributes('tabindex')).toBeUndefined();
+    expect(clear.attributes('aria-label')).toBe('Empty the field');
     expect(clear.attributes('type')).toBe('button');
 
     await clear.trigger('click');
@@ -88,7 +95,10 @@ describe('CInput', () => {
         props: { modelValue: 'x', clearable: true, ...props },
       });
 
-      expect(wrapper.find('button').exists()).toBe(false);
+      expect(wrapper.find('button').attributes('aria-hidden')).toBe('true');
+      expect(wrapper.find('button').classes()).toContain(
+        'c-input__button--idle',
+      );
     }
   });
 
@@ -204,7 +214,11 @@ describe('CInput', () => {
       props: { modelValue: null as unknown as string, clearable: true },
     });
 
-    expect(wrapper.find('button').exists()).toBe(false);
+    expect(wrapper.find('button').attributes('aria-hidden')).toBe('true');
+  });
+
+  it('keeps no place for a clear button it does not have', () => {
+    expect(mount(CInput).find('button').exists()).toBe(false);
   });
 
   it('keeps its own attributes outside a field', () => {
@@ -228,15 +242,33 @@ describe('CInput', () => {
     const input = wrapper.find('input');
 
     await input.trigger('compositionstart');
-    input.element.value = 'に';
+    input.element.value = 'po';
     await input.trigger('input');
 
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
 
-    input.element.value = '日本';
+    input.element.value = 'pool';
     await input.trigger('compositionend');
 
-    expect(wrapper.emitted('update:modelValue')).toEqual([['日本']]);
+    expect(wrapper.emitted('update:modelValue')).toEqual([['pool']]);
+  });
+
+  it('leaves a word being composed in the field when it is drawn again meanwhile', async () => {
+    const wrapper = mount(CInput, { props: { modelValue: 'ab' } });
+    const input = wrapper.find('input');
+
+    await input.trigger('compositionstart');
+    input.element.value = 'abc';
+    await input.trigger('input');
+    // Anything that draws the input again while the word is composed.
+    await wrapper.setProps({ placeholder: 'Pool' });
+
+    expect(input.element.value).toBe('abc');
+
+    input.element.value = 'abcd';
+    await input.trigger('compositionend');
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['abcd']]);
   });
 
   it('passes email, url and tel to the field, for a phone’s keyboard', () => {

@@ -1,90 +1,102 @@
-<script setup lang="ts">
-  import { computed, ref, useId } from 'vue';
+<script setup lang="ts" generic="T extends SliderValue">
+  import { computed, ref, useId, useModel } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import { useFormState } from '../../composables/useFormState';
+  import type { SliderValue } from '../../types/slider';
 
-  interface Props {
-    /** The smallest value, at the track's start. */
-    min?: number;
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  const props = withDefaults(
+    defineProps<
+      /* @vue-ignore */ Omit<HTMLAttributes, 'onChange'> & {
+        /** The smallest value, at the track's start. */
+        min?: number;
 
-    /** The largest value, at the track's end. */
-    max?: number;
+        /** The largest value, at the track's end. */
+        max?: number;
 
-    /**
-     * The values snap to it: an arrow key moves one step, Shift + arrow or
-     * Page Up / Page Down ten.
-     */
-    step?: number;
+        /**
+         * The values snap to it: an arrow key moves one step, Shift + arrow or
+         * Page Up / Page Down ten.
+         */
+        step?: number;
 
-    /**
-     * Two thumbs picking a band: `v-model` is `[from, to]`. The thumbs stop
-     * at each other and never swap.
-     */
-    range?: boolean;
+        /**
+         * Two thumbs picking a band: `v-model` is `[from, to]`. The thumbs stop
+         * at each other and never swap.
+         */
+        range?: boolean;
 
-    /**
-     * Labels under the track at these values, in place of the min and max:
-     * `{ 0: '0', 512: '512 MB', 1024: '1 GB' }`.
-     */
-    marks?: Record<number, string>;
+        /**
+         * Labels under the track at these values, in place of the min and max:
+         * `{ 0: '0', 512: '512 MB', 1024: '1 GB' }`.
+         */
+        marks?: Record<number, string>;
 
-    /** The min and max under the track. Off, the track stands alone. */
-    scale?: boolean;
+        /** The min and max under the track. Off, the track stands alone. */
+        scale?: boolean;
 
-    /** A tick at every step, for a slider of a few steps (up to 100). */
-    ticks?: boolean;
+        /** A tick at every step, for a slider of a few steps (up to 100). */
+        ticks?: boolean;
 
-    /**
-     * How a value reads: in the scale, the marks and to a screen reader
-     * (`(v) => v + ' GB'`).
-     */
-    format?: (value: number) => string;
+        /**
+         * How a value reads: in the scale, the marks and to a screen reader
+         * (`(v) => v + ' GB'`).
+         */
+        format?: (value: number) => string;
 
-    /**
-     * `md` is a 14 px thumb for a pointer; `touch` a 20 px thumb in a
-     * 44 px band. A coarse pointer gets `touch` on its own.
-     */
-    size?: 'md' | 'touch';
+        /**
+         * `md` is a 14 px thumb for a pointer; `touch` a 20 px thumb in a
+         * 44 px band. A coarse pointer gets `touch` on its own.
+         */
+        size?: 'md' | 'touch';
 
-    /** Dimmed and out of the tab order; it keeps its value. */
-    disabled?: boolean;
+        /** Dimmed and out of the tab order; it keeps its value. */
+        disabled?: boolean;
 
-    /** Shown at full strength and focusable, but its value cannot change. */
-    readonly?: boolean;
+        /** Shown at full strength and focusable, but its value cannot change. */
+        readonly?: boolean;
 
-    /**
-     * A red fill and `aria-invalid`, for a slider outside a `CField`.
-     * Inside one, the field's `error` does this.
-     */
-    invalid?: boolean;
+        /**
+         * A red fill and `aria-invalid`, for a slider outside a `CField`.
+         * Inside one, the field's `error` does this.
+         */
+        invalid?: boolean;
 
-    /** Accessible name for a slider with no field label. */
-    ariaLabel?: string;
+        /** Accessible name for a slider with no field label. */
+        ariaLabel?: string;
 
-    /** Accessible name of a range's first thumb, after the slider's name. */
-    startLabel?: string;
+        /** Accessible name of a range's first thumb, after the slider's name. */
+        startLabel?: string;
 
-    /** Accessible name of a range's second thumb, after the slider's name. */
-    endLabel?: string;
-  }
+        /** Accessible name of a range's second thumb, after the slider's name. */
+        endLabel?: string;
 
-  const props = withDefaults(defineProps<Props>(), {
-    min: 0,
-    max: 100,
-    step: 1,
-    range: false,
-    marks: undefined,
-    scale: true,
-    ticks: false,
-    format: undefined,
-    size: 'md',
-    disabled: false,
-    readonly: false,
-    invalid: false,
-    ariaLabel: undefined,
-    startLabel: 'minimum',
-    endLabel: 'maximum',
-  });
+        /**
+         * The value: a number, or `[from, to]` with `range`. It follows the
+         * thumb while it is dragged; `change` tells when the operator lets go.
+         */
+        modelValue?: T;
+      }
+    >(),
+    {
+      min: 0,
+      max: 100,
+      step: 1,
+      range: false,
+      marks: undefined,
+      scale: true,
+      ticks: false,
+      format: undefined,
+      size: 'md',
+      disabled: false,
+      readonly: false,
+      invalid: false,
+      ariaLabel: undefined,
+      startLabel: 'minimum',
+      endLabel: 'maximum',
+    },
+  );
 
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
@@ -92,19 +104,23 @@
     readonly: props.readonly,
   }));
 
-  /**
-   * The value: a number, or `[from, to]` with `range`. It follows the
-   * thumb while it is dragged; `change` tells when the operator lets go.
-   */
-  const model = defineModel<number | [number, number]>();
-
   const emit = defineEmits<{
+    /** `v-model`: the new value, on every move of a drag. */
+    'update:modelValue': [value: T];
     /**
      * The value once the operator is done: on release of the pointer, on a
      * key press. For saving, where `update:modelValue` fires on every move.
+     * Typed as `v-model` is: a number, or `[from, to]` with `range`.
      */
-    change: [value: number | [number, number]];
+    change: [value: T];
   }>();
+
+  // `v-model`, as `defineModel()` makes it, kept locally while unbound. The
+  // prop and the event are declared by hand so that the event is typed `T`:
+  // `defineModel()` types a model with no default `T | undefined`. The prop
+  // is read as `T`, as `withDefaults` types a prop typed by a parameter as
+  // a possible boolean.
+  const model = useModel(props as { modelValue?: T }, 'modelValue');
 
   defineSlots<{
     /**
@@ -239,7 +255,7 @@
       return;
     }
 
-    model.value = props.range ? [next[0]!, next[1]!] : next[0]!;
+    model.value = (props.range ? [next[0]!, next[1]!] : next[0]!) as T;
   }
 
   function current(): number | [number, number] {
@@ -380,7 +396,7 @@
     undecided = false;
 
     if (last !== null && JSON.stringify(last) !== JSON.stringify(pressed)) {
-      emit('change', last);
+      emit('change', last as T);
     }
   }
 
@@ -432,7 +448,7 @@
     const changed = setThumb(index, next);
 
     if (changed !== null) {
-      emit('change', changed);
+      emit('change', changed as T);
     }
   }
 
@@ -569,14 +585,17 @@
 </template>
 
 <style scoped>
+  /* A layer of its own: the thumbs rise over the rail, never over what is
+     outside the slider, such as a page's sticky bar. */
   .c-slider {
     --_thumb: var(--slider-thumb);
     --_band: var(--slider-thumb);
     --_fill: var(--slider-fill);
     --_thumb-bg: var(--slider-thumb-bg);
 
+    isolation: isolate;
     display: flex;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: center;
     min-width: 0;
   }
@@ -694,7 +713,8 @@
   }
 
   .c-slider--invalid .c-slider__thumb:hover {
-    box-shadow: var(--slider-invalid-thumb-ring), var(--slider-hover-ring);
+    box-shadow:
+      var(--slider-invalid-thumb-ring), var(--slider-invalid-hover-ring);
   }
 
   .c-slider--invalid .c-slider__thumb:focus-visible {
