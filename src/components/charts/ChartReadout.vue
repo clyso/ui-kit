@@ -100,11 +100,11 @@
     position: absolute;
     z-index: 2;
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
     box-sizing: border-box;
     width: max-content;
-    min-width: min(150px, 100%);
-    padding: 8px 12px;
+    min-width: min(var(--chart-readout-min-w), 100%);
+    padding: var(--space-2) var(--space-3);
     font-family: var(--font-sans);
     font-size: var(--d-text-sm);
     line-height: 1.4;
@@ -118,8 +118,8 @@
 
   .c-chart-readout__row {
     display: grid;
-    grid-template-columns: 14px minmax(0, 1fr) auto;
-    gap: 8px;
+    grid-template-columns: var(--chart-key-len) minmax(0, 1fr) auto;
+    gap: var(--space-2);
     align-items: center;
   }
 
@@ -146,11 +146,19 @@
     border-top-color: var(--chart-tip-3);
   }
 
+  .c-chart-readout .c-chart-key--s4 {
+    border-top-color: var(--chart-tip-4);
+  }
+
+  .c-chart-readout .c-chart-key--s5 {
+    border-top-color: var(--chart-tip-5);
+  }
+
   /* Forced colours keep a translucent ground: an opaque one, framed. */
   @media (forced-colors: active) {
     .c-chart-readout {
       background: Canvas;
-      border: 1px solid CanvasText;
+      border: var(--bw-hair) solid CanvasText;
     }
 
     .c-chart-readout .c-chart-key {
@@ -165,6 +173,16 @@
     .c-chart-readout .c-chart-key--s3 {
       border-top-style: dotted;
       border-top-color: LinkText;
+    }
+
+    .c-chart-readout .c-chart-key--s4 {
+      border-top-style: dashed;
+      border-top-color: CanvasText;
+    }
+
+    .c-chart-readout .c-chart-key--s5 {
+      border-top-style: solid;
+      border-top-color: Highlight;
     }
   }
 </style>

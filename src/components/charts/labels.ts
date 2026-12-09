@@ -17,4 +17,7 @@ export const CHART_LABELS: ChartLabels = {
   keysHint: 'Use the arrow keys to read the values.',
   lineRole: 'line chart',
   stackedRole: 'stacked bar',
+  resetZoom: 'Reset zoom',
+  zoomHint: 'Plus and minus zoom in and out, Escape shows the whole period.',
+  timeRange: (from, to) => `${from} to ${to}`,
 };

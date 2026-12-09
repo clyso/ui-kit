@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import CStackedBar from '../CStackedBar.vue';
 
 describe('CStackedBar', () => {
@@ -140,6 +141,78 @@ describe('CStackedBar, a third look', () => {
     expect(wrapper.find('.c-stacked-bar__readout').text()).toContain('a');
     await bar.trigger('keydown', { key: 'ArrowRight' });
     expect(wrapper.find('.c-stacked-bar__readout').text()).toContain('b');
+    wrapper.unmount();
+  });
+});
+
+describe('CStackedBar loading', () => {
+  const POOLS = [
+    { label: 'a', value: 3 },
+    { label: 'b', value: 1 },
+  ];
+
+  it('stands a skeleton bar and legend in for the first data', () => {
+    const wrapper = mount(CStackedBar, {
+      props: { title: 'Capacity by pool', data: [], loading: true },
+    });
+    const skeleton = wrapper.get('.c-stacked-bar > .c-skeleton');
+
+    expect(skeleton.attributes('aria-busy')).toBe('true');
+    expect(skeleton.get('.c-skeleton__sr').text()).toBe('Loading');
+    expect(wrapper.text()).toContain('Capacity by pool');
+    expect(wrapper.find('[role="application"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Nothing to break down yet');
+  });
+
+  it('keeps its parts through a refresh, busy under the veil', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const wrapper = mount(CStackedBar, { props: { data: POOLS } });
+
+      await wrapper.setProps({ loading: true });
+
+      const content = wrapper.get('.c-loading__content');
+
+      expect(wrapper.find('.c-skeleton').exists()).toBe(false);
+      expect(content.find('[role="application"]').exists()).toBe(true);
+      expect(content.findAll('.c-stacked-bar__key-item')).toHaveLength(2);
+      expect(content.attributes('aria-busy')).toBe('true');
+
+      vi.advanceTimersByTime(200);
+      await nextTick();
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
+      expect(content.attributes('inert')).toBeDefined();
+      expect(wrapper.get('[role="status"]').text()).toBe('Loading');
+
+      await wrapper.setProps({ loading: false });
+      vi.advanceTimersByTime(300);
+      await nextTick();
+      expect(content.attributes('aria-busy')).toBeUndefined();
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops the readout on a refresh, and keeps its voice outside the veil', async () => {
+    const wrapper = mount(CStackedBar, {
+      props: { data: POOLS },
+      attachTo: document.body,
+    });
+    const bar = wrapper.get('[role="application"]');
+
+    await bar.trigger('keydown', { key: 'ArrowRight' });
+    expect(wrapper.find('.c-stacked-bar__readout').exists()).toBe(true);
+    expect(wrapper.get('.c-stacked-bar__spoken').text()).toContain('a');
+
+    await wrapper.setProps({ loading: true });
+
+    expect(wrapper.find('.c-stacked-bar__readout').exists()).toBe(false);
+    expect(wrapper.get('.c-stacked-bar__spoken').text()).toBe('');
+    expect(
+      wrapper.get('.c-stacked-bar__spoken').element.closest('.c-loading'),
+    ).toBeNull();
     wrapper.unmount();
   });
 });

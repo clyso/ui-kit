@@ -1,25 +1,62 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref, useId, warn, watch } from 'vue';
+  import {
+    computed,
+    onBeforeUnmount,
+    ref,
+    toRaw,
+    toRef,
+    useId,
+    warn,
+    watch,
+  } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
   import type { ChartFormat, ChartLabels, LineSeries } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
   import ChartReadout from '../charts/ChartReadout.vue';
   import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
   import { CHART_LABELS } from '../charts/labels';
-  import { largest, niceRange, smallest, stepFormat } from '../charts/scale';
+  import { niceRange, stepFormat } from '../charts/scale';
+  import { useChartCursor } from '../charts/sync';
+  import {
+    BREAK,
+    lowerBound,
+    nearestIndex,
+    thin,
+    upperBound,
+  } from '../charts/thin';
+  import { readingTime, timeTicks } from '../charts/time';
   import { useWidth } from '../charts/useWidth';
+  import CButton from '../CButton/CButton.vue';
+  import CLoading from '../CLoading/CLoading.vue';
   import CResult from '../CResult/CResult.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    HTMLAttributes,
+    'title' | 'hidden'
+  > {
     /**
-     * One to three lines, in a fixed colour order. More: one chart each —
-     * past the third, series are not drawn and a dev warning says so.
+     * One to five lines, in a fixed colour order. More: fold the smallest
+     * into one "Other" series, or split them across charts — past the
+     * fifth, series are not drawn and a dev warning says so.
      */
     series: LineSeries[];
 
-    /** The x axis: one label per reading, as the reader knows the time ("14:00"). */
-    xLabels: string[];
+    /**
+     * The x axis: one label per reading, as the reader knows the time
+     * ("14:00"). Left out when `timestamps` gives the times.
+     */
+    xLabels?: string[];
+
+    /**
+     * A time axis in place of `xLabels`: one time per reading, in ms
+     * (`Date.getTime()`), oldest first. Readings are placed by their time,
+     * the ticks (seconds to years) are picked to fit and read in `locale`
+     * and the browser's time zone, and the plot zooms (`v-model:zoom`).
+     */
+    timestamps?: number[];
 
     /** The header: what, over what span, in what unit ("Throughput · 24 h · MiB/s"). */
     title?: string;
@@ -46,16 +83,25 @@
      */
     format?: ChartFormat;
 
-    /** The language of the numbers; left out, the browser's. */
+    /** The language of the numbers and the times; left out, the browser's. */
     locale?: string;
 
     /** The words the chart says, for translation. */
     labels?: Partial<ChartLabels>;
 
-    /** Waiting for data: a skeleton at the chart's height, the header in place. */
+    /**
+     * Waiting for data. With no readings yet: a skeleton at the chart's
+     * height, the header in place. With lines on screen (a refresh): they
+     * stay in place, dimmed and out of reach under a spinner (as
+     * `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps
+     * its height.
+     */
     loading?: boolean;
 
-    /** Shown in the chart's place when no series has a reading. */
+    /**
+     * Shown in the chart's place when no series has a reading (in the
+     * period zoomed into, on a time axis).
+     */
     emptyText?: string;
 
     /**
@@ -66,9 +112,18 @@
 
     /** Names the threshold beside its value at the line's end ("Quota"). */
     thresholdText?: string;
+
+    /**
+     * Charts given the same `group` share one cursor, as on a dashboard:
+     * pointing at 14:00 on one shows 14:00 on the others. Charts on a time
+     * axis meet at the nearest reading, charts on labels at the same label.
+     */
+    group?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
+    xLabels: () => [],
+    timestamps: undefined,
     title: undefined,
     summary: undefined,
     height: undefined,
@@ -80,6 +135,7 @@
     emptyText: 'No data for this range',
     threshold: undefined,
     thresholdText: undefined,
+    group: undefined,
   });
 
   /**
@@ -89,16 +145,33 @@
    */
   const hidden = defineModel<string[]>('hidden', { default: () => [] });
 
+  /**
+   * The period shown on a time axis, `[from, to]` in ms; `null`, every
+   * reading. Set by dragging across the plot with the mouse, by + and −
+   * on the keyboard, and back to `null` by Reset zoom or Esc; set it to
+   * open the chart on a period.
+   */
+  const zoom = defineModel<[number, number] | null>('zoom', { default: null });
+
+  // As many series as there are colours to tell them apart.
+  const MOST = 5;
+  // A drag shorter than this, in px, is a click, not a period.
+  const DRAG_MIN = 6;
+
   // A tag the browser does not take reads in its own language.
   const lang = computed(() => usableLocale(props.locale));
 
   // The chart's own box, there while loading too: the plot is drawn at
   // its width.
   const box = ref<HTMLElement | null>(null);
+  const plot = ref<HTMLElement | null>(null);
   const width = useWidth(box, 360);
   const readoutId = useId();
+  const clipId = useId();
+  // Who moved a group's cursor: unique even across apps, as `useId` is not.
+  const chartId = Symbol('CLineChart');
 
-  const shown = computed(() => props.series.slice(0, 3));
+  const shown = computed(() => props.series.slice(0, MOST));
   // The series drawn: each keeps its place, so its colour stays.
   const visible = computed(() =>
     shown.value
@@ -117,18 +190,118 @@
   watch(
     () => props.series.length,
     (given) => {
-      if (given > 3) {
-        warn(`CLineChart: shows at most 3 series; ${given} given.`);
+      if (given > MOST) {
+        warn(
+          `CLineChart: shows at most ${MOST} series; ${given} given. Fold the rest into "Other" or split them across charts.`,
+        );
       }
     },
     { immediate: true },
   );
-  const count = computed(() =>
-    Math.max(props.xLabels.length, ...shown.value.map((s) => s.data.length), 0),
-  );
+
   const finite = (value: number | null | undefined): value is number =>
     typeof value === 'number' && Number.isFinite(value);
-  const hasData = computed(() => shown.value.some((s) => s.data.some(finite)));
+
+  // The readings as plain arrays: long series are read in loops, which a
+  // reactive proxy slows many times over. Their lengths are followed, so a
+  // reading pushed in place redraws too.
+  const readings = computed(() =>
+    shown.value.map((s) => ({ data: toRaw(s.data), length: s.data.length })),
+  );
+  const timed = computed(() => props.timestamps !== undefined);
+  const times = computed<readonly number[]>(() =>
+    toRaw(props.timestamps ?? []),
+  );
+
+  watch(
+    times,
+    (list) => {
+      for (let i = 1; i < list.length; i++) {
+        if (!(list[i] >= list[i - 1])) {
+          warn('CLineChart: `timestamps` must be in ascending order.');
+          break;
+        }
+      }
+    },
+    { immediate: true },
+  );
+
+  // On a time axis, a reading without a time is not drawn. The length is
+  // read from the prop, so a time pushed in place redraws too.
+  const count = computed(() =>
+    props.timestamps
+      ? props.timestamps.length
+      : Math.max(
+          props.xLabels.length,
+          ...readings.value.map((s) => s.length),
+          0,
+        ),
+  );
+
+  // ── The period shown ──
+
+  const zoomed = computed(
+    () =>
+      timed.value &&
+      Array.isArray(zoom.value) &&
+      finite(zoom.value[0]) &&
+      finite(zoom.value[1]),
+  );
+  // What the x axis spans: the readings' times, an index on labels, or the
+  // period zoomed into.
+  const domain = computed<[number, number]>(() => {
+    const n = count.value;
+
+    if (zoomed.value) {
+      const [from, to] = zoom.value as [number, number];
+
+      return from <= to ? [from, to] : [to, from];
+    }
+
+    if (!n) {
+      return [0, 0];
+    }
+
+    return timed.value ? [times.value[0], times.value[n - 1]] : [0, n - 1];
+  });
+  // The readings inside it, `first` to `last`; none when `first > last`.
+  const inside = computed(() => {
+    const n = count.value;
+
+    if (!zoomed.value) {
+      return { first: 0, last: n - 1 };
+    }
+
+    return {
+      first: lowerBound(times.value, domain.value[0]),
+      last: Math.min(n, upperBound(times.value, domain.value[1])) - 1,
+    };
+  });
+  // Drawn: one reading past each edge of a zoomed period, so a line runs
+  // on out of it instead of stopping short of the edge; the plot clips it.
+  const drawnRange = computed(() => ({
+    from: Math.max(0, inside.value.first - (zoomed.value ? 1 : 0)),
+    to: Math.min(count.value - 1, inside.value.last + (zoomed.value ? 1 : 0)),
+  }));
+
+  const hasData = computed(() => {
+    const { first, last } = inside.value;
+
+    return readings.value.some(({ data }) => {
+      for (let i = first; i <= last && i < data.length; i++) {
+        if (finite(data[i])) {
+          return true;
+        }
+      }
+
+      return false;
+    });
+  });
+  // No readings yet: a skeleton stands in. What is on screen stays through
+  // a refresh, under CLoading's veil.
+  const waiting = computed(
+    () => props.loading && shown.value.every((s) => s.data.length === 0),
+  );
 
   // Never so low the plot has no room between its padding.
   const plotHeight = computed(() =>
@@ -136,15 +309,32 @@
   );
 
   // From 0, or below it for negative readings, to a round number over the
-  // highest (or `max`).
+  // highest (or `max`), over the readings in view.
   const ticks = computed(() => {
-    const values = visible.value.flatMap((s) => s.data);
+    const { first, last } = inside.value;
+    let lowest = Infinity;
+    let highest = -Infinity;
+
+    for (const s of visible.value) {
+      const data = readings.value[s.index].data;
+
+      for (let i = first; i <= last && i < data.length; i++) {
+        const value = data[i];
+
+        if (finite(value)) {
+          lowest = value < lowest ? value : lowest;
+          highest = value > highest ? value : highest;
+        }
+      }
+    }
+
     // The threshold stays in view, above or below the readings.
     const limit = props.threshold;
-    const highest = Math.max(largest(values), limit ?? -Infinity);
+
+    highest = Math.max(highest, limit ?? -Infinity);
 
     return niceRange(
-      Math.min(smallest(values), limit ?? Infinity),
+      Math.min(lowest, limit ?? Infinity),
       props.max !== undefined && props.max > highest ? props.max : highest,
     );
   });
@@ -219,52 +409,113 @@
     () => width.value - PAD.value.left - PAD.value.right,
   );
 
-  const x = (index: number) =>
-    PAD.value.left +
-    (count.value > 1
-      ? (index / (count.value - 1)) * plotWidth.value
-      : plotWidth.value / 2);
-  const y = (value: number) => {
-    const bottom = plotHeight.value - PAD.value.bottom;
-    const span = high.value - low.value || 1;
-    const clamped = Math.min(Math.max(value, low.value), high.value);
+  // Where a reading stands across, as one function per drawing: a long
+  // series calls it per reading.
+  const scaleX = computed(() => {
+    const [from, to] = domain.value;
+    const left = PAD.value.left;
+    const run = plotWidth.value;
+    const list = times.value;
+    const onTime = timed.value;
+    const unit = to > from ? run / (to - from) : 0;
 
-    return bottom - ((clamped - low.value) / span) * (bottom - PAD.value.top);
-  };
+    return (index: number) =>
+      unit
+        ? left + ((onTime ? list[index] : index) - from) * unit
+        : left + run / 2;
+  });
+  const scaleY = computed(() => {
+    const bottom = plotHeight.value - PAD.value.bottom;
+    const lowest = low.value;
+    const highest = high.value;
+    const span = highest - lowest || 1;
+    const top = PAD.value.top;
+
+    return (value: number) =>
+      bottom -
+      ((Math.min(Math.max(value, lowest), highest) - lowest) / span) *
+        (bottom - top);
+  });
+  const x = (index: number) => scaleX.value(index);
+  const y = (value: number) => scaleY.value(value);
   const zero = computed(() => y(Math.max(0, low.value)));
 
-  // A line broken at every missing reading.
-  function path(data: (number | null)[]): string {
-    let d = '';
+  // A line broken at every missing reading: the readings `thin` keeps.
+  function path(data: ArrayLike<number | null>, picked: number[]): string {
+    const sx = scaleX.value;
+    const sy = scaleY.value;
+    const parts: string[] = [];
     let pen = false;
 
-    data.forEach((value, index) => {
-      if (!finite(value)) {
+    for (const index of picked) {
+      if (index === BREAK) {
         pen = false;
-
-        return;
+        continue;
       }
 
-      d += `${pen ? 'L' : 'M'}${x(index).toFixed(1)} ${y(value).toFixed(1)} `;
+      parts.push(
+        `${pen ? 'L' : 'M'}${sx(index).toFixed(1)} ${sy(data[index] as number).toFixed(1)}`,
+      );
       pen = true;
-    });
+    }
 
-    return d.trim();
+    return parts.join(' ');
   }
 
   // Readings with no neighbour draw no line: they get a dot instead.
-  function singles(data: (number | null)[]): number[] {
-    return data.flatMap((value, index) =>
-      finite(value) && !finite(data[index - 1]) && !finite(data[index + 1])
-        ? [index]
-        : [],
-    );
+  function singles(
+    data: ArrayLike<number | null>,
+    from: number,
+    to: number,
+  ): number[] {
+    const found: number[] = [];
+
+    for (let i = from; i <= to && i < data.length; i++) {
+      if (finite(data[i]) && !finite(data[i - 1]) && !finite(data[i + 1])) {
+        found.push(i);
+      }
+    }
+
+    return found;
   }
+
+  // Each line once per change of data, size or period, not per move of the
+  // crosshair; thinned to a few readings a pixel column.
+  const lines = computed(() => {
+    const { from, to } = drawnRange.value;
+    const columns = Math.max(1, Math.round(plotWidth.value));
+    const sx = scaleX.value;
+
+    return visible.value.map((s) => {
+      const data = readings.value[s.index].data;
+      const picked = thin(
+        data,
+        from,
+        Math.min(to, data.length - 1),
+        sx,
+        columns,
+      );
+
+      return {
+        index: s.index,
+        data,
+        picked,
+        d: path(data, picked),
+        singles: singles(data, from, to),
+      };
+    });
+  });
 
   // The area under series 1, closed down to the axis run by run; none
   // while series 1 is hidden.
   const area = computed(() => {
-    const data = visible.value[0]?.index === 0 ? visible.value[0].data : [];
+    const line = lines.value[0];
+
+    if (line?.index !== 0) {
+      return '';
+    }
+
+    const { data, picked } = line;
     const base = zero.value.toFixed(1);
     const runs: string[] = [];
     let run: number[] = [];
@@ -284,13 +535,14 @@
       run = [];
     };
 
-    data.forEach((value, index) => {
-      if (!finite(value)) {
+    for (const index of picked) {
+      if (index === BREAK) {
         close();
       } else {
         run.push(index);
       }
-    });
+    }
+
     close();
 
     return runs.join(' ');
@@ -300,7 +552,7 @@
   // hours for hourly data), at least 96px apart and wide enough for the
   // first and last, which hang off one side of their point; the ends
   // always shown.
-  const xTicks = computed(() => {
+  const labelTicks = computed(() => {
     const n = count.value;
 
     if (n === 0) {
@@ -323,7 +575,9 @@
     // The first label starts at its point and the next is centred on its
     // own: they need a width and a half between them.
     const room = Math.max(96, labelWidth * 1.5 + 12);
-    const gap = plotWidth.value / (n - 1);
+    // A box narrower than the y labels leaves no run: the step still
+    // moves on, to the first label alone.
+    const gap = Math.max(1, plotWidth.value) / (n - 1);
     const every =
       [1, 2, 3, 6, 12, 24, 48, 96].find((step) => step * gap >= room) ??
       Math.ceil(room / gap);
@@ -369,24 +623,83 @@
     return index === 0 ? 'start' : index === count.value - 1 ? 'end' : 'middle';
   }
 
+  // The x axis's labels: the readings' own on labels; round times, centred
+  // and kept inside the chart's box, on a time axis.
+  const xAxis = computed(() => {
+    if (!timed.value) {
+      return labelTicks.value.map((index) => ({
+        key: `x${index}`,
+        x: x(index),
+        label: props.xLabels[index] ?? '',
+        anchor: anchor(index),
+      }));
+    }
+
+    const [from, to] = domain.value;
+    const left = PAD.value.left;
+    const run = plotWidth.value;
+
+    return timeTicks(from, to, run, lang.value)
+      .map((tick) => ({
+        key: `t${tick.time}`,
+        x:
+          to > from
+            ? left + ((tick.time - from) / (to - from)) * run
+            : left + run / 2,
+        label: tick.label,
+        anchor: 'middle' as const,
+      }))
+      .filter((tick) => {
+        const half = (tick.label.length * 6.2) / 2;
+
+        return tick.x - half >= 0 && tick.x + half <= width.value;
+      });
+  });
+
+  // How far apart readings come on a time axis, for how a time reads.
+  const spacing = computed(() => {
+    const n = times.value.length;
+
+    return n > 1 ? (times.value[n - 1] - times.value[0]) / (n - 1) : 60_000;
+  });
+  const timeText = (time: number) =>
+    readingTime(time, spacing.value, lang.value);
+
+  const period = computed(() =>
+    text.value.timeRange(timeText(domain.value[0]), timeText(domain.value[1])),
+  );
+
   const description = computed(() => {
     if (props.summary) {
       return props.summary;
     }
 
+    const { first, last } = inside.value;
     const parts = visible.value.map((s) => {
-      const values = s.data.filter(finite);
+      const data = readings.value[s.index].data;
+      const end = Math.min(last, data.length - 1);
+      let from = first;
+      let to = end;
 
-      return values.length
+      while (from <= end && !finite(data[from])) {
+        from += 1;
+      }
+
+      while (to >= from && !finite(data[to])) {
+        to -= 1;
+      }
+
+      return from <= end
         ? text.value.lineRange(
             s.name,
-            valueFormat.value(values[0]),
-            valueFormat.value(values[values.length - 1]),
+            valueFormat.value(data[from] as number),
+            valueFormat.value(data[to] as number),
           )
         : text.value.lineEmpty(s.name);
     });
+    const name = props.title ?? text.value.lineChart;
 
-    return `${props.title ?? text.value.lineChart}: ${parts.join('; ')}.`;
+    return `${timed.value && count.value ? `${name}, ${period.value}` : name}: ${parts.join('; ')}.`;
   });
 
   // ── The crosshair ──
@@ -403,30 +716,185 @@
     }
   });
 
-  function nearest(event: PointerEvent): number {
-    const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
-    const px = ((event.clientX - rect.left) / rect.width) * width.value;
-    const span = plotWidth.value;
-    const step = count.value > 1 ? span / (count.value - 1) : span;
+  // A new period takes away a crosshair outside it.
+  watch(inside, ({ first, last }) => {
+    if (
+      active.value !== null &&
+      (active.value < first || active.value > last)
+    ) {
+      active.value = null;
+    }
+  });
 
-    return Math.min(
-      count.value - 1,
-      Math.max(0, Math.round((px - PAD.value.left) / step)),
+  // A load takes away what the crosshair pointed at.
+  watch(
+    () => props.loading,
+    () => {
+      active.value = null;
+      spoken.value = '';
+    },
+  );
+
+  // The pointer's place across the plot, in the chart's px.
+  function pointAt(event: PointerEvent): number {
+    const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
+
+    return ((event.clientX - rect.left) / (rect.width || 1)) * width.value;
+  }
+
+  const clampToPlot = (px: number) =>
+    Math.min(PAD.value.left + plotWidth.value, Math.max(PAD.value.left, px));
+
+  // What the x axis reads at a place: a time, or a reading's index.
+  function valueAt(px: number): number {
+    const [from, to] = domain.value;
+
+    return (
+      from +
+      ((clampToPlot(px) - PAD.value.left) / (plotWidth.value || 1)) *
+        (to - from)
     );
+  }
+
+  function nearest(px: number): number | null {
+    const { first, last } = inside.value;
+
+    if (first > last) {
+      return null;
+    }
+
+    if (timed.value) {
+      return nearestIndex(times.value, valueAt(px), first, last);
+    }
+
+    return Math.min(last, Math.max(first, Math.round(valueAt(px))));
+  }
+
+  // ── Zooming into a period ──
+
+  // The period being dragged across, in the chart's px.
+  const drag = ref<{ from: number; to: number } | null>(null);
+
+  const band = computed(() =>
+    drag.value
+      ? {
+          x: Math.min(drag.value.from, drag.value.to),
+          width: Math.abs(drag.value.to - drag.value.from),
+        }
+      : null,
+  );
+
+  function readingsIn(from: number, to: number): number {
+    return upperBound(times.value, to) - lowerBound(times.value, from);
+  }
+
+  // Every reading again; the keyboard hears the whole period.
+  function showWhole(speak: boolean): void {
+    const n = count.value;
+
+    zoom.value = null;
+
+    if (speak && n) {
+      spoken.value = text.value.timeRange(
+        timeText(times.value[0]),
+        timeText(times.value[n - 1]),
+      );
+    }
+  }
+
+  // A period with two readings at least, or nothing changes.
+  function zoomTo(from: number, to: number, speak: boolean): boolean {
+    if (readingsIn(from, to) < 2) {
+      return false;
+    }
+
+    if (from <= times.value[0] && to >= times.value[count.value - 1]) {
+      showWhole(speak);
+
+      return true;
+    }
+
+    zoom.value = [from, to];
+
+    if (speak) {
+      spoken.value = text.value.timeRange(timeText(from), timeText(to));
+    }
+
+    return true;
+  }
+
+  // + and −: half or twice the period, around the crosshair (or the
+  // middle), kept inside the readings' times.
+  function zoomBy(factor: number): void {
+    const n = count.value;
+    const [from, to] = domain.value;
+    const start = times.value[0];
+    const end = times.value[n - 1];
+    const centre =
+      active.value !== null ? times.value[active.value] : (from + to) / 2;
+    const span = Math.min(end - start, (to - from) * factor);
+    let next = centre - span / 2;
+
+    next = Math.max(start, Math.min(next, end - span));
+
+    // Too few readings to zoom in further: the period stays, and is said.
+    if (!zoomTo(next, next + span, true)) {
+      spoken.value = period.value;
+    }
+  }
+
+  function resetZoom(): void {
+    showWhole(false);
+    // The button goes with the zoom: the plot keeps the focus.
+    plot.value?.focus();
   }
 
   function onPointer(event: PointerEvent): void {
     fromKeys = false;
 
+    if (drag.value) {
+      drag.value = { ...drag.value, to: clampToPlot(pointAt(event)) };
+    }
+
     if (count.value) {
-      active.value = nearest(event);
+      active.value = nearest(pointAt(event));
+    }
+  }
+
+  // A mouse drag across a time axis zooms into the period; a finger reads
+  // the values as before.
+  function onDown(event: PointerEvent): void {
+    onPointer(event);
+
+    if (
+      !timed.value ||
+      event.pointerType !== 'mouse' ||
+      event.button !== 0 ||
+      !hasData.value
+    ) {
+      return;
+    }
+
+    const at = clampToPlot(pointAt(event));
+
+    drag.value = { from: at, to: at };
+    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+  }
+
+  function onUp(): void {
+    const dragged = band.value;
+
+    drag.value = null;
+
+    if (dragged && dragged.width >= DRAG_MIN) {
+      zoomTo(valueAt(dragged.x), valueAt(dragged.x + dragged.width), false);
     }
   }
 
   // A mouse leaving clears the crosshair; a finger lifting does not, or a
   // tap would show nothing. The next tap elsewhere, or blur, clears it.
   function onLeave(event: PointerEvent): void {
-    if (event.pointerType === 'mouse') {
+    if (event.pointerType === 'mouse' && !drag.value) {
       active.value = null;
     }
   }
@@ -438,40 +906,69 @@
       return;
     }
 
+    // + and − zoom a time axis (= is + without Shift); with Ctrl or ⌘
+    // they are the browser's own zoom.
+    if (
+      timed.value &&
+      ['+', '=', '-'].includes(event.key) &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      event.preventDefault();
+      zoomBy(event.key === '-' ? 2 : 0.5);
+
+      return;
+    }
+
+    const { first, last } = inside.value;
     const at = active.value;
     let next: number | null = at;
 
     switch (event.key) {
       case 'ArrowRight':
-        next = at === null ? 0 : Math.min(n - 1, at + 1);
+        next = at === null ? first : Math.min(last, at + 1);
         break;
 
       case 'ArrowLeft':
-        next = at === null ? n - 1 : Math.max(0, at - 1);
+        next = at === null ? last : Math.max(first, at - 1);
         break;
 
       case 'Home':
-        next = 0;
+        next = first;
         break;
 
       case 'End':
-        next = n - 1;
+        next = last;
         break;
 
       case 'Escape':
-        // No crosshair: Esc is the page's (a modal around it closes).
-        if (at === null) {
+        // A drag first, then the crosshair, then the zoom; with none, Esc
+        // is the page's (a modal around it closes).
+        if (drag.value) {
+          drag.value = null;
+        } else if (at !== null) {
+          next = null;
+          break;
+        } else if (zoomed.value) {
+          showWhole(true);
+        } else {
           return;
         }
 
-        next = null;
-        break;
+        event.preventDefault();
+
+        return;
 
       default:
         return;
     }
 
     event.preventDefault();
+
+    if (first > last) {
+      return;
+    }
 
     // A key that moves nothing (→ at the end) is announced again, and
     // leaves nothing waiting for the next data.
@@ -485,18 +982,94 @@
     active.value = next;
   }
 
+  // ── One cursor for a group of charts ──
+
+  const shared = useChartCursor(toRef(props, 'group'), chartId);
+
+  function publish(index: number | null): void {
+    const cursor = shared.value?.cursor;
+
+    if (!cursor) {
+      return;
+    }
+
+    if (index === null) {
+      if (cursor.value?.source === chartId) {
+        cursor.value = null;
+      }
+
+      return;
+    }
+
+    cursor.value = timed.value
+      ? { source: chartId, time: times.value[index] }
+      : { source: chartId, label: props.xLabels[index] };
+  }
+
+  watch(active, publish);
+
+  // Where another chart of the group points, as a reading of this one.
+  const labelIndex = computed(() => {
+    const found = new Map<string, number>();
+
+    if (!timed.value && shared.value) {
+      props.xLabels.forEach((label, index) => {
+        if (!found.has(label)) {
+          found.set(label, index);
+        }
+      });
+    }
+
+    return found;
+  });
+  const synced = computed(() => {
+    const cursor = shared.value?.cursor.value;
+
+    if (!cursor || cursor.source === chartId || props.loading) {
+      return null;
+    }
+
+    const { first, last } = inside.value;
+
+    if (timed.value && cursor.time !== undefined) {
+      const [from, to] = domain.value;
+
+      if (cursor.time < from || cursor.time > to) {
+        return null;
+      }
+
+      const index = nearestIndex(times.value, cursor.time, first, last);
+
+      return index < 0 ? null : index;
+    }
+
+    if (!timed.value && cursor.label !== undefined) {
+      const index = labelIndex.value.get(cursor.label);
+
+      return index !== undefined && index >= first && index <= last
+        ? index
+        : null;
+    }
+
+    return null;
+  });
+
   const readout = computed(() => {
-    const index = active.value;
+    const index = active.value ?? synced.value;
 
     if (index === null) {
       return null;
     }
 
-    const points = visible.value.map((s) => ({
-      name: s.name,
-      series: s.index + 1,
-      value: finite(s.data[index]) ? (s.data[index] as number) : null,
-    }));
+    const points = visible.value.map((s) => {
+      const value = readings.value[s.index].data[index];
+
+      return {
+        name: s.name,
+        series: s.index + 1,
+        value: finite(value) ? value : null,
+      };
+    });
     const values = points
       .map((point) => point.value)
       .filter((value): value is number => value !== null);
@@ -507,7 +1080,9 @@
     // The readout keeps itself inside the plot.
     return {
       index,
-      label: props.xLabels[index] ?? '',
+      label: timed.value
+        ? timeText(times.value[index])
+        : (props.xLabels[index] ?? ''),
       points,
       x: x(index),
       y: middle,
@@ -527,15 +1102,15 @@
     }
   });
 
-  // The build plays on first show only: a reload (loading, then data)
-  // draws the lines at once.
+  // The build plays on first show only: new data, or a refresh under the
+  // veil, draws the lines at once.
   const built = ref(false);
   let builtTimer: ReturnType<typeof setTimeout> | undefined;
 
   onBeforeUnmount(() => clearTimeout(builtTimer));
 
   watch(
-    () => hasData.value && !props.loading,
+    () => hasData.value,
     (drawn) => {
       if (drawn && !built.value) {
         clearTimeout(builtTimer);
@@ -559,7 +1134,7 @@
   <div
     ref="box"
     class="c-line-chart"
-    :class="{ 'c-line-chart--built': built }"
+    :class="{ 'c-line-chart--built': built, 'c-line-chart--timed': timed }"
   >
     <ChartHead
       :title="title"
@@ -567,178 +1142,223 @@
       toggle
       :hidden="hidden"
       @toggle="toggleSeries"
-    />
+    >
+      <template
+        v-if="zoomed"
+        #extra
+      >
+        <CButton
+          class="c-line-chart__reset"
+          variant="link"
+          size="sm"
+          @click="resetZoom"
+          >{{ text.resetZoom }}</CButton
+        >
+      </template>
+    </ChartHead>
 
     <CSkeleton
-      v-if="loading"
+      v-if="waiting"
+      aria-busy="true"
       :height="`${plotHeight}px`"
       :aria-label="text.loading"
     />
 
-    <CResult
-      v-else-if="!hasData"
-      class="c-line-chart__empty"
-      :style="{ minHeight: `${plotHeight}px` }"
-      size="sm"
-      icon="activity"
-      :title="emptyText"
-    />
-
-    <div
+    <CLoading
       v-else
-      class="c-line-chart__plot"
-      tabindex="0"
-      role="application"
-      :aria-roledescription="text.lineRole"
-      :aria-label="`${description} ${text.keysHint}`"
-      :aria-describedby="readout ? readoutId : undefined"
-      @keydown="onKeydown"
-      @blur="active = null"
+      :loading="loading"
     >
-      <svg
-        :viewBox="`0 0 ${width} ${plotHeight}`"
-        :width="width"
-        :height="plotHeight"
-        aria-hidden="true"
-        @pointermove="onPointer"
-        @pointerdown="onPointer"
-        @pointerleave="onLeave"
+      <CResult
+        v-if="!hasData"
+        class="c-line-chart__empty"
+        :style="{ minHeight: `${plotHeight}px` }"
+        size="sm"
+        icon="activity"
+        :title="emptyText"
+      />
+
+      <div
+        v-else
+        ref="plot"
+        class="c-line-chart__plot"
+        tabindex="0"
+        role="application"
+        :aria-roledescription="text.lineRole"
+        :aria-label="`${description} ${text.keysHint}${timed ? ` ${text.zoomHint}` : ''}`"
+        :aria-describedby="active !== null ? readoutId : undefined"
+        @keydown="onKeydown"
+        @blur="active = null"
       >
-        <g class="c-line-chart__grid">
-          <line
-            v-for="tick in ticks"
-            :key="tick"
-            :x1="PAD.left"
-            :x2="width"
-            :y1="y(tick)"
-            :y2="y(tick)"
-          />
-        </g>
-
-        <g
-          class="c-line-chart__axis"
+        <svg
+          :viewBox="`0 0 ${width} ${plotHeight}`"
+          :width="width"
+          :height="plotHeight"
           aria-hidden="true"
+          @pointermove="onPointer"
+          @pointerdown="onDown"
+          @pointerup="onUp"
+          @pointercancel="drag = null"
+          @pointerleave="onLeave"
         >
-          <text
-            v-for="tick in ticks"
-            :key="tick"
-            :x="PAD.left - 6"
-            :y="y(tick) + 3"
-            text-anchor="end"
-          >
-            {{ axisFormat(tick) }}
-          </text>
-          <text
-            v-for="index in xTicks"
-            :key="`x${index}`"
-            :x="x(index)"
-            :y="plotHeight - 8"
-            :text-anchor="anchor(index)"
-          >
-            {{ xLabels[index] }}
-          </text>
-        </g>
+          <defs v-if="zoomed">
+            <clipPath :id="clipId">
+              <rect
+                :x="PAD.left"
+                y="0"
+                :width="plotWidth"
+                :height="plotHeight"
+              />
+            </clipPath>
+          </defs>
+          <g class="c-line-chart__grid">
+            <line
+              v-for="tick in ticks"
+              :key="tick"
+              :x1="PAD.left"
+              :x2="width"
+              :y1="y(tick)"
+              :y2="y(tick)"
+            />
+          </g>
 
-        <path
-          v-if="area"
-          class="c-line-chart__area"
-          :d="area"
-        />
-        <g
-          v-if="threshold !== undefined"
-          class="c-line-chart__threshold"
-        >
-          <line
-            :x1="PAD.left"
-            :x2="PAD.left + plotWidth"
-            :y1="y(threshold)"
-            :y2="y(threshold)"
-          />
-          <text
-            :x="PAD.left + plotWidth"
-            :y="y(threshold) - 5"
-            text-anchor="end"
+          <g
+            class="c-line-chart__axis"
+            aria-hidden="true"
           >
-            {{
-              thresholdText
-                ? `${thresholdText} · ${valueFormat(threshold)}`
-                : valueFormat(threshold)
-            }}
-          </text>
-        </g>
-        <template
-          v-for="s in visible"
-          :key="s.index"
-        >
-          <path
-            class="c-line-chart__line"
-            :class="`c-line-chart__line--s${s.index + 1}`"
-            :d="path(s.data)"
-          />
-          <circle
-            v-for="at in singles(s.data)"
-            :key="`p${at}`"
-            class="c-line-chart__point"
-            :class="`c-line-chart__dot--s${s.index + 1}`"
-            :cx="x(at)"
-            :cy="y(s.data[at] as number)"
-            r="2.5"
-          />
-        </template>
+            <text
+              v-for="tick in ticks"
+              :key="tick"
+              :x="PAD.left - 6"
+              :y="y(tick) + 3"
+              text-anchor="end"
+            >
+              {{ axisFormat(tick) }}
+            </text>
+            <text
+              v-for="tick in xAxis"
+              :key="tick.key"
+              :x="tick.x"
+              :y="plotHeight - 8"
+              :text-anchor="tick.anchor"
+            >
+              {{ tick.label }}
+            </text>
+          </g>
 
-        <template v-if="readout">
-          <line
-            class="c-line-chart__cross"
-            :x1="readout.x"
-            :x2="readout.x"
-            :y1="PAD.top"
-            :y2="plotHeight - PAD.bottom"
+          <g :clip-path="zoomed ? `url(#${clipId})` : undefined">
+            <path
+              v-if="area"
+              class="c-line-chart__area"
+              :d="area"
+            />
+          </g>
+          <g
+            v-if="threshold !== undefined"
+            class="c-line-chart__threshold"
+          >
+            <line
+              :x1="PAD.left"
+              :x2="PAD.left + plotWidth"
+              :y1="y(threshold)"
+              :y2="y(threshold)"
+            />
+            <text
+              :x="PAD.left + plotWidth"
+              :y="y(threshold) - 5"
+              text-anchor="end"
+            >
+              {{
+                thresholdText
+                  ? `${thresholdText} · ${valueFormat(threshold)}`
+                  : valueFormat(threshold)
+              }}
+            </text>
+          </g>
+          <g :clip-path="zoomed ? `url(#${clipId})` : undefined">
+            <template
+              v-for="line in lines"
+              :key="line.index"
+            >
+              <path
+                class="c-line-chart__line"
+                :class="`c-line-chart__line--s${line.index + 1}`"
+                :d="line.d"
+              />
+              <circle
+                v-for="at in line.singles"
+                :key="`p${at}`"
+                class="c-line-chart__point"
+                :class="`c-line-chart__dot--s${line.index + 1}`"
+                :cx="x(at)"
+                :cy="y(line.data[at] as number)"
+                r="2.5"
+              />
+            </template>
+          </g>
+
+          <rect
+            v-if="band"
+            class="c-line-chart__zoom"
+            :x="band.x"
+            :y="PAD.top"
+            :width="band.width"
+            :height="plotHeight - PAD.bottom - PAD.top"
           />
-          <template
+
+          <template v-if="readout">
+            <line
+              class="c-line-chart__cross"
+              :x1="readout.x"
+              :x2="readout.x"
+              :y1="PAD.top"
+              :y2="plotHeight - PAD.bottom"
+            />
+            <template
+              v-for="point in readout.points"
+              :key="point.series"
+            >
+              <circle
+                v-if="point.value !== null"
+                class="c-line-chart__dot"
+                :class="`c-line-chart__dot--s${point.series}`"
+                :cx="readout.x"
+                :cy="y(point.value)"
+                r="3.5"
+              />
+            </template>
+          </template>
+        </svg>
+
+        <ChartReadout
+          v-if="readout"
+          :id="readoutId"
+          :x="readout.x"
+          :y="readout.y"
+          :width="width"
+          :height="plotHeight"
+        >
+          <ChartReadoutHead>{{ readout.label }}</ChartReadoutHead>
+          <span
             v-for="point in readout.points"
             :key="point.series"
+            class="c-chart-readout__row"
           >
-            <circle
-              v-if="point.value !== null"
-              class="c-line-chart__dot"
-              :class="`c-line-chart__dot--s${point.series}`"
-              :cx="readout.x"
-              :cy="y(point.value)"
-              r="3.5"
-            />
-          </template>
-        </template>
-      </svg>
-
-      <ChartReadout
-        v-if="readout"
-        :id="readoutId"
-        :x="readout.x"
-        :y="readout.y"
-        :width="width"
-        :height="plotHeight"
-      >
-        <ChartReadoutHead>{{ readout.label }}</ChartReadoutHead>
-        <span
-          v-for="point in readout.points"
-          :key="point.series"
-          class="c-chart-readout__row"
-        >
-          <span
-            class="c-chart-key"
-            :class="`c-chart-key--s${point.series}`"
-          ></span>
-          <span>{{ point.name }}</span>
-          <span class="c-chart-readout__val">{{
-            point.value === null ? '—' : valueFormat(point.value)
-          }}</span>
-        </span>
-      </ChartReadout>
-    </div>
+            <span
+              class="c-chart-key"
+              :class="`c-chart-key--s${point.series}`"
+            ></span>
+            <span>{{ point.name }}</span>
+            <span class="c-chart-readout__val">{{
+              point.value === null ? '—' : valueFormat(point.value)
+            }}</span>
+          </span>
+        </ChartReadout>
+      </div>
+    </CLoading>
 
     <!-- Outside the image, whose inside a reader does not go into. -->
     <span
-      class="c-line-chart__spoken"
+      class="c-visually-hidden"
       aria-live="polite"
       >{{ spoken }}</span
     >
@@ -747,6 +1367,8 @@
 
 <style scoped>
   .c-line-chart {
+    /* Its readout's layer stays inside it: never over a page's sticky bar. */
+    isolation: isolate;
     min-width: 0;
   }
 
@@ -768,6 +1390,16 @@
     max-width: 100%;
     overflow: visible;
     touch-action: pan-y;
+  }
+
+  /* A time axis zooms by a drag: no text is selected on the way. */
+  .c-line-chart--timed svg {
+    cursor: crosshair;
+    user-select: none;
+  }
+
+  .c-line-chart__reset {
+    margin-left: auto;
   }
 
   .c-line-chart__grid line {
@@ -798,6 +1430,16 @@
     stroke-dasharray: var(--chart-s3-dash);
   }
 
+  .c-line-chart__line--s4 {
+    stroke: var(--chart-series-4);
+    stroke-dasharray: var(--chart-s4-dash);
+  }
+
+  .c-line-chart__line--s5 {
+    stroke: var(--chart-series-5);
+    stroke-dasharray: var(--chart-s5-dash);
+  }
+
   .c-line-chart__area {
     fill: var(--chart-series-1);
     stroke: none;
@@ -823,18 +1465,15 @@
     stroke-dasharray: 2 3;
   }
 
-  .c-line-chart__point {
-    fill: var(--chart-series-1);
+  /* The period being dragged across. */
+  .c-line-chart__zoom {
+    fill: var(--chart-zoom-bg);
+    stroke: var(--chart-zoom-edge);
+    stroke-width: 1;
   }
 
-  /* Read out to screen readers only. */
-  .c-line-chart__spoken {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .c-line-chart__point {
+    fill: var(--chart-series-1);
   }
 
   .c-line-chart__dot {
@@ -849,6 +1488,14 @@
 
   .c-line-chart__dot--s3 {
     fill: var(--chart-series-3);
+  }
+
+  .c-line-chart__dot--s4 {
+    fill: var(--chart-series-4);
+  }
+
+  .c-line-chart__dot--s5 {
+    fill: var(--chart-series-5);
   }
 
   /* Built once on first show, left to right; new data swaps in place. */
@@ -911,8 +1558,32 @@
       fill: LinkText;
     }
 
+    .c-line-chart__line--s4 {
+      stroke: CanvasText;
+      stroke-dasharray: 6 3;
+    }
+
+    .c-line-chart__dot--s4 {
+      fill: CanvasText;
+    }
+
+    .c-line-chart__line--s5 {
+      stroke: Highlight;
+      stroke-dasharray: none;
+    }
+
+    .c-line-chart__dot--s5 {
+      fill: Highlight;
+    }
+
     .c-line-chart__area {
       display: none;
+    }
+
+    .c-line-chart__zoom {
+      fill: none;
+      stroke: Highlight;
+      stroke-width: 2;
     }
   }
 </style>

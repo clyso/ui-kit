@@ -1,8 +1,13 @@
 <script setup lang="ts">
   import { computed, inject } from 'vue';
+  import type { SVGAttributes } from 'vue';
   import { STAT_CARD_TYPE_KEY } from '../CStatCard/context';
 
-  interface Props {
+  // Native attributes (`SVGAttributes`) go to its `<svg>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    SVGAttributes,
+    'color' | 'min' | 'max'
+  > {
     /**
      * The readings, oldest first, evenly spaced. A `null` is a missing
      * reading: the line breaks there instead of inventing a value.
@@ -168,14 +173,14 @@
     display: block;
     flex: 0 0 auto;
     width: 100%;
-    height: 24px;
+    height: var(--spark-h);
     overflow: visible;
   }
 
   .c-sparkline__line {
     fill: none;
     stroke: var(--_line);
-    stroke-width: var(--spark-width, 1.5px);
+    stroke-width: var(--spark-width, var(--spark-width-default));
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;

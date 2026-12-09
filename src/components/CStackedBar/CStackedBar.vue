@@ -1,16 +1,19 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
   import type { ChartFormat, ChartLabels, StackItem } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
   import CEllipsis from '../CEllipsis/CEllipsis.vue';
   import { CHART_LABELS } from '../charts/labels';
   import { localeFormat, percentText, percents } from '../charts/scale';
+  import CLoading from '../CLoading/CLoading.vue';
   import CResult from '../CResult/CResult.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import ChartReadout from '../charts/ChartReadout.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /** The parts of one total. */
     data: StackItem[];
 
@@ -43,7 +46,12 @@
     /** The label of the folded rest. */
     otherText?: string;
 
-    /** Waiting for data: a skeleton bar, the header in place. */
+    /**
+     * Waiting for data. With no `data` yet: a skeleton bar and legend, the
+     * header in place. With parts on screen (a refresh): they stay in
+     * place, dimmed and out of reach under a spinner (as `CLoading`: after
+     * 200 ms, held at least 300 ms), so the chart keeps its height.
+     */
     loading?: boolean;
 
     /** Shown in the bar's place when the total is nothing. */
@@ -184,11 +192,16 @@
       : undefined,
   );
 
-  // A load or another type takes away what the readout pointed at.
+  // What a screen reader hears as the arrows move (not as a mouse hovers).
+  const spoken = ref('');
+
+  // A load or another type takes away what the readout pointed at, and
+  // what was said of it.
   watch(
     () => [props.loading, props.type],
     () => {
       active.value = null;
+      spoken.value = '';
     },
   );
 
@@ -260,9 +273,6 @@
     parts.value.reduce((sum, part) => sum + part.value, 0),
   );
 
-  // What a screen reader hears as the arrows move (not as a mouse hovers).
-  const spoken = ref('');
-
   // ← and → walk the parts for a keyboard, showing each one's readout.
   function onKeydown(event: KeyboardEvent): void {
     const drawn = parts.value.filter((part) => part.value > 0);
@@ -328,115 +338,139 @@
   <div class="c-stacked-bar">
     <ChartHead :title="title" />
 
+    <!-- No data yet: the bar, and the legend laid out for four parts (the
+         most a category bar shows), in the legend's own grid. Parts on
+         screen stay through a refresh, under CLoading's veil. -->
     <CSkeleton
-      v-if="loading"
-      height="20px"
+      v-if="loading && data.length === 0"
+      gap="0"
+      aria-busy="true"
       :aria-label="text.loading"
-    />
-
-    <slot
-      v-else-if="parts.length === 0"
-      name="empty"
     >
-      <CResult
-        size="sm"
-        icon="activity"
-        :title="emptyText"
-      />
-    </slot>
-
-    <template v-else>
-      <!-- The readout sits beside the bar, not in it: the bar's build
-           clips what is inside it. -->
-      <div
-        ref="bar"
+      <CSkeleton
         class="c-stacked-bar__frame"
-        @pointerleave="onLeave"
+        height="20px"
+      />
+      <div class="c-stacked-bar__key">
+        <CSkeleton
+          v-for="n in 4"
+          :key="n"
+          type="text"
+        />
+      </div>
+    </CSkeleton>
+
+    <CLoading
+      v-else
+      :loading="loading"
+    >
+      <slot
+        v-if="parts.length === 0"
+        name="empty"
       >
+        <CResult
+          size="sm"
+          icon="activity"
+          :title="emptyText"
+        />
+      </slot>
+
+      <template v-else>
+        <!-- The readout sits beside the bar, not in it: the bar's build
+             clips what is inside it. -->
         <div
-          class="c-stacked-bar__bar"
-          :class="`c-stacked-bar__bar--${type}`"
-          role="application"
-          :aria-roledescription="text.stackedRole"
-          :aria-label="`${description} ${text.keysHint}`"
-          :aria-describedby="pointed ? readoutId : undefined"
-          tabindex="0"
-          @keydown="onKeydown"
-          @blur="active = null"
+          ref="bar"
+          class="c-stacked-bar__frame"
+          @pointerleave="onLeave"
         >
-          <template
-            v-for="part in parts"
-            :key="part.slot"
+          <div
+            class="c-stacked-bar__bar"
+            :class="`c-stacked-bar__bar--${type}`"
+            role="application"
+            :aria-roledescription="text.stackedRole"
+            :aria-label="`${description} ${text.keysHint}`"
+            :aria-describedby="pointed ? readoutId : undefined"
+            tabindex="0"
+            @keydown="onKeydown"
+            @blur="active = null"
           >
-            <span
-              v-if="part.value > 0"
-              class="c-stacked-bar__seg"
-              :class="`c-stacked-bar__seg--k${part.slot}`"
-              :data-slot="part.slot"
-              :style="{ flexGrow: (part.value / total) * 100 }"
-              @pointerenter="point(part, $event)"
-              @pointerdown="point(part, $event)"
-            ></span>
-          </template>
+            <template
+              v-for="part in parts"
+              :key="part.slot"
+            >
+              <span
+                v-if="part.value > 0"
+                class="c-stacked-bar__seg"
+                :class="`c-stacked-bar__seg--k${part.slot}`"
+                :data-slot="part.slot"
+                :style="{ flexGrow: (part.value / total) * 100 }"
+                @pointerenter="point(part, $event)"
+                @pointerdown="point(part, $event)"
+              ></span>
+            </template>
+          </div>
+
+          <ChartReadout
+            v-if="active && pointed"
+            :id="readoutId"
+            class="c-stacked-bar__readout"
+            :x="active.x"
+            :y="active.y"
+            :width="active.width"
+            place="below"
+          >
+            {{ pointed.label }} · {{ shareText(pointed) }} ·
+            {{ format(pointed.value) }}
+          </ChartReadout>
         </div>
 
-        <ChartReadout
-          v-if="active && pointed"
-          :id="readoutId"
-          class="c-stacked-bar__readout"
-          :x="active.x"
-          :y="active.y"
-          :width="active.width"
-          place="below"
+        <ul
+          class="c-stacked-bar__key"
+          :class="`c-stacked-bar__key--${type}`"
+          aria-hidden="true"
         >
-          {{ pointed.label }} · {{ shareText(pointed) }} ·
-          {{ format(pointed.value) }}
-        </ChartReadout>
-      </div>
+          <li
+            v-for="part in parts"
+            :key="part.slot"
+            class="c-stacked-bar__key-item"
+          >
+            <span
+              class="c-stacked-bar__swatch"
+              :class="`c-stacked-bar__seg--k${part.slot}`"
+            ></span>
+            <span class="c-stacked-bar__pct">{{ shareText(part) }}</span>
+            <CEllipsis class="c-stacked-bar__cat">{{ part.label }}</CEllipsis>
+          </li>
+        </ul>
+      </template>
+    </CLoading>
 
-      <ul
-        class="c-stacked-bar__key"
-        :class="`c-stacked-bar__key--${type}`"
-        aria-hidden="true"
-      >
-        <li
-          v-for="part in parts"
-          :key="part.slot"
-          class="c-stacked-bar__key-item"
-        >
-          <span
-            class="c-stacked-bar__swatch"
-            :class="`c-stacked-bar__seg--k${part.slot}`"
-          ></span>
-          <span class="c-stacked-bar__pct">{{ shareText(part) }}</span>
-          <CEllipsis class="c-stacked-bar__cat">{{ part.label }}</CEllipsis>
-        </li>
-      </ul>
-
-      <span
-        class="c-stacked-bar__spoken"
-        aria-live="polite"
-        >{{ spoken }}</span
-      >
-    </template>
+    <!-- Outside the part that turns inert and busy, so it is heard. -->
+    <span
+      class="c-stacked-bar__spoken c-visually-hidden"
+      aria-live="polite"
+      >{{ spoken }}</span
+    >
   </div>
 </template>
 
 <style scoped>
   .c-stacked-bar {
+    /* Its readout's layer stays inside it: never over a page's sticky bar. */
+    isolation: isolate;
     min-width: 0;
   }
 
   .c-stacked-bar__frame {
     position: relative;
-    margin-bottom: 14px;
+    margin-bottom: var(--stack-key-gap);
   }
 
   .c-stacked-bar__bar {
     display: flex;
-    gap: 2px;
+    gap: var(--stack-seg-gap);
     align-items: stretch;
-    height: 20px;
+    height: var(--stack-h);
     animation: c-stack-wipe 600ms var(--ease-precise) both;
   }
 
@@ -444,7 +478,7 @@
     position: relative;
     display: block;
     flex: 1 1 0;
-    min-width: 2px;
+    min-width: var(--stack-seg-min-w);
     background: var(--stack-k1);
     transition: flex-grow 600ms var(--ease-precise);
   }
@@ -505,8 +539,11 @@
   /* The legend under the bar: share and name for every part, in bar order. */
   .c-stacked-bar__key {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 6px 16px;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(var(--stack-key-min-w), 1fr)
+    );
+    gap: var(--stack-key-row-gap) var(--space-4);
     padding: 0;
     margin: 0;
     font-family: var(--font-sans);
@@ -517,7 +554,7 @@
 
   .c-stacked-bar__key-item {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
     min-width: 0;
   }
@@ -525,9 +562,9 @@
   /* Its colour comes from the segment class it shares. */
   .c-stacked-bar__swatch {
     flex: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
+    width: var(--stack-swatch);
+    height: var(--stack-swatch);
+    border-radius: var(--radius-sm);
   }
 
   .c-stacked-bar__pct {
@@ -564,17 +601,8 @@
   .c-stacked-bar__bar:focus-visible {
     border-radius: var(--stack-radius);
     /* Transparent first: forced colours draw it, as they drop the shadow. */
-    outline: 2px solid transparent;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
-  }
-
-  .c-stacked-bar__spoken {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   /* Forced colours paint every ground the page's: the parts take system
@@ -583,8 +611,8 @@
     .c-stacked-bar__seg,
     .c-stacked-bar__swatch {
       forced-color-adjust: none;
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
+      outline: var(--bw-hair) solid CanvasText;
+      outline-offset: calc(-1 * var(--bw-hair));
     }
 
     .c-stacked-bar .c-stacked-bar__seg--k1 {
