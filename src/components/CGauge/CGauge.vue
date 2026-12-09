@@ -1,14 +1,17 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
   import type { ChartLabels, GaugeDetail } from '../../types/chart';
   import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
   import { CHART_LABELS } from '../charts/labels';
   import { percentText } from '../charts/scale';
+  import CLoading from '../CLoading/CLoading.vue';
   import CText from '../CText/CText.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its `<figure>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** The reading, in the unit of `max`. `null`: no reading, never 0%. */
     value: number | null;
 
@@ -30,7 +33,13 @@
      */
     details?: GaugeDetail[];
 
-    /** Waiting for the reading: the ring empty, "Loading" in its place. */
+    /**
+     * Waiting for the reading. With none yet: the ring empty, "Loading" in
+     * its place. With a reading on screen (a refresh): the ring stays in
+     * place, dimmed and out of reach, and a spinner takes the number's place
+     * in its middle (as `CLoading`: after 200 ms, held at least 300 ms), so
+     * the gauge keeps its size.
+     */
     loading?: boolean;
 
     /** The language of the percent ("79,6 %" in German); left out, the browser's. */
@@ -55,12 +64,11 @@
 
   const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
 
+  // No reading to show. While one loads, the empty ring says so; a
+  // reading on screen stays through a refresh, under CLoading's veil.
   const empty = computed(
     () =>
-      props.loading ||
-      props.value === null ||
-      !Number.isFinite(props.value) ||
-      !(props.max > 0),
+      props.value === null || !Number.isFinite(props.value) || !(props.max > 0),
   );
 
   // The real share, over 100 when past the maximum; the ring stops full.
@@ -194,57 +202,69 @@
       :aria-valuemax="empty ? undefined : Math.max(100, now)"
       :tabindex="details?.length ? 0 : undefined"
     >
-      <div class="c-gauge__dial">
-        <svg
-          viewBox="0 0 144 144"
-          aria-hidden="true"
-        >
-          <circle
-            class="c-gauge__track"
-            cx="72"
-            cy="72"
-            r="68"
-            pathLength="100"
-            :stroke-dasharray="`${zone} 100`"
-            transform="rotate(-90 72 72)"
-          />
-          <circle
-            v-if="zone < 100"
-            class="c-gauge__zone"
-            cx="72"
-            cy="72"
-            r="68"
-            pathLength="100"
-            :stroke-dasharray="`${100 - zone} 100`"
-            :stroke-dashoffset="-zone"
-            transform="rotate(-90 72 72)"
-          />
-          <circle
-            v-if="!empty && percent > 0"
-            class="c-gauge__value"
-            cx="72"
-            cy="72"
-            r="68"
-            pathLength="100"
-            :stroke-dasharray="`${percent} 100`"
-            transform="rotate(-90 72 72)"
-          />
-        </svg>
-
-        <div class="c-gauge__readout">
-          <span class="c-gauge__num">
-            <template v-if="empty">—</template>
-            <template v-else
-              >{{ number }}<span class="c-gauge__unit">%</span></template
-            >
-          </span>
-          <span
-            v-if="empty || sub"
-            class="c-gauge__sub"
-            >{{ empty ? missing : sub }}</span
+      <!-- The veil over the ring only: the label stays as it is. Busy is
+           announced on the meter, whose inside a reader does not go into.
+           The spinner stands in the ring's middle, so the reading steps
+           aside while it spins; the ring keeps showing the old value. -->
+      <CLoading
+        v-slot="{ spinning }"
+        :loading="loading && !empty"
+      >
+        <div class="c-gauge__dial">
+          <svg
+            viewBox="0 0 144 144"
+            aria-hidden="true"
           >
+            <circle
+              class="c-gauge__track"
+              cx="72"
+              cy="72"
+              r="68"
+              pathLength="100"
+              :stroke-dasharray="`${zone} 100`"
+              transform="rotate(-90 72 72)"
+            />
+            <circle
+              v-if="zone < 100"
+              class="c-gauge__zone"
+              cx="72"
+              cy="72"
+              r="68"
+              pathLength="100"
+              :stroke-dasharray="`${100 - zone} 100`"
+              :stroke-dashoffset="-zone"
+              transform="rotate(-90 72 72)"
+            />
+            <circle
+              v-if="!empty && percent > 0"
+              class="c-gauge__value"
+              cx="72"
+              cy="72"
+              r="68"
+              pathLength="100"
+              :stroke-dasharray="`${percent} 100`"
+              transform="rotate(-90 72 72)"
+            />
+          </svg>
+
+          <div
+            class="c-gauge__readout"
+            :class="{ 'c-gauge__readout--aside': spinning }"
+          >
+            <span class="c-gauge__num">
+              <template v-if="empty">—</template>
+              <template v-else
+                >{{ number }}<span class="c-gauge__unit">%</span></template
+              >
+            </span>
+            <span
+              v-if="empty || sub"
+              class="c-gauge__sub"
+              >{{ empty ? missing : sub }}</span
+            >
+          </div>
         </div>
-      </div>
+      </CLoading>
 
       <figcaption class="c-gauge__label">
         <CText eyebrow>{{ label }}</CText>
@@ -269,12 +289,14 @@
 
 <style scoped>
   .c-gauge {
+    /* Its readout's layer stays inside it: never over a page's sticky bar. */
+    isolation: isolate;
     display: flex;
     width: fit-content;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
     align-items: center;
-    padding: 24px;
+    padding: var(--space-6);
     margin: 0;
     border-radius: var(--radius-md);
     outline: none;
@@ -288,8 +310,8 @@
 
   .c-gauge__dial {
     position: relative;
-    width: 144px;
-    height: 144px;
+    width: var(--gauge-size);
+    height: var(--gauge-size);
   }
 
   .c-gauge__dial svg {
@@ -340,19 +362,24 @@
 
   .c-gauge__readout {
     position: absolute;
-    inset: 22px;
+    inset: var(--gauge-readout-inset);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--gauge-readout-gap);
     align-items: center;
     justify-content: center;
+    transition: opacity var(--loading-fade) var(--ease-precise);
+  }
+
+  .c-gauge__readout--aside {
+    opacity: 0;
   }
 
   .c-gauge__num {
     display: flex;
     align-items: baseline;
     font-family: var(--font-mono);
-    font-size: 24px;
+    font-size: var(--gauge-num-size);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -361,7 +388,7 @@
   }
 
   .c-gauge__unit {
-    margin-left: 1px;
+    margin-left: var(--gauge-unit-gap);
     font-size: 0.55em;
     color: var(--gauge-sub-fg);
   }
@@ -389,7 +416,7 @@
   .c-gauge__label {
     --text-eyebrow-fg: var(--gauge-sub-fg);
 
-    max-width: 144px;
+    max-width: var(--gauge-size);
     font-size: var(--text-eyebrow-size);
     text-align: center;
   }
@@ -397,13 +424,13 @@
   /* The tooltip's list: name and exact value per line. */
   .c-gauge__tip {
     display: grid;
-    gap: 4px;
-    min-width: 150px;
+    gap: var(--space-1);
+    min-width: var(--gauge-tip-min-w);
   }
 
   .c-gauge__tip-row {
     display: flex;
-    gap: 16px;
+    gap: var(--space-4);
     justify-content: space-between;
   }
 

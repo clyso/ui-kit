@@ -11,11 +11,16 @@
   }>();
 
   defineEmits<{ toggle: [name: string] }>();
+
+  defineSlots<{
+    /** At the end of the header, after the legend: a chart's own button. */
+    extra?: () => unknown;
+  }>();
 </script>
 
 <template>
   <div
-    v-if="title || (legend && legend.length > 1)"
+    v-if="title || (legend && legend.length > 1) || $slots.extra"
     class="c-chart-head"
   >
     <span
@@ -48,6 +53,7 @@
         {{ name }}
       </component>
     </span>
+    <slot name="extra"></slot>
   </div>
 </template>
 
@@ -84,7 +90,7 @@
 
   .c-chart-head__item {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--chart-key-gap);
     align-items: center;
   }
 
@@ -101,7 +107,7 @@
 
   .c-chart-head__item--toggle:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 
   .c-chart-head__item--off {
@@ -115,7 +121,7 @@
   .c-chart-key {
     display: inline-block;
     flex: none;
-    width: 14px;
+    width: var(--chart-key-len);
     height: 0;
     border-top: var(--chart-key-w) solid var(--chart-series-1);
   }
@@ -129,8 +135,18 @@
     border-top-color: var(--chart-series-3);
   }
 
+  .c-chart-key--s4 {
+    border-top-style: var(--chart-s4-key-style);
+    border-top-color: var(--chart-series-4);
+  }
+
+  .c-chart-key--s5 {
+    border-top-style: var(--chart-s5-key-style);
+    border-top-color: var(--chart-series-5);
+  }
+
   /* Forced colours would make every key the same line: they keep the
-     series' colours. */
+     series' colours, and series 4 and 5 a colour and dash of their own. */
   @media (forced-colors: active) {
     .c-chart-key {
       border-top-color: CanvasText;
@@ -144,6 +160,16 @@
     .c-chart-key--s3 {
       border-top-style: dotted;
       border-top-color: LinkText;
+    }
+
+    .c-chart-key--s4 {
+      border-top-style: dashed;
+      border-top-color: CanvasText;
+    }
+
+    .c-chart-key--s5 {
+      border-top-style: solid;
+      border-top-color: Highlight;
     }
   }
 </style>

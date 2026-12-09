@@ -1,6 +1,11 @@
-import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import CGauge from '../CGauge.vue';
+
+// Each gauge goes with its test: its tooltip's callbacks never outlive the
+// page the test ran in.
+enableAutoUnmount(afterEach);
 
 describe('CGauge', () => {
   it('is a meter with the share of the maximum', () => {
@@ -114,5 +119,64 @@ describe('CGauge, a third look', () => {
     });
 
     expect(huge.text()).toContain('>999');
+  });
+
+  it('says it is loading while the first reading is on its way', () => {
+    const wrapper = mount(CGauge, {
+      props: { label: 'Network', value: null, loading: true },
+    });
+    const gauge = wrapper.get('figure');
+
+    expect(gauge.attributes('role')).toBe('img');
+    expect(gauge.attributes('aria-label')).toBe('Network: Loading');
+    expect(gauge.attributes('aria-busy')).toBe('true');
+    expect(wrapper.text()).toContain('Loading');
+  });
+
+  it('keeps its reading through a refresh, busy under the veil', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const wrapper = mount(CGauge, {
+        props: { label: 'Network', value: 2.4, max: 10 },
+      });
+
+      await wrapper.setProps({ loading: true });
+
+      const meter = wrapper.get('[role="meter"]');
+
+      expect(meter.attributes('aria-busy')).toBe('true');
+      expect(meter.attributes('aria-valuenow')).toBe('24');
+      expect(wrapper.text()).toContain('24%');
+      expect(wrapper.text()).not.toContain('Loading');
+
+      expect(
+        wrapper.get('.c-gauge__readout').classes('c-gauge__readout--aside'),
+      ).toBe(false);
+
+      vi.advanceTimersByTime(200);
+      await nextTick();
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
+      expect(wrapper.text()).toContain('24%');
+      // The spinner takes the number's place in the ring's middle.
+      expect(
+        wrapper.get('.c-gauge__readout').classes('c-gauge__readout--aside'),
+      ).toBe(true);
+      // The label stays as it is.
+      expect(
+        wrapper.get('figcaption').element.closest('.c-loading'),
+      ).toBeNull();
+
+      await wrapper.setProps({ loading: false });
+      vi.advanceTimersByTime(300);
+      await nextTick();
+      expect(meter.attributes('aria-busy')).toBeUndefined();
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(false);
+      expect(
+        wrapper.get('.c-gauge__readout').classes('c-gauge__readout--aside'),
+      ).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

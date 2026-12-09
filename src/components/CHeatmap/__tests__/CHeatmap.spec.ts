@@ -1,5 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import CHeatmap from '../CHeatmap.vue';
 
 enableAutoUnmount(afterEach);
@@ -70,5 +71,75 @@ describe('CHeatmap', () => {
     expect(
       mount(CHeatmap, { props: { data: [], emptyText: 'Nothing yet' } }).text(),
     ).toContain('Nothing yet');
+  });
+
+  it('stands a skeleton grid in for the first rows, the key in place', () => {
+    const wrapper = mount(CHeatmap, {
+      props: { data: [], rowLabels: ['Mon', 'Tue', 'Wed'], loading: true },
+    });
+    const skeleton = wrapper.get('.c-heatmap > .c-skeleton');
+
+    expect(skeleton.attributes('aria-busy')).toBe('true');
+    expect(skeleton.get('.c-skeleton__sr').text()).toBe('Loading');
+    // A row of the skeleton for each row named.
+    expect(wrapper.findAll('.c-heatmap__waiting .c-heatmap__day')).toHaveLength(
+      3,
+    );
+    expect(wrapper.find('[role="application"]').exists()).toBe(false);
+    expect(wrapper.find('.c-heatmap__key').exists()).toBe(true);
+    expect(wrapper.text()).not.toContain('No activity recorded');
+  });
+
+  it('keeps its rows through a refresh, busy under the veil', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const wrapper = mount(CHeatmap, {
+        props: { data: DATA, rowLabels: ['Mon', 'Tue'] },
+      });
+
+      await wrapper.setProps({ loading: true });
+
+      const content = wrapper.get('.c-loading__content');
+
+      expect(wrapper.find('.c-skeleton').exists()).toBe(false);
+      expect(content.find('[role="application"]').exists()).toBe(true);
+      expect(content.attributes('aria-busy')).toBe('true');
+
+      vi.advanceTimersByTime(200);
+      await nextTick();
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
+      expect(content.attributes('inert')).toBeDefined();
+      expect(wrapper.get('[role="status"]').text()).toBe('Loading');
+      expect(wrapper.findAll('.c-heatmap__day')).toHaveLength(2);
+
+      await wrapper.setProps({ loading: false });
+      vi.advanceTimersByTime(300);
+      await nextTick();
+      expect(content.attributes('aria-busy')).toBeUndefined();
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stands the skeleton in for rows with no readings, one row at least', () => {
+    const rows = mount(CHeatmap, { props: { data: [[], []], loading: true } });
+
+    expect(rows.find('.c-heatmap > .c-skeleton').exists()).toBe(true);
+    expect(rows.find('.c-loading').exists()).toBe(false);
+    expect(rows.findAll('.c-heatmap__waiting .c-heatmap__day')).toHaveLength(2);
+
+    const unnamed = mount(CHeatmap, {
+      props: { data: [], rowLabels: [], loading: true },
+    });
+    const grid = unnamed.get('.c-heatmap__waiting');
+
+    expect(unnamed.findAll('.c-heatmap__waiting .c-heatmap__day')).toHaveLength(
+      1,
+    );
+    expect(
+      (grid.element as HTMLElement).style.getPropertyValue('--c-heat-rows'),
+    ).toBe('1');
   });
 });

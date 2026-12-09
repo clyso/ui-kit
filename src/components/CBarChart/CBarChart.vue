@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref, watch } from 'vue';
+  import { computed, onBeforeUnmount, ref, warn, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
   import type { BarItem, ChartFormat, ChartLabels } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
@@ -7,12 +8,25 @@
   import { CHART_LABELS } from '../charts/labels';
   import { largest, localeFormat } from '../charts/scale';
   import ItemLink from '../link/ItemLink.vue';
+  import CLoading from '../CLoading/CLoading.vue';
   import CResult from '../CResult/CResult.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
 
-  interface Props {
-    /** The rows: a name and a value each. Drawn largest first. */
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
+    /**
+     * The rows: a name and a value each (a list of values with `series`).
+     * Drawn largest first.
+     */
     data: BarItem[];
+
+    /**
+     * Grouped bars: the names of each row's values, two to five, in their
+     * colour order. Each row's `value` is then a list, one value per name,
+     * drawn as bars side by side under the row's name; the header shows the
+     * names as a legend, and the rows rank by the first value.
+     */
+    series?: string[];
 
     /** The header: what is ranked, in what unit ("Storage by bucket · TiB"). */
     title?: string;
@@ -44,7 +58,13 @@
     /** The words the chart says, for translation. */
     labels?: Partial<ChartLabels>;
 
-    /** Waiting for data: skeleton rows, the header in place. */
+    /**
+     * Waiting for data. With no `data` yet: skeleton rows as tall as the
+     * rows to come (up to five), the header in place. With rows on screen
+     * (a refresh): they stay in place, dimmed and out of reach under a
+     * spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the
+     * chart keeps its height.
+     */
     loading?: boolean;
 
     /** Shown in the rows' place when there are none. */
@@ -52,6 +72,7 @@
   }
 
   const props = withDefaults(defineProps<Props>(), {
+    series: () => [],
     title: undefined,
     max: undefined,
     limit: 10,
@@ -67,10 +88,54 @@
   // A tag the browser does not take reads in its own language.
   const lang = computed(() => usableLocale(props.locale));
 
+  // No data yet: skeleton rows stand in, as many as will likely come.
+  // Rows on screen stay through a refresh, under CLoading's veil.
+  const waiting = computed(() => props.loading && props.data.length === 0);
+  const waitingRows = computed(() =>
+    Math.min(5, Math.max(1, Math.floor(props.limit) || 1)),
+  );
+
+  // As many series as there are colours to tell them apart.
+  const MOST = 5;
+  const names = computed(() => props.series.slice(0, MOST));
+  const grouped = computed(() => names.value.length > 1);
+
+  watch(
+    () => props.series.length,
+    (given) => {
+      if (given > MOST) {
+        warn(
+          `CBarChart: groups at most ${MOST} series; ${given} given. Fold the rest into "Other" or split them across charts.`,
+        );
+      }
+    },
+    { immediate: true },
+  );
+
+  const finite = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isFinite(value);
+
+  // A row's values, one per series (one without `series`); a value left
+  // out is missing.
+  function valuesOf(item: BarItem): number[] {
+    const given = Array.isArray(item.value) ? item.value : [item.value];
+
+    return grouped.value
+      ? names.value.map((_, index) => given[index])
+      : given.slice(0, 1);
+  }
+
+  // A row ranks by its first value.
+  const rank = (item: BarItem) => {
+    const first = valuesOf(item)[0];
+
+    return finite(first) ? first : -Infinity;
+  };
+
   const rows = computed(() => {
-    const list = props.data.filter((item) => Number.isFinite(item.value));
+    const list = props.data.filter((item) => valuesOf(item).some(finite));
     const ordered = props.sort
-      ? [...list].sort((a, b) => b.value - a.value)
+      ? [...list].sort((a, b) => rank(b) - rank(a))
       : list;
 
     return ordered.slice(0, Math.max(0, Math.floor(props.limit)));
@@ -81,7 +146,7 @@
     const top =
       props.max !== undefined && props.max > 0
         ? props.max
-        : largest(rows.value.map((row) => row.value));
+        : largest(rows.value.flatMap(valuesOf));
 
     return top > 0 ? top : 1;
   });
@@ -112,6 +177,10 @@
   const focusing = computed(() => rows.value.some(isFocus));
 
   function share(value: number): string {
+    if (!finite(value)) {
+      return '0%';
+    }
+
     return `${(Math.min(Math.max(value, 0), full.value) / full.value) * 100}%`;
   }
 
@@ -142,12 +211,12 @@
   const show = computed(() => props.format ?? localeFormat(lang.value));
 
   // The bars grow on first show only: a row that moves up the ranking or a
-  // reload eases to its new length instead of starting from nothing.
+  // refresh eases to its new length instead of starting from nothing.
   const built = ref(false);
   let builtTimer: ReturnType<typeof setTimeout> | undefined;
 
   watch(
-    () => !props.loading && rows.value.length > 0,
+    () => rows.value.length > 0,
     (drawn) => {
       if (drawn && !built.value) {
         builtTimer = setTimeout(() => (built.value = true), 650);
@@ -163,60 +232,123 @@
     class="c-bar-chart"
     :class="{ 'c-bar-chart--built': built }"
   >
-    <ChartHead :title="title" />
-
-    <CSkeleton
-      v-if="loading"
-      :repeat="Math.min(limit, 5)"
-      height="16px"
-      gap="12px"
-      :aria-label="text.loading"
+    <ChartHead
+      :title="title"
+      :legend="grouped ? names : undefined"
     />
 
-    <slot
-      v-else-if="rows.length === 0"
-      name="empty"
+    <!-- Each bar in a row of the chart's own, so the rows to come take the
+         same room; grouped, a line of text a series, as tall as a value. -->
+    <CSkeleton
+      v-if="waiting"
+      aria-busy="true"
+      :aria-label="text.loading"
     >
-      <CResult
-        size="sm"
-        icon="activity"
-        :title="emptyText"
-      />
-    </slot>
-
-    <ul
-      v-else
-      class="c-bar-chart__rows"
-      :class="{ 'c-bar-chart__rows--focus': focusing }"
-      :aria-label="title"
-    >
-      <li
-        v-for="(item, index) in rows"
-        :key="rowKeys[index]"
-        :class="{ 'c-bar-chart__item--focus': focusing && isFocus(item) }"
+      <div
+        class="c-bar-chart__rows"
+        :class="{ 'c-bar-chart__rows--group': grouped }"
       >
-        <ItemLink
+        <div
+          v-for="n in waitingRows"
+          :key="n"
           class="c-bar-chart__row"
-          :class="{ 'c-bar-chart__row--link': item.href || item.to }"
-          :to="item.to"
-          :href="item.href"
-          :aria-current="focusing && isFocus(item) ? 'true' : undefined"
         >
-          <CEllipsis class="c-bar-chart__label">{{ item.label }}</CEllipsis>
-          <span
-            class="c-bar-chart__track"
-            aria-hidden="true"
+          <template v-if="grouped">
+            <CSkeleton
+              v-for="m in names.length"
+              :key="m"
+              class="c-bar-chart__waiting"
+              type="text"
+            />
+          </template>
+          <CSkeleton
+            v-else
+            class="c-bar-chart__waiting"
+            height="16px"
+          />
+        </div>
+      </div>
+    </CSkeleton>
+
+    <CLoading
+      v-else
+      :loading="loading"
+    >
+      <slot
+        v-if="rows.length === 0"
+        name="empty"
+      >
+        <CResult
+          size="sm"
+          icon="activity"
+          :title="emptyText"
+        />
+      </slot>
+
+      <ul
+        v-else
+        class="c-bar-chart__rows"
+        :class="{
+          'c-bar-chart__rows--focus': focusing,
+          'c-bar-chart__rows--group': grouped,
+        }"
+        :aria-label="title"
+      >
+        <li
+          v-for="(item, index) in rows"
+          :key="rowKeys[index]"
+          :class="{ 'c-bar-chart__item--focus': focusing && isFocus(item) }"
+        >
+          <ItemLink
+            class="c-bar-chart__row"
+            :class="{ 'c-bar-chart__row--link': item.href || item.to }"
+            :to="item.to"
+            :href="item.href"
+            :aria-current="focusing && isFocus(item) ? 'true' : undefined"
           >
-            <span
-              class="c-bar-chart__bar"
-              :class="{ 'c-bar-chart__bar--none': !(item.value > 0) }"
-              :style="{ width: share(item.value) }"
-            ></span>
-          </span>
-          <span class="c-bar-chart__value">{{ show(item.value) }}</span>
-        </ItemLink>
-      </li>
-    </ul>
+            <CEllipsis
+              class="c-bar-chart__label"
+              :style="grouped ? { gridRow: `span ${names.length}` } : undefined"
+              >{{ item.label }}</CEllipsis
+            >
+            <!-- One bar a series, its value beside it; a reader hears the
+                 series' name before each value. -->
+            <template
+              v-for="(value, n) in valuesOf(item)"
+              :key="n"
+            >
+              <span
+                class="c-bar-chart__track"
+                aria-hidden="true"
+              >
+                <span
+                  class="c-bar-chart__bar"
+                  :class="[
+                    `c-bar-chart__bar--s${n + 1}`,
+                    { 'c-bar-chart__bar--none': !(value > 0) },
+                  ]"
+                  :style="{ width: share(value) }"
+                ></span>
+              </span>
+              <span class="c-bar-chart__value"
+                ><span
+                  v-if="grouped"
+                  class="c-bar-chart__sr c-visually-hidden"
+                  >{{ `${names[n]} ` }}</span
+                >
+                <template v-if="finite(value)">{{ show(value) }}</template>
+                <template v-else
+                  ><span aria-hidden="true">—</span
+                  ><span class="c-bar-chart__sr c-visually-hidden">{{
+                    text.noReading
+                  }}</span></template
+                ></span
+              >
+            </template>
+          </ItemLink>
+        </li>
+      </ul>
+    </CLoading>
   </div>
 </template>
 
@@ -228,7 +360,7 @@
 
   .c-bar-chart__rows {
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
     padding: 0;
     margin: 0;
     font-family: var(--font-sans);
@@ -239,11 +371,13 @@
   /* Label, bar, value: built in HTML so it reflows instead of scaling. */
   .c-bar-chart__row {
     display: grid;
-    grid-template-columns: 140px minmax(0, 1fr) minmax(56px, auto);
-    gap: 12px;
+    grid-template-columns:
+      var(--bars-label-w) minmax(0, 1fr)
+      minmax(var(--bars-value-min-w), auto);
+    gap: var(--space-3);
     align-items: center;
-    min-height: 28px;
-    padding: 0 6px;
+    min-height: var(--bars-row-h);
+    padding: 0 var(--bars-row-px);
     color: inherit;
     text-decoration: none;
     border-radius: var(--radius-sm);
@@ -251,9 +385,21 @@
 
   @container (max-width: 420px) {
     .c-bar-chart__row {
-      grid-template-columns: 96px minmax(0, 1fr) minmax(48px, auto);
-      gap: 8px;
+      grid-template-columns:
+        var(--bars-label-w-narrow) minmax(0, 1fr)
+        minmax(var(--bars-value-min-w-narrow), auto);
+      gap: var(--space-2);
     }
+  }
+
+  /* Grouped: the name beside its bars, one under another, close together. */
+  .c-bar-chart__rows--group .c-bar-chart__row {
+    row-gap: var(--bars-group-gap);
+    padding-block: var(--space-1);
+  }
+
+  .c-bar-chart__rows--group .c-bar-chart__track {
+    height: var(--bars-track-h-group);
   }
 
   .c-bar-chart__row--link:hover {
@@ -270,17 +416,22 @@
     box-shadow: var(--ring-out);
   }
 
+  /* A skeleton bar across its row. */
+  .c-bar-chart__waiting {
+    grid-column: 1 / -1;
+  }
+
   .c-bar-chart__label {
     color: var(--bars-label-fg);
   }
 
   .c-bar-chart__track {
     display: flex;
-    height: 16px;
+    height: var(--bars-track-h);
   }
 
   .c-bar-chart__bar {
-    min-width: 2px;
+    min-width: var(--bars-min-w);
     height: 100%;
     background: var(--chart-series-1);
     border-radius: var(--bars-radius);
@@ -290,6 +441,23 @@
 
   .c-bar-chart:not(.c-bar-chart--built) .c-bar-chart__bar {
     animation: c-bars-grow 600ms var(--ease-precise) both;
+  }
+
+  .c-bar-chart__bar--s2 {
+    background: var(--chart-series-2);
+  }
+
+  .c-bar-chart__bar--s3 {
+    background: var(--bars-k3);
+  }
+
+  .c-bar-chart__bar--s4 {
+    background: var(--bars-k4);
+  }
+
+  .c-bar-chart__bar--s5 {
+    background: var(--bars-k5);
+    box-shadow: var(--bars-k5-ring);
   }
 
   /* Nothing reads as nothing, not as a sliver. */
@@ -306,14 +474,23 @@
   }
 
   /* One row called out: the rest muted, it keeps its colour. */
-  .c-bar-chart__rows--focus .c-bar-chart__bar {
+  .c-bar-chart__rows--focus:not(.c-bar-chart__rows--group) .c-bar-chart__bar {
     background: var(--bars-muted-bg);
     box-shadow: var(--bars-muted-ring);
   }
 
-  .c-bar-chart__rows--focus .c-bar-chart__item--focus .c-bar-chart__bar {
+  .c-bar-chart__rows--focus:not(.c-bar-chart__rows--group)
+    .c-bar-chart__item--focus
+    .c-bar-chart__bar {
     background: var(--bars-focus-bg);
     box-shadow: none;
+  }
+
+  /* Grouped, the rest keep their series' colours, faded. */
+  .c-bar-chart__rows--group.c-bar-chart__rows--focus
+    > li:not(.c-bar-chart__item--focus)
+    .c-bar-chart__bar {
+    opacity: var(--bars-group-muted-opacity);
   }
 
   .c-bar-chart__item--focus .c-bar-chart__label {
@@ -343,14 +520,43 @@
       background: CanvasText;
     }
 
-    .c-bar-chart__rows--focus .c-bar-chart__bar {
+    .c-bar-chart__rows--focus:not(.c-bar-chart__rows--group) .c-bar-chart__bar {
       background: Canvas;
-      box-shadow: inset 0 0 0 2px CanvasText;
+      box-shadow: inset 0 0 0 var(--bw-base) CanvasText;
     }
 
-    .c-bar-chart__rows--focus .c-bar-chart__item--focus .c-bar-chart__bar {
+    .c-bar-chart__rows--focus:not(.c-bar-chart__rows--group)
+      .c-bar-chart__item--focus
+      .c-bar-chart__bar {
       background: Highlight;
       box-shadow: none;
+    }
+
+    /* Grouped bars in their legend keys' colours, told apart by fill as
+       the line chart's series are by dash. */
+    .c-bar-chart__bar--s2 {
+      background: Highlight;
+    }
+
+    .c-bar-chart__bar--s3 {
+      background: repeating-linear-gradient(
+        45deg,
+        LinkText 0 var(--chart-hatch-w),
+        Canvas var(--chart-hatch-w) var(--chart-hatch-period)
+      );
+    }
+
+    .c-bar-chart__bar--s4 {
+      background: repeating-linear-gradient(
+        45deg,
+        CanvasText 0 var(--chart-hatch-w),
+        Canvas var(--chart-hatch-w) var(--chart-hatch-period)
+      );
+    }
+
+    .c-bar-chart__bar--s5 {
+      background: Canvas;
+      box-shadow: inset 0 0 0 var(--bw-base) Highlight;
     }
   }
 </style>

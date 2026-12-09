@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, useId, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
   import type { ChartFormat, ChartLabels } from '../../types/chart';
   import { CHART_LABELS } from '../charts/labels';
@@ -7,11 +8,13 @@
   import ChartHead from '../charts/ChartHead.vue';
   import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
   import ChartReadout from '../charts/ChartReadout.vue';
+  import CLoading from '../CLoading/CLoading.vue';
   import CResult from '../CResult/CResult.vue';
   import { largest, localeFormat } from '../charts/scale';
   import { useWidth } from '../charts/useWidth';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
      * The readings, one row per day (or week), one value per hour (or
      * day). `null` or 0 is a quiet cell.
@@ -42,7 +45,13 @@
     /** The words the chart says, for translation. */
     labels?: Partial<ChartLabels>;
 
-    /** Waiting for data: a skeleton grid, the header in place. */
+    /**
+     * Waiting for data. With no rows yet: a skeleton grid the size of the
+     * one to come, the header and the key in place. With rows on screen (a
+     * refresh): they stay in place, dimmed and out of reach under a spinner
+     * (as `CLoading`: after 200 ms, held at least 300 ms), so the chart
+     * keeps its height.
+     */
     loading?: boolean;
 
     /** Shown in the grid's place when there are no rows. */
@@ -92,6 +101,16 @@
     empty?: () => unknown;
   }>();
 
+  // No readings: the result says so, or while loading a skeleton stands
+  // in. Rows on screen stay through a refresh, under CLoading's veil.
+  const empty = computed(() => props.data.every((row) => row.length === 0));
+  const waiting = computed(() => props.loading && empty.value);
+
+  // The rows given, or with none yet as many as are named; one at least.
+  const rowCount = computed(() =>
+    Math.max(1, props.data.length || rowNames.value.length),
+  );
+
   const box = ref<HTMLElement | null>(null);
   const width = useWidth(box, 480);
   const readoutId = useId();
@@ -136,17 +155,22 @@
         Math.max(
           0,
           ...rowNames.value
-            .slice(0, props.data.length)
+            .slice(0, rowCount.value)
             .map((label) => textWidth(label) + 8),
         ),
       ),
     ),
   );
 
+  // While the first rows load, as many as are named.
   const columns = computed(() =>
-    Math.max(1, ...props.data.map((row) => row.length)),
+    Math.max(
+      1,
+      ...(empty.value
+        ? [props.columnLabels.length]
+        : props.data.map((row) => row.length)),
+    ),
   );
-  const empty = computed(() => props.data.every((row) => row.length === 0));
   const top = computed(() => largest(props.data.flat()));
 
   // Four steps: quiet, then thirds of the busiest cell.
@@ -183,6 +207,15 @@
     gridTemplateColumns: `${labelWidth.value}px repeat(${columns.value}, ${cell.value.toFixed(2)}px)`,
     gap: `${(cell.value * 0.12).toFixed(2)}px`,
     '--c-heat-radius': `max(1px, calc(${cell.value.toFixed(2)}px * var(--heat-radius-ratio)))`,
+  }));
+  // The skeleton's grid: the same columns, the hours' line, then rows as
+  // tall as the cells will be, so the grid that replaces it takes the same
+  // room.
+  const waitingStyle = computed(() => ({
+    ...gridStyle.value,
+    gridTemplateRows: 'auto',
+    gridAutoRows: `minmax(${cell.value.toFixed(2)}px, auto)`,
+    '--c-heat-rows': rowCount.value,
   }));
 
   // A column label every so many columns, as many as the longest label
@@ -286,6 +319,15 @@
     }
   }
 
+  // A load takes away what the readout pointed at.
+  watch(
+    () => props.loading,
+    () => {
+      active.value = null;
+      spoken.value = '';
+    },
+  );
+
   // Fewer rows or columns than the pointed cell: nothing is pointed at.
   // Watched by the shape: rows taken out in place (splice) count too.
   watch(
@@ -385,99 +427,125 @@
   >
     <ChartHead :title="title" />
 
+    <!-- The grid's room: the row labels' column and the hours' line kept
+         clear, the cells' area in one block. -->
     <CSkeleton
-      v-if="loading"
-      height="140px"
+      v-if="waiting"
+      aria-busy="true"
       :aria-label="text.loading"
-    />
-
-    <slot
-      v-else-if="empty"
-      name="empty"
-    >
-      <CResult
-        size="sm"
-        icon="activity"
-        :title="emptyText"
-      />
-    </slot>
-
-    <div
-      v-else
-      ref="grid"
-      class="c-heatmap__plot"
-      tabindex="0"
-      role="application"
-      :aria-roledescription="text.heatmapRole"
-      :aria-label="description"
-      :aria-describedby="readout ? readoutId : undefined"
-      @keydown="onKeydown"
-      @blur="active = null"
-      @pointerleave="onLeave"
     >
       <div
-        class="c-heatmap__grid"
-        :style="gridStyle"
+        class="c-heatmap__grid c-heatmap__waiting"
+        :style="waitingStyle"
         aria-hidden="true"
       >
-        <span></span>
+        <span class="c-heatmap__hour">&nbsp;</span>
         <span
-          v-for="col in columns"
-          :key="`h${col}`"
-          class="c-heatmap__hour"
-          >{{ columnLabel(col - 1) }}</span
+          v-for="row in rowCount"
+          :key="row"
+          class="c-heatmap__day"
+          :style="{ gridRow: row + 1 }"
+          >&nbsp;</span
         >
+        <CSkeleton
+          class="c-heatmap__shade"
+          height="100%"
+        />
+      </div>
+    </CSkeleton>
 
-        <template
-          v-for="(row, r) in data"
-          :key="`r${r}`"
+    <CLoading
+      v-else
+      :loading="loading"
+    >
+      <slot
+        v-if="empty"
+        name="empty"
+      >
+        <CResult
+          size="sm"
+          icon="activity"
+          :title="emptyText"
+        />
+      </slot>
+
+      <div
+        v-else
+        ref="grid"
+        class="c-heatmap__plot"
+        tabindex="0"
+        role="application"
+        :aria-roledescription="text.heatmapRole"
+        :aria-label="description"
+        :aria-describedby="readout ? readoutId : undefined"
+        @keydown="onKeydown"
+        @blur="active = null"
+        @pointerleave="onLeave"
+      >
+        <div
+          class="c-heatmap__grid"
+          :style="gridStyle"
+          aria-hidden="true"
         >
-          <span
-            class="c-heatmap__day"
-            :title="rowNames[r]"
-            >{{ rowNames[r] }}</span
-          >
+          <span></span>
           <span
             v-for="col in columns"
-            :key="`c${r}-${col}`"
-            class="c-heatmap__cell"
-            :data-cell="`${r}-${col - 1}`"
-            :class="[
-              `c-heatmap__cell--l${level(row[col - 1])}`,
-              {
-                'c-heatmap__cell--active':
-                  active?.row === r && active?.col === col - 1,
-              },
-            ]"
-            @pointerenter="active = { row: r, col: col - 1 }"
-          ></span>
-        </template>
-      </div>
+            :key="`h${col}`"
+            class="c-heatmap__hour"
+            >{{ columnLabel(col - 1) }}</span
+          >
 
-      <ChartReadout
-        v-if="readout"
-        :id="readoutId"
-        :x="readout.x"
-        :y="readout.y"
-        :width="width"
-        :offset="readout.offset"
-        :height="readout.height"
-      >
-        <ChartReadoutHead>{{ readout.title }}</ChartReadoutHead>
-        <span class="c-chart-readout__val c-heatmap__value">{{
-          readout.value
-        }}</span>
-      </ChartReadout>
-    </div>
+          <template
+            v-for="(row, r) in data"
+            :key="`r${r}`"
+          >
+            <span
+              class="c-heatmap__day"
+              :title="rowNames[r]"
+              >{{ rowNames[r] }}</span
+            >
+            <span
+              v-for="col in columns"
+              :key="`c${r}-${col}`"
+              class="c-heatmap__cell"
+              :data-cell="`${r}-${col - 1}`"
+              :class="[
+                `c-heatmap__cell--l${level(row[col - 1])}`,
+                {
+                  'c-heatmap__cell--active':
+                    active?.row === r && active?.col === col - 1,
+                },
+              ]"
+              @pointerenter="active = { row: r, col: col - 1 }"
+            ></span>
+          </template>
+        </div>
+
+        <ChartReadout
+          v-if="readout"
+          :id="readoutId"
+          :x="readout.x"
+          :y="readout.y"
+          :width="width"
+          :offset="readout.offset"
+          :height="readout.height"
+        >
+          <ChartReadoutHead>{{ readout.title }}</ChartReadoutHead>
+          <span class="c-chart-readout__val c-heatmap__value">{{
+            readout.value
+          }}</span>
+        </ChartReadout>
+      </div>
+    </CLoading>
 
     <span
-      class="c-heatmap__spoken"
+      class="c-visually-hidden"
       aria-live="polite"
       >{{ spoken }}</span
     >
 
     <div
-      v-if="!empty && !loading"
+      v-if="waiting || !empty"
       class="c-heatmap__key"
       aria-hidden="true"
     >
@@ -496,6 +564,8 @@
 <style scoped>
   .c-heatmap {
     position: relative;
+    /* Its readout's layer stays inside it: never over a page's sticky bar. */
+    isolation: isolate;
     min-width: 0;
     font-family: var(--font-sans);
     font-size: var(--fs-tiny);
@@ -505,8 +575,8 @@
     position: relative;
     border-radius: var(--radius-sm);
     /* Transparent: forced colours draw it, as they drop the shadow. */
-    outline: 2px solid transparent;
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: var(--focus-ring-offset);
   }
 
   .c-heatmap__plot:focus-visible {
@@ -519,8 +589,24 @@
     display: grid;
   }
 
+  /* The skeleton's grid: the hours' line and the labels' column kept
+     clear, as tall as their text; one block over the cells' area. */
+  .c-heatmap__waiting > .c-heatmap__hour {
+    grid-row: 1;
+    grid-column: 2 / -1;
+  }
+
+  .c-heatmap__waiting > .c-heatmap__day {
+    grid-column: 1;
+  }
+
+  .c-heatmap__shade {
+    grid-row: 2 / span var(--c-heat-rows);
+    grid-column: 2 / -1;
+  }
+
   .c-heatmap__hour {
-    padding-bottom: 4px;
+    padding-bottom: var(--space-1);
     line-height: 1;
     white-space: nowrap;
     color: var(--heat-label-fg);
@@ -538,7 +624,7 @@
   .c-heatmap__cell {
     aspect-ratio: 1;
     background: var(--heat-l0);
-    border-radius: var(--c-heat-radius, 1px);
+    border-radius: var(--c-heat-radius, var(--radius-1));
     box-shadow: var(--heat-cell-ring);
   }
 
@@ -556,8 +642,8 @@
   }
 
   .c-heatmap__cell--active {
-    outline: 2px solid var(--heat-hover);
-    outline-offset: 1px;
+    outline: var(--bw-base) solid var(--heat-hover);
+    outline-offset: var(--heat-active-offset);
   }
 
   .c-heatmap__value {
@@ -572,17 +658,8 @@
     color: var(--heat-label-fg);
   }
 
-  .c-heatmap__spoken {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .c-heatmap__swatch {
-    width: 14px;
+    width: var(--heat-swatch);
   }
 
   /* Forced colours would paint every cell the page's ground: the steps
@@ -590,8 +667,8 @@
   @media (forced-colors: active) {
     .c-heatmap__cell {
       forced-color-adjust: none;
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
+      outline: var(--bw-hair) solid CanvasText;
+      outline-offset: calc(-1 * var(--bw-hair));
     }
 
     /* Steps in system colours, quiet to busy, on any scheme. */

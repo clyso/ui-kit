@@ -5,8 +5,9 @@ export interface LineSeries {
   /** In the legend and the readout. */
   name: string;
   /**
-   * One reading per `xLabels` entry, oldest first. `null` is a missing reading: the
-   * line breaks there instead of inventing a value.
+   * One reading per `xLabels` (or `timestamps`) entry, oldest first. `null`
+   * is a missing reading: the line breaks there instead of inventing a
+   * value.
    */
   data: (number | null)[];
 }
@@ -17,8 +18,11 @@ export interface BarItem {
   key?: string | number;
   /** The row's name: a bucket, a pool, a tenant. */
   label: string;
-  /** The bar's length, printed at its end. */
-  value: number;
+  /**
+   * The bar's length, printed at its end. In a chart with `series`, a list:
+   * one value per series, in its order, drawn as bars side by side.
+   */
+  value: number | number[];
   /** Makes the row a link to a page of the app (a `RouterLink`, no reload). */
   to?: RouteTo;
   /** Makes the row a link elsewhere: a plain `<a href>`. */
@@ -79,4 +83,10 @@ export interface ChartLabels {
   lineRole: string;
   /** What a screen reader calls a stacked bar: "stacked bar". */
   stackedRole: string;
+  /** The button that shows a zoomed line chart's whole period again: "Reset zoom". */
+  resetZoom: string;
+  /** How to zoom with the keyboard, after `keysHint` on a time axis. */
+  zoomHint: string;
+  /** A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". */
+  timeRange: (from: string, to: string) => string;
 }
