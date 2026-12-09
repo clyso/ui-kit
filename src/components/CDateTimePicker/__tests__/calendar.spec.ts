@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   addDays,
   addMonths,
@@ -61,10 +61,10 @@ describe('format', () => {
   });
 
   it('follows a locale’s numbers', () => {
-    expect(localePattern('ru', 'datetime')).toBe('DD[.]MM[.]YYYY HH[:]mm');
+    expect(localePattern('en-CH', 'datetime')).toBe('DD[.]MM[.]YYYY HH[:]mm');
     expect(localePattern('en-US', 'date')).toBe('MM[/]DD[/]YYYY');
 
-    const format = createFormat(localePattern('de', 'date'), 'de');
+    const format = createFormat(localePattern('en-CH', 'date'), 'en-CH');
 
     expect(format.format('2026-09-04', null)).toBe('04.09.2026');
     expect(format.parse('4.9.2026')?.day).toBe('2026-09-04');
@@ -78,7 +78,7 @@ describe('format', () => {
   });
 
   it('masks only a pattern of fixed-width numbers, overwriting', () => {
-    const mask = createFormat('DD.MM.YYYY HH:mm', 'de').mask!;
+    const mask = createFormat('DD.MM.YYYY HH:mm', 'en-CH').mask!;
     const type = (text: string, at: number, data: string, end = at) =>
       mask({ text, start: at, end, kind: 'insert', data });
 
@@ -93,7 +93,7 @@ describe('format', () => {
   });
 
   it('edits a masked day in place', () => {
-    const mask = createFormat('DD.MM.YYYY', 'de').mask!;
+    const mask = createFormat('DD.MM.YYYY', 'en-CH').mask!;
     const type = (text: string, at: number, data: string, end = at) =>
       mask({ text, start: at, end, kind: 'insert', data });
 
@@ -127,23 +127,90 @@ describe('format', () => {
   });
 
   it('finds the day part of a time-first pattern', () => {
-    const format = createFormat('HH:mm DD.MM.YYYY', 'de');
+    const format = createFormat('HH:mm DD.MM.YYYY', 'en-CH');
 
     expect(format.day?.parse('03.03.2027')?.day).toBe('2027-03-03');
   });
 
-  it('writes a month the way the locale does', () => {
-    expect(createFormat('MMMM', 'ja').format('2026-11-08', null)).toBe('11月');
-  });
+  describe('a locale that writes its words otherwise', () => {
+    // No English locale does what some others do: number the month beside
+    // a day ("9" beside "24") and name it alone with a digit in it, or
+    // write AM in several words. English names stand in for theirs.
+    class Numbered extends Intl.DateTimeFormat {
+      readonly #beside: boolean;
 
-  it('reads back month names with digits and AM with spaces', () => {
-    const ja = createFormat('D MMM YYYY', 'ja');
+      constructor(
+        locale?: Intl.LocalesArgument,
+        options: Intl.DateTimeFormatOptions = {},
+      ) {
+        super(locale, options);
+        this.#beside = options.day !== undefined;
+      }
 
-    expect(ja.parse(ja.format('2026-09-24', null))?.day).toBe('2026-09-24');
+      override formatToParts(date?: Date | number): Intl.DateTimeFormatPart[] {
+        const at = new Date(date ?? 0);
+        const month = at.getUTCMonth() + 1;
 
-    const es = createFormat('h:mm A', 'es-ES');
+        return super.formatToParts(at).map((part) => {
+          if (part.type === 'month') {
+            return {
+              ...part,
+              value: this.#beside ? String(month) : `M${month}`,
+            };
+          }
 
-    expect(es.parse(es.format(null, '15:15'))?.time).toBe('15:15');
+          if (part.type === 'dayPeriod') {
+            return {
+              ...part,
+              value:
+                at.getUTCHours() < 12 ? 'in the morning' : 'in the afternoon',
+            };
+          }
+
+          return part;
+        });
+      }
+
+      override format(date?: Date | number): string {
+        return this.formatToParts(date)
+          .map((part) => part.value)
+          .join('');
+      }
+    }
+
+    // Called with `new`: the stand-in is a function, not an arrow.
+    function numbered(): void {
+      vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(
+        function stand(locale, options) {
+          return new Numbered(locale, options);
+        },
+      );
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('writes a month numbered beside a day by its own name', () => {
+      numbered();
+
+      expect(createFormat('MMMM', 'en').format('2026-11-08', null)).toBe('M11');
+    });
+
+    it('reads back month names with digits and AM in words', () => {
+      numbered();
+
+      const days = createFormat('D MMM YYYY', 'en');
+
+      expect(days.format('2026-09-24', null)).toBe('24 M9 2026');
+      expect(days.parse('24 M9 2026')?.day).toBe('2026-09-24');
+
+      const times = createFormat('h:mm A', 'en');
+
+      expect(times.format(null, '15:15')).toBe('3:15 in the afternoon');
+      expect(times.parse('3:15 in the  afternoon')?.time).toBe('15:15');
+      expect(times.parse('3:15 in the morning')?.time).toBe('03:15');
+    });
   });
 
   it('pads a year before 1000', () => {

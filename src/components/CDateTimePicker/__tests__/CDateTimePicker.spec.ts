@@ -2,6 +2,8 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick } from 'vue';
 import { toDate } from '../../../helpers/time';
+import CField from '../../CField/CField.vue';
+import CLayout from '../../CLayout/CLayout.vue';
 import CDateTimePicker from '../CDateTimePicker.vue';
 
 let wrapper: VueWrapper | undefined;
@@ -334,11 +336,65 @@ describe('CDateTimePicker', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
+  it('leaves the Enter that ends a composed word to the IME', async () => {
+    mountPicker();
+    await input().setValue('2026-3');
+
+    // Chrome marks it composing; Safari ends the composition first and
+    // sends the key as 229.
+    for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+
+      input().element.dispatchEvent(event);
+      await flushPromises();
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(input().attributes('aria-invalid')).toBeUndefined();
+      expect(input().element.value).toBe('2026-3');
+    }
+  });
+
   describe('a range', () => {
     const halves = () => wrapper!.findAll<HTMLInputElement>('input');
     const range = () =>
       (wrapper!.props() as Record<string, unknown>).modelValue as
         [string, string] | null;
+
+    it('names its start by the app’s aria-labelledby over the field label', async () => {
+      wrapper = mount(
+        {
+          render: () =>
+            h(CField, { label: 'Window' }, () =>
+              h(CDateTimePicker, {
+                type: 'daterange',
+                modelValue: null,
+                'aria-labelledby': 'window-heading',
+              }),
+            ),
+        },
+        { attachTo: document.body },
+      );
+      await nextTick();
+
+      expect(halves()[0]!.attributes('aria-labelledby')).toBe('window-heading');
+    });
+
+    it('leaves the keys of a word being composed to the IME', async () => {
+      mountPicker({ type: 'daterange' });
+
+      for (const half of halves()) {
+        for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
+          await half.trigger('keydown', { key: 'ArrowDown', ...init });
+
+          expect(panel()).toBeNull();
+        }
+      }
+    });
 
     it('sets the start, then the end, and closes', async () => {
       mountPicker({ type: 'daterange' });
@@ -500,7 +556,7 @@ describe('CDateTimePicker', () => {
     expect(model()).toBe('2026-10-05');
     expect(input().element.value).toBe('5 Oct 2026');
 
-    await wrapper!.setProps({ format: 'locale', locale: 'de' });
+    await wrapper!.setProps({ format: 'locale', locale: 'en-CH' });
 
     expect(input().element.value).toBe('05.10.2026');
   });
@@ -523,7 +579,7 @@ describe('CDateTimePicker', () => {
   });
 
   it('fits typed digits to the format as a mask', async () => {
-    mountPicker({ format: 'DD.MM.YYYY', locale: 'de', mask: true });
+    mountPicker({ format: 'DD.MM.YYYY', locale: 'en-CH', mask: true });
 
     await input().setValue('2409');
 
@@ -536,6 +592,83 @@ describe('CDateTimePicker', () => {
     await input().setValue('2026-10-05');
 
     expect(input().element.value).toBe('05.10.2026');
+  });
+
+  it('leaves a composed word to the browser and fits it once composed', async () => {
+    mountPicker({ type: 'daterange', format: 'DD.MM.YYYY', mask: true });
+
+    // In each half, the way Chrome composes: the browser writes the word
+    // as it grows, and the field is fitted once it ends.
+    for (const [index, half] of wrapper!
+      .findAll<HTMLInputElement>('input')
+      .entries()) {
+      const field = half.element;
+
+      await half.setValue('24');
+      expect(field.value).toBe('24.');
+
+      await half.trigger('compositionstart');
+
+      for (const word of ['0', '09']) {
+        const before = new InputEvent('beforeinput', {
+          inputType: 'insertCompositionText',
+          data: word,
+          bubbles: true,
+          cancelable: false,
+        });
+
+        field.dispatchEvent(before);
+        field.value = `24.${word}`;
+        field.dispatchEvent(
+          new InputEvent('input', {
+            inputType: 'insertCompositionText',
+            data: word,
+            isComposing: true,
+            bubbles: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(field.value).toBe(`24.${word}`);
+      }
+
+      // A render meanwhile leaves the word where it is.
+      await wrapper!.setProps({ clearable: index === 0 });
+      expect(field.value).toBe('24.09');
+
+      await half.trigger('compositionend');
+
+      expect(field.value).toBe('24.09.');
+    }
+  });
+
+  it('leaves the edits that end a composition to the browser', async () => {
+    mountPicker({ format: 'DD.MM.YYYY', mask: true });
+    await input().setValue('2409');
+
+    const field = input().element;
+
+    field.setSelectionRange(6, 6);
+
+    // Safari ends a composition by taking the composed word out and
+    // putting it back in.
+    for (const [inputType, cancelable] of [
+      ['deleteCompositionText', false],
+      ['insertFromComposition', true],
+    ] as const) {
+      const event = new InputEvent('beforeinput', {
+        inputType,
+        data: inputType === 'insertFromComposition' ? '20' : null,
+        bubbles: true,
+        cancelable,
+      });
+
+      field.dispatchEvent(event);
+      await flushPromises();
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(field.value).toBe('24.09.');
+    }
   });
 
   it('closes a masked field on Enter, as an unmasked one', async () => {
@@ -909,5 +1042,49 @@ describe('CDateTimePicker in UTC', () => {
     await input().trigger('keydown', { key: 'Enter' });
 
     expect(model()).toBe('2026-09-24T14:00');
+  });
+});
+
+describe('CDateTimePicker on a phone', () => {
+  // jsdom's window is 1,024 px wide: a phone under a layout whose
+  // breakpoint is above it, not under the default 768.
+  async function openRange(breakpoint?: number) {
+    const picker = () =>
+      h(CDateTimePicker, {
+        type: 'daterange',
+        ariaLabel: 'Dates',
+        modelValue: null,
+      });
+    const root = mount(
+      breakpoint === undefined
+        ? { render: picker }
+        : {
+            render: () =>
+              h(CLayout, { breakpoint }, { default: () => picker() }),
+          },
+      { attachTo: document.body },
+    );
+
+    await nextTick();
+    await root.findAll('input')[0]!.trigger('click');
+    await flushPromises();
+
+    return root;
+  }
+
+  it('follows the breakpoint of the layout it is in: one month, the parts in a column', async () => {
+    const root = await openRange(1200);
+
+    expect(panel()?.querySelectorAll('.c-dtp__cal')).toHaveLength(1);
+    expect(panel()?.classList).toContain('c-dtp__panel--narrow');
+    root.unmount();
+  });
+
+  it('keeps two months beside each other on a wider window', async () => {
+    const root = await openRange();
+
+    expect(panel()?.querySelectorAll('.c-dtp__cal')).toHaveLength(2);
+    expect(panel()?.classList).not.toContain('c-dtp__panel--narrow');
+    root.unmount();
   });
 });

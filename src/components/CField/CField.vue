@@ -11,12 +11,14 @@
     watch,
     watchEffect,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { provideField } from '../../composables/useField';
   import type { FormRule } from '../../types/form';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import { FORM_INJECTION_KEY } from '../CForm/formContext';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'id'> {
     /** What the control is for, above it. Its `<label>` names the control. */
     label?: string;
 
@@ -304,10 +306,12 @@
   });
 
   // A message coming or going slides the field open or shut. One replacing
-  // another (an error in place of the hint) animates only the difference in
-  // height, measured around the change: CSS cannot transition from `auto`.
+  // another (an error in place of the hint, or the hint back) slides only
+  // the difference in height, measured around the change: CSS cannot
+  // transition from `auto`.
   const message = ref<HTMLElement | null>(null);
-  const messageHeight = ref<string | undefined>(undefined);
+  // The slide under way: only its own end lets go of the height.
+  let slide: Animation | undefined;
 
   watch(
     () => [shownError.value, props.hint],
@@ -321,25 +325,65 @@
       const from = element.offsetHeight;
 
       await nextTick();
-      element.style.height = '';
-
-      const to = element.offsetHeight;
-
-      if (from === to) {
-        return;
-      }
-
-      messageHeight.value = `${from}px`;
-      requestAnimationFrame(() => {
-        messageHeight.value = `${to}px`;
-      });
+      slideHeight(element, from);
     },
     { flush: 'pre' },
   );
 
-  function onMessageTransitionEnd(): void {
-    messageHeight.value = undefined;
+  // The start is drawn before the end is set, or nothing slides. The height
+  // is let go when the slide ends or stops, so a message that wraps later,
+  // in a field that narrows, is not cut. Where nothing slides (reduced
+  // motion) the message takes its own height at once.
+  function slideHeight(element: HTMLElement, from: number): void {
+    const eases = getComputedStyle(element)
+      .transitionDuration.split(',')
+      .some((time) => parseFloat(time) > 0);
+
+    slide = undefined;
+    element.style.transition = 'none';
+    element.style.height = '';
+
+    const to = element.offsetHeight;
+    const moves = eases && from !== to;
+
+    if (moves) {
+      element.style.height = `${from}px`;
+      void element.offsetHeight;
+    }
+
+    element.style.transition = '';
+
+    if (!moves) {
+      return;
+    }
+
+    element.style.height = `${to}px`;
+
+    const own = element
+      .getAnimations?.()
+      .find(
+        (animation) =>
+          (animation as CSSTransition).transitionProperty === 'height',
+      );
+
+    if (!own) {
+      element.style.height = '';
+
+      return;
+    }
+
+    slide = own;
+
+    const letGo = (): void => {
+      if (slide === own) {
+        slide = undefined;
+        element.style.height = '';
+      }
+    };
+
+    own.finished.then(letGo, letGo);
   }
+
   // `<label for>` focuses only a native control. A select drawn as a
   // combobox element (not an <input>) is focused from here, so a click on
   // its label does what it does for every other control.
@@ -426,8 +470,6 @@
         <div
           ref="message"
           class="c-field__message"
-          :style="{ height: messageHeight }"
-          @transitionend.self="onMessageTransitionEnd"
         >
           <span
             v-if="hasHint()"
@@ -489,7 +531,7 @@
   }
 
   .c-field__required {
-    margin-left: 2px;
+    margin-left: var(--fld-required-gap);
     color: var(--fld-required-fg);
   }
 
@@ -501,8 +543,13 @@
   }
 
   /* The hint under an error is out of flow, so the message is exactly as
-     tall as the one showing. */
+     tall as the one showing. A `CButton variant="link"` in it takes the
+     message's colour, pointed at and pressed too, as a link does. */
   .c-field__message {
+    --btn-link-fg: currentColor;
+    --btn-link-fg-hover: currentColor;
+    --btn-link-fg-active: currentColor;
+
     position: relative;
     overflow: hidden;
     box-sizing: border-box;
@@ -554,7 +601,7 @@
   @keyframes c-field-error-open {
     from {
       opacity: 0;
-      transform: translateY(-4px);
+      transform: translateY(var(--fld-message-enter-y));
     }
   }
 </style>

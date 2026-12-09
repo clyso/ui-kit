@@ -10,7 +10,7 @@
   } from 'vue';
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { joinIds, useFieldControl } from '../../composables/useField';
-  import { controlAttrs } from '../../helpers/attrs';
+  import { controlAttrs, type InputAttributes } from '../../helpers/attrs';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import type {
@@ -37,108 +37,122 @@
   } from './calendar';
   import { createFormat, localePattern } from './format';
   import { useFormState } from '../../composables/useFormState';
+  import { useViewport } from '../../composables/useViewport';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places; the panel is teleported to the body.
   defineOptions({ inheritAttrs: false });
 
+  // Native attributes (`InputHTMLAttributes`) go to the first `<input>` (a
+  // range's start), `class` and `style` to the box around it.
   const props = withDefaults(
-    defineProps<{
-      /**
-       * A day (`2026-09-24`), a time of day (`14:00`), both
-       * (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or
-       * without times.
-       */
-      type?: DateTimeType;
+    defineProps<
+      /* @vue-ignore */ Omit<
+        InputAttributes,
+        | 'type'
+        | 'placeholder'
+        | 'min'
+        | 'max'
+        | 'size'
+        | 'disabled'
+        | 'readonly'
+      > & {
+        /**
+         * A day (`2026-09-24`), a time of day (`14:00`), both
+         * (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or
+         * without times.
+         */
+        type?: DateTimeType;
 
-      /**
-       * How the field shows and reads the value; the `v-model` stays ISO.
-       * `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers:
-       * `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens,
-       * as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY
-       * HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name
-       * and `A` the AM or PM of the `locale`; text in brackets is kept:
-       * `[at]`. ISO can always be typed too.
-       */
-      format?: 'iso' | 'locale' | (string & {});
+        /**
+         * How the field shows and reads the value; the `v-model` stays ISO.
+         * `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers:
+         * `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens,
+         * as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY
+         * HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name
+         * and `A` the AM or PM of the `locale`; text in brackets is kept:
+         * `[at]`. ISO can always be typed too.
+         */
+        format?: 'iso' | 'locale' | (string & {});
 
-      /**
-       * Typing fits the format as a mask, as Ant's `format.type: 'mask'`:
-       * the whole pattern stays in the field and digits take its letters'
-       * places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers
-       * (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour
-       * locale, `DD.MM.YYYY HH:mm`.
-       */
-      mask?: boolean;
+        /**
+         * Typing fits the format as a mask, as Ant's `format.type: 'mask'`:
+         * the whole pattern stays in the field and digits take its letters'
+         * places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers
+         * (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour
+         * locale, `DD.MM.YYYY HH:mm`.
+         */
+        mask?: boolean;
 
-      /**
-       * The field cannot be typed in: a value is picked in the panel only,
-       * and a phone shows no keyboard (Ant's `inputReadOnly`). A press or
-       * Enter opens the panel.
-       */
-      inputReadOnly?: boolean;
+        /**
+         * The field cannot be typed in: a value is picked in the panel only,
+         * and a phone shows no keyboard (Ant's `inputReadOnly`). A press or
+         * Enter opens the panel.
+         */
+        inputReadOnly?: boolean;
 
-      /** Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`. */
-      placeholder?: string;
+        /** Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`. */
+        placeholder?: string;
 
-      /** The earliest value that can be picked, in the `v-model`'s format. */
-      min?: string;
+        /** The earliest value that can be picked, in the `v-model`'s format. */
+        min?: string;
 
-      /** The latest value that can be picked, in the `v-model`'s format. */
-      max?: string;
+        /** The latest value that can be picked, in the `v-model`'s format. */
+        max?: string;
 
-      /** Days that cannot be picked besides those outside `min` and `max`: weekends, holidays. */
-      disabledDate?: (day: string) => boolean;
+        /** Days that cannot be picked besides those outside `min` and `max`: weekends, holidays. */
+        disabledDate?: (day: string) => boolean;
 
-      /** Minutes between the times in the list. Any minute can still be typed. */
-      timeStep?: number;
+        /** Minutes between the times in the list. Any minute can still be typed. */
+        timeStep?: number;
 
-      /** The day a week starts on: 0 Sunday, 1 Monday. */
-      firstDayOfWeek?: number;
+        /** The day a week starts on: 0 Sunday, 1 Monday. */
+        firstDayOfWeek?: number;
 
-      /**
-       * Times are UTC: Today and Now are taken in UTC, and a date with a
-       * time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and
-       * `CTime` take it. One given without `Z` is read as UTC too. Off, all
-       * is in the browser's zone and the value has no zone.
-       */
-      utc?: boolean;
+        /**
+         * Times are UTC: Today and Now are taken in UTC, and a date with a
+         * time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and
+         * `CTime` take it. One given without `Z` is read as UTC too. Off, all
+         * is in the browser's zone and the value has no zone.
+         */
+        utc?: boolean;
 
-      /** The language of the month and day names and of `format="locale"`; left out, the browser's. */
-      locale?: string;
+        /** The language of the month and day names and of `format="locale"`; left out, the browser's. */
+        locale?: string;
 
-      /** A × at the end of the field, while it has a value, that empties it without opening the panel. */
-      clearable?: boolean;
+        /** A × at the end of the field, while it has a value, that empties it without opening the panel. */
+        clearable?: boolean;
 
-      /** `md` follows the density; `touch` also takes the panel's cells to 40 px. */
-      size?: 'sm' | 'md' | 'lg' | 'touch';
+        /** `md` follows the density; `touch` also takes the panel's cells to 40 px. */
+        size?: 'sm' | 'md' | 'lg' | 'touch';
 
-      /** Cannot be opened or typed in; the value stays readable. */
-      disabled?: boolean;
+        /** Cannot be opened or typed in; the value stays readable. */
+        disabled?: boolean;
 
-      /** Shown at full strength and focusable, but cannot be opened or typed in. */
-      readonly?: boolean;
+        /** Shown at full strength and focusable, but cannot be opened or typed in. */
+        readonly?: boolean;
 
-      /**
-       * A red frame and `aria-invalid`, for a picker outside a `CField`.
-       * Inside one, the field's `error` does this.
-       */
-      invalid?: boolean;
+        /**
+         * A red frame and `aria-invalid`, for a picker outside a `CField`.
+         * Inside one, the field's `error` does this.
+         */
+        invalid?: boolean;
 
-      /**
-       * Inside a `CField`: the message for typed text the picker does not
-       * take (not a date, outside `min` and `max`, a `disabledDate`). It
-       * stands in place of the field's other message until the text is put
-       * right, and a `CForm` is not sent while it shows.
-       */
-      invalidText?: string;
+        /**
+         * Inside a `CField`: the message for typed text the picker does not
+         * take (not a date, outside `min` and `max`, a `disabledDate`). It
+         * stands in place of the field's other message until the text is put
+         * right, and a `CForm` is not sent while it shows.
+         */
+        invalidText?: string;
 
-      /** Accessible name for a picker with no visible label. */
-      ariaLabel?: string;
+        /** Accessible name for a picker with no visible label. */
+        ariaLabel?: string;
 
-      /** The words in the panel, for translation. */
-      labels?: Partial<DateTimeLabels>;
-    }>(),
+        /** The words in the panel, for translation. */
+        labels?: Partial<DateTimeLabels>;
+      }
+    >(),
     {
       type: 'date',
       format: 'iso',
@@ -251,7 +265,10 @@
   );
 
   const isOpen = ref(false);
-  // A phone has room for one month: a range there pages through one.
+  // The app's phone layout, at its `CLayout`'s breakpoint (768 by default):
+  // one month, a range paging through one, and the times under the days.
+  // Taken as the panel opens, so it does not change shape while in use.
+  const { isMobile } = useViewport();
   const isNarrow = ref(false);
 
   // Opened with no room to its right, the panel hangs from the field's right edge.
@@ -654,12 +671,13 @@
     const input = event.target as HTMLInputElement;
     const kind = event.inputType;
 
-    // A word being composed (an IME) is left to the browser and fitted after.
-    // Enter is followed by an `insertLineBreak` that changes nothing in a
-    // one-line field: taken as typing, it would open the panel it closed.
+    // A word being composed (an IME) is left to the browser and fitted after,
+    // the edits that end it too (Safari takes the word out and puts it back
+    // in). Enter is followed by an `insertLineBreak` that changes nothing in
+    // a one-line field: taken as typing, it would open the panel it closed.
     if (
       !edit ||
-      kind === 'insertCompositionText' ||
+      kind.includes('Composition') ||
       kind === 'insertLineBreak' ||
       kind === 'insertParagraph' ||
       kind.startsWith('history')
@@ -761,10 +779,38 @@
     }
   }
 
+  // As in the single field, a word being composed (an IME) is left as the
+  // browser writes it and taken once it is composed: fitted while it grows,
+  // the field would lose the word and get it a second time. Its text is
+  // kept as it stands, so a render meanwhile does not put the field back.
+  let composing = false;
+
   function onTypeHalf(half: 'start' | 'end', event: Event): void {
     const input = event.target as HTMLInputElement;
 
+    if (composing) {
+      if (half === 'start') {
+        typedStart.value = input.value;
+      } else {
+        typedEnd.value = input.value;
+      }
+
+      return;
+    }
+
     applyHalf(half, fitTyped(input, input.value));
+  }
+
+  function onHalfCompositionStart(): void {
+    composing = true;
+  }
+
+  function onHalfCompositionEnd(
+    half: 'start' | 'end',
+    event: CompositionEvent,
+  ): void {
+    composing = false;
+    onTypeHalf(half, event);
   }
 
   function applyHalf(half: 'start' | 'end', value: string): void {
@@ -874,8 +920,7 @@
     }
 
     if (!isOpen.value) {
-      isNarrow.value =
-        window.matchMedia?.('(max-width: 480px)').matches ?? false;
+      isNarrow.value = isMobile.value;
       startOver();
       alignEnd.value = false;
       isOpen.value = true;
@@ -972,8 +1017,14 @@
 
   // ── The field ──
 
+  // A key of a word being composed is the IME's, and so is the one that
+  // ends it: Safari sends that after the composition, as 229.
+  function isImeKey(event: KeyboardEvent): boolean {
+    return event.isComposing || event.keyCode === 229;
+  }
+
   function onFieldKeydown(event: KeyboardEvent): void {
-    if (event.isComposing) {
+    if (isImeKey(event)) {
       return;
     }
 
@@ -1034,7 +1085,7 @@
   }
 
   function onHalfKeydown(half: 'start' | 'end', event: KeyboardEvent): void {
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'ArrowDown' && !isImeKey(event)) {
       event.preventDefault();
       open(true, half);
 
@@ -1840,13 +1891,13 @@
     >
       <span
         :id="`${panelId}-start`"
-        class="c-dtp__hidden"
+        class="c-visually-hidden"
         aria-hidden="true"
         >{{ text.startDate }}</span
       >
       <span
         :id="`${panelId}-end`"
-        class="c-dtp__hidden"
+        class="c-visually-hidden"
         aria-hidden="true"
         >{{ text.endDate }}</span
       >
@@ -1873,7 +1924,8 @@
           fieldLabelId ? undefined : $attrs.id ? undefined : text.startDate
         "
         :aria-labelledby="
-          fieldLabelId ? `${fieldLabelId} ${panelId}-start` : undefined
+          ($attrs['aria-labelledby'] as string | undefined) ??
+          (fieldLabelId ? `${fieldLabelId} ${panelId}-start` : undefined)
         "
         :aria-invalid="isInvalid || undefined"
         :aria-required="fieldRequired || undefined"
@@ -1888,6 +1940,8 @@
         :readonly="inputReadOnly || isReadonly"
         :aria-readonly="isReadonly || undefined"
         @input="onTypeHalf('start', $event)"
+        @compositionstart="onHalfCompositionStart"
+        @compositionend="onHalfCompositionEnd('start', $event)"
         @beforeinput="
           onMaskBeforeInput($event, (value) => applyHalf('start', value))
         "
@@ -1942,6 +1996,8 @@
         :readonly="inputReadOnly || isReadonly"
         :aria-readonly="isReadonly || undefined"
         @input="onTypeHalf('end', $event)"
+        @compositionstart="onHalfCompositionStart"
+        @compositionend="onHalfCompositionEnd('end', $event)"
         @beforeinput="
           onMaskBeforeInput($event, (value) => applyHalf('end', value))
         "
@@ -2054,7 +2110,10 @@
       class="c-dtp__panel"
       :class="[
         `c-dtp__panel--${type}`,
-        { 'c-dtp__panel--touch': size === 'touch' },
+        {
+          'c-dtp__panel--touch': size === 'touch',
+          'c-dtp__panel--narrow': isNarrow,
+        },
       ]"
       role="dialog"
       :aria-label="type === 'time' ? text.timeDialog : text.dialog"
@@ -2393,15 +2452,6 @@
     visibility: hidden;
   }
 
-  .c-dtp__hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   /* A field that takes no typing is a button for the panel: an arrow
      pointer, never a text caret. */
   .c-dtp--locked,
@@ -2570,16 +2620,16 @@
   /* The half the next press sets: an accent underline, so the missing end
      shows at a glance. */
   .c-dtp__half--active {
-    box-shadow: inset 0 -2px 0 var(--picker-half-mark);
+    box-shadow: inset 0 calc(-1 * var(--bw-base)) 0 var(--picker-half-mark);
   }
 
   .c-dtp__range-sep {
-    --icon-size: 14px;
+    --icon-size: var(--ico-sm);
 
     display: grid;
     flex: none;
     place-items: center;
-    margin-inline: 8px;
+    margin-inline: var(--space-2);
     color: var(--picker-range-sep);
   }
 
@@ -2615,10 +2665,10 @@
   /* The panel is the select's list frame: the same kind of object hanging
      off the same kind of box. */
   .c-dtp__panel {
-    --_cell: 36px;
-    --_row: 30px;
-    --_gap: 2px;
-    --_nav: 26px;
+    --_cell: var(--picker-cell-w);
+    --_row: var(--picker-cell-h);
+    --_gap: var(--picker-cell-gap);
+    --_nav: var(--picker-nav-size);
 
     position: fixed;
     top: 0;
@@ -2626,7 +2676,7 @@
     z-index: var(--dropdown-z);
     box-sizing: border-box;
     width: max-content;
-    max-width: calc(100vw - 16px);
+    max-width: calc(100vw - 2 * var(--dropdown-edge));
     /* Kept to the room under or over the field: on a phone it scrolls. */
     overflow: hidden auto;
     overscroll-behavior: contain;
@@ -2641,30 +2691,30 @@
 
   /* Below the touch minimum on a fine pointer; a finger gets 40 px cells. */
   .c-dtp__panel--touch {
-    --_cell: 40px;
-    --_row: 40px;
-    --_gap: 4px;
-    --_nav: 44px;
+    --_cell: var(--picker-cell-w-touch);
+    --_row: var(--picker-cell-h-touch);
+    --_gap: var(--space-1);
+    --_nav: var(--picker-nav-size-touch);
   }
 
   @media (pointer: coarse) {
     .c-dtp__panel {
-      --_cell: 40px;
-      --_row: 40px;
-      --_gap: 4px;
-      --_nav: 44px;
+      --_cell: var(--picker-cell-w-touch);
+      --_row: var(--picker-cell-h-touch);
+      --_gap: var(--space-1);
+      --_nav: var(--picker-nav-size-touch);
     }
 
     .c-dtp__slot {
-      padding: 11px 10px;
+      padding: var(--picker-slot-pad-touch);
     }
   }
 
   .c-dtp__head {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1);
     align-items: center;
-    padding: 8px 0 6px;
+    padding: var(--picker-head-pad);
   }
 
   .c-dtp__nav,
@@ -2685,7 +2735,7 @@
   }
 
   .c-dtp__nav {
-    --icon-size: 14px;
+    --icon-size: var(--ico-sm);
     --icon-stroke: 2;
 
     display: grid;
@@ -2714,7 +2764,7 @@
   }
 
   .c-dtp__title-button {
-    padding: 3px;
+    padding: var(--picker-title-pad);
     font-weight: 600;
   }
 
@@ -2725,7 +2775,7 @@
     color: var(--picker-cell-fg-hover);
     background: var(--picker-cell-bg-hover);
     outline: var(--picker-cell-outline-hover);
-    outline-offset: -1px;
+    outline-offset: var(--picker-cell-outline-hover-offset);
   }
 
   .c-dtp__nav:focus-visible,
@@ -2740,7 +2790,7 @@
   }
 
   .c-dtp__cal {
-    padding: 0 8px 8px;
+    padding: 0 var(--space-2) var(--space-2);
   }
 
   /* A range's two months, a rule between them. */
@@ -2758,7 +2808,7 @@
   .c-dtp__week > span {
     display: grid;
     place-items: center;
-    height: 22px;
+    height: var(--picker-week-h);
     font-size: var(--fs-tiny);
     font-weight: 600;
     color: var(--picker-week-fg);
@@ -2781,7 +2831,7 @@
     gap: var(--_gap);
     width: calc(var(--_cell) * 7 + var(--_gap) * 6);
     height: calc(var(--_row) * 6 + var(--_gap) * 5);
-    margin-top: 22px;
+    margin-top: var(--picker-week-h);
   }
 
   .c-dtp__cell {
@@ -2857,12 +2907,12 @@
   /* While the end is picked, the range to the pointer is a dashed band:
      nothing is set yet. */
   .c-dtp__cell--in-preview {
-    border-block: 1px dashed var(--picker-preview-line);
+    border-block: var(--bw-hair) dashed var(--picker-preview-line);
     border-radius: 0;
   }
 
   .c-dtp__cell--preview-end {
-    border: 1px dashed var(--picker-preview-line);
+    border: var(--bw-hair) dashed var(--picker-preview-line);
     border-left: 0;
     border-radius: 0 var(--picker-cell-radius) var(--picker-cell-radius) 0;
   }
@@ -2871,7 +2921,7 @@
   .c-dtp__cell--disabled {
     color: var(--picker-disabled-fg);
     text-decoration: line-through;
-    text-decoration-thickness: 1px;
+    text-decoration-thickness: var(--bw-hair);
     cursor: not-allowed;
     background: none;
   }
@@ -2893,8 +2943,8 @@
   .c-dtp__cell--selected:focus-visible,
   .c-dtp__slot--selected:focus-visible {
     box-shadow:
-      inset 0 0 0 2px var(--picker-selected-bg),
-      inset 0 0 0 4px var(--picker-selected-fg);
+      inset 0 0 0 var(--bw-base) var(--picker-selected-bg),
+      inset 0 0 0 calc(2 * var(--bw-base)) var(--picker-selected-fg);
   }
 
   /* Inside a range the cursor keeps the band whole. */
@@ -2914,12 +2964,12 @@
   .c-dtp__time {
     display: flex;
     flex-direction: column;
-    min-width: 78px;
+    min-width: var(--picker-time-w);
     border-left: var(--bw-hair) solid var(--picker-sep);
   }
 
   .c-dtp__panel--time .c-dtp__time {
-    min-width: 132px;
+    min-width: var(--picker-time-w-alone);
     border-left: 0;
   }
 
@@ -2927,15 +2977,15 @@
   .c-dtp__time-label {
     --text-eyebrow-fg: var(--picker-week-fg);
 
-    padding: 8px 10px 4px;
+    padding: var(--picker-time-label-pad);
   }
 
   .c-dtp__slots {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    max-height: 218px;
-    padding: 0 6px 8px;
+    gap: var(--picker-slot-gap);
+    max-height: var(--picker-slots-max-h);
+    padding: var(--picker-slots-pad);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -2949,56 +2999,55 @@
 
   .c-dtp__slot {
     flex: none;
-    padding: 5px 8px;
+    padding: var(--picker-slot-pad);
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
     text-align: left;
   }
 
   .c-dtp__panel--touch .c-dtp__slot {
-    padding: 11px 10px;
+    padding: var(--picker-slot-pad-touch);
   }
 
-  /* A phone has no room for two things side by side: the times run in a
-     row under the days; a range shows one month at a time. */
-  @media (max-width: 480px) {
-    .c-dtp__panel--datetime .c-dtp__body,
-    .c-dtp__panel--daterange .c-dtp__body,
-    .c-dtp__panel--datetimerange .c-dtp__body {
-      flex-direction: column;
-    }
+  /* A phone (the app's phone layout, at its CLayout's breakpoint) has no
+     room for two things side by side: the times run in a row under the
+     days; a range shows one month at a time. */
+  .c-dtp__panel--narrow.c-dtp__panel--datetime .c-dtp__body,
+  .c-dtp__panel--narrow.c-dtp__panel--daterange .c-dtp__body,
+  .c-dtp__panel--narrow.c-dtp__panel--datetimerange .c-dtp__body {
+    flex-direction: column;
+  }
 
-    /* The month keeps its own width, centred, when the times or the foot
-       make the panel wider. */
-    .c-dtp__cal {
-      align-self: center;
-    }
+  /* The month keeps its own width, centred, when the times or the foot
+     make the panel wider. */
+  .c-dtp__panel--narrow .c-dtp__cal {
+    align-self: center;
+  }
 
-    .c-dtp__cal + .c-dtp__cal,
-    .c-dtp__panel--datetime .c-dtp__time {
-      min-width: 0;
-      border-top: var(--bw-hair) solid var(--picker-sep);
-      border-left: 0;
-    }
+  .c-dtp__panel--narrow .c-dtp__cal + .c-dtp__cal,
+  .c-dtp__panel--narrow.c-dtp__panel--datetime .c-dtp__time {
+    min-width: 0;
+    border-top: var(--bw-hair) solid var(--picker-sep);
+    border-left: 0;
+  }
 
-    .c-dtp__panel--datetime .c-dtp__slots {
-      flex: none;
-      flex-direction: row;
-      padding: 0 8px 8px;
-      overflow-x: auto;
-      overflow-y: hidden;
-    }
+  .c-dtp__panel--narrow.c-dtp__panel--datetime .c-dtp__slots {
+    flex: none;
+    flex-direction: row;
+    padding: 0 var(--space-2) var(--space-2);
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .c-dtp__foot {
     display: flex;
     box-sizing: border-box;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
     justify-content: space-between;
-    min-height: 47px;
-    padding: 8px;
+    min-height: var(--picker-foot-min-h);
+    padding: var(--space-2);
     border-top: var(--bw-hair) solid var(--picker-sep);
   }
 
@@ -3008,7 +3057,7 @@
   }
 
   .c-dtp__note {
-    padding: 0 4px;
+    padding: 0 var(--space-1);
     font-size: var(--d-text-base);
     font-variant-numeric: tabular-nums;
     color: var(--picker-note-fg);
@@ -3018,12 +3067,12 @@
   .c-dtp__times {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--picker-times-gap);
     align-items: center;
   }
 
   .c-dtp__times-label {
-    padding-left: 4px;
+    padding-left: var(--space-1);
     font-size: var(--d-text-base);
     color: var(--picker-label-fg);
   }

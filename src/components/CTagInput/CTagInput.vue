@@ -8,75 +8,83 @@
     type StyleValue,
   } from 'vue';
   import { joinIds, useFieldControl } from '../../composables/useField';
-  import { controlAttrs } from '../../helpers/attrs';
+  import { controlAttrs, type InputAttributes } from '../../helpers/attrs';
   import CIcon from '../CIcon/CIcon.vue';
   import FieldToken from '../CSelect/FieldToken.vue';
   import { useRemovedStatus } from '../CSelect/removedStatus';
+  import { useTokenCursor } from '../CSelect/tokenCursor';
   import { useFormState } from '../../composables/useFormState';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places and a test clicks.
   defineOptions({ inheritAttrs: false });
 
+  // Native attributes (`InputHTMLAttributes`) go to the `<input>` that takes
+  // the next tag, `class` and `style` to the box around it.
   const props = withDefaults(
-    defineProps<{
-      /** Shown in the empty field: what a tag is, such as "Add a tag…". */
-      placeholder?: string;
+    defineProps<
+      /* @vue-ignore */ Omit<
+        InputAttributes,
+        'placeholder' | 'max' | 'size' | 'disabled' | 'readonly'
+      > & {
+        /** Shown in the empty field: what a tag is, such as "Add a tag…". */
+        placeholder?: string;
 
-      /**
-       * Checks the typed text as Enter is pressed: a message refuses it and
-       * goes to `v-model:error`, nothing (or `true`) lets it in. Once a
-       * message is shown, it is checked again as the text changes, so the
-       * message goes as soon as the text is right.
-       */
-      validate?: (tag: string, tags: string[]) => string | true | undefined;
+        /**
+         * Checks the typed text as Enter is pressed: a message refuses it and
+         * goes to `v-model:error`, nothing (or `true`) lets it in. Once a
+         * message is shown, it is checked again as the text changes, so the
+         * message goes as soon as the text is right.
+         */
+        validate?: (tag: string, tags: string[]) => string | true | undefined;
 
-      /** The message for a tag that is already in the list. */
-      duplicateMessage?: (tag: string) => string;
+        /** The message for a tag that is already in the list. */
+        duplicateMessage?: (tag: string) => string;
 
-      /** The most tags: at that many, the field takes no more typing. */
-      max?: number;
+        /** The most tags: at that many, the field takes no more typing. */
+        max?: number;
 
-      /** A button at the end that removes every tag. */
-      clearable?: boolean;
+        /** A button at the end that removes every tag. */
+        clearable?: boolean;
 
-      /**
-       * `md` follows the density. `sm` (30) for a filter in a toolbar,
-       * `lg` (44) for a prominent field, `touch` (44) where a finger is
-       * the input.
-       */
-      size?: 'sm' | 'md' | 'lg' | 'touch';
+        /**
+         * `md` follows the density. `sm` (30) for a filter in a toolbar,
+         * `lg` (44) for a prominent field, `touch` (44) where a finger is
+         * the input.
+         */
+        size?: 'sm' | 'md' | 'lg' | 'touch';
 
-      /** Dimmed, not focusable; the tags stay readable. */
-      disabled?: boolean;
+        /** Dimmed, not focusable; the tags stay readable. */
+        disabled?: boolean;
 
-      /**
-       * Shown and focusable, but no tag can be added or taken out: tags the
-       * user may read and copy but not edit.
-       */
-      readonly?: boolean;
+        /**
+         * Shown and focusable, but no tag can be added or taken out: tags the
+         * user may read and copy but not edit.
+         */
+        readonly?: boolean;
 
-      /**
-       * A red frame and `aria-invalid`, for a tag input outside a `CField`.
-       * Inside one, the field's `error` does this.
-       */
-      invalid?: boolean;
+        /**
+         * A red frame and `aria-invalid`, for a tag input outside a `CField`.
+         * Inside one, the field's `error` does this.
+         */
+        invalid?: boolean;
 
-      /**
-       * Accessible name for a tag input with no visible label. Inside a
-       * `CField`, its label names it.
-       */
-      ariaLabel?: string;
+        /**
+         * Accessible name for a tag input with no visible label. Inside a
+         * `CField`, its label names it.
+         */
+        ariaLabel?: string;
 
-      /** Accessible name of a tag's remove button, before the tag. */
-      removeLabel?: string;
+        /** Accessible name of a tag's remove button, before the tag. */
+        removeLabel?: string;
 
-      /** What a screen reader hears when a tag is taken out, before it: "Removed staging". */
-      removedLabel?: string;
+        /** What a screen reader hears when a tag is taken out, before it: "Removed staging". */
+        removedLabel?: string;
 
-      /** Accessible name of the clear button. */
-      clearLabel?: string;
-    }>(),
+        /** Accessible name of the clear button. */
+        clearLabel?: string;
+      }
+    >(),
     {
       placeholder: undefined,
       validate: undefined,
@@ -115,7 +123,7 @@
   const emit = defineEmits<{
     /** A tag went in with Enter. */
     add: [tag: string];
-    /** A tag was taken out, by its ×, the keyboard or the clear button. */
+    /** A tag was taken out, by its × or the keyboard; the clear button sends `clear`. */
     remove: [tag: string];
     /** The clear button removed every tag. */
     clear: [];
@@ -141,8 +149,12 @@
   // What is typed and not yet a tag. A click elsewhere keeps it.
   const text = ref('');
 
+  const { said, announce } = useRemovedStatus();
   // The tag ← and → walk to, to take one out of the middle.
-  const cursor = ref<number | null>(null);
+  const { cursor, moveTo: moveCursor } = useTokenCursor(
+    () => model.value,
+    announce,
+  );
 
   // A refused text marks the box even with `v-model:error` left unbound.
   const isInvalid = computed(
@@ -193,8 +205,6 @@
     text.value = '';
     emit('add', tag);
   }
-
-  const { said, announce } = useRemovedStatus();
 
   function removeAt(index: number): void {
     const tag = model.value[index];
@@ -306,11 +316,11 @@
 
     switch (event.key) {
       case 'ArrowLeft':
-        cursor.value = Math.max(0, at - 1);
+        moveCursor(Math.max(0, at - 1));
         break;
 
       case 'ArrowRight':
-        cursor.value = at + 1 < count ? at + 1 : null;
+        moveCursor(at + 1 < count ? at + 1 : null);
         break;
 
       case 'Backspace':
@@ -371,7 +381,7 @@
       removeAt(count - 1);
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      cursor.value = count - 1;
+      moveCursor(count - 1);
     }
   }
 

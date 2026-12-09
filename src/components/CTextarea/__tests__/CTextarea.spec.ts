@@ -76,15 +76,33 @@ describe('CTextarea', () => {
     const textarea = wrapper.find('textarea');
 
     await textarea.trigger('compositionstart');
-    textarea.element.value = 'に';
+    textarea.element.value = 'po';
     await textarea.trigger('input');
 
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
 
-    textarea.element.value = '日本';
+    textarea.element.value = 'pool';
     await textarea.trigger('compositionend');
 
-    expect(wrapper.emitted('update:modelValue')).toEqual([['日本']]);
+    expect(wrapper.emitted('update:modelValue')).toEqual([['pool']]);
+  });
+
+  it('leaves a word being composed in the field when it is drawn again meanwhile', async () => {
+    const wrapper = mount(CTextarea, { props: { modelValue: 'ab' } });
+    const textarea = wrapper.find('textarea');
+
+    await textarea.trigger('compositionstart');
+    textarea.element.value = 'abc';
+    await textarea.trigger('input');
+    // Anything that draws the textarea again while the word is composed.
+    await wrapper.setProps({ placeholder: 'Notes' });
+
+    expect(textarea.element.value).toBe('abc');
+
+    textarea.element.value = 'abcd';
+    await textarea.trigger('compositionend');
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['abcd']]);
   });
 
   it('fits again when its box is resized, and scrolls past the most', () => {

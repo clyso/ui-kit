@@ -154,6 +154,7 @@ describe('CTagInput', () => {
 
     expect(prop('modelValue')).toEqual([]);
     expect(wrapper!.emitted('clear')).toHaveLength(1);
+    expect(wrapper!.emitted('remove')).toBeUndefined();
   });
 
   it('shows no remove buttons when disabled', () => {
@@ -267,5 +268,26 @@ describe('CTagInput attributes', () => {
     await nextTick();
 
     expect(wrapper!.get('[role="status"]').text()).toBe('Removed staging');
+  });
+
+  it('names the tag the cursor lands on to a screen reader', async () => {
+    mountTags({ modelValue: ['prod', 'staging'] });
+    const said = async () => {
+      await nextTick();
+
+      return wrapper!.get('[role="status"]').text();
+    };
+
+    await key('ArrowLeft');
+    expect(await said()).toBe('staging');
+
+    await key('ArrowLeft');
+    expect(await said()).toBe('prod');
+
+    await key('ArrowRight');
+    expect(await said()).toBe('staging');
+
+    await key('Delete');
+    expect(await said()).toBe('Removed staging');
   });
 });
