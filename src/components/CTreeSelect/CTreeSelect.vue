@@ -3,7 +3,17 @@
   lang="ts"
   generic="T extends Key | Key[] | null, K extends Key, D = unknown"
 >
-  import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+  import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    provide,
+    ref,
+    useId,
+    useModel,
+    watch,
+  } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { useCloseWhenBusy } from '../CLoading/busy';
   import { useFieldControl } from '../../composables/useField';
   import { useFloatingPosition } from '../../composables/useFloatingPosition';
@@ -16,8 +26,10 @@
   import CSpinner from '../CSpinner/CSpinner.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
   import CTree from '../CTree/CTree.vue';
+  import { TREE_HOST_KEY, type TreeHost } from '../CTree/context';
   import FieldToken from '../CSelect/FieldToken.vue';
   import { useRemovedStatus } from '../CSelect/removedStatus';
+  import { useTokenCursor } from '../CSelect/tokenCursor';
   import MatchText from '../CSelect/MatchText.vue';
   import { useFormState } from '../../composables/useFormState';
 
@@ -25,120 +37,142 @@
   // places and a test clicks; the tree is teleported to the overlay layer.
   defineOptions({ inheritAttrs: false });
 
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   const props = withDefaults(
-    defineProps<{
-      /** The nodes to pick from, as a `CTree` takes them. */
-      data: TreeNode<K, D>[];
+    defineProps<
+      /* @vue-ignore */ Omit<HTMLAttributes, 'placeholder' | 'onLoad'> & {
+        /** The nodes to pick from, as a `CTree` takes them. */
+        data: TreeNode<K, D>[];
 
-      /** Shown while nothing is picked: what picking means, such as "Any bucket". */
-      placeholder?: string;
+        /** Shown while nothing is picked: what picking means, such as "Any bucket". */
+        placeholder?: string;
 
-      /**
-       * Typing in the field narrows the tree to the nodes whose label holds
-       * the text, with the folders on the way to them opened. It searches
-       * what is loaded.
-       */
-      filterable?: boolean;
+        /**
+         * Typing in the field narrows the tree to the nodes whose label holds
+         * the text, with the folders on the way to them opened. It searches
+         * what is loaded.
+         */
+        filterable?: boolean;
 
-      /**
-       * Several values: `v-model` is an array of keys, the tree gets
-       * checkboxes, the picked ones are tokens in the field, and the tree
-       * stays open while you pick. The field takes typing, as `filterable`
-       * does.
-       */
-      multiple?: boolean;
+        /**
+         * Several values: `v-model` is an array of keys, the tree gets
+         * checkboxes, the picked ones are tokens in the field, and the tree
+         * stays open while you pick. The field takes typing, as `filterable`
+         * does.
+         */
+        multiple?: boolean;
 
-      /**
-       * With `multiple`, which checked nodes go into `v-model`: `parent`
-       * keeps a full folder instead of all it holds, `child` only what
-       * holds nothing, `all` every one.
-       */
-      checkStrategy?: TreeCheckStrategy;
+        /**
+         * With `multiple`, which checked nodes go into `v-model`: `parent`
+         * keeps a full folder instead of all it holds, `child` only what
+         * holds nothing, `all` every one. Not used with `checkStrictly`.
+         */
+        checkStrategy?: TreeCheckStrategy;
 
-      /**
-       * Only nodes that hold nothing can be picked: a click or Enter on a
-       * folder opens or closes it. For a pick that must be an object, an
-       * OSD, not a bucket or a host.
-       */
-      leafOnly?: boolean;
+        /**
+         * With `multiple`, each box is its node's own: checking a folder
+         * leaves what it holds as it is, and a folder is never checked or
+         * mixed by its contents. `v-model` lists exactly the checked nodes.
+         */
+        checkStrictly?: boolean;
 
-      /**
-       * The field shows the picked node's path, its folders first
-       * (`default / rack-2 / osd.14`), not its label alone.
-       */
-      showPath?: boolean;
+        /**
+         * Only nodes that hold nothing can be picked: a click or Enter on a
+         * folder opens or closes it. For a pick that must be an object, an
+         * OSD, not a bucket or a host.
+         */
+        leafOnly?: boolean;
 
-      /** Every folder in `data` starts open. */
-      defaultExpandAll?: boolean;
+        /**
+         * The field shows the picked node's path, its folders first
+         * (`default / rack-2 / osd.14`), not its label alone.
+         */
+        showPath?: boolean;
 
-      /**
-       * Fetches a folder's children when it first opens, as a `CTree`'s
-       * `onLoad`: for a node with `isLeaf: false` and no `children`. They
-       * are kept while the select lives, so reopening asks no more.
-       */
-      onLoad?: (node: TreeNode<K, D>) => Promise<TreeNode<K, D>[] | void>;
+        /** Every folder in `data` starts open. */
+        defaultExpandAll?: boolean;
 
-      /**
-       * With `multiple`, the most tokens shown; the rest is a count whose
-       * tooltip names them, and the field keeps to one line.
-       */
-      maxTagCount?: number;
+        /**
+         * Fetches a folder's children when it first opens, as a `CTree`'s
+         * `onLoad`: for a node with `isLeaf: false` and no `children`. They
+         * are kept while the select lives, so reopening asks no more.
+         */
+        onLoad?: (node: TreeNode<K, D>) => Promise<TreeNode<K, D>[] | void>;
 
-      /**
-       * A button that empties the select to `null` (`[]` with `multiple`).
-       * It takes the chevron's place while the pointer is over the field or
-       * the focus is in it, and stays on a touch screen.
-       */
-      clearable?: boolean;
+        /**
+         * With `multiple`, the most tokens shown; the rest is a count whose
+         * tooltip names them, and the field keeps to one line.
+         */
+        maxTagCount?: number;
 
-      /** The nodes are on their way: a spinner in the field, a note in the panel. */
-      loading?: boolean;
+        /**
+         * A button that empties the select to `null` (`[]` with `multiple`).
+         * It takes the chevron's place while the pointer is over the field or
+         * the focus is in it, and stays on a touch screen.
+         */
+        clearable?: boolean;
 
-      /**
-       * `md` follows the density. `sm` (30) for a filter in a toolbar,
-       * `lg` (44) for a prominent single field, `touch` (44) where a finger
-       * is the input.
-       */
-      size?: 'sm' | 'md' | 'lg' | 'touch';
+        /** The nodes are on their way: a spinner in the field, a note in the panel. */
+        loading?: boolean;
 
-      /** Cannot be opened or changed; the value stays readable. */
-      disabled?: boolean;
+        /**
+         * Draws only the rows in sight of the open tree, for thousands of
+         * nodes, as a `CTree`'s `virtualScroll`. Each row is taken to be as
+         * tall as the first ones drawn, which follows the density. The keys,
+         * the filter and the checks work over every node, drawn or not.
+         */
+        virtualScroll?: boolean;
 
-      /**
-       * Shown and focusable, but cannot be opened or changed: a value the
-       * user may read and copy but not edit.
-       */
-      readonly?: boolean;
+        /**
+         * `md` follows the density. `sm` (30) for a filter in a toolbar,
+         * `lg` (44) for a prominent single field, `touch` (44) where a finger
+         * is the input.
+         */
+        size?: 'sm' | 'md' | 'lg' | 'touch';
 
-      /**
-       * A red frame and `aria-invalid`, for a select outside a `CField`.
-       * Inside one, the field's `error` does this.
-       */
-      invalid?: boolean;
+        /** Cannot be opened or changed; the value stays readable. */
+        disabled?: boolean;
 
-      /**
-       * Accessible name for a select with no visible label: a filter in a
-       * toolbar. Inside a `CField`, its label names the select and the tree.
-       */
-      ariaLabel?: string;
+        /**
+         * Shown and focusable, but cannot be opened or changed: a value the
+         * user may read and copy but not edit.
+         */
+        readonly?: boolean;
 
-      /** Accessible name of the clear button. */
-      clearLabel?: string;
+        /**
+         * A red frame and `aria-invalid`, for a select outside a `CField`.
+         * Inside one, the field's `error` does this.
+         */
+        invalid?: boolean;
 
-      /** Accessible name of a token's remove button, before the token's label. */
-      removeLabel?: string;
+        /**
+         * Accessible name for a select with no visible label: a filter in a
+         * toolbar. Inside a `CField`, its label names the select and the tree.
+         */
+        ariaLabel?: string;
 
-      /** What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". */
-      removedLabel?: string;
+        /** Accessible name of the clear button. */
+        clearLabel?: string;
 
-      /** Shown beside the spinner while the tree or a folder's children load; read out too. */
-      loadingText?: string;
-    }>(),
+        /** Accessible name of a token's remove button, before the token's label. */
+        removeLabel?: string;
+
+        /** What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". */
+        removedLabel?: string;
+
+        /** Shown beside the spinner while the tree or a folder's children load; read out too. */
+        loadingText?: string;
+
+        /** The picked node's key or `null`; with `multiple`, an array of keys. */
+        modelValue?: T;
+      }
+    >(),
     {
       placeholder: undefined,
       filterable: false,
       multiple: false,
       checkStrategy: 'parent',
+      checkStrictly: false,
       leafOnly: false,
       showPath: false,
       defaultExpandAll: false,
@@ -146,6 +180,7 @@
       maxTagCount: undefined,
       clearable: false,
       loading: false,
+      virtualScroll: false,
       size: 'md',
       disabled: false,
       readonly: false,
@@ -167,16 +202,29 @@
   // neither opens nor clears.
   const isLocked = computed(() => isDisabled.value || isReadonly.value);
 
-  /** The picked node's key or `null`; with `multiple`, an array of keys. */
-  const model = defineModel<T>();
-
   const emit = defineEmits<{
+    /**
+     * `v-model`: the new value. Clearing sets `null` (`[]` with
+     * `multiple`), never `undefined`.
+     */
+    'update:modelValue': [value: T];
     /** The clear button emptied the select. */
     clear: [];
   }>();
 
+  // `v-model`, as `defineModel()` makes it, kept locally while unbound. The
+  // prop and the event are declared by hand so that the event is typed `T`:
+  // `defineModel()` types a model with no default `T | undefined`. The prop
+  // is read as `T`, as `withDefaults` types a prop typed by a parameter as
+  // a possible boolean.
+  const model = useModel(props as { modelValue?: T }, 'modelValue');
+
   defineSlots<{
-    /** The tree has nothing to show; `search` is the typed text. */
+    /**
+     * The tree has nothing to show; `search` is the typed text. It stands
+     * outside the tree, in a polite status a screen reader reads as the
+     * typing changes it.
+     */
     empty?: (props: { search: string }) => unknown;
     /** Beside the spinner while `loading`. */
     loading?: () => unknown;
@@ -207,8 +255,6 @@
 
   const isOpen = ref(false);
   const query = ref('');
-  // With `multiple`, the token ← and → walk to, to remove one from the middle.
-  const tokenCursor = ref<number | null>(null);
 
   const isInvalid = computed(() => props.invalid || fieldInvalid.value);
 
@@ -336,6 +382,13 @@
       : tokens.value.slice(0, Math.max(0, props.maxTagCount)),
   );
 
+  const { said, announce } = useRemovedStatus();
+  // With `multiple`, the token ← and → walk to, to remove one from the middle.
+  const { cursor: tokenCursor, moveTo: moveTokenCursor } = useTokenCursor(
+    () => shownTokens.value.map((token) => token.label),
+    announce,
+  );
+
   const hiddenCount = computed(
     () => tokens.value.length - shownTokens.value.length,
   );
@@ -361,8 +414,13 @@
 
   // Every checked node: the picked keys and all they hold. Worked out on
   // the whole tree, not the filtered one, so a check made while filtering
-  // means what it would without the filter.
+  // means what it would without the filter. With `checkStrictly`, the
+  // picked keys alone.
   function checkedSet(keys: Key[]): Set<Key> {
+    if (props.checkStrictly) {
+      return new Set(keys);
+    }
+
     const set = new Set<Key>();
     const add = (node: TreeNode) => {
       set.add(node.key);
@@ -398,12 +456,15 @@
     return set;
   }
 
-  /** The keys `v-model` gets for a set of checked nodes, by `checkStrategy`. */
+  /**
+   * The keys `v-model` gets for a set of checked nodes, by `checkStrategy`;
+   * with `checkStrictly`, all of them.
+   */
   function reduce(set: Set<Key>): Key[] {
     const keep = [...set].filter((key) => {
       const entry = index.value.get(key);
 
-      if (!entry) {
+      if (!entry || props.checkStrictly) {
         return true;
       }
 
@@ -462,14 +523,26 @@
     return memo;
   });
 
+  // With `checkStrictly`, a box is its node's own: on when picked, a
+  // disabled row's too, and never mixed.
+  const picked = computed(() => new Set(values.value));
+
   function checkStateOf(node: TreeNode): 'on' | 'off' | 'mixed' | undefined {
+    if (props.checkStrictly) {
+      return picked.value.has(node.key) ? 'on' : 'off';
+    }
+
     return checkStates.value.get(node.key);
   }
 
   // A checked folder whose children have just loaded: with `child` or
   // `all` the value now names them, once.
   watch(fetched, () => {
-    if (!props.multiple || props.checkStrategy === 'parent') {
+    if (
+      !props.multiple ||
+      props.checkStrictly ||
+      props.checkStrategy === 'parent'
+    ) {
       return;
     }
 
@@ -483,7 +556,10 @@
     }
   });
 
-  /** Checks or unchecks a node and all it holds, and its folders follow. */
+  /**
+   * Checks or unchecks a node and all it holds, and its folders follow;
+   * with `checkStrictly`, the node alone.
+   */
   function toggleCheck(key: Key, on?: boolean): void {
     const node = index.value.get(key)?.node;
 
@@ -492,7 +568,20 @@
     }
 
     const set = checkedSet(values.value);
-    const turnOn = on ?? checkStates.value.get(key) !== 'on';
+    const turnOn = on ?? checkStateOf(node) !== 'on';
+
+    if (props.checkStrictly) {
+      if (turnOn) {
+        set.add(key);
+      } else {
+        set.delete(key);
+      }
+
+      setModel(reduce(set));
+
+      return;
+    }
+
     const mark = (each: TreeNode) => {
       if (turnOn) {
         set.add(each.key);
@@ -636,6 +725,11 @@
     return { nodes, open: toOpen };
   });
 
+  /** The tree is drawn: neither loading nor narrowed to nothing. */
+  const hasTree = computed(
+    () => !props.loading && filtered.value.nodes.length > 0,
+  );
+
   // ── Open folders ──
 
   function allFolderKeys(nodes: TreeNode[]): Key[] {
@@ -702,7 +796,7 @@
 
   // ── The panel's place ──
 
-  useFloatingPosition(box, panel, isOpen, {
+  const { update } = useFloatingPosition(box, panel, isOpen, {
     placement: () => 'bottom-start',
     minAnchorWidth: () => true,
     maxHeight: () => PANEL_MAX_HEIGHT,
@@ -711,31 +805,137 @@
 
   // ── Opening and closing ──
 
-  function treeRows(): HTMLElement[] {
-    return [
-      ...(panel.value?.querySelectorAll<HTMLElement>('[role="treeitem"]') ??
-        []),
-    ];
+  // The panel scrolls the tree, and the tree hands back how to show a row
+  // or put the focus on it, which it draws first if it is out of sight.
+  const treeHost: TreeHost = { scroller: panel, focus: null, reveal: null };
+
+  provide(TREE_HOST_KEY, treeHost);
+
+  /** The rows the open panel shows, top to bottom; none while it loads. */
+  const shownKeys = computed<Key[]>(() => {
+    if (!isOpen.value || !hasTree.value) {
+      return [];
+    }
+
+    const opened = new Set(expanded.value);
+    const keys: Key[] = [];
+    const walk = (nodes: TreeNode[]) => {
+      for (const node of nodes) {
+        keys.push(node.key);
+
+        const children = opened.has(node.key) ? childrenOf(node) : undefined;
+
+        if (children) {
+          walk(children);
+        }
+      }
+    };
+
+    walk(filtered.value.nodes);
+
+    return keys;
+  });
+
+  /** The first row shown, top to bottom, that `test` takes. */
+  function firstShown(test: (node: TreeNode) => boolean): Key | undefined {
+    return shownKeys.value.find((key) => {
+      const node = index.value.get(key)?.node;
+
+      return node !== undefined && test(node);
+    });
+  }
+
+  // The rows change under the focus (new `data`, `loading`, a folder shut
+  // by the pointer): the panel stays open, and the focus stays on its row
+  // while it is shown, drawn anew or not. A row hidden in a folder hands
+  // it to the folder; one taken out, to the next row shown, else the one
+  // before; with none left, it goes to the field. Read before the rows are
+  // redrawn, while the focus is still on the row about to go.
+  let refocusing = false;
+
+  watch(shownKeys, (rows, before) => {
+    const active = document.activeElement;
+    // Its key by the rows shown before: one taken out of the data is no
+    // longer in the index.
+    const text =
+      isOpen.value && active && panel.value?.contains(active)
+        ? active.closest<HTMLElement>('[role="treeitem"]')?.dataset.key
+        : undefined;
+    const at =
+      text === undefined
+        ? -1
+        : before.findIndex((each) => String(each) === text);
+
+    if (at < 0) {
+      return;
+    }
+
+    const key = before[at]!;
+    const shown = new Set(rows);
+    const target = shown.has(key)
+      ? key
+      : index.value.has(key)
+        ? ancestorsOf(key)
+            .reverse()
+            .find((each) => shown.has(each))
+        : (before.slice(at + 1).find((each) => shown.has(each)) ??
+          before
+            .slice(0, at)
+            .reverse()
+            .find((each) => shown.has(each)));
+
+    refocusing = true;
+    void nextTick(() => {
+      refocusing = false;
+
+      if (!isOpen.value) {
+        return;
+      }
+
+      const now = document.activeElement;
+      const kept =
+        !!now && !!panel.value?.contains(now) && keyOfRow(now) === target;
+
+      if (target === undefined) {
+        control.value?.focus();
+      } else if (!kept) {
+        treeHost.focus?.(target);
+      }
+    });
+  });
+
+  /**
+   * The row the tree opens at: the first match while filtering, else the
+   * first pick, as a select's list opens at its pick. None: the Tab stop.
+   */
+  function startRow(): Key | undefined {
+    if (filterText.value !== '') {
+      return firstShown(matches);
+    }
+
+    return picked.value.size > 0
+      ? firstShown((node) => picked.value.has(node.key))
+      : undefined;
   }
 
   /**
-   * Puts the focus in the tree: on the first match while filtering, else
-   * on the row with the Tab stop (the pick, or the first).
+   * Once the panel is placed, as it takes its height then: the row is
+   * scrolled into view in a panel that scrolls, not in one as tall as the
+   * tree.
+   */
+  function atStartRow(show: (key?: Key) => void): void {
+    void nextTick(() => update().then(() => show(startRow())));
+  }
+
+  /**
+   * Puts the focus in the tree, on the row it opens at. A filter still
+   * waiting for a pause in the typing is applied first: the focus goes to
+   * a match of all that is typed, not to a row the filter then takes away.
    */
   function focusTree(): void {
-    void nextTick(() => {
-      const rows = treeRows();
-      const match =
-        filterText.value === ''
-          ? undefined
-          : rows.find((row) => {
-              const node = index.value.get(keyOfRow(row)!)?.node;
-
-              return node !== undefined && matches(node);
-            });
-
-      (match ?? rows.find((row) => row.tabIndex === 0) ?? rows[0])?.focus();
-    });
+    clearTimeout(settleTimer);
+    settledQuery.value = query.value;
+    atStartRow((key) => treeHost.focus?.(key));
   }
 
   function open(focus = false): void {
@@ -753,6 +953,11 @@
       void nextTick(() => {
         panel.value?.setAttribute('data-placed', '');
       });
+
+      // Opened with the focus left in the field: the pick is in view.
+      if (!focus) {
+        atStartRow((key) => treeHost.reveal?.(key));
+      }
     }
 
     if (focus) {
@@ -788,16 +993,20 @@
     );
   }
 
-  const { said, announce } = useRemovedStatus();
-
   function remove(key: Key): void {
     const node = index.value.get(key)?.node;
 
     announce(`${props.removedLabel} ${labelOf(key)}`);
 
     // Under `all` a folder's token takes what it holds with it; a key the
-    // tree does not know, or a disabled one, just goes.
-    if (props.checkStrategy === 'all' && node && !node.disabled) {
+    // tree does not know, or a disabled one, just goes, as every one does
+    // with `checkStrictly`.
+    if (
+      props.checkStrategy === 'all' &&
+      !props.checkStrictly &&
+      node &&
+      !node.disabled
+    ) {
       toggleCheck(key, false);
     } else {
       setModel(values.value.filter((item) => item !== key));
@@ -882,11 +1091,11 @@
 
       switch (event.key) {
         case 'ArrowLeft':
-          tokenCursor.value = Math.max(0, cursor - 1);
+          moveTokenCursor(Math.max(0, cursor - 1));
           break;
 
         case 'ArrowRight':
-          tokenCursor.value = cursor + 1 < shownCount ? cursor + 1 : null;
+          moveTokenCursor(cursor + 1 < shownCount ? cursor + 1 : null);
           break;
 
         case 'Backspace':
@@ -942,7 +1151,7 @@
 
     if (event.key === 'ArrowLeft' && shownCount > 0) {
       event.preventDefault();
-      tokenCursor.value = shownCount - 1;
+      moveTokenCursor(shownCount - 1);
 
       return true;
     }
@@ -1047,7 +1256,7 @@
         return;
 
       case 'ArrowUp':
-        if (treeRows()[0]?.dataset.key === String(key)) {
+        if (filtered.value.nodes[0]?.key === key) {
           stop();
           control.value?.focus();
         }
@@ -1146,7 +1355,9 @@
   function onPanelFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget as Node | null;
 
-    if (inside(next)) {
+    // A row taken out with the focus on it (Chromium says so, WebKit does
+    // not): the focus is put back in a moment, the panel stays.
+    if (inside(next) || (refocusing && next === null)) {
       return;
     }
 
@@ -1226,7 +1437,7 @@
         aria-autocomplete="list"
         aria-haspopup="tree"
         :aria-expanded="isOpen"
-        :aria-controls="isOpen ? treeId : undefined"
+        :aria-controls="isOpen && hasTree ? treeId : undefined"
         :aria-invalid="isInvalid || undefined"
         :aria-required="fieldRequired || undefined"
         :aria-describedby="fieldDescribedBy"
@@ -1253,7 +1464,7 @@
       aria-autocomplete="list"
       aria-haspopup="tree"
       :aria-expanded="isOpen"
-      :aria-controls="isOpen ? treeId : undefined"
+      :aria-controls="isOpen && hasTree ? treeId : undefined"
       :aria-invalid="isInvalid || undefined"
       :aria-required="fieldRequired || undefined"
       :aria-describedby="fieldDescribedBy"
@@ -1276,7 +1487,7 @@
       aria-haspopup="tree"
       :tabindex="isDisabled ? undefined : 0"
       :aria-expanded="isOpen"
-      :aria-controls="isOpen ? treeId : undefined"
+      :aria-controls="isOpen && hasTree ? treeId : undefined"
       :aria-invalid="isInvalid || undefined"
       :aria-required="fieldRequired || undefined"
       :aria-disabled="isDisabled || undefined"
@@ -1350,27 +1561,8 @@
         <slot name="loading">{{ loadingText }}…</slot>
       </div>
 
-      <div
-        v-else-if="filtered.nodes.length === 0"
-        :id="treeId"
-        class="c-tree-select__note c-tree-select__note--empty"
-      >
-        <slot
-          name="empty"
-          :search="query.trim()"
-        >
-          <CResult
-            size="xs"
-            icon="search"
-            :title="
-              query.trim() ? `Nothing matches “${query.trim()}”` : 'No options'
-            "
-          />
-        </slot>
-      </div>
-
       <CTree
-        v-else
+        v-else-if="hasTree"
         :id="treeId"
         v-model:expanded-keys="expanded"
         :aria-labelledby="fieldId ? fieldLabelId : undefined"
@@ -1383,6 +1575,7 @@
         :check-state-of="multiple ? checkStateOf : undefined"
         :on-load="onLoad ? load : undefined"
         :loading-label="loadingText"
+        :virtual-scroll="virtualScroll"
         @select="onSelect"
         @update:checked-keys="onTreeChecked"
       >
@@ -1403,6 +1596,27 @@
           />
         </template>
       </CTree>
+
+      <!-- Outside the tree, as a select's; a polite status, so a screen
+           reader hears it as the typing narrows the tree to nothing. -->
+      <div
+        class="c-tree-select__note c-tree-select__note--empty"
+        role="status"
+      >
+        <slot
+          v-if="!loading && !hasTree"
+          name="empty"
+          :search="query.trim()"
+        >
+          <CResult
+            size="xs"
+            icon="search"
+            :title="
+              query.trim() ? `Nothing matches “${query.trim()}”` : 'No options'
+            "
+          />
+        </slot>
+      </div>
     </div>
   </Teleport>
 </template>
@@ -1657,7 +1871,7 @@
     left: 0;
     z-index: var(--dropdown-z);
     box-sizing: border-box;
-    max-width: calc(100vw - 16px);
+    max-width: calc(100vw - 2 * var(--dropdown-edge));
     padding: var(--dropdown-pad);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1672,8 +1886,7 @@
 
   /* Until the first position is computed it would flash at the corner.
      Transparent, not hidden: the focus goes in at that moment, and
-     focus() skips a hidden element (under reduced motion every change of
-     visibility becomes a 0.01 ms transition). */
+     focus() skips a hidden element. */
   .c-tree-select__panel:not([data-placed]) {
     opacity: 0;
   }
@@ -1694,7 +1907,7 @@
 
   @media (forced-colors: active) {
     .c-tree-select:focus-within {
-      outline: 2px solid Highlight;
+      outline: var(--focus-ring-width) solid Highlight;
     }
   }
 </style>

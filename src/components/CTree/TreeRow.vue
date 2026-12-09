@@ -7,15 +7,17 @@
   import CSpinner from '../CSpinner/CSpinner.vue';
   import { TREE_KEY } from './context';
 
-  // One row of the tree, and inside an open folder the rows it holds. A
-  // row of its own, so a move of the focus or the selection draws the two
-  // rows it changes, not all of them.
+  // One row of the tree, and inside an open folder the rows it holds (not
+  // with `flat`). A row of its own, so a move of the focus or the selection
+  // draws the two rows it changes, not all of them.
   defineProps<{
     node: TreeNode;
     level: number;
     /** Its place among its siblings, from 1, and how many they are. */
     position: number;
     siblings: number;
+    /** The row alone, its children drawn as rows of their own after it. */
+    flat?: boolean;
   }>();
 
   const tree = inject(TREE_KEY)!;
@@ -128,7 +130,7 @@
     </div>
 
     <CCollapseTransition
-      v-if="tree.isFolder(node)"
+      v-if="tree.isFolder(node) && !flat"
       :show="tree.isOpen(node.key) && !!tree.childrenOf(node)?.length"
     >
       <ul
@@ -320,17 +322,56 @@
   }
 
   /* Forced colours drop the ring's shadow and the selected ground: an
-     outline for the focus, the highlight for the selection. */
+     outline for the focus, the highlight for the selection. The rule at a
+     row's left is the cursor's: the transparent one of every other row
+     would be drawn in the text's colour. */
   @media (forced-colors: active) {
-    .c-tree__item:focus-visible > .c-tree__row {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
+    .c-tree__row {
+      border-left-color: Canvas;
     }
 
-    .c-tree__row--selected {
+    .c-tree__item:focus-visible > .c-tree__row {
+      border-left-color: Highlight;
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+
+    /* Adjusted by hand: the system would put a Canvas plate behind the
+       text, which hides it on the highlight. */
+    .c-tree__row--selected,
+    .c-tree__row--selected:hover,
+    .c-tree__item:focus-visible > .c-tree__row--selected {
       color: HighlightText;
       background: Highlight;
+      border-left-color: Highlight;
       forced-color-adjust: none;
+    }
+
+    /* The focus on the selection: a frame in the highlight's text colour,
+       inset so the highlight shows round it on any ground. */
+    .c-tree__item:focus-visible > .c-tree__row--selected {
+      outline-color: HighlightText;
+      outline-offset: calc(
+        -1 * (var(--focus-ring-width) + var(--focus-ring-offset))
+      );
+    }
+
+    /* An icon with a colour of its own keeps it, a theme's, which can
+       vanish on the system's ground: it takes the text's, hovered too. */
+    .c-tree__icon,
+    .c-tree__row:not(.c-tree__row--selected, .c-tree__row--disabled):hover
+      .c-tree__icon {
+      color: CanvasText;
+    }
+
+    .c-tree__row--selected .c-tree__icon,
+    .c-tree__row--selected .c-tree__chevron,
+    .c-tree__row--selected .c-tree__meta {
+      color: HighlightText;
+    }
+
+    .c-tree__row--selected .c-tree__check {
+      --choice-border: HighlightText;
     }
   }
 </style>

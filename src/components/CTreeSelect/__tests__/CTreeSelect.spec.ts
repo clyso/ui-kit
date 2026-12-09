@@ -1,10 +1,28 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from 'vitest';
 import { h, nextTick } from 'vue';
+import {
+  drawnIndexes,
+  stubVirtualLayout,
+} from '../../../composables/__tests__/virtualLayout';
 import type { Key } from '../../../types/key';
 import type { TreeNode } from '../../../types/tree';
 import CField from '../../CField/CField.vue';
 import CTreeSelect from '../CTreeSelect.vue';
+
+/** What `update:modelValue` hands a tree select whose `v-model` is a `T`. */
+type Picked<T extends Key | Key[] | null> = Parameters<
+  NonNullable<Parameters<typeof CTreeSelect<T, Key>>[0]['onUpdate:modelValue']>
+>[0];
 
 const DATA: TreeNode[] = [
   {
@@ -78,6 +96,28 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = () => undefined;
 });
 
+/** Opens with a press on the field, as a mouse does: the focus stays there. */
+async function pressOpen() {
+  control().element.dispatchEvent(
+    new MouseEvent('pointerdown', { bubbles: true, cancelable: true }),
+  );
+  await flushPromises();
+  await nextTick();
+}
+
+/** The rows scrolled into view while `act` runs. */
+async function revealedBy(act: () => Promise<void>): Promise<Element[]> {
+  const spy = vi.spyOn(Element.prototype, 'scrollIntoView');
+
+  await act();
+
+  const rows = spy.mock.contexts as Element[];
+
+  spy.mockRestore();
+
+  return rows;
+}
+
 afterEach(() => {
   wrapper?.unmount();
   wrapper = undefined;
@@ -137,6 +177,48 @@ describe('CTreeSelect', () => {
     expect(document.activeElement).toBe(control().element);
   });
 
+  it('puts the focus in once the panel has its height, to scroll to the row', async () => {
+    mountSelect();
+
+    // The panel's height when the focus went in.
+    let heightAtFocus: string | undefined;
+    const onFocus = () => {
+      heightAtFocus ??= document.body.querySelector<HTMLElement>(
+        '.c-tree-select__panel',
+      )?.style.maxHeight;
+    };
+
+    document.addEventListener('focusin', onFocus);
+    await keyOn(control().element, 'ArrowDown');
+    document.removeEventListener('focusin', onFocus);
+
+    expect(document.activeElement).toBe(row('photos'));
+    expect(heightAtFocus).toMatch(/px$/);
+  });
+
+  it('opened with a press, scrolls the pick into view, in a shut folder too', async () => {
+    mountSelect({ modelValue: 'photos/2026/b.jpg' });
+
+    const shown = await revealedBy(pressOpen);
+
+    // Its folders open, and the focus stays in the field.
+    expect(row('photos/2026/').getAttribute('aria-expanded')).toBe('true');
+    expect(shown).toContain(row('photos/2026/b.jpg'));
+    expect(document.activeElement).toBe(control().element);
+  });
+
+  it('with multiple, opened with a press, shows the first pick', async () => {
+    mountSelect({
+      multiple: true,
+      modelValue: ['backups', 'photos/2026/b.jpg'],
+    });
+
+    const shown = await revealedBy(pressOpen);
+
+    expect(shown).toContain(row('photos/2026/b.jpg'));
+    expect(shown).not.toContain(row('backups'));
+  });
+
   it('↑ on the first row goes back to the field', async () => {
     mountSelect();
     await keyOn(control().element, 'ArrowDown');
@@ -163,6 +245,19 @@ describe('CTreeSelect', () => {
     expect(wrapper!.emitted('clear')).toHaveLength(1);
   });
 
+  it('clears to an empty array with multiple', async () => {
+    mountSelect({ multiple: true, modelValue: ['backups'], clearable: true });
+    await wrapper!.get('.c-tree-select__clear').trigger('click');
+
+    expect(wrapper!.emitted('update:modelValue')).toEqual([[[]]]);
+  });
+
+  it('types update:modelValue as its model, never undefined', () => {
+    // `yarn lint:types` checks these; at run time they do nothing.
+    expectTypeOf<Picked<string | null>>().toEqualTypeOf<string | null>();
+    expectTypeOf<Picked<string[]>>().toEqualTypeOf<string[]>();
+  });
+
   it('filters the tree and opens the folders on the way to a match', async () => {
     mountSelect({ filterable: true });
 
@@ -175,10 +270,19 @@ describe('CTreeSelect', () => {
     expect(labels()).toEqual(['photos', '2026/', 'b.jpg']);
     expect(document.body.querySelector('mark')?.textContent).toBe('b.j');
 
+    const status = document.body.querySelector(
+      '.c-tree-select__panel > [role="status"]',
+    )!;
+
+    expect(status.textContent).toBe('');
+
     input.element.value = 'zzz';
     await input.trigger('input');
     await flushPromises();
-    expect(document.body.textContent).toContain('Nothing matches “zzz”');
+    expect(status.isConnected).toBe(true);
+    expect(status.textContent).toContain('Nothing matches “zzz”');
+    expect(tree()).toBeNull();
+    expect(control().attributes('aria-controls')).toBeUndefined();
   });
 
   it('↓ from the filter goes to the first match', async () => {
@@ -224,6 +328,30 @@ describe('CTreeSelect', () => {
       'object-7-1',
       ...Array.from({ length: 10 }, (_, at) => `object-7-1${at}`),
     ]);
+  });
+
+  it('on a large tree, Enter before the pause goes to the first match of all that is typed', async () => {
+    const data: TreeNode[] = Array.from({ length: 30 }, (_, b) => ({
+      key: `b${b}`,
+      label: `bucket-${b}`,
+      children: Array.from({ length: 20 }, (__, o) => ({
+        key: `b${b}/o${o}`,
+        label: `object-${b}-${o}`,
+      })),
+    }));
+
+    mountSelect({ data, filterable: true });
+
+    const input = wrapper!.get<HTMLInputElement>('input');
+
+    input.element.value = 'object-7-1';
+    await input.trigger('input');
+    await keyOn(input.element, 'Enter');
+    await flushPromises();
+    await nextTick();
+
+    expect(document.activeElement).toBe(row('b7/o1'));
+    expect(labels()).toHaveLength(12);
   });
 
   it('typing on a row goes to the filter', async () => {
@@ -290,6 +418,71 @@ describe('CTreeSelect', () => {
       expect(model()).toEqual(['photos/2026/a.jpg']);
 
       await control().trigger('keydown', { key: 'Backspace' });
+      expect(model()).toEqual([]);
+    });
+
+    it('names the token the cursor lands on to a screen reader', async () => {
+      mountSelect({
+        multiple: true,
+        modelValue: ['photos/2026/a.jpg', 'backups'],
+      });
+
+      const status = () =>
+        wrapper!.get('.c-tree-select__tokens [role="status"]');
+
+      await control().trigger('keydown', { key: 'ArrowLeft' });
+      await nextTick();
+      expect(status().text()).toBe('backups');
+
+      await control().trigger('keydown', { key: 'ArrowLeft' });
+      await nextTick();
+      expect(status().text()).toBe('a.jpg');
+
+      await control().trigger('keydown', { key: 'Delete' });
+      await nextTick();
+      expect(status().text()).toBe('Removed a.jpg');
+    });
+
+    it('with checkStrictly, each box is its node’s own', async () => {
+      mountSelect({
+        multiple: true,
+        checkStrictly: true,
+        checkStrategy: 'all',
+        modelValue: [],
+        defaultExpandAll: true,
+      });
+      await keyOn(control().element, 'ArrowDown');
+
+      // A folder checks itself alone, and its folder does not follow.
+      await keyOn(row('photos/2026/'), ' ');
+      expect(model()).toEqual(['photos/2026/']);
+      expect(row('photos/2026/').getAttribute('aria-checked')).toBe('true');
+      expect(row('photos/2026/a.jpg').getAttribute('aria-checked')).toBe(
+        'false',
+      );
+      expect(row('photos').getAttribute('aria-checked')).toBe('false');
+
+      // All a folder holds checked leaves the folder as it was.
+      row('photos/2026/a.jpg')
+        .querySelector<HTMLElement>('.c-tree__row')!
+        .click();
+      await flushPromises();
+      await keyOn(row('photos/2026/b.jpg'), 'Enter');
+      await keyOn(row('photos/2026/'), ' ');
+      expect(model()).toEqual(['photos/2026/a.jpg', 'photos/2026/b.jpg']);
+      expect(row('photos/2026/').getAttribute('aria-checked')).toBe('false');
+      expect(wrapper!.findAll('.c-token__text').map((t) => t.text())).toEqual([
+        'a.jpg',
+        'b.jpg',
+      ]);
+
+      // A token goes alone, `all` or not; clearing empties the array.
+      await keyOn(row('photos'), ' ');
+      await wrapper!.findAll('.c-token__remove')[2]!.trigger('click');
+      expect(model()).toEqual(['photos/2026/a.jpg', 'photos/2026/b.jpg']);
+
+      await wrapper!.setProps({ clearable: true });
+      await wrapper!.get('.c-tree-select__clear').trigger('click');
       expect(model()).toEqual([]);
     });
 
@@ -526,6 +719,155 @@ describe('CTreeSelect', () => {
   });
 });
 
+/**
+ * Chromium sends `focusout` with no target as it takes a focused element
+ * out of the page; jsdom, as WebKit, sends nothing.
+ */
+function blurOnRemoval(): () => void {
+  const removeChild = Node.prototype.removeChild;
+
+  Node.prototype.removeChild = function <T extends Node>(this: Node, child: T) {
+    const active = document.activeElement;
+
+    if (active && child.contains(active)) {
+      active.dispatchEvent(
+        new FocusEvent('focusout', { bubbles: true, relatedTarget: null }),
+      );
+    }
+
+    return removeChild.call(this, child) as T;
+  };
+
+  return () => {
+    Node.prototype.removeChild = removeChild;
+  };
+}
+
+describe.each([
+  ['as WebKit, with no focusout', false],
+  ['as Chromium, with a focusout', true],
+])(
+  'CTreeSelect when the app changes the rows under the focus, %s',
+  (_, blurs) => {
+    let undo: (() => void) | undefined;
+
+    beforeEach(() => {
+      undo = blurs ? blurOnRemoval() : undefined;
+    });
+
+    afterEach(() => undo?.());
+
+    /** DATA anew, with `change` made to the copy. */
+    function changed(change: (data: TreeNode[]) => void): TreeNode[] {
+      const data = structuredClone(DATA);
+
+      change(data);
+
+      return data;
+    }
+
+    async function focusRow(key: Key) {
+      await keyOn(control().element, 'ArrowDown');
+      row(key).focus();
+      expect(document.activeElement).toBe(row(key));
+    }
+
+    async function settle() {
+      await flushPromises();
+      await nextTick();
+    }
+
+    function panelOpen(): boolean {
+      return document.body.querySelector('.c-tree-select__panel') !== null;
+    }
+
+    it('keeps the focus on its row, by key, drawn anew elsewhere', async () => {
+      mountSelect({ defaultExpandAll: true });
+      await focusRow('photos/2026/a.jpg');
+
+      // a.jpg moves from 2026/ into backups/: a row of its own, drawn anew.
+      await wrapper!.setProps({
+        data: changed((data) => {
+          const year = data[0]!.children![0]!;
+          const file = year.children!.shift()!;
+
+          data[1]!.children!.push(file);
+        }),
+      });
+      await settle();
+
+      expect(panelOpen()).toBe(true);
+      expect(document.activeElement).toBe(row('photos/2026/a.jpg'));
+      expect(row('photos/2026/a.jpg').getAttribute('aria-level')).toBe('2');
+    });
+
+    it('moves the focus to the next row shown when its row is gone, else the one before', async () => {
+      mountSelect({ defaultExpandAll: true });
+      await focusRow('photos/2026/a.jpg');
+
+      await wrapper!.setProps({
+        data: changed((data) => {
+          data[0]!.children![0]!.children!.shift();
+        }),
+      });
+      await settle();
+
+      expect(panelOpen()).toBe(true);
+      expect(document.activeElement).toBe(row('photos/2026/b.jpg'));
+
+      // The last row taken out: the one before it.
+      row('legacy').focus();
+      await wrapper!.setProps({
+        data: changed((data) => {
+          data[0]!.children![0]!.children!.shift();
+          data.pop();
+        }),
+      });
+      await settle();
+
+      expect(panelOpen()).toBe(true);
+      expect(document.activeElement).toBe(row('backups'));
+    });
+
+    it('hands the focus to the folder a row is shut in', async () => {
+      mountSelect({ defaultExpandAll: true });
+      await focusRow('photos/2026/b.jpg');
+
+      // The pointer shuts 2026/ and leaves the focus where it was.
+      row('photos/2026/')
+        .querySelector<HTMLElement>('.c-tree__chevron')!
+        .click();
+      await settle();
+
+      expect(panelOpen()).toBe(true);
+      expect(document.activeElement).toBe(row('photos/2026/'));
+    });
+
+    it('puts the focus in the field while loading, the panel open', async () => {
+      mountSelect({ defaultExpandAll: true });
+      await focusRow('photos/2026/a.jpg');
+
+      await wrapper!.setProps({ loading: true });
+      await settle();
+
+      expect(panelOpen()).toBe(true);
+      expect(tree()).toBeNull();
+      expect(document.activeElement).toBe(control().element);
+    });
+
+    it('puts the focus in the field when no row is left, the panel open', async () => {
+      mountSelect({ defaultExpandAll: true });
+      await focusRow('backups');
+
+      await wrapper!.setProps({ data: [] });
+      await settle();
+
+      expect(panelOpen()).toBe(true);
+      expect(document.activeElement).toBe(control().element);
+    });
+  },
+);
+
 describe('CTreeSelect readonly', () => {
   it('stays focusable and marked but does not open or change', async () => {
     const changes = vi.fn();
@@ -544,5 +886,128 @@ describe('CTreeSelect readonly', () => {
     expect(control().attributes('aria-expanded')).toBe('false');
     expect(tree()).toBeNull();
     expect(changes).not.toHaveBeenCalled();
+  });
+});
+
+// A CRUSH map of a root, ten hosts and fifty OSDs on each: 511 rows open.
+// A row is 28 px and the panel shows 320.
+describe('CTreeSelect with virtualScroll', () => {
+  const CRUSH: TreeNode[] = [
+    {
+      key: 'default',
+      label: 'default',
+      children: Array.from({ length: 10 }, (_, host) => ({
+        key: `host-${host}`,
+        label: `ceph-${host}`,
+        children: Array.from({ length: 50 }, (__, at) => ({
+          key: `osd.${host * 50 + at}`,
+          label: `osd.${host * 50 + at}`,
+        })),
+      })),
+    },
+  ];
+  let undo: () => void;
+
+  beforeEach(() => {
+    undo = stubVirtualLayout({
+      heightOf: () => 28,
+      isBox: (element) => element.classList.contains('c-tree-select__panel'),
+      viewHeight: 320,
+    });
+  });
+
+  afterEach(() => undo());
+
+  async function settle() {
+    await flushPromises();
+    await nextTick();
+  }
+
+  it('draws the rows in sight of the panel, and walks them all', async () => {
+    mountSelect({ data: CRUSH, defaultExpandAll: true, virtualScroll: true });
+    await keyOn(control().element, 'ArrowDown');
+    await settle();
+
+    const panel = document.body.querySelector('.c-tree-select__panel')!;
+
+    // The panel scrolls the tree, not the tree itself.
+    expect(tree()!.classList).not.toContain('c-tree--scroll');
+    expect(drawnIndexes(panel).length).toBeLessThan(40);
+    // The rows not drawn take their room: 511 rows of 28 px in all.
+    expect(
+      panel.querySelector<HTMLElement>('.c-tree__spacer')!.style.height,
+    ).toBe(`${(511 - drawnIndexes(panel).length) * 28}px`);
+    expect(document.activeElement).toBe(row('default'));
+
+    await keyOn(row('default'), 'End');
+    await settle();
+    expect(document.activeElement).toBe(row('osd.499'));
+    expect(row('osd.499').getAttribute('aria-level')).toBe('3');
+
+    await keyOn(row('osd.499'), 'Home');
+    await settle();
+    await keyOn(row('default'), 'ArrowUp');
+    expect(document.activeElement).toBe(control().element);
+  });
+
+  it('opened with a press, draws the pick far down and scrolls it into view', async () => {
+    mountSelect({
+      data: CRUSH,
+      defaultExpandAll: true,
+      virtualScroll: true,
+      modelValue: 'osd.450',
+    });
+
+    const shown = await revealedBy(async () => {
+      await pressOpen();
+      await settle();
+    });
+    const panel = document.body.querySelector('.c-tree-select__panel')!;
+
+    expect(drawnIndexes(panel).length).toBeLessThan(40);
+    expect(shown).toContain(row('osd.450'));
+    expect(document.activeElement).toBe(control().element);
+  });
+
+  it('Enter in the filter goes to the first match, wherever it is', async () => {
+    mountSelect({
+      data: CRUSH,
+      defaultExpandAll: true,
+      virtualScroll: true,
+      filterable: true,
+    });
+
+    const input = wrapper!.get<HTMLInputElement>('input');
+
+    await keyOn(input.element, 'ArrowDown');
+    input.element.value = 'osd.42';
+    await input.trigger('input');
+    // A large tree filters after a pause in the typing.
+    await new Promise((done) => setTimeout(done, 150));
+    await settle();
+    await keyOn(input.element, 'Enter');
+    await settle();
+
+    expect(document.activeElement).toBe(row('osd.42'));
+  });
+
+  it('with multiple and checkStrictly, checks a far row alone', async () => {
+    mountSelect({
+      data: CRUSH,
+      defaultExpandAll: true,
+      virtualScroll: true,
+      multiple: true,
+      checkStrictly: true,
+      modelValue: [],
+    });
+    await keyOn(control().element, 'ArrowDown');
+    await settle();
+    await keyOn(row('default'), 'End');
+    await settle();
+    await keyOn(row('osd.499'), ' ');
+
+    expect(model()).toEqual(['osd.499']);
+    expect(row('osd.499').getAttribute('aria-checked')).toBe('true');
+    expect(row('osd.499').getAttribute('aria-setsize')).toBe('50');
   });
 });

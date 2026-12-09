@@ -1,6 +1,11 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick } from 'vue';
+import {
+  drawnIndexes,
+  scrollBox,
+  stubVirtualLayout,
+} from '../../../composables/__tests__/virtualLayout';
 import type { TreeNode } from '../../../types/tree';
 import CField from '../../CField/CField.vue';
 import CTree from '../CTree.vue';
@@ -548,5 +553,192 @@ describe('CTree with a store filled in place', () => {
     expect(wrapper.get('[data-key="a"]').attributes('aria-expanded')).toBe(
       'true',
     );
+  });
+});
+
+// Twenty hosts of fifty OSDs: 1,020 rows open. A row is 28 px and the
+// tree shows 280.
+describe('CTree with virtualScroll', () => {
+  const HOSTS: TreeNode[] = Array.from({ length: 20 }, (_, host) => ({
+    key: `host-${host}`,
+    label: `ceph-${String(host).padStart(2, '0')}`,
+    children: Array.from({ length: 50 }, (__, at) => ({
+      key: `osd.${host * 50 + at}`,
+      label: `osd.${host * 50 + at}`,
+    })),
+  }));
+  let undo: () => void;
+
+  beforeEach(() => {
+    undo = stubVirtualLayout({
+      heightOf: () => 28,
+      isBox: (element) => element.getAttribute('role') === 'tree',
+      viewHeight: 280,
+    });
+  });
+
+  afterEach(() => undo());
+
+  function mountBig(props: Record<string, unknown> = {}) {
+    return mountTree({
+      data: HOSTS,
+      defaultExpandAll: true,
+      virtualScroll: true,
+      ...props,
+    });
+  }
+
+  async function settle() {
+    await flushPromises();
+    await nextTick();
+  }
+
+  it('draws the rows in sight, one after another, each with its level and place', async () => {
+    const wrapper = mountBig();
+
+    await settle();
+
+    const tree = wrapper.get('[role="tree"]');
+
+    expect(tree.classes()).toContain('c-tree--scroll');
+    expect(wrapper.findAll('[role="treeitem"]').length).toBeLessThan(40);
+    expect(wrapper.find('[role="group"]').exists()).toBe(false);
+    expect(tree.find('.c-tree__spacer').attributes('aria-hidden')).toBe('true');
+
+    const osd = item(wrapper, 'osd.3');
+
+    expect(osd.attributes('aria-level')).toBe('2');
+    expect(osd.attributes('aria-posinset')).toBe('4');
+    expect(osd.attributes('aria-setsize')).toBe('50');
+  });
+
+  it('walks every row with the keys, the focused one drawn', async () => {
+    const wrapper = mountBig();
+
+    await settle();
+    (item(wrapper, 'host-0').element as HTMLElement).focus();
+
+    await press(wrapper, 'End');
+    await settle();
+    expect(document.activeElement).toBe(item(wrapper, 'osd.999').element);
+    expect(item(wrapper, 'osd.999').attributes('aria-posinset')).toBe('50');
+
+    await press(wrapper, 'Home');
+    await settle();
+    expect(document.activeElement).toBe(item(wrapper, 'host-0').element);
+
+    // Type-ahead to a host far down, then into it and back out.
+    await press(wrapper, 'c');
+    await press(wrapper, 'e');
+    await press(wrapper, 'p');
+    await press(wrapper, 'h');
+    await press(wrapper, '-');
+    await press(wrapper, '1');
+    await press(wrapper, '5');
+    await settle();
+    expect(document.activeElement).toBe(item(wrapper, 'host-15').element);
+
+    await press(wrapper, 'ArrowLeft');
+    await settle();
+    expect(item(wrapper, 'host-15').attributes('aria-expanded')).toBe('false');
+
+    await press(wrapper, 'ArrowDown');
+    await settle();
+    expect(document.activeElement).toBe(item(wrapper, 'host-16').element);
+  });
+
+  it('keeps the focused row drawn when the tree is scrolled away from it', async () => {
+    const wrapper = mountBig();
+
+    await settle();
+    (item(wrapper, 'osd.2').element as HTMLElement).focus();
+
+    const tree = wrapper.get('[role="tree"]').element;
+
+    await scrollBox(tree, 20_000);
+    expect(drawnIndexes(tree)[0]).toBe(3);
+    expect(Math.min(...drawnIndexes(tree).slice(1))).toBeGreaterThan(600);
+    expect(document.activeElement).toBe(item(wrapper, 'osd.2').element);
+
+    await press(wrapper, 'ArrowDown');
+    await settle();
+    expect(document.activeElement).toBe(item(wrapper, 'osd.3').element);
+  });
+
+  it('checks a host with all its OSDs, drawn or not', async () => {
+    const wrapper = mountBig({ checkable: true, selectable: false });
+
+    await settle();
+    (item(wrapper, 'host-0').element as HTMLElement).focus();
+    await press(wrapper, ' ');
+
+    const keys = wrapper.emitted('update:checkedKeys')!.at(-1)![0] as string[];
+
+    expect(keys).toHaveLength(51);
+    expect(keys).toContain('osd.49');
+    expect(item(wrapper, 'host-0').attributes('aria-checked')).toBe('true');
+  });
+
+  it('warns when it has no height of its own and draws every row', async () => {
+    // Two hosts, 102 rows, still taller than the window: drawing all 1020
+    // could outlast the test's time limit on a busy machine.
+    const hosts = HOSTS.slice(0, 2);
+
+    undo();
+    undo = stubVirtualLayout({
+      heightOf: () => 28,
+      isBox: (element) => element.getAttribute('role') === 'tree',
+      // As tall as all its rows: nothing bounds it.
+      viewHeight: 102 * 28,
+    });
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mountBig({ data: hosts });
+
+    await settle();
+    await settle();
+
+    expect(102 * 28).toBeGreaterThan(window.innerHeight);
+    expect(wrapper.findAll('[role="treeitem"]')).toHaveLength(102);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain(
+      'CTree: `virtual-scroll` needs a `height` or `max-height`',
+    );
+    warn.mockRestore();
+  });
+
+  it('does not warn when a height bounds it', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    mountBig();
+    await settle();
+    await settle();
+
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('loads a folder on opening, its children drawn as rows of their own', async () => {
+    const wrapper = mountTree({
+      virtualScroll: true,
+      data: [{ key: 'p', label: 'prefix', isLeaf: false }],
+      onLoad: () =>
+        Promise.resolve(
+          Array.from({ length: 300 }, (_, at) => ({
+            key: `p/${at}`,
+            label: `object-${at}`,
+          })),
+        ),
+    });
+
+    await settle();
+    (item(wrapper, 'p').element as HTMLElement).focus();
+    await press(wrapper, 'ArrowRight');
+    await settle();
+
+    expect(item(wrapper, 'p').attributes('aria-expanded')).toBe('true');
+    expect(item(wrapper, 'p/0').attributes('aria-level')).toBe('2');
+    expect(item(wrapper, 'p/0').attributes('aria-setsize')).toBe('300');
+    expect(wrapper.findAll('[role="treeitem"]').length).toBeLessThan(40);
   });
 });

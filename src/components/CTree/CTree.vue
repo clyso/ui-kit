@@ -1,17 +1,22 @@
 <script setup lang="ts" generic="K extends Key, D = unknown">
   import {
     computed,
+    inject,
     nextTick,
+    onBeforeUnmount,
     provide,
     ref,
     shallowReactive,
     useSlots,
+    warn,
     watch,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import {
     FIELD_INJECTION_KEY,
     type FieldContext,
   } from '../../composables/useField';
+  import { useVirtualList } from '../../composables/useVirtualList';
   import type { Key } from '../../types/key';
   import type { TreeNode } from '../../types/tree';
   import LoadingVeil from '../CLoading/LoadingVeil.vue';
@@ -19,82 +24,99 @@
   import { useDelayedShow, useHeldFocus } from '../CLoading/useLoadingOverlay';
   import CResult from '../CResult/CResult.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
-  import { TREE_KEY, type CheckState } from './context';
+  import { TREE_HOST_KEY, TREE_KEY, type CheckState } from './context';
   import TreeRow from './TreeRow.vue';
 
   // Attributes (an id, `aria-labelledby`, a class) go to the tree itself,
   // not to the frame that holds it and its loading spinner.
   defineOptions({ inheritAttrs: false });
 
+  // Native attributes (`HTMLAttributes`) go to its `<ul>`, or to the skeleton
+  // in its place while the first rows load.
   const props = withDefaults(
-    defineProps<{
-      /** The top-level nodes; a node's `children` hold the next level. */
-      data: TreeNode<K, D>[];
+    defineProps<
+      /* @vue-ignore */ Omit<HTMLAttributes, 'onLoad' | 'onSelect'> & {
+        /** The top-level nodes; a node's `children` hold the next level. */
+        data: TreeNode<K, D>[];
 
-      /** The tree's accessible name: "Buckets", "Prefixes of photos". */
-      ariaLabel?: string;
+        /** The tree's accessible name: "Buckets", "Prefixes of photos". */
+        ariaLabel?: string;
 
-      /** Open folders, by key. Leave unbound to let the tree keep them. */
-      expandedKeys?: K[];
+        /** Open folders, by key. Leave unbound to let the tree keep them. */
+        expandedKeys?: K[];
 
-      /**
-       * With `expandedKeys` unbound: every folder starts open, those in data
-       * that arrives after the tree is shown too, until a folder is toggled.
-       */
-      defaultExpandAll?: boolean;
+        /**
+         * With `expandedKeys` unbound: every folder starts open, those in data
+         * that arrives after the tree is shown too, until a folder is toggled.
+         */
+        defaultExpandAll?: boolean;
 
-      /** The selected node's key. Leave unbound to let the tree keep it. */
-      selectedKey?: K | null;
+        /** The selected node's key. Leave unbound to let the tree keep it. */
+        selectedKey?: K | null;
 
-      /** `false`: rows open and close but are never selected. */
-      selectable?: boolean;
+        /** `false`: rows open and close but are never selected. */
+        selectable?: boolean;
 
-      /**
-       * A checkbox on every row. Checking a folder checks everything in it;
-       * a folder with some of its contents checked shows a dash.
-       */
-      checkable?: boolean;
+        /**
+         * A checkbox on every row. Checking a folder checks everything in it;
+         * a folder with some of its contents checked shows a dash.
+         */
+        checkable?: boolean;
 
-      /**
-       * Checked nodes, by key. A folder listed checks all it holds, whether
-       * its contents are listed or not; once a box is clicked the value lists
-       * every checked node, a fully checked folder too.
-       */
-      checkedKeys?: K[];
+        /**
+         * Checked nodes, by key. A folder listed checks all it holds, whether
+         * its contents are listed or not; once a box is clicked the value lists
+         * every checked node, a fully checked folder too.
+         */
+        checkedKeys?: K[];
 
-      /** The folder and file icons before each label. */
-      showIcon?: boolean;
+        /** The folder and file icons before each label. */
+        showIcon?: boolean;
 
-      /**
-       * Fetches a folder's children when it first opens: for a node with
-       * `isLeaf: false` and no `children`. Return them; a rejected promise
-       * leaves the folder closed, to be opened again.
-       */
-      onLoad?: (node: TreeNode<K, D>) => Promise<TreeNode<K, D>[] | void>;
+        /**
+         * Fetches a folder's children when it first opens: for a node with
+         * `isLeaf: false` and no `children`. Return them; a rejected promise
+         * leaves the folder closed, to be opened again.
+         */
+        onLoad?: (node: TreeNode<K, D>) => Promise<TreeNode<K, D>[] | void>;
 
-      /** Shown in place of the rows when `data` is empty. */
-      emptyText?: string;
+        /** Shown in place of the rows when `data` is empty. */
+        emptyText?: string;
 
-      /**
-       * How a row's checkbox reads, over the tree's own count: for a tree
-       * that shows part of a larger one (a filtered tree select), whose
-       * folders are checked or mixed by what is hidden too. `undefined`
-       * leaves a row to the tree.
-       */
-      checkStateOf?: (
-        node: TreeNode<K, D>,
-      ) => 'on' | 'off' | 'mixed' | undefined;
+        /**
+         * How a row's checkbox reads, over the tree's own count: for a tree
+         * that shows part of a larger one (a filtered tree select), whose
+         * folders are checked or mixed by what is hidden too. `undefined`
+         * leaves a row to the tree.
+         */
+        checkStateOf?: (
+          node: TreeNode<K, D>,
+        ) => 'on' | 'off' | 'mixed' | undefined;
 
-      /**
-       * Waiting for the top level. With no rows yet, skeleton rows in the
-       * tree's place; with rows, they stay, dimmed and out of reach under a
-       * spinner, as in `CDataTable`.
-       */
-      loading?: boolean;
+        /**
+         * Waiting for the top level. With no rows yet, skeleton rows in the
+         * tree's place; with rows, they stay, dimmed and out of reach under a
+         * spinner, as in `CDataTable`.
+         */
+        loading?: boolean;
 
-      /** Read while a folder's children or the tree load. */
-      loadingLabel?: string;
-    }>(),
+        /** Read while a folder's children or the tree load. */
+        loadingLabel?: string;
+
+        /**
+         * Draws only the rows in sight, for thousands of nodes. The tree
+         * scrolls on its own then: give it a `height` or `max-height` in its
+         * `style` or `class`. Without one it draws every row; taller than
+         * the window then, it warns once, in development. Each row is
+         * taken to be as tall as the first ones drawn, which follows the
+         * density, so keep a row to one line, the slots' too. Folders open
+         * and close at once, without sliding.
+         * The keys, typing, the checkboxes and `onLoad` work as without it,
+         * and the row holding the focus stays drawn wherever the scroll is.
+         */
+        virtualScroll?: boolean;
+      }
+    >(),
     {
       ariaLabel: undefined,
       expandedKeys: undefined,
@@ -109,6 +131,7 @@
       checkStateOf: undefined,
       loading: false,
       loadingLabel: 'Loading',
+      virtualScroll: false,
     },
   );
 
@@ -137,6 +160,10 @@
   const slots = useSlots();
   const root = ref<HTMLElement | null>(null);
   const frame = ref<HTMLElement | null>(null);
+
+  // In a tree select's panel the panel scrolls the tree, and the select
+  // puts the focus in it.
+  const host = inject(TREE_HOST_KEY, null);
 
   // Rows that are there stay while new ones come, dimmed and out of reach
   // under a spinner, as in CLoading and CDataTable.
@@ -630,25 +657,36 @@
 
   // ── Focus and keys ──
 
-  // The rows a reader can see, top to bottom: what ↑ and ↓ walk.
-  const visible = computed(() => {
-    const keys: Key[] = [];
-    const walk = (nodes: TreeNode[]) => {
-      for (const node of nodes) {
-        keys.push(node.key);
+  // The rows a reader can see, top to bottom, each with its level and its
+  // place among its siblings: what ↑ and ↓ walk, and what `virtualScroll`
+  // draws a window of.
+  interface Shown {
+    node: TreeNode;
+    level: number;
+    position: number;
+    siblings: number;
+  }
+
+  const shown = computed(() => {
+    const rows: Shown[] = [];
+    const walk = (nodes: TreeNode[], level: number) => {
+      nodes.forEach((node, at) => {
+        rows.push({ node, level, position: at + 1, siblings: nodes.length });
 
         const children = childrenOf(node);
 
         if (children && isOpen(node.key)) {
-          walk(children);
+          walk(children, level + 1);
         }
-      }
+      });
     };
 
-    walk(props.data);
+    walk(props.data, 1);
 
-    return keys;
+    return rows;
   });
+
+  const visible = computed(() => shown.value.map((row) => row.node.key));
 
   // One row takes the Tab stop: the focused one, else the selected one if
   // it is in view, else the first.
@@ -691,7 +729,8 @@
           ? selected.value
           : (rows[0] ?? null));
 
-      if (hadFocus && next !== null) {
+      // In a tree select's panel the select puts the focus back itself.
+      if (hadFocus && next !== null && !host) {
         focusRow(next);
       } else {
         focusedKey.value = next;
@@ -700,18 +739,108 @@
     { immediate: true },
   );
 
-  function focusRow(key: Key | undefined): void {
+  // Makes a row the Tab stop, which draws it if it is out of sight, then
+  // puts the focus on it, or only scrolls it into view.
+  function showRow(key: Key | undefined, focus: boolean): void {
     if (key === undefined) {
       return;
     }
 
     focusedKey.value = key;
-    void nextTick(() =>
-      root.value
-        ?.querySelector<HTMLElement>(`[data-key="${CSS.escape(String(key))}"]`)
-        ?.focus(),
-    );
+    void nextTick(() => {
+      const row = root.value?.querySelector<HTMLElement>(
+        `[data-key="${CSS.escape(String(key))}"]`,
+      );
+
+      if (focus) {
+        row?.focus();
+      } else {
+        row?.scrollIntoView({ block: 'nearest' });
+      }
+    });
   }
+
+  function focusRow(key: Key | undefined): void {
+    showRow(key, true);
+  }
+
+  // ── Rows in sight ──
+
+  if (host) {
+    const focus = (key?: Key) => focusRow(key ?? focusedKey.value ?? undefined);
+    const reveal = (key?: Key) =>
+      showRow(key ?? focusedKey.value ?? undefined, false);
+
+    host.focus = focus;
+    host.reveal = reveal;
+    onBeforeUnmount(() => {
+      if (host.focus === focus) {
+        host.focus = null;
+      }
+
+      if (host.reveal === reveal) {
+        host.reveal = null;
+      }
+    });
+  }
+
+  // The row holding the focus, kept drawn until the focus has moved on:
+  // a row taken out with the focus in it would drop it.
+  const held = ref<Key | null>(null);
+
+  const rowIndex = computed(
+    () => new Map(visible.value.map((key, at) => [key, at])),
+  );
+
+  const { items: drawn, after: spaceAfter } = useVirtualList(
+    computed(() =>
+      props.virtualScroll ? (host?.scroller.value ?? root.value) : null,
+    ),
+    {
+      count: () => shown.value.length,
+      enabled: () => props.virtualScroll,
+      content: root,
+      // The Tab stop is always drawn, so Tab reaches the tree.
+      keep: () =>
+        [focusedKey.value, held.value].flatMap((key) => {
+          const at = key === null ? undefined : rowIndex.value.get(key);
+
+          return at === undefined ? [] : [at];
+        }),
+    },
+  );
+
+  function onTreeFocusOut(event: FocusEvent): void {
+    if (!root.value?.contains(event.relatedTarget as Node | null)) {
+      held.value = null;
+    }
+  }
+
+  // With no height of the app's, the tree grows with its rows and draws
+  // them all: taller than the window and scrolling nothing, it says so,
+  // once.
+  let warnedHeight = false;
+
+  watch(
+    () => (props.virtualScroll && !host ? drawn.value.length : 0),
+    (count) => {
+      const box = root.value;
+
+      if (
+        count > 0 &&
+        !warnedHeight &&
+        box &&
+        box.clientHeight > window.innerHeight &&
+        box.scrollHeight <= box.clientHeight + 1
+      ) {
+        warnedHeight = true;
+        warn(
+          'CTree: `virtual-scroll` needs a `height` or `max-height`: every row is drawn.',
+        );
+      }
+    },
+    { flush: 'post' },
+  );
 
   let typed = '';
   let typedAt = 0;
@@ -892,6 +1021,7 @@
     },
     onFocus: (key) => {
       focusedKey.value = key;
+      held.value = key;
     },
   });
 </script>
@@ -906,21 +1036,59 @@
       v-bind="$attrs"
       ref="root"
       class="c-tree"
-      :class="{ 'c-tree--busy': refreshing }"
+      :class="{
+        'c-tree--busy': refreshing,
+        'c-tree--scroll': virtualScroll && !host,
+      }"
       role="tree"
       :aria-label="ariaLabel"
       :aria-busy="$props.loading || undefined"
       :inert="refreshing || undefined"
       @keydown="onKeydown"
+      @focusout="onTreeFocusOut"
     >
-      <TreeRow
-        v-for="(node, index) in data"
-        :key="node.key"
-        :node="node"
-        :level="1"
-        :position="index + 1"
-        :siblings="data.length"
-      />
+      <!-- The rows in sight, one after another, each saying its level and
+           place; spacers stand for the rows not drawn. -->
+      <template v-if="virtualScroll">
+        <template
+          v-for="{ index, space } in drawn"
+          :key="shown[index]!.node.key"
+        >
+          <li
+            v-if="space > 0"
+            class="c-tree__spacer"
+            role="none"
+            aria-hidden="true"
+            :style="{ height: `${space}px` }"
+          ></li>
+          <TreeRow
+            :node="shown[index]!.node"
+            :level="shown[index]!.level"
+            :position="shown[index]!.position"
+            :siblings="shown[index]!.siblings"
+            :data-index="index"
+            flat
+          />
+        </template>
+        <li
+          v-if="spaceAfter > 0"
+          class="c-tree__spacer"
+          role="none"
+          aria-hidden="true"
+          :style="{ height: `${spaceAfter}px` }"
+        ></li>
+      </template>
+
+      <template v-else>
+        <TreeRow
+          v-for="(node, index) in data"
+          :key="node.key"
+          :node="node"
+          :level="1"
+          :position="index + 1"
+          :siblings="data.length"
+        />
+      </template>
     </ul>
     <LoadingVeil
       :shown="refreshDrawn"
@@ -954,6 +1122,8 @@
 <style scoped>
   .c-tree-frame {
     position: relative;
+    /* Its veil's layer stays inside it: never over a page's sticky bar. */
+    isolation: isolate;
   }
 
   /* It holds the focus while a refresh makes the rows inert: not a control,
@@ -969,6 +1139,12 @@
     transition:
       opacity var(--loading-fade) var(--ease-precise),
       filter var(--loading-fade) var(--ease-precise);
+  }
+
+  /* With `virtual-scroll`, the box the rows in sight are drawn in; its
+     height is the app's. */
+  .c-tree--scroll {
+    overflow-y: auto;
   }
 
   .c-tree--busy {
