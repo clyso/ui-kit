@@ -27,3 +27,25 @@ export interface TreeContext {
 }
 
 export const TREE_KEY: InjectionKey<TreeContext> = Symbol('tree');
+
+/**
+ * What a tree select gives the tree in its panel, and gets back from it:
+ * the panel scrolls the tree, and the select shows a row or puts the focus
+ * on it.
+ */
+export interface TreeHost {
+  /** The box the tree scrolls in. */
+  scroller: Ref<HTMLElement | null>;
+  /**
+   * Set by the tree: puts the focus on a row, drawn first if it is not;
+   * with no key, on the row holding the Tab stop.
+   */
+  focus: ((key?: Key) => void) | null;
+  /**
+   * Set by the tree: scrolls a row into view, drawn first if it is not,
+   * and makes it the Tab stop; the focus stays where it is.
+   */
+  reveal: ((key?: Key) => void) | null;
+}
+
+export const TREE_HOST_KEY: InjectionKey<TreeHost> = Symbol('tree-host');

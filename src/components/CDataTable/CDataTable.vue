@@ -5,177 +5,212 @@
     onBeforeUnmount,
     onMounted,
     ref,
+    shallowRef,
     useId,
     useSlots,
     warn,
     watch,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
+  import type { DropdownOption } from '../../types/dropdown';
+  import type { Key } from '../../types/key';
   import type { RouteTo } from '../../types/route';
   import type { SortOrder, TableColumn, TableSort } from '../../types/table';
   import CButton from '../CButton/CButton.vue';
   import CCheckbox from '../CCheckbox/CCheckbox.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
+  import CDropdown from '../CDropdown/CDropdown.vue';
+  import NoValue from '../CDescriptionItem/NoValue.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import LoadingVeil from '../CLoading/LoadingVeil.vue';
   import { provideBusy } from '../CLoading/busy';
   import { useDelayedShow, useHeldFocus } from '../CLoading/useLoadingOverlay';
   import CResult from '../CResult/CResult.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
+  import { useVirtualList } from '../../composables/useVirtualList';
   import { leadColumn } from './leadColumn';
 
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   const props = withDefaults(
-    defineProps<{
-      /** What the table shows and how; cells and headings with markup go in `#cell-<key>` and `#head-<key>`. */
-      columns: TableColumn<Row>[];
+    defineProps<
+      /* @vue-ignore */ HTMLAttributes & {
+        /** What the table shows and how; cells with markup go in `#cell-<key>`, and what a heading shows beside its label in `#head-<key>`. */
+        columns: TableColumn<Row>[];
 
-      /** The rows, in the order given; a sortable column orders them when clicked. */
-      data: Row[];
+        /** The rows, in the order given; a sortable column orders them when clicked. */
+        data: Row[];
 
-      /** A row's unique id: a field of the row, or a function of it. */
-      rowKey: keyof Row | ((row: Row) => string | number);
+        /** A row's unique id: a field of the row, or a function of it. */
+        rowKey: keyof Row | ((row: Row) => string | number);
 
-      /**
-       * Where a row leads. The lead column's text (the first column with a
-       * heading, which the column picker never hides) is the row's link:
-       * Enter, a right click, a middle or ⌘/Ctrl click open it as on any
-       * link; a click anywhere on the row opens it too. Its `#cell-<key>`
-       * slot holds nothing to press. A row with nowhere to go is not
-       * clickable.
-       */
-      rowTo?: (row: Row) => RouteTo | undefined;
+        /**
+         * Where a row leads. The lead column's text (the first column with a
+         * heading, which the column picker never hides) is the row's link:
+         * Enter, a right click (unless `row-context-menu` gives the row a
+         * menu of its own), a middle or ⌘/Ctrl click open it as on any
+         * link; a click anywhere on the row opens it too. Its `#cell-<key>`
+         * slot holds nothing to press. A row with nowhere to go is not
+         * clickable.
+         */
+        rowTo?: (row: Row) => RouteTo | undefined;
 
-      /**
-       * Rows are clickable and emit `row-click`: for a row that opens a
-       * drawer, not a page. The lead column's text is the row's button, the
-       * way in for the keyboard and a screen reader; its `#cell-<key>` slot
-       * holds nothing to press.
-       */
-      clickable?: boolean;
+        /**
+         * Rows are clickable and emit `row-click`: for a row that opens a
+         * drawer, not a page. The lead column's text is the row's button, the
+         * way in for the keyboard and a screen reader; its `#cell-<key>` slot
+         * holds nothing to press.
+         */
+        clickable?: boolean;
 
-      /**
-       * Waiting for rows. With none yet, skeleton rows stand under the
-       * header. With rows (a refresh, a new sort or filter from the
-       * server), they stay in place, dimmed and out of reach, with a spinner
-       * over the body (as `CLoading`: after 200 ms, held at least 300 ms);
-       * the header stays live.
-       */
-      loading?: boolean;
+        /**
+         * Waiting for rows. With none yet, skeleton rows stand under the
+         * header. With rows (a refresh, a new sort or filter from the
+         * server), they stay in place, dimmed and out of reach, with a spinner
+         * over the body (as `CLoading`: after 200 ms, held at least 300 ms);
+         * the header stays live.
+         */
+        loading?: boolean;
 
-      /** How many skeleton rows a first load shows. */
-      skeletonRows?: number;
+        /** How many skeleton rows a first load shows. */
+        skeletonRows?: number;
 
-      /**
-       * More rows wait past the last one: scrolled near the end, the table
-       * emits `load-more`. Sort on the server (`manual-sort`), or a sort
-       * orders only the rows read so far.
-       */
-      hasMore?: boolean;
+        /**
+         * More rows wait past the last one: scrolled near the end, the table
+         * emits `load-more`. Sort on the server (`manual-sort`), or a sort
+         * orders only the rows read so far.
+         */
+        hasMore?: boolean;
 
-      /** The next rows are on their way: skeleton rows stand under the last one. */
-      loadingMore?: boolean;
+        /** The next rows are on their way: skeleton rows stand under the last one. */
+        loadingMore?: boolean;
 
-      // String before Boolean, or Vue casts an empty string to `true`.
-      /**
-       * The rows could not be read: the table says so in its frame and
-       * offers to retry (`retry`). The text is the cause, shown under the
-       * title. An empty text is no error.
-       */
-      error?: string | boolean;
+        // String before Boolean, or Vue casts an empty string to `true`.
+        /**
+         * The rows could not be read: the table says so in its frame and
+         * offers to retry (`retry`). The text is the cause, shown under the
+         * title. An empty text is no error.
+         */
+        error?: string | boolean;
 
-      /**
-       * The rows are narrowed by a search or filters, so an empty table
-       * says nothing matches, not that nothing exists.
-       */
-      filtered?: boolean;
+        /**
+         * The rows are narrowed by a search or filters, so an empty table
+         * says nothing matches, not that nothing exists.
+         */
+        filtered?: boolean;
 
-      /**
-       * The tallest the table gets before it scrolls on its own, its
-       * header staying in place. Left out, the page scrolls.
-       */
-      maxHeight?: number | string;
+        /**
+         * The tallest the table gets before it scrolls on its own, its
+         * header staying in place. Left out, the page scrolls.
+         */
+        maxHeight?: number | string;
 
-      /**
-       * Sorting is the app's: the table only reports the column and the
-       * order through `v-model:sort`, for rows sorted on the server.
-       */
-      manualSort?: boolean;
+        /**
+         * Draws only the rows in sight in a table with `max-height`, for
+         * thousands of rows. Each row is taken to be as tall as the first
+         * ones drawn, so keep a row to one line. The row holding the focus,
+         * and the one whose context menu is open, stay drawn wherever the
+         * scroll is. Rows do not open (`#expanded`) in it.
+         */
+        virtualScroll?: boolean;
 
-      /** Accessible name of the table: what its rows are. */
-      ariaLabel?: string;
+        /**
+         * Sorting is the app's: the table only reports the column and the
+         * order through `v-model:sort`, for rows sorted on the server or
+         * before they are cut into pages.
+         */
+        manualSort?: boolean;
 
-      /**
-       * A row's name for a screen reader, in its checkbox and its expand
-       * button ("Select Photos"). Left out, the row's key.
-       */
-      rowLabel?: (row: Row) => string;
+        /** Accessible name of the table: what its rows are. */
+        ariaLabel?: string;
 
-      /** A checkbox on every row and one in the header for all of them; the keys in `v-model:checked-row-keys`. */
-      checkable?: boolean;
+        /**
+         * A row's name for a screen reader, in its checkbox, its expand
+         * button ("Select Photos") and its context menu. Left out, the row's
+         * key.
+         */
+        rowLabel?: (row: Row) => string;
 
-      /** Whether a row can be selected; one that cannot shows a disabled checkbox. */
-      rowCheckable?: (row: Row) => boolean;
+        /** A checkbox on every row and one in the header for all of them; the keys in `v-model:checked-row-keys`. */
+        checkable?: boolean;
 
-      /**
-       * With an `#expanded` slot, a column of chevrons on the left opens and
-       * closes rows. Off when only a control of the row's own opens it
-       * (an Edit button among the actions, through `toggleExpanded`).
-       */
-      expandColumn?: boolean;
+        /** Whether a row can be selected; one that cannot shows a disabled checkbox. */
+        rowCheckable?: (row: Row) => boolean;
 
-      /** Whether a row has anything to open; one that has not gets no chevron. */
-      rowExpandable?: (row: Row) => boolean;
+        /**
+         * With an `#expanded` slot, a column of chevrons on the left opens and
+         * closes rows. Off when only a control of the row's own opens it
+         * (an Edit button among the actions, through `toggleExpanded`).
+         */
+        expandColumn?: boolean;
 
-      /** One row open at a time: opening one closes the other. */
-      single?: boolean;
+        /** Whether a row has anything to open; one that has not gets no chevron. */
+        rowExpandable?: (row: Row) => boolean;
 
-      /**
-       * How tall the rows are, for this table only: `compact` for a log
-       * or an audit, `comfortable` for a short list read at leisure. Left
-       * out, the page's density.
-       */
-      density?: 'compact' | 'cozy' | 'comfortable';
+        /** One row open at a time: opening one closes the other. */
+        single?: boolean;
 
-      /**
-       * How big the empty, nothing-matching and failed results are. `auto`
-       * follows the table's width: `sm` in a narrow table (a card, a drawer),
-       * `md` in a wider one. `lg` for a table that is the whole page: its
-       * empty and failed results get the illustrations.
-       */
-      resultSize?: 'auto' | 'sm' | 'md' | 'lg';
+        /**
+         * The commands of a row's context menu, as a `CDropdown`'s `options`.
+         * It opens at a right-click on the row, at the menu key or
+         * Shift + F10 on a control in it, and at a long press where the
+         * browser gives one (Android). It acts on that row alone, checked or
+         * not; `context-menu-select` says which command and which row. An
+         * empty list leaves the browser's own menu, as does a field.
+         */
+        rowContextMenu?: (row: Row) => DropdownOption[];
 
-      /** The header checkbox's name for a screen reader. */
-      selectAllLabel?: string;
+        /**
+         * How tall the rows are, for this table only: `compact` for a log
+         * or an audit, `comfortable` for a short list read at leisure. Left
+         * out, the page's density.
+         */
+        density?: 'compact' | 'cozy' | 'comfortable';
 
-      /** A row checkbox's name for a screen reader, from the row's name (`row-label`). */
-      selectRowLabel?: (name: string) => string;
+        /**
+         * How big the empty, nothing-matching and failed results are. `auto`
+         * follows the table's width: `sm` in a narrow table (a card, a drawer),
+         * `md` in a wider one. `lg` for a table that is the whole page: its
+         * empty and failed results get the illustrations.
+         */
+        resultSize?: 'auto' | 'sm' | 'md' | 'lg';
 
-      /** A closed row's chevron, for a screen reader, from the row's name. */
-      openRowLabel?: (name: string) => string;
+        /** The header checkbox's name for a screen reader. */
+        selectAllLabel?: string;
 
-      /** An open row's chevron, for a screen reader, from the row's name. */
-      closeRowLabel?: (name: string) => string;
+        /** A row checkbox's name for a screen reader, from the row's name (`row-label`). */
+        selectRowLabel?: (name: string) => string;
 
-      /** The chevron column's heading, read by a screen reader only. */
-      expandColumnLabel?: string;
+        /** A closed row's chevron, for a screen reader, from the row's name. */
+        openRowLabel?: (name: string) => string;
 
-      /** The title of the error state; `error`'s text goes under it. */
-      errorTitle?: string;
+        /** An open row's chevron, for a screen reader, from the row's name. */
+        closeRowLabel?: (name: string) => string;
 
-      /** The error state's retry button. */
-      retryText?: string;
+        /** The chevron column's heading, read by a screen reader only. */
+        expandColumnLabel?: string;
 
-      /** Read out when a refresh's spinner appears over the rows (`loading` with rows). */
-      loadingLabel?: string;
+        /** A `resizable` column's handle, for a screen reader, from the column's label. */
+        resizeColumnLabel?: (label: string) => string;
 
-      /** The title of the empty state, when no `#empty` slot is given. */
-      emptyText?: string;
+        /** The title of the error state; `error`'s text goes under it. */
+        errorTitle?: string;
 
-      /** The title shown when `filtered` hides every row, when no `#no-match` slot is given. */
-      noMatchText?: string;
+        /** The error state's retry button. */
+        retryText?: string;
 
-      /** The line under `noMatchText`. */
-      noMatchDescription?: string;
-    }>(),
+        /** Read out when a refresh's spinner appears over the rows (`loading` with rows). */
+        loadingLabel?: string;
+
+        /** The title of the empty state, when no `#empty` slot is given. */
+        emptyText?: string;
+
+        /** The title shown when `filtered` hides every row, when no `#no-match` slot is given. */
+        noMatchText?: string;
+
+        /** The line under `noMatchText`. */
+        noMatchDescription?: string;
+      }
+    >(),
     {
       rowTo: undefined,
       clickable: false,
@@ -187,6 +222,7 @@
       error: false,
       filtered: false,
       maxHeight: undefined,
+      virtualScroll: false,
       manualSort: false,
       ariaLabel: undefined,
       rowLabel: undefined,
@@ -195,6 +231,7 @@
       expandColumn: true,
       rowExpandable: undefined,
       single: false,
+      rowContextMenu: undefined,
       density: undefined,
       resultSize: 'auto',
       selectAllLabel: 'Select all rows',
@@ -202,6 +239,7 @@
       openRowLabel: (name: string) => `Open ${name}`,
       closeRowLabel: (name: string) => `Close ${name}`,
       expandColumnLabel: 'Open',
+      resizeColumnLabel: (label: string) => `Resize ${label}`,
       errorTitle: 'Couldn’t load the rows',
       retryText: 'Retry',
       emptyText: 'Nothing here yet',
@@ -229,6 +267,16 @@
     default: () => [],
   });
 
+  /**
+   * The widths the user gave `resizable` columns, in pixels, by column
+   * key. Bind it to keep them: saved and given back, the columns open at
+   * those widths. Each takes the place of its column's `width`; `{}`
+   * brings back the app's own.
+   */
+  const columnWidths = defineModel<Record<string, number>>('columnWidths', {
+    default: () => ({}),
+  });
+
   const emit = defineEmits<{
     /** A clickable row was clicked, not on a control inside it. */
     'row-click': [row: Row, event: MouseEvent | KeyboardEvent];
@@ -236,6 +284,8 @@
     retry: [];
     /** The end of the rows is near and `has-more` is on: read the next ones. */
     'load-more': [];
+    /** A command of a row's context menu was chosen, for that row. Not emitted for a disabled one. */
+    'context-menu-select': [key: Key, row: Row];
   }>();
 
   defineSlots<
@@ -258,11 +308,12 @@
       }) => unknown;
     } & {
       /**
-       * A cell of the column with this key. In a column of a row's field,
-       * `value` is that field's value, typed as the field (a numeric
-       * `size` gives `#cell-size` a number); a column of the app's own (the
-       * actions) gets `unknown`. `toggleExpanded` opens the row from a
-       * control in it: an Edit button among the actions.
+       * A cell of the column with this key, an empty one too. Left out, the
+       * value's text, or a muted dash where there is none. In a column of a
+       * row's field, `value` is that field's value, typed as the field (a
+       * numeric `size` gives `#cell-size` a number); a column of the app's
+       * own (the actions) gets `unknown`. `toggleExpanded` opens the row
+       * from a control in it: an Edit button among the actions.
        */
       [name: `cell-${string}`]: (props: {
         row: Row;
@@ -283,7 +334,11 @@
         selected: boolean;
       }) => unknown;
     } & {
-      /** The heading of the column with this key. */
+      /**
+       * Beside the label in the heading of the column with this key: a
+       * help tip, a badge. The label stays, and alone names a sortable
+       * column's sort button.
+       */
       [name: `head-${string}`]: (props: {
         column: TableColumn<Row>;
       }) => unknown;
@@ -293,6 +348,11 @@
   const slots = useSlots();
   const instance = getCurrentInstance();
   const tableId = useId();
+
+  // Only the rows in sight are drawn: the table scrolls on its own.
+  const isVirtual = computed(
+    () => props.virtualScroll && props.maxHeight !== undefined,
+  );
 
   const shownColumns = computed(() =>
     props.columns.filter((column) => !column.hidden),
@@ -310,7 +370,7 @@
   // ── Open rows ──
 
   // Slots are not reactive: asked on every render.
-  const hasExpanded = (): boolean => !!slots.expanded;
+  const hasExpanded = (): boolean => !!slots.expanded && !isVirtual.value;
   const showExpandColumn = (): boolean => hasExpanded() && props.expandColumn;
 
   function nameOf(row: Row): string {
@@ -360,8 +420,12 @@
     return props.checkable && (props.rowCheckable?.(row) ?? true);
   }
 
+  // A set: with thousands of rows, a search of the list for each one
+  // would take seconds.
+  const selectedKeys = computed(() => new Set(selected.value));
+
   function isSelected(row: Row): boolean {
-    return selected.value.includes(keyOf(row));
+    return selectedKeys.value.has(keyOf(row));
   }
 
   function setSelected(row: Row, on: boolean): void {
@@ -439,6 +503,30 @@
           warn(`CDataTable: slot "#${name}" has no column with that key.`),
         );
     },
+    { immediate: true },
+  );
+
+  // A sortable column with nothing in its heading has a sort button with
+  // no name. Said once a column.
+  const nameless = new Set<string>();
+
+  watch(
+    () => [props.columns, Object.keys(slots)] as const,
+    ([columns, names]) =>
+      columns
+        .filter(
+          (column) =>
+            column.sortable &&
+            !column.label &&
+            !names.includes(`head-${column.key}`) &&
+            !nameless.has(column.key),
+        )
+        .forEach((column) => {
+          nameless.add(column.key);
+          warn(
+            `CDataTable: sortable column "${column.key}" needs a label: its sort button has no name.`,
+          );
+        }),
     { immediate: true },
   );
 
@@ -770,15 +858,538 @@
       box.scrollWidth > box.clientWidth + 1;
   }
 
+  // ── Context menu ──
+
+  // The menu hangs from a dot the table puts where the row was pressed, in
+  // the scrolled content: it moves with the row, and the menu closes when
+  // the row goes out of sight, as a dropdown does with its trigger.
+  interface RowMenu {
+    row: Row;
+    key: string | number;
+    options: DropdownOption[];
+    x: number;
+    y: number;
+  }
+
+  const rowMenu = shallowRef<RowMenu>();
+  const rowMenuShown = ref(false);
+  // What had the focus when the menu opened: it goes back there.
+  let rowMenuReturn: HTMLElement | undefined;
+
+  // A field typed in keeps the browser's own menu: cut, copy and paste.
+  const FIELD =
+    'textarea, [contenteditable=""], [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"])';
+
+  function isRowMenuOpen(row: Row): boolean {
+    return rowMenuShown.value && rowMenu.value?.key === keyOf(row);
+  }
+
+  /** Opens the row's menu at a point of the window; false if it has none. */
+  function openRowMenu(row: Row, x: number, y: number): boolean {
+    const options = props.rowContextMenu?.(row) ?? [];
+    const box = scroller.value;
+
+    if (options.length === 0 || !box) {
+      return false;
+    }
+
+    const frame = box.getBoundingClientRect();
+    const focused = document.activeElement;
+
+    rowMenuReturn =
+      focused instanceof HTMLElement && focused !== document.body
+        ? focused
+        : undefined;
+    rowMenu.value = {
+      row,
+      key: keyOf(row),
+      options,
+      x: x - frame.left - box.clientLeft + box.scrollLeft,
+      y: y - frame.top - box.clientTop + box.scrollTop,
+    };
+    rowMenuShown.value = true;
+
+    return true;
+  }
+
+  function setRowMenuShown(shown: boolean): void {
+    rowMenuShown.value = shown;
+
+    if (shown) {
+      return;
+    }
+
+    // Closed by a key, a choice or the row going away, the menu would take
+    // the focus with it; a click elsewhere moves it on from here.
+    const focused = document.activeElement;
+
+    if (
+      !focused ||
+      focused === document.body ||
+      focused.closest('[role="menu"]')
+    ) {
+      rowMenuReturn?.focus({ preventScroll: true });
+    }
+
+    rowMenuReturn = undefined;
+  }
+
+  // From the keys, under the cell that holds the focus: a checkbox's own
+  // input is a hidden dot.
+  function cellBox(target: Element): DOMRect {
+    return (target.closest('td') ?? target).getBoundingClientRect();
+  }
+
+  // The menu key and Shift + F10 on a control in the row.
+  function onRowKeydown(row: Row, event: KeyboardEvent): void {
+    const target = event.target as Element;
+    const menuKey =
+      event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10');
+
+    if (menuKey && !target.closest(FIELD)) {
+      const box = cellBox(target);
+
+      if (openRowMenu(row, box.left, box.bottom)) {
+        event.preventDefault();
+      }
+    }
+  }
+
+  function onRowContextMenu(row: Row, event: MouseEvent): void {
+    const target = event.target as Element;
+
+    if (target.closest(FIELD)) {
+      return;
+    }
+
+    // A browser that turns the menu key into this event gives no pointer:
+    // the menu goes where the key itself puts it.
+    const fromKeys = 'pointerType' in event && event.pointerType === '';
+    const box = fromKeys ? cellBox(target) : undefined;
+
+    if (
+      openRowMenu(
+        row,
+        box ? box.left : event.clientX,
+        box ? box.bottom : event.clientY,
+      )
+    ) {
+      event.preventDefault();
+    }
+  }
+
+  function onRowMenuSelect(key: Key): void {
+    if (rowMenu.value) {
+      emit('context-menu-select', key, rowMenu.value.row);
+    }
+  }
+
+  // Its row refreshed, emptied or gone, or the table's menus taken away,
+  // the menu has nothing to act on.
+  watch(
+    () =>
+      rowMenuShown.value &&
+      (!props.rowContextMenu ||
+        refreshing.value ||
+        !!outerBusy?.busy.value ||
+        state.value !== 'rows' ||
+        !sortedRows.value.some((row) => keyOf(row) === rowMenu.value?.key)),
+    (stale) => {
+      if (stale) {
+        setRowMenuShown(false);
+      }
+    },
+    { flush: 'sync' },
+  );
+
+  // ── Virtual rows ──
+
+  // One row's height, measured from the rows drawn; 0 until then.
+  const rowHeight = ref(0);
+  // The header's height it was measured at: a new density changes both.
+  let rowHeightAt = -1;
+
+  // The row holding the focus: taken out as the table scrolls, it would
+  // drop the focus.
+  const heldKey = ref<string | number>();
+
+  function holdRow(row: Row): void {
+    heldKey.value = keyOf(row);
+  }
+
+  function releaseRow(row: Row, event: FocusEvent): void {
+    const element = event.currentTarget as Element;
+
+    if (
+      !element.contains(event.relatedTarget as Node | null) &&
+      heldKey.value === keyOf(row)
+    ) {
+      heldKey.value = undefined;
+    }
+  }
+
+  // Read only while a row is kept drawn.
+  const rowIndex = computed(
+    () => new Map(sortedRows.value.map((row, at) => [keyOf(row), at])),
+  );
+
+  const { items: drawnItems, after: spaceAfter } = useVirtualList(scroller, {
+    count: () => sortedRows.value.length,
+    itemHeight: () => rowHeight.value,
+    offset: () => headHeight.value,
+    enabled: () => isVirtual.value,
+    // Drawn wherever the scroll is: the row holding the focus, and the one
+    // whose context menu is open, which gives the focus back to it.
+    keep: () =>
+      [heldKey.value, rowMenuShown.value ? rowMenu.value?.key : undefined]
+        .map((key) => (key === undefined ? undefined : rowIndex.value.get(key)))
+        .filter((at) => at !== undefined),
+  });
+
+  // Each row drawn, its place in the sorted rows, and the room of the rows
+  // not drawn above it.
+  const drawnRows = computed(() =>
+    isVirtual.value
+      ? drawnItems.value.map(({ index, space }) => ({
+          row: sortedRows.value[index]!,
+          index,
+          space,
+        }))
+      : sortedRows.value.map((row, index) => ({ row, index, space: 0 })),
+  );
+
+  // The longest run of rows drawn one after another: no spacer between
+  // them, and none of the rows kept apart from the rest.
+  function rowsInARow(): HTMLElement[] {
+    let run: HTMLElement[] = [];
+    let longest: HTMLElement[] = [];
+    let last = -1;
+
+    for (const row of body.value?.querySelectorAll<HTMLElement>(
+      ':scope > .c-data-table__row',
+    ) ?? []) {
+      const at = Number(row.getAttribute('aria-rowindex'));
+
+      run = at === last + 1 ? run : [];
+      run.push(row);
+      last = at;
+
+      if (run.length > longest.length) {
+        longest = run;
+      }
+    }
+
+    return longest;
+  }
+
+  // Measured once, and again when the density changes: measured as it
+  // scrolls, rows a pixel apart would move the spacers under the reader.
+  // The first row has no rule above it, so the rows after it count, two
+  // at least.
+  function measureRows(): void {
+    if (
+      !isVirtual.value ||
+      (rowHeight.value > 0 && rowHeightAt === headHeight.value)
+    ) {
+      return;
+    }
+
+    const rows = rowsInARow();
+
+    if (rows.length < 2) {
+      return;
+    }
+
+    const from = rows[1]!.getBoundingClientRect();
+    const to = rows[rows.length - 1]!.getBoundingClientRect();
+    const height = (to.bottom - from.top) / (rows.length - 1);
+
+    if (height > 0) {
+      rowHeight.value = height;
+      rowHeightAt = headHeight.value;
+    }
+  }
+
+  watch(
+    () =>
+      isVirtual.value && state.value === 'rows' && sortedRows.value.length > 1,
+    (drawn) => drawn && measureRows(),
+    { flush: 'post' },
+  );
+
+  watch(
+    () => props.virtualScroll && props.maxHeight === undefined,
+    (unbounded) =>
+      unbounded &&
+      warn(
+        'CDataTable: `virtual-scroll` needs `max-height`: every row is drawn.',
+      ),
+    { immediate: true },
+  );
+
+  watch(
+    () => isVirtual.value && !!slots.expanded,
+    (both) =>
+      both &&
+      warn(
+        'CDataTable: rows do not open with `virtual-scroll`: `#expanded` is left out.',
+      ),
+    { immediate: true },
+  );
+
+  // ── Column widths ──
+
+  // A column with no `minWidth` is dragged no narrower than this; an
+  // arrow key moves its edge this far, as on a drawer's edge.
+  const RESIZE_MIN = 48;
+  const RESIZE_STEP = 16;
+
+  // The heading cells, by column key: a resizable column's handle
+  // measures its own.
+  const heads = new Map<string, HTMLElement>();
+
+  // The frame, the table and the heading cells: a change of size moves
+  // the fades and the handles' widths.
   let resizeObserver: ResizeObserver | undefined;
 
-  onMounted(() => {
+  interface ResizeRange {
+    now: number;
+    min: number;
+    max: number;
+  }
+
+  // Each resizable column's width as drawn and how far it goes: what its
+  // handle tells a screen reader. Measured, so empty until mounted.
+  const resizeRanges = ref<Record<string, ResizeRange>>({});
+  // The column whose handle is being dragged.
+  const resizing = ref<string>();
+
+  // Also its heading's `min-width`: a table wider than its frame would
+  // otherwise take some of it back for the columns beside it.
+  function userWidth(column: TableColumn<Row>): number | undefined {
+    return column.resizable ? columnWidths.value[column.key] : undefined;
+  }
+
+  function widthOf(column: TableColumn<Row>): number | string | undefined {
+    return userWidth(column) ?? column.width;
+  }
+
+  // A sortable heading's button; what a heading shows besides it.
+  function headId(column: TableColumn<Row>, part: 'sort' | 'head'): string {
+    return `${tableId}-${part}-${encodeURIComponent(column.key)}`;
+  }
+
+  // What `#head-<key>` draws in a sortable heading, when it draws anything:
+  // the name of a sort button with no label.
+  function headSlotId(column: TableColumn<Row>): string | undefined {
+    return slots[`head-${column.key}`] ? headId(column, 'head') : undefined;
+  }
+
+  // A resizable heading is named by its label alone: its handle's name
+  // and width would be read as part of it.
+  function headLabelledBy(column: TableColumn<Row>): string | undefined {
+    if (!column.resizable) {
+      return undefined;
+    }
+
+    if (!column.sortable) {
+      return headId(column, 'head');
+    }
+
+    const slotId = headSlotId(column);
+
+    if (!column.label) {
+      return slotId;
+    }
+
+    return slotId
+      ? `${headId(column, 'sort')} ${slotId}`
+      : headId(column, 'sort');
+  }
+
+  // The column whose handle goes on over this heading's left padding: the
+  // one before it, unless that one is sticky and reaches over it itself.
+  function handleTailOf(index: number): TableColumn<Row> | undefined {
+    const before = shownColumns.value[index - 1];
+
+    return before?.resizable && before.sticky !== 'start' ? before : undefined;
+  }
+
+  function setHead(key: string, element: unknown): void {
+    const old = heads.get(key);
+
+    if (old === element) {
+      return;
+    }
+
+    if (old) {
+      resizeObserver?.unobserve(old);
+      heads.delete(key);
+    }
+
+    if (element instanceof HTMLElement) {
+      heads.set(key, element);
+      resizeObserver?.observe(element);
+    }
+  }
+
+  // A length written in CSS ("12rem"), in pixels as the cell draws it.
+  function pixels(
+    value: number | string | undefined,
+    cell: HTMLElement,
+  ): number | undefined {
+    if (typeof value !== 'string') {
+      return value;
+    }
+
+    const probe = document.createElement('div');
+
+    probe.style.position = 'absolute';
+    probe.style.width = value;
+    cell.append(probe);
+
+    const width = probe.getBoundingClientRect().width;
+
+    probe.remove();
+
+    return width;
+  }
+
+  function measureWidths(): void {
+    const ranges: Record<string, ResizeRange> = {};
+
+    for (const column of shownColumns.value) {
+      const head = heads.get(column.key);
+
+      if (!column.resizable || !head) {
+        continue;
+      }
+
+      const now = Math.round(head.getBoundingClientRect().width);
+      const min = Math.round(pixels(column.minWidth, head) ?? RESIZE_MIN);
+      // Left out, no wider than the frame: past it, one column is all
+      // that shows.
+      const max = Math.round(
+        Math.max(
+          min,
+          pixels(column.maxWidth, head) ?? Math.max(viewWidth.value, now),
+        ),
+      );
+
+      ranges[column.key] = { now, min, max };
+    }
+
+    if (JSON.stringify(ranges) !== JSON.stringify(resizeRanges.value)) {
+      resizeRanges.value = ranges;
+    }
+  }
+
+  // Before it is measured (on the server), the width the user or the app
+  // gave it in pixels.
+  function widthNow(column: TableColumn<Row>): number | undefined {
+    const width = widthOf(column);
+
+    return (
+      resizeRanges.value[column.key]?.now ??
+      (typeof width === 'number' ? width : undefined)
+    );
+  }
+
+  function setWidth(column: TableColumn<Row>, width: number): void {
+    const range = resizeRanges.value[column.key];
+    const next = Math.round(
+      range ? Math.min(Math.max(width, range.min), range.max) : width,
+    );
+
+    if (columnWidths.value[column.key] !== next) {
+      columnWidths.value = { ...columnWidths.value, [column.key]: next };
+    }
+  }
+
+  // Each move starts from the width as drawn: a column its text holds
+  // wider than asked grows again at once.
+  let drag: { key: string; x: number; width: number } | undefined;
+
+  function onResizeDown(column: TableColumn<Row>, event: PointerEvent): void {
+    const head = heads.get(column.key);
+
+    if (event.button !== 0 || !head) {
+      return;
+    }
+
+    // No text selection, and no scroll on a touch screen (`touch-action`).
+    event.preventDefault();
+    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    measureWidths();
+    drag = {
+      key: column.key,
+      x: event.clientX,
+      width: head.getBoundingClientRect().width,
+    };
+    resizing.value = column.key;
+  }
+
+  function onResizeMove(column: TableColumn<Row>, event: PointerEvent): void {
+    if (drag?.key === column.key) {
+      setWidth(column, drag.width + event.clientX - drag.x);
+    }
+  }
+
+  function onResizeUp(): void {
+    drag = undefined;
+    resizing.value = undefined;
+  }
+
+  function onResizeKeydown(
+    column: TableColumn<Row>,
+    event: KeyboardEvent,
+  ): void {
+    const head = heads.get(column.key);
+    const step =
+      event.key === 'ArrowRight'
+        ? RESIZE_STEP
+        : event.key === 'ArrowLeft'
+          ? -RESIZE_STEP
+          : 0;
+
+    if (!head || (!step && event.key !== 'Home' && event.key !== 'End')) {
+      return;
+    }
+
+    event.preventDefault();
+    measureWidths();
+
+    // Home and End: its narrowest and its widest, as on a window splitter.
+    const range = resizeRanges.value[column.key];
+    const width =
+      event.key === 'Home'
+        ? range?.min
+        : event.key === 'End'
+          ? range?.max
+          : head.getBoundingClientRect().width + step;
+
+    if (width !== undefined) {
+      setWidth(column, width);
+    }
+  }
+
+  // A new width, or a column shown or hidden, moves the others' edges.
+  watch([columnWidths, shownColumns], measureWidths, { flush: 'post' });
+
+  function measure(): void {
     measureScroll();
+    measureWidths();
+    measureRows();
+  }
+
+  onMounted(() => {
+    measure();
 
     if (typeof ResizeObserver !== 'undefined' && scroller.value) {
-      resizeObserver = new ResizeObserver(measureScroll);
+      resizeObserver = new ResizeObserver(measure);
       resizeObserver.observe(scroller.value);
       resizeObserver.observe(scroller.value.firstElementChild as Element);
+      heads.forEach((head) => resizeObserver?.observe(head));
     }
   });
 
@@ -848,9 +1459,11 @@
 
   onBeforeUnmount(() => moreObserver?.disconnect());
 
+  // A column the user widened widens the table, which then scrolls.
   const minTableWidth = computed(() => {
     const widths = shownColumns.value.map(
-      (column) => length(column.minWidth ?? column.width) ?? '6rem',
+      (column) =>
+        length(userWidth(column) ?? column.minWidth ?? column.width) ?? '6rem',
     );
 
     return `calc(${widths.join(' + ')})`;
@@ -866,6 +1479,7 @@
       'c-data-table--more-start': moreStart,
       'c-data-table--more-end': moreEnd,
       'c-data-table--scrolls': maxHeight !== undefined,
+      'c-data-table--resizing': resizing !== undefined,
     }"
   >
     <div
@@ -882,9 +1496,12 @@
         :style="{ minWidth: minTableWidth, '--_lead': `${leadWidth()}px` }"
         :aria-label="ariaLabel"
         :aria-busy="loading || loadingMore || undefined"
+        :aria-rowcount="
+          isVirtual ? (hasMore ? -1 : sortedRows.length + 1) : undefined
+        "
       >
         <thead>
-          <tr>
+          <tr :aria-rowindex="isVirtual ? 1 : undefined">
             <th
               v-if="checkable"
               scope="col"
@@ -908,43 +1525,61 @@
                 'c-data-table__lead--second': checkable,
               }"
             >
-              <span class="c-data-table__hidden">{{ expandColumnLabel }}</span>
+              <span class="c-visually-hidden">{{ expandColumnLabel }}</span>
             </th>
             <th
-              v-for="column in shownColumns"
+              v-for="(column, index) in shownColumns"
               :key="column.key"
+              :ref="(element) => setHead(column.key, element)"
               scope="col"
               class="c-data-table__head"
               :class="[
                 `c-data-table__cell--${column.align ?? (column.type === 'actions' ? 'right' : 'left')}`,
                 column.type && `c-data-table__cell--${column.type}`,
                 column.sticky && `c-data-table__cell--sticky-${column.sticky}`,
-                { 'c-data-table__head--sorted': orderOf(column) },
+                {
+                  'c-data-table__head--sorted': orderOf(column),
+                  'c-data-table__head--resizable': column.resizable,
+                },
               ]"
               :style="{
-                width: length(column.width),
-                minWidth: length(column.minWidth),
+                width: length(widthOf(column)),
+                minWidth: length(userWidth(column) ?? column.minWidth),
               }"
               :aria-sort="ariaSort(column)"
+              :aria-labelledby="headLabelledBy(column)"
             >
-              <!-- The heading is not inside the button, so what it holds can
-                   be pressed itself (a help tip); the button covers it, so a
-                   click anywhere on it sorts. -->
               <span
                 v-if="column.sortable"
                 class="c-data-table__sort"
               >
+                <!-- The label is the button's text, so its name is what is
+                     shown, read once. What #head-<key> draws stays outside
+                     it, pressed on its own (a help tip) and out of its name;
+                     the button's ::after covers the cell, so a click
+                     anywhere else on it sorts. -->
+                <button
+                  :id="headId(column, 'sort')"
+                  type="button"
+                  class="c-data-table__sort-button"
+                  :aria-labelledby="
+                    column.label ? undefined : headSlotId(column)
+                  "
+                  @click="toggleSort(column)"
+                >
+                  {{ column.label }}
+                </button>
+                <!-- Beside it, a word apart. -->
                 <span
-                  :id="`${tableId}-head-${column.key}`"
+                  v-if="$slots[`head-${column.key}`]"
+                  :id="headId(column, 'head')"
                   class="c-data-table__sort-label"
-                  ><slot
+                  >{{ ' '
+                  }}<slot
                     :name="`head-${column.key}`"
                     :column="column"
-                    >{{ column.label }}</slot
-                  ></span
-                >
-                <!-- Named by the column's label: a help tip in the heading
-                     would add its own name to the heading's text. -->
+                  ></slot
+                ></span>
                 <CIcon
                   class="c-data-table__sort-icon"
                   :class="{
@@ -952,22 +1587,53 @@
                   }"
                   name="chevron-up"
                 />
-                <button
-                  type="button"
-                  class="c-data-table__sort-button"
-                  :aria-label="column.label || undefined"
-                  :aria-labelledby="
-                    column.label ? undefined : `${tableId}-head-${column.key}`
-                  "
-                  @click="toggleSort(column)"
-                ></button>
               </span>
-              <slot
+              <span
                 v-else
-                :name="`head-${column.key}`"
-                :column="column"
-                >{{ column.label }}</slot
-              >
+                :id="headId(column, 'head')"
+                >{{ column.label
+                }}<template v-if="$slots[`head-${column.key}`]"
+                  >{{ ' '
+                  }}<slot
+                    :name="`head-${column.key}`"
+                    :column="column"
+                  ></slot></template
+              ></span>
+              <!-- The previous column's handle goes on over this cell's left
+                   padding, so it is as wide as a finger. A sticky column's
+                   handle reaches over this cell itself. -->
+              <div
+                v-if="handleTailOf(index)"
+                class="c-data-table__resize-tail"
+                aria-hidden="true"
+                @pointerdown="onResizeDown(handleTailOf(index)!, $event)"
+                @pointermove="onResizeMove(handleTailOf(index)!, $event)"
+                @pointerup="onResizeUp"
+                @pointercancel="onResizeUp"
+                @lostpointercapture="onResizeUp"
+              ></div>
+              <!-- On the cell's right edge, over its padding: it sets the
+                   column's width, dragged or with the keyboard. -->
+              <div
+                v-if="column.resizable"
+                class="c-data-table__resize"
+                :class="{
+                  'c-data-table__resize--dragging': resizing === column.key,
+                }"
+                role="separator"
+                aria-orientation="vertical"
+                :aria-label="resizeColumnLabel(column.label || column.key)"
+                :aria-valuenow="widthNow(column)"
+                :aria-valuemin="resizeRanges[column.key]?.min"
+                :aria-valuemax="resizeRanges[column.key]?.max"
+                tabindex="0"
+                @pointerdown="onResizeDown(column, $event)"
+                @pointermove="onResizeMove(column, $event)"
+                @pointerup="onResizeUp"
+                @pointercancel="onResizeUp"
+                @lostpointercapture="onResizeUp"
+                @keydown="onResizeKeydown(column, $event)"
+              ></div>
             </th>
           </tr>
         </thead>
@@ -980,18 +1646,42 @@
           :inert="refreshing || undefined"
         >
           <template
-            v-for="(row, index) in sortedRows"
+            v-for="({ row, index, space }, at) in drawnRows"
             :key="keyOf(row)"
           >
+            <!-- The rows not drawn above this one. The first spacer stands
+                 for the first row too, which has no rule above it: the row
+                 drawn under it now has one. -->
+            <tr
+              v-if="space > 0"
+              class="c-data-table__spacer"
+              aria-hidden="true"
+            >
+              <td
+                :colspan="columnCount()"
+                :style="{
+                  height:
+                    at === 0
+                      ? `calc(${space}px - var(--bw-hair))`
+                      : `${space}px`,
+                }"
+              ></td>
+            </tr>
             <tr
               class="c-data-table__row"
+              :aria-rowindex="isVirtual ? index + 2 : undefined"
               :class="{
                 'c-data-table__row--clickable': isClickable(row),
                 'c-data-table__row--selected': isSelected(row),
                 'c-data-table__row--open': isExpanded(row),
+                'c-data-table__row--menu': isRowMenuOpen(row),
               }"
               @click="onRowClick(row, $event)"
               @auxclick="onRowAuxClick(row, $event)"
+              @contextmenu="onRowContextMenu(row, $event)"
+              @keydown="onRowKeydown(row, $event)"
+              @focusin="holdRow(row)"
+              @focusout="releaseRow(row, $event)"
             >
               <td
                 v-if="checkable"
@@ -1072,7 +1762,10 @@
                     :expanded="isExpanded(row)"
                     :toggle-expanded="() => toggleExpanded(row)"
                     :selected="isSelected(row)"
-                    >{{ textOf(row, column) }}</slot
+                    ><NoValue v-if="textOf(row, column) === ''" /><template
+                      v-else
+                      >{{ textOf(row, column) }}</template
+                    ></slot
                   >
                 </component>
                 <slot
@@ -1084,7 +1777,10 @@
                   :expanded="isExpanded(row)"
                   :toggle-expanded="() => toggleExpanded(row)"
                   :selected="isSelected(row)"
-                  >{{ textOf(row, column) }}</slot
+                  ><NoValue v-if="textOf(row, column) === ''" /><template
+                    v-else
+                    >{{ textOf(row, column) }}</template
+                  ></slot
                 >
               </td>
             </tr>
@@ -1113,6 +1809,16 @@
               </td>
             </tr>
           </template>
+          <tr
+            v-if="spaceAfter > 0"
+            class="c-data-table__spacer"
+            aria-hidden="true"
+          >
+            <td
+              :colspan="columnCount()"
+              :style="{ height: `${spaceAfter}px` }"
+            ></td>
+          </tr>
         </tbody>
 
         <tbody
@@ -1146,14 +1852,19 @@
                 column.sticky && `c-data-table__cell--sticky-${column.sticky}`,
               ]"
             >
-              <CSkeleton
-                type="text"
-                :width="
-                  column.type === 'actions'
-                    ? '3.5rem'
-                    : `${50 + ((index * 17 + column.key.length * 7) % 40)}%`
-                "
-              />
+              <!-- In the cell's line, as wide as its bar: the column's
+                   alignment places it as it does the text. -->
+              <div
+                class="c-data-table__skeleton"
+                :style="{
+                  width:
+                    column.type === 'actions'
+                      ? '3.5rem'
+                      : `${50 + ((index * 17 + column.key.length * 7) % 40)}%`,
+                }"
+              >
+                <CSkeleton type="text" />
+              </div>
             </td>
           </tr>
         </tbody>
@@ -1228,6 +1939,22 @@
           </tr>
         </tbody>
       </table>
+      <CDropdown
+        v-if="rowContextMenu"
+        :show="rowMenuShown"
+        :options="rowMenu?.options ?? []"
+        :aria-label="rowMenu && nameOf(rowMenu.row)"
+        @update:show="setRowMenuShown"
+        @select="onRowMenuSelect"
+        @contextmenu.prevent
+      >
+        <span
+          class="c-data-table__menu-at"
+          :style="{ left: `${rowMenu?.x ?? 0}px`, top: `${rowMenu?.y ?? 0}px` }"
+          :hidden="!rowMenuShown"
+          aria-hidden="true"
+        ></span>
+      </CDropdown>
       <div
         v-if="wantsMore"
         ref="sentinel"
@@ -1251,9 +1978,12 @@
 <style scoped>
   /* The frame holds the header, the rows and every state, so the header
      never moves. Density comes from the page, or from `data-density` on
-     the table itself. */
+     the table itself. A layer of its own: its sticky head and columns,
+     seams and busy layer stack inside it, never over what is outside the
+     table, such as a page's sticky bar. */
   .c-data-table {
     position: relative;
+    isolation: isolate;
     min-width: 0;
     /* Clip, not hidden: a hidden overflow is a scroll box, and the refresh
        spinner, sticky to the window, would stick to the frame instead. */
@@ -1267,6 +1997,7 @@
   }
 
   .c-data-table__scroll {
+    position: relative;
     overflow: auto;
     overscroll-behavior-x: contain;
   }
@@ -1312,8 +2043,10 @@
   }
 
   /* The header a little darker than the rows, as if pressed in: lighter,
-     it read as one more row of data. */
+     it read as one more row of data. A column's `width` and `minWidth`
+     count its padding, as in Ant Design and Element Plus. */
   .c-data-table__head {
+    box-sizing: border-box;
     padding: var(--d-cell-py) var(--d-cell-px);
     font-size: var(--d-text-meta);
     font-weight: 700;
@@ -1326,9 +2059,14 @@
     border-bottom: var(--bw-hair) solid var(--table-head-line);
   }
 
-  /* The sort button's frame: a heading cell that does not stick. No
-     weight, so a sticky header or column keeps its own position. */
-  :where(.c-data-table__head:has(> .c-data-table__sort)) {
+  /* The frame of the sort button and of the resize handle: a heading cell
+     that does not stick. No weight, so a sticky header or column keeps
+     its own position. */
+  :where(
+    .c-data-table__head:has(> .c-data-table__sort),
+    .c-data-table__head--resizable,
+    .c-data-table__head:has(> .c-data-table__resize-tail)
+  ) {
     position: relative;
   }
 
@@ -1346,28 +2084,39 @@
   /* The whole heading is the button: a control that shows up on hover
      can't be found, so the arrow is always drawn, dim at rest. */
   .c-data-table__sort {
-    --icon-size: 11px;
+    --icon-size: var(--table-sort-icon);
     --icon-stroke: 2;
 
     display: flex;
-    gap: 5px;
+    gap: var(--table-sort-gap);
     align-items: center;
     width: 100%;
     cursor: pointer;
     border-radius: var(--radius-sm);
   }
 
-  /* The button covers the whole heading cell, its padding too: a press
-     anywhere on it sorts, and the target is the cell's size. */
+  /* The label, set as the heading's text. */
   .c-data-table__sort-button {
-    position: absolute;
-    inset: 0;
     padding: 0;
     margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    white-space: inherit;
     cursor: pointer;
     background: none;
     border: none;
     outline: none;
+  }
+
+  /* It covers the whole heading cell, its padding too: a press anywhere
+     on it sorts, and the target is the cell's size. */
+  .c-data-table__sort-button::after {
+    position: absolute;
+    inset: 0;
+    content: '';
   }
 
   /* What the heading holds that is pressed on its own sits over it. */
@@ -1387,12 +2136,15 @@
 
   /* Transparent: forced colours draw it, as they drop the shadow. */
   .c-data-table__sort:has(.c-data-table__sort-button:focus-visible) {
-    outline: 2px solid transparent;
+    outline: var(--focus-ring-width) solid transparent;
     box-shadow: var(--ring-out);
   }
 
+  /* Its opacity draws it over the button's cover: a click on it goes
+     through to the button. */
   .c-data-table__sort-icon {
     flex: none;
+    pointer-events: none;
     opacity: 0.4;
     transition:
       opacity 120ms,
@@ -1409,6 +2161,95 @@
 
   .c-data-table__sort-icon--desc {
     transform: rotate(180deg);
+  }
+
+  /* A resizable column's handle: a grip as wide as a finger, centred on
+     the column's edge, half over this heading's right padding and half
+     over the next one's left padding (the tail), each in its own cell so
+     neither is drawn under the other. It stays clear of the labels and
+     sort arrows, and sits over the sort buttons. A short rule marks the
+     edge at rest, found without a hover on a touch screen; hovered,
+     focused or dragged, it runs the cell's height and lights up. */
+  .c-data-table__resize,
+  .c-data-table__resize-tail {
+    --_half: max(calc(var(--target-min) / 2), var(--d-cell-px));
+
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    width: var(--_half);
+    cursor: col-resize;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .c-data-table__resize {
+    right: 0;
+    outline: none;
+  }
+
+  .c-data-table__resize-tail {
+    left: 0;
+  }
+
+  /* A sticky column is drawn over its neighbour, which slides under it:
+     its handle reaches over the next cell itself. */
+  .c-data-table__cell--sticky-start > .c-data-table__resize {
+    --_edge: var(--_half);
+
+    right: calc(-1 * var(--_half));
+    width: calc(2 * var(--_half));
+  }
+
+  /* The last column's stays inside the table. */
+  .c-data-table__head:last-child > .c-data-table__resize {
+    --_edge: 0;
+
+    right: 0;
+    width: calc(2 * var(--_half));
+  }
+
+  /* A sticky heading's tail belongs to a column scrolled away under it. */
+  .c-data-table--more-start
+    .c-data-table__cell--sticky-start
+    > .c-data-table__resize-tail,
+  .c-data-table--more-end
+    .c-data-table__cell--sticky-end
+    > .c-data-table__resize-tail {
+    display: none;
+  }
+
+  /* A border, not a ground: forced colours keep it. */
+  .c-data-table__resize::before {
+    position: absolute;
+    top: 25%;
+    right: var(--_edge, 0);
+    bottom: 25%;
+    content: '';
+    border-right: var(--bw-hair) solid var(--table-resize-line);
+    transition:
+      top var(--dur-fast) var(--ease-precise),
+      bottom var(--dur-fast) var(--ease-precise),
+      border-color var(--dur-fast) var(--ease-precise);
+  }
+
+  .c-data-table__resize:hover::before,
+  .c-data-table__resize:focus-visible::before,
+  .c-data-table__resize--dragging::before,
+  .c-data-table__head:has(
+      + .c-data-table__head > .c-data-table__resize-tail:hover
+    )
+    > .c-data-table__resize::before {
+    top: 0;
+    bottom: 0;
+    border-right: var(--bw-accent) solid var(--table-resize-active);
+  }
+
+  /* Transparent: forced colours draw it. */
+  .c-data-table__resize:focus-visible {
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
 
   .c-data-table__cell {
@@ -1443,12 +2284,15 @@
 
   /* Numbers and ids in the code font: sans digits are not one width, so
      a column of them does not line up. Ids grey, so the names and the
-     numbers, which are what people look for, stand out. */
+     numbers, which are what people look for, stand out. Neither wraps:
+     an id broken at its hyphen, or "412.6 GB" at its space, cannot be
+     read; a narrow table scrolls sideways instead. */
   .c-data-table__cell.c-data-table__cell--number,
   .c-data-table__cell.c-data-table__cell--id {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .c-data-table__cell.c-data-table__cell--number {
@@ -1467,7 +2311,7 @@
 
   .c-data-table__actions {
     display: inline-flex;
-    gap: 2px;
+    gap: var(--table-actions-gap);
     align-items: center;
     vertical-align: middle;
   }
@@ -1477,7 +2321,10 @@
     cursor: pointer;
   }
 
-  .c-data-table__row--clickable:hover > .c-data-table__cell {
+  /* The row a context menu is open for stays lit while the pointer is in
+     the menu. */
+  .c-data-table__row--clickable:hover > .c-data-table__cell,
+  .c-data-table__row--menu > .c-data-table__cell {
     background: var(--table-row-hover);
   }
 
@@ -1559,8 +2406,8 @@
      name column so the name does not slide over them. */
   .c-data-table__lead {
     box-sizing: border-box;
-    width: 40px;
-    min-width: 40px;
+    width: var(--table-lead-w);
+    min-width: var(--table-lead-w);
     padding-right: 0;
     text-align: left;
   }
@@ -1578,11 +2425,11 @@
   }
 
   .c-data-table__lead--second.c-data-table__lead--sticky {
-    left: 40px;
+    left: var(--table-lead-w);
   }
 
   .c-data-table__lead--expand {
-    padding-left: calc(var(--d-cell-px) - 6px);
+    padding-left: calc(var(--d-cell-px) - var(--table-expand-pull));
   }
 
   .c-data-table__expand :deep(.c-icon) {
@@ -1591,15 +2438,6 @@
 
   .c-data-table__expand[aria-expanded='true'] :deep(.c-icon) {
     transform: rotate(90deg);
-  }
-
-  .c-data-table__hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .c-data-table__row--selected > .c-data-table__cell {
@@ -1627,7 +2465,7 @@
     position: sticky;
     left: 0;
     box-sizing: border-box;
-    padding: 14px var(--d-cell-px) 16px;
+    padding: var(--table-detail-pad-top) var(--d-cell-px) var(--space-4);
   }
 
   .c-data-table__detail + .c-data-table__row > .c-data-table__cell {
@@ -1648,7 +2486,10 @@
 
   .c-data-table__row--clickable:hover > .c-data-table__lead--sticky,
   .c-data-table__row--clickable:hover > .c-data-table__cell--sticky-start,
-  .c-data-table__row--clickable:hover > .c-data-table__cell--sticky-end {
+  .c-data-table__row--clickable:hover > .c-data-table__cell--sticky-end,
+  .c-data-table__row--menu > .c-data-table__lead--sticky,
+  .c-data-table__row--menu > .c-data-table__cell--sticky-start,
+  .c-data-table__row--menu > .c-data-table__cell--sticky-end {
     background: color-mix(
       in oklab,
       var(--table-row-hover-solid) 4%,
@@ -1660,18 +2501,41 @@
     padding: 0;
   }
 
+  /* A skeleton bar in the cell's line, at the top of it: the line keeps
+     the height of the text it stands for. */
+  .c-data-table__skeleton {
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  /* The room the rows not drawn take, in a table with `virtual-scroll`. */
+  .c-data-table__spacer > td {
+    padding: 0;
+    border: 0;
+  }
+
   /* Pinned to the left edge so a table scrolled sideways still sees it. */
   .c-data-table__sentinel {
     position: sticky;
     left: 0;
-    width: 1px;
-    height: 1px;
-    margin-top: -1px;
+    width: var(--table-sentinel-size);
+    height: var(--table-sentinel-size);
+    margin-top: calc(-1 * var(--table-sentinel-size));
   }
 
   .c-data-table__state-in {
     position: sticky;
     left: 0;
+  }
+
+  /* Where a row's context menu opens. Over the sticky cells, so the row it
+     was opened on never covers it; under the sticky header, which does
+     when the row scrolls beneath. */
+  .c-data-table__menu-at {
+    position: absolute;
+    z-index: 2;
+    width: var(--table-menu-anchor-size);
+    height: var(--table-menu-anchor-size);
   }
 
   /* More columns past the edge: a fade says so where no sticky column
@@ -1682,7 +2546,7 @@
     top: 0;
     bottom: 0;
     z-index: 5;
-    width: 24px;
+    width: var(--table-fade-w);
     pointer-events: none;
     content: '';
     opacity: 0;
@@ -1704,5 +2568,13 @@
     )::before,
   .c-data-table--more-end:not(:has(.c-data-table__cell--sticky-end))::after {
     opacity: 1;
+  }
+
+  /* While a column is dragged, wherever the pointer goes: the cursor
+     stays, and no text is selected. */
+  .c-data-table--resizing,
+  .c-data-table--resizing * {
+    cursor: col-resize;
+    user-select: none;
   }
 </style>
