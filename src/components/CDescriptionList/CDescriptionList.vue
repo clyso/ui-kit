@@ -7,11 +7,15 @@
     ref,
     useSlots,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
+  import CLoading from '../CLoading/CLoading.vue';
+  import { useFirstLoad } from '../CLoading/useLoadingOverlay';
   import CText from '../CText/CText.vue';
   import { DESCRIPTION_LIST_KEY } from './context';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<section>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
      * How many pairs stand in a row. Fewer when the list is narrow, so
      * the same list fits a drawer and a wide page: a pair with its label
@@ -32,7 +36,14 @@
     /** A heading over the list: the section it is ("Details"). */
     title?: string;
 
-    /** The values are on their way: a skeleton for each, the labels shown. */
+    /**
+     * The values are on their way. On a first load (the list not yet
+     * shown without `loading` since it mounted), each value is a skeleton,
+     * the labels shown. On a refresh, the pairs stay in place, dimmed and
+     * out of reach under a spinner (as `CLoading`: after 200 ms, held at
+     * least 300 ms), so the list keeps its height; the title and `#extra`
+     * stay live.
+     */
     loading?: boolean;
 
     /** What a screen reader says for a value left empty, shown as a dash. */
@@ -107,10 +118,14 @@
     ),
   );
 
+  // Until the list has been shown, a skeleton stands in for each value; a
+  // refresh keeps the values, under CLoading's veil.
+  const firstLoad = useFirstLoad(() => props.loading);
+
   provide(DESCRIPTION_LIST_KEY, {
     columns,
     placement,
-    loading: computed(() => props.loading),
+    firstLoad,
     noValueLabel: computed(() => props.noValueLabel),
   });
 </script>
@@ -141,14 +156,19 @@
       </div>
     </div>
 
-    <dl
-      class="c-description-list__list"
-      :class="`c-description-list__list--${placement}`"
-      :style="{ '--_columns': columns }"
-      :aria-busy="loading || undefined"
+    <CLoading
+      :loading="loading && !firstLoad"
+      :size="size === 'sm' ? 'sm' : 'md'"
     >
-      <slot></slot>
-    </dl>
+      <dl
+        class="c-description-list__list"
+        :class="`c-description-list__list--${placement}`"
+        :style="{ '--_columns': columns }"
+        :aria-busy="firstLoad || undefined"
+      >
+        <slot></slot>
+      </dl>
+    </CLoading>
   </section>
 </template>
 
@@ -156,24 +176,24 @@
   /* Facts about one thing. Layout only — no card, no border — so it drops
      into a drawer, a card or a page unchanged. */
   .c-description-list {
-    --_gap-y: 10px;
-    --_gap-x: 24px;
+    --_gap-y: var(--desc-gap-y);
+    --_gap-x: var(--space-6);
 
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
     min-width: 0;
     font-family: var(--font-sans);
   }
 
   .c-description-list--sm {
-    --_gap-y: 7px;
-    --_gap-x: 16px;
+    --_gap-y: var(--desc-gap-y-sm);
+    --_gap-x: var(--space-4);
   }
 
   .c-description-list--lg {
-    --_gap-y: 15px;
-    --_gap-x: 28px;
+    --_gap-y: var(--desc-gap-y-lg);
+    --_gap-x: var(--desc-gap-x-lg);
   }
 
   .c-description-list__head {
@@ -181,7 +201,7 @@
     gap: var(--space-2);
     align-items: center;
     justify-content: space-between;
-    min-height: 20px;
+    min-height: var(--desc-head-min-h);
   }
 
   /* A heading that reads as a CText eyebrow, in the theme's colour. */
@@ -219,6 +239,6 @@
      spans the same two rows. */
   .c-description-list__list--top {
     grid-template-columns: repeat(var(--_columns), minmax(0, 1fr));
-    row-gap: calc(var(--_gap-y) + 8px);
+    row-gap: calc(var(--_gap-y) + var(--space-2));
   }
 </style>

@@ -339,7 +339,7 @@ describe('CTerminal', () => {
     expect(hint?.textContent).toBe('Esc, then Tab, leaves the terminal');
 
     await wrapper.trigger('focusin');
-    expect(wrapper.find('.c-terminal__leave').exists()).toBe(true);
+    expect(wrapper.find('.c-leave-hint').exists()).toBe(true);
     wrapper.unmount();
   });
 

@@ -1,11 +1,17 @@
+<!--
+  One fact in a `CDescriptionList`: `label` says what it is, the default
+  slot holds the value.
+-->
 <script setup lang="ts">
   import { computed, inject, useSlots, warn } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import { DESCRIPTION_LIST_KEY } from '../CDescriptionList/context';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import NoValue from './NoValue.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** What the value is: "Owner". Markup goes in `#label`. */
     label?: string;
 
@@ -74,14 +80,14 @@
       :class="{ 'c-description-item__value--id': type === 'id' }"
     >
       <CSkeleton
-        v-if="list?.loading.value"
+        v-if="list?.firstLoad.value"
         type="text"
         :width="skeletonWidth"
       />
       <slot v-else-if="hasValue()"></slot>
       <NoValue
         v-else
-        :label="list?.noValueLabel.value ?? 'No value'"
+        :label="list?.noValueLabel.value"
       />
     </dd>
   </div>
@@ -111,7 +117,7 @@
   .c-description-item--top {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
     min-width: 0;
   }
 

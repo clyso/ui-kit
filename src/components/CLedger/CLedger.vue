@@ -1,17 +1,24 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type {
     LedgerFilter,
     LedgerLabels,
     LedgerRecord,
   } from '../../types/ledger';
+  import CLoading from '../CLoading/CLoading.vue';
   import CResult from '../CResult/CResult.vue';
   import CLedgerEntry from '../CLedgerEntry/CLedgerEntry.vue';
+  import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import { toDate } from '../../helpers/time';
   import CSegmented from '../CSegmented/CSegmented.vue';
   import CText from '../CText/CText.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<section>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    HTMLAttributes,
+    'title' | 'onSelect'
+  > {
     /** The records, in any order: shown newest first. */
     data: LedgerRecord[];
 
@@ -41,6 +48,15 @@
      * `ledger-l-1`, the anchor a `CPersona`'s `href` can point to.
      */
     idPrefix?: string;
+
+    /**
+     * Waiting for records. With none yet: skeleton entries in the list's
+     * place, the title and the filter in place. With entries on screen (a
+     * refresh): they stay in place, dimmed and out of reach under a spinner
+     * (as `CLoading`: after 200 ms, held at least 300 ms), so the ledger
+     * keeps its height; the title and the filter stay live.
+     */
+    loading?: boolean;
   }
 
   const props = withDefaults(defineProps<Props>(), {
@@ -51,6 +67,7 @@
     level: 3,
     labels: () => ({}),
     idPrefix: undefined,
+    loading: false,
   });
 
   const emit = defineEmits<{
@@ -153,40 +170,71 @@
       />
     </header>
 
-    <ol
-      v-if="shown.length"
-      class="c-ledger__list"
+    <!-- No records yet: three entries' room, as many lines as an entry
+         with its reason and facts; twice as many where an entry stacks its
+         parts. Entries on screen stay through a refresh, under CLoading's
+         veil. -->
+    <CSkeleton
+      v-if="loading && data.length === 0"
+      gap="0"
+      aria-busy="true"
     >
-      <li
-        v-for="record in shown"
-        :id="idPrefix === undefined ? undefined : `${idPrefix}${record.id}`"
-        :key="record.id"
-        class="c-ledger__item"
+      <div
+        v-for="n in 3"
+        :key="n"
+        class="c-ledger__item c-ledger__waiting"
       >
-        <CLedgerEntry
-          :record="record"
-          :now="now"
-          :locale="locale"
-          :level="level"
-          :selectable="selectable"
-          :selected="selectable && selected === record.id"
-          :bot-text="text.bot"
-          :impact-labels="{
-            destructive: text.destructive,
-            high: text.high,
-            routine: text.routine,
-          }"
-          @select="select"
+        <CSkeleton
+          type="text"
+          :repeat="5"
         />
-      </li>
-    </ol>
-    <CResult
+        <CSkeleton
+          class="c-ledger__waiting-more"
+          type="text"
+          :repeat="5"
+        />
+      </div>
+    </CSkeleton>
+
+    <CLoading
       v-else
-      class="c-ledger__empty"
-      size="sm"
-      icon="audit"
-      :title="text.empty"
-    />
+      :loading="loading"
+    >
+      <ol
+        v-if="shown.length"
+        class="c-ledger__list"
+      >
+        <li
+          v-for="record in shown"
+          :id="idPrefix === undefined ? undefined : `${idPrefix}${record.id}`"
+          :key="record.id"
+          class="c-ledger__item"
+        >
+          <CLedgerEntry
+            :record="record"
+            :now="now"
+            :locale="locale"
+            :level="level"
+            :selectable="selectable"
+            :selected="selectable && selected === record.id"
+            :bot-text="text.bot"
+            :impact-labels="{
+              destructive: text.destructive,
+              high: text.high,
+              routine: text.routine,
+            }"
+            @select="select"
+          />
+        </li>
+      </ol>
+      <CResult
+        v-else
+        class="c-ledger__empty"
+        size="sm"
+        icon="audit"
+        :title="text.empty"
+      />
+    </CLoading>
   </section>
 </template>
 
@@ -226,5 +274,22 @@
 
   .c-ledger__item + .c-ledger__item {
     border-top: var(--ledger-rule);
+  }
+
+  /* A skeleton entry: an entry's padding, lines of its text. */
+  .c-ledger__waiting {
+    padding: var(--space-5) var(--space-6);
+    container-type: inline-size;
+  }
+
+  /* An entry stacks when, what and who under 640px: twice the lines. */
+  .c-ledger__waiting > .c-ledger__waiting-more {
+    display: none;
+  }
+
+  @container (max-width: 640px) {
+    .c-ledger__waiting > .c-ledger__waiting-more {
+      display: flex;
+    }
   }
 </style>

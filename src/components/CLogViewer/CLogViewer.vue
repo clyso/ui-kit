@@ -7,6 +7,7 @@
     ref,
     watch,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type {
     LogLevelFilter,
     LogLine,
@@ -21,7 +22,8 @@
   import CSpinner from '../CSpinner/CSpinner.vue';
   import { LOG_VIEWER_LABELS } from './labels';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /** The lines, oldest first, as a log is written. */
     lines: LogLine[];
 
@@ -719,13 +721,13 @@
 
   .c-log__count--loading {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--log-status-gap);
     align-items: center;
   }
 
   .c-log__search {
-    flex: 0 1 220px;
-    min-width: 140px;
+    flex: 0 1 var(--log-search-w);
+    min-width: var(--log-search-min-w);
   }
 
   .c-log__tail {
@@ -735,14 +737,14 @@
 
   .c-log__tailing {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--log-status-gap);
     align-items: center;
     color: var(--log-muted);
   }
 
   .c-log__dot {
-    width: 6px;
-    height: 6px;
+    width: var(--log-dot-size);
+    height: var(--log-dot-size);
     background: var(--log-dot);
     border-radius: 50%;
     animation: c-log-pulse 1.4s ease-in-out infinite;
@@ -759,12 +761,12 @@
   .c-log__body {
     box-sizing: border-box;
     container: c-log / inline-size;
-    padding: 6px 0;
+    padding: var(--log-body-py) 0;
     overflow: auto;
     overscroll-behavior: contain;
     /* Transparent: forced colours draw it, as they drop the shadow. */
-    outline: 2px solid transparent;
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
 
   .c-log__body:focus-visible {
@@ -778,12 +780,12 @@
     box-sizing: border-box;
     display: grid;
     grid-template-columns: 13ch 6ch 12ch minmax(0, 1fr);
-    gap: 14px;
+    gap: var(--log-row-gap);
     align-items: center;
     /* One height for every row, an empty one too: the rows in view are
        found by it. */
     height: var(--log-row-h);
-    padding: 0 14px;
+    padding: 0 var(--log-row-px);
     white-space: nowrap;
   }
 
@@ -795,7 +797,7 @@
     align-items: start;
     height: auto;
     min-height: var(--log-row-h);
-    padding: 2px 14px;
+    padding: var(--log-row-py) var(--log-row-px);
     white-space: normal;
   }
 

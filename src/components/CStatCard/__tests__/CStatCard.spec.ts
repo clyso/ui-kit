@@ -1,8 +1,33 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { h, nextTick } from 'vue';
 import CStatCard from '../CStatCard.vue';
 
+const NativeNumberFormat = Intl.NumberFormat;
+
+/**
+ * The browser's language, whatever the machine running the tests uses: a
+ * formatter asked for no language gets `tag`.
+ */
+function browserLanguage(tag: string): void {
+  vi.spyOn(Intl, 'NumberFormat').mockImplementation(function (
+    locales?: Intl.LocalesArgument,
+    options?: Intl.NumberFormatOptions,
+  ) {
+    return new NativeNumberFormat(locales ?? tag, options);
+  } as typeof Intl.NumberFormat);
+}
+
 describe('CStatCard', () => {
+  beforeEach(() => {
+    browserLanguage('en-US');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
   it('groups a number, rounds it, and sets the unit after it', () => {
     const wrapper = mount(CStatCard, {
       props: { label: 'Objects', value: 1204331.456, precision: 1, unit: 'TB' },
@@ -10,6 +35,34 @@ describe('CStatCard', () => {
 
     expect(wrapper.find('.c-stat-card__value').text()).toBe('1,204,331.5TB');
     expect(wrapper.find('.c-stat-card__unit').text()).toBe('TB');
+  });
+
+  it('writes the number as the browser’s language does', () => {
+    vi.restoreAllMocks();
+    browserLanguage('de-DE');
+
+    const wrapper = mount(CStatCard, {
+      props: { label: 'Objects', value: 1204331.456, precision: 1, unit: 'TB' },
+    });
+
+    expect(wrapper.find('.c-stat-card__value').text()).toBe('1.204.331,5TB');
+  });
+
+  it('writes the number in `locale`, the browser’s for a tag it does not take', () => {
+    const german = mount(CStatCard, {
+      props: { label: 'Objects', value: 1204331.5, precision: 1, locale: 'de' },
+    });
+    const wrong = mount(CStatCard, {
+      props: {
+        label: 'Objects',
+        value: 1204331.5,
+        precision: 1,
+        locale: 'en_US',
+      },
+    });
+
+    expect(german.find('.c-stat-card__value').text()).toBe('1.204.331,5');
+    expect(wrong.find('.c-stat-card__value').text()).toBe('1,204,331.5');
   });
 
   it('shows a dash with no reading, never a zero', () => {
@@ -64,6 +117,111 @@ describe('CStatCard', () => {
     expect(loading.findComponent({ name: 'CSkeleton' }).exists()).toBe(true);
     expect(loading.attributes('aria-busy')).toBe('true');
     expect(stale.find('.c-stat-card__stale').text()).toBe('12 min old');
+  });
+
+  it('keeps a number on screen through a refresh, under the busy overlay', async () => {
+    vi.useFakeTimers();
+
+    const wrapper = mount(CStatCard, {
+      props: { label: 'Lag', value: 2.4, unit: 's', note: 'vs 1 h ago' },
+      slots: { chart: () => h('svg', { class: 'line' }) },
+    });
+
+    // On screen for a frame: from now on, `loading` is a refresh.
+    vi.advanceTimersToNextFrame();
+
+    await wrapper.setProps({ loading: true });
+
+    // Nothing leaves: the number, the note and the chart stay.
+    expect(wrapper.findComponent({ name: 'CSkeleton' }).exists()).toBe(false);
+    expect(wrapper.find('.c-stat-card__value').text()).toBe('2.4s');
+    expect(wrapper.find('.c-stat-card__footnote').text()).toBe('vs 1 h ago');
+    expect(wrapper.find('.c-stat-card__chart .line').exists()).toBe(true);
+
+    // Busy is the part that refreshes, not the card round the status.
+    const content = wrapper.find('.c-loading__content');
+
+    expect(content.attributes('aria-busy')).toBe('true');
+    expect(content.find('.c-stat-card__value').exists()).toBe(true);
+    expect(wrapper.attributes('aria-busy')).toBeUndefined();
+    expect(
+      wrapper.find('.c-stat-card__label').element.closest('[aria-busy]'),
+    ).toBeNull();
+
+    vi.advanceTimersByTime(200);
+    await nextTick();
+    expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
+    expect(content.attributes('inert')).toBeDefined();
+
+    await wrapper.setProps({ loading: false });
+    vi.advanceTimersByTime(300);
+    await nextTick();
+    expect(wrapper.find('.c-loading-veil').exists()).toBe(false);
+    expect(content.attributes('aria-busy')).toBeUndefined();
+  });
+
+  it('waits for a first number in a skeleton, the foot and chart left out', () => {
+    const wrapper = mount(CStatCard, {
+      props: { label: 'Lag', loading: true, note: 'vs 1 h ago' },
+      slots: { chart: () => h('svg', { class: 'line' }) },
+    });
+
+    expect(wrapper.findComponent({ name: 'CSkeleton' }).exists()).toBe(true);
+    expect(wrapper.find('.c-stat-card__foot').exists()).toBe(false);
+    expect(wrapper.find('.c-stat-card__chart').exists()).toBe(false);
+    expect(
+      wrapper.find('.c-loading__content').attributes('aria-busy'),
+    ).toBeUndefined();
+  });
+
+  it('waits in a skeleton until first shown, a value given or not', async () => {
+    const wrapper = mount(CStatCard, {
+      props: { label: 'Lag', value: 2.4, loading: true },
+    });
+
+    expect(wrapper.findComponent({ name: 'CSkeleton' }).exists()).toBe(true);
+
+    await wrapper.setProps({ loading: false });
+    await wrapper.setProps({ loading: true });
+
+    expect(wrapper.findComponent({ name: 'CSkeleton' }).exists()).toBe(false);
+    expect(wrapper.find('.c-stat-card__value').text()).toBe('2.4');
+  });
+
+  it('waits in a skeleton for a fetch started as it mounts', async () => {
+    vi.useFakeTimers();
+
+    // `loading` turned on before the first frame: nothing was shown yet.
+    const wrapper = mount(CStatCard, { props: { label: 'Lag' } });
+
+    await wrapper.setProps({ loading: true });
+    vi.advanceTimersToNextFrame();
+    await nextTick();
+
+    expect(wrapper.findComponent({ name: 'CSkeleton' }).exists()).toBe(true);
+    expect(wrapper.attributes('aria-busy')).toBe('true');
+  });
+
+  it('keeps a dash and its note through a refresh', async () => {
+    vi.useFakeTimers();
+
+    const wrapper = mount(CStatCard, {
+      props: { label: 'Read latency', note: 'No reads in the last hour' },
+    });
+
+    vi.advanceTimersToNextFrame();
+
+    await wrapper.setProps({ loading: true });
+
+    expect(wrapper.findComponent({ name: 'CSkeleton' }).exists()).toBe(false);
+    expect(wrapper.find('.c-stat-card__value').text()).toBe('—');
+    expect(wrapper.classes()).toContain('c-stat-card--empty');
+    expect(wrapper.find('.c-stat-card__footnote').text()).toBe(
+      'No reads in the last hour',
+    );
+    expect(wrapper.find('.c-loading__content').attributes('aria-busy')).toBe(
+      'true',
+    );
   });
 
   it('shows a dash for NaN', () => {
