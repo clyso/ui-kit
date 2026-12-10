@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { useLayout } from '../../composables/useLayout';
   import { useViewport } from '../../composables/useViewport';
   import { isOnToast } from '../../helpers/overlay';
@@ -7,7 +8,8 @@
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import OverlayLayer from '../CPopover/OverlayLayer';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * For signed-out pages (sign-in, first run): taller, with only the
      * brand and what the `end` slot gives it.

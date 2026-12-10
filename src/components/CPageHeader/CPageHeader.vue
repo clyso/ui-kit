@@ -1,10 +1,12 @@
 <script setup lang="ts">
+  import type { HTMLAttributes } from 'vue';
   import type { BreadcrumbItem } from '../../types/breadcrumbs';
   import CBreadcrumbs from '../CBreadcrumbs/CBreadcrumbs.vue';
   import CText from '../CText/CText.vue';
   import CTitle from '../CTitle/CTitle.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /** The page's name: the one `<h1>` of the page. */
     title: string;
 

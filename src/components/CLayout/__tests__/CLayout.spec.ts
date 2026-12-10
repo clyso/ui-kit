@@ -57,6 +57,18 @@ describe('CLayout', () => {
     expect(wrapper.find('.c-layout__header').exists()).toBe(false);
   });
 
+  it('keeps the menu’s gutter only when there is a menu', () => {
+    const bare = mount(CLayout, { slots: { default: 'Page' } });
+    const withMenu = mount(CLayout, { slots });
+
+    expect(bare.find('.c-layout__body').classes()).toContain(
+      'c-layout__body--no-rail',
+    );
+    expect(withMenu.find('.c-layout__body').classes()).not.toContain(
+      'c-layout__body--no-rail',
+    );
+  });
+
   it('opens with a skip link to the page', () => {
     const wrapper = mount(CLayout, {
       props: { skipLinkText: 'Zum Inhalt' },
