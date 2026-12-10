@@ -10,14 +10,20 @@
 .c-hl .hljs-name,
 .c-hl .hljs-keyword,
 .c-hl .hljs-section,
-.c-hl .hljs-selector-tag {
+.c-hl .hljs-selector-tag,
+.c-hl .hljs-template-tag,
+.c-hl .hljs-doctag {
   color: var(--hl-keyword);
 }
 
 .c-hl .hljs-attr,
 .c-hl .hljs-attribute,
 .c-hl .hljs-type,
-.c-hl .hljs-title.class_ {
+.c-hl .hljs-title.class_,
+.c-hl .hljs-selector-id,
+.c-hl .hljs-selector-class,
+.c-hl .hljs-selector-attr,
+.c-hl .hljs-selector-pseudo {
   color: var(--hl-type);
 }
 
@@ -26,19 +32,28 @@
   color: var(--hl-string);
 }
 
+/* Escapes, a regex, a Markdown code span. */
 .c-hl .hljs-subst,
 .c-hl .hljs-variable,
-.c-hl .hljs-template-variable {
+.c-hl .hljs-template-variable,
+.c-hl .hljs-char.escape_,
+.c-hl .hljs-regexp,
+.c-hl .hljs-code {
   color: var(--hl-string-escape);
 }
 
+/* A Markdown link too. */
 .c-hl .hljs-title.function_,
-.c-hl .hljs-built_in {
+.c-hl .hljs-title:not(.class_),
+.c-hl .hljs-built_in,
+.c-hl .hljs-link {
   color: var(--hl-function);
 }
 
+/* A Ruby symbol is a constant. */
 .c-hl .hljs-number,
-.c-hl .hljs-literal {
+.c-hl .hljs-literal,
+.c-hl .hljs-symbol {
   color: var(--hl-number);
 }
 
@@ -47,7 +62,26 @@
 }
 
 .c-hl .hljs-comment,
-.c-hl .hljs-meta {
+.c-hl .hljs-meta,
+.c-hl .hljs-quote {
   font-style: italic;
   color: var(--hl-comment);
+}
+
+/* A patch's lines, in the diff view's marks. */
+.c-hl .hljs-addition {
+  color: var(--hl-addition);
+}
+
+.c-hl .hljs-deletion {
+  color: var(--hl-deletion);
+}
+
+/* Markdown's emphasis, in the text's own colour. */
+.c-hl .hljs-emphasis {
+  font-style: italic;
+}
+
+.c-hl .hljs-strong {
+  font-weight: 600;
 }
