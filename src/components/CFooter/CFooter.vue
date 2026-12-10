@@ -1,11 +1,13 @@
 <script setup lang="ts">
   import { computed, resolveComponent, warn } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { useLayout } from '../../composables/useLayout';
   import { useViewport } from '../../composables/useViewport';
   import type { FooterLink } from '../../types/footer';
   import ClysoWordmark from '../CLogo/ClysoWordmark.vue';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<footer>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> {
     /**
      * The links row: About, Imprint, Privacy, Contact. An `href` opens in a
      * new tab, a `to` is a page of the app, and a link with neither is a
@@ -24,7 +26,8 @@
 
     /**
      * Everything in one centred column, the wordmark on top: for a page with
-     * no menu, such as sign-in. A phone always gets this layout.
+     * no menu, such as a first run or an error page. A phone always gets
+     * this layout.
      */
     centered?: boolean;
   }
@@ -212,7 +215,7 @@
   .c-footer__row {
     display: flex;
     flex-wrap: wrap;
-    row-gap: 6px;
+    row-gap: var(--footer-line-gap);
     align-items: center;
     margin: 0 0 0 calc(-1 * (var(--space-4) + var(--bw-hair)));
     padding: 0;
@@ -272,7 +275,7 @@
   .c-footer__wordmark {
     display: block;
     width: auto;
-    height: 14px;
+    height: var(--footer-mark-h);
     fill: var(--footer-mark-fg);
   }
 
@@ -300,7 +303,7 @@
   }
 
   .c-footer--stacked .c-footer__meta {
-    gap: 6px;
+    gap: var(--footer-line-gap);
   }
 
   .c-footer--stacked .c-footer__row > :deep(*) {

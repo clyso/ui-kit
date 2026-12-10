@@ -12,6 +12,7 @@
     useSlots,
     watch,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { LAYOUT_INJECTION_KEY } from '../../composables/useLayout';
   import {
     DEFAULT_MOBILE_BREAKPOINT,
@@ -19,7 +20,8 @@
     useViewport,
   } from '../../composables/useViewport';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
      * Below this window width (768 by default, the design system's) the app
      * takes its phone layout: the header
@@ -52,7 +54,9 @@
     /**
      * Phone only: a bar floating over the bottom of the page, usually a
      * `CBottomBar`. The slot lets no taps through by itself: what goes in it
-     * sets `pointer-events: auto` on what should take them.
+     * sets `pointer-events: auto` on what should take them. While it shows,
+     * the page keeps `--layout-bottombar-room` free under it; a bar the
+     * page sticks to the bottom itself (a save bar) sits that high.
      */
     bottombar?: () => unknown;
   }>();
@@ -219,7 +223,10 @@
       <slot name="header"></slot>
     </div>
 
-    <div class="c-layout__body">
+    <div
+      class="c-layout__body"
+      :class="{ 'c-layout__body--no-rail': !$slots.sidebar }"
+    >
       <div
         v-if="$slots.sidebar"
         class="c-layout__rail"
@@ -299,6 +306,11 @@
     flex: 1 0 auto;
     align-items: flex-start;
     padding: var(--layout-gap) 0 var(--layout-gutter) var(--layout-gutter);
+  }
+
+  /* No menu, no gutter for it: the page stands in the middle of the window. */
+  .c-layout__body--no-rail {
+    padding-left: 0;
   }
 
   .c-layout__rail {
