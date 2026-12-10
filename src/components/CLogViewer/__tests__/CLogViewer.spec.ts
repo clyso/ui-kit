@@ -245,7 +245,7 @@ describe('CLogViewer', () => {
     expect(wrapper.find('.c-log__search input').attributes('placeholder')).toBe(
       'Find in the log',
     );
-    expect(wrapper.find('.c-log__head button').text()).toContain('Newest');
+    expect(wrapper.find('.c-log__tail button').text()).toContain('Newest');
 
     const filtered = mount(CLogViewer, {
       props: { lines: LINES, total: 12448, filter: 'error', labels },

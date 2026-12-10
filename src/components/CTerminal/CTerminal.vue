@@ -2,7 +2,6 @@
   import type { FitAddon } from '@xterm/addon-fit';
   import type { SearchAddon } from '@xterm/addon-search';
   import type { ITheme, Terminal } from '@xterm/xterm';
-  import '@xterm/xterm/css/xterm.css';
   import {
     computed,
     nextTick,
@@ -12,12 +11,13 @@
     useId,
     watch,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CCopyButton from '../CCopyButton/CCopyButton.vue';
   import CInput from '../CInput/CInput.vue';
-  import CKbd from '../CKbd/CKbd.vue';
   import CText from '../CText/CText.vue';
+  import LeaveHint from '../keys/LeaveHint.vue';
   import type {
     TerminalConnection,
     TerminalLabels,
@@ -45,7 +45,8 @@
     leave: 'Esc, then Tab, leaves the terminal',
   };
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
      * Output to show, oldest first: a string is a line as a CLI prints it,
      * `{ type: 'command', text }` a command typed at the prompt. Lines added
@@ -1034,19 +1035,12 @@
         ref="screen"
         class="c-terminal__screen"
       ></div>
-      <template v-if="keepsTab">
-        <span
-          :id="leaveId"
-          class="c-visually-hidden"
-          >{{ words.leave }}</span
-        >
-        <span
-          v-if="keyboardIn"
-          class="c-terminal__leave"
-          aria-hidden="true"
-          ><CKbd keys="esc tab"
-        /></span>
-      </template>
+      <LeaveHint
+        v-if="keepsTab"
+        :id="leaveId"
+        :text="words.leave"
+        :shown="keyboardIn"
+      />
     </div>
 
     <!-- Where the theme's colours and face are read from the tokens. -->
@@ -1059,8 +1053,11 @@
 </template>
 
 <style scoped>
+  /* A layer of its own: what floats over the output's corner never rises
+     over what is outside the terminal, such as a page's sticky bar. */
   .c-terminal {
     position: relative;
+    isolation: isolate;
     box-sizing: border-box;
     min-width: 0;
     overflow: hidden;
@@ -1073,7 +1070,7 @@
 
   .c-terminal__head {
     display: flex;
-    gap: 10px;
+    gap: var(--term-head-gap);
     align-items: center;
     min-height: var(--term-head-h);
     padding: 0 var(--space-3);
@@ -1084,12 +1081,12 @@
   .c-terminal__dots {
     display: flex;
     flex: none;
-    gap: 6px;
+    gap: var(--term-dot-gap);
   }
 
   .c-terminal__dots > span {
-    width: 10px;
-    height: 10px;
+    width: var(--term-dot-size);
+    height: var(--term-dot-size);
     background: var(--term-dot);
     border-radius: 50%;
   }
@@ -1124,7 +1121,7 @@
   .c-terminal__search-field {
     flex: 1;
     min-width: 0;
-    max-width: 280px;
+    max-width: var(--term-search-max-w);
   }
 
   .c-terminal__matches {
@@ -1145,16 +1142,7 @@
 
   .c-terminal__body {
     position: relative;
-    padding: var(--space-3) 14px;
-  }
-
-  /* The way out, at the corner while the keyboard is in. */
-  .c-terminal__leave {
-    position: absolute;
-    right: var(--space-2);
-    bottom: var(--space-2);
-    z-index: 1;
-    pointer-events: none;
+    padding: var(--space-3) var(--term-body-px);
   }
 
   /* The focus ring over the screen, which would hide an inset shadow. */

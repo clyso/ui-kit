@@ -65,6 +65,46 @@ const hiddenOf = (w: VueWrapper) =>
     .map((column) => column.key);
 
 describe('CColumnPicker', () => {
+  it('is a toolbar button, sm unless a size is given', async () => {
+    const w = mountPicker();
+    const button = () => w.find('button.c-column-picker');
+
+    expect(button().classes()).toContain('c-button--sm');
+
+    for (const size of ['md', 'lg', 'touch'] as const) {
+      await w.setProps({ size } as never);
+      expect(button().classes()).toContain(`c-button--${size}`);
+    }
+  });
+
+  it('gives its attributes to its button, with the menu closed or open', async () => {
+    wrapper = mount(CColumnPicker, {
+      attachTo: document.body,
+      props: { columns: COLUMNS },
+      attrs: {
+        id: 'bucket-columns',
+        class: 'own',
+        'data-test': 'columns',
+        'aria-describedby': 'columns-hint',
+      },
+    });
+    const button = document.querySelector<HTMLElement>('button')!;
+
+    expect(button.id).toBe('bucket-columns');
+    expect(button.classList).toContain('c-column-picker');
+    expect(button.classList).toContain('own');
+    expect(button.dataset.test).toBe('columns');
+    expect(button.getAttribute('aria-describedby')).toBe('columns-hint');
+
+    await open();
+
+    const menu = document.querySelector<HTMLElement>('[role="menu"]')!;
+
+    expect(menu.dataset.test).toBeUndefined();
+    expect(menu.classList).not.toContain('own');
+    expect(button.getAttribute('aria-controls')).toBe(menu.id);
+  });
+
   it('lists the labelled columns, ticked while shown, the first locked', async () => {
     mountPicker();
     await open();

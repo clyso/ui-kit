@@ -1,13 +1,21 @@
 <script setup lang="ts">
   import { computed, useSlots, type VNode } from 'vue';
+  import type { AnchorHTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import type { RouteTo } from '../../types/route';
+  import CLoading from '../CLoading/CLoading.vue';
+  import { useFirstLoad } from '../CLoading/useLoadingOverlay';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import CText from '../CText/CText.vue';
   import CTitle from '../CTitle/CTitle.vue';
   import ItemLink from '../link/ItemLink.vue';
 
-  interface Props {
+  // Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with
+  // `href` or `to`, else a `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    AnchorHTMLAttributes,
+    'title' | 'href'
+  > {
     /**
      * `strip`, the console's card: a 44 px strip on top with the name in
      * small capitals, a fact beside it and tools at its end, so a page of
@@ -42,7 +50,14 @@
     /** The whole card is a link to an address, as `to` outside the app. */
     href?: string;
 
-    /** The content is on its way: skeleton lines in its place. */
+    /**
+     * The content is on its way. On a first load (the content not yet
+     * shown without `loading` since the card mounted), skeleton lines stand
+     * in its place. On a refresh, the content stays in place, dimmed and
+     * out of reach under a spinner (as `CLoading`: after 200 ms, held at
+     * least 300 ms), so the card keeps its height; the head and the footer
+     * stay live.
+     */
     loading?: boolean;
   }
 
@@ -81,6 +96,12 @@
   const has = (
     name: 'default' | 'title' | 'extra' | 'description' | 'footer',
   ) => hasContent(slots[name]?.() as VNode[] | undefined);
+
+  // Until the content has been shown, a skeleton stands in for it, as it
+  // does for content not there at all; a refresh keeps it, under
+  // CLoading's veil.
+  const firstLoad = useFirstLoad(() => props.loading);
+  const skeleton = () => firstLoad.value || (props.loading && !has('default'));
 </script>
 
 <template>
@@ -93,7 +114,7 @@
       `c-card--${size}`,
       { 'c-card--link': isLink },
     ]"
-    :aria-busy="loading || undefined"
+    :aria-busy="skeleton() || undefined"
   >
     <div
       v-if="title || meta || has('title') || has('extra')"
@@ -143,13 +164,19 @@
     <div
       v-if="loading || has('default')"
       class="c-card__content"
-      :class="{ 'c-card__content--flush': flush && !loading }"
+      :class="{ 'c-card__content--flush': flush && !skeleton() }"
     >
       <CSkeleton
-        v-if="loading"
+        v-if="skeleton()"
         :repeat="3"
       />
-      <slot v-else></slot>
+      <CLoading
+        v-else
+        :loading="loading"
+        :size="size"
+      >
+        <slot></slot>
+      </CLoading>
     </div>
 
     <div
@@ -197,7 +224,7 @@
   .c-card--link:hover {
     border-color: var(--card-frame-hover);
     box-shadow: var(--card-shadow-hover);
-    transform: translateY(-1px);
+    transform: translateY(var(--card-lift));
   }
 
   .c-card--link:active {
@@ -222,7 +249,7 @@
     min-height: var(--_head-h);
     padding: 0 var(--_px);
     margin-top: auto;
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--card-meta-fg);
     border-top: var(--card-frame);
   }
@@ -259,7 +286,7 @@
   .c-card__meta {
     min-width: 0;
     overflow: hidden;
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -310,7 +337,7 @@
   }
 
   .c-card--strip > .c-card__description {
-    padding: 14px var(--_px) 0;
+    padding: var(--card-strip-text-gap) var(--_px) 0;
   }
 
   .c-card--strip > .c-card__content {

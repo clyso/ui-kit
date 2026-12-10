@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick } from 'vue';
 import CDescriptionItem from '../../CDescriptionItem/CDescriptionItem.vue';
 import CDescriptionList from '../CDescriptionList.vue';
@@ -32,6 +32,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
 });
 
@@ -65,7 +66,7 @@ describe('CDescriptionList', () => {
     ]);
   });
 
-  it('shows a dash for an empty value, and skeletons while loading', async () => {
+  it('shows a dash for an empty value', async () => {
     const wrapper = list({}, [item('Lifecycle rule')]);
 
     expect(wrapper.get('dd [aria-hidden="true"]').text()).toBe('—');
@@ -73,12 +74,68 @@ describe('CDescriptionList', () => {
 
     await wrapper.setProps({ noValueLabel: 'Not set' });
     expect(wrapper.get('dd .c-visually-hidden').text()).toBe('Not set');
+  });
 
-    await wrapper.setProps({ loading: true });
+  it('waits for the first values in skeletons, the labels shown', async () => {
+    const wrapper = list({ loading: true }, [item('Owner', 'Anna Schmidt')]);
+
     expect(
       wrapper.find('dd').findComponent({ name: 'CSkeleton' }).exists(),
     ).toBe(true);
-    expect(wrapper.find('dt').text()).toBe('Lifecycle rule');
+    expect(wrapper.find('dt').text()).toBe('Owner');
+    expect(wrapper.get('dl').attributes('aria-busy')).toBe('true');
+
+    await wrapper.setProps({ loading: false });
+    expect(wrapper.find('dd').text()).toBe('Anna Schmidt');
+  });
+
+  it('waits in skeletons for a fetch started as it mounts', async () => {
+    vi.useFakeTimers();
+
+    // `loading` turned on before the first frame: nothing was shown yet.
+    const wrapper = list({}, [item('Owner', 'Anna Schmidt')]);
+
+    await wrapper.setProps({ loading: true });
+    vi.advanceTimersToNextFrame();
+    await nextTick();
+
+    expect(
+      wrapper.find('dd').findComponent({ name: 'CSkeleton' }).exists(),
+    ).toBe(true);
+    expect(wrapper.get('dl').attributes('aria-busy')).toBe('true');
+  });
+
+  it('keeps the values through a refresh, under the busy overlay', async () => {
+    vi.useFakeTimers();
+
+    const wrapper = mount(CDescriptionList, {
+      props: { title: 'Details' },
+      slots: {
+        default: () => [item('Owner', 'Anna Schmidt')(), item('Lifecycle')()],
+        extra: () => h('button', 'Edit'),
+      },
+    });
+
+    // On screen for a frame: from now on, `loading` is a refresh.
+    vi.advanceTimersToNextFrame();
+
+    await wrapper.setProps({ loading: true });
+
+    const content = wrapper.find('.c-loading__content');
+
+    expect(wrapper.findComponent({ name: 'CSkeleton' }).exists()).toBe(false);
+    expect(content.findAll('dd').map((dd) => dd.text())).toEqual([
+      'Anna Schmidt',
+      expect.stringContaining('—'),
+    ]);
+    expect(content.attributes('aria-busy')).toBe('true');
+    expect(wrapper.get('dl').attributes('aria-busy')).toBeUndefined();
+
+    vi.advanceTimersByTime(200);
+    await nextTick();
+    expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
+    expect(content.attributes('inert')).toBeDefined();
+    expect(wrapper.get('button').element.closest('[inert]')).toBeNull();
   });
 
   it('takes the columns asked, fewer when narrow, and stacks under 400 px', async () => {

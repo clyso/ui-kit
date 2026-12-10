@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Row extends object">
   import { computed, watch } from 'vue';
+  import type { ButtonHTMLAttributes } from 'vue';
   import type { DropdownOption } from '../../types/dropdown';
   import type { Key } from '../../types/key';
   import type { TableColumn } from '../../types/table';
@@ -9,17 +10,36 @@
   import CText from '../CText/CText.vue';
   import { leadColumn } from '../CDataTable/leadColumn';
 
-  const props = withDefaults(
-    defineProps<{
-      /** The button's text, and the menu's heading. */
-      label?: string;
+  // Attributes (an id, a test id, aria-*, a class) go to its button, not
+  // to the `CDropdown` around it, whose menu is drawn only while open.
+  defineOptions({ inheritAttrs: false });
 
-      /** The button that shows every column hidden by the user again, as the app first set them. */
-      resetText?: string;
-    }>(),
+  // Native attributes (`ButtonHTMLAttributes`), `class` and `style` go to its
+  // `<button>` (a `CButton`).
+  const props = withDefaults(
+    defineProps<
+      /* @vue-ignore */ Omit<
+        ButtonHTMLAttributes,
+        'color' | 'disabled' | 'type'
+      > & {
+        /** The button's text, and the menu's heading. */
+        label?: string;
+
+        /** The button that shows every column hidden by the user again, as the app first set them. */
+        resetText?: string;
+
+        /**
+         * The size of the filters beside it. `sm` (30), the default, in a
+         * toolbar. `md` follows the density, beside `md` filters; `lg` (44)
+         * beside large ones; `touch` (44 or more) where a finger is the input.
+         */
+        size?: 'sm' | 'md' | 'lg' | 'touch';
+      }
+    >(),
     {
       label: 'Columns',
       resetText: 'Reset',
+      size: 'sm',
     },
   );
 
@@ -110,8 +130,9 @@
     @select="toggle"
   >
     <CButton
+      v-bind="$attrs"
       class="c-column-picker"
-      size="sm"
+      :size="props.size"
     >
       <template #icon>
         <CIcon name="columns" />

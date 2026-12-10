@@ -1,27 +1,40 @@
 <script setup lang="ts">
   import { computed, provide, useSlots } from 'vue';
+  import type { AnchorHTMLAttributes } from 'vue';
+  import { usableLocale } from '../../helpers/locale';
   import { hasContent } from '../../helpers/slots';
   import type { RouteTo } from '../../types/route';
   import CIcon from '../CIcon/CIcon.vue';
+  import CLoading from '../CLoading/CLoading.vue';
+  import { useFirstLoad } from '../CLoading/useLoadingOverlay';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import CText from '../CText/CText.vue';
   // A link through the kit's one link part: a RouterLink for `to`.
   import ItemLink from '../link/ItemLink.vue';
   import { STAT_CARD_TYPE_KEY } from './context';
 
-  interface Props {
+  // Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with
+  // `to`, else a `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    AnchorHTMLAttributes,
+    'color'
+  > {
     /** What the number is, in one line: "Replication lag". */
     label?: string;
 
     /**
-     * The number. A number is grouped ("1,204,331") and rounded to
-     * `precision`; a string is shown as given. Left out, a dash: a metric
-     * with no reading is not a metric reading zero — say why in `note`.
+     * The number. A number is grouped and rounded to `precision` as
+     * `locale` writes it ("1,204,331"; "1.204.331" in German); a
+     * string is shown as given. Left out, a dash: a metric with no reading
+     * is not a metric reading zero — say why in `note`.
      */
     value?: number | string | null;
 
     /** Digits after the point for a number value. */
     precision?: number;
+
+    /** The language of the numbers; left out, the browser's. */
+    locale?: string;
 
     /** After the number, on its baseline: "s", "TB", "%". */
     unit?: string;
@@ -59,7 +72,14 @@
     /** `sm` in a dense grid, `lg` for the one number a page is about. */
     size?: 'sm' | 'md' | 'lg';
 
-    /** The number is on its way: a skeleton in its place. */
+    /**
+     * The number is on its way. On a first load (the card not yet shown
+     * without `loading` since it mounted), a skeleton stands in the
+     * number's place. On a refresh, what the card shows (the number or the
+     * dash, the delta, the note, the chart) stays in place, dimmed and out
+     * of reach under a spinner (as `CLoading`: after 200 ms, held at least
+     * 300 ms), so the card keeps its height; the label stays as it is.
+     */
     loading?: boolean;
   }
 
@@ -67,6 +87,7 @@
     label: undefined,
     value: undefined,
     precision: undefined,
+    locale: undefined,
     unit: undefined,
     color: 'neutral',
     delta: undefined,
@@ -108,7 +129,11 @@
       Number.isNaN(props.value),
   );
 
-  // toLocaleString throws outside 0–20 digits.
+  // Until the card has been shown, a skeleton stands in for the number; a
+  // refresh keeps what it shows, under CLoading's veil.
+  const firstLoad = useFirstLoad(() => props.loading);
+
+  // Intl.NumberFormat throws outside 0–20 digits.
   const digits = computed(() =>
     props.precision === undefined
       ? undefined
@@ -120,10 +145,11 @@
       return props.value;
     }
 
-    return props.value.toLocaleString('en', {
+    // A wrong tag reads in the browser's language rather than throwing.
+    return new Intl.NumberFormat(usableLocale(props.locale), {
       minimumFractionDigits: digits.value,
       maximumFractionDigits: digits.value ?? 20,
-    });
+    }).format(props.value);
   });
 </script>
 
@@ -136,11 +162,11 @@
       `c-stat-card--${color}`,
       {
         'c-stat-card--link': to !== undefined,
-        'c-stat-card--empty': !loading && isEmpty,
+        'c-stat-card--empty': !firstLoad && isEmpty,
         'c-stat-card--stale': stale,
       },
     ]"
-    :aria-busy="loading || undefined"
+    :aria-busy="firstLoad || undefined"
   >
     <CText
       class="c-stat-card__label"
@@ -149,56 +175,64 @@
       <slot name="label">{{ label }}</slot>
     </CText>
 
-    <span class="c-stat-card__value">
-      <CSkeleton
-        v-if="loading"
-        type="text"
-        width="5ch"
-      />
-      <template v-else-if="isEmpty">—</template>
-      <template v-else>
-        {{ shownValue
-        }}<span
-          v-if="unit"
-          class="c-stat-card__unit"
-          >{{ unit }}</span
-        >
-      </template>
-    </span>
-
-    <span
-      v-if="has('chart') && size !== 'sm' && !loading"
-      class="c-stat-card__chart"
+    <!-- Value, chart and foot: what a refresh dims. The label stays. -->
+    <CLoading
+      :loading="loading && !firstLoad"
+      size="sm"
     >
-      <slot name="chart"></slot>
-    </span>
+      <span class="c-stat-card__body">
+        <span class="c-stat-card__value">
+          <CSkeleton
+            v-if="firstLoad"
+            type="text"
+            width="5ch"
+          />
+          <template v-else-if="isEmpty">—</template>
+          <template v-else>
+            {{ shownValue
+            }}<span
+              v-if="unit"
+              class="c-stat-card__unit"
+              >{{ unit }}</span
+            >
+          </template>
+        </span>
 
-    <span
-      v-if="!loading && (delta || note || stale || has('footer'))"
-      class="c-stat-card__foot"
-    >
-      <span
-        v-if="stale"
-        class="c-stat-card__stale"
-        >{{ stale }}</span
-      >
-      <span
-        v-if="delta"
-        class="c-stat-card__delta"
-        :class="[
-          trend && `c-stat-card__delta--${trend}`,
-          sentiment && `c-stat-card__delta--${sentiment}`,
-        ]"
-        >{{ delta }}</span
-      >
-      <slot name="footer">
         <span
-          v-if="note"
-          class="c-stat-card__footnote"
-          >{{ note }}</span
+          v-if="has('chart') && size !== 'sm' && !firstLoad"
+          class="c-stat-card__chart"
         >
-      </slot>
-    </span>
+          <slot name="chart"></slot>
+        </span>
+
+        <span
+          v-if="!firstLoad && (delta || note || stale || has('footer'))"
+          class="c-stat-card__foot"
+        >
+          <span
+            v-if="stale"
+            class="c-stat-card__stale"
+            >{{ stale }}</span
+          >
+          <span
+            v-if="delta"
+            class="c-stat-card__delta"
+            :class="[
+              trend && `c-stat-card__delta--${trend}`,
+              sentiment && `c-stat-card__delta--${sentiment}`,
+            ]"
+            >{{ delta }}</span
+          >
+          <slot name="footer">
+            <span
+              v-if="note"
+              class="c-stat-card__footnote"
+              >{{ note }}</span
+            >
+          </slot>
+        </span>
+      </span>
+    </CLoading>
 
     <span
       v-if="to !== undefined"
@@ -215,21 +249,21 @@
      truncates: it scales with the card and shrinks before it breaks. */
   .c-stat-card {
     --_rail: var(--stat-rail);
+    --_gap: var(--stat-gap);
 
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--_gap);
     box-sizing: border-box;
     min-width: 0;
-    padding: 18px 20px 16px;
+    padding: var(--stat-pad);
     overflow: hidden;
     font-family: var(--font-sans);
     color: inherit;
     text-decoration: none;
     container-type: inline-size;
     background: var(--stat-bg);
-    background-repeat: no-repeat;
     border: var(--stat-frame);
     border-radius: var(--stat-radius);
     box-shadow: var(--stat-shadow);
@@ -243,7 +277,7 @@
   .c-stat-card::after {
     position: absolute;
     inset: 0 0 auto;
-    height: 1px;
+    height: var(--bw-hair);
     pointer-events: none;
     content: '';
     background: var(--stat-sheen);
@@ -253,7 +287,7 @@
   .c-stat-card::before {
     position: absolute;
     inset: 0 auto 0 0;
-    width: 3px;
+    width: var(--bw-accent);
     content: '';
     background: var(--_rail);
     transition:
@@ -261,6 +295,7 @@
       background 140ms;
   }
 
+  /* A coloured card: its colour washed across the top of its surface. */
   .c-stat-card--info {
     --_tone: var(--stat-info);
   }
@@ -278,14 +313,24 @@
   }
 
   .c-stat-card--error::before {
-    width: var(--stat-rail-error-w, 3px);
+    width: var(--stat-rail-error-w, var(--bw-accent));
   }
 
-  /* A wash, not a fill: a few percent of the colour across the top. */
+  /* The rail in the colour, fading down the edge; the wash fading out by
+     70% of the height, over the card's own surface, so it reads as a tint
+     of its neighbours. Worked out here, on the card, so a theme set on a
+     part of the page (a class, not the root) is the one it follows. */
   .c-stat-card--info,
   .c-stat-card--success,
   .c-stat-card--warning,
   .c-stat-card--error {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--_tone) var(--stat-wash), transparent),
+        transparent 70%
+      ),
+      var(--stat-bg);
     --_rail: var(
       --stat-rail-tone,
       linear-gradient(
@@ -294,16 +339,14 @@
         color-mix(in oklab, var(--_tone) 25%, transparent)
       )
     );
+  }
 
-    background-image: var(
-      --stat-wash,
-      linear-gradient(
-        180deg,
-        color-mix(in oklab, var(--_tone) 10%, transparent),
-        transparent
-      )
-    );
-    background-size: 100% 70%;
+  /* The value, the chart and the foot, spaced as the label is from them:
+     the part a refresh dims, inside CLoading. */
+  .c-stat-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_gap);
   }
 
   /* A CText eyebrow in the theme's colour. */
@@ -323,7 +366,7 @@
     column-gap: 0.06em;
     align-items: baseline;
     font-family: var(--font-mono);
-    font-size: clamp(16px, 17cqw, 40px);
+    font-size: var(--stat-value-size);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.05;
@@ -350,8 +393,8 @@
 
   .c-stat-card__chart {
     display: block;
-    height: 28px;
-    margin-top: 2px;
+    height: var(--stat-spark-h);
+    margin-top: var(--stat-spark-gap);
   }
 
   .c-stat-card__chart > :deep(.c-sparkline) {
@@ -361,7 +404,7 @@
   .c-stat-card__foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
     font-size: var(--d-text-meta);
     font-variant-numeric: tabular-nums;
@@ -369,7 +412,7 @@
 
   .c-stat-card__delta {
     display: inline-flex;
-    gap: 4px;
+    gap: var(--space-1);
     align-items: center;
     font-weight: 600;
     color: var(--stat-text-fg);
@@ -413,20 +456,20 @@
   }
 
   .c-stat-card--link .c-stat-card__foot {
-    padding-right: 24px;
+    padding-right: var(--space-6);
   }
 
   .c-stat-card__go {
-    --icon-size: 10px;
+    --icon-size: var(--stat-go-icon);
     --icon-stroke: 2;
 
     position: absolute;
-    right: 10px;
-    bottom: 12px;
+    right: var(--stat-go-right);
+    bottom: var(--space-3);
     display: grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: var(--stat-go-size);
+    height: var(--stat-go-size);
     overflow: hidden;
     color: var(--stat-go-fg);
     border: var(--stat-go-frame);
@@ -442,12 +485,12 @@
     border-color: var(--stat-frame-hover);
     box-shadow: var(--stat-shadow-hover);
     /* A pixel: the card answers the pointer without jumping. */
-    transform: var(--stat-lift, translateY(-1px));
+    transform: var(--stat-lift, translateY(var(--card-lift)));
   }
 
   /* The rail keeps its colour; only high contrast lights it. */
   .c-stat-card--link:hover::before {
-    width: 6px;
+    width: var(--stat-rail-w-hover);
     background: var(--stat-rail-hover, var(--_rail));
   }
 
@@ -476,39 +519,41 @@
   @keyframes c-stat-go {
     45% {
       opacity: 0;
-      transform: translateX(14px);
+      transform: translateX(var(--stat-go-travel));
     }
 
     55% {
       opacity: 0;
-      transform: translateX(-14px);
+      transform: translateX(calc(-1 * var(--stat-go-travel)));
     }
   }
 
   /* Sizes move the floor and the ceiling of the number's scale. */
   .c-stat-card--sm {
-    gap: 7px;
-    padding: 12px 14px 11px;
+    --_gap: var(--stat-gap-sm);
+
+    padding: var(--stat-pad-sm);
   }
 
   .c-stat-card--sm .c-stat-card__value {
-    font-size: clamp(15px, 13cqw, 24px);
+    font-size: var(--stat-value-size-sm);
   }
 
   .c-stat-card--sm .c-stat-card__go {
-    right: 8px;
-    bottom: 9px;
-    width: 18px;
-    height: 18px;
+    right: var(--space-2);
+    bottom: var(--stat-go-bottom-sm);
+    width: var(--stat-go-size-sm);
+    height: var(--stat-go-size-sm);
   }
 
   .c-stat-card--lg {
-    gap: 14px;
-    padding: 24px 26px 22px;
+    --_gap: var(--stat-gap-lg);
+
+    padding: var(--stat-pad-lg);
   }
 
   .c-stat-card--lg .c-stat-card__value {
-    font-size: clamp(34px, 30cqw, 64px);
+    font-size: var(--stat-value-size-lg);
   }
 
   .c-stat-card--lg .c-stat-card__foot {
@@ -516,12 +561,12 @@
   }
 
   .c-stat-card--lg .c-stat-card__chart {
-    height: 44px;
+    height: var(--stat-spark-h-lg);
   }
 
   .c-stat-card--lg .c-stat-card__go {
-    width: 26px;
-    height: 26px;
+    width: var(--stat-go-size-lg);
+    height: var(--stat-go-size-lg);
   }
 
   @media (prefers-reduced-motion: reduce) {

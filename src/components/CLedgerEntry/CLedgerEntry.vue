@@ -1,12 +1,14 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, ref, useId } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { relativeTime, toDate, utcStamp } from '../../helpers/time';
   import type { LedgerImpact, LedgerRecord } from '../../types/ledger';
   import CAvatar from '../CAvatar/CAvatar.vue';
   import CText from '../CText/CText.vue';
   import { cancel, later } from './pending';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<article>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> {
     /** The record: when, what, why, who. */
     record: LedgerRecord;
 
@@ -174,7 +176,7 @@
         <!-- The class, which the colour shows, for a screen reader. -->
         <span
           :id="`${id}-impact`"
-          class="c-ledger-entry__sr"
+          class="c-ledger-entry__sr c-visually-hidden"
           >{{ impactText }}</span
         >
         <span
@@ -272,20 +274,12 @@
     --c-ledger-meta: var(--ledger-meta-fg);
   }
 
-  .c-ledger-entry__sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .c-ledger-entry__grid {
     display: grid;
     grid-template-columns:
-      minmax(120px, 160px) minmax(0, 1fr)
-      minmax(160px, 220px);
+      minmax(var(--ledger-when-min-w), var(--ledger-when-max-w))
+      minmax(0, 1fr)
+      minmax(var(--ledger-who-min-w), var(--ledger-who-max-w));
     gap: var(--space-2) var(--space-5);
     align-items: start;
   }
@@ -320,13 +314,13 @@
   }
 
   .c-ledger-entry:has(.c-ledger-entry__open:focus-visible) {
-    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
-    outline-offset: -6px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--ledger-focus-offset);
   }
 
   .c-ledger-entry__when {
     display: grid;
-    gap: 2px;
+    gap: var(--ledger-line-gap);
     margin: 0;
     font-size: var(--d-text-sm);
     color: var(--c-ledger-meta);
@@ -348,7 +342,7 @@
   /* The class in words, not in colour only: "DELETE · BUCKET". */
   .c-ledger-entry__action {
     max-width: 100%;
-    padding: 2px var(--space-2);
+    padding: var(--ledger-verb-py) var(--space-2);
     overflow-wrap: anywhere;
     font-size: var(--d-text-sm);
     font-weight: 700;
@@ -461,7 +455,7 @@
   }
 
   .c-ledger-entry__via {
-    margin-top: 2px;
+    margin-top: var(--ledger-line-gap);
   }
 
   /* Narrow: one column, when → what → who. */
@@ -499,8 +493,8 @@
     }
 
     .c-ledger-entry__open:focus-visible {
-      outline: var(--focus-ring-width, 2px) solid CanvasText;
-      outline-offset: 2px;
+      outline: var(--focus-ring-width) solid CanvasText;
+      outline-offset: var(--focus-ring-offset);
     }
   }
 </style>

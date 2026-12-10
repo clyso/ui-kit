@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import type { LedgerRecord } from '../../../types/ledger';
 import CLedger from '../CLedger.vue';
 
@@ -135,5 +136,53 @@ describe('CLedger', () => {
     });
 
     expect(wrapper.find('header').exists()).toBe(false);
+  });
+
+  it('stands skeleton entries in for the first records, the head in place', () => {
+    const wrapper = mount(CLedger, {
+      props: { data: [], title: 'Trust ledger', loading: true },
+    });
+    const skeleton = wrapper.get('.c-ledger > .c-skeleton');
+
+    expect(skeleton.attributes('aria-busy')).toBe('true');
+    expect(skeleton.get('.c-skeleton__sr').text()).toBe('Loading');
+    expect(wrapper.get('header').text()).toContain('Trust ledger');
+    expect(wrapper.find('ol').exists()).toBe(false);
+    expect(wrapper.find('.c-ledger__empty').exists()).toBe(false);
+  });
+
+  it('keeps its entries through a refresh, the filter live', async () => {
+    vi.useFakeTimers();
+
+    try {
+      const wrapper = mount(CLedger, { props: { data: ENTRIES } });
+
+      await wrapper.setProps({ loading: true });
+
+      const content = wrapper.get('.c-loading__content');
+
+      expect(wrapper.find('.c-skeleton').exists()).toBe(false);
+      expect(targets(wrapper)).toEqual(['bucket', 'policy', 'key', 'buckets']);
+      expect(content.attributes('aria-busy')).toBe('true');
+
+      vi.advanceTimersByTime(200);
+      await nextTick();
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(true);
+      expect(content.attributes('inert')).toBeDefined();
+      expect(wrapper.get('[role="status"]').text()).toBe('Loading');
+      // The head is not part of what is busy.
+      expect(content.find('.c-ledger__filter').exists()).toBe(false);
+      expect(
+        wrapper.get('header').element.closest('[inert], [aria-busy]'),
+      ).toBeNull();
+
+      await wrapper.setProps({ loading: false });
+      vi.advanceTimersByTime(300);
+      await nextTick();
+      expect(content.attributes('aria-busy')).toBeUndefined();
+      expect(wrapper.find('.c-loading-veil').exists()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
