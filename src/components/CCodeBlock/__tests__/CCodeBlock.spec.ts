@@ -1,7 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
+import type { CodeLanguage } from '../../../types/code';
 import CCopyButton from '../../CCopyButton/CCopyButton.vue';
 import CCodeBlock from '../CCodeBlock.vue';
+import highlightSource from '../highlight.ts?raw';
 
 describe('CCodeBlock', () => {
   it('shows plain text as it is, escaped', () => {
@@ -113,6 +116,69 @@ describe('CCodeBlock', () => {
   });
 });
 
+describe('highlight, every language', () => {
+  // A line of each: a language added to the list without one fails to
+  // compile here.
+  const SAMPLES: Record<Exclude<CodeLanguage, 'text'>, string> = {
+    shell: 'ceph osd pool ls --format json',
+    powershell: 'Get-ChildItem -Path C:\\data -Recurse',
+    json: '{ "versions": true }',
+    yaml: 'enabled: true',
+    toml: '[server]\nport = 8080',
+    ini: '[global]\nfsid = 1',
+    properties: 'endpoint.region = eu-central-1',
+    xml: '<Key>photos/a.jpg</Key>',
+    typescript: 'const size: number = 1;',
+    javascript: 'const size = 1;',
+    html: '<a href="/">Home</a>',
+    css: '.card { color: red; }',
+    vue: '<CButton :loading="saving" />',
+    python: 'def upload(key):\n    return True',
+    go: 'func main() {}',
+    java: 'public class Upload {}',
+    kotlin: 'fun main() {}',
+    csharp: 'public class Upload {}',
+    c: 'int main(void) { return 0; }',
+    cpp: 'auto size = 1;',
+    rust: 'fn main() {}',
+    ruby: 'def upload; end',
+    php: '<?php echo 1;',
+    swift: 'func upload() {}',
+    sql: 'SELECT s.name FROM S3Object s',
+    graphql: 'query { buckets { name } }',
+    protobuf: 'message Bucket { string name = 1; }',
+    dockerfile: 'FROM alpine:3.20',
+    makefile: 'build:\n\tyarn build',
+    nginx: 'server { listen 80; }',
+    markdown: '# Buckets',
+    diff: '+added\n-removed',
+  };
+
+  it.each(Object.entries(SAMPLES))('colours %s', async (language, code) => {
+    const { highlight } = await import('../highlight');
+
+    expect(highlight(code, language as CodeLanguage)).toMatch(
+      /<span class="hljs-/,
+    );
+  });
+
+  it("marks a patch's added and removed lines", async () => {
+    const { highlight } = await import('../highlight');
+    const html = highlight('+added\n-removed', 'diff');
+
+    expect(html).toContain('<span class="hljs-addition">+added</span>');
+    expect(html).toContain('<span class="hljs-deletion">-removed</span>');
+  });
+
+  it('colours a style block inside markup as CSS', async () => {
+    const { highlight } = await import('../highlight');
+
+    expect(highlight('<style>.card { color: red; }</style>', 'html')).toContain(
+      'hljs-selector-class',
+    );
+  });
+});
+
 describe('highlight, vue bindings', () => {
   it('reads @event, #slot and entities in a binding as code', async () => {
     const { highlight } = await import('../highlight');
@@ -124,5 +190,86 @@ describe('highlight, vue bindings', () => {
     expect(html).not.toContain('&lt;span');
     expect(html).toContain('<span class="hljs-title function_">go</span>');
     expect(html).toContain('<span class="hljs-number">1</span>');
+  });
+});
+
+describe('highlight, ini', () => {
+  const numbers = (html: string) =>
+    [...html.matchAll(/<span class="hljs-number">([^<]*)<\/span>/g)].map(
+      ([, text]) => text,
+    );
+
+  it('colours a number only when it is the whole value', async () => {
+    const { highlight } = await import('../highlight');
+
+    expect(numbers(highlight('osd_pool_default_size = 3', 'ini'))).toEqual([
+      '3',
+    ]);
+    expect(
+      numbers(
+        highlight(
+          [
+            'fsid = 100802c2-1ba3-4f1e-9d2a-0242ac120002',
+            'mon_host = 10.0.1.11,10.0.1.12',
+            'osd_data = /var/lib/ceph/osd/ceph-0',
+            'bluestore_cache_size = 3G',
+          ].join('\n'),
+          'ini',
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it('colours on, off, true, false, yes and no only as words', async () => {
+    const { highlight } = await import('../highlight');
+    const literal = /<span class="hljs-literal">/;
+
+    expect(highlight('mon_allow_pool_delete = true', 'ini')).toMatch(literal);
+    expect(highlight('ms_backoff = backoff', 'ini')).not.toMatch(literal);
+  });
+
+  it('colours a signed number, never the digits after a sign inside a value', async () => {
+    const { highlight } = await import('../highlight');
+
+    expect(highlight('osd_recovery_sleep = -1', 'ini')).toContain(
+      '<span class="hljs-number">-1</span>',
+    );
+    expect(highlight('rgw_zone = zone-2', 'ini')).not.toContain('hljs-number');
+  });
+
+  // The README's oldest Safari, 16.2, has no look back in a pattern: one in
+  // a module's source is a syntax error there, and the module never loads.
+  it('has no look back in its patterns, so it loads in Safari 16.2', () => {
+    expect(highlightSource).not.toMatch(/\(\?<[!=]/);
+  });
+
+  it('floats the copy button over the code, and gives the code its size', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        return this.classList.contains('c-copy-button') ? 72 : 0;
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        return this.classList.contains('c-copy-button') ? 24 : 0;
+      },
+    );
+
+    const wrapper = mount(CCodeBlock, {
+      props: { code: 'radosgw-admin bucket stats --bucket=photos', wrap: true },
+    });
+
+    await nextTick();
+
+    const block = wrapper.get('.c-code-block');
+
+    // Beside the scroller, not in it: the code keeps the block's width.
+    expect(wrapper.find('pre .c-code-block__copy').exists()).toBe(false);
+    expect(wrapper.get('.c-code-block__copy').element.parentElement).toBe(
+      block.element,
+    );
+    expect(block.attributes('style')).toContain('--_copy-w: 72px');
+    expect(block.attributes('style')).toContain('--_copy-h: 24px');
+    vi.restoreAllMocks();
   });
 });

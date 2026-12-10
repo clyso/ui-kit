@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, watch } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import type { CodeLanguage } from '../../types/code';
   import { highlightLines } from '../CCodeBlock/highlight';
   import CResult from '../CResult/CResult.vue';
@@ -14,7 +15,8 @@
     type DiffLine,
   } from './diff';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /** The text as it was: a config before an edit, the last applied version. */
     before: string;
 
@@ -74,12 +76,37 @@
   const LANGUAGE_NAMES: Record<CodeLanguage, string> = {
     text: '',
     shell: 'Shell',
+    powershell: 'PowerShell',
     json: 'JSON',
     yaml: 'YAML',
+    toml: 'TOML',
     ini: 'INI',
+    properties: 'Properties',
+    xml: 'XML',
     typescript: 'TypeScript',
+    javascript: 'JavaScript',
     html: 'HTML',
+    css: 'CSS',
     vue: 'Vue',
+    python: 'Python',
+    go: 'Go',
+    java: 'Java',
+    kotlin: 'Kotlin',
+    csharp: 'C#',
+    c: 'C',
+    cpp: 'C++',
+    rust: 'Rust',
+    ruby: 'Ruby',
+    php: 'PHP',
+    swift: 'Swift',
+    sql: 'SQL',
+    graphql: 'GraphQL',
+    protobuf: 'Protobuf',
+    dockerfile: 'Dockerfile',
+    makefile: 'Makefile',
+    nginx: 'nginx',
+    markdown: 'Markdown',
+    diff: 'Diff',
   };
 
   const lines = computed(() => diffLines(props.before, props.after));
@@ -301,7 +328,7 @@
                 >
                 <span
                   v-if="row.kind !== 'same'"
-                  class="c-diff-view__sr"
+                  class="c-diff-view__sr c-visually-hidden"
                   >{{ row.kind === 'add' ? addedLabel : removedLabel }}:
                 </span>
                 <span class="c-diff-view__code"
@@ -321,7 +348,7 @@
     </div>
 
     <span
-      class="c-diff-view__sr"
+      class="c-diff-view__sr c-visually-hidden"
       aria-live="polite"
       >{{ announced }}</span
     >
@@ -329,8 +356,11 @@
 </template>
 
 <style scoped>
+  /* A layer of its own: the sticky line numbers rise over the code, never
+     over what is outside the diff, such as a page's sticky bar. */
   .c-diff-view {
     position: relative;
+    isolation: isolate;
     box-sizing: border-box;
     min-width: 0;
     overflow: hidden;
@@ -369,14 +399,14 @@
   }
 
   .c-diff-view__body {
-    padding: 6px 0;
+    padding: var(--diff-body-py) 0;
     overflow-x: auto;
     font-family: var(--font-mono);
     font-size: var(--d-text-sm);
     line-height: 1.75;
     /* Transparent: forced colours draw it, as they drop the shadow. */
-    outline: 2px solid transparent;
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
 
   .c-diff-view__body:focus-visible {
@@ -403,10 +433,12 @@
 
   .c-diff-view__row {
     --_tint: transparent;
-    --_gutter: calc(var(--_digits) * 1ch + 12px);
+    --_gutter: calc(var(--_digits) * 1ch + 2 * var(--diff-num-px));
 
     display: grid;
-    grid-template-columns: var(--_gutter) var(--_gutter) 28px minmax(0, 1fr);
+    grid-template-columns:
+      var(--_gutter) var(--_gutter) var(--diff-sym-w)
+      minmax(0, 1fr);
     color: inherit;
     text-decoration: none;
     background: var(--_tint);
@@ -432,7 +464,7 @@
   }
 
   .c-diff-view__num {
-    padding: 0 6px;
+    padding: 0 var(--diff-num-px);
     color: var(--diff-gutter-fg);
     text-align: right;
     border-right: var(--diff-rule);
@@ -452,14 +484,8 @@
     text-align: center;
   }
 
+  /* Heard, not copied with the code. */
   .c-diff-view__sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    /* Heard, not copied with the code. */
     user-select: none;
   }
 
@@ -499,7 +525,7 @@
     width: 100%;
     text-align: left;
     margin: 0;
-    padding: 2px var(--space-3);
+    padding: var(--diff-fold-py) var(--space-3);
     font-family: var(--font-sans);
     font-size: var(--d-text-meta);
     line-height: 1.75;
@@ -526,8 +552,8 @@
 
   .c-diff-view__fold:focus-visible {
     /* Transparent: forced colours draw it, as they drop the shadow. */
-    outline: 2px solid transparent;
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: calc(-1 * var(--focus-ring-width));
     box-shadow: var(--ring-in);
   }
 
