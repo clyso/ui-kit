@@ -58,10 +58,10 @@
 <style scoped>
   /* What was typed, on the design system's swath for search hits. */
   .c-match {
-    padding: 0 1px;
+    padding: 0 var(--match-px);
     font-weight: 600;
     color: var(--match-fg);
     background: var(--match-bg);
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
   }
 </style>

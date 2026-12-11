@@ -1,9 +1,28 @@
-import { mount, type VueWrapper } from '@vue/test-utils';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from 'vitest';
 import { h, nextTick } from 'vue';
-import type { SelectEntry } from '../../../types/select';
+import {
+  drawnIndexes,
+  scrollBox,
+  stubVirtualLayout,
+} from '../../../composables/__tests__/virtualLayout';
+import type { SelectEntry, SelectValue } from '../../../types/select';
 import CField from '../../CField/CField.vue';
 import CSelect from '../CSelect.vue';
+
+/** What `update:modelValue` hands a select whose `v-model` is a `T`. */
+type Picked<T extends SelectValue | SelectValue[] | null> = Parameters<
+  NonNullable<Parameters<typeof CSelect<T>>[0]['onUpdate:modelValue']>
+>[0];
 
 const REGIONS: SelectEntry[] = [
   {
@@ -194,14 +213,23 @@ describe('CSelect', () => {
     expect(list()!.querySelector('mark.c-match')?.textContent).toBe('west');
   });
 
-  it('says when nothing matches', async () => {
+  it('says when nothing matches, in a status outside the listbox', async () => {
     mountSelect({ filterable: true });
 
     const input = wrapper!.get<HTMLInputElement>('input');
 
+    await key('ArrowDown');
+
+    const status = list()!.parentElement!.querySelector('[role="status"]')!;
+
+    expect(status.textContent).toBe('');
+
     input.element.value = 'zz-north';
     await input.trigger('input');
-    expect(list()!.textContent).toContain('Nothing matches “zz-north”');
+    expect(status.isConnected).toBe(true);
+    expect(status.textContent).toContain('Nothing matches “zz-north”');
+    expect(list()!.contains(status)).toBe(false);
+    expect(list()!.textContent).toBe('');
   });
 
   it('clears to null', async () => {
@@ -210,6 +238,12 @@ describe('CSelect', () => {
     await wrapper!.get('button[aria-label="Clear"]').trigger('click');
     expect(wrapper!.emitted('update:modelValue')).toEqual([[null]]);
     expect(wrapper!.emitted('clear')).toHaveLength(1);
+  });
+
+  it('types update:modelValue as its model, never undefined', () => {
+    // `yarn lint:types` checks these; at run time they do nothing.
+    expectTypeOf<Picked<string | null>>().toEqualTypeOf<string | null>();
+    expectTypeOf<Picked<number[]>>().toEqualTypeOf<number[]>();
   });
 
   it('has no clear button while empty or disabled', async () => {
@@ -256,6 +290,24 @@ describe('CSelect', () => {
     );
     expect(control().attributes('aria-invalid')).toBe('true');
     expect(control().attributes('aria-describedby')).toBeTruthy();
+  });
+
+  it('is named by the app’s aria-labelledby over the field label', async () => {
+    wrapper = mount(
+      {
+        render: () =>
+          h(CField, { label: 'Primary region' }, () =>
+            h(CSelect, {
+              options: REGIONS,
+              'aria-labelledby': 'region-heading',
+            }),
+          ),
+      },
+      { attachTo: document.body },
+    );
+    await nextTick();
+
+    expect(control().attributes('aria-labelledby')).toBe('region-heading');
   });
 
   describe('after a change under it', () => {
@@ -419,6 +471,28 @@ describe('CSelect', () => {
       expect(last()).toEqual([['dr', 'prod']]);
     });
 
+    it('names the token the cursor lands on to a screen reader', async () => {
+      mountMulti({ modelValue: ['dr', 'archive', 'prod'] });
+
+      const status = () => wrapper!.get('.c-select__tokens [role="status"]');
+
+      await key('ArrowLeft');
+      await nextTick();
+      expect(status().text()).toBe('mcb-prod-eu-central');
+
+      await key('ArrowLeft');
+      await nextTick();
+      expect(status().text()).toBe('mcb-archive-eu-north');
+
+      await key('ArrowRight');
+      await nextTick();
+      expect(status().text()).toBe('mcb-prod-eu-central');
+
+      await key('Delete');
+      await nextTick();
+      expect(status().text()).toBe('Removed mcb-prod-eu-central');
+    });
+
     it('removes a token by its button', async () => {
       mountMulti({ modelValue: ['dr', 'archive'] });
 
@@ -502,6 +576,121 @@ describe('CSelect', () => {
   });
 });
 
+describe('CSelect remote', () => {
+  const HOSTS = [
+    { value: 'h1', label: 'osd-host-01', description: 'ceph-prod-fra' },
+    { value: 'h2', label: 'osd-host-02', description: 'ceph-prod-fra' },
+  ];
+
+  async function type(text: string) {
+    const input = wrapper!.get<HTMLInputElement>('input');
+
+    input.element.value = text;
+    await input.trigger('input');
+  }
+
+  function rows(): string[] {
+    return [...(list()?.querySelectorAll('[role="option"]') ?? [])].map(
+      (row) => row.textContent?.trim() ?? '',
+    );
+  }
+
+  it('takes typing, emits it as `search` and leaves the options as given', async () => {
+    mountSelect({ remote: true, options: HOSTS });
+
+    // A text the options do not hold: the server found them for it.
+    await type('fra');
+
+    expect(wrapper!.emitted('search')).toEqual([['fra']]);
+    expect(rows()).toHaveLength(2);
+  });
+
+  it('emits an empty search when the list closes', async () => {
+    mountSelect({ remote: true, options: HOSTS });
+
+    await type('osd');
+    await key('Escape');
+
+    expect(wrapper!.emitted('search')!.at(-1)).toEqual(['']);
+  });
+
+  it('keeps a pick’s label when the next answer no longer holds it', async () => {
+    // The server's answer to an empty search holds none of these hosts.
+    const onSearch = vi.fn((text: string) => {
+      if (text === '') {
+        void wrapper!.setProps({ options: [] });
+      }
+    });
+
+    mountSelect({ remote: true, options: HOSTS, onSearch });
+
+    await type('01');
+    await key('Enter');
+    await flushPromises();
+
+    expect(wrapper!.emitted('update:modelValue')).toEqual([['h1']]);
+    // The pick emptied the field: the app searched again, and its answer
+    // replaced the options.
+    expect(onSearch).toHaveBeenLastCalledWith('');
+    await wrapper!.setProps({ modelValue: 'h1' });
+    // No row holds h1 any more.
+    expect(list()?.querySelectorAll('[role="option"]').length ?? 0).toBe(0);
+    expect(wrapper!.get('input').element.value).toBe('osd-host-01');
+  });
+
+  it('keeps the tokens’ labels with multiple', async () => {
+    mountSelect({
+      remote: true,
+      multiple: true,
+      options: HOSTS,
+      modelValue: [],
+    });
+
+    await type('host');
+    await key('Enter');
+    await wrapper!.setProps({
+      modelValue: (
+        wrapper!.emitted('update:modelValue')!.at(-1) as [string[]]
+      )[0],
+    });
+    await wrapper!.setProps({ options: [{ value: 'h9', label: 'other' }] });
+
+    expect(wrapper!.text()).toContain('osd-host-01');
+  });
+
+  it('picks nothing with Enter while the answer is on its way', async () => {
+    mountSelect({ remote: true, options: HOSTS, loading: true });
+
+    await type('osd');
+    await key('Enter');
+
+    expect(wrapper!.emitted('update:modelValue')).toBeUndefined();
+  });
+
+  it('offers the typed text as a row with allowCreate, a step above the answer', async () => {
+    mountSelect({ remote: true, allowCreate: true, options: HOSTS });
+
+    await type('osd-host-99');
+    // The server's answer is lit first, as a match is without `remote`.
+    expect(activeLabel()).toContain('osd-host-01');
+
+    await key('ArrowUp');
+    expect(activeLabel()).toBe('osd-host-99');
+
+    await key('Enter');
+    expect(wrapper!.emitted('update:modelValue')).toEqual([['osd-host-99']]);
+  });
+
+  it('shows the spinner and walks no row while the answer is on its way', async () => {
+    mountSelect({ remote: true, options: HOSTS, loading: true });
+
+    await type('osd');
+
+    expect(rows()).toHaveLength(0);
+    expect(control().attributes('aria-activedescendant')).toBeUndefined();
+  });
+});
+
 describe('CSelect readonly', () => {
   it('stays focusable and marked but does not open or change', async () => {
     const changes = vi.fn();
@@ -581,5 +770,187 @@ describe('CSelect attributes', () => {
     control().element.click();
     await nextTick();
     expect(document.activeElement).toBe(control().element);
+  });
+});
+
+// 1,000 buckets on two clusters; a heading is 24 px, an option 36, and the
+// list shows 264 px.
+const MANY: SelectEntry[] = ['fra', 'ams'].map((cluster, at) => ({
+  type: 'group',
+  key: cluster,
+  label: `ceph-${cluster}`,
+  children: Array.from({ length: 500 }, (_, i) => ({
+    value: `${cluster}-${i}`,
+    label: `${at === 0 ? 'bucket' : 'archive'}-${String(i).padStart(4, '0')}`,
+  })),
+}));
+
+describe('CSelect with virtualScroll', () => {
+  let undo: () => void;
+
+  beforeEach(() => {
+    undo = stubVirtualLayout({
+      heightOf: (element) =>
+        element.classList.contains('c-select__group') ? 24 : 36,
+      isBox: (element) => element.classList.contains('c-select__list'),
+      viewHeight: 264,
+    });
+  });
+
+  afterEach(() => undo());
+
+  async function settle() {
+    await flushPromises();
+    await nextTick();
+  }
+
+  function lit(): HTMLElement | null {
+    const id = control().attributes('aria-activedescendant');
+
+    return id ? document.getElementById(id) : null;
+  }
+
+  it('draws the rows in sight and the lit one, which says its place', async () => {
+    mountSelect({ options: MANY, modelValue: 'ams-400', virtualScroll: true });
+    await key('ArrowDown');
+    await settle();
+
+    expect(list()!.querySelectorAll('[role="option"]').length).toBeLessThan(40);
+    expect(lit()?.textContent?.trim()).toBe('archive-0400');
+    expect(lit()!.getAttribute('aria-posinset')).toBe('401');
+    expect(lit()!.getAttribute('aria-setsize')).toBe('500');
+    // Its group is named though its heading is far above.
+    const group = lit()!.closest('[role="group"]')!;
+
+    expect(group.getAttribute('aria-label')).toBe('ceph-ams');
+    expect(group.querySelector('.c-select__group')).toBeNull();
+  });
+
+  it('walks every option with the keys, the lit one always drawn', async () => {
+    mountSelect({ options: MANY, virtualScroll: true });
+    await key('ArrowDown');
+    await settle();
+    expect(lit()?.textContent?.trim()).toBe('bucket-0000');
+
+    await key('End');
+    await settle();
+    expect(lit()?.textContent?.trim()).toBe('archive-0499');
+
+    await key('Home');
+    await key('PageDown');
+    await settle();
+    expect(lit()?.textContent?.trim()).toBe('bucket-0010');
+
+    // Typing goes to the next label starting with it, far down.
+    await key('a');
+    await settle();
+    expect(lit()?.textContent?.trim()).toBe('archive-0000');
+
+    await key('Enter');
+    expect(wrapper!.emitted('update:modelValue')?.at(-1)).toEqual(['ams-0']);
+  });
+
+  it('keeps the lit option drawn when the list is scrolled away from it', async () => {
+    mountSelect({ options: MANY, virtualScroll: true });
+    await key('ArrowDown');
+    await settle();
+
+    const box = document.body.querySelector('.c-select__list')!;
+
+    await scrollBox(box, 20_000);
+    // Row 0 is the first group's heading.
+    expect(drawnIndexes(box)[0]).toBe(1);
+    expect(Math.max(...drawnIndexes(box))).toBeGreaterThan(500);
+    expect(lit()?.textContent?.trim()).toBe('bucket-0000');
+
+    await key('ArrowDown');
+    await settle();
+    expect(lit()?.textContent?.trim()).toBe('bucket-0001');
+  });
+
+  it('filters, and says when nothing matches', async () => {
+    mountSelect({ options: MANY, virtualScroll: true, filterable: true });
+    await control().setValue('archive-049');
+    await settle();
+
+    expect(list()!.querySelectorAll('[role="option"]')).toHaveLength(10);
+    expect(lit()?.textContent?.trim()).toBe('archive-0490');
+    expect(lit()!.getAttribute('aria-setsize')).toBe('10');
+
+    await control().setValue('nothing-like-it');
+    await settle();
+    expect(list()!.querySelectorAll('[role="option"]')).toHaveLength(0);
+    expect(
+      document.body.querySelector('.c-select__list [role="status"]')
+        ?.textContent,
+    ).toContain('Nothing matches “nothing-like-it”');
+  });
+
+  it('shows a narrowed list from its top, not where it was scrolled', async () => {
+    mountSelect({ options: MANY, virtualScroll: true, filterable: true });
+    await key('ArrowDown');
+    await settle();
+
+    const box = document.body.querySelector('.c-select__list')!;
+
+    await scrollBox(box, 20_000);
+    await control().setValue('archive');
+    await settle();
+
+    expect(box.scrollTop).toBe(0);
+    // The scroll a browser reports: the first group's heading is drawn
+    // above its first row.
+    await scrollBox(box, box.scrollTop);
+    expect(drawnIndexes(box)[0]).toBe(0);
+  });
+
+  it('with multiple, brings the picked row into view as the filter empties', async () => {
+    mountSelect({
+      options: MANY,
+      virtualScroll: true,
+      multiple: true,
+      modelValue: [],
+      'onUpdate:modelValue': (value: unknown) =>
+        wrapper!.setProps({ modelValue: value }),
+    });
+    await control().setValue('archive-0300');
+    await settle();
+    expect(lit()?.textContent?.trim()).toBe('archive-0300');
+
+    const reveal = vi.spyOn(Element.prototype, 'scrollIntoView');
+
+    // Picked, the filter empties: the whole list is back, the row still lit.
+    await key('Enter');
+    await settle();
+
+    expect(lit()?.textContent?.trim()).toBe('archive-0300');
+    expect(reveal.mock.contexts.at(-1)).toBe(lit());
+    reveal.mockRestore();
+  });
+
+  it('with multiple, picks options far apart into tokens', async () => {
+    mountSelect({
+      options: MANY,
+      virtualScroll: true,
+      multiple: true,
+      modelValue: [],
+      'onUpdate:modelValue': (value: unknown) =>
+        wrapper!.setProps({ modelValue: value }),
+    });
+    await key('ArrowDown');
+    await key(' ');
+
+    for (let i = 0; i < 70; i++) {
+      await key('PageDown');
+    }
+    await key(' ');
+    await settle();
+
+    expect(lit()?.textContent?.trim()).toBe('archive-0200');
+    expect(wrapper!.findAll('.c-select__tokens button').length).toBeGreaterThan(
+      0,
+    );
+    expect(wrapper!.text()).toContain('bucket-0000');
+    expect(wrapper!.text()).toContain('archive-0200');
   });
 });

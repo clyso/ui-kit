@@ -1,0 +1,57 @@
+**Options a server finds.** With `remote` the field takes typing and emits
+`search` with the text; ask the server, pass its answer as `options` and set
+`loading` while it runs. Wait for a pause in the typing and keep only the
+answer to the last search. The select does not narrow the options itself,
+and a picked value keeps its label when the next answer no longer holds it.
+Picking or closing the list empties the field and emits an empty search:
+answer it with the options to start from. With `multiple` too.
+
+```vue
+<script setup lang="ts">
+  import { onBeforeUnmount, ref } from 'vue';
+  import { CField, CSelect, type SelectOption } from '@clyso/ui-kit';
+
+  const host = ref<string | null>(null);
+  const options = ref<SelectOption[]>([]);
+  const loading = ref(false);
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let asked = 0;
+
+  function search(text: string): void {
+    clearTimeout(timer);
+
+    const ask = ++asked;
+
+    timer = setTimeout(async () => {
+      loading.value = true;
+
+      const found = await api.searchHosts(text.trim());
+
+      if (ask === asked) {
+        options.value = found.map((name) => ({ value: name, label: name }));
+        loading.value = false;
+      }
+    }, 300);
+  }
+
+  search('');
+  onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <CField label="Host">
+    <CSelect
+      v-model="host"
+      :options="options"
+      :loading="loading"
+      remote
+      clearable
+      @search="search"
+    />
+  </CField>
+</template>
+```
+
+**A value the list may not hold.** `allowCreate` heads the list with the
+typed text, so a name the options do not know yet can be picked too.
