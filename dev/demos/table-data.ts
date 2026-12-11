@@ -4,6 +4,7 @@ export interface Bucket {
   name: string;
   cluster: string;
   city: string;
+  /** Empty while no one owns it: a table shows a dash. */
   owner: string;
   objects: number;
   sizeGb: number;
@@ -78,7 +79,7 @@ export const BUCKETS: Bucket[] = [
     name: 'Reports',
     cluster: 'Staging',
     city: 'Frankfurt',
-    owner: 'Anna Schmidt',
+    owner: '',
     objects: 640,
     sizeGb: 0.8,
     versioning: false,

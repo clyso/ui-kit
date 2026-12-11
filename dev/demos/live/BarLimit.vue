@@ -1,9 +1,25 @@
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { onBeforeUnmount, ref } from 'vue';
   import { CBarChart, CButton, CResult, type BarItem } from '../../../src';
   import { ALL_BUCKETS, BUCKET_SIZES } from '../chart-data';
 
   const buckets = ref<BarItem[]>([]);
+
+  // The first load has no rows yet: skeleton rows. Reload keeps them on
+  // screen, dimmed, until the new values come.
+  const loading = ref(true);
+  const storage = ref<BarItem[]>([]);
+  let timer = setTimeout(() => {
+    storage.value = BUCKET_SIZES;
+    loading.value = false;
+  }, 1500);
+
+  onBeforeUnmount(() => clearTimeout(timer));
+
+  function reload(): void {
+    loading.value = true;
+    timer = setTimeout(() => (loading.value = false), 1500);
+  }
 
   // The order the app gives: the tiers from hot to cold, not by size.
   const TIERS = [
@@ -35,11 +51,20 @@
       :data="TIERS"
       :sort="false"
     />
-    <CBarChart
-      title="Storage by bucket · TiB"
-      :data="[]"
-      loading
-    />
+    <section>
+      <CBarChart
+        title="Storage by bucket · TiB"
+        :data="storage"
+        :loading="loading"
+      />
+      <CButton
+        size="sm"
+        icon="refresh"
+        :disabled="loading"
+        @click="reload"
+        >Reload</CButton
+      >
+    </section>
     <CBarChart
       title="Storage by bucket · Oslo"
       :data="buckets"

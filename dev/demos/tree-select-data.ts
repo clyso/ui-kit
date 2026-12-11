@@ -75,3 +75,48 @@ export const CRUSH: TreeNode[] = [
     ],
   },
 ];
+
+const SIZES = ['3.5 TiB', '7 TiB', '14 TiB'];
+
+/**
+ * A large cluster's CRUSH map: the root, five racks, forty hosts in each
+ * and 49 OSDs on every host — 10,006 nodes; every 97th OSD is out.
+ */
+export const LARGE_CRUSH: TreeNode[] = [
+  {
+    key: 'default',
+    label: 'default',
+    icon: 'cluster',
+    suffix: 'root',
+    children: Array.from({ length: 5 }, (_, rack) => ({
+      key: `rack-${rack + 1}`,
+      label: `rack-${rack + 1}`,
+      icon: 'server',
+      suffix: 'rack',
+      children: Array.from({ length: 40 }, (__, at) => {
+        const host = rack * 40 + at;
+        const name = `ceph-fra-${String(host + 1).padStart(3, '0')}`;
+
+        return {
+          key: name,
+          label: name,
+          icon: 'server',
+          suffix: 'host',
+          children: Array.from({ length: 49 }, (___, disk) => {
+            const id = host * 49 + disk;
+            const out = id % 97 === 96;
+
+            return {
+              key: `osd.${id}`,
+              label: `osd.${id}`,
+              icon: 'disk-ssd',
+              suffix: out ? 'out' : SIZES[host % SIZES.length],
+              disabled: out,
+              data: { host: name },
+            } satisfies TreeNode;
+          }),
+        } satisfies TreeNode;
+      }),
+    })),
+  },
+];

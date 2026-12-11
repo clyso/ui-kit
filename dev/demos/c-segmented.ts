@@ -123,12 +123,21 @@ export const cSegmentedDemo: ComponentDemo = {
           },
           label: 'lg · 44',
         },
+        {
+          props: {
+            options: RANGES,
+            modelValue: '24h',
+            size: 'touch',
+            ariaLabel: 'Time range',
+          },
+          label: 'touch · 44',
+        },
       ],
     },
     {
       title: 'In a field',
       description:
-        '`block` spans the field, the choices sharing it equally. The field’s label names the bar.',
+        'In a field it keeps its own width; `block` spans the field, the choices sharing it equally. The field’s label names the bar.',
       items: [],
       live: { component: NotifyField, source: notifyFieldSource },
     },

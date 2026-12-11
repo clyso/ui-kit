@@ -15,7 +15,7 @@ export const cCopyAsDemo: ComponentDemo = {
     {
       title: 'Beside the action',
       description:
-        'Next to the form’s main button. `copy` reports what was copied.',
+        'Next to the form’s main button; in a `CDrawer`’s `#footer`, where the actions stand one under the other, it is as wide as they are. `copy` reports what was copied.',
       items: [],
       live: { component: CopyAsForm, source: copyAsFormSource },
     },

@@ -1,9 +1,10 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
-  import { CTabs, CText } from '../../../src';
+  import { CStack, CTabs, CText } from '../../../src';
 
   // The tabs only: the app keeps the open tab in its address and draws the
-  // page under the row itself (a RouterView in an app).
+  // page under the row itself (a RouterView in an app). The arrow keys only
+  // move the focus; Enter or Space opens the page.
   const tab = ref('pools');
 
   const TABS = [
@@ -24,10 +25,14 @@
 </script>
 
 <template>
-  <div class="tabs-pages">
+  <CStack
+    gap="3"
+    class="tabs-pages"
+  >
     <CTabs
       v-model="tab"
       :items="TABS"
+      activation-mode="manual"
       aria-label="ceph-prod-03"
     />
     <CText
@@ -42,13 +47,11 @@
       tone="strong"
       >{{ PAGES[tab] }}</CText
     >
-  </div>
+  </CStack>
 </template>
 
 <style scoped>
   .tabs-pages {
-    display: grid;
-    gap: var(--space-3);
     width: 100%;
   }
 </style>

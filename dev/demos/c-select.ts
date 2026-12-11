@@ -5,6 +5,10 @@ import RegionField from './live/RegionField.vue';
 import regionFieldSource from './live/RegionField.vue?raw';
 import { CITIES, CITIES_IN_COUNTRIES, PEOPLE, STORAGE } from './select-data';
 import type { ComponentDemo } from '../types';
+import SelectVirtual from './live/SelectVirtual.vue';
+import selectVirtualSource from './live/SelectVirtual.vue?raw';
+import SelectRemote from './live/SelectRemote.vue';
+import selectRemoteSource from './live/SelectRemote.vue?raw';
 
 const BOX = 'display: block; width: 260px';
 const WIDE = 'display: block; width: 320px';
@@ -70,7 +74,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Clear and filter',
       description:
-        '`clearable`: point at the field, or tab into it, and a clear button shows. `filterable`: type in the field to narrow the list. Type `sto` to find Stockholm; [[esc]] gives the picked value back.',
+        '`clearable`: point at the field, or tab into it, and a clear button shows. `filterable`: type in the field to narrow the list. Type `sto` to find Stockholm; [[esc]] gives the picked value back. When nothing matches, the list says so, and a screen reader hears it.',
       items: [
         {
           props: {
@@ -100,7 +104,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Several values',
       description:
-        '`multiple`: `v-model` is an array and each pick is a token in the field. The list stays open while you pick; [[enter]], or [[space]] before you type, toggles the row. Type to narrow the list. [[backspace]] on an empty filter takes the last token; [[left]] walks back into the tokens, where [[backspace]] or [[delete]] takes the one under the cursor. The clear button takes them all. `maxTagCount` keeps a toolbar filter to one line; hovering the `+N more` count names the rest.',
+        '`multiple`: `v-model` is an array and each pick is a token in the field. The list stays open while you pick; [[enter]], or [[space]] before you type, toggles the row. Type to narrow the list. [[backspace]] on an empty filter takes the last token; [[left]] walks back into the tokens, naming each to a screen reader, where [[backspace]] or [[delete]] takes the one under the cursor. The clear button takes them all. `maxTagCount` keeps a toolbar filter to one line; hovering the `+N more` count names the rest.',
       alignTop: true,
       items: [
         {
@@ -246,6 +250,16 @@ export const cSelectDemo: ComponentDemo = {
           label: 'lg · 44',
           context: { style: 'display: block; width: 220px' },
         },
+        {
+          props: {
+            options: CITIES,
+            modelValue: 'frankfurt',
+            size: 'touch',
+            ariaLabel: 'City',
+          },
+          label: 'touch · 44',
+          context: { style: 'display: block; width: 220px' },
+        },
       ],
     },
     {
@@ -261,6 +275,20 @@ export const cSelectDemo: ComponentDemo = {
         'The `option` slot draws a row: here a cluster’s health before its name. The field shows the label.',
       items: [],
       live: { component: ClusterSelect, source: clusterSelectSource },
+    },
+    {
+      title: 'Search on a server',
+      description:
+        '`remote`: the field takes typing and emits `search` with the text; the app asks its server, passes the answer as `options` and sets `loading` while it waits. Wait for a pause in the typing and keep only the answer to the last search. The select does not narrow the options itself, and a picked host keeps its label when the next answer no longer holds it. With `multiple` too. Picking or closing empties the field and emits an empty search: here it brings back the first hosts.',
+      items: [],
+      live: { component: SelectRemote, source: selectRemoteSource },
+    },
+    {
+      title: 'Thousands of options',
+      description:
+        '`virtual-scroll` draws only the rows in sight of the open list, and a few past each edge: here 5,000 buckets on five clusters, and 5,000 OSDs, open at once and scroll smoothly. A group’s heading is a row too. Each option is taken to be as tall as the first ones drawn, which follows the density, so keep an option to one line, the `option` slot’s too. The rest works over every option, drawn or not: the arrows, [[pageup]] and [[pagedown]], the filter, `multiple` and its tokens, and on a select you do not type into [[home]], [[end]] and a label’s first letters. The lit row stays drawn wherever the list is scrolled, and a screen reader hears its place in its group: 403 of 1,000.',
+      items: [],
+      live: { component: SelectVirtual, source: selectVirtualSource },
     },
   ],
 };

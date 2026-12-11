@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { onBeforeUnmount, ref } from 'vue';
   import { CButton, CResult, CStackedBar, type StackItem } from '../../../src';
   import { POOLS } from '../chart-data';
 
@@ -12,14 +12,21 @@
     { label: 'tmp', value: 4 },
   ];
 
+  // The first load has no parts yet: a skeleton. Reload keeps them on
+  // screen, dimmed, until the new totals come.
   const loading = ref(true);
+  const capacity = ref<StackItem[]>([]);
   const pools = ref<StackItem[]>([]);
+  let timer = setTimeout(() => {
+    capacity.value = MANY;
+    loading.value = false;
+  }, 1500);
 
-  setTimeout(() => (loading.value = false), 1500);
+  onBeforeUnmount(() => clearTimeout(timer));
 
   function reload(): void {
     loading.value = true;
-    setTimeout(() => (loading.value = false), 1500);
+    timer = setTimeout(() => (loading.value = false), 1500);
   }
 </script>
 
@@ -27,7 +34,7 @@
   <div class="stack-states">
     <CStackedBar
       title="Capacity by pool · 1.5 PiB used"
-      :data="MANY"
+      :data="capacity"
       other-text="Smaller pools"
       :loading="loading"
     />

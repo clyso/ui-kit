@@ -1,5 +1,7 @@
 import { CLedger } from '../../src';
 import LedgerScene from './live/LedgerScene.vue';
+import LedgerStates from './live/LedgerStates.vue';
+import ledgerStatesSource from './live/LedgerStates.vue?raw';
 import { LEDGER } from './patterns-data';
 import type { ComponentDemo } from '../types';
 
@@ -47,6 +49,13 @@ const entries: LedgerRecord[] = [];`,
           block: true,
         },
       ],
+    },
+    {
+      title: 'Loading',
+      description:
+        '`loading` shows skeleton entries while the first records load. Press Reload to refresh: the entries stay, dimmed under a spinner, and the ledger keeps its height.',
+      items: [],
+      live: { component: LedgerStates, source: ledgerStatesSource },
     },
     {
       title: 'Empty',

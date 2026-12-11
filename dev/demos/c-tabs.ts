@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 export const cTabsDemo: ComponentDemo = {
   name: 'CTabs',
   summary:
-    'Switches the content below between views of one thing: Servers and Drives of the inventory. Pass `items`; `v-model` is the open tab’s `key`. A tab’s `count` says how much it holds; with `alert`, that something in it waits on the reader. For a choice that changes a setting, use `CSegmented`.',
+    'Switches the content below between views of one thing: Servers and Drives of the inventory. Pass `items`; `v-model` is the open tab’s `key`. A tab’s `count` says how much it holds; with `countColor`, that something in it waits on the reader. For a choice that changes a setting, use `CSegmented`.',
   component: CTabs,
   playgroundProps: {
     modelValue: 'all',
@@ -29,7 +29,7 @@ export const cTabsDemo: ComponentDemo = {
     {
       title: 'Counts',
       description:
-        '`count: null` while the number loads. `alert` marks a count above zero as something waiting. A row wider than its box scrolls sideways.',
+        '`count: null` while the number loads. `countColor` marks a count above zero as something waiting; at zero nothing waits and nothing shows. A row wider than its box scrolls sideways.',
       items: [
         {
           props: {
@@ -43,6 +43,7 @@ export const cTabsDemo: ComponentDemo = {
                 count: 12,
                 countColor: 'warning',
               },
+              { key: 'errors', label: 'Errors', count: 0, countColor: 'error' },
               { key: 'spec', label: 'Spec' },
               { key: 'benchmarks', label: 'Benchmarks', count: 5 },
             ],
@@ -53,7 +54,7 @@ export const cTabsDemo: ComponentDemo = {
     {
       title: 'Tabs that open pages',
       description:
-        'Without the default slot the tabs are only the row: the app keeps the open tab in its address and draws the page under it itself, a `RouterView` in an app. Bind `v-model` to the route.',
+        'Without the default slot the tabs are only the row: the app keeps the open tab in its address and draws the page under it itself, a `RouterView` in an app. Bind `v-model` to the route, and set `activation-mode="manual"`: the arrow keys only move the focus and [[enter]] or [[space]] opens the page, so passing over a tab loads nothing.',
       items: [],
       live: { component: TabsPages, source: tabsPagesSource },
     },

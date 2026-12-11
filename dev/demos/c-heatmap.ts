@@ -28,7 +28,7 @@ export const cHeatmapDemo: ComponentDemo = {
     {
       title: 'Loading and empty',
       description:
-        '`loading` draws a skeleton grid under the title while the first fetch runs. With no rows the grid gives way to `emptyText` (here set for Vienna), or to the `#empty` slot: a `CResult` with the action that starts the activity.',
+        '`loading` draws a skeleton grid under the title while the first fetch runs. Press Reload to refresh: the cells stay, dimmed under a spinner, and the chart keeps its height. With no rows the grid gives way to `emptyText` (here set for Vienna), or to the `#empty` slot: a `CResult` with the action that starts the activity.',
       items: [],
       live: { component: HeatmapStates, source: heatmapStatesSource },
     },

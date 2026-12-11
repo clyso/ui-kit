@@ -19,6 +19,7 @@ import { cButtonDemo } from './demos/c-button';
 import { cAlertDemo } from './demos/c-alert';
 import { cCardDemo } from './demos/c-card';
 import { cCodeBlockDemo } from './demos/c-code-block';
+import { cCodeEditorDemo } from './demos/c-code-editor';
 import { cCommandPaletteDemo } from './demos/c-command-palette';
 import { cDataTableDemo } from './demos/c-data-table';
 import { cColumnPickerDemo } from './demos/c-column-picker';
@@ -54,11 +55,15 @@ import { cKeyValueInputDemo } from './demos/c-key-value-input';
 import { cSwitchDemo } from './demos/c-switch';
 import { cDropdownDemo } from './demos/c-dropdown';
 import LayoutPreview from './previews/LayoutPreview.vue';
+import CoverPreview from './previews/CoverPreview.vue';
+import SignInPreview from './previews/SignInPreview.vue';
 import { cIconDemo } from './demos/c-icon';
 import { cInputDemo } from './demos/c-input';
 import { cInputNumberDemo } from './demos/c-input-number';
 import { cPageHeaderDemo } from './demos/c-page-header';
 import { cSidebarDemo } from './demos/c-sidebar';
+import { cCoverPageDemo } from './demos/c-cover-page';
+import { cSignInPageDemo } from './demos/c-sign-in-page';
 import { cSkeletonDemo } from './demos/c-skeleton';
 import { cHeaderDemo } from './demos/c-header';
 import { cSpinnerDemo } from './demos/c-spinner';
@@ -87,6 +92,8 @@ import { cEllipsisDemo } from './demos/c-ellipsis';
 import { cCopyButtonDemo } from './demos/c-copy-button';
 import { cBooleanIndicatorDemo } from './demos/c-boolean-indicator';
 import { cAvatarDemo } from './demos/c-avatar';
+import { cStackDemo } from './demos/c-stack';
+import { cSpaceDemo } from './demos/c-space';
 import type { ComponentDemo } from './types';
 
 /**
@@ -143,6 +150,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CPopover: cPopoverDemo,
   CCommandPalette: cCommandPaletteDemo,
   CCodeBlock: cCodeBlockDemo,
+  CCodeEditor: cCodeEditorDemo,
   CResult: cResultDemo,
   CDataTable: cDataTableDemo,
   CColumnPicker: cColumnPickerDemo,
@@ -171,6 +179,8 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CInputNumber: cInputNumberDemo,
   CPageHeader: cPageHeaderDemo,
   CSidebar: cSidebarDemo,
+  CCoverPage: cCoverPageDemo,
+  CSignInPage: cSignInPageDemo,
   CSkeleton: cSkeletonDemo,
   CSpinner: cSpinnerDemo,
   CLoading: cLoadingDemo,
@@ -181,6 +191,8 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CCopyButton: cCopyButtonDemo,
   CBooleanIndicator: cBooleanIndicatorDemo,
   CAvatar: cAvatarDemo,
+  CStack: cStackDemo,
+  CSpace: cSpaceDemo,
 };
 
 /** Whole-screen previews, opened with `?preview=<name>`. */
@@ -191,6 +203,8 @@ export const PREVIEWS: Record<string, Component> = {
   CPageHeader: LayoutPreview,
   CSidebar: LayoutPreview,
   CHeader: LayoutPreview,
+  CCoverPage: CoverPreview,
+  CSignInPage: SignInPreview,
 };
 
 export interface MenuItem {
@@ -221,7 +235,9 @@ const GROUPS: { title: string; names: string[] }[] = [
     names: ['CButton', 'CCopyButton', 'CIcon', 'CKbd', 'CTitle', 'CText'],
   },
   // The app's frame and every part of it, as Ant Design's Layout holds its
-  // Header, Sider, Content and Footer: they only work together.
+  // Header, Sider, Content and Footer: they only work together. Then the
+  // stacks that lay out a page's own blocks, as its Layout holds Flex and
+  // Space.
   {
     title: 'Layout',
     names: [
@@ -232,8 +248,12 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CBottomBar',
       'CPageHeader',
       'CFooter',
+      'CCoverPage',
+      'CSignInPage',
       'CThemePicker',
       'CDensityPicker',
+      'CStack',
+      'CSpace',
     ],
   },
   {
@@ -256,6 +276,7 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CInput',
       'CInputNumber',
       'CTextarea',
+      'CCodeEditor',
       'CSelect',
       'CTreeSelect',
       'CCheckbox',

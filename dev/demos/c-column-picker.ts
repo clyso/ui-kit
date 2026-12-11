@@ -3,6 +3,8 @@ import ColumnPickerScene from './live/ColumnPickerScene.vue';
 import { CColumnPicker } from '../../src';
 import ColumnPickerTable from './live/ColumnPickerTable.vue';
 import columnPickerTableSource from './live/ColumnPickerTable.vue?raw';
+import ColumnPickerSizes from './live/ColumnPickerSizes.vue';
+import columnPickerSizesSource from './live/ColumnPickerSizes.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cColumnPickerDemo: ComponentDemo = {
@@ -28,6 +30,13 @@ export const cColumnPickerDemo: ComponentDemo = {
         'Put it on the right of the row above the table, before the page’s own action. The first column, the rows’ name, cannot be hidden. A column with no `label` (the actions) is not listed. Reset, the last item, brings back the columns as the app first set them, `hidden` ones included; it is off until something changed. To keep the choice, save the keys of the hidden columns and set `hidden` from them before the picker mounts.',
       items: [],
       live: { component: ColumnPickerTable, source: columnPickerTableSource },
+    },
+    {
+      title: 'Sizes',
+      description:
+        '`size` takes the filters’ sizes. `sm`, the default, sits beside the `sm` filters of a toolbar. Beside filters left at `md`, which follows the density, give it `size="md"` so the row lines up; `lg` and `touch` likewise, as the last two rows show.',
+      items: [],
+      live: { component: ColumnPickerSizes, source: columnPickerSizesSource },
     },
   ],
 };

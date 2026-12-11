@@ -92,3 +92,52 @@ export const STORAGE: SelectEntry[] = [
   { value: 'archive', label: 'Archive', icon: 'archive' },
   { value: 'database', label: 'Database', icon: 'database' },
 ];
+
+const CEPH_CLUSTERS = [
+  'ceph-fra',
+  'ceph-ams',
+  'ceph-sto',
+  'ceph-lis',
+  'ceph-waw',
+];
+const PURPOSES = [
+  'photos',
+  'invoices',
+  'backups',
+  'logs',
+  'videos',
+  'reports',
+  'archive',
+  'models',
+];
+
+/**
+ * 5,000 buckets, a thousand on each of five clusters, with their size;
+ * made the same way on every load.
+ */
+export const MANY_BUCKETS: SelectEntry[] = CEPH_CLUSTERS.map((cluster, at) => ({
+  type: 'group',
+  key: cluster,
+  label: cluster,
+  children: Array.from({ length: 1000 }, (_, i) => {
+    const n = at * 1000 + i;
+    const name = `${PURPOSES[n % PURPOSES.length]}-${String(n + 1).padStart(4, '0')}`;
+
+    return {
+      value: name,
+      label: name,
+      description: `${(((n * 7919) % 9000) / 10 + 1).toFixed(1)} GiB`,
+    };
+  }),
+}));
+
+/** 5,000 OSDs on a hundred hosts, fifty each; every 97th is out. */
+export const MANY_OSDS: SelectEntry[] = Array.from(
+  { length: 5000 },
+  (_, n) => ({
+    value: `osd.${n}`,
+    label: `osd.${n}`,
+    description: `ceph-fra-${String(Math.floor(n / 50) + 1).padStart(3, '0')}`,
+    disabled: n % 97 === 96,
+  }),
+);

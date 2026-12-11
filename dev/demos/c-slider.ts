@@ -52,7 +52,7 @@ export const cSliderDemo: ComponentDemo = {
     {
       title: 'Save when let go',
       description:
-        '`v-model` follows the thumb on every move of a drag, so the label keeps up. `change` comes once, when the thumb is let go or a key has moved it: save there, not on every move.',
+        '`v-model` follows the thumb on every move of a drag, so the label keeps up. `change` comes once, when the thumb is let go or a key has moved it: save there, not on every move. It is typed as `v-model` is: a number, or a pair with `range`.',
       live: { component: SliderChange, source: sliderChangeSource },
       items: [],
     },

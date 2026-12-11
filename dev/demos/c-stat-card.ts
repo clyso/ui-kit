@@ -26,7 +26,7 @@ export const cStatCardDemo: ComponentDemo = {
     {
       title: 'A row of numbers',
       description:
-        'A row of cards. `value` is grouped and rounded to `precision`. `trend` sets the arrow, `sentiment` whether the move is good: lag falling is down and good, failures rising up and bad. Set `color` only when the number is a state worth looking at. With `to` the card is a link.',
+        'A row of cards: a grid of columns at least `--page-stat-min-w` wide that fill the row, so a wide screen fits more cards and a phone one a row, full width. `value` is grouped and rounded to `precision`, as the browser’s language writes numbers; `locale` sets another. `trend` sets the arrow, `sentiment` whether the move is good: lag falling is down and good, failures rising up and bad. Set `color` only when the number is a state worth looking at. With `to` the card is a link.',
       items: [],
       live: { component: StatRow, source: statRowSource },
     },
@@ -40,7 +40,7 @@ export const cStatCardDemo: ComponentDemo = {
     {
       title: 'Loading, no reading, an old reading, small',
       description:
-        '`loading`: a skeleton in the number’s place. No `value`: a dash, and the reason in `note` — a metric with no reading is not a metric reading zero. `stale` keeps the last good number, dimmed, with its age. `size="sm"` for a dense grid; `lg` for the one number a page is about.',
+        '`loading` on a first load: a skeleton in the number’s place (Objects). Once the card has been shown, `loading` keeps what it shows, the number or the dash and their note, dimmed under a spinner, so the card keeps its height: press Refresh. No `value`: a dash, and the reason in `note` — a metric with no reading is not a metric reading zero. `stale` keeps the last good number, dimmed, with its age. `size="sm"` for a dense grid; `lg` for the one number a page is about.',
       items: [],
       live: { component: StatStates, source: statStatesSource },
     },

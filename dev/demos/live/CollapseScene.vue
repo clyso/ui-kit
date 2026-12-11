@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { CCollapseTransition, CText } from '../../../src';
 
-  defineProps<{ show?: boolean; text?: string }>();
+  defineProps<{ show?: boolean; disabled?: boolean; text?: string }>();
 </script>
 
 <template>
@@ -11,7 +11,10 @@
       <CText tone="muted">14 OSDs · running</CText>
     </div>
 
-    <CCollapseTransition :show="show">
+    <CCollapseTransition
+      :show="show"
+      :disabled="disabled"
+    >
       <CText
         tag="p"
         class="scene__body"
@@ -28,6 +31,7 @@
 
 <style scoped>
   .scene {
+    box-sizing: border-box;
     width: 100%;
     border: var(--bw-hair) solid var(--border);
     border-radius: var(--radius-md);

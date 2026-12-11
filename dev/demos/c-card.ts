@@ -30,7 +30,7 @@ export const cCardDemo: ComponentDemo = {
     {
       title: 'A dashboard',
       description:
-        'Cards side by side, each a strip with its name, a fact, and a tag or a tool at its end. `#footer` sits under the content behind a rule: actions, a “View all”, a last-checked note. `loading` puts skeleton lines in the content while it refreshes: press the refresh button.',
+        'Cards side by side, each a strip with its name, a fact, and a tag or a tool at its end. `#footer` sits under the content behind a rule: actions, a “View all”, a last-checked note. `loading` before the content has come puts skeleton lines in its place (Health checks). Once the content has been shown, `loading` keeps it in place, dimmed under a spinner, so the card keeps its height: press the refresh button on Pools.',
       items: [],
       live: { component: CardDashboard, source: cardDashboardSource },
     },

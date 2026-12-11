@@ -14,7 +14,7 @@ const COPY = {
 export const cGreetingBannerDemo: ComponentDemo = {
   name: 'CGreetingBanner',
   summary:
-    'The greeting at the top of a dashboard: one per dashboard, never stacked or under the page header. `title` greets, `eyebrow` above it gives the date, `description` one useful status line; `color` picks the art.',
+    'The greeting at the top of a dashboard, in place of its page header: one per dashboard, never stacked. `title` greets and is the page’s one `h1`, `eyebrow` above it gives the date, `description` one useful status line; `color` picks the art.',
   component: CGreetingBanner,
   playgroundStyle: 'width: 100%',
   playgroundProps: { ...COPY, color: 'green' },
@@ -40,6 +40,22 @@ export const cGreetingBannerDemo: ComponentDemo = {
       ],
     },
     {
+      title: 'Drifting waves',
+      description:
+        '`animated`: each wave drifts slowly at its own pace, as behind a `CCoverPage`. Keep it to one banner that opens a page, never in a list. Under reduced motion the waves stand still.',
+      alignTop: true,
+      items: [
+        {
+          props: { ...COPY, color: 'green', animated: true },
+          block: true,
+        },
+        {
+          props: { ...COPY, color: 'blue', animated: true, tall: true },
+          block: true,
+        },
+      ],
+    },
+    {
       title: 'Tall, with an action',
       description:
         '`tall` for a hero dashboard; `#actions` holds one or two buttons, the next thing to do.',
@@ -49,7 +65,7 @@ export const cGreetingBannerDemo: ComponentDemo = {
     {
       title: 'A status line with markup, the page’s heading',
       description:
-        'The default slot takes the status line with markup of its own, in place of `description`: a count in bold, a link to the cluster. `level` sets the greeting’s heading level: `1` when the banner is the dashboard’s only heading, `2` (the default) under a page header.',
+        'The default slot takes the status line with markup of its own, in place of `description`: a count in bold, a link to the cluster. The greeting is the page’s `h1` (`level` 1, the default): the dashboard has no `CPageHeader`, and its controls, a time range or Refresh, go in a row under the banner. `level` 2 or 3 only where the banner stands under another heading.',
       items: [],
       live: { component: GreetingStatus, source: greetingStatusSource },
     },
