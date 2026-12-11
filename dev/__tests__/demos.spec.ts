@@ -245,3 +245,29 @@ describe('playground demos', () => {
     },
   );
 });
+
+describe('playground props that follow another', () => {
+  it('gives a table a max-height once virtual-scroll is on, so it warns of nothing', () => {
+    const shape = DEMOS.CDataTable!.playgroundPropsShape!;
+    const props = { ...DEMOS.CDataTable!.playgroundProps, virtualScroll: true };
+    const put = shape(props);
+
+    expect(put?.maxHeight).toEqual(expect.any(Number));
+    expect(shape({ ...props, virtualScroll: false })).toBeUndefined();
+  });
+
+  it.each(
+    Object.entries(DEMOS).filter(([, demo]) => demo.playgroundPropsShape),
+  )('%s asks for nothing more once its props are put in', (_, demo) => {
+    const shape = demo.playgroundPropsShape!;
+    // Every switch on: the case most likely to ask for more.
+    const on = Object.fromEntries(
+      (API[demo.name]?.props ?? [])
+        .filter((prop) => prop.type === 'boolean')
+        .map((prop) => [prop.name, true]),
+    );
+    const props = { ...demo.playgroundProps, ...on };
+
+    expect(shape({ ...props, ...shape(props) })).toBeUndefined();
+  });
+});

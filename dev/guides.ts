@@ -1,5 +1,5 @@
 import { marked, type Token, type Tokens, type TokensList } from 'marked';
-import type { CodeLanguage } from '../src';
+import { CODE_LANGUAGES, type CodeLanguage } from '../src';
 import { href } from './base';
 
 // The guides are the markdown files in docs/, so the repository and the
@@ -74,18 +74,27 @@ function toRoutes(html: string): string {
 }
 
 const LANGUAGES: Record<string, CodeLanguage> = {
-  vue: 'vue',
+  ...(Object.fromEntries(
+    CODE_LANGUAGES.map((language) => [language, language]),
+  ) as Record<CodeLanguage, CodeLanguage>),
   ts: 'typescript',
-  typescript: 'typescript',
-  js: 'typescript',
+  js: 'javascript',
   sh: 'shell',
   bash: 'shell',
-  shell: 'shell',
-  json: 'json',
-  yaml: 'yaml',
+  ps1: 'powershell',
   yml: 'yaml',
-  html: 'html',
-  ini: 'ini',
+  py: 'python',
+  golang: 'go',
+  kt: 'kotlin',
+  cs: 'csharp',
+  'c++': 'cpp',
+  rs: 'rust',
+  rb: 'ruby',
+  proto: 'protobuf',
+  docker: 'dockerfile',
+  make: 'makefile',
+  md: 'markdown',
+  patch: 'diff',
 };
 
 function blocksOf(tokens: Token[]): GuideBlock[] {

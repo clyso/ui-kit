@@ -51,6 +51,10 @@
 
 <template>
   <div class="api">
+    <CText tag="p">
+      <DevText :text="api.native" />
+    </CText>
+
     <CDataTable
       v-if="api.props.length"
       :columns="propColumns"

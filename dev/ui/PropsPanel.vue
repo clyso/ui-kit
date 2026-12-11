@@ -61,6 +61,12 @@
     label: value,
   }));
 
+  // `true` and `false`; cleared, the prop is left out.
+  const UNSET: SelectOption[] = ['true', 'false'].map((value) => ({
+    value,
+    label: value,
+  }));
+
   function tristateOf(value: unknown): string | null {
     return value === undefined ? null : String(value);
   }
@@ -121,6 +127,16 @@
         v-else-if="controlKind(prop) === 'tristate'"
         size="sm"
         :options="TRISTATE"
+        :model-value="tristateOf(state[prop.name])"
+        @update:model-value="set(prop.name, fromTristate($event))"
+      />
+
+      <CSelect
+        v-else-if="controlKind(prop) === 'unset'"
+        size="sm"
+        clearable
+        placeholder="left out"
+        :options="UNSET"
         :model-value="tristateOf(state[prop.name])"
         @update:model-value="set(prop.name, fromTristate($event))"
       />

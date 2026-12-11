@@ -34,10 +34,12 @@
     </template>
 
     <template
-      v-if="code"
+      v-if="code || $slots.extra"
       #extra
     >
+      <slot name="extra"></slot>
       <CButton
+        v-if="code"
         variant="outline"
         size="xs"
         :aria-expanded="showCode"

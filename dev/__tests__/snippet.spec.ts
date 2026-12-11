@@ -113,6 +113,25 @@ describe('playground code', () => {
     );
   });
 
+  it('writes a prop of two words as the demos do, hyphenated', () => {
+    const code = playground(
+      'CTree',
+      { virtualScroll: true, expandedKeys: ['a'] },
+      { data: 'buckets' },
+    );
+
+    expect(code).toContain('  virtual-scroll\n');
+    expect(code).toContain('v-model:expanded-keys="expandedKeys"');
+    expect(code).toContain('const expandedKeys = ref');
+    expect(
+      playground(
+        'CDataTable',
+        { rowKey: 'id', rowContextMenu: 'set' },
+        { rowContextMenu: 'menuOf' },
+      ),
+    ).toContain('row-key="id"\n  :row-context-menu="menuOf"');
+  });
+
   it('writes null as a value, not as text', () => {
     expect(playground('CBooleanIndicator', { value: null })).toBe(
       '<CBooleanIndicator :value="null" />',
