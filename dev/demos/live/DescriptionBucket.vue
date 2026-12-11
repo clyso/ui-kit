@@ -11,6 +11,23 @@
   const loading = ref(false);
   // The last pair across every column, or in one like the rest.
   const span = ref<'all' | 1>('all');
+  // A new key mounts the list anew: its first load.
+  const opened = ref(0);
+
+  // A slow answer. A press meanwhile does nothing: the buttons stay
+  // enabled, as a disabled one drops the keyboard's focus to the page.
+  function load(first: boolean): void {
+    if (loading.value) {
+      return;
+    }
+
+    if (first) {
+      opened.value += 1;
+    }
+
+    loading.value = true;
+    setTimeout(() => (loading.value = false), 1500);
+  }
 </script>
 
 <template>
@@ -37,12 +54,19 @@
       />
       <CButton
         size="sm"
-        @click="loading = !loading"
-        >{{ loading ? 'Loaded' : 'Loading' }}</CButton
+        @click="load(true)"
+        >Open again</CButton
+      >
+      <CButton
+        size="sm"
+        icon="refresh"
+        @click="load(false)"
+        >Refresh</CButton
       >
     </div>
 
     <CDescriptionList
+      :key="opened"
       title="Details"
       :column="column"
       :loading="loading"

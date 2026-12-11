@@ -1,5 +1,22 @@
 <script setup lang="ts">
-  import { CGauge } from '../../../src';
+  import { onBeforeUnmount, ref } from 'vue';
+  import { CButton, CGauge } from '../../../src';
+
+  // The first reading is on its way: the ring says so. Reload keeps the
+  // reading on screen, dimmed, until the new one comes.
+  const loading = ref(true);
+  const oslo = ref<number | null>(null);
+  let timer = setTimeout(() => {
+    oslo.value = 6.1;
+    loading.value = false;
+  }, 1500);
+
+  onBeforeUnmount(() => clearTimeout(timer));
+
+  function reload(): void {
+    loading.value = true;
+    timer = setTimeout(() => (loading.value = false), 1500);
+  }
 </script>
 
 <template>
@@ -30,11 +47,22 @@
       label="Network · Vienna"
       :value="null"
     />
-    <CGauge
-      label="Network · Oslo"
-      :value="null"
-      loading
-    />
+    <section>
+      <CGauge
+        label="Network · Oslo"
+        :value="oslo"
+        :max="10"
+        :sub="oslo === null ? undefined : `${oslo} / 10 Gbps`"
+        :loading="loading"
+      />
+      <CButton
+        size="sm"
+        icon="refresh"
+        :disabled="loading"
+        @click="reload"
+        >Reload</CButton
+      >
+    </section>
   </div>
 </template>
 
@@ -43,5 +71,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-5);
+  }
+
+  .gauge-states section {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
   }
 </style>

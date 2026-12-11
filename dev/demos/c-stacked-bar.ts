@@ -28,7 +28,7 @@ export const cStackedBarDemo: ComponentDemo = {
     {
       title: 'Many parts, loading, empty',
       description:
-        'With many parts the three largest keep their colours and the rest fold into one, last, named by `otherText`. `loading` shows a skeleton bar while the totals load (press Reload). With no `data` it shows `emptyText`, or the `#empty` slot with the action that adds the first.',
+        'With many parts the three largest keep their colours and the rest fold into one, last, named by `otherText`. `loading` shows a skeleton bar while the first totals load. Press Reload to refresh: the parts stay, dimmed under a spinner, and the chart keeps its height. With no `data` it shows `emptyText`, or the `#empty` slot with the action that adds the first.',
       items: [],
       live: { component: StackStates, source: stackStatesSource },
     },

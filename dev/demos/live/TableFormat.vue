@@ -4,6 +4,7 @@
 
   const columns: TableColumn<Bucket>[] = [
     { key: 'name', label: 'Bucket', width: 160 },
+    // As wide as an id, so a narrow table does not break it at the hyphen.
     { key: 'id', label: 'ID', type: 'id' },
     {
       key: 'objects',

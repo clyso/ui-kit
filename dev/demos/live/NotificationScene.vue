@@ -101,6 +101,7 @@
 <style scoped>
   /* The bar as wide as the page it stands for, framed like a card. */
   .notification-scene {
+    box-sizing: border-box;
     width: 100%;
     overflow: hidden;
     border: var(--card-frame);

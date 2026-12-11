@@ -4,7 +4,7 @@ import type { ComponentDemo } from '../types';
 export const cTitleDemo: ComponentDemo = {
   name: 'CTitle',
   summary:
-    'A heading on the kit’s scale. `level` 1 to 6 picks the size (26, 22, 20, 18, 16, 14 px) and the tag `h1`–`h6`; `tag` sets another tag when the outline needs it. `font="sans"` sets it in the text font for a quieter heading; `size` takes any size in pixels for a hero title.',
+    'A heading on the kit’s scale. `level` 1 to 6 picks the size (26, 22, 20, 18, 16, 14 px) and the tag `h1`–`h6`; `tag` sets another tag when the outline needs it. `font="sans"` sets it in the text font for a quieter heading; `size` gives another level’s look (an `h2` that reads as a level 1), or `display` for a home page’s hero title.',
   component: CTitle,
   children: 'Replication policies',
   playgroundProps: { level: 2 },

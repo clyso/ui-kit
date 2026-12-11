@@ -59,6 +59,47 @@ const EMBED = `<iframe
   loading="lazy"
 ></iframe>`;
 
+const PYTHON = `import boto3
+
+s3 = boto3.client(
+    "s3",
+    endpoint_url="https://rgw.frankfurt.example.io",
+    region_name="eu-central-1",
+)
+
+
+def upload(key: str, path: str) -> str:
+    with open(path, "rb") as body:
+        result = s3.put_object(Bucket="photos", Key=key, Body=body)
+    return result["ETag"]`;
+
+const GO = `func upload(ctx context.Context, key, path string) (string, error) {
+	client, err := minio.New("rgw.frankfurt.example.io", &minio.Options{
+		Creds:  credentials.NewEnvAWS(),
+		Secure: true,
+	})
+	if err != nil {
+		return "", err
+	}
+
+	info, err := client.FPutObject(ctx, "photos", key, path, minio.PutObjectOptions{})
+	return info.ETag, err
+}`;
+
+const SELECT = `SELECT s.key, s.size
+FROM S3Object s
+WHERE s.size > 1048576
+LIMIT 100`;
+
+const LISTING = `<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+  <Name>photos</Name>
+  <KeyCount>1</KeyCount>
+  <Contents>
+    <Key>2026/12/beach.jpg</Key>
+    <Size>482113</Size>
+  </Contents>
+</ListBucketResult>`;
+
 const COMPONENT = `<CButton
   variant="solid"
   :loading="saving"
@@ -69,6 +110,12 @@ const COMPONENT = `<CButton
 
 const KEY =
   'AKIA6ODU5DHT7EXAMPLE:wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEYwJalrXUtnFEMI';
+
+const STATS =
+  'radosgw-admin bucket stats --bucket=photos --cluster=production --format=json-pretty';
+
+const FLAGS = `ceph osd set noout && ceph osd set norebalance && ceph orch upgrade start --ceph-version 18.2.4
+ceph orch upgrade status`;
 
 export const cCodeBlockDemo: ComponentDemo = {
   name: 'CCodeBlock',
@@ -102,12 +149,28 @@ export const cCodeBlockDemo: ComponentDemo = {
     {
       title: 'Config',
       description:
-        '`json`, `yaml` and `ini` for configuration; without a title the copy button floats in the corner, beside the code. Give the block the width of its longest line plus the button, or the whole row.',
+        '`json`, `yaml` and `ini` for configuration; without a title the copy button floats over the top corner of the code, on the code’s own ground. Give the block the width of its longest line plus the button, or the whole row.',
       alignTop: true,
       items: [
         { props: { code: CONFIG, language: 'json' }, block: true },
         { props: { code: LIFECYCLE, language: 'yaml' }, block: true },
         { props: { code: GATEWAY, language: 'ini' }, block: true },
+      ],
+    },
+    {
+      title: 'Long lines on a narrow block',
+      description:
+        'Without a title, every line keeps the block’s whole width: only the first runs under the copy button. Its scroll runs past the button, so its last characters come out from under it; with `wrap`, it flows round the button instead. On a phone, try both.',
+      alignTop: true,
+      items: [
+        {
+          props: { code: FLAGS, language: 'shell' },
+          context: { style: 'width: min(360px, 100%)' },
+        },
+        {
+          props: { code: STATS, language: 'shell', wrap: true },
+          context: { style: 'width: min(360px, 100%)' },
+        },
       ],
     },
     {
@@ -139,6 +202,30 @@ export const cCodeBlockDemo: ComponentDemo = {
         },
         {
           props: { code: EMBED, language: 'html', title: 'Usage chart embed' },
+          block: true,
+        },
+      ],
+    },
+    {
+      title: 'SDKs, queries and answers',
+      description:
+        "`language` takes what a console shows beside its own commands: an SDK's example (`python`, `go`, `java`, `csharp`, `rust`…), a query (`sql`), an API's answer (`xml`), a build or server file (`dockerfile`, `nginx`). The playground's `language` lists them all.",
+      alignTop: true,
+      items: [
+        {
+          props: { code: PYTHON, language: 'python', title: 'upload.py' },
+          block: true,
+        },
+        {
+          props: { code: GO, language: 'go', title: 'upload.go' },
+          block: true,
+        },
+        {
+          props: { code: SELECT, language: 'sql', title: 'Large objects' },
+          block: true,
+        },
+        {
+          props: { code: LISTING, language: 'xml', title: 'ListObjectsV2' },
           block: true,
         },
       ],

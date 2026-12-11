@@ -7,9 +7,13 @@ import TreeSelectReplication from './live/TreeSelectReplication.vue';
 import treeSelectReplicationSource from './live/TreeSelectReplication.vue?raw';
 import TreeSelectScoped from './live/TreeSelectScoped.vue';
 import treeSelectScopedSource from './live/TreeSelectScoped.vue?raw';
+import TreeSelectStrict from './live/TreeSelectStrict.vue';
+import treeSelectStrictSource from './live/TreeSelectStrict.vue?raw';
 import { BUCKETS } from './tree-data';
 import { CRUSH } from './tree-select-data';
 import type { ComponentDemo } from '../types';
+import TreeSelectVirtual from './live/TreeSelectVirtual.vue';
+import treeSelectVirtualSource from './live/TreeSelectVirtual.vue?raw';
 
 const BOX = 'display: block; width: 280px';
 
@@ -173,16 +177,36 @@ export const cTreeSelectDemo: ComponentDemo = {
           label: 'lg · 44',
           context: { style: 'display: block; width: 240px' },
         },
+        {
+          props: {
+            data: BUCKETS,
+            modelValue: 'backups-stockholm',
+            size: 'touch',
+            ariaLabel: 'Prefix',
+          },
+          label: 'touch · 44',
+          context: { style: 'display: block; width: 240px' },
+        },
       ],
     },
     {
       title: 'Several, with checkboxes',
       description:
-        '`multiple`: `v-model` is an array of keys, the tree gets checkboxes and stays open while you pick. [[space]] or [[enter]] checks the focused row, a click on a file checks it, a click on a folder opens it. Checking a folder checks all it holds. `checkStrategy` says what goes into `v-model`: `parent` (the default) keeps a full folder instead of its contents, `child` only what holds nothing, `all` every one. In the field, [[backspace]] takes the last, [[left]] walks into them.',
+        '`multiple`: `v-model` is an array of keys, the tree gets checkboxes and stays open while you pick. [[space]] or [[enter]] checks the focused row, a click on a file checks it, a click on a folder opens it. Checking a folder checks all it holds. `checkStrategy` says what goes into `v-model`: `parent` (the default) keeps a full folder instead of its contents, `child` only what holds nothing, `all` every one. In the field, [[backspace]] takes the last, [[left]] walks into them, naming each to a screen reader.',
       items: [],
       live: {
         component: TreeSelectReplication,
         source: treeSelectReplicationSource,
+      },
+    },
+    {
+      title: 'Each box on its own',
+      description:
+        '`checkStrictly`: with `multiple`, a box is its node’s own. Checking a host leaves its OSDs as they are, checking all its OSDs leaves the host unchecked, and no folder shows a dash. `v-model` lists exactly what is checked, in the order it was picked, so `checkStrategy` does not apply; a token, or [[backspace]], takes that one node out. Here `noout` goes on a host as a group flag or on single OSDs.',
+      items: [],
+      live: {
+        component: TreeSelectStrict,
+        source: treeSelectStrictSource,
       },
     },
     {
@@ -205,6 +229,13 @@ export const cTreeSelectDemo: ComponentDemo = {
         'Inside a `CConfigProvider` with `target="self"`, the open list takes that provider’s theme, not the page’s.',
       items: [],
       live: { component: TreeSelectScoped, source: treeSelectScopedSource },
+    },
+    {
+      title: 'Thousands of nodes',
+      description:
+        '`virtual-scroll` draws only the rows in sight of the open tree, and a few past each edge: here a CRUSH map of 10,006 nodes, five racks of forty hosts with 49 OSDs each, all open. Each row is taken to be as tall as the first ones drawn, which follows the density, so keep a row to one line. The keys, the filter and the checks work over every node, drawn or not: [[end]] goes to the last OSD, and typing `osd.42` then [[enter]] to the first match. With `checkStrategy: "child"` `v-model` lists the OSDs a checked host holds, not the host, and `maxTagCount` keeps them to one line.',
+      items: [],
+      live: { component: TreeSelectVirtual, source: treeSelectVirtualSource },
     },
   ],
 };

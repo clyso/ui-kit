@@ -14,6 +14,8 @@ import TreeStates from './live/TreeStates.vue';
 import treeStatesSource from './live/TreeStates.vue?raw';
 import { BUCKETS } from './tree-data';
 import type { ComponentDemo } from '../types';
+import TreeVirtual from './live/TreeVirtual.vue';
+import treeVirtualSource from './live/TreeVirtual.vue?raw';
 
 export const cTreeDemo: ComponentDemo = {
   name: 'CTree',
@@ -78,6 +80,13 @@ export const cTreeDemo: ComponentDemo = {
         '`checkable` puts a checkbox on every row. Checking a folder checks all it holds; a fully checked folder is listed in `v-model:checkedKeys` too. [[space]] checks the focused row. With `:selectable="false"` a click only opens and closes.',
       items: [],
       live: { component: TreeCheck, source: treeCheckSource },
+    },
+    {
+      title: 'Thousands of nodes',
+      description:
+        '`virtual-scroll` draws only the rows in sight, and a few past each edge: here a CRUSH map of 10,006 nodes, five racks of forty hosts with 49 OSDs each, all open, scrolls smoothly. The tree scrolls on its own then: give it a height, here `max-height` in its `style`. Each row is taken to be as tall as the first ones drawn, which follows the density, so keep a row to one line. Folders open and close at once, without sliding. The rest works as in any tree, over every row, drawn or not: the arrows, [[home]] and [[end]], typing a name, [[space]] to check a host with all its OSDs, `onLoad`. The row holding the focus stays drawn wherever the tree is scrolled, so [[tab]] always reaches it, and a screen reader hears each row’s level and place.',
+      items: [],
+      live: { component: TreeVirtual, source: treeVirtualSource },
     },
   ],
 };

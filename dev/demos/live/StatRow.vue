@@ -50,10 +50,14 @@
 </template>
 
 <style scoped>
-  /* Cards capped at 300 px, left aligned, never stretched across the page. */
+  /* Columns that fill the row, at least 240 px: more cards a row on a
+     wide screen, one a row on a phone. */
   .stat-row {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 300px));
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, var(--page-stat-min-w)), 1fr)
+    );
     gap: var(--space-3);
     width: 100%;
     padding: 0;

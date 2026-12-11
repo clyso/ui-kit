@@ -2,7 +2,7 @@
   import { CButton, CText } from '../../../src';
   import type { ButtonColor, ButtonVariant } from '../../../src';
 
-  // One line per pair the design system draws: at rest, loading, disabled.
+  // One line per pair that is drawn: at rest, loading, disabled.
   const PAIRS: { variant: ButtonVariant; color?: ButtonColor }[] = [
     { variant: 'solid' },
     { variant: 'outline' },
@@ -12,13 +12,23 @@
     { variant: 'link', color: 'primary' },
     { variant: 'solid', color: 'error' },
     { variant: 'outline', color: 'error' },
+    ...(['info', 'success', 'warning', 'error'] as const).flatMap((color) => [
+      { variant: 'soft' as const, color },
+      { variant: 'ghost' as const, color },
+    ]),
   ];
 
   const nameOf = ({ variant, color }: (typeof PAIRS)[number]): string =>
     color ? `${variant} · ${color}` : variant;
 
-  const textOf = ({ color }: (typeof PAIRS)[number]): string =>
-    color === 'error' ? 'Delete' : 'Add cluster';
+  // On `soft` and `ghost` an error is a failure's colour, not a deletion.
+  const textOf = ({ variant, color }: (typeof PAIRS)[number]): string => {
+    if (variant === 'soft' || variant === 'ghost') {
+      return color ? 'Retry' : 'Add cluster';
+    }
+
+    return color === 'error' ? 'Delete' : 'Add cluster';
+  };
 </script>
 
 <template>

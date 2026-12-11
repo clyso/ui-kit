@@ -38,9 +38,56 @@ export const cButtonDemo: ComponentDemo = {
       live: { component: ButtonLink, source: buttonLinkSource },
     },
     {
+      title: 'In a status colour',
+      description:
+        '`soft` and `ghost` also take `info`, `success`, `warning` and `error`: the status’s ink on its tint, for what to do about something in that state. In a `CAlert`’s `#actions` they take the alert’s colour by themselves; set `color` only to make one differ (`neutral` keeps it grey). On `soft` and `ghost`, `error` is a failure’s colour, not a destructive action: a Retry, not a Delete. `solid`, `outline` and `link` keep their own colours.',
+      items: [
+        {
+          props: { variant: 'soft', color: 'info' },
+          children: 'View progress',
+          label: 'soft · info',
+        },
+        {
+          props: { variant: 'ghost', color: 'info' },
+          children: 'Pause',
+          label: 'ghost · info',
+        },
+        {
+          props: { variant: 'soft', color: 'success' },
+          children: 'View report',
+          label: 'soft · success',
+        },
+        {
+          props: { variant: 'ghost', color: 'success' },
+          children: 'Hide',
+          label: 'ghost · success',
+        },
+        {
+          props: { variant: 'soft', color: 'warning' },
+          children: 'View traffic',
+          label: 'soft · warning',
+        },
+        {
+          props: { variant: 'ghost', color: 'warning' },
+          children: 'Snooze',
+          label: 'ghost · warning',
+        },
+        {
+          props: { variant: 'soft', color: 'error', icon: 'refresh' },
+          children: 'Retry',
+          label: 'soft · error',
+        },
+        {
+          props: { variant: 'ghost', color: 'error' },
+          children: 'Show objects',
+          label: 'ghost · error',
+        },
+      ],
+    },
+    {
       title: 'Every variant in every state',
       description:
-        'One line per variant: at rest, `loading`, `disabled`. Set `loading` while the action runs: the label stays, a spinner takes the icon’s place and clicks are ignored. `disabled` for an action that cannot run now.',
+        'One line per pair of variant and colour: at rest, `loading`, `disabled`. Set `loading` while the action runs: the label stays, a spinner takes the icon’s place and clicks are ignored; it is not dimmed, even when its own `disabled` or a disabled `CForm` turns it off too. `disabled` for an action that cannot run now.',
       items: [],
       live: { component: ButtonStates, source: buttonStatesSource },
     },
@@ -109,6 +156,16 @@ export const cButtonDemo: ComponentDemo = {
           props: { variant: 'solid', label: 'Export', icon: 'export' },
           label: 'primary',
         },
+      ],
+    },
+    {
+      title: 'Text from label',
+      description:
+        'With no icon and an empty default slot, `label` is the button’s text, as the slot’s would be. Give it an `icon` and it is icon-only again: `label` names it and shows as its tooltip.',
+      items: [
+        { props: { variant: 'solid', label: 'Add cluster' } },
+        { props: { label: 'Cancel' } },
+        { props: { variant: 'outline', color: 'error', label: 'Remove' } },
       ],
     },
     {

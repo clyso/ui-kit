@@ -1,14 +1,41 @@
 <script setup lang="ts">
+  import { onBeforeUnmount, ref } from 'vue';
   import { CButton, CHeatmap, CResult } from '../../../src';
+  import { REPLICATION } from '../chart-data';
+
+  // The first load has no rows yet: a skeleton grid. Reload keeps them on
+  // screen, dimmed, until the new readings come.
+  const loading = ref(true);
+  const volume = ref<(number | null)[][]>([]);
+  let timer = setTimeout(() => {
+    volume.value = REPLICATION;
+    loading.value = false;
+  }, 1500);
+
+  onBeforeUnmount(() => clearTimeout(timer));
+
+  function reload(): void {
+    loading.value = true;
+    timer = setTimeout(() => (loading.value = false), 1500);
+  }
 </script>
 
 <template>
   <div class="heatmap-states">
-    <CHeatmap
-      title="Replication volume · last 7 days · GiB"
-      :data="[]"
-      loading
-    />
+    <section>
+      <CHeatmap
+        title="Replication volume · last 7 days · GiB"
+        :data="volume"
+        :loading="loading"
+      />
+      <CButton
+        size="sm"
+        icon="refresh"
+        :disabled="loading"
+        @click="reload"
+        >Reload</CButton
+      >
+    </section>
     <CHeatmap
       title="Replication volume · Vienna · last 7 days"
       :data="[]"
@@ -44,5 +71,15 @@
     gap: var(--space-7);
     width: 100%;
     max-width: 640px;
+  }
+
+  .heatmap-states section {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+  }
+
+  .heatmap-states section > :first-child {
+    justify-self: stretch;
   }
 </style>

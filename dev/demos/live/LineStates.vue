@@ -3,33 +3,43 @@
   import { CButton, CLineChart, type LineSeries } from '../../../src';
   import { HOURS, THROUGHPUT, WITH_GAP } from '../chart-data';
 
-  // Loading for two seconds, then the day; "Next reading" moves it on
-  // without replaying the build.
+  // The series are known, their readings not yet: a skeleton for two
+  // seconds, then the day. "Next reading" fetches one more: the lines stay,
+  // dimmed, and move on without replaying the build.
   const loading = ref(true);
-  const live = ref<LineSeries[]>(THROUGHPUT.slice(0, 2));
+  const live = ref<LineSeries[]>(
+    THROUGHPUT.slice(0, 2).map((series) => ({ ...series, data: [] })),
+  );
   // The times move on with the readings: each new one an hour later.
   const hours = ref([...HOURS]);
   let hour = 1;
-  const timer = setTimeout(() => (loading.value = false), 2000);
+  let timer = setTimeout(() => {
+    live.value = THROUGHPUT.slice(0, 2);
+    loading.value = false;
+  }, 2000);
 
   onBeforeUnmount(() => clearTimeout(timer));
 
   function next(): void {
-    hours.value = [
-      ...hours.value.slice(1),
-      `${String(hour++ % 24).padStart(2, '0')}:00`,
-    ];
-    live.value = live.value.map((series) => {
-      const last = series.data[series.data.length - 1] ?? 0;
+    loading.value = true;
+    timer = setTimeout(() => {
+      hours.value = [
+        ...hours.value.slice(1),
+        `${String(hour++ % 24).padStart(2, '0')}:00`,
+      ];
+      live.value = live.value.map((series) => {
+        const last = series.data[series.data.length - 1] ?? 0;
 
-      return {
-        ...series,
-        data: [
-          ...series.data.slice(1),
-          Math.max(0, last + Math.round((Math.random() - 0.5) * 120)),
-        ],
-      };
-    });
+        return {
+          ...series,
+          data: [
+            ...series.data.slice(1),
+            Math.max(0, last + Math.round((Math.random() - 0.5) * 120)),
+          ],
+        };
+      });
+      loading.value = false;
+    }, 1000);
   }
 </script>
 

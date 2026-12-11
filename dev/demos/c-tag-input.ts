@@ -8,7 +8,7 @@ const BOX = 'display: block; width: 320px';
 export const cTagInputDemo: ComponentDemo = {
   name: 'CTagInput',
   summary:
-    'Free text in, each entry a tag; no list to pick from. Use it when the values are not a known set: bucket labels, an allow-list of addresses. When they are, use `CSelect` with `multiple`. `v-model` is the list of tags. Only [[enter]] adds what is typed: not a comma, not [[tab]], not a paste; a click elsewhere keeps a half-typed tag. [[left]] walks into the tags, [[backspace]] or [[delete]] takes the one under the cursor.',
+    'Free text in, each entry a tag; no list to pick from. Use it when the values are not a known set: bucket labels, an allow-list of addresses. When they are, use `CSelect` with `multiple`. `v-model` is the list of tags. Only [[enter]] adds what is typed: not a comma, not [[tab]], not a paste; a click elsewhere keeps a half-typed tag. [[left]] walks into the tags, naming each to a screen reader, and [[backspace]] or [[delete]] takes the one under the cursor.',
   component: CTagInput,
   playgroundStyle: 'width: 320px',
   playgroundProps: {

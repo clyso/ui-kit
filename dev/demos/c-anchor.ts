@@ -11,7 +11,7 @@ import type { ComponentDemo } from '../types';
 export const cAnchorDemo: ComponentDemo = {
   name: 'CAnchor',
   summary:
-    'Where you are on a long page: its sections in a list beside it, the one in view lit on a rail. A click scrolls there. `items` with an `id` and a `title`, `children` one level deeper, `offset` for a sticky header, `container` for a box that scrolls on its own.',
+    'Where you are on a long page: its sections in a list beside it, the one in view lit on a rail. A click scrolls there. On a page it stands in a narrow column at the right that sticks as the page scrolls, as on this one, and is left out on a phone (`useViewport().isMobile`). `items` with an `id` and a `title`, `children` one level deeper, `offset` for a sticky header, `container` for a box that scrolls on its own.',
   component: CAnchor,
   scene: AnchorScene,
   playgroundProps: {

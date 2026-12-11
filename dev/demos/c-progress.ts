@@ -5,12 +5,16 @@ import ProgressJobs from './live/ProgressJobs.vue';
 import progressJobsSource from './live/ProgressJobs.vue?raw';
 import ProgressEdge from './live/ProgressEdge.vue';
 import progressEdgeSource from './live/ProgressEdge.vue?raw';
+import ProgressCapacity from './live/ProgressCapacity.vue';
+import progressCapacitySource from './live/ProgressCapacity.vue?raw';
+import ProgressSteps from './live/ProgressSteps.vue';
+import progressStepsSource from './live/ProgressSteps.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cProgressDemo: ComponentDemo = {
   name: 'CProgress',
   summary:
-    'How far a job has got: a migration, a copy, a burn-in. `percentage` fills the bar and shows over it on the right; left out, the total is not known yet. `label` names the job, `#info` puts real numbers in place of the percentage. `processing` while it runs, `color` once it ends, `size` `xs`, `md` or `lg`.',
+    'How far a job has got (a migration, a copy, a burn-in), or how much of a quota or a disk is used. `percentage` fills the bar and shows over it on the right; left out, the total is not known yet. `label` names the job or gives the reading, `#info` puts real numbers in place of the percentage. `processing` while a job runs, `color` once it ends, or for a reading from the app’s own thresholds; `steps` cuts the bar into one segment a step; `size` `xs`, `md` or `lg`.',
   component: CProgress,
   playgroundProps: {
     percentage: 48,
@@ -76,6 +80,13 @@ export const cProgressDemo: ComponentDemo = {
       live: { component: ProgressDynamic, source: progressDynamicSource },
     },
     {
+      title: 'In steps',
+      description:
+        '`steps` cuts the bar into one segment a step, for a flow of a known number of stages: adding a cluster, an upgrade. `percentage` fills the nearest whole number of segments, so step 3 of 5 is `60`. A screen reader hears the step, “Step 3 of 5”, not the percentage; `step-label` says it in other words. `#info` writes the step over the bar; `color` colours the filled segments when the flow ends.',
+      items: [],
+      live: { component: ProgressSteps, source: progressStepsSource },
+    },
+    {
       title: 'Total not known',
       description:
         'Leave out `percentage` only while the total is not known: a sliver runs from end to end, and no number shows. Set it as soon as the total is known.',
@@ -95,9 +106,16 @@ export const cProgressDemo: ComponentDemo = {
       live: { component: ProgressJobs, source: progressJobsSource },
     },
     {
+      title: 'Capacity in a table',
+      description:
+        'A reading, not a job: how much of each bucket’s quota is used. The bar has no thresholds: the app sets `color` from its own, here `warning` from 80% and `error` when full, and leaves it `neutral` below. `label` gives the numbers and names the bar; the default `md` fits a row. A screen reader hears the label, the percentage and the colour’s word, a job’s “Warning” and “Failed” unless `color-labels` gives a quota’s: “Nearly full”, “Full”. Never `processing`: nothing is running.',
+      items: [],
+      live: { component: ProgressCapacity, source: progressCapacitySource },
+    },
+    {
       title: 'Sizes',
       description:
-        '`size`: `xs` (2 px) on the edge of a row, a card or a toast; `md` (the default) in a list of jobs; `lg` (8 px) for a page’s main operation.',
+        '`size`: `xs` (2 px) on the edge of a row, a card or a toast; `md` (the default) in a list of jobs or a table cell; `lg` (8 px) for a page’s main operation.',
       items: [
         {
           props: {

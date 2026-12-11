@@ -11,7 +11,7 @@ import type { ComponentDemo } from '../types';
 export const cDrawerDemo: ComponentDemo = {
   name: 'CDrawer',
   summary:
-    'A panel from the right, over the whole window, to look at one thing without leaving the list: a row of a table, a cluster. Open it with `v-model:show`; `title`, `eyebrow` and `description` fill its head, the content goes in the body and the actions in `#footer`.',
+    'A panel from the right, over the whole window, to look at one thing without leaving the list (a row of a table, a cluster) or to fill in a short form there (a new bucket); a longer form is a page. Open it with `v-model:show`; `title`, `eyebrow` and `description` fill its head, the content goes in the body and the actions in `#footer`.',
   component: CDrawer,
   scene: DrawerScene,
   slotCode: `<CDescriptionList title="Overview">…</CDescriptionList>
@@ -41,7 +41,7 @@ export const cDrawerDemo: ComponentDemo = {
     {
       title: 'A short form, no close button',
       description:
-        '`:closable="false"` drops the × for a drawer that ends with its own buttons: Create or Cancel. [[esc]] and a click outside still close it; add `persistent` to keep those from closing it too.',
+        'A few fields to create something, without leaving the list. The form is in the body and its buttons in `#footer`, outside the form: give `CForm` an `id`, and the main `CButton` `type="submit"` and `form` with that id. A click on it and [[enter]] in a field check the form and send `submit`. `CCopyAs` in the footer is as wide as the buttons. `:closable="false"` drops the × for a drawer that ends with its own buttons: Create or Cancel. [[esc]] and a click outside still close it; `persistent` while it saves keeps those from closing it too.',
       items: [],
       live: { component: DrawerForm, source: drawerFormSource },
     },

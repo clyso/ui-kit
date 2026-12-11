@@ -7,7 +7,6 @@
     title="Good afternoon, Anna"
     eyebrow="Tuesday, 24 November"
     color="blue"
-    :level="1"
   >
     <CText
       size="lg"

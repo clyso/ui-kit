@@ -25,7 +25,7 @@ export const cFooterDemo: ComponentDemo = {
     {
       title: 'Centred',
       description:
-        '`centered`: the stacked layout on a wide screen too, for a page with no menu such as sign-in.',
+        '`centered`: the stacked layout on a wide screen too, for a page with no menu, such as a first run or an error page.',
       height: 520,
       query: 'short=1&sidebar=off&bar=minimal&breakpoint=600',
     },

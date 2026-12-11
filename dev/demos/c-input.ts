@@ -7,7 +7,7 @@ const BOX = 'display: block; width: 280px';
 export const cInputDemo: ComponentDemo = {
   name: 'CInput',
   summary:
-    'One line of text: the value, the placeholder, an `icon` or short text at either end, a clear or reveal button. The label above and the hint or error below come from the `CField` around it. Search and password are `type`s of this input; a number takes `CInputNumber`.',
+    'One line of text: the value, the placeholder, an `icon` or short text at either end, a clear or reveal button. The label above and the hint or error below come from the `CField` around it. Search and password are `type`s of this input; a number takes `CInputNumber`. An attribute it has no prop for (`autocomplete`, `name`, `maxlength`) goes to the native `<input>`; a `class` and a `style` go to the box.',
   component: CInput,
   playgroundStyle: 'width: 320px',
   playgroundProps: {
@@ -58,7 +58,7 @@ export const cInputDemo: ComponentDemo = {
     {
       title: 'At either end',
       description:
-        'An `icon` at the start; short text in the `prefix` or `suffix` slot, which is not clickable. `clearable` adds a button that empties the field while it has a value.',
+        'An `icon` at the start; short text in the `prefix` or `suffix` slot, which is not clickable. `clearable` adds a button that empties the field while it has a value; its place is kept while the field is empty, so the field does not widen as you type.',
       items: [
         {
           props: {

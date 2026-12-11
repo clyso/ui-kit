@@ -27,7 +27,7 @@
     <CText
       tag="p"
       mono
-      >v-model:selected = {{ selected }}</CText
+      >v-model:checked-row-keys = {{ selected }}</CText
     >
   </div>
 </template>

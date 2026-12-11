@@ -7,9 +7,10 @@
   const saved = ref<number[]>([]);
 
   // `update:modelValue` comes on every move of a drag; `change` once, when
-  // the thumb is let go or a key moved it: the one to save.
-  function save(value: number | [number, number]): void {
-    saved.value = [value as number, ...saved.value].slice(0, 3);
+  // the thumb is let go or a key moved it: the one to save. A number, as
+  // `v-model` is.
+  function save(value: number): void {
+    saved.value = [value, ...saved.value].slice(0, 3);
   }
 </script>
 

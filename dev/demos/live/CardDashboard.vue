@@ -11,7 +11,14 @@
 
   const loading = ref(false);
 
+  // The card shows the wait; the button stays as it is.
   function refresh(): void {
+    // Not disabled while it runs: a disabled button drops the keyboard's
+    // focus to the page. A press meanwhile does nothing.
+    if (loading.value) {
+      return;
+    }
+
     loading.value = true;
     window.setTimeout(() => (loading.value = false), 1200);
   }
@@ -57,7 +64,6 @@
           size="xs"
           icon="refresh"
           label="Refresh the pools"
-          :loading="loading"
           @click="refresh"
         />
       </template>
@@ -83,6 +89,13 @@
         >
       </template>
     </CCard>
+
+    <!-- Its content has not come yet: skeleton lines in its place. -->
+    <CCard
+      title="Health checks"
+      meta="last 24 h"
+      loading
+    />
   </div>
 </template>
 

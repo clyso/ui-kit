@@ -18,7 +18,7 @@ export const cGaugeDemo: ComponentDemo = {
     {
       title: 'States, and exact values',
       description:
-        'Memory is over the threshold. `:value="null"` is no reading: "no data", never 0%. `details` lists exact values in a tooltip that opens on hover or focus. `loading` while the reading is on its way.',
+        'Memory is over the threshold. `:value="null"` is no reading: "no data", never 0%. `details` lists exact values in a tooltip that opens on hover or focus. `loading` while the first reading is on its way: the ring says so. Press Reload to refresh: the ring stays, dimmed, a spinner takes the number’s place, and the gauge keeps its size.',
       items: [],
       live: { component: GaugeStates, source: gaugeStatesSource },
     },

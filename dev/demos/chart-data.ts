@@ -6,6 +6,11 @@ export const HOURS = Array.from(
   (_, hour) => `${String(hour).padStart(2, '0')}:00`,
 );
 
+/** The same readings as times: 9 December 2026, 00:00 to 24:00, local. */
+export const HOUR_TIMES = HOURS.map((_, hour) =>
+  new Date(2026, 11, 9, hour).getTime(),
+);
+
 // Throughput of three clusters over a working day: quiet at night, a peak
 // after lunch when the nightly exports from Stockholm land.
 function day(base: number, peak: number, wobble: number): number[] {
@@ -21,6 +26,29 @@ export const THROUGHPUT: LineSeries[] = [
   { name: 'Frankfurt', data: day(160, 680, 24) },
   { name: 'Stockholm', data: day(100, 450, 18) },
   { name: 'Vienna', data: day(40, 340, 12) },
+];
+
+/** IOPS of five pools over the same day: the NVMe pool takes the most. */
+export const POOL_IOPS: LineSeries[] = [
+  { name: 'nvme-stockholm', data: day(4100, 14800, 700) },
+  { name: 'ssd-frankfurt', data: day(2400, 9800, 500) },
+  { name: 'hdd-frankfurt', data: day(1200, 5200, 300) },
+  { name: 'scratch', data: day(600, 3100, 250) },
+  { name: 'archive', data: day(150, 600, 60) },
+];
+
+/** p99 latency of the gateways over the same day, in ms: a slow afternoon in Frankfurt. */
+export const GATEWAY_LATENCY: LineSeries[] = [
+  {
+    name: 'rgw.frankfurt',
+    data: HOURS.map(
+      (_, hour) => 18 + ((hour * 7) % 11) + (hour > 13 && hour < 17 ? 40 : 0),
+    ),
+  },
+  {
+    name: 'rgw.stockholm',
+    data: HOURS.map((_, hour) => 22 + ((hour * 5) % 9)),
+  },
 ];
 
 /** Vienna's exporter was down 09:00–11:00: no readings, not zeros. */
@@ -40,6 +68,15 @@ export const BUCKET_SIZES: BarItem[] = [
   { label: 'logs-vienna', value: 128, href: 'CBarChart' },
   { label: 'exports-jonas-weber', value: 64, href: 'CBarChart' },
   { label: 'thumbs', value: 22, href: 'CBarChart' },
+];
+
+/** Read and written per bucket over the last 24 h, in GiB. */
+export const BUCKET_TRAFFIC: BarItem[] = [
+  { label: 'photos-frankfurt', value: [1840, 312], href: 'CBarChart' },
+  { label: 'backups-stockholm', value: [96, 1420], href: 'CBarChart' },
+  { label: 'video-raw-anna-berg', value: [722, 655], href: 'CBarChart' },
+  { label: 'logs-vienna', value: [208, 940], href: 'CBarChart' },
+  { label: 'exports-jonas-weber', value: [530, 41], href: 'CBarChart' },
 ];
 
 export const POOLS: StackItem[] = [

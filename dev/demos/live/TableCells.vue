@@ -52,12 +52,12 @@
       <span class="table-cells__city">{{ row.city }}</span>
     </template>
 
-    <template #head-cluster> Cluster · city </template>
+    <!-- Beside the label: the heading reads "Cluster · city". -->
+    <template #head-cluster>· city</template>
 
-    <!-- A help tip in a sortable heading: pressed on its own, and the sort
-         button is still named Objects. -->
+    <!-- A help tip beside a sortable heading's label: pressed on its own,
+         and the sort button is still named Objects. -->
     <template #head-objects>
-      Objects
       <CHelpTip content="Counted once a day, at 02:00 UTC." />
     </template>
   </CDataTable>
