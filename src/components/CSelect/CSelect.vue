@@ -1,30 +1,30 @@
 <script setup lang="ts" generic="T extends SelectValue | SelectValue[] | null">
   import {
     computed,
-    nextTick,
     ref,
+    shallowRef,
     useId,
+    useModel,
     warn,
     watch,
     type StyleValue,
   } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { joinIds, useFieldControl } from '../../composables/useField';
   import { controlAttrs } from '../../helpers/attrs';
-  import { useFloatingPosition } from '../../composables/useFloatingPosition';
   import { useOverlayTarget } from '../../composables/useOverlayLayer';
   import type {
     SelectEntry,
-    SelectGroup,
     SelectOption,
     SelectValue,
   } from '../../types/select';
-  import CResult from '../CResult/CResult.vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import { filterEntries, optionIdOf, optionsOf } from './entries';
   import FieldToken from './FieldToken.vue';
   import { useRemovedStatus } from './removedStatus';
-  import MatchText from './MatchText.vue';
+  import SelectList from './SelectList.vue';
+  import { useTokenCursor } from './tokenCursor';
   import CSpinner from '../CSpinner/CSpinner.vue';
-  import CText from '../CText/CText.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
   import { useFormState } from '../../composables/useFormState';
 
@@ -32,96 +32,125 @@
   // places and a test clicks; the list is teleported to the body.
   defineOptions({ inheritAttrs: false });
 
+  // Native attributes (`HTMLAttributes`) go to its control, an `<input>` where
+  // it takes typing (`filterable`, `remote`, `multiple`, `allowCreate`), else a
+  // `<button>`; `class` and `style` go to the box around it.
   const props = withDefaults(
-    defineProps<{
-      /** The values to pick from: options, and groups of them under a heading. */
-      options: SelectEntry[];
+    defineProps<
+      /* @vue-ignore */ Omit<HTMLAttributes, 'placeholder'> & {
+        /** The values to pick from: options, and groups of them under a heading. */
+        options: SelectEntry[];
 
-      /** Shown while nothing is picked: what picking means, such as "All clusters". */
-      placeholder?: string;
+        /** Shown while nothing is picked: what picking means, such as "All clusters". */
+        placeholder?: string;
 
-      /**
-       * Typing in the field narrows the list to the options whose label or
-       * description holds the text. For a list longer than a screen.
-       */
-      filterable?: boolean;
+        /**
+         * Typing in the field narrows the list to the options whose label or
+         * description holds the text. For a list longer than a screen.
+         */
+        filterable?: boolean;
 
-      /**
-       * A value not in the list can be typed and picked: the typed text heads
-       * the list as a row of its own. For a name the options may not know yet,
-       * such as an alert rule that has not fired.
-       */
-      allowCreate?: boolean;
+        /**
+         * The options come from a server, found for what is typed: the field
+         * takes typing and emits `search` with the text, and the app passes
+         * the options that fit as `options`, with `loading` while it waits.
+         * The select does not narrow them itself, and a picked value keeps
+         * its label when the next answer no longer holds it.
+         */
+        remote?: boolean;
 
-      /**
-       * Several values: `v-model` is an array, the picked ones are tokens in
-       * the field, and the list stays open while you pick. The field takes
-       * typing to narrow the list, as `filterable` does.
-       */
-      multiple?: boolean;
+        /**
+         * A value not in the list can be typed and picked: the typed text heads
+         * the list as a row of its own. For a name the options may not know yet,
+         * such as an alert rule that has not fired.
+         */
+        allowCreate?: boolean;
 
-      /**
-       * With `multiple`, the most tokens shown; the rest is a count whose
-       * tooltip names them, and the field keeps to one line. For a filter in
-       * a toolbar.
-       */
-      maxTagCount?: number;
+        /**
+         * Several values: `v-model` is an array, the picked ones are tokens in
+         * the field, and the list stays open while you pick. The field takes
+         * typing to narrow the list, as `filterable` does.
+         */
+        multiple?: boolean;
 
-      /**
-       * A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's
-       * place while the pointer is over the field or the focus is in it, and
-       * stays on a touch screen.
-       */
-      clearable?: boolean;
+        /**
+         * With `multiple`, the most tokens shown; the rest is a count whose
+         * tooltip names them, and the field keeps to one line. For a filter in
+         * a toolbar.
+         */
+        maxTagCount?: number;
 
-      /** The options are on their way: a spinner in the field, a note in the list. */
-      loading?: boolean;
+        /**
+         * A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's
+         * place while the pointer is over the field or the focus is in it, and
+         * stays on a touch screen.
+         */
+        clearable?: boolean;
 
-      /**
-       * `md` follows the density. `sm` (30) for a filter in a toolbar,
-       * `lg` (44) for a prominent single field, `touch` (44) where a finger
-       * is the input.
-       */
-      size?: 'sm' | 'md' | 'lg' | 'touch';
+        /** The options are on their way: a spinner in the field, a note in the list. */
+        loading?: boolean;
 
-      /** Cannot be opened or changed; the value stays readable. */
-      disabled?: boolean;
+        /**
+         * Draws only the rows in sight of the open list, for thousands of
+         * options; a group's heading is a row too. Each option is taken to
+         * be as tall as the first ones drawn, which follows the density, so
+         * keep an option to one line, the `option` slot's too. The keys,
+         * typing, the filter and `multiple` work over every option, drawn or
+         * not, and a screen reader hears which one of how many is lit.
+         */
+        virtualScroll?: boolean;
 
-      /**
-       * Shown and focusable, but cannot be opened or changed: a value the
-       * user may read and copy but not edit.
-       */
-      readonly?: boolean;
+        /**
+         * `md` follows the density. `sm` (30) for a filter in a toolbar,
+         * `lg` (44) for a prominent single field, `touch` (44) where a finger
+         * is the input.
+         */
+        size?: 'sm' | 'md' | 'lg' | 'touch';
 
-      /**
-       * A red frame and `aria-invalid`, for a select outside a `CField`.
-       * Inside one, the field's `error` does this.
-       */
-      invalid?: boolean;
+        /** Cannot be opened or changed; the value stays readable. */
+        disabled?: boolean;
 
-      /**
-       * Accessible name for a select with no visible label: a filter in a
-       * toolbar. Inside a `CField`, its label names the select.
-       */
-      ariaLabel?: string;
+        /**
+         * Shown and focusable, but cannot be opened or changed: a value the
+         * user may read and copy but not edit.
+         */
+        readonly?: boolean;
 
-      /** Accessible name of the clear button. */
-      clearLabel?: string;
+        /**
+         * A red frame and `aria-invalid`, for a select outside a `CField`.
+         * Inside one, the field's `error` does this.
+         */
+        invalid?: boolean;
 
-      /** Accessible name of a token's remove button, before the token's label. */
-      removeLabel?: string;
+        /**
+         * Accessible name for a select with no visible label: a filter in a
+         * toolbar. Inside a `CField`, its label names the select.
+         */
+        ariaLabel?: string;
 
-      /** What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". */
-      removedLabel?: string;
-    }>(),
+        /** Accessible name of the clear button. */
+        clearLabel?: string;
+
+        /** Accessible name of a token's remove button, before the token's label. */
+        removeLabel?: string;
+
+        /** What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". */
+        removedLabel?: string;
+
+        /** The picked value or `null`; with `multiple`, an array of them. */
+        modelValue?: T;
+      }
+    >(),
     {
       placeholder: undefined,
       filterable: false,
+      remote: false,
       allowCreate: false,
       multiple: false,
       maxTagCount: undefined,
       clearable: false,
       loading: false,
+      virtualScroll: false,
       size: 'md',
       disabled: false,
       readonly: false,
@@ -142,18 +171,36 @@
   // neither opens nor clears.
   const isLocked = computed(() => isDisabled.value || isReadonly.value);
 
-  /** The picked value or `null`; with `multiple`, an array of them. */
-  const model = defineModel<T>();
-
   const emit = defineEmits<{
+    /**
+     * `v-model`: the new value. Clearing sets `null` (`[]` with
+     * `multiple`), never `undefined`.
+     */
+    'update:modelValue': [value: T];
     /** The clear button emptied the select. */
     clear: [];
+    /**
+     * The typed text changed: what to search for with `remote`. It is `''`
+     * again when a pick or the list closing empties the field.
+     */
+    search: [text: string];
   }>();
+
+  // `v-model`, as `defineModel()` makes it, kept locally while unbound. The
+  // prop and the event are declared by hand so that the event is typed `T`:
+  // `defineModel()` types a model with no default `T | undefined`. The prop
+  // is read as `T`, as `withDefaults` types a prop typed by a parameter as
+  // a possible boolean.
+  const model = useModel(props as { modelValue?: T }, 'modelValue');
 
   defineSlots<{
     /** Content of a row in place of its label and description: a status dot, an icon. */
     option?: (props: { option: SelectOption; selected: boolean }) => unknown;
-    /** The list has nothing to show; `search` is the typed text. */
+    /**
+     * The list has nothing to show; `search` is the typed text. It stands
+     * outside the list's options, in a polite status a screen reader reads
+     * as the typing changes it.
+     */
     empty?: (props: { search: string }) => unknown;
     /** Beside the spinner while `loading`. */
     loading?: () => unknown;
@@ -170,36 +217,22 @@
     fieldLabelled,
   } = useFieldControl();
 
-  // Seven rows and a half: the cut row says the list goes on.
-  const LIST_MAX_HEIGHT = 264;
-
   const overlayTarget = useOverlayTarget();
   const listId = useId();
 
   const box = ref<HTMLElement | null>(null);
   const control = ref<HTMLElement | null>(null);
-  const list = ref<HTMLElement | null>(null);
 
   const isOpen = ref(false);
   const query = ref('');
   // By value: a refetch that brings new objects keeps the row lit.
   const activeValue = ref<SelectValue | null>(null);
-  // With `multiple`, the token ← and → walk to, to remove one from the middle.
-  const tokenCursor = ref<number | null>(null);
 
   const isInvalid = computed(() => props.invalid || fieldInvalid.value);
 
   // ── Options ──
 
-  function isGroup(entry: SelectEntry): entry is SelectGroup {
-    return entry.type === 'group';
-  }
-
-  const allOptions = computed(() =>
-    props.options.flatMap((entry) =>
-      isGroup(entry) ? entry.children : [entry],
-    ),
-  );
+  const allOptions = computed(() => optionsOf(props.options));
 
   const values = computed<SelectValue[]>(() => {
     const value = model.value as SelectValue | SelectValue[] | null | undefined;
@@ -215,10 +248,46 @@
     return values.value.includes(option.value);
   }
 
-  /** A picked value's option; a value the list does not hold reads as itself. */
+  // The picked values' options, kept when the options change (a server's
+  // answer to the next search), so a pick keeps its label. Taken at the pick,
+  // before the field empties and a new search replaces the options.
+  const pickedOptions = shallowRef(new Map<SelectValue, SelectOption>());
+
+  watch(
+    [allOptions, values],
+    ([options, picked]) => {
+      const kept = new Map<SelectValue, SelectOption>();
+
+      for (const value of picked) {
+        const option =
+          options.find((item) => item.value === value) ??
+          pickedOptions.value.get(value);
+
+        if (option) {
+          kept.set(value, option);
+        }
+      }
+
+      pickedOptions.value = kept;
+    },
+    { immediate: true },
+  );
+
+  function keepPicked(option: SelectOption): void {
+    pickedOptions.value = new Map(pickedOptions.value).set(
+      option.value,
+      option,
+    );
+  }
+
+  /**
+   * A picked value's option: from the list, else as it was picked; a value
+   * neither holds reads as itself.
+   */
   function optionOf(value: SelectValue): SelectOption {
     return (
-      allOptions.value.find((option) => option.value === value) ?? {
+      allOptions.value.find((option) => option.value === value) ??
+      pickedOptions.value.get(value) ?? {
         value,
         label: String(value),
       }
@@ -239,6 +308,13 @@
     props.maxTagCount === undefined
       ? tokens.value
       : tokens.value.slice(0, Math.max(0, props.maxTagCount)),
+  );
+
+  const { said, announce } = useRemovedStatus();
+  // With `multiple`, the token ← and → walk to, to remove one from the middle.
+  const { cursor: tokenCursor, moveTo: moveTokenCursor } = useTokenCursor(
+    () => shownTokens.value.map((token) => token.label),
+    announce,
   );
 
   const hiddenCount = computed(
@@ -281,28 +357,15 @@
     model.value = value as T;
   }
 
-  function matches(option: SelectOption): boolean {
-    const text = query.value.trim().toLowerCase();
-
-    return (
-      text === '' ||
-      option.label.toLowerCase().includes(text) ||
-      (option.description?.toLowerCase().includes(text) ?? false)
-    );
-  }
-
-  /** What the list shows: the filter applied, empty groups dropped. */
+  /**
+   * What the list shows: the filter applied, empty groups dropped; with
+   * `remote`, the options as the server found them.
+   */
   const shown = computed<SelectEntry[]>(() =>
-    props.options.flatMap((entry): SelectEntry[] => {
-      if (!isGroup(entry)) {
-        return matches(entry) ? [entry] : [];
-      }
-
-      const children = entry.children.filter(matches);
-
-      return children.length > 0 ? [{ ...entry, children }] : [];
-    }),
+    props.remote ? props.options : filterEntries(props.options, query.value),
   );
+
+  watch(query, (text) => emit('search', text));
 
   /** With `allowCreate`, the typed text as a row, unless an option already is it. */
   const created = computed<SelectOption | null>(() => {
@@ -322,9 +385,7 @@
       ? []
       : [
           ...(created.value ? [created.value] : []),
-          ...shown.value
-            .flatMap((entry) => (isGroup(entry) ? entry.children : [entry]))
-            .filter((option) => !option.disabled),
+          ...optionsOf(shown.value).filter((option) => !option.disabled),
         ],
   );
 
@@ -351,14 +412,15 @@
   function optionId(option: SelectOption): string {
     return option === created.value
       ? `${listId}-new`
-      : `${listId}-${typeof option.value}-${encodeURIComponent(option.value)}`;
+      : optionIdOf(listId, option);
   }
 
   // ── What the field shows ──
 
   /** The field is a text input: the filter, after the tokens with `multiple`. */
   const typesText = computed(
-    () => props.filterable || props.multiple || props.allowCreate,
+    () =>
+      props.filterable || props.remote || props.multiple || props.allowCreate,
   );
 
   const typesInField = computed(() => typesText.value && isOpen.value);
@@ -391,27 +453,6 @@
     () => props.clearable && !isLocked.value && values.value.length > 0,
   );
 
-  // ── The list's place ──
-
-  useFloatingPosition(box, list, isOpen, {
-    placement: () => 'bottom-start',
-    minAnchorWidth: () => true,
-    maxHeight: () => LIST_MAX_HEIGHT,
-    hideDetached: true,
-  });
-
-  function revealActive(): void {
-    if (!active.value) {
-      return;
-    }
-
-    document
-      .getElementById(optionId(active.value))
-      ?.scrollIntoView({ block: 'nearest' });
-  }
-
-  watch(active, () => void nextTick(revealActive));
-
   // ── Opening and closing ──
 
   function open(start: 'selected' | 'first' | 'last' = 'selected'): void {
@@ -430,11 +471,6 @@
         : start === 'first'
           ? (options[0] ?? null)
           : (options.find(isSelected) ?? options[0] ?? null);
-
-    void nextTick(() => {
-      list.value?.setAttribute('data-placed', '');
-      revealActive();
-    });
   }
 
   function close(): void {
@@ -449,6 +485,8 @@
     if (option.disabled) {
       return;
     }
+
+    keepPicked(option);
 
     if (props.multiple) {
       setModel(
@@ -465,8 +503,6 @@
 
     control.value?.focus();
   }
-
-  const { said, announce } = useRemovedStatus();
 
   function remove(value: SelectValue): void {
     setModel(values.value.filter((item) => item !== value));
@@ -535,11 +571,11 @@
 
       switch (event.key) {
         case 'ArrowLeft':
-          tokenCursor.value = Math.max(0, cursor - 1);
+          moveTokenCursor(Math.max(0, cursor - 1));
           break;
 
         case 'ArrowRight':
-          tokenCursor.value = cursor + 1 < shownCount ? cursor + 1 : null;
+          moveTokenCursor(cursor + 1 < shownCount ? cursor + 1 : null);
           break;
 
         case 'Backspace':
@@ -595,7 +631,7 @@
 
     if (event.key === 'ArrowLeft' && shownCount > 0) {
       event.preventDefault();
-      tokenCursor.value = shownCount - 1;
+      moveTokenCursor(shownCount - 1);
 
       return true;
     }
@@ -934,8 +970,8 @@
       :aria-readonly="isReadonly || undefined"
       :aria-describedby="joinIds(fieldDescribedBy, $attrs['aria-describedby'])"
       :aria-labelledby="
-        (fieldId ? fieldLabelId : undefined) ??
-        ($attrs['aria-labelledby'] as string | undefined)
+        ($attrs['aria-labelledby'] as string | undefined) ??
+        (fieldId ? fieldLabelId : undefined)
       "
       :aria-label="fieldLabelled ? undefined : ariaLabel"
       @keydown="onKeydown"
@@ -987,171 +1023,49 @@
     :to="overlayTarget"
     defer
   >
-    <div
+    <SelectList
       v-if="isOpen"
       :id="listId"
-      ref="list"
-      class="c-select__list"
-      role="listbox"
-      :aria-busy="loading || undefined"
-      :aria-multiselectable="multiple || undefined"
-      :aria-labelledby="fieldId ? fieldLabelId : undefined"
-      :aria-label="fieldLabelled ? undefined : ariaLabel"
-      @pointerdown.prevent
+      :anchor="box"
+      :entries="shown"
+      :created="created"
+      :active="active"
+      :option-id="optionId"
+      :is-selected="isSelected"
+      :search="query"
+      :loading="loading"
+      :multiselectable="multiple"
+      :labelledby="fieldId ? fieldLabelId : undefined"
+      :label="fieldLabelled ? undefined : ariaLabel"
+      :virtual="virtualScroll"
+      @hover="active = $event"
+      @pick="pick"
     >
-      <div
-        v-if="loading"
-        class="c-select__note"
+      <template
+        v-if="$slots.option"
+        #option="scope"
       >
-        <CSpinner size="sm" />
-        <slot name="loading">Loading…</slot>
-      </div>
-
-      <div
-        v-else-if="shown.length === 0 && !created"
-        class="c-select__note c-select__note--empty"
+        <slot
+          name="option"
+          v-bind="scope"
+        ></slot>
+      </template>
+      <template
+        v-if="$slots.empty"
+        #empty="scope"
       >
         <slot
           name="empty"
-          :search="query.trim()"
-        >
-          <CResult
-            size="xs"
-            icon="search"
-            :title="
-              query.trim() ? `Nothing matches “${query.trim()}”` : 'No options'
-            "
-          />
-        </slot>
-      </div>
-
-      <div
-        v-if="!loading && created"
-        :id="optionId(created)"
-        class="c-select__option"
-        :class="{
-          'c-select__option--active': created === active,
-          'c-select__option--selected': isSelected(created),
-        }"
-        role="option"
-        :aria-selected="isSelected(created)"
-        @pointermove="active = created"
-        @click="pick(created)"
-      >
-        <CIcon
-          class="c-select__plus"
-          name="plus"
-        />
-        <span class="c-select__label">{{ created.label }}</span>
-      </div>
-
-      <template
-        v-for="entry in loading ? [] : shown"
-        :key="isGroup(entry) ? `group-${entry.key}` : entry.value"
-      >
-        <div
-          v-if="isGroup(entry)"
-          class="c-select__section"
-          role="group"
-          :aria-labelledby="`${listId}-group-${entry.key}`"
-        >
-          <CText
-            :id="`${listId}-group-${entry.key}`"
-            class="c-select__group"
-            role="presentation"
-            tag="div"
-            eyebrow
-          >
-            {{ entry.label }}
-          </CText>
-
-          <div
-            v-for="option in entry.children"
-            :id="optionId(option)"
-            :key="option.value"
-            class="c-select__option"
-            :class="{
-              'c-select__option--active': option === active,
-              'c-select__option--selected': isSelected(option),
-              'c-select__option--disabled': option.disabled,
-            }"
-            role="option"
-            :aria-selected="isSelected(option)"
-            :aria-disabled="option.disabled || undefined"
-            @pointermove="option.disabled || (active = option)"
-            @click="pick(option)"
-          >
-            <slot
-              name="option"
-              :option="option"
-              :selected="isSelected(option)"
-            >
-              <CIcon
-                v-if="option.icon"
-                class="c-select__icon"
-                :name="option.icon"
-              />
-              <span class="c-select__label"
-                ><MatchText
-                  :text="option.label"
-                  :search="query"
-              /></span>
-              <span
-                v-if="option.description"
-                class="c-select__desc"
-                >{{ option.description }}</span
-              >
-            </slot>
-            <CIcon
-              class="c-select__tick"
-              name="check"
-            />
-          </div>
-        </div>
-
-        <div
-          v-else
-          :id="optionId(entry)"
-          class="c-select__option"
-          :class="{
-            'c-select__option--active': entry === active,
-            'c-select__option--selected': isSelected(entry),
-            'c-select__option--disabled': entry.disabled,
-          }"
-          role="option"
-          :aria-selected="isSelected(entry)"
-          :aria-disabled="entry.disabled || undefined"
-          @pointermove="entry.disabled || (active = entry)"
-          @click="pick(entry)"
-        >
-          <slot
-            name="option"
-            :option="entry"
-            :selected="isSelected(entry)"
-          >
-            <CIcon
-              v-if="entry.icon"
-              class="c-select__icon"
-              :name="entry.icon"
-            />
-            <span class="c-select__label"
-              ><MatchText
-                :text="entry.label"
-                :search="query"
-            /></span>
-            <span
-              v-if="entry.description"
-              class="c-select__desc"
-              >{{ entry.description }}</span
-            >
-          </slot>
-          <CIcon
-            class="c-select__tick"
-            name="check"
-          />
-        </div>
+          v-bind="scope"
+        ></slot>
       </template>
-    </div>
+      <template
+        v-if="$slots.loading"
+        #loading
+      >
+        <slot name="loading"></slot>
+      </template>
+    </SelectList>
   </Teleport>
 </template>
 
@@ -1404,154 +1318,9 @@
     font-size: var(--inp-affix-icon);
   }
 
-  /* The list: the dropdown's frame, teleported to the body. */
-  .c-select__list {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: var(--dropdown-z);
-    box-sizing: border-box;
-    max-width: calc(100vw - 16px);
-    padding: var(--dropdown-pad);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    font-family: var(--font-sans);
-    font-size: var(--d-text-base);
-    line-height: 1.35;
-    background: var(--dropdown-bg);
-    border: var(--dropdown-border);
-    border-radius: var(--dropdown-radius);
-    box-shadow: var(--dropdown-shadow);
-  }
-
-  /* Until the first position is computed it would flash at the corner.
-     Transparent, not hidden: the focus goes in at that moment, and
-     focus() skips a hidden element (under reduced motion every change of
-     visibility becomes a 0.01 ms transition). */
-  .c-select__list:not([data-placed]) {
-    opacity: 0;
-  }
-
-  /* A group after rows or another group stands apart, so the groups read
-     as groups. */
-  .c-select__option + .c-select__section,
-  .c-select__section + .c-select__section {
-    margin-top: var(--dropdown-group-gap);
-  }
-
-  /* In line with the rows' text, which stands past their cursor rule. */
-  /* A CText eyebrow in the theme's colour. */
-  .c-select__group {
-    --text-eyebrow-fg: var(--dropdown-meta-fg);
-
-    padding: var(--space-2) var(--d-input-px) var(--space-1)
-      calc(var(--d-input-px) + var(--bw-base));
-  }
-
-  .c-select__option {
-    --icon-size: var(--select-tick);
-
-    display: flex;
-    box-sizing: border-box;
-    gap: var(--select-option-gap);
-    align-items: center;
-    min-height: var(--dropdown-item-h);
-    padding: var(--space-2) var(--d-input-px);
-    color: var(--dropdown-item-fg);
-    cursor: pointer;
-    user-select: none;
-    border-left: var(--bw-base) solid transparent;
-    transition: background-color 120ms;
-  }
-
-  /* The pointer moves the cursor too, so one row is lit at a time. */
-  .c-select__option--active {
-    color: var(--select-option-fg-active);
-    background: var(--select-option-bg-active);
-    border-left-color: var(--select-option-rule-active);
-  }
-
-  .c-select__option:active {
-    color: var(--dropdown-item-fg-press, var(--select-option-fg-active));
-    background: var(--dropdown-item-bg-press);
-  }
-
-  /* The pick reads by its tick and weight; the ink helps where the theme's
-     primary differs from the text (lime on dark). */
-  .c-select__option--selected {
-    font-weight: 600;
-    color: var(--select-option-fg-selected);
-  }
-
-  .c-select__option--disabled,
-  .c-select__option--disabled:active {
-    color: var(--dropdown-disabled-fg);
-    cursor: not-allowed;
-    background: none;
-    opacity: var(--dropdown-disabled-opacity, 1);
-  }
-
-  /* At the row's end, as the palette's, whatever the option slot holds. */
-  .c-select__tick {
-    flex: none;
-    margin-left: auto;
-    visibility: hidden;
-  }
-
-  .c-select__option--selected .c-select__tick {
-    visibility: visible;
-  }
-
-  /* An option's icon before its label, in the row's ink: the picked row's
-     takes the accent with its text, as in a menu and the palette. */
-  .c-select__icon {
-    --icon-size: var(--dropdown-icon);
-
-    flex: none;
-  }
-
-  .c-select__plus {
-    flex: none;
-    color: var(--dropdown-meta-fg);
-  }
-
-  .c-select__label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .c-select__desc {
-    flex: none;
-    font-size: var(--d-text-meta);
-    font-weight: 400;
-    color: var(--dropdown-meta-fg);
-  }
-
-  .c-select__note {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    padding: var(--space-3) var(--d-input-px);
-    color: var(--dropdown-meta-fg);
-  }
-
-  /* An empty list: the result brings its own room. */
-  .c-select__note--empty {
-    display: block;
-    padding: 0;
-  }
-
   @media (forced-colors: active) {
     .c-select:focus-within {
-      outline: 2px solid Highlight;
-    }
-
-    .c-select__option--active {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
+      outline: var(--focus-ring-width) solid Highlight;
     }
   }
 </style>

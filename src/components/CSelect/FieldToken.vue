@@ -68,13 +68,13 @@
     align-items: center;
     max-width: 100%;
     height: var(--select-token-h);
-    padding: 0 6px;
+    padding: 0 var(--select-token-px);
     font-size: var(--d-tag-fs);
     line-height: 1;
     color: var(--select-token-fg);
     cursor: default;
     background: var(--select-token-bg);
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     box-shadow: var(--select-token-shadow);
   }
 
@@ -136,5 +136,13 @@
 
   .c-token__remove:active {
     transform: scale(0.88);
+  }
+
+  /* Forced colours drop the ring's shadow: the cursor is an outline. */
+  @media (forced-colors: active) {
+    .c-token--cursor {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
   }
 </style>
