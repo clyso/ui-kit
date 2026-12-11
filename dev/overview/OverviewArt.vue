@@ -174,6 +174,7 @@
         .ln-code,
         .s1l,
         .s2l,
+        .g1l,
         .trk,
         .arcp,
         .tick,
@@ -279,31 +280,46 @@
     fill: var(--code-diff-del-bg);
   }
 
-  /* Charts: the series colours, thin lines, a recessive grid. */
+  /* Charts: the kit's series colours, thin lines, a recessive grid. */
   .ov-art :deep(.s1) {
-    fill: var(--chart-s1);
+    fill: var(--chart-series-1);
   }
 
   .ov-art :deep(.s2) {
-    fill: var(--chart-s2);
+    fill: var(--chart-series-2);
   }
 
   .ov-art :deep(.s3) {
-    fill: var(--chart-s3);
+    fill: var(--chart-series-3);
   }
 
   .ov-art :deep(.s1l) {
-    stroke: var(--chart-s1);
+    stroke: var(--chart-series-1);
     stroke-width: 2;
   }
 
   .ov-art :deep(.s2l) {
-    stroke: var(--chart-s2);
+    stroke: var(--chart-series-2);
     stroke-width: 2;
   }
 
   .ov-art :deep(.s1a) {
-    fill: var(--chart-s1);
+    fill: var(--chart-series-1);
+    opacity: 0.14;
+  }
+
+  /* A trend that is going well, as a sparkline draws it. */
+  .ov-art :deep(.g1) {
+    fill: var(--spark-good);
+  }
+
+  .ov-art :deep(.g1l) {
+    stroke: var(--spark-good);
+    stroke-width: 2;
+  }
+
+  .ov-art :deep(.g1a) {
+    fill: var(--spark-good);
     opacity: 0.14;
   }
 
@@ -322,7 +338,7 @@
   }
 
   .ov-art :deep(.arcp) {
-    stroke: var(--chart-s1);
+    stroke: var(--gauge-value);
     stroke-width: 10;
   }
 
@@ -340,7 +356,7 @@
   }
 
   .ov-art :deep(.hm) {
-    fill: var(--chart-s1);
+    fill: var(--heat-l3);
   }
 
   .ov-art :deep(.hm0) {

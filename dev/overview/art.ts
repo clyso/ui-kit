@@ -21,6 +21,20 @@ function box(x: number, y: number, w: number, h: number, cls = 'b'): string {
 const check = (x: number, y: number): string =>
   `<path class="on-ln" d="M${x - 4} ${y}l3 3 5-6"/>`;
 
+// The sign-in page: the header, the card in two halves, the footer.
+const SIGN_IN_PAGE = [
+  bar(14, 8, 22, 't1'),
+  box(30, 20, 100, 58),
+  `<path class="p" d="M34.5 20.5h45.5v57h-45.5a4 4 0 0 1-4-4v-49a4 4 0 0 1 4-4z"/>`,
+  bar(40, 46, 30, 'on'),
+  bar(92, 28, 26, 't1'),
+  box(88, 38, 36, 10),
+  box(88, 51, 36, 10),
+  `<rect class="p" x="88" y="65" width="36" height="7" rx="2"/>`,
+  `<path class="sep" d="M14 85h132"/>`,
+  bar(124, 89, 22, 'tsm'),
+].join('');
+
 export const ART: Record<string, string> = {
   CButton: [
     `<rect class="p" x="22" y="34" width="62" height="28" rx="4"/>`,
@@ -332,6 +346,24 @@ export const ART: Record<string, string> = {
     bar(124, 70, 16),
   ].join(''),
 
+  CCoverPage: [
+    `<path class="f" d="M66 96C78 62 100 72 116 52S146 26 160 30V96Z"/>`,
+    `<path class="p" d="M108 96C118 78 132 84 142 68S154 56 160 58V96Z"/>`,
+    bar(14, 8, 22, 't1'),
+    `<rect class="t1" x="24" y="34" width="60" height="9" rx="3"/>`,
+    bar(24, 49, 44),
+    `<rect class="p" x="24" y="60" width="26" height="9" rx="2"/>`,
+    box(54, 60, 26, 9),
+    `<path class="sep" d="M14 85h132"/>`,
+    bar(124, 89, 22, 'tsm'),
+  ].join(''),
+
+  CSignInPage: [
+    `<path class="f" d="M66 96C78 62 100 72 116 52S146 26 160 30V96Z"/>`,
+    `<path class="p" d="M108 96C118 78 132 84 142 68S154 56 160 58V96Z"/>`,
+    SIGN_IN_PAGE,
+  ].join(''),
+
   CThemePicker: [
     `<rect class="f" x="26" y="30" width="108" height="36" rx="6"/>`,
     box(29, 33, 34, 30),
@@ -354,6 +386,28 @@ export const ART: Record<string, string> = {
           `<rect class="${x === 68 ? 't1' : 't-on-f'}" x="${x}" y="${46 + i * gap}" width="24" height="3" rx="1.5"/>`,
       ),
     ),
+  ].join(''),
+
+  CStack: [
+    box(34, 14, 92, 20),
+    bar(42, 21, 40, 't1'),
+    box(34, 38, 92, 20),
+    bar(42, 45, 60),
+    box(34, 62, 92, 20),
+    bar(42, 69, 48),
+  ].join(''),
+
+  CSpace: [
+    `<rect class="p" x="20" y="28" width="40" height="18" rx="4"/>`,
+    bar(27, 34, 26, 'on'),
+    box(66, 28, 38, 18),
+    bar(73, 34, 24),
+    box(110, 28, 30, 18),
+    bar(117, 34, 16),
+    `<rect class="f" x="20" y="52" width="30" height="16" rx="3"/>`,
+    bar(26, 57, 18, 't1'),
+    `<rect class="f" x="56" y="52" width="38" height="16" rx="3"/>`,
+    bar(62, 57, 26, 't1'),
   ].join(''),
 
   // ── Navigation ──
@@ -509,7 +563,7 @@ export const ART: Record<string, string> = {
     bar(40, 24, 44, 'tsm'),
     `<rect class="t1" x="40" y="36" width="46" height="13" rx="3"/>`,
     `<rect class="st-ok" x="92" y="38" width="28" height="9" rx="3"/>`,
-    `<path class="s1l" d="M40 72l12-6 10 3 12-9 12 4 10-8 12 2 12-6"/>`,
+    `<path class="g1l" d="M40 72l12-6 10 3 12-9 12 4 10-8 12 2 12-6"/>`,
   ].join(''),
 
   CDescriptionList: [
@@ -620,8 +674,8 @@ export const ART: Record<string, string> = {
 
   CGreetingBanner: [
     box(14, 26, 132, 44, 'f'),
-    `<path class="s1a" d="M96 70c10-22 22-30 36-30 6 0 10 2 14 4v26z"/>`,
-    `<path class="s1l" d="M96 70c10-22 22-30 36-30 6 0 10 2 14 4"/>`,
+    `<path class="g1a" d="M96 70c10-22 22-30 36-30 6 0 10 2 14 4v26z"/>`,
+    `<path class="g1l" d="M96 70c10-22 22-30 36-30 6 0 10 2 14 4"/>`,
     bar(24, 36, 30, 'tsm'),
     bar(24, 46, 56, 't1'),
     bar(24, 56, 44),
@@ -700,6 +754,23 @@ export const ART: Record<string, string> = {
     bar(26, 70, 12, 'ct'),
   ].join(''),
 
+  CCodeEditor: [
+    `<rect class="code" x="16.5" y="12.5" width="127" height="71" rx="4"/>`,
+    bar(24, 22, 6, 'cc'),
+    bar(38, 22, 22, 'ck'),
+    bar(64, 22, 40, 'cs'),
+    bar(24, 34, 6, 'cc'),
+    bar(46, 34, 24, 'ck'),
+    bar(74, 34, 30, 'ct'),
+    bar(24, 46, 6, 'cc'),
+    bar(46, 46, 18, 'ck'),
+    `<path class="ln-code" d="M68.5 44v10"/>`,
+    bar(24, 58, 6, 'cc'),
+    bar(38, 58, 52, 'cc'),
+    bar(24, 70, 6, 'cc'),
+    bar(38, 70, 30, 'ck'),
+  ].join(''),
+
   CDiffView: [
     `<rect class="code" x="16.5" y="12.5" width="127" height="71" rx="4"/>`,
     bar(30, 20, 60, 'ct'),
@@ -745,9 +816,9 @@ export const ART: Record<string, string> = {
   // ── Charts ──
 
   CSparkline: [
-    `<path class="s1a" d="M18 66l14-8 14 4 14-14 14 6 14-12 14 4 14-16 14 6 14-10V78H18z"/>`,
-    `<path class="s1l" d="M18 66l14-8 14 4 14-14 14 6 14-12 14 4 14-16 14 6 14-10"/>`,
-    `<circle class="s1 ring" cx="142" cy="26" r="4"/>`,
+    `<path class="g1a" d="M18 66l14-8 14 4 14-14 14 6 14-12 14 4 14-16 14 6 14-10V78H18z"/>`,
+    `<path class="g1l" d="M18 66l14-8 14 4 14-14 14 6 14-12 14 4 14-16 14 6 14-10"/>`,
+    `<circle class="g1 ring" cx="142" cy="26" r="4"/>`,
   ].join(''),
 
   CLineChart: [

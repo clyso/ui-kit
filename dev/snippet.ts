@@ -3,11 +3,10 @@
 // something a person would type rather than a dump of every prop.
 import { isDefault, parseDefault, type PropMeta } from './api';
 
-// `ariaLabel` is written as HTML has it: `aria-label`.
+// A prop as a template writes it, and as the demos do: `rowKey` is
+// `row-key`, `ariaLabel` is `aria-label`.
 function attributeName(prop: string): string {
-  return prop.startsWith('aria')
-    ? prop.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-    : prop;
+  return prop.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
 
 function attribute(prop: PropMeta, value: unknown): string | null {
@@ -139,7 +138,7 @@ function modelVariable(prop: PropMeta): string {
 function vModel(prop: PropMeta, variable: string): string {
   return prop.name === 'modelValue'
     ? `v-model="${variable}"`
-    : `v-model:${prop.name}="${variable}"`;
+    : `v-model:${attributeName(prop.name)}="${variable}"`;
 }
 
 export function buildSnippet({
@@ -200,7 +199,7 @@ export function buildSnippet({
       }
 
       return named
-        ? `:${prop.name}="${names[prop.name]}"`
+        ? `:${attributeName(prop.name)}="${names[prop.name]}"`
         : attribute(prop, value);
     })
     .filter((attr): attr is string => attr !== null)

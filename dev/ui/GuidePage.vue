@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed } from 'vue';
   import { CAnchor, CCodeBlock, CDataTable, CPageHeader } from '../../src';
+  import ConfigAsCode from '../demos/live/ConfigAsCode.vue';
   import IconSet from '../demos/live/IconSet.vue';
   import TypeText from '../demos/live/TypeText.vue';
   import TypeTitles from '../demos/live/TypeTitles.vue';
@@ -9,7 +10,11 @@
   const props = defineProps<{ slug: string }>();
 
   // The samples a guide asks for with `<!-- live: name -->`.
-  const LIVE = { 'type-titles': TypeTitles, 'type-text': TypeText };
+  const LIVE = {
+    'type-titles': TypeTitles,
+    'type-text': TypeText,
+    'config-as-code': ConfigAsCode,
+  };
 
   const guide = computed(() => GUIDES.find((item) => item.slug === props.slug));
 
@@ -111,7 +116,7 @@
      component's page. */
   .guide-page {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 184px;
+    grid-template-columns: minmax(0, 1fr) var(--page-aside-w);
     gap: var(--space-8);
     align-items: start;
   }

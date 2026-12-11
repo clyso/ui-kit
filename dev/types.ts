@@ -48,6 +48,11 @@ export interface DemoFrame {
   width?: number;
   height: number;
   query?: string;
+  /**
+   * The source of the example the frame shows, as its code
+   * (`import source from './X.vue?raw'`).
+   */
+  code?: string;
 }
 
 /**
@@ -102,6 +107,14 @@ export interface ComponentDemo {
    * switched on. Returns the value to put in, or `undefined` when it fits.
    */
   playgroundModelShape?: (props: Record<string, unknown>) => unknown;
+  /**
+   * Props a switched-on prop needs beside it, put in as the playground
+   * changes them: a table's `maxHeight` once `virtualScroll` is on. Returns
+   * the props to put in, or `undefined` when they are there.
+   */
+  playgroundPropsShape?: (
+    props: Record<string, unknown>,
+  ) => Record<string, unknown> | undefined;
   /** Text props typed in a textarea while they are still empty (YAML). */
   playgroundMultiline?: string[];
   /**

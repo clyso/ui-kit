@@ -4,6 +4,7 @@
     CAccordion,
     CAccordionItem,
     CAnchor,
+    CButton,
     CField,
     CInput,
     CPageHeader,
@@ -73,14 +74,18 @@
   const state = ref<Record<string, unknown>>(initialState(props.name));
 
   // A prop that changes what the model holds (a range, several values)
-  // turns the model into that shape, so the component and the code agree.
+  // turns the model into that shape, so the component and the code agree;
+  // one that needs another beside it (`virtualScroll`, `maxHeight`) gets it.
   watch(
     state,
     (now) => {
-      const next = demo.value?.playgroundModelShape?.(now);
+      const added = demo.value?.playgroundPropsShape?.(now);
+      const shaped = { ...now, ...added };
+      const next = demo.value?.playgroundModelShape?.(shaped);
 
-      if (next !== undefined) {
-        state.value = { ...now, modelValue: next };
+      if (added !== undefined || next !== undefined) {
+        state.value =
+          next === undefined ? shaped : { ...shaped, modelValue: next };
       }
     },
     { deep: true },
@@ -149,6 +154,33 @@
   function onFrameLoad(index: number): void {
     if (index < framesReady.value) {
       framesReady.value = Math.max(framesReady.value, index + 2);
+    }
+  }
+
+  // A frame is the page at the card's width; full screen shows it at the
+  // window's, as an app has it. A frame of a set width (a phone) has no
+  // full screen: at the window's width it is no longer that. Where an element cannot go full screen (an
+  // iPhone), the preview opens in a tab of its own.
+  const playgroundIframe = ref<HTMLIFrameElement>();
+  // By index, not a `ref` in the `v-for`: that array's order is not the
+  // list's.
+  const frameIframes: (HTMLIFrameElement | undefined)[] = [];
+
+  function frameRef(index: number) {
+    return (el: unknown): void => {
+      frameIframes[index] = el instanceof HTMLIFrameElement ? el : undefined;
+    };
+  }
+
+  function showFullScreen(frame: HTMLIFrameElement | undefined): void {
+    if (!frame) {
+      return;
+    }
+
+    if (document.fullscreenEnabled && frame.requestFullscreen) {
+      void frame.requestFullscreen();
+    } else if (frame.src) {
+      window.open(frame.src, '_blank', 'noopener');
     }
   }
 
@@ -394,11 +426,26 @@
         :code="snippet"
         open-code
       >
+        <template
+          v-if="playgroundFrame && !playgroundFrame.width"
+          #extra
+        >
+          <CButton
+            variant="outline"
+            size="xs"
+            icon="maximize"
+            @click="showFullScreen(playgroundIframe)"
+          >
+            Full screen
+          </CButton>
+        </template>
+
         <div
           v-if="playgroundFrame"
           class="page__frame-wrap"
         >
           <iframe
+            ref="playgroundIframe"
             class="page__frame"
             title="Playground"
             :src="frameSrc(playgroundQuery)"
@@ -512,10 +559,26 @@
         tabindex="-1"
         :title="frame.title"
         :description="frame.description"
+        :code="frame.code ? sourceCode(frame.code) : undefined"
       >
+        <template
+          v-if="!frame.width"
+          #extra
+        >
+          <CButton
+            variant="outline"
+            size="xs"
+            icon="maximize"
+            @click="showFullScreen(frameIframes[index])"
+          >
+            Full screen
+          </CButton>
+        </template>
+
         <div class="page__frame-wrap">
           <iframe
             :key="`${theme}-${density}`"
+            :ref="frameRef(index)"
             class="page__frame"
             :title="frame.title"
             :src="index < framesReady ? frameSrc(frame.query) : undefined"
@@ -657,7 +720,7 @@
   /* The page and, beside it, the list of its sections. */
   .page {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 184px;
+    grid-template-columns: minmax(0, 1fr) var(--page-aside-w);
     gap: var(--space-8);
     align-items: start;
   }
@@ -770,8 +833,17 @@
     min-height: var(--inp-h-sm);
   }
 
+  /* What does not fit the box (a row kept on one line) is cut at its edge
+     instead of widening the page. The box reaches into the preview's
+     padding (DemoCard's `--space-5`), so a focus ring or a badge on the
+     edge is not cut, and its content stays where it was. `clip`, not
+     `hidden`: no scroller, so nothing sticky inside changes. */
   .page__playground {
+    box-sizing: content-box;
     max-width: 100%;
+    padding: var(--space-5);
+    margin: calc(-1 * var(--space-5));
+    overflow-x: clip;
   }
 
   .page__item {
@@ -796,6 +868,12 @@
     background: var(--bg);
     border: var(--bw-hair) solid var(--border);
     border-radius: var(--radius-sm);
+  }
+
+  /* Full screen, the page is the whole window: no card edge around it. */
+  .page__frame:fullscreen {
+    border: 0;
+    border-radius: 0;
   }
 
   .page__context {

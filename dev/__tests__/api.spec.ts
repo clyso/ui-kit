@@ -43,6 +43,10 @@ describe('playground props panel', () => {
     expect(controlKind(prop('CBooleanIndicator', 'value'))).toBe('tristate');
   });
 
+  it('keeps left out a state of its own for a boolean left out on purpose', () => {
+    expect(controlKind(prop('CCodeEditor', 'indentWithTabs'))).toBe('unset');
+  });
+
   it('keeps a plain boolean a switch and a string a text field', () => {
     expect(controlKind(prop('CForm', 'disabled'))).toBe('switch');
     expect(controlKind(prop('CButton', 'to'))).toBe('text');

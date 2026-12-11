@@ -10,8 +10,8 @@
     CSidebar,
     CHeader,
   } from '../../src';
-  import type { BottomBarItem } from '../../src';
-  import { PREVIEW_MENU } from './menu';
+  import type { BottomBarItem, Key } from '../../src';
+  import { FOLDING_MENU, PREVIEW_MENU } from './menu';
 
   const params = new URLSearchParams(window.location.search);
 
@@ -30,6 +30,13 @@
   const frameBreakpoint = Number(params.get('breakpoint')) || undefined;
   const withSidebar = params.get('sidebar') !== 'off';
   const collapsed = ref(params.get('collapsed') === '1');
+  // `groups=collapsible`: the groups fold. `expanded=more` stores only More
+  // open, `expanded=` none; left out, every group is open.
+  const menu =
+    params.get('groups') === 'collapsible' ? FOLDING_MENU : PREVIEW_MENU;
+  const expandedKeys = ref<Key[] | undefined>(
+    params.get('expanded')?.split(',').filter(Boolean),
+  );
   const minimal = params.get('bar') === 'minimal';
   // A short page shows the footer held at the bottom of the screen.
   const paragraphs = params.get('short') === '1' ? 1 : 14;
@@ -157,7 +164,8 @@
     >
       <CSidebar
         v-model:collapsed="collapsed"
-        :groups="PREVIEW_MENU"
+        v-model:expanded-keys="expandedKeys"
+        :groups="menu"
         v-bind="propsFor('CSidebar')"
       >
         <template #brand>

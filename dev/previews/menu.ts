@@ -75,3 +75,9 @@ export const PREVIEW_MENU: SidebarGroup[] = [
     ],
   },
 ];
+
+// The same menu with the scope's groups folding under their headings;
+// Console, at the foot, stays open.
+export const FOLDING_MENU: SidebarGroup[] = PREVIEW_MENU.map((group) =>
+  group.pinned ? group : { ...group, collapsible: true },
+);

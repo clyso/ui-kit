@@ -46,6 +46,11 @@ export interface TypeMeta {
 }
 
 export interface ComponentApi {
+  /**
+   * Where the native attributes and listeners (`id`, `aria-*`, `@focus`)
+   * go: the "Native attributes …" line of the component's section.
+   */
+  native: string;
   props: PropMeta[];
   events: EventMeta[];
   slots: SlotMeta[];
@@ -102,7 +107,7 @@ export function defaultState(name: string): Record<string, unknown> {
 }
 
 export type ControlKind =
-  'select' | 'switch' | 'tristate' | 'number' | 'text' | 'none';
+  'select' | 'switch' | 'tristate' | 'unset' | 'number' | 'text' | 'none';
 
 const OBJECT_TYPES = new Set(['TableSort', 'object', 'RegExp']);
 
@@ -199,6 +204,13 @@ export function controlKind(prop: PropMeta): ControlKind {
     members.includes('null')
   ) {
     return 'tristate';
+  }
+
+  // A boolean left out on purpose (the language picks it, the parent opens
+  // it): a switch would show `false` while the component does otherwise,
+  // so left out stays a state of its own beside true and false.
+  if (prop.type === 'boolean' && prop.default === 'undefined') {
+    return 'unset';
   }
 
   // `string | boolean` (a field's error) is typed: the text is the value
