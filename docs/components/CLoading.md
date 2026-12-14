@@ -4,14 +4,18 @@
 
 A busy overlay over a block that is already there: a card being refreshed, a chart recomputed, a form being saved.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `loading` | `boolean` | `false` | no | The content is busy: being refreshed, saved, recomputed. It stays in place, dimmed and out of reach (no clicks, no focus; a menu opened from it closes), with a spinner over its middle; `aria-busy` is set at once. For content that is not there yet, draw a `CSkeleton` instead. Inside a `CLoading` that is busy, this one draws no spinner of its own. |
 | `label` | `string` | `undefined` | no | What is happening, in a word or two ("Refreshing", "Saving"): read out politely when the spinner appears, and shown under it in a block at least 90 px tall (a shorter one shows the spinner alone). Left out, nothing is written and a screen reader hears "Loading". |
 | `showDelay` | `number` | `200` | no | Milliseconds before the overlay appears: an answer faster than this shows nothing. Once shown, it stays at least 300 ms. `0` shows it at once. |
-| `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | The spinner and its label: `sm` for a small card or a row of fields, `md` (the default), `lg` for a whole page or panel. A short block makes them smaller still. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | no | The spinner and its label: `sm` for a small card or a row of fields, `md` (the default), `lg` for a whole page or panel. A short block makes them smaller still. |
+| `fullscreen` | `boolean` | `false` | no | The whole app is busy and nothing can be done meanwhile (a restore, signing in, switching the cluster): the spinner covers the whole window, over everything, modals included. The page under it dims, stops scrolling and takes no clicks or focus; Esc does not close it. Content in the default slot stays in place under it. Same delay and minimum as over a block. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The block that gets busy: a card, a chart, a form. `CLoading` is a block itself, as wide as its container: it wraps a block, never a word or a button inside a line of text (a button has its own `loading`). |
+| `default` | `{ spinning: boolean; }` | The block that gets busy: a card, a chart, a form. `CLoading` is a block itself, as wide as its container: it wraps a block, never a word or a button inside a line of text (a button has its own `loading`). `spinning` is true while this block's own spinner is drawn over it (past the delay, held for its minimum): what the spinner would cover, such as a number in the block's middle, can step aside. |
+| `indicator` | — | In place of the spinner, an indicator of the app's own: a `CProgress` with its percentage when the wait can be measured. Give it a width; `label` still shows under it. It is read by a screen reader as it is, where the spinner is hidden. |
 

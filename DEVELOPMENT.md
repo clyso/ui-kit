@@ -36,7 +36,19 @@ the last vendoring.
    as `--<abbr>-*`, derived from semantic tokens. The component itself never
    names a theme.
 3. **Implement.** `src/components/CX/CX.vue` — `<script setup lang="ts">`,
-   `defineProps` + `withDefaults`, JSDoc on **every** prop.
+   `defineProps` + `withDefaults`, JSDoc on **every** prop. The props type
+   also takes the native attributes of the element its attributes reach,
+   so an app with `strictTemplates` may pass `id` or `@focus`:
+   `interface Props extends /* @vue-ignore */ Omit<ButtonHTMLAttributes,
+   'type' | 'onClick'>` (a generic component: `defineProps</* @vue-ignore */
+   HTMLAttributes & { … }>()`). `@vue-ignore` keeps them attributes, not
+   runtime props; `Omit` drops the ones a prop or an event of the
+   component's own replaces; an `<input>`'s come from `InputAttributes` in
+   `helpers/attrs.ts`. A `// Native attributes (…) go to …` comment above
+   names the element for `COMPONENTS.md` and the playground's API panel;
+   `yarn docs:components` fails without it. A component whose root is a
+   `Teleport` (`CModal`) has no root for them to fall to: it takes
+   `inheritAttrs: false` and binds `$attrs` on its dialog.
 4. **Export.** `src/components/index.ts`, plus `composables/index.ts` and
    `types/index.ts` if the component adds either.
 5. **Demo.** `dev/demos/<c-name>.ts` with the examples, registered in
@@ -58,7 +70,14 @@ the last vendoring.
 
 **Tokens**
 
-- Every value is `var(--…)`. No literal colours, no literal sizes.
+- Every value is `var(--…)`. No literal colours, no literal sizes. A size is
+  the scale step that means the same thing (`--space-*`, `--bw-*`,
+  `--radius-*`, `--ico-*`, `--fs-*`, `--d-*`, `--focus-ring-width`,
+  `--focus-ring-offset`), or else a token of the component's own in
+  `components.css` with the same value — never the nearest step, never a
+  step that only has the same number. `yarn lint` (`lint:stylelint`) fails
+  on a pixel literal in a component's style; `0` and the conditions of
+  `@media` and `@container` stay literal.
 - The component reads component tokens (`--btn-*`) and the density scale
   (`--d-*`). Never semantic (`--fg-1`), never primitives (`--clyso-*`).
 - One rule per variant. A theme name in a component's CSS means the value
@@ -172,10 +191,10 @@ Facts that cost time once and are not visible in the code.
   control, so a stray `autocomplete` lands on the control.
 - **The blanket `prefers-reduced-motion` rule in `density.css` freezes
   animations mid-frame.** Anything animated needs a deliberate static state —
-  `CButton` closes its spinner ring instead of leaving a broken arc. It also
-  turns every change of `visibility` into a 0.01 ms transition, so `focus()`
-  right after showing an element finds it still hidden: a panel hidden until
-  it is placed is transparent (`opacity: 0`), not `visibility: hidden`.
+  `CButton` closes its spinner ring instead of leaving a broken arc. It cuts
+  every transition to 0s, so none runs and no `transitionend` fires: code
+  that waits for one also goes on where the computed duration is 0, as
+  `CField`'s message does (Vue's `<Transition>` does it itself).
 - **Fonts are woff2, never TTF.** The design system ships seven Noto TTFs
   (4.2 MB) that the kit does not; `src/tokens/fonts.css` declares the same faces
   as woff2 subsets and must stay imported _after_ `colors_and_type.css`, with

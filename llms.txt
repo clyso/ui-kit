@@ -31,10 +31,17 @@ Wrap the application once so theme and density reach every component:
 - Theme and density are attributes on an ancestor, set by `CConfigProvider`.
   Components take no `theme` prop.
 - Props are union types. A value not in the union is not a supported state.
+- Turn on `vueCompilerOptions.strictTemplates` in the app's tsconfig, with
+  `"dataAttributes": ["data-*"]`: a misspelled prop (`nowrap` for `wrap`)
+  is then an error instead of an attribute that silently does nothing.
+  Each component also takes the native attributes and listeners of the
+  element its section names (`id`, `aria-*`, `@focus`); a prop or an
+  event of the same name is the component's own.
 - Two Vue apps on one page (a widget in a host that uses the kit too): give
   each its own `app.config.idPrefix`, as panels find their layer by id.
 - A German app passes `locale` and the `labels` (or `…Text`, `…Label`)
-  props: every word a component shows or reads out can be replaced.
+  props where a component has them. Not every word can be replaced yet:
+  `CPagination`'s "Page 2 of 5" is in English only.
 
 ## Guides
 
@@ -49,11 +56,11 @@ Wrap the application once so theme and density reach every component:
 ## Components
 
 - [CAccordion](docs/components/CAccordion.md): Sections that open in place: grouped settings, a list of findings, questions and answers.
-- [CAccordionItem](docs/components/CAccordionItem.md)
+- [CAccordionItem](docs/components/CAccordionItem.md): One section of a `CAccordion`: `name` is what the accordion's `v-model` holds while it is open, `title` its heading, the default slot what it holds.
 - [CAlert](docs/components/CAlert.md): A message in the flow of the page about the page or a section of it: it stays until the state changes or the user closes it.
 - [CAnchor](docs/components/CAnchor.md): Where you are on a long page: its sections in a list beside it, the one in view lit on a rail.
 - [CAvatar](docs/components/CAvatar.md): Initials, or a picture, in a circle or a rounded square.
-- [CAvatarGroup](docs/components/CAvatarGroup.md)
+- [CAvatarGroup](docs/components/CAvatarGroup.md): Several people as overlapping avatars, given as `items`: reviewers, owners, who is on call; `max` shows the first few and one `+N` for the rest.
 - [CBadge](docs/components/CBadge.md): A count, or a dot for “something changed here”, pinned to the top-right corner of a button, an icon button or a menu item it wraps; wrapping nothing, it stands in the line.
 - [CBarChart](docs/components/CBarChart.md): Which is biggest, and by how much: buckets, pools or tenants ranked by one value.
 - [CBooleanIndicator](docs/components/CBooleanIndicator.md): Yes, no, or not known, as a word with an icon, to report a setting or a fact.
@@ -64,27 +71,29 @@ Wrap the application once so theme and density reach every component:
 - [CCheckbox](docs/components/CCheckbox.md): A choice applied by a Save button, or one of several that can all be on.
 - [CCheckboxGroup](docs/components/CCheckboxGroup.md): Boxes ticked together: `v-model` is the list of the ticked boxes' values, each `CCheckbox` gives its `value`.
 - [CCodeBlock](docs/components/CCodeBlock.md): Code to read or to copy: a command to run, a config, a key.
+- [CCodeEditor](docs/components/CCodeEditor.md): Code to edit: a config in YAML, a policy in JSON.
 - [CCollapseTransition](docs/components/CCollapseTransition.md): Wrap a block that opens and closes in the flow of the page: `show` slides it open or shut, so what is below moves instead of jumping.
 - [CColumnPicker](docs/components/CColumnPicker.md): The Columns button over a table: a dropdown of toggles, one per column, that shows and hides them.
 - [CCommandPalette](docs/components/CCommandPalette.md): Search over everything of one kind, from anywhere: mod+k opens it (`hotkey`).
 - [CConfigProvider](docs/components/CConfigProvider.md): The theme and the density of everything inside it.
 - [CCopyAs](docs/components/CCopyAs.md): Beside every button that does a real operation: the same operation as chorusctl, curl, kubectl or Terraform, filled in with the form’s values, so an operator can paste it into a runbook.
 - [CCopyButton](docs/components/CCopyButton.md): Puts `value` on the clipboard: a command, a key, an id.
+- [CCoverPage](docs/components/CCoverPage.md): One page that fills the window, with no menu: a product's start page, a first-run welcome.
 - [CDataTable](docs/components/CDataTable.md): A table of records: buckets, users, tasks.
 - [CDateTimePicker](docs/components/CDateTimePicker.md): A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00Z`, `[start, end]`; `type` picks which.
 - [CDensityPicker](docs/components/CDensityPicker.md): The density button for a header: it opens a menu of `compact`, `cozy` and `comfortable`, and its icon shows the one in use.
-- [CDescriptionItem](docs/components/CDescriptionItem.md)
+- [CDescriptionItem](docs/components/CDescriptionItem.md): One fact in a `CDescriptionList`: `label` says what it is, the default slot holds the value.
 - [CDescriptionList](docs/components/CDescriptionList.md): Facts about one thing, as label and value: a drawer’s sections, a card, a details page.
 - [CDialog](docs/components/CDialog.md): A question asked from code: `await dialog.confirm({ … })` is `true` or `false`, with nothing to place in the app and no `show` to keep.
 - [CDiffView](docs/components/CDiffView.md): What an edit changes, line by line, before it is applied: a config, a policy, a manifest.
-- [CDrawer](docs/components/CDrawer.md): A panel from the right, over the whole window, to look at one thing without leaving the list: a row of a table, a cluster.
+- [CDrawer](docs/components/CDrawer.md): A panel from the right, over the whole window, to look at one thing without leaving the list (a row of a table, a cluster) or to fill in a short form there (a new bucket); a longer form is a page.
 - [CDropdown](docs/components/CDropdown.md): A list of commands opened from a button: a row's actions, the account menu, a sort order.
 - [CEllipsis](docs/components/CEllipsis.md): Text cut to the room it has, at the end or in the middle, one line or a few, with the whole text in a tooltip, but only when it is really cut.
 - [CField](docs/components/CField.md): The `label`, the `hint` and the `error` of one control: put the control in the default slot.
 - [CFooter](docs/components/CFooter.md): The foot of every page, never fixed: a row of links, a row of meta (copyright, address, build) and the CLYSO wordmark.
 - [CForm](docs/components/CForm.md): Checks, sends and resets a set of fields.
 - [CGauge](docs/components/CGauge.md): One value against a known maximum: capacity used, memory, a quota.
-- [CGreetingBanner](docs/components/CGreetingBanner.md): The greeting at the top of a dashboard: one per dashboard, never stacked or under the page header.
+- [CGreetingBanner](docs/components/CGreetingBanner.md): The greeting at the top of a dashboard, in place of its page header: one per dashboard, never stacked.
 - [CHeader](docs/components/CHeader.md): The bar across the top of the app.
 - [CHeatmap](docs/components/CHeatmap.md): Activity across two time scales — day × hour, week × day — to see busy and quiet periods, not exact values.
 - [CHelpTip](docs/components/CHelpTip.md): A quiet "?" beside a label that explains it on demand: hover, a click or Enter opens a sentence or three, Esc closes it.
@@ -96,7 +105,7 @@ Wrap the application once so theme and density reach every component:
 - [CLayout](docs/components/CLayout.md): The frame of the app.
 - [CLedger](docs/components/CLedger.md): The trust ledger: who did what, when, and why, newest first.
 - [CLedgerEntry](docs/components/CLedgerEntry.md): One record of the trust ledger, passed as `record`: when, what and why, and who (a person or a bot).
-- [CLineChart](docs/components/CLineChart.md): Values over time for one to three series on one axis: throughput, latency, capacity used.
+- [CLineChart](docs/components/CLineChart.md): Values over time for one to five series on one axis: throughput, latency, capacity used.
 - [CLoading](docs/components/CLoading.md): A busy overlay over a block that is already there: a card being refreshed, a chart recomputed, a form being saved.
 - [CLogo](docs/components/CLogo.md): The brand at the start of the header: the CLYSO wordmark, a rule and the product's short name.
 - [CLogViewer](docs/components/CLogViewer.md): Structured logs as they are written: time, level, source and message in columns.
@@ -107,7 +116,7 @@ Wrap the application once so theme and density reach every component:
 - [CPersona](docs/components/CPersona.md): A person or a bot named inline: an avatar and the `name` in a chip, in a sentence, a table cell or a list.
 - [CPopconfirm](docs/components/CPopconfirm.md): A question asked right at the button, before an action that is small but hard to take back: revoke a key, delete a stored file, remove a tag.
 - [CPopover](docs/components/CPopover.md): A panel that opens from a button and holds a few controls: settings for a view, a search, a short list.
-- [CProgress](docs/components/CProgress.md): How far a job has got: a migration, a copy, a burn-in.
+- [CProgress](docs/components/CProgress.md): How far a job has got (a migration, a copy, a burn-in), or how much of a quota or a disk is used.
 - [CRadio](docs/components/CRadio.md): One option of a `CRadioGroup`: `value` is what the group’s `v-model` gets when it is chosen, the default slot its text.
 - [CRadioGroup](docs/components/CRadioGroup.md): One choice of a few, all shown.
 - [CResult](docs/components/CResult.md): One block for every outcome where content would be: empty, no results, an error, a success.
@@ -115,10 +124,13 @@ Wrap the application once so theme and density reach every component:
 - [CSelect](docs/components/CSelect.md): One value, or several, from a list the app supplies in `options`; `v-model` is the picked value.
 - [CShortcutOverlay](docs/components/CShortcutOverlay.md): Every shortcut of the current page, in groups, in a dialog that `?` opens from anywhere but a text field (`:hotkey="false"` when the app binds the key itself).
 - [CSidebar](docs/components/CSidebar.md): The side menu, given as data in `groups`: rows with an icon, an address and an optional count.
+- [CSignInPage](docs/components/CSignInPage.md): The sign-in screen, rendered in place of the app's `CLayout` on the sign-in route.
 - [CSkeleton](docs/components/CSkeleton.md): Shapes standing in for content still arriving, on a page whose layout is known.
 - [CSlider](docs/components/CSlider.md): A value picked roughly, in one gesture: a level, a share, a band.
+- [CSpace](docs/components/CSpace.md): A row of small items that wraps onto the next line when it runs out of room: buttons, tags, a toolbar’s filters.
 - [CSparkline](docs/components/CSparkline.md): A small line with no axes, labels or grid: the shape of a recent trend — rising, falling, steady, spiking — beside the number it belongs to.
 - [CSpinner](docs/components/CSpinner.md): A short wait with no known total.
+- [CStack](docs/components/CStack.md): Blocks one under another, a set space apart: a panel’s alert, facts and cards, a page’s sections, a list.
 - [CStackedBar](docs/components/CStackedBar.md): One bar split into the parts of a total: capacity by pool, objects by size.
 - [CStatCard](docs/components/CStatCard.md): One number that matters, in a card: a dashboard’s headline figure.
 - [CSteps](docs/components/CSteps.md): Where a flow stands: done steps, the current one, the ones ahead.
@@ -132,13 +144,13 @@ Wrap the application once so theme and density reach every component:
 - [CThemePicker](docs/components/CThemePicker.md): The theme button of a header: its icon shows the theme that is on, and it opens a menu of the three.
 - [CTime](docs/components/CTime.md): A moment in time: how long ago ("5 minutes ago", in the reader’s language, moving on by itself), or the date and the clock, or UTC.
 - [CTitle](docs/components/CTitle.md): A heading on the kit’s scale.
-- [CToast](docs/components/CToast.md): Confirms what the user just did, top right under the header.
+- [CToast](docs/components/CToast.md): Confirms what the user just did, top right under the header or where the app puts the stack.
 - [CTooltip](docs/components/CTooltip.md): A short label on hover or keyboard focus: the exact value behind a rounded one, a full date, the name of an icon button, why a button is off.
 - [CTree](docs/components/CTree.md): Things inside things: buckets and their prefixes, IAM groups, config files.
 - [CTreeSelect](docs/components/CTreeSelect.md): A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRUSH map.
 - [CUploadDrop](docs/components/CUploadDrop.md): Uploads take three components: `CUploadDrop` is the zone (click, enter or drop), `CUploadList` lays out the files, `CUploadItem` is one file.
-- [CUploadItem](docs/components/CUploadItem.md)
-- [CUploadList](docs/components/CUploadList.md)
+- [CUploadItem](docs/components/CUploadItem.md): One file in a `CUploadList`: its `name` and `size`, and the `status` the app sets as the upload goes, which brings the buttons that fit it.
+- [CUploadList](docs/components/CUploadList.md): The files of an upload, one `CUploadItem` each: under a `CUploadDrop`, or alone for the files a form already has.
 
 ## Optional
 

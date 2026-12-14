@@ -4,6 +4,8 @@
 
 A terminal on the page, in three ways.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `lines` | `(string \| TerminalLine)[]` | `[]` | no | Output to show, oldest first: a string is a line as a CLI prints it, `{ type: 'command', text }` a command typed at the prompt. Lines added at the end are printed as they come; any other change prints them again. With `interactive`, they come before the first prompt. |
@@ -19,7 +21,7 @@ A terminal on the page, in three ways.
 | `inputLabel` | `string` | `"Terminal input"` | no | Accessible name of the field the user types in. |
 | `searchable` | `boolean` | `false` | no | A search button in the bar, and Ctrl+F: find text in the output. |
 | `copyable` | `boolean` | `false` | no | A button in the bar that copies the whole output. |
-| `downloadable` | `string \| boolean` | `false` | no | A button in the bar that saves the output as a text file; a string is the file's name (left out: the title, or "terminal", with `.txt`). |
+| `downloadable` | `boolean \| string` | `false` | no | A button in the bar that saves the output as a text file; a string is the file's name (left out: the title, or "terminal", with `.txt`). |
 | `clearable` | `boolean` | `false` | no | A Clear button in the bar, as Ctrl+L. |
 | `labels` | `Partial<TerminalLabels>` | `{}` | no | The tools' words, for translation; each one left out stays English. |
 

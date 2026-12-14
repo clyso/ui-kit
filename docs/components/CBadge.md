@@ -4,12 +4,14 @@
 
 A count, or a dot for “something changed here”, pinned to the top-right corner of a button, an icon button or a menu item it wraps; wrapping nothing, it stands in the line.
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `number` | `undefined` | no | The count. Left out, or 0 without `showZero`, no badge shows. |
 | `max` | `number` | `99` | no | Past it the badge reads `99+`: a bigger number is noise. |
 | `dot` | `boolean` | `false` | no | A dot with no number: something changed here. |
-| `color` | `"info" \| "neutral" \| "primary" \| "success" \| "warning" \| "error"` | `"error"` | no | `error` by default: the usual reason to badge something is that it needs attention. `neutral` for a count with no urgency, such as items selected. |
+| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `"error"` | no | `error` by default: the usual reason to badge something is that it needs attention. `neutral` for a count with no urgency, such as items selected. |
 | `showZero` | `boolean` | `false` | no | Shows the badge at 0, for a count whose zero is news. |
 
 | Slot | Props | Description |

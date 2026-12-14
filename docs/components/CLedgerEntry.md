@@ -4,10 +4,12 @@
 
 One record of the trust ledger, passed as `record`: when, what and why, and who (a person or a bot).
 
+Native attributes (`HTMLAttributes`) go to its root `<article>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `record` | `LedgerRecord` | — | yes | The record: when, what, why, who. |
-| `now` | `number \| Date` | `undefined` | no | The time "ago" is counted from. Left out, the moment the entry was drawn; `CLedger` passes its own, which moves on each minute. |
+| `now` | `Date \| number` | `undefined` | no | The time "ago" is counted from. Left out, the moment the entry was drawn; `CLedger` passes its own, which moves on each minute. |
 | `locale` | `string` | `undefined` | no | The language of "4 minutes ago"; left out, the browser's. |
 | `selectable` | `boolean` | `false` | no | The entry opens a detail pane: it can be clicked and reached with Tab, and says so when it is the one open. |
 | `selected` | `boolean` | `false` | no | The entry whose detail pane is open. |

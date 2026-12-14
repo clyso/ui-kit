@@ -4,6 +4,8 @@
 
 A question the user answers before going on: a short message and at most two actions.
 
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | `undefined` | no | What the user is asked, as a question or a command: "Pause replication?". |
@@ -13,7 +15,7 @@ A question the user answers before going on: a short message and at most two act
 | `persistent` | `boolean` | `false` | no | Esc, a click outside and the close button do nothing: while the dialog's action runs, so the result is not lost. |
 | `closable` | `boolean` | `true` | no | The close button in the corner. |
 | `closeLabel` | `string` | `"Close"` | no | Accessible name of the close button. |
-| `width` | `string \| number` | `480` | no | The panel's width; it never gets wider than the window less 16 px a side. |
+| `width` | `number \| string` | `480` | no | The panel's width; it never gets wider than the window less 16 px a side. |
 | `show` | `boolean` | `false` | no | Open or closed. Esc, a click outside and the close button set it to `false`. |
 
 | Event | Payload | Description |
@@ -22,7 +24,7 @@ A question the user answers before going on: a short message and at most two act
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The message: a sentence or two, the values a form chose. Markup of its own. |
-| `footer` | — | The actions, at the end: the secondary one, then the main one last. |
+| `default` | — | The message: a sentence or two, the values a form chose, or a `CForm` asking for one value. Markup of its own. |
+| `footer` | — | The actions, at the end: the secondary one, then the main one last. They are outside a `CForm` in the body: its Submit is a `type="submit"` button with `form` set to the form's `id`. |
 | `title` | — | The title with markup of its own. |
 

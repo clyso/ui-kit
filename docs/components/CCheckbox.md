@@ -4,6 +4,8 @@
 
 A choice applied by a Save button, or one of several that can all be on.
 
+Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `ChoiceValue` | `undefined` | no | Inside a `CCheckboxGroup`: what this box adds to the group's list when ticked. |

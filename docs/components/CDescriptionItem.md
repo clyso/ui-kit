@@ -2,6 +2,10 @@
 
 # CDescriptionItem
 
+One fact in a `CDescriptionList`: `label` says what it is, the default slot holds the value.
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `label` | `string` | `undefined` | no | What the value is: "Owner". Markup goes in `#label`. |

@@ -4,11 +4,58 @@
 
 The side menu, given as data in `groups`: rows with an icon, an address and an optional count.
 
+**Groups that fold.** A group with `collapsible` and a `label` gets a
+chevron at the end of its heading; a click, Enter or Space on the heading
+folds its rows away and opens them again. `v-model:expandedKeys` holds the
+keys of the open groups: left out, every group starts open; store it to keep
+the reader's choice across visits. A group with no `collapsible` stays open
+whatever the keys say. A group opens itself when one of its rows becomes the
+current page: at once on the page's first load, sliding on a later page.
+Closed by the reader while that row stays current, it stays closed. On the
+rail every row shows, and a heading is a plain title.
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { CSidebar, type Key, type SidebarGroup } from '@clyso/ui-kit';
+
+  const menu: SidebarGroup[] = [
+    {
+      key: 'fleet',
+      label: 'Fleet',
+      collapsible: true,
+      children: [
+        { key: 'clusters', label: 'Clusters', icon: 'fleet', to: '/clusters' },
+        { key: 'servers', label: 'Servers', icon: 'server', to: '/servers' },
+      ],
+    },
+  ];
+
+  const stored = localStorage.getItem('menu-open');
+  const open = ref<Key[] | undefined>(stored ? JSON.parse(stored) : undefined);
+
+  function rememberOpen(keys: Key[]): void {
+    localStorage.setItem('menu-open', JSON.stringify(keys));
+  }
+</script>
+
+<template>
+  <CSidebar
+    v-model:expanded-keys="open"
+    :groups="menu"
+    @update:expanded-keys="rememberOpen"
+  />
+</template>
+```
+
+Native attributes (`HTMLAttributes`) go to its `<nav>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `groups` | `SidebarGroup[]` | — | yes | The menu, as data: groups of rows, each with a label, an icon, a `to` or `href`, and an optional count. Hidden rows are left out, and so is a group with nothing left to show. |
 | `collapsed` | `boolean` | `false` | no | Folded to a rail of icons. Pointing at the rail, or tabbing into it, opens it over the page. Bind it with `v-model:collapsed` and store it yourself if it should survive a reload. |
 | `collapsible` | `boolean` | `true` | no | Show the fold control at the foot. Turn it off for a menu that never folds, or when the app folds it from elsewhere (a button in the top bar bound to the same `collapsed`). |
+| `expandedKeys` | `Key[]` | `undefined` | no | The keys of the open groups among those with `collapsible`. Bind it with `v-model:expandedKeys` and store it yourself if it should survive a reload. Left out, every group starts open. A group that comes to hold the current page opens itself. |
 | `ariaLabel` | `string` | `"Main"` | no | Accessible name of the menu. |
 | `collapseText` | `string` | `"Collapse"` | no | The fold control's text while the menu is open. |
 | `expandText` | `string` | `"Expand"` | no | The fold control's text while the menu is folded. |
@@ -18,6 +65,7 @@ The side menu, given as data in `groups`: rows with an icon, an address and an o
 |---|---|---|
 | `select` | `[item: SidebarItem]` | A row was chosen. Rows with neither `to` nor `href` only emit this. |
 | `update:collapsed` | `[collapsed: boolean]` | `v-model:collapsed`: the new value. |
+| `update:expandedKeys` | `[keys: Key[]]` | `v-model:expandedKeys`: a heading was clicked, or the group holding the current page opened itself. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -29,7 +77,7 @@ The side menu, given as data in `groups`: rows with an icon, an address and an o
 | `item-prefix` | `{ item: SidebarItem; folded: boolean; }` | A row's start, in place of its icon. A menu that folds needs something here: the rail shows nothing else. |
 | `item-suffix` | `{ item: SidebarItem; folded: boolean; }` | A row's end, in place of its count: a dot, a tag. Hidden on the rail. |
 
-Types: [`SidebarGroup`](#sidebargroup), [`SidebarItem`](#sidebaritem), [`Key`](#key), [`IconName`](#iconname), [`RouteTo`](#routeto)
+Types: [`SidebarGroup`](#sidebargroup), [`Key`](#key), [`SidebarItem`](#sidebaritem), [`IconName`](#iconname), [`RouteTo`](#routeto)
 
 
 ## Types
@@ -61,6 +109,7 @@ A block of rows under a heading.
 | `children` | `SidebarItem[]` | yes | The rows. A group with none left to show is left out. |
 | `hidden` | `boolean` | no | Left out of the menu, rows and all. |
 | `pinned` | `boolean` | no | Pushed to the foot of the menu: pages that belong to no scope. |
+| `collapsible` | `boolean` | no | The heading opens and closes the rows under it, with a chevron at its end; the open groups are the menu's `v-model:expandedKeys`. Needs a `label`. On the rail every row shows, folded or not. |
 
 ### `SidebarItem`
 

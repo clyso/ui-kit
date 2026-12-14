@@ -4,6 +4,8 @@
 
 One value against a known maximum: capacity used, memory, a quota.
 
+Native attributes (`HTMLAttributes`) go to its `<figure>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `number \| null` | — | yes | The reading, in the unit of `max`. `null`: no reading, never 0%. |
@@ -12,7 +14,7 @@ One value against a known maximum: capacity used, memory, a quota.
 | `label` | `string` | — | yes | Under the ring, in small caps: what is measured ("Storage used"). |
 | `sub` | `string` | `undefined` | no | Under the percent: the reading in its unit ("847 / 1322 TiB"). |
 | `details` | `GaugeDetail[]` | `undefined` | no | Exact values for the tooltip on hover and focus: used, free, the limit. With them the gauge is focusable. |
-| `loading` | `boolean` | `false` | no | Waiting for the reading: the ring empty, "Loading" in its place. |
+| `loading` | `boolean` | `false` | no | Waiting for the reading. With none yet: the ring empty, "Loading" in its place. With a reading on screen (a refresh): the ring stays in place, dimmed and out of reach, and a spinner takes the number's place in its middle (as `CLoading`: after 200 ms, held at least 300 ms), so the gauge keeps its size. |
 | `locale` | `string` | `undefined` | no | The language of the percent ("79,6 %" in German); left out, the browser's. |
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the gauge says, for translation. |
 
@@ -42,6 +44,9 @@ The words the charts say, for translation; each chart takes the ones it uses thr
 | `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
 | `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
 | `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
+| `resetZoom` | `string` | yes | The button that shows a zoomed line chart's whole period again: "Reset zoom". |
+| `zoomHint` | `string` | yes | How to zoom with the keyboard, after `keysHint` on a time axis. |
+| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
 
 ### `GaugeDetail`
 

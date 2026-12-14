@@ -4,9 +4,12 @@
 
 Wrap a block that opens and closes in the flow of the page: `show` slides it open or shut, so what is below moves instead of jumping.
 
+Native attributes (`HTMLAttributes`) go to its `<div>`, drawn while `show` is on.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `show` | `boolean` | `true` | no | Whether the content is there. It slides open from the top and closes the same way; while closed it is not rendered. |
+| `disabled` | `boolean` | `false` | no | No motion: the content appears and goes at once. For a change the reader did not make, such as a block opened as the page first loads. |
 
 | Slot | Props | Description |
 |---|---|---|

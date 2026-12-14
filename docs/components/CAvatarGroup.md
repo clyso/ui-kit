@@ -2,11 +2,15 @@
 
 # CAvatarGroup
 
+Several people as overlapping avatars, given as `items`: reviewers, owners, who is on call; `max` shows the first few and one `+N` for the rest.
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `AvatarGroupItem[]` | — | yes | The people, in order: the first ones are shown. |
 | `max` | `number` | `undefined` | no | The most avatars shown; past it, the rest are one `+N` whose tooltip names them. Left out, all are shown. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg"` | `"md"` | no | Every avatar's size. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | Every avatar's size. |
 | `shape` | `"circle" \| "square"` | `"circle"` | no | The shape of those that do not give their own. |
 | `ariaLabel` | `string` | `undefined` | no | What the group is, for a screen reader: "Reviewers". |
 | `moreLabel` | `((count: number, names: string[]) => string)` | ``${count} more: ${names.join(", ")}`` | no | The `+N`'s accessible name: "3 more: Anna, Ben, Chloe". |

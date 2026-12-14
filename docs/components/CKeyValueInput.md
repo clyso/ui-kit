@@ -4,6 +4,8 @@
 
 Pairs of a key and a value the user types: bucket labels, tags, an object’s S3 metadata.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `keyPlaceholder` | `string` | `undefined` | no | An example key in an empty key input: `env`. |
@@ -14,7 +16,7 @@ Pairs of a key and a value the user types: bucket labels, tags, an object’s S3
 | `validateValue` | `((value: string, pair: KeyValuePair) => string \| true \| undefined)` | `undefined` | no | Checks a value: a message marks the row, nothing (or `true`) lets it be. |
 | `allowDuplicates` | `boolean` | `false` | no | A key may stand in several rows; otherwise a repeat is marked. |
 | `max` | `number` | `undefined` | no | The most rows: at that many, the add button gives way to a note. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a dense panel, `lg` (44) for a prominent form, `touch` (44) where a finger is the input. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a dense panel, `lg` (44) for a prominent form, `touch` (44) where a finger is the input. |
 | `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable; no add or remove. |
 | `disabled` | `boolean` | `false` | no | Dimmed and not focusable; the rows stay readable. |
 | `invalid` | `boolean` | `false` | no | Red frames on every input, for a key–value input outside a `CField`. Inside one, the field's `error` does this. |

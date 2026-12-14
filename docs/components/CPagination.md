@@ -4,6 +4,12 @@
 
 Pages of a long list: the arrows, the page numbers and, with `page-sizes`, how many rows a page holds.
 
+Under a `CDataTable`, follow that table's **Pages**: `total` counts the rows
+that match the search, a new search or sort goes back to page 1, and the app
+sorts every row before it cuts the page.
+
+Native attributes (`HTMLAttributes`) go to its root `<nav>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `total` | `number` | — | yes | How many rows there are in all, across the pages. |

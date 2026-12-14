@@ -93,24 +93,97 @@ misspelt name is then an error, and each `validator` gets its field's type.
 - An error from the server after the save goes on the field: `CField`'s
   `error`.
 
+**A form in a modal or a drawer.** The buttons of a `CModal` or a
+`CDrawer` go in its `#footer`, which is outside the form in its body. Tie
+them to the form the HTML way: give the form an `id`, and the footer's
+Submit `type="submit"` and `form` with that id. A click on it and Enter in
+a field then check the form and send `submit`, as a button inside it would;
+the form's `#actions` stays empty.
+
+```vue
+<script setup lang="ts">
+  import { reactive, ref, useId } from 'vue';
+  import { CButton, CField, CForm, CInput, CModal } from '@clyso/ui-kit';
+
+  const show = ref(false);
+  const saving = ref(false);
+  const model = reactive({ name: 'invoices-2026' });
+  // One id per instance, so two of these on a page do not collide.
+  const formId = useId();
+
+  async function save(): Promise<void> {
+    saving.value = true;
+    await api.rename(model.name);
+    saving.value = false;
+    show.value = false;
+  }
+</script>
+
+<template>
+  <CModal
+    v-model:show="show"
+    title="Rename invoices-2026"
+    :persistent="saving"
+  >
+    <CForm
+      :id="formId"
+      :model="model"
+      :rules="{ name: { required: true } }"
+      :disabled="saving"
+      @submit="save"
+    >
+      <CField
+        name="name"
+        label="New name"
+      >
+        <CInput v-model="model.name" />
+      </CField>
+    </CForm>
+    <template #footer>
+      <CButton
+        :disabled="saving"
+        @click="show = false"
+        >Cancel</CButton
+      >
+      <CButton
+        type="submit"
+        :form="formId"
+        variant="solid"
+        :loading="saving"
+        >Rename</CButton
+      >
+    </template>
+  </CModal>
+</template>
+```
+
+- A button outside the form does not take its `disabled` or `readonly`:
+  give Submit `loading` while it saves, Cancel `disabled`, and the modal or
+  drawer `persistent`.
+- A modal asks for one value, such as a new name. A few fields to create
+  something go in a `CDrawer`, beside the list, its actions one under the
+  other; a longer form is a page.
+
+Native attributes (`FormHTMLAttributes`) go to its `<form>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `model` | `object` | — | yes | The values the fields edit, as one `reactive` object. The form does not bind them: each control keeps its own `v-model="model.bucket"`, and the `CField` around it with `name="bucket"` tells the form which value to check there. `reset()` puts back what the model held when the form was set up; after loading a record, `reset(record)`. |
 | `rules` | `NoInfer<FormRules>` | `{}` | no | The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as `FormRules<typeof model>`, a misspelt name is an error. A field's own `rules` run after these. Only the fields on screen are checked: a rule with no `CField` of its name checks nothing. |
 | `validateOn` | `FormValidateOn` | `"submit"` | no | When a field is first checked: `submit` (nothing turns red before the first submit), `blur` (from the first time the field is left) or `change` (from the first change). After a submit, each change and blur checks the field again. |
-| `disabled` | `boolean` | `false` | no | Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled="false"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state. |
+| `disabled` | `boolean` | `false` | no | Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled="false"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state, and so does a button outside it tied by `form` (a modal's Submit): give that one `loading` while it saves. |
 | `readonly` | `boolean` | `false` | no | Every control shows its value, stays focusable but takes no change, and the form cannot be sent (its `type="submit"` buttons are off): a settings page before Edit is pressed. As with `disabled`, a modal, a drawer or a popover inside keeps its own state. |
 | `labels` | `Partial<FormLabels>` | `undefined` | no | The messages of the built-in checks, for another language. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `submit` | `[model: object]` | Sent and every check passed (Enter in a field, or a `type="submit"` button): the model, to save. |
+| `submit` | `[model: object]` | Sent and every check passed (Enter in a field, or a `type="submit"` button, inside the form or tied to it by `form` with its `id`): the model, to save. |
 | `reset` | `[]` | `reset()` ran, or a `type="reset"` button was pressed. |
 | `invalid` | `[errors: FormErrors]` | Sent with a check failing: the messages by name. The first wrong field already has the focus. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | The buttons at the end, in a row: Reset (`type="reset"`), then Submit (`type="submit"`) last. Disabled with the form. |
+| `actions` | — | The buttons at the end, in a row: Reset (`type="reset"`), then Submit (`type="submit"`) last. Disabled with the form. In a modal or a drawer they go in its `#footer` instead, tied to the form by `form`. |
 | `default` | — | The fields: `CField`s with a `name`, and anything around them. |
 
 | Exposed | Type | Description |

@@ -27,12 +27,21 @@ Wrap the application once so theme and density reach every component:
 - Theme and density are attributes on an ancestor, set by `CConfigProvider`.
   Components take no `theme` prop.
 - Props are union types. A value not in the union is not a supported state.
+- Turn on `vueCompilerOptions.strictTemplates` in the app's tsconfig, with
+  `"dataAttributes": ["data-*"]`: a misspelled prop (`nowrap` for `wrap`)
+  is then an error instead of an attribute that silently does nothing.
+  Each component also takes the native attributes and listeners of the
+  element its section names (`id`, `aria-*`, `@focus`); a prop or an
+  event of the same name is the component's own.
 - Two Vue apps on one page (a widget in a host that uses the kit too): give
   each its own `app.config.idPrefix`, as panels find their layer by id.
 - A German app passes `locale` and the `labels` (or `…Text`, `…Label`)
-  props: every word a component shows or reads out can be replaced.
+  props where a component has them. Not every word can be replaced yet:
+  `CPagination`'s "Page 2 of 5" is in English only.
 
 ## CAccordion
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -51,6 +60,8 @@ Types: [`Key`](#key)
 
 ## CAccordionItem
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `Key` | — | yes | Unique in the accordion; `v-model` carries it. |
@@ -68,13 +79,16 @@ Types: [`Key`](#key)
 
 ## CAlert
 
+Native attributes (`HTMLAttributes`) go to the alert's `<div>`, `class` and `style` to the block around it that folds it away.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `color` | `"info" \| "neutral" \| "primary" \| "success" \| "warning" \| "error"` | `"info"` | no | `neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. `primary` is news in the product's own colour that is none of these: a new version, a feature to try. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read. |
+| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `"info"` | no | `neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. `primary` is news in the product's own colour that is none of these: a new version, a feature to try. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read. |
 | `title` | `string` | `undefined` | no | What happened, in one line. Often the whole alert. |
-| `icon` | `false \| IconName` | `undefined` | no | The icon before the text, by name. Left out, the colour's own (a bell for `primary`); `false` shows none, where the alert is a frame for content of its own. |
+| `icon` | `IconName \| false` | `undefined` | no | The icon before the text, by name. Left out, the colour's own (a bell for `primary`); `false` shows none, where the alert is a frame for content of its own. |
 | `closable` | `boolean` | `false` | no | A close button: the alert folds away and `close` is emitted. Bind `v-model:show` to bring it back when there is news. |
 | `closeLabel` | `string` | `"Dismiss"` | no | Accessible name of the close button. |
+| `banner` | `boolean` | `false` | no | A strip across the whole window, at the very top of the app, for news about the whole system ("Maintenance tonight at 22:00"): square, with no stripe. Put it in `CLayout`'s `#header` slot, above the `CHeader`. |
 | `show` | `boolean` | `true` | no | Shown or folded away. The close button sets it to `false`. |
 
 | Event | Payload | Description |
@@ -84,7 +98,7 @@ Types: [`Key`](#key)
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | Small buttons under the text: what to do about it (`sm`, `soft` and `ghost`). |
+| `actions` | — | Small buttons under the text: what to do about it (`sm`, `soft` and `ghost`). They take the alert's colour unless they set a `color`; in a `neutral` or `primary` alert they stay neutral. |
 | `default` | — | Why, and what happens next: a sentence or two, or a list. |
 | `title` | — | The title with markup of its own: a name in bold, a link. |
 
@@ -92,11 +106,31 @@ Types: [`IconName`](#iconname)
 
 ## CAnchor
 
+**Beside a page.** A long page of sections (settings, a report) puts the
+anchor in a narrow column at its right, as the playground does on each of its
+pages:
+
+- a grid of the page, `minmax(0, 1fr)`, and the anchor's column,
+  `var(--page-aside-w)`, `var(--space-8)` apart;
+- the column sticks as the page scrolls (`position: sticky` at
+  `top: var(--space-6)`) and scrolls on its own when the list is taller
+  than the window; `offset` is that same top, `24`;
+- on a phone it is left out (`v-if="!isMobile"`, from `useViewport()`) and
+  the page takes the whole width. The playground also leaves it out until
+  the window is 1100 px wide, where its pages beside the menu have room for
+  both; `useViewport().width` gives such a step;
+- each heading it names has that `id` and `tabindex="-1"`: a click moves the
+  focus there.
+
+The whole sample is in Building a page (`docs/pages.md`).
+
+Native attributes (`HTMLAttributes`) go to its root `<nav>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `AnchorItem[]` | — | yes | The sections, in the page's order; `children` one level deeper. |
 | `offset` | `number` | `0` | no | How far below the top a section counts as reached, in pixels, and where a click scrolls it to: the height of a sticky header above the content. |
-| `container` | `string \| HTMLElement` | `undefined` | no | What scrolls: an element, or a selector for one. Left out, the window. |
+| `container` | `HTMLElement \| string` | `undefined` | no | What scrolls: an element, or a selector for one. Left out, the window. |
 | `hash` | `boolean` | `true` | no | A click also puts the section in the address (`#id`), so it can be shared. Off in an app whose router uses the hash itself. |
 | `ariaLabel` | `string` | `"On this page"` | no | Accessible name of the list. |
 | `modelValue` | `string` | `undefined` | no | The `id` of the section in view, as the scroll and the clicks set it: read it to follow. |
@@ -110,12 +144,14 @@ Types: [`AnchorItem`](#anchoritem)
 
 ## CAvatar
 
+Native attributes (`AnchorHTMLAttributes`, `ButtonHTMLAttributes`) go to its root: an `<a>` with `href`, a `<button>` with `clickable`, else a `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `string` | `undefined` | no | Whose avatar: a name ("Camila Ortega", "flux-cd"). The letters come from it, and it is the avatar's accessible name unless `decorative`. |
 | `initials` | `string` | `undefined` | no | The letters, in place of those taken from `name` ("FX"). Two at most read well. |
 | `src` | `string` | `undefined` | no | A picture. While it loads, and if it fails, the letters show in its place. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg"` | `"md"` | no | `xs` 16 inside a chip, `sm` 24 in a dense row, `md` 32, `lg` 40 on a profile. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | `xs` 16 inside a chip, `sm` 24 in a dense row, `md` 32, `lg` 40 on a profile. |
 | `shape` | `"circle" \| "square"` | `"circle"` | no | `circle`, or `square` with rounded corners. Two shapes can tell two kinds apart: people and bots, people and teams. |
 | `clickable` | `boolean` | `false` | no | Opens something, the account menu in a header: the avatar becomes a button. Put it in a `CDropdown` as the trigger, or listen to `click`. Its accessible name is `name`. |
 | `href` | `string` | `undefined` | no | Where it leads, a profile page: the avatar becomes a link. |
@@ -123,11 +159,13 @@ Types: [`AnchorItem`](#anchoritem)
 
 ## CAvatarGroup
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `AvatarGroupItem[]` | — | yes | The people, in order: the first ones are shown. |
 | `max` | `number` | `undefined` | no | The most avatars shown; past it, the rest are one `+N` whose tooltip names them. Left out, all are shown. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg"` | `"md"` | no | Every avatar's size. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | Every avatar's size. |
 | `shape` | `"circle" \| "square"` | `"circle"` | no | The shape of those that do not give their own. |
 | `ariaLabel` | `string` | `undefined` | no | What the group is, for a screen reader: "Reviewers". |
 | `moreLabel` | `((count: number, names: string[]) => string)` | ``${count} more: ${names.join(", ")}`` | no | The `+N`'s accessible name: "3 more: Anna, Ben, Chloe". |
@@ -136,12 +174,14 @@ Types: [`AvatarGroupItem`](#avatargroupitem), [`AvatarShape`](#avatarshape)
 
 ## CBadge
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `number` | `undefined` | no | The count. Left out, or 0 without `showZero`, no badge shows. |
 | `max` | `number` | `99` | no | Past it the badge reads `99+`: a bigger number is noise. |
 | `dot` | `boolean` | `false` | no | A dot with no number: something changed here. |
-| `color` | `"info" \| "neutral" \| "primary" \| "success" \| "warning" \| "error"` | `"error"` | no | `error` by default: the usual reason to badge something is that it needs attention. `neutral` for a count with no urgency, such as items selected. |
+| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `"error"` | no | `error` by default: the usual reason to badge something is that it needs attention. `neutral` for a count with no urgency, such as items selected. |
 | `showZero` | `boolean` | `false` | no | Shows the badge at 0, for a count whose zero is news. |
 
 | Slot | Props | Description |
@@ -150,9 +190,12 @@ Types: [`AvatarGroupItem`](#avatargroupitem), [`AvatarShape`](#avatarshape)
 
 ## CBarChart
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `BarItem[]` | — | yes | The rows: a name and a value each. Drawn largest first. |
+| `data` | `BarItem[]` | — | yes | The rows: a name and a value each (a list of values with `series`). Drawn largest first. |
+| `series` | `string[]` | `[]` | no | Grouped bars: the names of each row's values, two to five, in their colour order. Each row's `value` is then a list, one value per name, drawn as bars side by side under the row's name; the header shows the names as a legend, and the rows rank by the first value. |
 | `title` | `string` | `undefined` | no | The header: what is ranked, in what unit ("Storage by bucket · TiB"). |
 | `max` | `number` | `undefined` | no | The value of a full bar: a quota, a limit. Left out, the largest value fills its bar. |
 | `limit` | `number` | `10` | no | How many rows at most; link to the full table for the rest. |
@@ -161,7 +204,7 @@ Types: [`AvatarGroupItem`](#avatargroupitem), [`AvatarShape`](#avatarshape)
 | `format` | `ChartFormat` | `undefined` | no | How values read at the end of each row. |
 | `locale` | `string` | `undefined` | no | The language of the numbers; left out, the browser's. |
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
-| `loading` | `boolean` | `false` | no | Waiting for data: skeleton rows, the header in place. |
+| `loading` | `boolean` | `false` | no | Waiting for data. With no `data` yet: skeleton rows as tall as the rows to come (up to five), the header in place. With rows on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
 | `emptyText` | `string` | `"Nothing to compare yet"` | no | Shown in the rows' place when there are none. |
 
 | Slot | Props | Description |
@@ -172,15 +215,26 @@ Types: [`BarItem`](#baritem), [`ChartFormat`](#chartformat), [`ChartLabels`](#ch
 
 ## CBooleanIndicator
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `boolean \| null` | — | yes | Yes, no, or `null` when it is not known (not loaded, does not apply). |
 | `labels` | `Partial<BooleanLabels>` | `{}` | no | The words, for what the value means: `{ yes: 'On', no: 'Off' }`. The word is always shown: the icon and the colour only reinforce it. |
-| `size` | `"md" \| "sm"` | `"md"` | no | `sm` in a table row or a dense list, `md` beside body text. |
+| `size` | `"sm" \| "md"` | `"md"` | no | `sm` in a table row or a dense list, `md` beside body text. |
 
 Types: [`BooleanLabels`](#booleanlabels)
 
 ## CBottomBar
+
+In `CLayout`'s `#bottombar` it shows on a phone only, floating over the
+bottom of the screen, and the page keeps `--layout-bottombar-room` free under
+it. A bar the page sticks to the bottom itself (Save and Discard under a long
+form) is lifted by that room on a phone, or the bottom bar hides it:
+`bottom: calc(var(--layout-bottombar-room) + env(safe-area-inset-bottom, 0px))`
+while `useViewport().isMobile`. The whole sample is in `CLayout`'s notes.
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -195,6 +249,8 @@ Types: [`BottomBarItem`](#bottombaritem), [`Key`](#key), [`IconName`](#iconname)
 
 ## CBreadcrumbs
 
+Native attributes (`HTMLAttributes`) go to its root `<nav>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `BreadcrumbItem[]` | — | yes | The trail, from the top down, each step a `RouterLink` to its page (`to`: a path or a named route). The last step is the current page: it is not a link, whatever it carries. A step with no `to` is plain text, for a level with no page of its own ("S3 Management"). |
@@ -205,17 +261,19 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto)
 
 ## CButton
 
+Native attributes (`ButtonHTMLAttributes`, `AnchorHTMLAttributes`) go to the `<button>`, or to the `<a>` it draws with `href` or `to`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `variant` | `"link" \| "outline" \| "solid" \| "soft" \| "ghost"` | `"outline"` | no | How it looks. `outline` is the default: most buttons on a screen are not the main action. `solid` is the main action, one per visible region; with `color="error"` it is the final "delete it forever" step, at most one in view. `soft` is a soft fill with no edge: less than `outline`, still a button and not a link (Copy beside a value, a toolbar's commands). `ghost` is for dense rows and toolbars. `link` is a quiet action beside other content ("Show details", "View all"), inline and with no padding: an `<a>` with `href` or `to`, a `<button>` without. |
-| `color` | `"neutral" \| "primary" \| "error"` | `undefined` | no | What it means: `neutral` (the default; `primary` for `solid`), `primary` for a `link` in a sentence in the link colour, `error` for a destructive one (`solid` the final step, `outline` a quiet "Remove"). The design system draws these pairs only; any other is drawn in the variant's own colour, with a warning in development. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "touch"` | `undefined` | no | `md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`. Left out, a button takes the size its place gives (a result's actions), or `md`. |
-| `disabled` | `boolean` | `false` | no | Blocks interaction and dims the button. `click` is not emitted. |
-| `loading` | `boolean` | `false` | no | Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable. |
+| `variant` | `"solid" \| "outline" \| "soft" \| "ghost" \| "link"` | `"outline"` | no | How it looks. `outline` is the default: most buttons on a screen are not the main action. `solid` is the main action, one per visible region; with `color="error"` it is the final "delete it forever" step, at most one in view. `soft` is a soft fill with no edge: less than `outline`, still a button and not a link (Copy beside a value, a toolbar's commands). `ghost` is for dense rows and toolbars. `link` is a quiet action beside other content ("Show details", "View all"), inline and with no padding: an `<a>` with `href` or `to`, a `<button>` without. |
+| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `undefined` | no | What it means: `neutral` (the default; `primary` for `solid`), `primary` for a `link` in a sentence in the link colour, `error` for a destructive one (`solid` the final step, `outline` a quiet "Remove"). `soft` and `ghost` also come in `info`, `success`, `warning` and `error`: a status's ink and tint, not a destructive action. In an alert's `#actions` they take the alert's colour unless they set one. Only these pairs are drawn; any other is drawn in the variant's own colour, with a warning in development. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "touch"` | `undefined` | no | `md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`. Left out, a button takes the size its place gives (a result's actions), or `md`. |
+| `disabled` | `boolean` | `false` | no | Blocks interaction and dims the button, unless it is `loading`. `click` is not emitted. |
+| `loading` | `boolean` | `false` | no | Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable. That holds whatever else turns it off, its own `disabled` or a disabled `CForm` while it saves: it keeps the spinner and still cannot be pressed. |
 | `icon` | `IconName` | `undefined` | no | Leading icon by name. For artwork outside the icon set, use the `icon` slot instead; the slot wins when both are given. |
 | `block` | `boolean` | `false` | no | Fills the width of its container: form footers, drawers, narrow columns. |
-| `label` | `string` | `undefined` | no | Accessible name, and the tooltip, of a button with no text. Required then: an icon alone tells a screen reader nothing. A button is icon-only when its default slot is empty. |
-| `type` | `"button" \| "submit" \| "reset"` | `"button"` | no | The native `type`. Means what it means in HTML. A `submit` button in a read-only `CForm` is disabled: the form sends nothing. |
+| `label` | `string` | `undefined` | no | The button's name. On an icon-only button (an icon and an empty default slot) it is the accessible name and the tooltip, and required there: an icon alone tells a screen reader nothing. With no icon and no default slot, it is the button's text, as the slot's would be. |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | no | The native `type`. Means what it means in HTML. A `submit` button in a read-only `CForm` is disabled: the form sends nothing. A `submit` button outside its form (in a `CModal`'s or a `CDrawer`'s `#footer`) takes the HTML `form` attribute with the form's `id`: a click on it and Enter in a field then send that form. |
 | `to` | `RouteTo` | `undefined` | no | Navigation drawn as a button: rendered as vue-router's `RouterLink`, so it opens in a new tab on cmd/middle click and its address can be copied. Needs the router installed. Disabled, it is a plain disabled button. |
 | `href` | `string` | `undefined` | no | Like `to`, for an address outside the app: a plain `<a>`. |
 | `disclosure` | `"down" \| "up"` | `undefined` | no | A toggle that shows and hides something under it ("Show details"): a chevron after the label points `down` while it is closed and turns `up` while it is open, and `aria-expanded` follows. Pair it with the `aria-controls` of what it opens. |
@@ -226,12 +284,14 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto)
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The label. Leave it empty for an icon-only button, and give `label`. |
+| `default` | — | The text. Leave it empty for an icon-only button, and give `label`; with no icon either, `label` is the text. |
 | `icon` | — | Leading icon, drawn as it comes and sized to the button. Decorative: hidden from assistive technology. |
 
 Types: [`IconName`](#iconname), [`RouteTo`](#routeto)
 
 ## CCard
+
+Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href` or `to`, else a `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -243,7 +303,7 @@ Types: [`IconName`](#iconname), [`RouteTo`](#routeto)
 | `size` | `"md" \| "sm"` | `"md"` | no | `md`; `sm` a lower strip and less padding, for a dense dashboard. |
 | `to` | `RouteTo` | `undefined` | no | The whole card leads to a page of the app (vue-router): its frame firms and it lifts on hover, and it takes the focus. Nothing inside it may be a control then. |
 | `href` | `string` | `undefined` | no | The whole card is a link to an address, as `to` outside the app. |
-| `loading` | `boolean` | `false` | no | The content is on its way: skeleton lines in its place. |
+| `loading` | `boolean` | `false` | no | The content is on its way. On a first load (the content not yet shown without `loading` since the card mounted), skeleton lines stand in its place. On a refresh, the content stays in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the card keeps its height; the head and the footer stay live. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -256,6 +316,8 @@ Types: [`IconName`](#iconname), [`RouteTo`](#routeto)
 Types: [`RouteTo`](#routeto)
 
 ## CCheckbox
+
+Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -280,6 +342,8 @@ Types: [`ChoiceValue`](#choicevalue)
 
 ## CCheckboxGroup
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `row` | `boolean` | `false` | no | Side by side, wrapping, instead of one under another. |
@@ -302,11 +366,13 @@ Types: [`ChoiceValue`](#choicevalue)
 
 ## CCodeBlock
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `code` | `string` | — | yes | The code, as it is copied. |
-| `language` | `"vue" \| "text" \| "shell" \| "json" \| "yaml" \| "ini" \| "typescript" \| "html"` | `"text"` | no | How it is coloured. `text` (the default) leaves it plain: a command's output, a key. `vue` is markup whose bindings read as TypeScript. |
-| `title` | `string` | `undefined` | no | A strip above the code naming it ("Install the agent", a file name), with the copy button at its end. Left out, the button floats in the corner. |
+| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"text"` | no | How it is coloured. `text` (the default) leaves it plain: a command's output, a key. `vue` is markup whose bindings read as TypeScript. |
+| `title` | `string` | `undefined` | no | A strip above the code naming it ("Install the agent", a file name), with the copy button at its end. Left out, the button floats over the code's top corner: a long first line scrolls out from under it, and one that wraps (`wrap`) flows round it. |
 | `copyable` | `boolean` | `true` | no | A copy button. Off for code that is shown, not run. |
 | `wrap` | `boolean` | `false` | no | Long lines break instead of scrolling sideways: a key, a token. |
 | `plain` | `boolean` | `false` | no | No accent rail on the left: a block inside a card or an alert that already has one. |
@@ -318,11 +384,129 @@ Types: [`ChoiceValue`](#choicevalue)
 |---|---|---|
 | `copy` | `[code: string]` | The code was put on the clipboard. |
 
+## CCodeEditor
+
+An attribute the editor has no prop for goes to its native `<textarea>`:
+`name`, `autofocus`, `maxlength`, `id`, and a listener such as `@blur`. A
+`class` and a `style` go to the frame around it, which is what a layout
+places and sizes. It is for a config, a policy or a manifest, up to a few
+thousand lines; a log goes in a `CLogViewer`.
+
+**Checking the YAML.** The kit ships no YAML parser. Use the one the app
+already has in a `CForm` rule, and name the line in the message: the field
+shows it under the editor, and the line numbers find it.
+
+```vue
+<script setup lang="ts">
+  import { reactive } from 'vue';
+  import { load, YAMLException } from 'js-yaml';
+  import {
+    CButton,
+    CCodeEditor,
+    CField,
+    CForm,
+    type FormRules,
+  } from '@clyso/ui-kit';
+
+  const model = reactive({ spec: 'pool: rbd-fast\nsize: 3\n' });
+
+  function yamlError(text: string): string | undefined {
+    try {
+      load(text);
+    } catch (error) {
+      if (error instanceof YAMLException) {
+        return `Line ${error.mark.line + 1}: ${error.reason}.`;
+      }
+
+      throw error;
+    }
+
+    return undefined;
+  }
+
+  const rules: FormRules<typeof model> = {
+    spec: [{ required: true }, { validator: yamlError }],
+  };
+
+  async function save(): Promise<void> {
+    await api.savePool(model.spec);
+  }
+</script>
+
+<template>
+  <CForm
+    :model="model"
+    :rules="rules"
+    validate-on="blur"
+    @submit="save"
+  >
+    <CField
+      name="spec"
+      label="Pool spec"
+    >
+      <CCodeEditor v-model="model.spec" />
+    </CField>
+    <template #actions>
+      <CButton
+        type="submit"
+        variant="solid"
+        >Save</CButton
+      >
+    </template>
+  </CForm>
+</template>
+```
+
+- Tab indents, so it does not leave the field: Esc, then Tab or Shift+Tab,
+  does. The two keys show at its corner while it has the focus, in room
+  kept under the code, so they never cover a line; a screen reader hears
+  the way out with the field. `readonly` and `disabled` leave Tab to the
+  page.
+- Tab indents with `tabSize` spaces. A `makefile` indents with tab
+  characters, as make requires; `indentWithTabs` sets either way for any
+  language. Shift+Tab takes one step away, a tab or up to `tabSize`
+  spaces, and Enter starts the new line as far in, in the same kind.
+- In a `CModal` or a `CDrawer`, the first Esc in the editor stays in it, so
+  the dialog does not close on the key that starts the way out; a second
+  Esc closes it.
+- A value set by the app (a reset, a record loaded again) starts the undo
+  history over, as it does in any textarea.
+
+Native attributes (`TextareaHTMLAttributes`) go to the `<textarea>` that takes the typing, `class` and `style` to the editor's box.
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"yaml"` | no | How the code is coloured: `yaml`, the default, or any language of the code block (`json`, `toml`, `python`, `sql`…); `text` leaves it plain. |
+| `tabSize` | `number` | `2` | no | Columns one step of indent takes: the spaces Tab inserts, or the width a tab character is drawn at. Two for YAML; JSON often takes four. |
+| `indentWithTabs` | `boolean` | `undefined` | no | Tab indents with a tab character instead of spaces, and Enter keeps the indent in tabs. Left out, a `makefile` indents with tabs, as make requires, and every other language with spaces. |
+| `showLineNumbers` | `boolean` | `true` | no | Numbers in a column at the left; a parse error names its line by them. |
+| `wrap` | `boolean` | `false` | no | Long lines break at the edge instead of scrolling sideways. |
+| `rows` | `number` | `6` | no | How many lines it shows at the least, empty or short. |
+| `maxRows` | `number` | `20` | no | The most lines it grows to with its code before it scrolls. |
+| `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
+| `readonly` | `boolean` | `false` | no | Shown, focusable, selectable and copyable, but not editable. |
+| `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
+| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for an editor outside a `CField`. |
+| `ariaLabel` | `string` | `undefined` | no | Accessible name for an editor with no visible label. |
+| `modelValue` | `string` | `""` | no | The code. |
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:modelValue` | `[value: string]` | `v-model`: the new value. |
+
+| Exposed | Type | Description |
+|---|---|---|
+| `focus` | `() => void` | Puts the caret in the editor. |
+| `select` | `() => void` | Selects the whole code. |
+
 ## CCollapseTransition
+
+Native attributes (`HTMLAttributes`) go to its `<div>`, drawn while `show` is on.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `show` | `boolean` | `true` | no | Whether the content is there. It slides open from the top and closes the same way; while closed it is not rendered. |
+| `disabled` | `boolean` | `false` | no | No motion: the content appears and goes at once. For a change the reader did not make, such as a block opened as the page first loads. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -330,10 +514,13 @@ Types: [`ChoiceValue`](#choicevalue)
 
 ## CColumnPicker
 
+Native attributes (`ButtonHTMLAttributes`), `class` and `style` go to its `<button>` (a `CButton`).
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `label` | `string` | `"Columns"` | no | The button's text, and the menu's heading. |
 | `resetText` | `string` | `"Reset"` | no | The button that shows every column hidden by the user again, as the app first set them. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"sm"` | no | The size of the filters beside it. `sm` (30), the default, in a toolbar. `md` follows the density, beside `md` filters; `lg` (44) beside large ones; `touch` (44 or more) where a finger is the input. |
 | `columns` | `TableColumn[]` | — | yes | The table's columns: the picker flips their `hidden`. Pass the same array to the table. A column with no label (the actions) is not listed, and the first listed one that shows, the rows' name, cannot be hidden. |
 
 | Event | Payload | Description |
@@ -343,6 +530,8 @@ Types: [`ChoiceValue`](#choicevalue)
 Types: [`TableColumn`](#tablecolumn), [`TableColumnKey`](#tablecolumnkey)
 
 ## CCommandPalette
+
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -377,11 +566,13 @@ Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectV
 
 ## CConfigProvider
 
+Native attributes (`HTMLAttributes`) go to its `tag` element, drawn with `target="self"`; with `target="root"` it draws no element and they reach none.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `theme` | `"light" \| "dark" \| "hc"` | `undefined` | no | Colour theme. Leave unset to follow the page-wide value, which starts from the stored choice or, absent one, from the system preference; a scoped provider left unset keeps the theme it sits in. Set, it is applied but not stored as the user's choice. |
 | `density` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | Data density. Leave unset to follow the page-wide value, or for a scoped provider the density it sits in. |
-| `target` | `"root" \| "self"` | `"root"` | no | Where the `data-theme` / `data-density` attributes go. `root` — on `<html>`. The normal case: one provider wrapping the app, and teleported content (modals, tooltips, dropdowns) inherits too, because it still lives inside `<html>`. `self` — on this component's own element, and provided to descendants. For a subtree that must differ from the page — a dark panel on a light page — or for a widget embedded in someone else's page where touching `<html>` is not allowed. |
+| `target` | `"root" \| "self"` | `"root"` | no | Where the `data-theme` / `data-density` attributes go. `root` — on `<html>`. The normal case: one provider wrapping the app, and teleported content (modals, tooltips, dropdowns) inherits too, because it still lives inside `<html>`. It draws no element of its own, so attributes given to it (`id`, `class`, `aria-*`) reach nothing. `self` — on this component's own element, and provided to descendants. For a subtree that must differ from the page — a dark panel on a light page — or for a widget embedded in someone else's page where touching `<html>` is not allowed. |
 | `tag` | `string` | `"div"` | no | Element to render when `target="self"`. Ignored for `target="root"`, which renders no wrapper at all. |
 
 | Slot | Props | Description |
@@ -390,13 +581,15 @@ Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectV
 
 ## CCopyAs
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `formats` | `CopyFormat[]` | — | yes | The same action written for other tools, already filled in with the form's values: chorusctl, curl, kubectl, Terraform. |
 | `label` | `string` | `"Copy as"` | no | The button's text: "Copy as". |
 | `copiedText` | `string` | `"Copied"` | no | The tooltip for a moment once the code is on the clipboard. |
 | `failedText` | `string` | `"Couldn’t copy"` | no | The tooltip for a moment when the browser refused the clipboard (no permission, not a secure page). |
-| `size` | `"md" \| "sm"` | `"md"` | no | The size of the buttons it sits beside, as `CButton`'s. |
+| `size` | `"sm" \| "md"` | `"md"` | no | The size of the buttons it sits beside, as `CButton`'s. |
 | `disabled` | `boolean` | `false` | no | Shown, not usable: the form is not valid yet. |
 
 | Event | Payload | Description |
@@ -407,6 +600,8 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 
 ## CCopyButton
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `string` | — | yes | What goes on the clipboard: a command, a key, an id. |
@@ -414,22 +609,475 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 | `copiedText` | `string` | `"Copied"` | no | The tooltip for a moment once the value is on the clipboard. |
 | `failedText` | `string` | `"Couldn’t copy"` | no | The tooltip for a moment when the browser refused the clipboard (no permission, the page not focused): copy it by hand. |
 | `iconOnly` | `boolean` | `false` | no | The icon alone, `label` its accessible name and its tooltip: beside a value in a dense row, a field's end. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "touch"` | `"sm"` | no | As `CButton`'s: `xs` in table rows, `sm` beside a value, `md` follows the density. |
-| `variant` | `"outline" \| "soft" \| "ghost"` | `"soft"` | no | `soft`, a soft fill (the default); `outline`, framed; `ghost`, nothing until the pointer is on it, in a strip or a row. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "touch"` | `"sm"` | no | As `CButton`'s: `xs` in table rows, `sm` beside a value, `md` follows the density. |
+| `variant` | `"soft" \| "outline" \| "ghost"` | `"soft"` | no | `soft`, a soft fill (the default); `outline`, framed; `ghost`, nothing until the pointer is on it, in a strip or a row. |
 | `disabled` | `boolean` | `false` | no | Shown, not usable: nothing to copy yet. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `copy` | `[value: string]` | The value was put on the clipboard. Not emitted when the browser refused. |
 
-## CDataTable
+## CCoverPage
+
+**In place of the app's layout.** `CCoverPage` brings its own `CLayout`:
+render it instead of the app's `CLayout` on its route, not inside it. Give
+it the `breakpoint` the app's `CLayout` has, if that one moved it.
+
+```vue
+<script setup lang="ts">
+  import { CCoverPage, CLayout } from '@clyso/ui-kit';
+  import { computed } from 'vue';
+  import { useRoute } from 'vue-router';
+
+  const route = useRoute();
+  const cover = computed(() => route.meta.cover === true);
+</script>
+
+<template>
+  <CCoverPage v-if="cover">
+    <RouterView />
+  </CCoverPage>
+
+  <CLayout v-else>
+    <!-- the app's header, menu, page and footer -->
+  </CLayout>
+</template>
+```
+
+**The content places itself.** The default slot is one block that fills the
+room between the header and the footer. A start page stands its words in the
+middle of the left half, clear of the waves, as wide as the words; on a phone,
+in one column. The page's title is its `h1`. Words in the middle of the page
+go on a `CCard`: in high contrast the waves are lines across the right of the
+window, and only a card's ground keeps them from behind words.
+
+```vue
+<template>
+  <CCoverPage>
+    <div class="start">
+      <CStack
+        class="start__copy"
+        align="start"
+        gap="5"
+      >
+        <CTitle
+          class="start__title"
+          :level="1"
+          size="display"
+          >Clyso Enterprise Storage</CTitle
+        >
+        <CText
+          tag="p"
+          size="lg"
+          tone="muted"
+          >One platform for all your data.</CText
+        >
+        <CButton
+          variant="solid"
+          size="lg"
+          href="/console"
+          >Open the console</CButton
+        >
+      </CStack>
+    </div>
+  </CCoverPage>
+</template>
+
+<style scoped>
+  .start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .start__copy {
+    justify-self: center;
+  }
+
+  /* The title breaks to a column, so the block is as wide as its words. */
+  .start__title {
+    max-width: 6em;
+  }
+
+  @media (max-width: 767px) {
+    .start {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .start__copy {
+      justify-self: start;
+    }
+  }
+</style>
+```
+
+**The waves need nothing.** They fill the window behind the content and the
+footer, drift, and catch a light that follows the pointer; above the footer
+they sink into the page's ground, so its small words stay readable. Under
+reduced motion they stand still; in high contrast and forced colours they
+are outlines that keep clear of the header and the footer. On a phone they
+are a band across the top, and the content starts where they have faded; for
+content that fills the top, such as a form, `mobileWaves="bottom"` puts the
+band behind the footer instead.
+
+**A sign-in page** is `CSignInPage`, a cover page with its card in the
+middle: use it rather than a form in a `CCoverPage`.
+
+Native attributes (`HTMLAttributes`) go to the page's root `<div>` (a `CLayout`'s).
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `columns` | `TableColumn[]` | — | yes | What the table shows and how; cells and headings with markup go in `#cell-<key>` and `#head-<key>`. |
+| `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | Below this window width the page takes its phone layout, as `CLayout`'s `breakpoint`, which it sets app-wide while it is shown: give it the value the app's own `CLayout` has. |
+| `mobileWaves` | `"top" \| "bottom"` | `"top"` | no | Where the waves stand in the phone layout: a band across the top, the content below it (`top`), or a band across the foot, behind the footer (`bottom`), for content that fills the top, such as a form. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `brand` | — | The start of the header. The CLYSO wordmark (`CLogo`) by default. |
+| `default` | — | What the page is for: one block that fills the room between the header and the footer and places what it holds, centred (a card) or on the left, where the waves keep clear of the words. |
+| `end` | `{ mobile: boolean; }` | The end of the header: links, a `CThemePicker`. `mobile` says the page is in its phone layout. Empty by default. |
+| `footer` | — | The foot of the page in place of the plain `CFooter`: a `CFooter` with the app's links and meta, or a line of the page's own. |
+
+## CDataTable
+
+**Pages.** A long table takes a `CPagination` in the row under it, the
+count on the left. The table holds one page: the app filters the rows,
+sorts them and cuts the page, in that order, so the count and the sort
+cover every row that matches, not only the page shown.
+
+```vue
+<script setup lang="ts">
+  import { computed, ref, watch } from 'vue';
+  import {
+    CDataTable,
+    CInput,
+    CPagination,
+    CText,
+    type TableColumn,
+    type TableSort,
+  } from '@clyso/ui-kit';
+
+  interface User {
+    id: string;
+    name: string;
+    buckets: number;
+  }
+
+  // Your data layer: every row.
+  const { rows } = useUsers();
+
+  const search = ref('');
+  const sort = ref<TableSort | null>(null);
+  const page = ref(1);
+  const pageSize = ref(10);
+
+  const matched = computed(() =>
+    rows.value.filter((row) =>
+      row.name.toLowerCase().includes(search.value.toLowerCase()),
+    ),
+  );
+
+  const collator = new Intl.Collator(undefined, { numeric: true });
+  const sorted = computed(() => {
+    const by = sort.value;
+
+    if (!by) {
+      return matched.value;
+    }
+
+    const key = by.key as keyof User;
+    const direction = by.order === 'asc' ? 1 : -1;
+
+    return [...matched.value].sort(
+      (a, b) => collator.compare(String(a[key]), String(b[key])) * direction,
+    );
+  });
+
+  const shown = computed(() =>
+    sorted.value.slice(
+      (page.value - 1) * pageSize.value,
+      page.value * pageSize.value,
+    ),
+  );
+
+  // A new search or sort starts at the first page.
+  watch([search, sort], () => {
+    page.value = 1;
+  });
+
+  const columns: TableColumn<User>[] = [
+    { key: 'name', label: 'User', sortable: true },
+    {
+      key: 'buckets',
+      label: 'Buckets',
+      type: 'number',
+      align: 'right',
+      sortable: true,
+    },
+  ];
+</script>
+
+<template>
+  <div class="toolbar">
+    <CInput
+      v-model="search"
+      type="search"
+      size="sm"
+      placeholder="Search users"
+      aria-label="Search users"
+      clearable
+    />
+  </div>
+
+  <CDataTable
+    v-model:sort="sort"
+    :columns="columns"
+    :data="shown"
+    row-key="id"
+    aria-label="Users"
+    manual-sort
+    :filtered="!!search"
+  />
+
+  <div class="table-foot">
+    <CText
+      size="xs"
+      tone="muted"
+      >{{ matched.length }} users</CText
+    >
+    <CPagination
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      :total="matched.length"
+      :page-sizes="[10, 25, 50]"
+      aria-label="User pages"
+    />
+  </div>
+</template>
+```
+
+- `total` is the number of rows that match, so the pages and the count
+  follow the search.
+- `manual-sort`: the table would sort only the page it holds, so the app
+  sorts every matching row before the page is cut.
+- A new search or sort goes back to page 1. When rows go and the page is
+  past the last one, `CPagination` moves to the last page itself.
+- With the rows on the server, watch the page, the size, the search and
+  the sort, ask the server for that page, and set the table's `loading`
+  meanwhile; `total` is the server's count.
+
+**Column widths set by hand.** A column with `resizable: true` has a
+handle on the right edge of its heading that sets its width. Bind
+`v-model:column-widths` to keep what the user chose.
+
+```vue
+<script setup lang="ts">
+  import { CDataTable, type TableColumn } from '@clyso/ui-kit';
+
+  interface User {
+    id: string;
+    name: string;
+    email: string;
+    buckets: number;
+  }
+
+  // Your data layer: every row.
+  const { rows } = useUsers();
+
+  // Your settings store: the widths the user left last time, `{}` at first.
+  const widths = useSetting<Record<string, number>>('users.columnWidths', {});
+
+  const columns: TableColumn<User>[] = [
+    {
+      key: 'name',
+      label: 'User',
+      resizable: true,
+      minWidth: 140,
+      maxWidth: 360,
+    },
+    { key: 'email', label: 'Email', resizable: true, minWidth: 160 },
+    { key: 'buckets', label: 'Buckets', type: 'number', align: 'right' },
+  ];
+</script>
+
+<template>
+  <CDataTable
+    v-model:column-widths="widths"
+    :columns="columns"
+    :data="rows"
+    row-key="id"
+    aria-label="Users"
+  />
+</template>
+```
+
+- The handle, at least 24 px wide and centred on the column's edge,
+  takes a drag from a mouse, a pen or a finger. Once Tab reaches it, the
+  arrow keys move the edge 16 px a press, and Home and End take it to
+  the column's narrowest and widest. A screen reader hears "Resize User"
+  (`resize-column-label`) and the width in pixels.
+- `minWidth` and `maxWidth` bound it; left out, 48 px and the width of
+  the table's frame. A column also stops at its heading or its longest word: the
+  text holds it.
+- `v-model:column-widths` holds pixels by column key and changes as the
+  edge moves: debounce a save to a server. A width in it takes the place
+  of the column's `width`; `{}` brings back the app's own.
+- Leave one column without a width (Buckets here): it takes the room the
+  others leave. When every column has one, the spare room is shared
+  among them all, and the edge no longer follows the pointer.
+- Wider than the room, the table scrolls sideways, its sticky columns in
+  place. A column the column picker hides keeps its width for when it
+  comes back.
+
+**A context menu on a row.** `row-context-menu` gives a row's commands,
+as a `CDropdown`'s `options`; `context-menu-select` says which command
+was chosen for which row.
+
+```vue
+<script setup lang="ts">
+  import {
+    CDataTable,
+    type DropdownOption,
+    type Key,
+    type TableColumn,
+  } from '@clyso/ui-kit';
+
+  interface Bucket {
+    id: string;
+    name: string;
+    status: 'healthy' | 'offline';
+  }
+
+  // Your data layer: every row.
+  const { rows } = useBuckets();
+
+  const columns: TableColumn<Bucket>[] = [
+    { key: 'name', label: 'Bucket' },
+    { key: 'status', label: 'Status' },
+  ];
+
+  function menuOf(bucket: Bucket): DropdownOption[] {
+    return [
+      { key: 'rename', label: 'Rename', icon: 'edit' },
+      {
+        key: 'pause',
+        label: 'Pause sync',
+        icon: 'pause',
+        disabled: bucket.status === 'offline',
+      },
+      { type: 'divider', key: 'divider' },
+      { key: 'delete', label: 'Delete', icon: 'trash', danger: true },
+    ];
+  }
+
+  function run(key: Key, bucket: Bucket) {
+    // Rename, pause or delete this one bucket.
+  }
+</script>
+
+<template>
+  <CDataTable
+    :columns="columns"
+    :data="rows"
+    row-key="id"
+    :row-label="(row) => row.name"
+    :row-context-menu="menuOf"
+    aria-label="Buckets"
+    @context-menu-select="run"
+  />
+</template>
+```
+
+- A right-click on the row opens the menu where it was pressed. The
+  menu key or Shift + F10 on a control in the row (its link, its
+  checkbox, a button) opens it under that control; Esc closes it and
+  the focus goes back where it was. The row stays lit while its menu
+  is open, and the menu is named after the row (`row-label`).
+- The menu acts on the row pressed alone: checked rows stay checked,
+  and the right-click does not check it. To act on every checked row,
+  read `v-model:checked-row-keys` in your handler.
+- An empty list leaves that row the browser's own menu. A field in a
+  row keeps it too, for cut, copy and paste.
+- A phone has no right-click: Android opens the menu on a long press,
+  an iPhone does not. A row with nothing to focus has no key for it
+  either. Put the same commands in the row's actions column (a
+  `CDropdown` on a ⋮ button), which every device reaches.
+- The menu follows its row as the table scrolls, and closes when the row
+  goes out of sight, refreshes or leaves the data.
+
+**Thousands of rows.** `virtual-scroll` draws only the rows in sight of
+a table with `max-height`, and a few past each edge: 10,000 rows show at
+once and scroll smoothly.
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { CDataTable, type TableColumn } from '@clyso/ui-kit';
+
+  interface StoredObject {
+    key: string;
+    name: string;
+    bucket: string;
+    sizeGb: number;
+  }
+
+  // Your data layer: every object, all at once.
+  const { objects } = useObjects();
+
+  const columns: TableColumn<StoredObject>[] = [
+    { key: 'name', label: 'Object', sortable: true, sticky: 'start' },
+    { key: 'bucket', label: 'Bucket', sortable: true },
+    {
+      key: 'sizeGb',
+      label: 'Size',
+      type: 'number',
+      align: 'right',
+      sortable: true,
+    },
+  ];
+
+  const checked = ref<(string | number)[]>([]);
+</script>
+
+<template>
+  <CDataTable
+    v-model:checked-row-keys="checked"
+    :columns="columns"
+    :data="objects"
+    row-key="key"
+    aria-label="Objects"
+    max-height="480px"
+    checkable
+    virtual-scroll
+  />
+</template>
+```
+
+- It needs `max-height`: without it the table warns and draws every row.
+- Every row is taken to be as tall as the first ones drawn. That height
+  follows the density, so keep a row to one line: text, a tag, a
+  checkbox, small buttons. A row that wraps to two lines throws the
+  scroll off.
+- Sorting, sticky columns, `loading`, the empty state and the context
+  menu work as in any table. The header box checks every row in `data`,
+  drawn or not. A screen reader hears the number of rows
+  (`aria-rowcount`) and which one it is on (`aria-rowindex`).
+- Rows do not open: `#expanded` is left out, with a warning.
+- Tab reaches the controls of the rows drawn. To go further, scroll the
+  table from its frame (it takes the focus) with the arrows, Page Down
+  and End. The row holding the focus stays drawn while the table
+  scrolls away from it, and so does the row whose menu is open: the
+  focus is never dropped.
+- For a list that grows from the server as it scrolls, `has-more` and
+  `load-more` work with it too.
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `columns` | `TableColumn[]` | — | yes | What the table shows and how; cells with markup go in `#cell-<key>`, and what a heading shows beside its label in `#head-<key>`. |
 | `data` | `object[]` | — | yes | The rows, in the order given; a sortable column orders them when clicked. |
 | `rowKey` | `keyof object \| ((row: object) => string \| number)` | — | yes | A row's unique id: a field of the row, or a function of it. |
-| `rowTo` | `((row: object) => RouteTo \| undefined)` | `undefined` | no | Where a row leads. The lead column's text (the first column with a heading, which the column picker never hides) is the row's link: Enter, a right click, a middle or ⌘/Ctrl click open it as on any link; a click anywhere on the row opens it too. Its `#cell-<key>` slot holds nothing to press. A row with nowhere to go is not clickable. |
+| `rowTo` | `((row: object) => RouteTo \| undefined)` | `undefined` | no | Where a row leads. The lead column's text (the first column with a heading, which the column picker never hides) is the row's link: Enter, a right click (unless `row-context-menu` gives the row a menu of its own), a middle or ⌘/Ctrl click open it as on any link; a click anywhere on the row opens it too. Its `#cell-<key>` slot holds nothing to press. A row with nowhere to go is not clickable. |
 | `clickable` | `boolean` | `false` | no | Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page. The lead column's text is the row's button, the way in for the keyboard and a screen reader; its `#cell-<key>` slot holds nothing to press. |
 | `loading` | `boolean` | `false` | no | Waiting for rows. With none yet, skeleton rows stand under the header. With rows (a refresh, a new sort or filter from the server), they stay in place, dimmed and out of reach, with a spinner over the body (as `CLoading`: after 200 ms, held at least 300 ms); the header stays live. |
 | `skeletonRows` | `number` | `5` | no | How many skeleton rows a first load shows. |
@@ -437,22 +1085,25 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 | `loadingMore` | `boolean` | `false` | no | The next rows are on their way: skeleton rows stand under the last one. |
 | `error` | `string \| boolean` | `false` | no | The rows could not be read: the table says so in its frame and offers to retry (`retry`). The text is the cause, shown under the title. An empty text is no error. |
 | `filtered` | `boolean` | `false` | no | The rows are narrowed by a search or filters, so an empty table says nothing matches, not that nothing exists. |
-| `maxHeight` | `string \| number` | `undefined` | no | The tallest the table gets before it scrolls on its own, its header staying in place. Left out, the page scrolls. |
-| `manualSort` | `boolean` | `false` | no | Sorting is the app's: the table only reports the column and the order through `v-model:sort`, for rows sorted on the server. |
+| `maxHeight` | `number \| string` | `undefined` | no | The tallest the table gets before it scrolls on its own, its header staying in place. Left out, the page scrolls. |
+| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight in a table with `max-height`, for thousands of rows. Each row is taken to be as tall as the first ones drawn, so keep a row to one line. The row holding the focus, and the one whose context menu is open, stay drawn wherever the scroll is. Rows do not open (`#expanded`) in it. |
+| `manualSort` | `boolean` | `false` | no | Sorting is the app's: the table only reports the column and the order through `v-model:sort`, for rows sorted on the server or before they are cut into pages. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the table: what its rows are. |
-| `rowLabel` | `((row: object) => string)` | `undefined` | no | A row's name for a screen reader, in its checkbox and its expand button ("Select Photos"). Left out, the row's key. |
+| `rowLabel` | `((row: object) => string)` | `undefined` | no | A row's name for a screen reader, in its checkbox, its expand button ("Select Photos") and its context menu. Left out, the row's key. |
 | `checkable` | `boolean` | `false` | no | A checkbox on every row and one in the header for all of them; the keys in `v-model:checked-row-keys`. |
 | `rowCheckable` | `((row: object) => boolean)` | `undefined` | no | Whether a row can be selected; one that cannot shows a disabled checkbox. |
 | `expandColumn` | `boolean` | `true` | no | With an `#expanded` slot, a column of chevrons on the left opens and closes rows. Off when only a control of the row's own opens it (an Edit button among the actions, through `toggleExpanded`). |
 | `rowExpandable` | `((row: object) => boolean)` | `undefined` | no | Whether a row has anything to open; one that has not gets no chevron. |
 | `single` | `boolean` | `false` | no | One row open at a time: opening one closes the other. |
+| `rowContextMenu` | `((row: object) => DropdownOption[])` | `undefined` | no | The commands of a row's context menu, as a `CDropdown`'s `options`. It opens at a right-click on the row, at the menu key or Shift + F10 on a control in it, and at a long press where the browser gives one (Android). It acts on that row alone, checked or not; `context-menu-select` says which command and which row. An empty list leaves the browser's own menu, as does a field. |
 | `density` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | How tall the rows are, for this table only: `compact` for a log or an audit, `comfortable` for a short list read at leisure. Left out, the page's density. |
-| `resultSize` | `"md" \| "sm" \| "lg" \| "auto"` | `"auto"` | no | How big the empty, nothing-matching and failed results are. `auto` follows the table's width: `sm` in a narrow table (a card, a drawer), `md` in a wider one. `lg` for a table that is the whole page: its empty and failed results get the illustrations. |
+| `resultSize` | `"auto" \| "sm" \| "md" \| "lg"` | `"auto"` | no | How big the empty, nothing-matching and failed results are. `auto` follows the table's width: `sm` in a narrow table (a card, a drawer), `md` in a wider one. `lg` for a table that is the whole page: its empty and failed results get the illustrations. |
 | `selectAllLabel` | `string` | `"Select all rows"` | no | The header checkbox's name for a screen reader. |
 | `selectRowLabel` | `((name: string) => string)` | ``Select ${name}`` | no | A row checkbox's name for a screen reader, from the row's name (`row-label`). |
 | `openRowLabel` | `((name: string) => string)` | ``Open ${name}`` | no | A closed row's chevron, for a screen reader, from the row's name. |
 | `closeRowLabel` | `((name: string) => string)` | ``Close ${name}`` | no | An open row's chevron, for a screen reader, from the row's name. |
 | `expandColumnLabel` | `string` | `"Open"` | no | The chevron column's heading, read by a screen reader only. |
+| `resizeColumnLabel` | `((label: string) => string)` | ``Resize ${label}`` | no | A `resizable` column's handle, for a screen reader, from the column's label. |
 | `errorTitle` | `string` | `"Couldn’t load the rows"` | no | The title of the error state; `error`'s text goes under it. |
 | `retryText` | `string` | `"Retry"` | no | The error state's retry button. |
 | `loadingLabel` | `string` | `"Loading"` | no | Read out when a refresh's spinner appears over the rows (`loading` with rows). |
@@ -462,33 +1113,38 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 | `sort` | `TableSort \| null` | `null` | no | The column it is sorted by and which way, or `null`. A click on a sortable heading goes none → ascending → descending → none. |
 | `expandedRowKeys` | `(string \| number)[]` | `[]` | no | The keys of the open rows. |
 | `checkedRowKeys` | `(string \| number)[]` | `[]` | no | The keys of the selected rows. The header checkbox selects the rows shown, never more: with a second page, "all" is the app's to offer. |
+| `columnWidths` | `Record<string, number>` | `{}` | no | The widths the user gave `resizable` columns, in pixels, by column key. Bind it to keep them: saved and given back, the columns open at those widths. Each takes the place of its column's `width`; `{}` brings back the app's own. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `row-click` | `[row: object, event: MouseEvent \| KeyboardEvent]` | A clickable row was clicked, not on a control inside it. |
 | `retry` | `[]` | The retry in the error state was pressed. |
 | `load-more` | `[]` | The end of the rows is near and `has-more` is on: read the next ones. |
+| `context-menu-select` | `[key: Key, row: object]` | A command of a row's context menu was chosen, for that row. Not emitted for a disabled one. |
 | `update:sort` | `[value: TableSort \| null]` | `v-model:sort`: the new value. |
 | `update:expandedRowKeys` | `[value: (string \| number)[]]` | `v-model:expandedRowKeys`: the new value. |
 | `update:checkedRowKeys` | `[value: (string \| number)[]]` | `v-model:checkedRowKeys`: the new value. |
+| `update:columnWidths` | `[value: Record<string, number>]` | `v-model:columnWidths`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `cell-<key>` | `(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any` | A cell of the column with this key. In a column of a row's field, `value` is that field's value, typed as the field (a numeric `size` gives `#cell-size` a number); a column of the app's own (the actions) gets `unknown`. `toggleExpanded` opens the row from a control in it: an Edit button among the actions. |
+| `cell-<key>` | `(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any` | A cell of the column with this key, an empty one too. Left out, the value's text, or a muted dash where there is none. In a column of a row's field, `value` is that field's value, typed as the field (a numeric `size` gives `#cell-size` a number); a column of the app's own (the actions) gets `unknown`. `toggleExpanded` opens the row from a control in it: an Edit button among the actions. |
 | `empty` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when there are no rows and nothing narrows them: what is missing and how to add the first one. `size` is the result's size the table would use (`result-size`), for a `CResult` of your own. |
 | `error` | `{ message: string \| undefined; retry: () => void; size: "md" \| "sm" \| "lg"; }` | Shown on `error`: what failed and why. |
 | `expanded` | `{ row: object; collapse: () => void; }` | What a row opens to, under it, as wide as the table's frame. |
-| `head-<key>` | `(props: { column: TableColumn<Row>; }) => any` | The heading of the column with this key. |
+| `head-<key>` | `(props: { column: TableColumn<Row>; }) => any` | Beside the label in the heading of the column with this key: a help tip, a badge. The label stays, and alone names a sortable column's sort button. |
 | `no-match` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when `filtered` hides every row: repeat the filters, offer to clear them. |
 
-Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tablesort), [`TableColumnKey`](#tablecolumnkey), [`SortOrder`](#sortorder)
+Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`DropdownOption`](#dropdownoption), [`TableSort`](#tablesort), [`Key`](#key), [`TableColumnKey`](#tablecolumnkey), [`DropdownItem`](#dropdownitem), [`DropdownGroup`](#dropdowngroup), [`DropdownDivider`](#dropdowndivider), [`SortOrder`](#sortorder), [`IconName`](#iconname)
 
 ## CDateTimePicker
+
+Native attributes (`InputHTMLAttributes`) go to the first `<input>` (a range's start), `class` and `style` to the box around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or without times. |
-| `format` | `"locale" \| (string & {}) \| "iso"` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
+| `format` | `"iso" \| "locale" \| (string & {})` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
 | `mask` | `boolean` | `false` | no | Typing fits the format as a mask, as Ant's `format.type: 'mask'`: the whole pattern stays in the field and digits take its letters' places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour locale, `DD.MM.YYYY HH:mm`. |
 | `inputReadOnly` | `boolean` | `false` | no | The field cannot be typed in: a value is picked in the panel only, and a phone shows no keyboard (Ant's `inputReadOnly`). A press or Enter opens the panel. |
 | `placeholder` | `string` | `undefined` | no | Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`. |
@@ -500,7 +1156,7 @@ Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`TableSort`](#tabl
 | `utc` | `boolean` | `true` | no | Times are UTC: Today and Now are taken in UTC, and a date with a time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and `CTime` take it. One given without `Z` is read as UTC too. Off, all is in the browser's zone and the value has no zone. |
 | `locale` | `string` | `undefined` | no | The language of the month and day names and of `format="locale"`; left out, the browser's. |
 | `clearable` | `boolean` | `false` | no | A × at the end of the field, while it has a value, that empties it without opening the panel. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density; `touch` also takes the panel's cells to 40 px. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density; `touch` also takes the panel's cells to 40 px. |
 | `disabled` | `boolean` | `false` | no | Cannot be opened or typed in; the value stays readable. |
 | `readonly` | `boolean` | `false` | no | Shown at full strength and focusable, but cannot be opened or typed in. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a picker outside a `CField`. Inside one, the field's `error` does this. |
@@ -521,11 +1177,13 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 
 ## CDensityPicker
 
+Native attributes (`ButtonHTMLAttributes`) go to its `<button>` (a `CButton`).
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `labels` | `Partial<Record<"compact" \| "cozy" \| "comfortable", string>>` | `{}` | no | The names of the densities, as the menu shows them. |
 | `ariaLabel` | `string` | `"Density"` | no | What the button is for, read out before the density that is on. |
-| `size` | `"md" \| "sm"` | `"md"` | no | The button's size: `md` in a header. |
+| `size` | `"sm" \| "md"` | `"md"` | no | The button's size: `md` in a header. |
 | `modelValue` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | The density, for an app that keeps it (`v-model`). Left unbound, the picker shows the density in effect where it stands and sets the page's (stored as the user's choice). Inside a `CConfigProvider` that fixes its own `density`, bind this to that provider's. |
 
 | Event | Payload | Description |
@@ -533,6 +1191,8 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `update:modelValue` | `[value: "compact" \| "cozy" \| "comfortable"]` | `v-model`: the new value. |
 
 ## CDescriptionItem
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -547,13 +1207,15 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 
 ## CDescriptionList
 
+Native attributes (`HTMLAttributes`) go to its root `<section>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `column` | `number` | `1` | no | How many pairs stand in a row. Fewer when the list is narrow, so the same list fits a drawer and a wide page: a pair with its label to the left needs about 260 px, one with its label on top 170 px. |
 | `labelPlacement` | `"left" \| "top"` | `"left"` | no | `left`: each label in a column of its own, the values sharing one left edge beside them. `top`: the label over its value. A list too narrow for labels on the left (under 400 px) puts them on top. |
-| `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | The space between pairs: `sm` in a side panel, `lg` on a page with room. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | no | The space between pairs: `sm` in a side panel, `lg` on a page with room. |
 | `title` | `string` | `undefined` | no | A heading over the list: the section it is ("Details"). |
-| `loading` | `boolean` | `false` | no | The values are on their way: a skeleton for each, the labels shown. |
+| `loading` | `boolean` | `false` | no | The values are on their way. On a first load (the list not yet shown without `loading` since it mounted), each value is a skeleton, the labels shown. On a refresh, the pairs stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the list keeps its height; the title and `#extra` stay live. |
 | `noValueLabel` | `string` | `"No value"` | no | What a screen reader says for a value left empty, shown as a dash. |
 
 | Slot | Props | Description |
@@ -563,6 +1225,8 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `title` | — | The heading with markup of its own. |
 
 ## CDialog
+
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>` of the `CModal` it is drawn in, while it is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -574,7 +1238,7 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `danger` | `boolean` | `false` | no | An action that cannot be undone: a warning sign before the title, the dialog announced as an alert, the confirm button red, and Cancel holds the focus unless `focus` says otherwise. |
 | `focus` | `"confirm" \| "cancel"` | `undefined` | no | Which button holds the focus as it opens, so Enter presses it. Left out: the confirm button, Cancel in a `danger` dialog. |
 | `loading` | `boolean` | `false` | no | The action runs elsewhere (a store, a job): the confirm button spins, Cancel, Esc and a click outside do nothing. A promise from `@confirm` does this by itself. |
-| `width` | `string \| number` | `420` | no | The panel's width. |
+| `width` | `number \| string` | `420` | no | The panel's width. |
 | `confirmName` | `string` | `undefined` | no | The resource's name, typed to confirm: for an action that cannot be undone (deleting a bucket). A field asks for it under the message, holds the focus, and the confirm button stays disabled until the name matches; spaces around it do not count. |
 | `confirmNameText` | `string` | `"Type the name to confirm"` | no | Above the name field. |
 | `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. As `CPopconfirm` and `useDialog` do. An inline handler returns what it assigns: `@confirm="open = false"` keeps it open; use a block, `@confirm="() => { open = false }"`. |
@@ -591,11 +1255,13 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 
 ## CDiffView
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `before` | `string` | — | yes | The text as it was: a config before an edit, the last applied version. |
 | `after` | `string` | — | yes | The text as it is now, or as it will be once applied. |
-| `language` | `"vue" \| "text" \| "shell" \| "json" \| "yaml" \| "ini" \| "typescript" \| "html"` | `"text"` | no | How lines are coloured; `text` (the default) leaves them plain. |
+| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"text"` | no | How lines are coloured; `text` (the default) leaves them plain. |
 | `title` | `string` | `undefined` | no | The strip above the lines: what changed, usually a file name. |
 | `context` | `number` | `3` | no | Unchanged lines kept on each side of a change; longer unchanged stretches fold into a row that opens them. `Infinity` shows every line. |
 | `wrap` | `boolean` | `false` | no | Long lines break instead of scrolling sideways. |
@@ -607,6 +1273,8 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `addedLabel` | `string` | `"Added"` | no | Read by a screen reader before an added line. |
 
 ## CDrawer
+
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -629,12 +1297,14 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 |---|---|---|
 | `default` | — | The body: sections with a title each, 28 px apart. It scrolls; the head and the foot stay. |
 | `description` | — | The line under the title, with markup. |
-| `footer` | — | The actions at the foot, each as wide as the drawer, one under the other: the main one first. A read-only drawer has none. |
+| `footer` | — | The actions at the foot, each as wide as the drawer, one under the other: the main one first. A read-only drawer has none. They are outside a `CForm` in the body: its Submit is a `type="submit"` button with `form` set to the form's `id`. |
 | `note` | — | Under the actions: what the main one will do ("Restarts every manager once"). |
 | `tabs` | — | Tabs under the head, over the body. |
 | `title` | — | The title with markup of its own: the name and a status tag beside it. |
 
 ## CDropdown
+
+Native attributes (`HTMLAttributes`) go to the menu's `<div>`, drawn while it is open. The trigger is the default slot's own element.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -642,7 +1312,7 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 | `modelValue` | `Key \| null` | `undefined` | no | The chosen key, for a dropdown that picks one of several (a sort order, a preset): its items become radio items with a tick on the chosen one. Bind with `v-model`; `null` is nothing chosen. Leave it out for a dropdown of plain commands. |
 | `show` | `boolean` | `undefined` | no | Open or closed, for an app that holds that state itself (in a store, or to keep the menu open while something else is open). Bind with `v-model:show`; left out, the dropdown keeps it. |
 | `placement` | `"bottom-start" \| "bottom-end"` | `"bottom-start"` | no | Under the trigger, against its left (`bottom-start`) or right (`bottom-end`) edge. It flips above, and shifts along, when there is no room. |
-| `width` | `string \| number` | `undefined` | no | `'trigger'`: as wide as the trigger. A number of pixels or a CSS length: that width. Left out: at least 200 px, wider for long labels. |
+| `width` | `number \| string` | `undefined` | no | `'trigger'`: as wide as the trigger. A number of pixels or a CSS length: that width. Left out: at least 200 px, wider for long labels. |
 | `maxHeight` | `number` | `undefined` | no | The tallest the menu gets before it scrolls, in pixels. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the menu. Left out, the trigger's own text or label names it. |
 
@@ -663,10 +1333,12 @@ Types: [`DropdownOption`](#dropdownoption), [`Key`](#key), [`DropdownItem`](#dro
 
 ## CEllipsis
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `lineClamp` | `number` | `1` | no | How many lines the text may take before it is cut: one (the default) cuts it on its line, more cut it after the last one. |
-| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where the whole text shows, as `CTooltip`'s `placement`. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the whole text shows, as `CTooltip`'s `placement`. |
 | `tail` | `number` | `0` | no | How many characters at the end always stay in view: the text is cut in the middle, `replication-eu-cen…osd.14.log`, so a table shows both how a name starts and how it ends. One line of plain text only; with `lineClamp` above one, or markup in the text, it is ignored. |
 
 | Slot | Props | Description |
@@ -674,6 +1346,8 @@ Types: [`DropdownOption`](#dropdownoption), [`Key`](#key), [`DropdownItem`](#dro
 | `default` | — | The text: plain, or with inline markup. The tooltip shows it whole, as plain text, and only when it is cut. |
 
 ## CField
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -698,13 +1372,15 @@ Types: [`FormRule`](#formrule), [`FormValidator`](#formvalidator), [`FormValidat
 
 ## CFooter
 
+Native attributes (`HTMLAttributes`) go to its root `<footer>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `FooterLink[]` | `[]` | no | The links row: About, Imprint, Privacy, Contact. An `href` opens in a new tab, a `to` is a page of the app, and a link with neither is a button that emits `select`. |
 | `linksLabel` | `string` | `"Footer"` | no | Accessible name of the links row. |
 | `markHref` | `string` | `undefined` | no | Where the CLYSO wordmark leads, such as the company's site. |
 | `markLabel` | `string` | `"CLYSO"` | no | Accessible name of the wordmark when it is a link. |
-| `centered` | `boolean` | `false` | no | Everything in one centred column, the wordmark on top: for a page with no menu, such as sign-in. A phone always gets this layout. |
+| `centered` | `boolean` | `false` | no | Everything in one centred column, the wordmark on top: for a page with no menu, such as a first run or an error page. A phone always gets this layout. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -808,24 +1484,97 @@ misspelt name is then an error, and each `validator` gets its field's type.
 - An error from the server after the save goes on the field: `CField`'s
   `error`.
 
+**A form in a modal or a drawer.** The buttons of a `CModal` or a
+`CDrawer` go in its `#footer`, which is outside the form in its body. Tie
+them to the form the HTML way: give the form an `id`, and the footer's
+Submit `type="submit"` and `form` with that id. A click on it and Enter in
+a field then check the form and send `submit`, as a button inside it would;
+the form's `#actions` stays empty.
+
+```vue
+<script setup lang="ts">
+  import { reactive, ref, useId } from 'vue';
+  import { CButton, CField, CForm, CInput, CModal } from '@clyso/ui-kit';
+
+  const show = ref(false);
+  const saving = ref(false);
+  const model = reactive({ name: 'invoices-2026' });
+  // One id per instance, so two of these on a page do not collide.
+  const formId = useId();
+
+  async function save(): Promise<void> {
+    saving.value = true;
+    await api.rename(model.name);
+    saving.value = false;
+    show.value = false;
+  }
+</script>
+
+<template>
+  <CModal
+    v-model:show="show"
+    title="Rename invoices-2026"
+    :persistent="saving"
+  >
+    <CForm
+      :id="formId"
+      :model="model"
+      :rules="{ name: { required: true } }"
+      :disabled="saving"
+      @submit="save"
+    >
+      <CField
+        name="name"
+        label="New name"
+      >
+        <CInput v-model="model.name" />
+      </CField>
+    </CForm>
+    <template #footer>
+      <CButton
+        :disabled="saving"
+        @click="show = false"
+        >Cancel</CButton
+      >
+      <CButton
+        type="submit"
+        :form="formId"
+        variant="solid"
+        :loading="saving"
+        >Rename</CButton
+      >
+    </template>
+  </CModal>
+</template>
+```
+
+- A button outside the form does not take its `disabled` or `readonly`:
+  give Submit `loading` while it saves, Cancel `disabled`, and the modal or
+  drawer `persistent`.
+- A modal asks for one value, such as a new name. A few fields to create
+  something go in a `CDrawer`, beside the list, its actions one under the
+  other; a longer form is a page.
+
+Native attributes (`FormHTMLAttributes`) go to its `<form>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `model` | `object` | — | yes | The values the fields edit, as one `reactive` object. The form does not bind them: each control keeps its own `v-model="model.bucket"`, and the `CField` around it with `name="bucket"` tells the form which value to check there. `reset()` puts back what the model held when the form was set up; after loading a record, `reset(record)`. |
 | `rules` | `NoInfer<FormRules>` | `{}` | no | The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as `FormRules<typeof model>`, a misspelt name is an error. A field's own `rules` run after these. Only the fields on screen are checked: a rule with no `CField` of its name checks nothing. |
 | `validateOn` | `FormValidateOn` | `"submit"` | no | When a field is first checked: `submit` (nothing turns red before the first submit), `blur` (from the first time the field is left) or `change` (from the first change). After a submit, each change and blur checks the field again. |
-| `disabled` | `boolean` | `false` | no | Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled="false"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state. |
+| `disabled` | `boolean` | `false` | no | Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled="false"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state, and so does a button outside it tied by `form` (a modal's Submit): give that one `loading` while it saves. |
 | `readonly` | `boolean` | `false` | no | Every control shows its value, stays focusable but takes no change, and the form cannot be sent (its `type="submit"` buttons are off): a settings page before Edit is pressed. As with `disabled`, a modal, a drawer or a popover inside keeps its own state. |
 | `labels` | `Partial<FormLabels>` | `undefined` | no | The messages of the built-in checks, for another language. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `submit` | `[model: object]` | Sent and every check passed (Enter in a field, or a `type="submit"` button): the model, to save. |
+| `submit` | `[model: object]` | Sent and every check passed (Enter in a field, or a `type="submit"` button, inside the form or tied to it by `form` with its `id`): the model, to save. |
 | `reset` | `[]` | `reset()` ran, or a `type="reset"` button was pressed. |
 | `invalid` | `[errors: FormErrors]` | Sent with a check failing: the messages by name. The first wrong field already has the focus. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | The buttons at the end, in a row: Reset (`type="reset"`), then Submit (`type="submit"`) last. Disabled with the form. |
+| `actions` | — | The buttons at the end, in a row: Reset (`type="reset"`), then Submit (`type="submit"`) last. Disabled with the form. In a modal or a drawer they go in its `#footer` instead, tied to the form by `form`. |
 | `default` | — | The fields: `CField`s with a `name`, and anything around them. |
 
 | Exposed | Type | Description |
@@ -840,6 +1589,8 @@ Types: [`FormRules`](#formrules), [`FormValidateOn`](#formvalidateon), [`FormLab
 
 ## CGauge
 
+Native attributes (`HTMLAttributes`) go to its `<figure>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `number \| null` | — | yes | The reading, in the unit of `max`. `null`: no reading, never 0%. |
@@ -848,7 +1599,7 @@ Types: [`FormRules`](#formrules), [`FormValidateOn`](#formvalidateon), [`FormLab
 | `label` | `string` | — | yes | Under the ring, in small caps: what is measured ("Storage used"). |
 | `sub` | `string` | `undefined` | no | Under the percent: the reading in its unit ("847 / 1322 TiB"). |
 | `details` | `GaugeDetail[]` | `undefined` | no | Exact values for the tooltip on hover and focus: used, free, the limit. With them the gauge is focusable. |
-| `loading` | `boolean` | `false` | no | Waiting for the reading: the ring empty, "Loading" in its place. |
+| `loading` | `boolean` | `false` | no | Waiting for the reading. With none yet: the ring empty, "Loading" in its place. With a reading on screen (a refresh): the ring stays in place, dimmed and out of reach, and a spinner takes the number's place in its middle (as `CLoading`: after 200 ms, held at least 300 ms), so the gauge keeps its size. |
 | `locale` | `string` | `undefined` | no | The language of the percent ("79,6 %" in German); left out, the browser's. |
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the gauge says, for translation. |
 
@@ -856,14 +1607,17 @@ Types: [`GaugeDetail`](#gaugedetail), [`ChartLabels`](#chartlabels)
 
 ## CGreetingBanner
 
+Native attributes (`HTMLAttributes`) go to its root `<section>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | — | yes | The greeting itself: "Good morning, Anna". |
 | `eyebrow` | `string` | `undefined` | no | A small line in capitals above it: the date, the workspace. |
 | `description` | `string` | `undefined` | no | One useful status line under it: "All 14 clusters healthy. 2 migrations in flight." Markup goes in the default slot. |
-| `color` | `"green" \| "blue" \| "grey"` | `"green"` | no | The colourway of the wave art: pick one per product and keep it. The art is the design system's, chosen by theme, never recoloured. |
+| `color` | `"blue" \| "green" \| "grey"` | `"green"` | no | The colourway of the wave art: pick one per product and keep it. The art is the design system's, chosen by theme, never recoloured. |
 | `tall` | `boolean` | `false` | no | Taller, for a hero dashboard. |
-| `level` | `1 \| 2 \| 3` | `2` | no | The heading's level, as the page's outline needs it. |
+| `animated` | `boolean` | `false` | no | The waves drift slowly, each at its own pace, as behind a `CCoverPage`. Still under reduced motion. |
+| `level` | `1 \| 2 \| 3` | `1` | no | The heading's level. `1`: the banner opens a dashboard in place of a `CPageHeader`, and its greeting is the page's one `h1`. `2` or `3` only where it stands under another heading. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -871,6 +1625,8 @@ Types: [`GaugeDetail`](#gaugedetail), [`ChartLabels`](#chartlabels)
 | `default` | — | The status line with markup of its own, in place of `description`. |
 
 ## CHeader
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -887,6 +1643,8 @@ Types: [`GaugeDetail`](#gaugedetail), [`ChartLabels`](#chartlabels)
 
 ## CHeatmap
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `data` | `(number \| null)[][]` | — | yes | The readings, one row per day (or week), one value per hour (or day). `null` or 0 is a quiet cell. |
@@ -897,7 +1655,7 @@ Types: [`GaugeDetail`](#gaugedetail), [`ChartLabels`](#chartlabels)
 | `locale` | `string` | `undefined` | no | The language of the numbers and the day names; left out, the browser's. |
 | `summary` | `string` | `undefined` | no | One sentence for screen readers. Left out, one names the busiest cell and how to read the rest. |
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
-| `loading` | `boolean` | `false` | no | Waiting for data: a skeleton grid, the header in place. |
+| `loading` | `boolean` | `false` | no | Waiting for data. With no rows yet: a skeleton grid the size of the one to come, the header and the key in place. With rows on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
 | `emptyText` | `string` | `"No activity recorded"` | no | Shown in the grid's place when there are no rows. |
 | `lessText` | `string` | `"Less"` | no | The key's quiet end. |
 | `moreText` | `string` | `"More"` | no | The key's busy end. |
@@ -910,12 +1668,14 @@ Types: [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
 ## CHelpTip
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `content` | `string` | `undefined` | no | The help: a sentence or three. The default slot takes its place for text with a link. |
 | `ariaLabel` | `string` | `"Help"` | no | The button's and the panel's accessible name. Name what it helps with where there are several: "Help: quota". |
-| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where the panel opens, from the button. |
-| `width` | `string \| number` | `280` | no | The panel's width, so the text does not run on one long line. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the panel opens, from the button. |
+| `width` | `number \| string` | `280` | no | The panel's width, so the text does not run on one long line. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -923,23 +1683,42 @@ Types: [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
 ## CIcon
 
+Native attributes (`SVGAttributes`) go to its `<svg>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `IconName` | — | yes | An icon of the design-system set, or one the application added with `registerIcons`. A misspelled name is a type error. |
-| `size` | `"md" \| "sm" \| "lg" \| "xl" \| "2xl" \| "3xl" \| "4xl" \| "inherit"` | `"md"` | no | `sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows and lists, `xl` 24 standalone, `2xl`–`4xl` (32, 40, 48) for the result icon of a card, a section or a page. `inherit` is 1em: as big as the text it sits in. Inside a button the button sizes it. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl" \| "3xl" \| "4xl" \| "inherit"` | `"md"` | no | `sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows and lists, `xl` 24 standalone, `2xl`–`4xl` (32, 40, 48) for the result icon of a card, a section or a page. `inherit` is 1em: as big as the text it sits in. Inside a button the button sizes it. |
 | `ariaLabel` | `string` | `undefined` | no | What the icon means, for assistive technology. Give it only when no text beside the icon says it; without it the icon is decorative and hidden from screen readers. |
 
 Types: [`IconName`](#iconname)
 
 ## CInput
 
+An attribute the input has no prop for goes to the native `<input>`:
+`autocomplete`, `name`, `maxlength`, `inputmode`, `autofocus`, `id`, and a
+listener such as `@keydown` or `@blur`. A `class` and a `style` go to the box
+around it, which is what a layout places and sizes.
+
+```vue
+<CInput
+  v-model="email"
+  type="email"
+  name="email"
+  autocomplete="email"
+  aria-label="Email"
+/>
+```
+
+Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the box around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `"search" \| "text" \| "password" \| "email" \| "url" \| "tel"` | `"text"` | no | `password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put "Search" on its Enter key; add `clearable` for a search that filters as you type. `email`, `url` and `tel` give a phone the keyboard for them and the browser its own autofill. Numbers have their own input. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar or a field in a table row, `lg` (44) for a prominent single field, `touch` (44 or more) where a finger is the input. |
+| `type` | `"text" \| "password" \| "search" \| "email" \| "url" \| "tel"` | `"text"` | no | `password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put "Search" on its Enter key; add `clearable` for a search that filters as you type. `email`, `url` and `tel` give a phone the keyboard for them and the browser its own autofill. Numbers have their own input. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar or a field in a table row, `lg` (44) for a prominent single field, `touch` (44 or more) where a finger is the input. |
 | `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
 | `icon` | `IconName` | `undefined` | no | An icon at the start. A search field has the magnifier already. |
-| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. |
+| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. Its place is kept while the field is empty, so the field keeps its width. |
 | `loading` | `boolean` | `false` | no | Work on the value is running (a check on blur): a spinner at the end, in place of the clear button. It never blocks typing. |
 | `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable: a key, an id. |
 | `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
@@ -970,6 +1749,8 @@ Types: [`IconName`](#iconname)
 
 ## CInputNumber
 
+Native attributes (`InputHTMLAttributes`) go to the `<input>` (a `CInput`'s), `class` and `style` to the box around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `min` | `number` | `undefined` | no | The smallest value. The minus button stops there. |
@@ -977,8 +1758,8 @@ Types: [`IconName`](#iconname)
 | `step` | `number` | `1` | no | How much a button press or an arrow key changes the value. Page Up and Page Down change it by ten steps. |
 | `precision` | `number` | `undefined` | no | Decimal places. The value is rounded to them when the field is left, and shown with them (`1.50`). Left out, it follows `step`, `min` and `max`. |
 | `placeholder` | `string` | `undefined` | no | An example value, shown while the field is empty. |
-| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) in a toolbar or a table row, `lg` (44) for a prominent field, `touch` where a finger is the input. |
+| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. Its place is kept while the field is empty, so the field keeps its width. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) in a toolbar or a table row, `lg` (44) for a prominent field, `touch` where a finger is the input. |
 | `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable. |
 | `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. Inside one, the field's `error` does this. |
@@ -1004,6 +1785,8 @@ Types: [`IconName`](#iconname)
 
 ## CKbd
 
+Native attributes (`HTMLAttributes`) go to its root `<kbd>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `keys` | `string` | `undefined` | no | The shortcut: keys pressed together joined by `+`, steps one after the other by a space. `mod` is ⌘ on a Mac and Ctrl elsewhere: `mod+k`, `shift+enter`, `esc`, `g d`. Left out, the default slot is drawn as one key. |
@@ -1018,6 +1801,8 @@ Types: [`IconName`](#iconname)
 
 ## CKeyValueInput
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `keyPlaceholder` | `string` | `undefined` | no | An example key in an empty key input: `env`. |
@@ -1028,7 +1813,7 @@ Types: [`IconName`](#iconname)
 | `validateValue` | `((value: string, pair: KeyValuePair) => string \| true \| undefined)` | `undefined` | no | Checks a value: a message marks the row, nothing (or `true`) lets it be. |
 | `allowDuplicates` | `boolean` | `false` | no | A key may stand in several rows; otherwise a repeat is marked. |
 | `max` | `number` | `undefined` | no | The most rows: at that many, the add button gives way to a note. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a dense panel, `lg` (44) for a prominent form, `touch` (44) where a finger is the input. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a dense panel, `lg` (44) for a prominent form, `touch` (44) where a finger is the input. |
 | `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable; no add or remove. |
 | `disabled` | `boolean` | `false` | no | Dimmed and not focusable; the rows stay readable. |
 | `invalid` | `boolean` | `false` | no | Red frames on every input, for a key–value input outside a `CField`. Inside one, the field's `error` does this. |
@@ -1055,6 +1840,57 @@ Types: [`KeyValuePair`](#keyvaluepair), [`KeyValueLabels`](#keyvaluelabels), [`K
 
 ## CLayout
 
+**A sticky bar at the foot of a page.** On a phone the `#bottombar` floats
+over the bottom of the screen, and the page keeps `--layout-bottombar-room`
+free under it (plus the phone's safe area), so its end is not hidden. A bar
+the page sticks to the bottom itself, Save and Discard under a long form,
+would sit behind the bottom bar: on a phone, lift it by the same room.
+`useViewport().isMobile` says when; an app with no `#bottombar` keeps
+`bottom: 0`.
+
+```vue
+<script setup lang="ts">
+  import { CButton, useViewport } from '@clyso/ui-kit';
+
+  const { isMobile } = useViewport();
+</script>
+
+<template>
+  <div
+    class="save-bar"
+    :class="{ 'save-bar--phone': isMobile }"
+  >
+    <CButton type="reset">Discard</CButton>
+    <CButton
+      type="submit"
+      variant="solid"
+      >Save</CButton
+    >
+  </div>
+</template>
+
+<style scoped>
+  .save-bar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: var(--space-3);
+    justify-content: flex-end;
+    padding: var(--space-3) 0;
+    background: var(--bg);
+    border-top: var(--bw-hair) solid var(--border);
+  }
+
+  .save-bar--phone {
+    bottom: calc(
+      var(--layout-bottombar-room) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+</style>
+```
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | Below this window width (768 by default, the design system's) the app takes its phone layout: the header sticks, the menu becomes a drawer and the bottom bar shows. Applies to `useViewport()` across the app too. |
@@ -1062,13 +1898,15 @@ Types: [`KeyValuePair`](#keyvaluepair), [`KeyValueLabels`](#keyvaluelabels), [`K
 
 | Slot | Props | Description |
 |---|---|---|
-| `bottombar` | — | Phone only: a bar floating over the bottom of the page, usually a `CBottomBar`. The slot lets no taps through by itself: what goes in it sets `pointer-events: auto` on what should take them. |
+| `bottombar` | — | Phone only: a bar floating over the bottom of the page, usually a `CBottomBar`. The slot lets no taps through by itself: what goes in it sets `pointer-events: auto` on what should take them. While it shows, the page keeps `--layout-bottombar-room` free under it; a bar the page sticks to the bottom itself (a save bar) sits that high. |
 | `default` | — | The page. |
 | `footer` | — | Under the page, pushed to the bottom of the screen on a short page. |
 | `header` | — | The header, full width above everything. |
 | `sidebar` | — | The side menu. Leave it out for an app or a page with no menu. |
 
 ## CLedger
+
+Native attributes (`HTMLAttributes`) go to its root `<section>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1080,6 +1918,7 @@ Types: [`KeyValuePair`](#keyvaluepair), [`KeyValueLabels`](#keyvaluelabels), [`K
 | `level` | `2 \| 3 \| 4 \| 5` | `3` | no | The level of each entry's heading, as the page's outline needs it. |
 | `labels` | `Partial<LedgerLabels>` | `{}` | no | The words, for translation. |
 | `idPrefix` | `string` | `undefined` | no | Gives each entry an id, this and the record's: `ledger-` makes `ledger-l-1`, the anchor a `CPersona`'s `href` can point to. |
+| `loading` | `boolean` | `false` | no | Waiting for records. With none yet: skeleton entries in the list's place, the title and the filter in place. With entries on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the ledger keeps its height; the title and the filter stay live. |
 | `filter` | `"all" \| "destructive" \| "config" \| "bots"` | `"all"` | no | The filter shown: `v-model:filter`. |
 | `selectedKey` | `string \| null` | `null` | no | The id of the entry whose detail is open: `v-model:selected-key`. |
 
@@ -1093,10 +1932,12 @@ Types: [`LedgerRecord`](#ledgerrecord), [`LedgerLabels`](#ledgerlabels), [`Ledge
 
 ## CLedgerEntry
 
+Native attributes (`HTMLAttributes`) go to its root `<article>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `record` | `LedgerRecord` | — | yes | The record: when, what, why, who. |
-| `now` | `number \| Date` | `undefined` | no | The time "ago" is counted from. Left out, the moment the entry was drawn; `CLedger` passes its own, which moves on each minute. |
+| `now` | `Date \| number` | `undefined` | no | The time "ago" is counted from. Left out, the moment the entry was drawn; `CLedger` passes its own, which moves on each minute. |
 | `locale` | `string` | `undefined` | no | The language of "4 minutes ago"; left out, the browser's. |
 | `selectable` | `boolean` | `false` | no | The entry opens a detail pane: it can be clicked and reached with Tab, and says so when it is the one open. |
 | `selected` | `boolean` | `false` | no | The entry whose detail pane is open. |
@@ -1112,43 +1953,55 @@ Types: [`LedgerRecord`](#ledgerrecord), [`LedgerImpact`](#ledgerimpact), [`Ledge
 
 ## CLineChart
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `series` | `LineSeries[]` | — | yes | One to three lines, in a fixed colour order. More: one chart each — past the third, series are not drawn and a dev warning says so. |
-| `xLabels` | `string[]` | — | yes | The x axis: one label per reading, as the reader knows the time ("14:00"). |
+| `series` | `LineSeries[]` | — | yes | One to five lines, in a fixed colour order. More: fold the smallest into one "Other" series, or split them across charts — past the fifth, series are not drawn and a dev warning says so. |
+| `xLabels` | `string[]` | `[]` | no | The x axis: one label per reading, as the reader knows the time ("14:00"). Left out when `timestamps` gives the times. |
+| `timestamps` | `number[]` | `undefined` | no | A time axis in place of `xLabels`: one time per reading, in ms (`Date.getTime()`), oldest first. Readings are placed by their time, the ticks (seconds to years) are picked to fit and read in `locale` and the browser's time zone, and the plot zooms (`v-model:zoom`). |
 | `title` | `string` | `undefined` | no | The header: what, over what span, in what unit ("Throughput · 24 h · MiB/s"). |
 | `summary` | `string` | `undefined` | no | One sentence for screen readers: what the lines do. Left out, one is written from the first and last readings of each series. |
 | `height` | `number` | `undefined` | no | The plot's height in px. Left out: 200, or 240 from 600px wide. |
 | `max` | `number` | `undefined` | no | The top of the y axis: a quota, a link's capacity. Never below the highest reading; left out, a round number over it. |
 | `format` | `ChartFormat` | `undefined` | no | How values read on the axis and in the readout. Left out, numbers in `locale` with as many decimals as the axis's steps need, large ones short on the axis ("4 Mrd."); given, it is used as it is everywhere. |
-| `locale` | `string` | `undefined` | no | The language of the numbers; left out, the browser's. |
+| `locale` | `string` | `undefined` | no | The language of the numbers and the times; left out, the browser's. |
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
-| `loading` | `boolean` | `false` | no | Waiting for data: a skeleton at the chart's height, the header in place. |
-| `emptyText` | `string` | `"No data for this range"` | no | Shown in the chart's place when no series has a reading. |
+| `loading` | `boolean` | `false` | no | Waiting for data. With no readings yet: a skeleton at the chart's height, the header in place. With lines on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
+| `emptyText` | `string` | `"No data for this range"` | no | Shown in the chart's place when no series has a reading (in the period zoomed into, on a time axis). |
 | `threshold` | `number` | `undefined` | no | A limit drawn across the plot as a dashed line: a quota, a link's capacity, an alert level. In the series' unit. |
 | `thresholdText` | `string` | `undefined` | no | Names the threshold beside its value at the line's end ("Quota"). |
+| `group` | `string` | `undefined` | no | Charts given the same `group` share one cursor, as on a dashboard: pointing at 14:00 on one shows 14:00 on the others. Charts on a time axis meet at the nearest reading, charts on labels at the same label. |
 | `hidden` | `string[]` | `[]` | no | The names of the series hidden from the legend. With two series or more, a click on a legend entry hides or shows its series; the last one shown stays. |
+| `zoom` | `[number, number] \| null` | `null` | no | The period shown on a time axis, `[from, to]` in ms; `null`, every reading. Set by dragging across the plot with the mouse, by + and − on the keyboard, and back to `null` by Reset zoom or Esc; set it to open the chart on a period. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:hidden` | `[value: string[]]` | `v-model:hidden`: the new value. |
+| `update:zoom` | `[value: [number, number] \| null]` | `v-model:zoom`: the new value. |
 
 Types: [`LineSeries`](#lineseries), [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
 ## CLoading
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `loading` | `boolean` | `false` | no | The content is busy: being refreshed, saved, recomputed. It stays in place, dimmed and out of reach (no clicks, no focus; a menu opened from it closes), with a spinner over its middle; `aria-busy` is set at once. For content that is not there yet, draw a `CSkeleton` instead. Inside a `CLoading` that is busy, this one draws no spinner of its own. |
 | `label` | `string` | `undefined` | no | What is happening, in a word or two ("Refreshing", "Saving"): read out politely when the spinner appears, and shown under it in a block at least 90 px tall (a shorter one shows the spinner alone). Left out, nothing is written and a screen reader hears "Loading". |
 | `showDelay` | `number` | `200` | no | Milliseconds before the overlay appears: an answer faster than this shows nothing. Once shown, it stays at least 300 ms. `0` shows it at once. |
-| `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | The spinner and its label: `sm` for a small card or a row of fields, `md` (the default), `lg` for a whole page or panel. A short block makes them smaller still. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | no | The spinner and its label: `sm` for a small card or a row of fields, `md` (the default), `lg` for a whole page or panel. A short block makes them smaller still. |
+| `fullscreen` | `boolean` | `false` | no | The whole app is busy and nothing can be done meanwhile (a restore, signing in, switching the cluster): the spinner covers the whole window, over everything, modals included. The page under it dims, stops scrolling and takes no clicks or focus; Esc does not close it. Content in the default slot stays in place under it. Same delay and minimum as over a block. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The block that gets busy: a card, a chart, a form. `CLoading` is a block itself, as wide as its container: it wraps a block, never a word or a button inside a line of text (a button has its own `loading`). |
+| `default` | `{ spinning: boolean; }` | The block that gets busy: a card, a chart, a form. `CLoading` is a block itself, as wide as its container: it wraps a block, never a word or a button inside a line of text (a button has its own `loading`). `spinning` is true while this block's own spinner is drawn over it (past the delay, held for its minimum): what the spinner would cover, such as a number in the block's middle, can step aside. |
+| `indicator` | — | In place of the spinner, an indicator of the app's own: a `CProgress` with its percentage when the wait can be measured. Give it a width; `label` still shows under it. It is read by a screen reader as it is, where the spinner is hidden. |
 
 ## CLogo
+
+Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href` or `to`, else a `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1166,14 +2019,16 @@ Types: [`RouteTo`](#routeto)
 
 ## CLogViewer
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `lines` | `LogLine[]` | — | yes | The lines, oldest first, as a log is written. |
-| `newest` | `"top" \| "bottom"` | `"bottom"` | no | Where the newest line is drawn. `bottom` as a terminal tails; `top` for a feed read from the latest down. |
+| `newest` | `"bottom" \| "top"` | `"bottom"` | no | Where the newest line is drawn. `bottom` as a terminal tails; `top` for a feed read from the latest down. |
 | `showFilter` | `boolean` | `true` | no | The level filter over the lines. Off, every line shows. |
 | `filterable` | `boolean` | `true` | no | A search field over the messages and sources: matching lines only, the match marked. |
 | `total` | `number` | `undefined` | no | How many lines the log holds in all, when `lines` is only the part loaded (`12,448 lines`). Left out, the lines given are counted. |
-| `height` | `string \| number` | `360` | no | The box's height: pixels or a CSS length. The rows scroll inside it. |
+| `height` | `number \| string` | `360` | no | The box's height: pixels or a CSS length. The rows scroll inside it. |
 | `wrap` | `boolean` | `false` | no | Long lines wrap, and every line is drawn. Off (the default), a line is cut with an ellipsis, its whole text on hover, and only the lines in view are drawn, so a log of a hundred thousand lines scrolls as one of ten. |
 | `loading` | `boolean` | `false` | no | Loading: skeleton rows while the first lines load; with lines shown, a spinner and "Loading…" in place of the count while more are fetched (older lines on `load-older`). |
 | `format` | `((time: Date) => string)` | `undefined` | no | How a `Date` or epoch-milliseconds time reads. Left out, `14:08:22.184` in local time. |
@@ -1203,6 +2058,8 @@ Types: [`LogLine`](#logline), [`LogViewerLabels`](#logviewerlabels), [`LogLevelF
 
 ## CModal
 
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | `undefined` | no | What the user is asked, as a question or a command: "Pause replication?". |
@@ -1212,7 +2069,7 @@ Types: [`LogLine`](#logline), [`LogViewerLabels`](#logviewerlabels), [`LogLevelF
 | `persistent` | `boolean` | `false` | no | Esc, a click outside and the close button do nothing: while the dialog's action runs, so the result is not lost. |
 | `closable` | `boolean` | `true` | no | The close button in the corner. |
 | `closeLabel` | `string` | `"Close"` | no | Accessible name of the close button. |
-| `width` | `string \| number` | `480` | no | The panel's width; it never gets wider than the window less 16 px a side. |
+| `width` | `number \| string` | `480` | no | The panel's width; it never gets wider than the window less 16 px a side. |
 | `show` | `boolean` | `false` | no | Open or closed. Esc, a click outside and the close button set it to `false`. |
 
 | Event | Payload | Description |
@@ -1221,11 +2078,13 @@ Types: [`LogLine`](#logline), [`LogViewerLabels`](#logviewerlabels), [`LogLevelF
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The message: a sentence or two, the values a form chose. Markup of its own. |
-| `footer` | — | The actions, at the end: the secondary one, then the main one last. |
+| `default` | — | The message: a sentence or two, the values a form chose, or a `CForm` asking for one value. Markup of its own. |
+| `footer` | — | The actions, at the end: the secondary one, then the main one last. They are outside a `CForm` in the body: its Submit is a `type="submit"` button with `form` set to the form's `id`. |
 | `title` | — | The title with markup of its own. |
 
 ## CNotificationCenter
+
+Native attributes (`HTMLAttributes`) go to the bell's `<span>` (a `CBadge`).
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1253,6 +2112,8 @@ Types: [`NotificationItem`](#notificationitem), [`NotificationLabels`](#notifica
 
 ## CPageHeader
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | — | yes | The page's name: the one `<h1>` of the page. |
@@ -1271,6 +2132,12 @@ Types: [`NotificationItem`](#notificationitem), [`NotificationLabels`](#notifica
 Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto), [`IconName`](#iconname)
 
 ## CPagination
+
+Under a `CDataTable`, follow that table's **Pages**: `total` counts the rows
+that match the search, a new search or sort goes back to page 1, and the app
+sorts every row before it cuts the page.
+
+Native attributes (`HTMLAttributes`) go to its root `<nav>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1294,6 +2161,8 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto)
 
 ## CPersona
 
+Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href`, else a `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `string` | — | yes | Who: a person's name, or a bot's ("Camila Ortega", "flux-cd"). |
@@ -1309,6 +2178,8 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto)
 
 ## CPopconfirm
 
+Native attributes (`HTMLAttributes`) go to the panel's `<div>` (a `CPopover`'s), drawn while it is open.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | — | yes | The question, naming the thing: "Delete osd-cluster-ca.crt?". It is also the panel's accessible name. |
@@ -1317,7 +2188,7 @@ Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto)
 | `cancelText` | `string` | `"Cancel"` | no | The cancel button. |
 | `danger` | `boolean` | `false` | no | An action that destroys: a red confirm button (and a red icon), and Cancel holds the focus, so a stray Enter does nothing. The same `danger` as `CModal` and `CDialog`. |
 | `icon` | `IconName` | `undefined` | no | An icon before the question, by name (`warning`, `info`…); left out, none: the question and the button usually say it already. Amber, red with `danger`. `#icon` for art outside the set. |
-| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room. |
 | `showArrow` | `boolean` | `true` | no | The arrow pointing at the button. |
 | `disabled` | `boolean` | `false` | no | No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger. |
 | `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. An inline handler returns what it assigns: `@confirm="enabled = false"` keeps it open; use a block, `@confirm="() => { enabled = false }"`. |
@@ -1338,10 +2209,12 @@ Types: [`IconName`](#iconname)
 
 ## CPopover
 
+Native attributes (`HTMLAttributes`) go to the panel's `<div>`, drawn while it is open. The trigger is the default slot's own element.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `show` | `boolean` | `undefined` | no | Open or closed, for an app that holds that state itself. Bind with `v-model:show`; left out, the popover keeps it. |
-| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: a side of the trigger, and along it the start, the middle or the end (`top`, `top-start`, `top-end`, `bottom…`, `left…`, `right…`). Above the middle by default, as naive and Ant open it; a panel of settings under a toolbar button is `bottom-start`. With `flip` it turns to the other side when there is no room, and it always shifts along to stay in the window. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where it opens: a side of the trigger, and along it the start, the middle or the end (`top`, `top-start`, `top-end`, `bottom…`, `left…`, `right…`). Above the middle by default, as naive and Ant open it; a panel of settings under a toolbar button is `bottom-start`. With `flip` it turns to the other side when there is no room, and it always shifts along to stay in the window. |
 | `trigger` | `PopoverTrigger` | `"click"` | no | What opens it. `click` toggles it; `hover` opens it while the pointer rests on the trigger or the panel, for a look that asks nothing (a click opens it too, for the keyboard); `focus` while the trigger has the focus; `manual` only through `show`. |
 | `showArrow` | `boolean` | `true` | no | A small arrow on the panel's edge, pointing at the trigger. |
 | `offset` | `number` | `undefined` | no | Space between the trigger and the panel, in px. Left out, 10 with the arrow and 4 without. |
@@ -1351,7 +2224,7 @@ Types: [`IconName`](#iconname)
 | `title` | `string` | `undefined` | no | A heading on top, over a line. Also the panel's accessible name. |
 | `flush` | `boolean` | `false` | no | The content runs to the panel's edges, with no padding: a list, a search. |
 | `scrollable` | `boolean` | `true` | no | The body scrolls when the content is taller than the panel. Off, the body is a column that does not scroll: the content fills it and scrolls its own part, a list under a head and tabs that stay. |
-| `width` | `string \| number` | `undefined` | no | The panel's width: pixels, a CSS length, or `trigger` for as wide as the trigger. Left out, it fits the content. |
+| `width` | `number \| string` | `undefined` | no | The panel's width: pixels, a CSS length, or `trigger` for as wide as the trigger. Left out, it fits the content. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the panel. Left out, the title or the trigger names it. |
 | `disabled` | `boolean` | `false` | no | Does not open: the trigger is left as it is, its own click working. For a popover needed only sometimes, without re-creating the trigger. |
 
@@ -1370,16 +2243,85 @@ Types: [`PopoverTrigger`](#popovertrigger)
 
 ## CProgress
 
+**A reading: a quota, a disk.** The same bar shows how much of something is
+used, in a table cell or a card. It is a value, not a job: never
+`processing`. The bar has no thresholds: the app sets `color` from its own,
+`warning` when nearly full, `error` when full, and leaves it `neutral` below.
+`label` gives the numbers and is the bar's accessible name; the default `md`
+fits a table row. A screen reader hears the label, the percentage and the
+colour's word, by default a job's ("Done", "Warning", "Failed"); a quota
+gives its own in `colorLabels`: "412 GB of 500 GB, 82%, Nearly full".
+
+```vue
+<script setup lang="ts">
+  import { CDataTable, CProgress, type TableColumn } from '@clyso/ui-kit';
+
+  interface Bucket {
+    name: string;
+    usedGb: number;
+    quotaGb: number;
+  }
+
+  defineProps<{ buckets: Bucket[] }>();
+
+  const columns: TableColumn<Bucket>[] = [
+    { key: 'name', label: 'Bucket' },
+    { key: 'used', label: 'Quota used' },
+  ];
+
+  const share = (bucket: Bucket): number =>
+    (bucket.usedGb / bucket.quotaGb) * 100;
+
+  // The app's own thresholds.
+  function color(bucket: Bucket): 'neutral' | 'warning' | 'error' {
+    const used = share(bucket);
+
+    if (used >= 100) {
+      return 'error';
+    }
+
+    return used >= 80 ? 'warning' : 'neutral';
+  }
+
+  const QUOTA_WORDS = { warning: 'Nearly full', error: 'Full' };
+</script>
+
+<template>
+  <CDataTable
+    :columns="columns"
+    :data="buckets"
+    row-key="name"
+    aria-label="Bucket quotas"
+  >
+    <template #cell-used="{ row }">
+      <CProgress
+        :percentage="share(row)"
+        :color="color(row)"
+        :color-labels="QUOTA_WORDS"
+        :label="`${row.usedGb} GB of ${row.quotaGb} GB`"
+      />
+    </template>
+  </CDataTable>
+</template>
+```
+
+A `CGauge` is one reading on its own, as a ring; in a table row or a list,
+use this bar.
+
+Native attributes (`HTMLAttributes`) go to the bar, the `<div>` with `role="progressbar"`, `class` and `style` to the block around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `percentage` | `number` | `undefined` | no | How far along, 0 to 100. Left out, the total is not known: a sliver runs along the track, and a screen reader hears "busy", not zero. |
-| `color` | `"neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | The outcome once the work ends: the bar takes its colour, its icon stands before the percentage (as in Ant and Element), and a screen reader hears its word (`colorLabels`). A bar with no head (`flush`, no label) has no room for the icon: the text around it says how it ended. |
-| `size` | `"md" \| "xs" \| "lg"` | `"md"` | no | `xs` (2 px) on the edge of a row, a card or a toast; `lg` (8 px) for a page's main operation. |
+| `color` | `"neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | The outcome once the work ends, or for a reading such as a quota how full it is (`warning` nearly, `error` full): the bar takes its colour, its icon stands before the percentage (as in Ant and Element), and a screen reader hears its word (`colorLabels`). The bar never picks it: it has no thresholds, the app sets it from its own. A bar with no head (`flush`, no label) has no room for the icon: the text around it says how it ended. |
+| `size` | `"xs" \| "md" \| "lg"` | `"md"` | no | `xs` (2 px) on the edge of a row, a card or a toast; `md` (4 px) in a list or a table cell; `lg` (8 px) for a page's main operation. |
 | `processing` | `boolean` | `false` | no | Still moving at this value: a sheen runs over the filled part, so a stalled bar looks stalled. |
 | `flush` | `boolean` | `false` | no | Square ends, for a bar laid on an edge. |
-| `label` | `string` | `undefined` | no | What is in progress, over the bar on the left; also the bar's accessible name. |
+| `label` | `string` | `undefined` | no | What is in progress, or the reading ("412 GB of 500 GB"), over the bar on the left; also the bar's accessible name. |
 | `showPercentage` | `boolean` | `true` | no | The percentage over the bar on the right ("48%"). Off for a bar on an edge (`flush`), which has no room for it; `#info` takes its place. |
-| `colorLabels` | `Partial<Record<"success" \| "warning" \| "error", string>>` | `{}` | no | What a screen reader hears for each outcome, after the percentage. |
+| `colorLabels` | `Partial<Record<"success" \| "warning" \| "error", string>>` | `{}` | no | What a screen reader hears for each `color`, after the percentage: a job's "Done", "Warning" and "Failed" when left out. A quota gives its own: `{ warning: 'Nearly full', error: 'Full' }`. |
+| `steps` | `number` | `undefined` | no | Cuts the bar into this many segments, one a step ("step 3 of 5"): `percentage` fills the nearest whole number of them, so step 3 of 5 is `60`. A screen reader hears the step (`stepLabel`), not the percentage. The percentage still shows over the bar; `#info` can write the step there instead. Needs a `percentage`: without one the sliver runs along a whole bar. |
+| `stepLabel` | `((step: number, steps: number) => string)` | ``Step ${step} of ${steps}`` | no | What a screen reader hears as the bar's value when it is in `steps`: the steps filled and their number, "Step 3 of 5" when left out. The colour's word follows it. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -1387,6 +2329,8 @@ Types: [`PopoverTrigger`](#popovertrigger)
 | `note` | — | Under the bar: what is left ("~ 8 min remaining"). |
 
 ## CRadio
+
+Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1403,6 +2347,8 @@ Types: [`PopoverTrigger`](#popovertrigger)
 Types: [`ChoiceValue`](#choicevalue)
 
 ## CRadioGroup
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1426,14 +2372,16 @@ Types: [`ChoiceValue`](#choicevalue)
 
 ## CResult
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | `undefined` | no | What happened, in a few words: "No buckets match these filters". |
 | `description` | `string` | `undefined` | no | The cause the user can act on, and the next step. The body slot takes markup. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg"` | `"md"` | no | Fits the height of the block it stands in: `xs` a dropdown's list or a small widget (the title alone reads best there); `sm` a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font. |
-| `color` | `"info" \| "neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | Colours the icon. `neutral` for empty and no results, `error` for something that failed, `info`, `warning` and `success` for the rest. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | Fits the height of the block it stands in: `xs` a dropdown's list or a small widget (the title alone reads best there); `sm` a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font. |
+| `color` | `"neutral" \| "info" \| "error" \| "warning" \| "success"` | `"neutral"` | no | Colours the icon. `neutral` for empty and no results, `error` for something that failed, `info`, `warning` and `success` for the rest. |
 | `icon` | `IconName` | `undefined` | no | The icon over the title. Left out, the colour's own: none for `neutral`. |
-| `illustration` | `"error" \| "empty"` | `undefined` | no | A picture in place of the icon, sized with the result: the first screen of a new user (`empty`), a page that failed (`error`). |
+| `illustration` | `"empty" \| "error"` | `undefined` | no | A picture in place of the icon, sized with the result: the first screen of a new user (`empty`), a page that failed (`error`). |
 | `level` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | no | The title's heading level, as the page's outline needs it. |
 | `meta` | `string` | `undefined` | no | A line to quote to support: a request ID. Every error carries one. |
 
@@ -1447,16 +2395,18 @@ Types: [`IconName`](#iconname)
 
 ## CSegmented
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `options` | `SegmentedOption[]` | — | yes | The choices: two to four, short. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) beside a small field or in a toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a finger is the input. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) beside a small field or in a toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a finger is the input. |
 | `block` | `boolean` | `false` | no | As wide as its container, the choices sharing it equally. |
 | `disabled` | `boolean` | `false` | no | Every choice is off. |
 | `readonly` | `boolean` | `false` | no | Every choice is shown as it is and focusable, but the choice cannot change. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of a control with no field label above it: a view switch in a toolbar. Inside a `CField`, its label names the control. |
 | `name` | `string` | `undefined` | no | The `name` the radios share; one is made up when left out. |
-| `modelValue` | `string \| number` | — | yes | The chosen option's `value`. |
+| `modelValue` | `string \| number` | — | yes | The chosen option's `value`, of the options' own type: the component is generic over it, so with `SegmentedOption<'list' \| 'board'>[]` a `ref<'list' \| 'board'>` binds as is. Any union of strings or numbers works. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -1466,17 +2416,79 @@ Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 
 ## CSelect
 
+**Options a server finds.** With `remote` the field takes typing and emits
+`search` with the text; ask the server, pass its answer as `options` and set
+`loading` while it runs. Wait for a pause in the typing and keep only the
+answer to the last search. The select does not narrow the options itself,
+and a picked value keeps its label when the next answer no longer holds it.
+Picking or closing the list empties the field and emits an empty search:
+answer it with the options to start from. With `multiple` too.
+
+```vue
+<script setup lang="ts">
+  import { onBeforeUnmount, ref } from 'vue';
+  import { CField, CSelect, type SelectOption } from '@clyso/ui-kit';
+
+  const host = ref<string | null>(null);
+  const options = ref<SelectOption[]>([]);
+  const loading = ref(false);
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let asked = 0;
+
+  function search(text: string): void {
+    clearTimeout(timer);
+
+    const ask = ++asked;
+
+    timer = setTimeout(async () => {
+      loading.value = true;
+
+      const found = await api.searchHosts(text.trim());
+
+      if (ask === asked) {
+        options.value = found.map((name) => ({ value: name, label: name }));
+        loading.value = false;
+      }
+    }, 300);
+  }
+
+  search('');
+  onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <CField label="Host">
+    <CSelect
+      v-model="host"
+      :options="options"
+      :loading="loading"
+      remote
+      clearable
+      @search="search"
+    />
+  </CField>
+</template>
+```
+
+**A value the list may not hold.** `allowCreate` heads the list with the
+typed text, so a name the options do not know yet can be picked too.
+
+Native attributes (`HTMLAttributes`) go to its control, an `<input>` where it takes typing (`filterable`, `remote`, `multiple`, `allowCreate`), else a `<button>`; `class` and `style` go to the box around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `options` | `SelectEntry[]` | — | yes | The values to pick from: options, and groups of them under a heading. |
 | `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "All clusters". |
 | `filterable` | `boolean` | `false` | no | Typing in the field narrows the list to the options whose label or description holds the text. For a list longer than a screen. |
+| `remote` | `boolean` | `false` | no | The options come from a server, found for what is typed: the field takes typing and emits `search` with the text, and the app passes the options that fit as `options`, with `loading` while it waits. The select does not narrow them itself, and a picked value keeps its label when the next answer no longer holds it. |
 | `allowCreate` | `boolean` | `false` | no | A value not in the list can be typed and picked: the typed text heads the list as a row of its own. For a name the options may not know yet, such as an alert rule that has not fired. |
 | `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array, the picked ones are tokens in the field, and the list stays open while you pick. The field takes typing to narrow the list, as `filterable` does. |
 | `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. For a filter in a toolbar. |
 | `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
 | `loading` | `boolean` | `false` | no | The options are on their way: a spinner in the field, a note in the list. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
+| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight of the open list, for thousands of options; a group's heading is a row too. Each option is taken to be as tall as the first ones drawn, which follows the density, so keep an option to one line, the `option` slot's too. The keys, typing, the filter and `multiple` work over every option, drawn or not, and a screen reader hears which one of how many is lit. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
 | `disabled` | `boolean` | `false` | no | Cannot be opened or changed; the value stays readable. |
 | `readonly` | `boolean` | `false` | no | Shown and focusable, but cannot be opened or changed: a value the user may read and copy but not edit. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this. |
@@ -1488,12 +2500,13 @@ Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 
 | Event | Payload | Description |
 |---|---|---|
+| `search` | `[text: string]` | The typed text changed: what to search for with `remote`. It is `''` again when a pick or the list closing empties the field. |
+| `update:modelValue` | `[value: SelectValue \| SelectValue[] \| null]` | `v-model`: the new value. Clearing sets `null` (`[]` with `multiple`), never `undefined`. |
 | `clear` | `[]` | The clear button emptied the select. |
-| `update:modelValue` | `[value: SelectValue \| SelectValue[] \| null \| undefined]` | `v-model`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | `{ search: string; }` | The list has nothing to show; `search` is the typed text. |
+| `empty` | `{ search: string; }` | The list has nothing to show; `search` is the typed text. It stands outside the list's options, in a polite status a screen reader reads as the typing changes it. |
 | `loading` | — | Beside the spinner while `loading`. |
 | `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
 | `option` | `{ option: SelectOption; selected: boolean; }` | Content of a row in place of its label and description: a status dot, an icon. |
@@ -1505,6 +2518,8 @@ Types: [`SegmentedOption`](#segmentedoption), [`IconName`](#iconname)
 Types: [`SelectEntry`](#selectentry), [`SelectValue`](#selectvalue), [`SelectOption`](#selectoption), [`SelectGroup`](#selectgroup), [`IconName`](#iconname)
 
 ## CShortcutOverlay
+
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>` of the `CModal` it is drawn in, while it is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1526,11 +2541,58 @@ Types: [`ShortcutGroup`](#shortcutgroup), [`ShortcutItem`](#shortcutitem)
 
 ## CSidebar
 
+**Groups that fold.** A group with `collapsible` and a `label` gets a
+chevron at the end of its heading; a click, Enter or Space on the heading
+folds its rows away and opens them again. `v-model:expandedKeys` holds the
+keys of the open groups: left out, every group starts open; store it to keep
+the reader's choice across visits. A group with no `collapsible` stays open
+whatever the keys say. A group opens itself when one of its rows becomes the
+current page: at once on the page's first load, sliding on a later page.
+Closed by the reader while that row stays current, it stays closed. On the
+rail every row shows, and a heading is a plain title.
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { CSidebar, type Key, type SidebarGroup } from '@clyso/ui-kit';
+
+  const menu: SidebarGroup[] = [
+    {
+      key: 'fleet',
+      label: 'Fleet',
+      collapsible: true,
+      children: [
+        { key: 'clusters', label: 'Clusters', icon: 'fleet', to: '/clusters' },
+        { key: 'servers', label: 'Servers', icon: 'server', to: '/servers' },
+      ],
+    },
+  ];
+
+  const stored = localStorage.getItem('menu-open');
+  const open = ref<Key[] | undefined>(stored ? JSON.parse(stored) : undefined);
+
+  function rememberOpen(keys: Key[]): void {
+    localStorage.setItem('menu-open', JSON.stringify(keys));
+  }
+</script>
+
+<template>
+  <CSidebar
+    v-model:expanded-keys="open"
+    :groups="menu"
+    @update:expanded-keys="rememberOpen"
+  />
+</template>
+```
+
+Native attributes (`HTMLAttributes`) go to its `<nav>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `groups` | `SidebarGroup[]` | — | yes | The menu, as data: groups of rows, each with a label, an icon, a `to` or `href`, and an optional count. Hidden rows are left out, and so is a group with nothing left to show. |
 | `collapsed` | `boolean` | `false` | no | Folded to a rail of icons. Pointing at the rail, or tabbing into it, opens it over the page. Bind it with `v-model:collapsed` and store it yourself if it should survive a reload. |
 | `collapsible` | `boolean` | `true` | no | Show the fold control at the foot. Turn it off for a menu that never folds, or when the app folds it from elsewhere (a button in the top bar bound to the same `collapsed`). |
+| `expandedKeys` | `Key[]` | `undefined` | no | The keys of the open groups among those with `collapsible`. Bind it with `v-model:expandedKeys` and store it yourself if it should survive a reload. Left out, every group starts open. A group that comes to hold the current page opens itself. |
 | `ariaLabel` | `string` | `"Main"` | no | Accessible name of the menu. |
 | `collapseText` | `string` | `"Collapse"` | no | The fold control's text while the menu is open. |
 | `expandText` | `string` | `"Expand"` | no | The fold control's text while the menu is folded. |
@@ -1540,6 +2602,7 @@ Types: [`ShortcutGroup`](#shortcutgroup), [`ShortcutItem`](#shortcutitem)
 |---|---|---|
 | `select` | `[item: SidebarItem]` | A row was chosen. Rows with neither `to` nor `href` only emit this. |
 | `update:collapsed` | `[collapsed: boolean]` | `v-model:collapsed`: the new value. |
+| `update:expandedKeys` | `[keys: Key[]]` | `v-model:expandedKeys`: a heading was clicked, or the group holding the current page opened itself. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -1551,9 +2614,122 @@ Types: [`ShortcutGroup`](#shortcutgroup), [`ShortcutItem`](#shortcutitem)
 | `item-prefix` | `{ item: SidebarItem; folded: boolean; }` | A row's start, in place of its icon. A menu that folds needs something here: the rail shows nothing else. |
 | `item-suffix` | `{ item: SidebarItem; folded: boolean; }` | A row's end, in place of its count: a dot, a tag. Hidden on the rail. |
 
-Types: [`SidebarGroup`](#sidebargroup), [`SidebarItem`](#sidebaritem), [`Key`](#key), [`IconName`](#iconname), [`RouteTo`](#routeto)
+Types: [`SidebarGroup`](#sidebargroup), [`Key`](#key), [`SidebarItem`](#sidebaritem), [`IconName`](#iconname), [`RouteTo`](#routeto)
+
+## CSignInPage
+
+**In place of the app's layout.** `CSignInPage` brings its own `CLayout`:
+render it instead of the app's `CLayout` on the sign-in route, not inside it.
+Give it the `breakpoint` the app's `CLayout` has, if that one moved it.
+
+```vue
+<script setup lang="ts">
+  import { CLayout, CSignInPage } from '@clyso/ui-kit';
+  import { computed } from 'vue';
+  import { useRoute } from 'vue-router';
+
+  const route = useRoute();
+  const signedOut = computed(() => route.meta.signedOut === true);
+</script>
+
+<template>
+  <CSignInPage
+    v-if="signedOut"
+    title="Sign in"
+    description="to CLYSO Enterprise Storage"
+  >
+    <RouterView />
+  </CSignInPage>
+
+  <CLayout v-else>
+    <!-- the app's header, menu, page and footer -->
+  </CLayout>
+</template>
+```
+
+**The waves need nothing.** The page is a `CCoverPage` with its card in the
+middle: the waves fill the window behind the card and the footer, drift, and
+catch a light that follows the pointer. Under reduced
+motion they stand still; in high contrast and forced colours they are
+outlines that keep clear of the header and the footer. On a phone they are a
+band across the foot of the page, behind the footer.
+
+**A refused sign-in** shows a `CAlert` with `color="error"` above the form,
+in the default slot, never a modal. While the request runs, give the submit
+button `loading` and the form `disabled`.
+
+```vue
+<CSignInPage title="Sign in">
+  <CAlert
+    v-model:show="failed"
+    color="error"
+    title="Wrong email or password"
+    closable
+  >
+    Check both and try again.
+  </CAlert>
+
+  <CForm
+    :model="model"
+    :rules="rules"
+    :disabled="signingIn"
+    @submit="signIn"
+  >
+    <CField
+      name="email"
+      label="Email"
+      required
+    >
+      <CInput
+        v-model="model.email"
+        type="email"
+        autocomplete="username"
+      />
+    </CField>
+    <CField
+      name="password"
+      label="Password"
+      required
+    >
+      <CInput
+        v-model="model.password"
+        type="password"
+        autocomplete="current-password"
+      />
+    </CField>
+
+    <template #actions>
+      <CButton
+        type="submit"
+        variant="solid"
+        block
+        :loading="signingIn"
+        >Sign in</CButton
+      >
+    </template>
+  </CForm>
+</CSignInPage>
+```
+
+Native attributes (`HTMLAttributes`) go to the page's root `<div>` (a `CLayout`'s).
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `title` | `string` | `undefined` | no | The heading over the form, the page's one `h1`: "Sign in". |
+| `description` | `string` | `undefined` | no | A line under the title: what the account opens ("to CLYSO Enterprise Storage"). |
+| `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | Below this window width the page takes its phone layout, as `CLayout`'s `breakpoint`, which it sets app-wide while it is shown: give it the value the app's own `CLayout` has. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `brand` | — | The start of the header. The CLYSO wordmark (`CLogo`) by default. |
+| `default` | — | The form: a `CForm` with its fields and a `<CButton type="submit" variant="solid" block>`. A failed sign-in's `CAlert` goes above it, single sign-on buttons under it. |
+| `end` | `{ mobile: boolean; }` | The end of the header: a `CThemePicker`. `mobile` says the page is in its phone layout. Empty by default. |
+| `footer` | — | The foot of the page in place of the plain `CFooter`: a `CFooter` with the app's links and meta. |
+| `logo` | — | The brand half of the card, beside the form (above it on a narrow screen): the product's name as a `CTitle` with `size="display"` and its tagline as a `CText`, which take the half's colours and sizes. The CLYSO wordmark by default. |
 
 ## CSkeleton
+
+Native attributes (`HTMLAttributes`) go to its `tag` element.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1574,6 +2750,8 @@ Types: [`SkeletonLength`](#skeletonlength)
 
 ## CSlider
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `min` | `number` | `0` | no | The smallest value, at the track's start. |
@@ -1591,35 +2769,153 @@ Types: [`SkeletonLength`](#skeletonlength)
 | `ariaLabel` | `string` | `undefined` | no | Accessible name for a slider with no field label. |
 | `startLabel` | `string` | `"minimum"` | no | Accessible name of a range's first thumb, after the slider's name. |
 | `endLabel` | `string` | `"maximum"` | no | Accessible name of a range's second thumb, after the slider's name. |
-| `modelValue` | `number \| [number, number]` | — | no | The value: a number, or `[from, to]` with `range`. It follows the thumb while it is dragged; `change` tells when the operator lets go. |
+| `modelValue` | `SliderValue` | — | no | The value: a number, or `[from, to]` with `range`. It follows the thumb while it is dragged; `change` tells when the operator lets go. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[value: number \| [number, number] \| undefined]` | `v-model`: the new value. |
-| `change` | `[value: number \| [number, number]]` | The value once the operator is done: on release of the pointer, on a key press. For saving, where `update:modelValue` fires on every move. |
+| `update:modelValue` | `[value: SliderValue]` | `v-model`: the new value, on every move of a drag. |
+| `change` | `[value: SliderValue]` | The value once the operator is done: on release of the pointer, on a key press. For saving, where `update:modelValue` fires on every move. Typed as `v-model` is: a number, or `[from, to]` with `range`. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `end` | — | On the track's line, after it: a `CInputNumber` bound to the same value, for a slider whose exact value also matters. |
 
+Types: [`SliderValue`](#slidervalue)
+
+## CSpace
+
+**A toolbar.** The search and the filters in a `CSpace` of their own, the
+list's action after them, split by `justify="space-between"`. On a phone the
+action wraps under the filters.
+
+```vue
+<template>
+  <CSpace justify="space-between">
+    <CSpace>
+      <CInput
+        v-model="search"
+        type="search"
+        size="sm"
+        placeholder="Search clusters"
+        aria-label="Search clusters"
+      />
+      <CSelect
+        v-model="city"
+        size="sm"
+        :options="cities"
+        placeholder="All cities"
+        aria-label="City"
+      />
+    </CSpace>
+    <CButton
+      variant="solid"
+      size="sm"
+      icon="add"
+      >Add cluster</CButton
+    >
+  </CSpace>
+</template>
+```
+
+**Not inside the kit's own rows.** `CPageHeader`'s and `CAlert`'s
+`#actions`, `CCard`'s, `CModal`'s and `CDrawer`'s `#footer`, `CForm`'s
+`#actions` lay their buttons out already: put the buttons straight in.
+
+Native attributes (`HTMLAttributes`) go to its `tag` element.
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `gap` | `"0" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "9" \| "9b" \| "10" \| "12" \| "stack"` | `"2"` | no | The space between the items, a step of the spacing scale by its name: `2`, the default, 8 px, as the kit's own rows of buttons; `1` 4 px for tags; `3` 12, `4` 16 and on (`--space-*`). `stack` follows the density. Between wrapped lines too. |
+| `align` | `"start" \| "center" \| "end" \| "baseline" \| "stretch"` | `"center"` | no | How the items line up in the row: `center`, the default, on their middles, so a button and a tag sit level; `start` at the top; `end` at the bottom, a button level with the boxes of fields labelled above them; `baseline` on their first line of text; `stretch` as tall as the tallest. |
+| `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | `"start"` | no | Where the items gather in the row: `start` (the default), `center`, `end` (buttons at the right of what they act on), or the free space shared between them: `space-between` puts the first at the left and the last at the right (a heading and its button, a toolbar's filters and its action), `space-around`, `space-evenly`. |
+| `wrap` | `boolean` | `true` | no | Items that do not fit go to the next line, `gap` apart, so a narrow column or a phone never scrolls sideways. `false` keeps them on one line: they shrink as far as they can, and what still does not fit runs past the row's end. |
+| `tag` | `"div" \| "section" \| "header" \| "footer" \| "nav" \| "ul" \| "ol" \| "li"` | `"div"` | no | The element: `div` (the default), `nav` for a row of links, `header`, `footer`, `section`; `ul` or `ol` for a list, whose items are `li`, shown without bullets and still read as a list; `li` for a row that is an item of a list (a `CStack` with `tag="ul"`). |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The items, laid out without a wrapper around each. |
+
 ## CSparkline
+
+Native attributes (`SVGAttributes`) go to its `<svg>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `data` | `(number \| null)[]` | — | yes | The readings, oldest first, evenly spaced. A `null` is a missing reading: the line breaks there instead of inventing a value. |
-| `color` | `"info" \| "neutral" \| "success" \| "warning" \| "error"` | `undefined` | no | What the trend means — not which way it goes: rising lag is `error`. Left out, a sparkline in a `CStatCard` follows the card's colour, and one elsewhere is `neutral`. |
+| `color` | `"neutral" \| "info" \| "success" \| "warning" \| "error"` | `undefined` | no | What the trend means — not which way it goes: rising lag is `error`. Left out, a sparkline in a `CStatCard` follows the card's colour, and one elsewhere is `neutral`. |
 | `area` | `boolean` | `false` | no | A faint fill under the line: only for the one headline number of a card. |
 | `min` | `number` | `undefined` | no | The bottom of the scale. Left out, the lowest reading. |
 | `max` | `number` | `undefined` | no | The top of the scale (1 for a fraction). Left out, the highest reading. |
 
 ## CSpinner
 
+Native attributes (`SVGAttributes`) go to its `<svg>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `size` | `"md" \| "sm" \| "lg" \| "inherit"` | `"md"` | no | `sm` (14) sits inside a button, `md` (20) beside a label or in a table cell, `lg` (40) stands alone in a panel, a page or an empty state. `inherit` is 1em: the spinner takes the place of an icon of the same font size, so nothing around it moves. |
+| `size` | `"sm" \| "md" \| "lg" \| "inherit"` | `"md"` | no | `sm` (14) sits inside a button, `md` (20) beside a label or in a table cell, `lg` (40) stands alone in a panel, a page or an empty state. `inherit` is 1em: the spinner takes the place of an icon of the same font size, so nothing around it moves. |
 | `ariaLabel` | `string` | `undefined` | no | What is loading, for assistive technology. Give it only when no visible text beside the spinner says so: the spinner then becomes a status. Without it the spinner is decorative and hidden from screen readers. |
 
+## CStack
+
+**Stacks and rows together.** A panel is a `CStack` of its blocks; a row of
+buttons among them is a `CSpace`, so the buttons keep their width while the
+blocks fill the column. Each stack keeps its own `gap`: a title and its line
+`1` apart, the blocks `stack` apart.
+
+```vue
+<template>
+  <CStack>
+    <CStack gap="1">
+      <CTitle :level="3">Scrubbing</CTitle>
+      <CText tone="muted">Checks every object against its copies.</CText>
+    </CStack>
+    <CDescriptionList>
+      <CDescriptionItem label="Schedule">Daily, 01:00–05:00</CDescriptionItem>
+      <CDescriptionItem label="Last run">Finished 6 h ago</CDescriptionItem>
+    </CDescriptionList>
+    <CSpace>
+      <CButton icon="play">Scrub now</CButton>
+      <CButton
+        variant="ghost"
+        icon="edit"
+        >Edit schedule</CButton
+      >
+    </CSpace>
+  </CStack>
+</template>
+```
+
+**A list.** `tag="ul"` (or `ol`) makes the stack a list without bullets,
+which a screen reader still announces as a list; its children are `li`: a
+`CSpace` or a `CStack` with `tag="li"`, or your own `<li>`.
+
+**Side by side on a wide screen only.** Bind `direction` to the viewport:
+`:direction="isMobile ? 'vertical' : 'horizontal'"`, with `isMobile` from
+`useViewport()`, the same step the app shell takes its phone layout at.
+
+**Not a grid.** A stack lines blocks up in one direction. Cards and charts in
+columns that fill the row are a CSS grid, as Building a page (`docs/pages.md`)
+shows.
+
+Native attributes (`HTMLAttributes`) go to its `tag` element.
+
+| Prop | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `direction` | `"vertical" \| "horizontal"` | `"vertical"` | no | `vertical`, the default, puts the blocks one under another; `horizontal` side by side. Bind it to switch on a phone: `:direction="isMobile ? 'vertical' : 'horizontal'"`. |
+| `gap` | `"0" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "9" \| "9b" \| "10" \| "12" \| "stack"` | `"stack"` | no | The space between the blocks, a step of the spacing scale by its name: `0` none, `1` 4 px, `2` 8, `3` 12, `4` 16, `5` 20, `6` 24, `7` 32, `8` 40, `9` 56, `9b` 64, `10` 72, `12` 96 (`--space-*`). `stack`, the default, follows the density (16 px in cozy, 10 in compact, 24 in comfortable), as a form's fields do. Between wrapped lines too. |
+| `align` | `"start" \| "center" \| "end" \| "baseline" \| "stretch"` | `"stretch"` | no | Where each block stands across the stack. In a column: `stretch`, the default, makes every block as wide as the stack; `start`, `center` and `end` keep each at its own width, at the left, the middle or the right. In a row: the blocks line up at the top, the middle, the bottom or on their first line of text (`baseline`), or `stretch` to the tallest. |
+| `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | `"start"` | no | Where the blocks gather along the stack when it is longer than they are: `start` (the default), `center`, `end`, or the free space shared between them (`space-between`), also around them (`space-around`), evenly (`space-evenly`). A column is longer than its blocks only when it is given a height. |
+| `wrap` | `boolean` | `false` | no | Blocks that do not fit the row go to the next line, `gap` apart. A column wraps only when it is given a height. |
+| `tag` | `"div" \| "section" \| "header" \| "footer" \| "nav" \| "ul" \| "ol" \| "li"` | `"div"` | no | The element: `div` (the default), `section`, `header`, `footer`, `nav`; `ul` or `ol` for a list, whose blocks are `li` (a `CStack` or a `CSpace` with `tag="li"`), shown without bullets and still read as a list; `li` for an item of one. |
+
+| Slot | Props | Description |
+|---|---|---|
+| `default` | — | The blocks, laid out without a wrapper around each. |
+
 ## CStackedBar
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1631,7 +2927,7 @@ Types: [`SkeletonLength`](#skeletonlength)
 | `summary` | `string` | `undefined` | no | One sentence for screen readers. Left out, one is written from every part's name, share and value. |
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
 | `otherText` | `string` | `"Other"` | no | The label of the folded rest. |
-| `loading` | `boolean` | `false` | no | Waiting for data: a skeleton bar, the header in place. |
+| `loading` | `boolean` | `false` | no | Waiting for data. With no `data` yet: a skeleton bar and legend, the header in place. With parts on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
 | `emptyText` | `string` | `"Nothing to break down yet"` | no | Shown in the bar's place when the total is nothing. |
 
 | Slot | Props | Description |
@@ -1642,21 +2938,24 @@ Types: [`StackItem`](#stackitem), [`ChartFormat`](#chartformat), [`ChartLabels`]
 
 ## CStatCard
 
+Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `to`, else a `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `label` | `string` | `undefined` | no | What the number is, in one line: "Replication lag". |
-| `value` | `string \| number \| null` | `undefined` | no | The number. A number is grouped ("1,204,331") and rounded to `precision`; a string is shown as given. Left out, a dash: a metric with no reading is not a metric reading zero — say why in `note`. |
+| `value` | `number \| string \| null` | `undefined` | no | The number. A number is grouped and rounded to `precision` as `locale` writes it ("1,204,331"; "1.204.331" in German); a string is shown as given. Left out, a dash: a metric with no reading is not a metric reading zero — say why in `note`. |
 | `precision` | `number` | `undefined` | no | Digits after the point for a number value. |
+| `locale` | `string` | `undefined` | no | The language of the numbers; left out, the browser's. |
 | `unit` | `string` | `undefined` | no | After the number, on its baseline: "s", "TB", "%". |
-| `color` | `"info" \| "neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | What the number says about the thing measured: the rail and a faint wash take its colour. Only for a state worth looking at. |
+| `color` | `"neutral" \| "info" \| "success" \| "warning" \| "error"` | `"neutral"` | no | What the number says about the thing measured: the rail and a faint wash take its colour. Only for a state worth looking at. |
 | `delta` | `string` | `undefined` | no | The change since the last reading: "0.6 s", "12%". |
-| `trend` | `"flat" \| "down" \| "up"` | `undefined` | no | Which way it moved: draws the arrow before `delta`. |
+| `trend` | `"up" \| "down" \| "flat"` | `undefined` | no | Which way it moved: draws the arrow before `delta`. |
 | `sentiment` | `"good" \| "bad"` | `undefined` | no | Whether the move is good news: colours the delta. Separate from the direction — lag falling is down and good, errors rising up and bad. |
 | `note` | `string` | `undefined` | no | A line under it: what the delta compares to ("vs 1 h ago"), how it is made up. |
 | `stale` | `string` | `undefined` | no | The value is old: its age ("12 min old"). The last good value stays, marked, rather than an hour-old number shown as current. |
 | `to` | `RouteTo` | `undefined` | no | The card leads to a page about the number: it lifts on hover and carries an arrow. |
-| `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | `sm` in a dense grid, `lg` for the one number a page is about. |
-| `loading` | `boolean` | `false` | no | The number is on its way: a skeleton in its place. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | no | `sm` in a dense grid, `lg` for the one number a page is about. |
+| `loading` | `boolean` | `false` | no | The number is on its way. On a first load (the card not yet shown without `loading` since it mounted), a skeleton stands in the number's place. On a refresh, what the card shows (the number or the dash, the delta, the note, the chart) stays in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the card keeps its height; the label stays as it is. |
 
 | Slot | Props | Description |
 |---|---|---|
@@ -1668,10 +2967,12 @@ Types: [`RouteTo`](#routeto)
 
 ## CSteps
 
+Native attributes (`OlHTMLAttributes`) go to its `<ol>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `StepItem[]` | — | yes | The steps, in order. |
-| `status` | `"error" \| "process"` | `"process"` | no | How the current step stands: `error` when it failed and holds the flow (a check that did not pass). |
+| `status` | `"process" \| "error"` | `"process"` | no | How the current step stands: `error` when it failed and holds the flow (a check that did not pass). |
 | `vertical` | `boolean` | `false` | no | Steps under each other: for a long or detailed flow, on any screen. A row too narrow for its steps (under about 120 px each) stacks them anyway. |
 | `clickable` | `boolean` | `false` | no | Steps are buttons that go to themselves: back to one already done. Mark the ones not reached yet `disabled`. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the list: the flow it walks through. |
@@ -1690,6 +2991,8 @@ Types: [`RouteTo`](#routeto)
 Types: [`StepItem`](#stepitem)
 
 ## CSwitch
+
+Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1710,10 +3013,13 @@ Types: [`StepItem`](#stepitem)
 
 ## CTabs
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `TabItem[]` | — | yes | The tabs, in order. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the row of tabs: what they switch. |
+| `activationMode` | `"automatic" \| "manual"` | `"automatic"` | no | What the arrow keys do. `automatic`: they open the tab they move to, for content shown at once. `manual`: they only move the focus, and Enter or Space opens the focused tab, for tabs that open pages (a route each): passing over a tab loads nothing. |
 | `modelValue` | `Key` | — | yes | The key of the open tab. |
 
 | Event | Payload | Description |
@@ -1728,9 +3034,11 @@ Types: [`TabItem`](#tabitem), [`Key`](#key)
 
 ## CTag
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `color` | `"info" \| "neutral" \| "primary" \| "success" \| "warning" \| "error"` | `"neutral"` | no | What the tag says about its thing. `neutral` for a state with no urgency (paused, draft); `primary` marks what is Clyso's own and is never a status. |
+| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `"neutral"` | no | What the tag says about its thing. `neutral` for a state with no urgency (paused, draft); `primary` marks what is Clyso's own and is never a status. |
 | `dot` | `boolean` | `false` | no | A status dot before the text. The dot and the word carry the state; the colour reinforces it. |
 | `icon` | `IconName` | `undefined` | no | An icon before the text, in place of the dot. |
 | `live` | `boolean` | `false` | no | The dot pulses slowly: something really connected and live. |
@@ -1743,6 +3051,8 @@ Types: [`IconName`](#iconname)
 
 ## CTagInput
 
+Native attributes (`InputHTMLAttributes`) go to the `<input>` that takes the next tag, `class` and `style` to the box around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `placeholder` | `string` | `undefined` | no | Shown in the empty field: what a tag is, such as "Add a tag…". |
@@ -1750,7 +3060,7 @@ Types: [`IconName`](#iconname)
 | `duplicateMessage` | `((tag: string) => string)` | ``“${tag}” is already in the list.`` | no | The message for a tag that is already in the list. |
 | `max` | `number` | `undefined` | no | The most tags: at that many, the field takes no more typing. |
 | `clearable` | `boolean` | `false` | no | A button at the end that removes every tag. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent field, `touch` (44) where a finger is the input. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent field, `touch` (44) where a finger is the input. |
 | `disabled` | `boolean` | `false` | no | Dimmed, not focusable; the tags stay readable. |
 | `readonly` | `boolean` | `false` | no | Shown and focusable, but no tag can be added or taken out: tags the user may read and copy but not edit. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a tag input outside a `CField`. Inside one, the field's `error` does this. |
@@ -1766,7 +3076,7 @@ Types: [`IconName`](#iconname)
 | `update:modelValue` | `[value: string[]]` | `v-model`: the new value. |
 | `add` | `[tag: string]` | A tag went in with Enter. |
 | `clear` | `[]` | The clear button removed every tag. |
-| `remove` | `[tag: string]` | A tag was taken out, by its ×, the keyboard or the clear button. |
+| `remove` | `[tag: string]` | A tag was taken out, by its × or the keyboard; the clear button sends `clear`. |
 | `update:error` | `[value: string]` | `v-model:error`: the new value. |
 
 | Slot | Props | Description |
@@ -1778,6 +3088,8 @@ Types: [`IconName`](#iconname)
 | `focus` | `() => void` | Puts the focus in the tag input. |
 
 ## CTerminal
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1794,7 +3106,7 @@ Types: [`IconName`](#iconname)
 | `inputLabel` | `string` | `"Terminal input"` | no | Accessible name of the field the user types in. |
 | `searchable` | `boolean` | `false` | no | A search button in the bar, and Ctrl+F: find text in the output. |
 | `copyable` | `boolean` | `false` | no | A button in the bar that copies the whole output. |
-| `downloadable` | `string \| boolean` | `false` | no | A button in the bar that saves the output as a text file; a string is the file's name (left out: the title, or "terminal", with `.txt`). |
+| `downloadable` | `boolean \| string` | `false` | no | A button in the bar that saves the output as a text file; a string is the file's name (left out: the title, or "terminal", with `.txt`). |
 | `clearable` | `boolean` | `false` | no | A Clear button in the bar, as Ctrl+L. |
 | `labels` | `Partial<TerminalLabels>` | `{}` | no | The tools' words, for translation; each one left out stays English. |
 
@@ -1814,20 +3126,24 @@ Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandl
 
 ## CText
 
+Native attributes (`HTMLAttributes`) go to its `tag` element.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "2xs"` | `"md"` | no | Sizes in cozy; each follows the density. `md` 13 px, the interface's text (the default); `lg` 15 px, a paragraph to read; `sm` 12 px, secondary text beside something; `xs` 11 px, meta (a time, a hint); `2xs` 10 px, inside a tag or on a chart. |
+| `size` | `"2xs" \| "xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | Sizes in cozy; each follows the density. `md` 13 px, the interface's text (the default); `lg` 15 px, a paragraph to read; `sm` 12 px, secondary text beside something; `xs` 11 px, meta (a time, a hint); `2xs` 10 px, inside a tag or on a chart. |
 | `tone` | `"default" \| "strong" \| "muted"` | `"default"` | no | The colour: `default` takes the colour of where it stands, `strong` the brightest for what must stand out (a name, a number), `muted` grey for what is secondary. Smaller text is usually `muted`: the colour, not the pixel, tells the two apart. |
 | `strong` | `boolean` | `false` | no | Bold, 600: a word that stands out within the same size. |
 | `eyebrow` | `boolean` | `false` | no | A label over a block: 10 px capitals, spaced, muted. It takes no `size`. |
 | `mono` | `boolean` | `false` | no | The monospaced font, with even digits: an id, a version, a number. |
-| `tag` | `"div" \| "span" \| "p"` | `"span"` | no | The element: `span` within a line (the default), `p` for a paragraph, `div` for a block. |
+| `tag` | `"span" \| "p" \| "div"` | `"span"` | no | The element: `span` within a line (the default), `p` for a paragraph, `div` for a block. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | The text. |
 
 ## CTextarea
+
+Native attributes (`TextareaHTMLAttributes`) go to its `<textarea>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1852,11 +3168,13 @@ Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandl
 
 ## CThemePicker
 
+Native attributes (`ButtonHTMLAttributes`) go to its `<button>` (a `CButton`).
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `labels` | `Partial<Record<"light" \| "dark" \| "hc", string>>` | `{}` | no | The names of the themes, as the menu shows them. |
 | `ariaLabel` | `string` | `"Theme"` | no | What the button is for, read out before the theme that is on. |
-| `size` | `"md" \| "sm"` | `"md"` | no | The button's size: `md` in a header. |
+| `size` | `"sm" \| "md"` | `"md"` | no | The button's size: `md` in a header. |
 | `modelValue` | `"light" \| "dark" \| "hc"` | `undefined` | no | The theme, for an app that keeps it (`v-model`). Left unbound, the picker shows the theme in effect where it stands and sets the page's (stored as the user's choice). Inside a `CConfigProvider` that fixes its own `theme`, bind this to that provider's. |
 
 | Event | Payload | Description |
@@ -1865,20 +3183,24 @@ Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandl
 
 ## CTime
 
+Native attributes (`TimeHTMLAttributes`) go to its `<time>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `value` | `string \| number \| Date` | — | yes | The moment: a `Date`, milliseconds, or a string `Date` reads (ISO 8601). A string that is no date is shown as it is, with no tooltip. |
-| `format` | `"date" \| "utc" \| "time" \| "datetime" \| "relative"` | `"relative"` | no | `relative` (the default) says how long ago, "5 minutes ago", and moves on by itself. `date`, `time` (the clock, "14:22") and `datetime` are the reader's own zone and language; `utc` is "14:22:18 UTC" today and "2026-05-09 14:22:18 UTC" another day, the same for every reader. |
-| `now` | `number \| Date` | `undefined` | no | The time a relative one is counted from. Left out, the moment it is drawn, moving on by itself: every second under a minute, less often as it gets older. A list passes one clock to all its rows. |
+| `value` | `Date \| number \| string` | — | yes | The moment: a `Date`, milliseconds, or a string `Date` reads (ISO 8601). A string that is no date is shown as it is, with no tooltip. |
+| `format` | `"relative" \| "date" \| "time" \| "datetime" \| "utc"` | `"relative"` | no | `relative` (the default) says how long ago, "5 minutes ago", and moves on by itself. `date`, `time` (the clock, "14:22") and `datetime` are the reader's own zone and language; `utc` is "14:22:18 UTC" today and "2026-05-09 14:22:18 UTC" another day, the same for every reader. |
+| `now` | `Date \| number` | `undefined` | no | The time a relative one is counted from. Left out, the moment it is drawn, moving on by itself: every second under a minute, less often as it gets older. A list passes one clock to all its rows. |
 | `locale` | `string` | `undefined` | no | The language of the words and the date (BCP 47, `de-DE`); left out, the browser's. |
 | `tooltip` | `boolean` | `true` | no | The exact time, in the reader's zone with its name, in a tooltip on hover and keyboard focus. Off where the exact time is written beside. |
 
 ## CTitle
 
+Native attributes (`HTMLAttributes`) go to its `tag` element.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | no | The heading's level, 1 to 6: its size (26, 22, 20, 18, 16, 14 px) and, without `tag`, its tag `h1`–`h6`. |
-| `tag` | `"div" \| "span" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `undefined` | no | The tag, when the page's outline needs another than the level's: a modal's title looks like level 5 and is an `h2`. `span` or `div` for a title that is not a heading (a `div` holds a heading of its own). |
+| `tag` | `"h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "span" \| "div"` | `undefined` | no | The tag, when the page's outline needs another than the level's: a modal's title looks like level 5 and is an `h2`. `span` or `div` for a title that is not a heading (a `div` holds a heading of its own). |
 | `font` | `"accent" \| "sans"` | `"accent"` | no | `accent`, the design system's display font (NeueMachina where the app loads it, see Theming, else Noto Sans), or `sans`, the text font (Noto Sans), for a quieter heading. |
 | `size` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "display"` | `undefined` | no | The look of another level, over this one's: an `h2` that reads as a level 1. `display` is the design system's display size, for a home page's hero title. Left out, the level's own size. |
 
@@ -1887,6 +3209,8 @@ Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandl
 | `default` | — | The heading's text. |
 
 ## CToast
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1898,7 +3222,7 @@ Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandl
 | `duration` | `number` | `undefined` | no | How long it stays, in ms; `0` stays until closed. Left out: 8 s, and an error, a toast with actions and a working one stay. |
 | `loading` | `boolean` | `false` | no | Work under way: a spinner in place of the icon, no timer. |
 | `percentage` | `number` | `undefined` | no | How far the work has got, 0 to 100: a bar along the foot, no timer. |
-| `icon` | `false \| IconName` | `undefined` | no | The icon before the title, by name. Left out, the colour's own (a bell for `primary`); `false` shows none. |
+| `icon` | `IconName \| false` | `undefined` | no | The icon before the title, by name. Left out, the colour's own (a bell for `primary`); `false` shows none. |
 | `closable` | `boolean` | `true` | no | Shows a × that closes the toast; off for one that closes itself when the work ends. |
 | `closeLabel` | `string` | `"Dismiss"` | no | Accessible name of the close button. |
 
@@ -1910,10 +3234,12 @@ Types: [`ToastColor`](#toastcolor), [`ToastAction`](#toastaction), [`IconName`](
 
 ## CTooltip
 
+Native attributes (`HTMLAttributes`) go to its trigger, the default slot's element.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `content` | `string` | `undefined` | no | The text: one short line, plain. Never the only place for something the user needs. |
-| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Above the middle by default. A side, and along it the start, the middle or the end (`top-start`, `right-end`…); it flips to the other side when there is no room. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Above the middle by default. A side, and along it the start, the middle or the end (`top-start`, `right-end`…); it flips to the other side when there is no room. |
 | `showDelay` | `number` | `400` | no | Milliseconds the pointer rests on the trigger before the tooltip shows. Keyboard focus shows it at once. |
 | `disabled` | `boolean` | `false` | no | No tooltip: a button's reason to be disabled, while it is enabled. |
 | `show` | `boolean` | `undefined` | no | Shown or hidden, for an app that holds that state itself: bind it with `v-model:show`, and the pointer and the focus still open and close it through it. A result said for a moment after a click ("Copied") sets it. Left out, the tooltip keeps its own state. |
@@ -1929,6 +3255,8 @@ Types: [`ToastColor`](#toastcolor), [`ToastAction`](#toastaction), [`IconName`](
 | `default` | — | The trigger: one element. One that takes no focus (text) gets a tab stop, so the keyboard reaches the tooltip too. A disabled button takes no pointer either: wrap it in a `<span>`, which then gets the tab stop. |
 
 ## CTree
+
+Native attributes (`HTMLAttributes`) go to its `<ul>`, or to the skeleton in its place while the first rows load.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -1946,6 +3274,7 @@ Types: [`ToastColor`](#toastcolor), [`ToastAction`](#toastaction), [`IconName`](
 | `checkStateOf` | `((node: TreeNode) => "on" \| "off" \| "mixed" \| undefined)` | `undefined` | no | How a row's checkbox reads, over the tree's own count: for a tree that shows part of a larger one (a filtered tree select), whose folders are checked or mixed by what is hidden too. `undefined` leaves a row to the tree. |
 | `loading` | `boolean` | `false` | no | Waiting for the top level. With no rows yet, skeleton rows in the tree's place; with rows, they stay, dimmed and out of reach under a spinner, as in `CDataTable`. |
 | `loadingLabel` | `string` | `"Loading"` | no | Read while a folder's children or the tree load. |
+| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight, for thousands of nodes. The tree scrolls on its own then: give it a `height` or `max-height` in its `style` or `class`. Without one it draws every row; taller than the window then, it warns once, in development. Each row is taken to be as tall as the first ones drawn, which follows the density, so keep a row to one line, the slots' too. Folders open and close at once, without sliding. The keys, typing, the checkboxes and `onLoad` work as without it, and the row holding the focus stays drawn wherever the scroll is. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -1965,13 +3294,16 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 
 ## CTreeSelect
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `data` | `TreeNode[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
 | `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "Any bucket". |
 | `filterable` | `boolean` | `false` | no | Typing in the field narrows the tree to the nodes whose label holds the text, with the folders on the way to them opened. It searches what is loaded. |
 | `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array of keys, the tree gets checkboxes, the picked ones are tokens in the field, and the tree stays open while you pick. The field takes typing, as `filterable` does. |
-| `checkStrategy` | `TreeCheckStrategy` | `"parent"` | no | With `multiple`, which checked nodes go into `v-model`: `parent` keeps a full folder instead of all it holds, `child` only what holds nothing, `all` every one. |
+| `checkStrategy` | `TreeCheckStrategy` | `"parent"` | no | With `multiple`, which checked nodes go into `v-model`: `parent` keeps a full folder instead of all it holds, `child` only what holds nothing, `all` every one. Not used with `checkStrictly`. |
+| `checkStrictly` | `boolean` | `false` | no | With `multiple`, each box is its node's own: checking a folder leaves what it holds as it is, and a folder is never checked or mixed by its contents. `v-model` lists exactly the checked nodes. |
 | `leafOnly` | `boolean` | `false` | no | Only nodes that hold nothing can be picked: a click or Enter on a folder opens or closes it. For a pick that must be an object, an OSD, not a bucket or a host. |
 | `showPath` | `boolean` | `false` | no | The field shows the picked node's path, its folders first (`default / rack-2 / osd.14`), not its label alone. |
 | `defaultExpandAll` | `boolean` | `false` | no | Every folder in `data` starts open. |
@@ -1979,7 +3311,8 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 | `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. |
 | `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
 | `loading` | `boolean` | `false` | no | The nodes are on their way: a spinner in the field, a note in the panel. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
+| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight of the open tree, for thousands of nodes, as a `CTree`'s `virtualScroll`. Each row is taken to be as tall as the first ones drawn, which follows the density. The keys, the filter and the checks work over every node, drawn or not. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
 | `disabled` | `boolean` | `false` | no | Cannot be opened or changed; the value stays readable. |
 | `readonly` | `boolean` | `false` | no | Shown and focusable, but cannot be opened or changed: a value the user may read and copy but not edit. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this. |
@@ -1992,12 +3325,12 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 
 | Event | Payload | Description |
 |---|---|---|
+| `update:modelValue` | `[value: Key \| Key[] \| null]` | `v-model`: the new value. Clearing sets `null` (`[]` with `multiple`), never `undefined`. |
 | `clear` | `[]` | The clear button emptied the select. |
-| `update:modelValue` | `[value: Key \| Key[] \| null \| undefined]` | `v-model`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | `{ search: string; }` | The tree has nothing to show; `search` is the typed text. |
+| `empty` | `{ search: string; }` | The tree has nothing to show; `search` is the typed text. It stands outside the tree, in a polite status a screen reader reads as the typing changes it. |
 | `loading` | — | Beside the spinner while `loading`. |
 | `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
 | `suffix` | `{ node: TreeNode; }` | The row's end with markup: a count, a status. |
@@ -2009,6 +3342,8 @@ Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 Types: [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`Key`](#key), [`IconName`](#iconname)
 
 ## CUploadDrop
+
+Native attributes (`InputHTMLAttributes`) go to the file `<input>`, `class` and `style` to the `<label>` around it, the area that takes a drop.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -2045,11 +3380,13 @@ Types: [`UploadRejection`](#uploadrejection)
 
 ## CUploadItem
 
+Native attributes (`LiHTMLAttributes`) go to its `<li>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `string` | — | yes | The file's name. Too long for the row, it ends in an ellipsis. |
 | `size` | `number` | `undefined` | no | The file's size in bytes, shown as `8.1 KiB`. |
-| `status` | `"default" \| "success" \| "error" \| "pending" \| "deleting" \| "uploading"` | `"default"` | no | Where the file stands. The buttons follow from it: `default` and `pending` a remove, `uploading` a cancel, `success` a delete, `error` a retry and a delete, `deleting` the delete dimmed, with a spinner by "Removing". |
+| `status` | `"default" \| "pending" \| "uploading" \| "success" \| "error" \| "deleting"` | `"default"` | no | Where the file stands. The buttons follow from it: `default` and `pending` a remove, `uploading` a cancel, `success` a delete, `error` a retry and a delete, `deleting` the delete dimmed, with a spinner by "Removing". |
 | `percentage` | `number` | `0` | no | How far an `uploading` file is, 0 to 100. |
 | `message` | `string` | `undefined` | no | In place of the status's text: why it failed ("Not a PEM certificate"), what it waits for. |
 | `href` | `string` | `undefined` | no | A link on the name, to open or download the stored file. |
@@ -2065,6 +3402,8 @@ Types: [`UploadRejection`](#uploadrejection)
 Types: [`UploadItemLabels`](#uploaditemlabels)
 
 ## CUploadList
+
+Native attributes (`HTMLAttributes`) go to its `<ul>`.
 
 | Slot | Props | Description |
 |---|---|---|
@@ -2082,9 +3421,23 @@ Functions to call from a component's `setup` (or, for `useToast` and
 | `useFieldControl` | `(options?: { group?: boolean; claimId?: boolean; }): { fieldId: ComputedRef<string \| undefined>; fieldInvalid: ComputedRef<boolean>; fieldDescribedBy: ComputedRef<string \| undefined>; fieldRequired: ComputedRef<boolean>; fieldLabelId: ComputedRef<string \| undefined>; fieldLabelled: ComputedRef<boolean>; fieldFormChecked: ComputedRef<boolean>; reportError: (message: string \| undefined) => void; }` | Read from a control. Returns nulls when the control is used standalone — a control outside a field is a supported case, not an error. |
 | `useViewport` | `(): Viewport` | The window's width and whether the app is in its phone layout. One shared listener however many components ask. Replaces kit v1's injected `navMeta` (`isMobile`, `viewportWidth`), and works outside a layout too. |
 | `useLayout` | `(): LayoutContext \| null` | The context of the enclosing `CLayout`, or `null` outside one. The menu button in the header and the menu drawer use it to open and close the menu without knowing about each other. |
-| `useToast` | `(): { info: (options: ToastOptions \| string) => ToastHandle; success: (options: ToastOptions \| string) => ToastHandle; warning: (options: ToastOptions \| string) => ToastHandle; error: (options: ToastOptions \| string) => ToastHandle; primary: (options: ToastOptions \| string) => ToastHandle; loading: (options: ToastOptions \| string) => ToastHandle; closeAll: () => void; }` | Short confirmations of what the user just did, top right under the header, gone after 8 s. Call it anywhere — a page, a store. |
-| `useDialog` | `(): DialogApi` | Asks or tells from code, as Element's `ElMessageBox.confirm` and naive-ui's `useDialog`: no modal to place, no `show` to keep. One at a time; a call made while one is open waits its turn, except one made from a dialog's running `onConfirm`, which opens in front of it. |
+| `useToast` | `(appContext?: AppContext): { info: (options: ToastOptions \| string) => ToastHandle; success: (options: ToastOptions \| string) => ToastHandle; warning: (options: ToastOptions \| string) => ToastHandle; error: (options: ToastOptions \| string) => ToastHandle; primary: (options: ToastOptions \| string) => ToastHandle; loading: (options: ToastOptions \| string) => ToastHandle; closeAll: () => void; }` | Short confirmations of what the user just did, top right under the header (`configureToasts({ placement })` puts them in another corner or the middle of the top or bottom edge), gone after 8 s. Call it anywhere — a page, a store. A `description` render function has the app's router (a `RouterLink`), global components, plugins and `app.provide`: called in a component, `useToast()` takes that component's app; outside one, the stack keeps the app it was drawn with. A store that may show the first toast passes the app's context, `useToast(app._context)`. |
+| `useDialog` | `(appContext?: AppContext): DialogApi` | Asks or tells from code, as Element's `ElMessageBox.confirm` and naive-ui's `useDialog`: no modal to place, no `show` to keep. One at a time; a call made while one is open waits its turn, except one made from a dialog's running `onConfirm`, which opens in front of it. A `description` render function has the app's router (a `RouterLink`), global components, plugins and `app.provide`: called in a component, `useDialog()` takes that component's app; outside one, the dialogs keep the app they were drawn with. A store that may ask the first one passes the app's context, `useDialog(app._context)`. |
 | `useFormState` | `(own: () => { disabled?: boolean; readonly?: boolean; }): { isDisabled: ComputedRef<boolean>; isReadonly: ComputedRef<boolean>; }` | A control's own `disabled` and `readonly`, or its form's: a control in a disabled `CForm` is disabled whatever its own prop says. Outside a form it is the control's own. |
+
+### App-wide settings
+
+Functions that set something for the whole app, called anywhere: once in
+`main.ts`, or from a control of the app's own. Import them from
+`@clyso/ui-kit`.
+
+| Function | Signature | Description |
+|---|---|---|
+| `resetTheme` | `(): void` | Forgets the stored choice and goes back to following the system. |
+| `setTheme` | `(theme: Theme): void` | Sets the page-wide theme and remembers the choice. |
+| `setDensity` | `(density: Density): void` | Sets the page-wide density and remembers the choice. |
+| `setMobileBreakpoint` | `(value: number): void` | Moves the phone breakpoint for every `useViewport` in the app. A mounted `CLayout`'s `breakpoint` takes precedence. |
+| `configureToasts` | `(options: ToastConfig): void` | How many toasts show at once and where, set once for the app (in `main.ts`): `configureToasts({ placement: 'bottom-right' })`. |
 
 ## Types
 
@@ -2126,7 +3479,7 @@ One row of a `CBarChart`.
 |---|---|---|---|
 | `key` | `string \| number` | no | Unique among the rows; the label when left out. |
 | `label` | `string` | yes | The row's name: a bucket, a pool, a tenant. |
-| `value` | `number` | yes | The bar's length, printed at its end. |
+| `value` | `number \| number[]` | yes | The bar's length, printed at its end. In a chart with `series`, a list: one value per series, in its order, drawn as bars side by side. |
 | `to` | `RouteTo` | no | Makes the row a link to a page of the app (a `RouterLink`, no reload). |
 | `href` | `string` | no | Makes the row a link elsewhere: a plain `<a href>`. |
 
@@ -2197,6 +3550,9 @@ The words the charts say, for translation; each chart takes the ones it uses thr
 | `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
 | `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
 | `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
+| `resetZoom` | `string` | yes | The button that shows a zoomed line chart's whole period again: "Reset zoom". |
+| `zoomHint` | `string` | yes | How to zoom with the keyboard, after `keysHint` on a time axis. |
+| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
 
 ### `ChoiceValue`
 
@@ -2277,7 +3633,7 @@ What `useDialog().alert()` shows: a message with one button.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `title` | `string` | yes | What the user is told or asked, in a few words: "Replication paused". |
-| `description` | `string \| (() => VNodeChild)` | no | The consequence, in a sentence or two. A string is the dialog's description (read out with the title); a render function puts markup in its body. |
+| `description` | `string \| (() => VNodeChild)` | no | The consequence, in a sentence or two. A string is the dialog's description (read out with the title); a render function puts markup in its body, drawn with the app's router, components and plugins. |
 | `confirmText` | `string` | no | The button that answers: a verb, not "OK", when there is one. |
 | `danger` | `boolean` | no | An action that cannot be undone: a warning sign before the title, the dialog announced as an alert, the confirm button red. |
 | `width` | `number \| string` | no | The panel's width; 420 when left out. |
@@ -2296,8 +3652,15 @@ Asks or tells from code, one dialog at a time: a second call waits until the fir
 
 What `useDialog().confirm()` asks.
 
+Extends [`DialogAlertOptions`](#dialogalertoptions): its fields are listed first.
+
 | Field | Type | Required | Description |
 |---|---|---|---|
+| `title` | `string` | yes | What the user is told or asked, in a few words: "Replication paused". |
+| `description` | `string \| (() => VNodeChild)` | no | The consequence, in a sentence or two. A string is the dialog's description (read out with the title); a render function puts markup in its body, drawn with the app's router, components and plugins. |
+| `confirmText` | `string` | no | The button that answers: a verb, not "OK", when there is one. |
+| `danger` | `boolean` | no | An action that cannot be undone: a warning sign before the title, the dialog announced as an alert, the confirm button red. |
+| `width` | `number \| string` | no | The panel's width; 420 when left out. |
 | `cancelText` | `string` | no | The way out. |
 | `focus` | `'confirm' \| 'cancel'` | no | Which button holds the focus as the dialog opens, so Enter presses it. Left out: the confirm button, and Cancel in a `danger` dialog, so a stray Enter destroys nothing. |
 | `onConfirm` | `() => unknown` | no | Runs on confirm, before the dialog closes. While a Promise it returns runs, the button spins and the dialog stays; it closes when the Promise resolves and stays open when it rejects, so the user can try again, the error reported as Vue reports a handler's. Returning `false`, or a Promise of `false`, keeps it open with nothing reported: the app declined on purpose (a second question was refused). |
@@ -2567,7 +3930,7 @@ One line of a `CLineChart`: a cluster, a pool.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `name` | `string` | yes | In the legend and the readout. |
-| `data` | `(number \| null)[]` | yes | One reading per `xLabels` entry, oldest first. `null` is a missing reading: the line breaks there instead of inventing a value. |
+| `data` | `(number \| null)[]` | yes | One reading per `xLabels` (or `timestamps`) entry, oldest first. `null` is a missing reading: the line breaks there instead of inventing a value. |
 
 ### `LogLevel`
 
@@ -2756,6 +4119,7 @@ A block of rows under a heading.
 | `children` | `SidebarItem[]` | yes | The rows. A group with none left to show is left out. |
 | `hidden` | `boolean` | no | Left out of the menu, rows and all. |
 | `pinned` | `boolean` | no | Pushed to the foot of the menu: pages that belong to no scope. |
+| `collapsible` | `boolean` | no | The heading opens and closes the rows under it, with a chevron at its end; the open groups are the menu's `v-model:expandedKeys`. Needs a `label`. On the rail every row shows, folded or not. |
 
 ### `SidebarItem`
 
@@ -2781,6 +4145,12 @@ One row of the side menu.
 A length: a number of pixels, or any CSS length (`'60%'`, `'2em'`).
 
 `number \| string`
+
+### `SliderValue`
+
+What a `CSlider`'s `v-model` holds: a number, or `[from, to]` with `range`.
+
+`number \| [number, number]`
 
 ### `SortOrder`
 
@@ -2821,20 +4191,22 @@ One tab of `CTabs`.
 
 ### `TableColumn`
 
-One column of a `CDataTable`.
+One column of a `CDataTable`. Left out, `Row` is any object, a row an interface describes too.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `TableColumnKey<Row>` | yes | The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table. |
-| `label` | `string` | no | The heading, and the name of a sortable column's sort button, whatever `#head-<key>` draws beside it (a help tip's own name stays out of it). |
-| `width` | `number \| string` | no | A fixed width: pixels or a CSS length. |
-| `minWidth` | `number \| string` | no | The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable. |
+| `key` | `TableColumnKey<Row>` | yes | The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for what the heading shows beside its label. Unique in the table. |
+| `label` | `string` | no | The heading, and the name of a sortable column's sort button. It stays when `#head-<key>` draws something beside it (a help tip, whose own name stays out of the button's). |
+| `width` | `number \| string` | no | A fixed width, the cell's padding included: pixels or a CSS length. |
+| `minWidth` | `number \| string` | no | The narrowest it gets, the cell's padding included, before the table scrolls sideways instead: on a phone the table keeps every column readable. Narrower than its text, a text cell wraps at a space or a hyphen; a `number` or `id` cell never wraps. Also the narrowest a `resizable` column is dragged; left out, 48 px. |
+| `maxWidth` | `number \| string` | no | The widest a `resizable` column is dragged, the cell's padding included. Left out, as wide as the table's frame. |
+| `resizable` | `boolean` | no | A handle on the right edge of its heading sets its width: dragged, or focused with Tab and moved with the arrow keys, Home and End taking it to its `minWidth` and `maxWidth`. The width the user gives it takes the place of `width`, and is kept in the table's `v-model:column-widths`. |
 | `align` | `'left' \| 'right' \| 'center'` | no | Left unless the column is compared by magnitude (a size, a cost): a console table is read as labelled columns, and one right-aligned column in the middle breaks the scan. |
-| `type` | `'text' \| 'number' \| 'id' \| 'actions'` | no | `number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row. |
+| `type` | `'text' \| 'number' \| 'id' \| 'actions'` | no | `number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. Neither wraps: the table scrolls sideways before an id breaks. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row. |
 | `sortable` | `boolean \| ((a: Row, b: Row) => number)` | no | Sortable by a click on its heading; a function compares two rows its own way. |
 | `sticky` | `'start' \| 'end'` | no | Stays in place while the table scrolls sideways: `start` for the name, `end` for the actions. One column a side. |
 | `hidden` | `boolean` | no | Not shown: a column picker turns it off. |
-| `format` | `(value: unknown, row: Row) => string` | no | The cell's text from the value, when no `#cell-<key>` slot is given. |
+| `format` | `(value: unknown, row: Row) => string` | no | The cell's text from the value, when no `#cell-<key>` slot is given. It gets every value, an empty one too. A cell with no text (a value of `null`, `undefined` or `''` without `format`, or `''` from it) shows a muted dash, "No value" to a screen reader, as `CDescriptionItem` does; `0` and `false` are values. |
 
 ### `TableColumnKey`
 
@@ -2940,6 +4312,16 @@ What happened to the action: `info`, `success`, `warning`, `error`, and `primary
 
 `Exclude<Color, 'neutral'>`
 
+### `ToastConfig`
+
+What `configureToasts()` sets for the whole app; each is optional.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `max` | `number` | no | How many show at once on a wide screen. Default 5. |
+| `maxOnPhone` | `number` | no | How many show at once in the phone layout: under `CLayout`'s `breakpoint`, 768 px by default. Default 3. |
+| `placement` | `ToastPlacement` | no | Where the stack stands. Default `top-right`. A stack at the top stands under `CLayout`'s header, a banner above it included; one at the bottom, above a phone's `CBottomBar`. |
+
 ### `ToastHandle`
 
 A toast on screen: change it as the work it reports goes on, or close it.
@@ -2957,7 +4339,7 @@ What `useToast()` shows.
 |---|---|---|---|
 | `title` | `string` | yes | What happened, in a few words: "Bucket deleted". |
 | `key` | `string \| number` | no | Names the message: a toast with the key of one still on screen takes its place, so "Settings saved" twice is one toast, shown afresh. |
-| `description` | `string \| (() => VNodeChild)` | no | The detail: what it was, what to do next. A render function for markup. |
+| `description` | `string \| (() => VNodeChild)` | no | The detail: what it was, what to do next. A render function for markup, drawn with the app's router, components and plugins. |
 | `meta` | `string` | no | A small line under it: "just now", a request ID. |
 | `actions` | `ToastAction[]` | no | At most two, right-aligned; the last is the main one ("Retry"), the other plain ("Dismiss"). A toast with actions stays until closed. |
 | `duration` | `number` | no | How long it stays, in ms; `0` stays until closed. Left out: 8 s, and an error, a toast with actions and one still working stay. |
@@ -2965,6 +4347,12 @@ What `useToast()` shows.
 | `icon` | `IconName \| false` | no | The icon before the title, by name. Left out, the colour's own (a bell for `primary`); `false` shows none. |
 | `closable` | `boolean` | no | The close button. |
 | `onClose` | `() => void` | no | Called once it is gone, however it was closed. |
+
+### `ToastPlacement`
+
+Where the stack of toasts stands: a corner, or the middle of the top or bottom edge (`top`, `bottom`). The newest toast is the one nearest the edge. On a phone the stack spans the width, at the top or the bottom.
+
+`'top-right' \| 'top' \| 'top-left' \| 'bottom-right' \| 'bottom' \| 'bottom-left'`
 
 ### `TreeCheckStrategy`
 

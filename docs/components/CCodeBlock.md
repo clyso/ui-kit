@@ -4,11 +4,13 @@
 
 Code to read or to copy: a command to run, a config, a key.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `code` | `string` | — | yes | The code, as it is copied. |
-| `language` | `"vue" \| "text" \| "shell" \| "json" \| "yaml" \| "ini" \| "typescript" \| "html"` | `"text"` | no | How it is coloured. `text` (the default) leaves it plain: a command's output, a key. `vue` is markup whose bindings read as TypeScript. |
-| `title` | `string` | `undefined` | no | A strip above the code naming it ("Install the agent", a file name), with the copy button at its end. Left out, the button floats in the corner. |
+| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"text"` | no | How it is coloured. `text` (the default) leaves it plain: a command's output, a key. `vue` is markup whose bindings read as TypeScript. |
+| `title` | `string` | `undefined` | no | A strip above the code naming it ("Install the agent", a file name), with the copy button at its end. Left out, the button floats over the code's top corner: a long first line scrolls out from under it, and one that wraps (`wrap`) flows round it. |
 | `copyable` | `boolean` | `true` | no | A copy button. Off for code that is shown, not run. |
 | `wrap` | `boolean` | `false` | no | Long lines break instead of scrolling sideways: a key, a token. |
 | `plain` | `boolean` | `false` | no | No accent rail on the left: a block inside a card or an alert that already has one. |

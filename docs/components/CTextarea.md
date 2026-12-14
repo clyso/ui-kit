@@ -4,6 +4,8 @@
 
 Text of several lines.
 
+Native attributes (`TextareaHTMLAttributes`) go to its `<textarea>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `rows` | `number` | `3` | no | How many lines it shows empty. |

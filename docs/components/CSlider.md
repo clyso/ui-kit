@@ -4,6 +4,8 @@
 
 A value picked roughly, in one gesture: a level, a share, a band.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `min` | `number` | `0` | no | The smallest value, at the track's start. |
@@ -21,14 +23,24 @@ A value picked roughly, in one gesture: a level, a share, a band.
 | `ariaLabel` | `string` | `undefined` | no | Accessible name for a slider with no field label. |
 | `startLabel` | `string` | `"minimum"` | no | Accessible name of a range's first thumb, after the slider's name. |
 | `endLabel` | `string` | `"maximum"` | no | Accessible name of a range's second thumb, after the slider's name. |
-| `modelValue` | `number \| [number, number]` | — | no | The value: a number, or `[from, to]` with `range`. It follows the thumb while it is dragged; `change` tells when the operator lets go. |
+| `modelValue` | `SliderValue` | — | no | The value: a number, or `[from, to]` with `range`. It follows the thumb while it is dragged; `change` tells when the operator lets go. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[value: number \| [number, number] \| undefined]` | `v-model`: the new value. |
-| `change` | `[value: number \| [number, number]]` | The value once the operator is done: on release of the pointer, on a key press. For saving, where `update:modelValue` fires on every move. |
+| `update:modelValue` | `[value: SliderValue]` | `v-model`: the new value, on every move of a drag. |
+| `change` | `[value: SliderValue]` | The value once the operator is done: on release of the pointer, on a key press. For saving, where `update:modelValue` fires on every move. Typed as `v-model` is: a number, or `[from, to]` with `range`. |
 
 | Slot | Props | Description |
 |---|---|---|
 | `end` | — | On the track's line, after it: a `CInputNumber` bound to the same value, for a slider whose exact value also matters. |
 
+Types: [`SliderValue`](#slidervalue)
+
+
+## Types
+
+### `SliderValue`
+
+What a `CSlider`'s `v-model` holds: a number, or `[from, to]` with `range`.
+
+`number \| [number, number]`

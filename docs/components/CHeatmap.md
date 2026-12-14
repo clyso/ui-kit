@@ -4,6 +4,8 @@
 
 Activity across two time scales — day × hour, week × day — to see busy and quiet periods, not exact values.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `data` | `(number \| null)[][]` | — | yes | The readings, one row per day (or week), one value per hour (or day). `null` or 0 is a quiet cell. |
@@ -14,7 +16,7 @@ Activity across two time scales — day × hour, week × day — to see busy and
 | `locale` | `string` | `undefined` | no | The language of the numbers and the day names; left out, the browser's. |
 | `summary` | `string` | `undefined` | no | One sentence for screen readers. Left out, one names the busiest cell and how to read the rest. |
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
-| `loading` | `boolean` | `false` | no | Waiting for data: a skeleton grid, the header in place. |
+| `loading` | `boolean` | `false` | no | Waiting for data. With no rows yet: a skeleton grid the size of the one to come, the header and the key in place. With rows on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
 | `emptyText` | `string` | `"No activity recorded"` | no | Shown in the grid's place when there are no rows. |
 | `lessText` | `string` | `"Less"` | no | The key's quiet end. |
 | `moreText` | `string` | `"More"` | no | The key's busy end. |
@@ -55,3 +57,6 @@ The words the charts say, for translation; each chart takes the ones it uses thr
 | `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
 | `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
 | `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
+| `resetZoom` | `string` | yes | The button that shows a zoomed line chart's whole period again: "Reset zoom". |
+| `zoomHint` | `string` | yes | How to zoom with the keyboard, after `keysHint` on a time axis. |
+| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |

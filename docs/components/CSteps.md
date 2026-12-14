@@ -4,10 +4,12 @@
 
 Where a flow stands: done steps, the current one, the ones ahead.
 
+Native attributes (`OlHTMLAttributes`) go to its `<ol>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `StepItem[]` | — | yes | The steps, in order. |
-| `status` | `"error" \| "process"` | `"process"` | no | How the current step stands: `error` when it failed and holds the flow (a check that did not pass). |
+| `status` | `"process" \| "error"` | `"process"` | no | How the current step stands: `error` when it failed and holds the flow (a check that did not pass). |
 | `vertical` | `boolean` | `false` | no | Steps under each other: for a long or detailed flow, on any screen. A row too narrow for its steps (under about 120 px each) stacks them anyway. |
 | `clickable` | `boolean` | `false` | no | Steps are buttons that go to themselves: back to one already done. Mark the ones not reached yet `disabled`. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the list: the flow it walks through. |

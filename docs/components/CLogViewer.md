@@ -4,14 +4,16 @@
 
 Structured logs as they are written: time, level, source and message in columns.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `lines` | `LogLine[]` | — | yes | The lines, oldest first, as a log is written. |
-| `newest` | `"top" \| "bottom"` | `"bottom"` | no | Where the newest line is drawn. `bottom` as a terminal tails; `top` for a feed read from the latest down. |
+| `newest` | `"bottom" \| "top"` | `"bottom"` | no | Where the newest line is drawn. `bottom` as a terminal tails; `top` for a feed read from the latest down. |
 | `showFilter` | `boolean` | `true` | no | The level filter over the lines. Off, every line shows. |
 | `filterable` | `boolean` | `true` | no | A search field over the messages and sources: matching lines only, the match marked. |
 | `total` | `number` | `undefined` | no | How many lines the log holds in all, when `lines` is only the part loaded (`12,448 lines`). Left out, the lines given are counted. |
-| `height` | `string \| number` | `360` | no | The box's height: pixels or a CSS length. The rows scroll inside it. |
+| `height` | `number \| string` | `360` | no | The box's height: pixels or a CSS length. The rows scroll inside it. |
 | `wrap` | `boolean` | `false` | no | Long lines wrap, and every line is drawn. Off (the default), a line is cut with an ellipsis, its whole text on hover, and only the lines in view are drawn, so a log of a hundred thousand lines scrolls as one of ten. |
 | `loading` | `boolean` | `false` | no | Loading: skeleton rows while the first lines load; with lines shown, a spinner and "Loading…" in place of the count while more are fetched (older lines on `load-older`). |
 | `format` | `((time: Date) => string)` | `undefined` | no | How a `Date` or epoch-milliseconds time reads. Left out, `14:08:22.184` in local time. |

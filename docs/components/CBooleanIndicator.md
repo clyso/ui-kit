@@ -4,11 +4,13 @@
 
 Yes, no, or not known, as a word with an icon, to report a setting or a fact.
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `boolean \| null` | — | yes | Yes, no, or `null` when it is not known (not loaded, does not apply). |
 | `labels` | `Partial<BooleanLabels>` | `{}` | no | The words, for what the value means: `{ yes: 'On', no: 'Off' }`. The word is always shown: the icon and the colour only reinforce it. |
-| `size` | `"md" \| "sm"` | `"md"` | no | `sm` in a table row or a dense list, `md` beside body text. |
+| `size` | `"sm" \| "md"` | `"md"` | no | `sm` in a table row or a dense list, `md` beside body text. |
 
 Types: [`BooleanLabels`](#booleanlabels)
 

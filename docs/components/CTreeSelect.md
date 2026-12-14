@@ -4,13 +4,16 @@
 
 A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRUSH map.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `data` | `TreeNode[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
 | `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "Any bucket". |
 | `filterable` | `boolean` | `false` | no | Typing in the field narrows the tree to the nodes whose label holds the text, with the folders on the way to them opened. It searches what is loaded. |
 | `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array of keys, the tree gets checkboxes, the picked ones are tokens in the field, and the tree stays open while you pick. The field takes typing, as `filterable` does. |
-| `checkStrategy` | `TreeCheckStrategy` | `"parent"` | no | With `multiple`, which checked nodes go into `v-model`: `parent` keeps a full folder instead of all it holds, `child` only what holds nothing, `all` every one. |
+| `checkStrategy` | `TreeCheckStrategy` | `"parent"` | no | With `multiple`, which checked nodes go into `v-model`: `parent` keeps a full folder instead of all it holds, `child` only what holds nothing, `all` every one. Not used with `checkStrictly`. |
+| `checkStrictly` | `boolean` | `false` | no | With `multiple`, each box is its node's own: checking a folder leaves what it holds as it is, and a folder is never checked or mixed by its contents. `v-model` lists exactly the checked nodes. |
 | `leafOnly` | `boolean` | `false` | no | Only nodes that hold nothing can be picked: a click or Enter on a folder opens or closes it. For a pick that must be an object, an OSD, not a bucket or a host. |
 | `showPath` | `boolean` | `false` | no | The field shows the picked node's path, its folders first (`default / rack-2 / osd.14`), not its label alone. |
 | `defaultExpandAll` | `boolean` | `false` | no | Every folder in `data` starts open. |
@@ -18,7 +21,8 @@ A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRU
 | `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. |
 | `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
 | `loading` | `boolean` | `false` | no | The nodes are on their way: a spinner in the field, a note in the panel. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
+| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight of the open tree, for thousands of nodes, as a `CTree`'s `virtualScroll`. Each row is taken to be as tall as the first ones drawn, which follows the density. The keys, the filter and the checks work over every node, drawn or not. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
 | `disabled` | `boolean` | `false` | no | Cannot be opened or changed; the value stays readable. |
 | `readonly` | `boolean` | `false` | no | Shown and focusable, but cannot be opened or changed: a value the user may read and copy but not edit. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this. |
@@ -31,12 +35,12 @@ A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRU
 
 | Event | Payload | Description |
 |---|---|---|
+| `update:modelValue` | `[value: Key \| Key[] \| null]` | `v-model`: the new value. Clearing sets `null` (`[]` with `multiple`), never `undefined`. |
 | `clear` | `[]` | The clear button emptied the select. |
-| `update:modelValue` | `[value: Key \| Key[] \| null \| undefined]` | `v-model`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | `{ search: string; }` | The tree has nothing to show; `search` is the typed text. |
+| `empty` | `{ search: string; }` | The tree has nothing to show; `search` is the typed text. It stands outside the tree, in a polite status a screen reader reads as the typing changes it. |
 | `loading` | — | Beside the spinner while `loading`. |
 | `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
 | `suffix` | `{ node: TreeNode; }` | The row's end with markup: a count, a status. |

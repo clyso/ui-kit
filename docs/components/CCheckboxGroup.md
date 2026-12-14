@@ -4,6 +4,8 @@
 
 Boxes ticked together: `v-model` is the list of the ticked boxes' values, each `CCheckbox` gives its `value`.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `row` | `boolean` | `false` | no | Side by side, wrapping, instead of one under another. |

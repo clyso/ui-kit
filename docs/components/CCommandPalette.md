@@ -4,6 +4,8 @@
 
 Search over everything of one kind, from anywhere: mod+k opens it (`hotkey`).
 
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `options` | `SelectEntry[]` | — | yes | What can be found: a select's options, groups and all ("Recent", "All clusters"). |

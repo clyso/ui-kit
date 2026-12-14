@@ -4,10 +4,12 @@
 
 A short label on hover or keyboard focus: the exact value behind a rounded one, a full date, the name of an icon button, why a button is off.
 
+Native attributes (`HTMLAttributes`) go to its trigger, the default slot's element.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `content` | `string` | `undefined` | no | The text: one short line, plain. Never the only place for something the user needs. |
-| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Above the middle by default. A side, and along it the start, the middle or the end (`top-start`, `right-end`…); it flips to the other side when there is no room. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Above the middle by default. A side, and along it the start, the middle or the end (`top-start`, `right-end`…); it flips to the other side when there is no room. |
 | `showDelay` | `number` | `400` | no | Milliseconds the pointer rests on the trigger before the tooltip shows. Keyboard focus shows it at once. |
 | `disabled` | `boolean` | `false` | no | No tooltip: a button's reason to be disabled, while it is enabled. |
 | `show` | `boolean` | `undefined` | no | Shown or hidden, for an app that holds that state itself: bind it with `v-model:show`, and the pointer and the focus still open and close it through it. A result said for a moment after a click ("Copied") sets it. Left out, the tooltip keeps its own state. |

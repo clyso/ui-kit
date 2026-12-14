@@ -4,6 +4,8 @@
 
 A box around one thing or one section of a page: a cluster, its pools, the recent tasks.
 
+Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href` or `to`, else a `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `variant` | `"strip" \| "plain"` | `"strip"` | no | `strip`, the console's card: a 44 px strip on top with the name in small capitals, a fact beside it and tools at its end, so a page of a dozen cards has no shouting heads and neighbours line up. `plain`, for docs and marketing: padded, the title in the display font, a tag or a button at its end. |
@@ -14,7 +16,7 @@ A box around one thing or one section of a page: a cluster, its pools, the recen
 | `size` | `"md" \| "sm"` | `"md"` | no | `md`; `sm` a lower strip and less padding, for a dense dashboard. |
 | `to` | `RouteTo` | `undefined` | no | The whole card leads to a page of the app (vue-router): its frame firms and it lifts on hover, and it takes the focus. Nothing inside it may be a control then. |
 | `href` | `string` | `undefined` | no | The whole card is a link to an address, as `to` outside the app. |
-| `loading` | `boolean` | `false` | no | The content is on its way: skeleton lines in its place. |
+| `loading` | `boolean` | `false` | no | The content is on its way. On a first load (the content not yet shown without `loading` since the card mounted), skeleton lines stand in its place. On a refresh, the content stays in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the card keeps its height; the head and the footer stay live. |
 
 | Slot | Props | Description |
 |---|---|---|

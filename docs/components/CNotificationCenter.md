@@ -4,6 +4,8 @@
 
 The inbox of system events that outlast a `CToast`: a bell for `CHeader`’s `#end` with the unread count, and a panel of the events by day, filtered by All, Unread, Mentions and Alerts.
 
+Native attributes (`HTMLAttributes`) go to the bell's `<span>` (a `CBadge`).
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `NotificationItem[]` | — | yes | The events, in any order: shown newest first, grouped by day. |

@@ -2,6 +2,10 @@
 
 # CAccordionItem
 
+One section of a `CAccordion`: `name` is what the accordion's `v-model` holds while it is open, `title` its heading, the default slot what it holds.
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `Key` | — | yes | Unique in the accordion; `v-model` carries it. |

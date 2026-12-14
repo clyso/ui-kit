@@ -68,10 +68,17 @@ Wrap the application once so theme and density reach every component:
 - Theme and density are attributes on an ancestor, set by \`CConfigProvider\`.
   Components take no \`theme\` prop.
 - Props are union types. A value not in the union is not a supported state.
+- Turn on \`vueCompilerOptions.strictTemplates\` in the app's tsconfig, with
+  \`"dataAttributes": ["data-*"]\`: a misspelled prop (\`nowrap\` for \`wrap\`)
+  is then an error instead of an attribute that silently does nothing.
+  Each component also takes the native attributes and listeners of the
+  element its section names (\`id\`, \`aria-*\`, \`@focus\`); a prop or an
+  event of the same name is the component's own.
 - Two Vue apps on one page (a widget in a host that uses the kit too): give
   each its own \`app.config.idPrefix\`, as panels find their layer by id.
 - A German app passes \`locale\` and the \`labels\` (or \`…Text\`, \`…Label\`)
-  props: every word a component shows or reads out can be replaced.
+  props where a component has them. Not every word can be replaced yet:
+  \`CPagination\`'s "Page 2 of 5" is in English only.
 `;
 
 /**
@@ -188,7 +195,12 @@ for (const path of [...typeSources, ...composableTypeSources]) {
     }
 
     for (const declaration of statement.declarationList.declarations) {
-      const init = declaration.initializer;
+      // `as const satisfies readonly Color[]` too (`BUTTON_COLORS`).
+      const init =
+        declaration.initializer &&
+        ts.isSatisfiesExpression(declaration.initializer)
+          ? declaration.initializer.expression
+          : declaration.initializer;
 
       if (
         init &&
@@ -224,6 +236,14 @@ for (const path of [...typeSources, ...composableTypeSources]) {
     }
 
     if (ts.isInterfaceDeclaration(statement)) {
+      // What it extends: its fields are the interface's too, and a table
+      // of the own fields alone hides them (`DialogConfirmOptions` takes a
+      // `title` from `DialogAlertOptions`).
+      const bases = (statement.heritageClauses ?? [])
+        .filter((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword)
+        .flatMap((clause) =>
+          clause.types.map((each) => each.expression.getText(source)),
+        );
       // Methods too: a rule's `validator`, a connection's `send`.
       const fields = statement.members
         .filter(
@@ -241,12 +261,13 @@ for (const path of [...typeSources, ...composableTypeSources]) {
           description: docOf(member),
         }));
 
-      if (fields.length) {
+      if (fields.length || bases.length) {
         TYPES.set(statement.name.text, {
           name: statement.name.text,
           description: docOf(statement),
           fields,
           alias: null,
+          ...(bases.length ? { bases } : {}),
         });
       }
     }
@@ -285,11 +306,56 @@ for (const path of [...typeSources, ...composableTypeSources]) {
   }
 }
 
+// An interface's table lists what it extends as well: each base's fields
+// first, in its order, then its own; a field it declares again is its own.
+// A base the library does not export (`IconRegistry`'s) adds nothing, and an
+// interface left with no field is not listed.
+function allFields(type) {
+  const own = type.fields ?? [];
+  const inherited = (type.bases ?? []).flatMap((base) =>
+    TYPES.get(base)?.fields ? allFields(TYPES.get(base)) : [],
+  );
+
+  return [
+    ...inherited.filter(
+      (field) => !own.some((each) => each.name === field.name),
+    ),
+    ...own,
+  ];
+}
+
+const extended = new Map(
+  [...TYPES.values()]
+    .filter((type) => type.bases)
+    .map((type) => [type.name, allFields(type)]),
+);
+const listed = (name) =>
+  (extended.get(name) ?? TYPES.get(name)?.fields ?? []).length > 0;
+
+for (const [name, fields] of extended) {
+  const type = TYPES.get(name);
+
+  type.fields = fields;
+  type.bases = type.bases.filter(listed);
+
+  if (!type.bases.length) {
+    delete type.bases;
+  }
+}
+
+for (const name of extended.keys()) {
+  if (!listed(name)) {
+    TYPES.delete(name);
+  }
+}
+
 // The members of a union, each library alias it names written out as its own.
+// A union inside a member (`('a' | 'b')[]`) stays in it; a written union's
+// leading `|` makes no empty member.
 function unionMembers(type, seen = new Set()) {
-  return type
-    .split('|')
+  return outside(type, '|')
     .map((part) => part.trim())
+    .filter(Boolean)
     .flatMap((part) => {
       const alias = TYPES.get(part)?.alias;
 
@@ -354,7 +420,8 @@ function typesFor(texts) {
       ? type.fields.map((field) => field.type)
       : [type.alias];
 
-    queue.push(...inner.flatMap(namesIn));
+    // What it extends is listed too, so the link to it leads somewhere.
+    queue.push(...inner.flatMap(namesIn), ...(type.bases ?? []));
   }
 
   return found.map((name) => TYPES.get(name));
@@ -365,6 +432,15 @@ function typeSection(type) {
 
   if (type.description) {
     lines.push(type.description, '');
+  }
+
+  if (type.bases) {
+    lines.push(
+      `Extends ${type.bases
+        .map((base) => `[\`${base}\`](#${base.toLowerCase()})`)
+        .join(', ')}: its fields are listed first.`,
+      '',
+    );
   }
 
   if (type.alias) {
@@ -422,6 +498,7 @@ const checker = createChecker(resolve(root, 'tsconfig.app.json'), {
 
 const api = {};
 const undocumentedParts = [];
+const withoutNative = [];
 
 // vue-component-meta drops the JSDoc of the `name: [args]` emit shorthand,
 // so it is read from the `defineEmits` block itself. A `v-model` event
@@ -479,10 +556,11 @@ function genericBounds(path) {
   const bounds = new Map();
 
   // `K extends Key` is read as Key; `D = unknown`, a default, as unknown.
-  for (const [, param, bound, fallback] of (generic ?? '').matchAll(
-    /(\w+)(?:\s+extends\s+([^,=]+))?(?:\s*=\s*([^,]+))?/g,
-  )) {
-    const read = (bound ?? fallback)?.trim();
+  for (const each of outside(generic ?? '', ',')) {
+    const [, param, rest = ''] = /^\s*(\w+)([\s\S]*)$/.exec(each) ?? [];
+    const [head = '', ...tail] = outside(rest, '=');
+    const bound = /^\s*extends\s+([\s\S]+)$/.exec(head)?.[1];
+    const read = (bound ?? (tail.length ? tail.join('=') : undefined))?.trim();
 
     if (param && read) {
       bounds.set(param, read);
@@ -490,6 +568,111 @@ function genericBounds(path) {
   }
 
   return bounds;
+}
+
+// `text` cut at each `char` outside brackets: a generic's parameters apart,
+// a bound such as `number | [number, number]` or `Record<K, V>` whole. The
+// `=` of an arrow (`=>`) is no cut, nor does its `>` close a bracket.
+function outside(text, char) {
+  const parts = [];
+  let depth = 0;
+  let from = 0;
+
+  for (let at = 0; at < text.length; at += 1) {
+    const each = text[at];
+    const arrow = each === '=' && text[at + 1] === '>';
+
+    if ('<[({'.includes(each)) {
+      depth += 1;
+    } else if (')]}'.includes(each) || (each === '>' && text[at - 1] !== '=')) {
+      depth -= 1;
+    } else if (each === char && depth === 0 && !arrow) {
+      parts.push(text.slice(from, at));
+      from = at + 1;
+    }
+  }
+
+  parts.push(text.slice(from));
+
+  return parts;
+}
+
+// Where a component's native attributes go (`id`, `aria-*`, listeners),
+// said once in its section: the `// Native attributes …` comment by its
+// props, which names the element.
+function nativeAttributes(path) {
+  const comment =
+    /^[ \t]*\/\/ (Native attributes[^\n]*(?:\n[ \t]*\/\/ [^\n]*)*)/m.exec(
+      readFileSync(path, 'utf8'),
+    )?.[1];
+
+  return comment ? oneLine(comment.replace(/\n[ \t]*\/\/ /g, ' ')) : '';
+}
+
+// A prop's type with its union in the order the source writes it, aliases
+// of the library's written out: the checker prints a union in the order it
+// first met each member, which shifts with whatever else it has loaded
+// (the DOM's types put `"submit"` before `"button"`). Left as printed when
+// a member is not found in the source as written.
+const sourceTexts = new Map();
+
+function inWrittenOrder(prop) {
+  const declaration = prop
+    .getDeclarations()
+    .find((each) => !each.file.includes('/node_modules/'));
+
+  if (!declaration) {
+    return prop.type;
+  }
+
+  if (!sourceTexts.has(declaration.file)) {
+    sourceTexts.set(declaration.file, readFileSync(declaration.file, 'utf8'));
+  }
+
+  const text = sourceTexts.get(declaration.file).slice(...declaration.range);
+  const [statement] = ts.createSourceFile(
+    'prop.ts',
+    `interface Prop { ${text} }`,
+    ts.ScriptTarget.Latest,
+    true,
+  ).statements;
+  const written = statement?.members?.[0]?.type?.getText();
+  const printed = outside(prop.type, '|').map((part) => part.trim());
+
+  if (!written || printed.length < 2) {
+    return prop.type;
+  }
+
+  // `'sm'` as the checker prints it, `"sm"`; spaces aside.
+  const key = (part) =>
+    part.replace(/\s+/g, '').replace(/^'(.*)'$/, (_, inner) => `"${inner}"`);
+  const order = unionMembers(written).map(key);
+  const members = printed.filter((part) => part !== 'undefined');
+
+  if (!members.every((part) => order.includes(key(part)))) {
+    return prop.type;
+  }
+
+  return [
+    ...members.sort((a, b) => order.indexOf(key(a)) - order.indexOf(key(b))),
+    ...printed.filter((part) => part === 'undefined'),
+  ].join(' | ');
+}
+
+// A native attribute or listener: a prop the props type takes from Vue's
+// DOM types (`InputHTMLAttributes`…), or from the kit's own variant of one
+// in `helpers/attrs.ts`. Hundreds a component, and none of them its API.
+const attrsHelper = resolve(root, 'src/helpers/attrs.ts');
+
+function isNative(prop) {
+  const files = prop.getDeclarations().map((each) => each.file);
+
+  return (
+    files.length > 0 &&
+    files.every(
+      (file) => file.includes('/node_modules/') || file === attrsHelper,
+    )
+  );
 }
 
 // What a scoped slot hands its content, or null for a plain one.
@@ -633,7 +816,7 @@ const sections = componentFiles.map(({ name, path }) => {
   };
 
   meta.props.forEach((prop) => {
-    prop.type = ungeneric(prop.type);
+    prop.type = ungeneric(inWrittenOrder(prop));
   });
   meta.events.forEach((event) => {
     event.type = ungeneric(event.type);
@@ -659,9 +842,17 @@ const sections = componentFiles.map(({ name, path }) => {
     lines.push(readFileSync(usage, 'utf8').trim(), '');
   }
 
-  // `global: true` is every inherited HTML attribute — hundreds of them, and
-  // none of them ours.
-  const props = meta.props.filter((prop) => !prop.global);
+  const native = nativeAttributes(path);
+
+  if (native) {
+    lines.push(native, '');
+  } else {
+    withoutNative.push(name);
+  }
+
+  // `global: true` is what Vue gives every component (`key`, `ref`, `class`,
+  // `style`); the native attributes are said in the line above.
+  const props = meta.props.filter((prop) => !prop.global && !isNative(prop));
 
   props
     .filter((prop) => !prop.description)
@@ -771,6 +962,7 @@ const sections = componentFiles.map(({ name, path }) => {
   }
 
   api[name] = {
+    native,
     props: props.map((prop) => ({
       name: prop.name,
       type: cleanType(prop.type).replace(/ \\\| /g, ' | '),
@@ -804,6 +996,14 @@ const sections = componentFiles.map(({ name, path }) => {
 if (undocumentedParts.length) {
   process.stderr.write(
     `Props, slots and events without a JSDoc description: ${undocumentedParts.join(', ')}\n`,
+  );
+  process.exit(1);
+}
+
+// Every component says where its native attributes go, or that none does.
+if (withoutNative.length) {
+  process.stderr.write(
+    `Components without a \`// Native attributes …\` comment by their props: ${withoutNative.join(', ')}\n`,
   );
   process.exit(1);
 }
@@ -885,7 +1085,9 @@ function writeSignature(signature, at, flags) {
   return text.replace(/\s+/g, ' ');
 }
 
-const composables = composableNames.flatMap((name) => {
+// One exported function of the composables index: its signature and the
+// JSDoc of its declaration.
+function functionEntry(name) {
   const exported = composableExports.find((symbol) => symbol.name === name);
 
   if (!exported) {
@@ -923,11 +1125,40 @@ const composables = composableNames.flatMap((name) => {
         .trim(),
     },
   ];
-});
+}
 
-typesFor(composables.map((composable) => composable.signature)).forEach(
-  (type) => usedTypes.add(type.name),
-);
+const composables = composableNames.flatMap(functionEntry);
+
+// The index's other functions: settings for the whole app (`setTheme`,
+// `configureToasts`…), called anywhere. Its constants (injection keys, a
+// default) are not functions and stay out.
+const settings = composableExports
+  .filter((symbol) => !/^use[A-Z]/.test(symbol.name))
+  .filter((symbol) =>
+    (symbol.flags & ts.SymbolFlags.Alias
+      ? composablesChecker.getAliasedSymbol(symbol)
+      : symbol
+    ).declarations?.some((declaration) =>
+      ts.isFunctionDeclaration(declaration),
+    ),
+  )
+  .flatMap((symbol) => functionEntry(symbol.name));
+
+// JSDoc on every one, as on every prop: it is all the reader gets.
+const undocumentedSettings = settings
+  .filter((setting) => !setting.description)
+  .map((setting) => setting.name);
+
+if (undocumentedSettings.length) {
+  process.stderr.write(
+    `Functions without a JSDoc description: ${undocumentedSettings.join(', ')}\n`,
+  );
+  process.exit(1);
+}
+
+typesFor(
+  [...composables, ...settings].map((composable) => composable.signature),
+).forEach((type) => usedTypes.add(type.name));
 
 const COMPOSABLES_SECTION = `## Composables
 
@@ -940,6 +1171,21 @@ ${composables
   .map(
     (composable) =>
       `| \`${composable.name}\` | \`${cell(composable.signature)}\` | ${cell(composable.description)} |`,
+  )
+  .join('\n')}
+
+### App-wide settings
+
+Functions that set something for the whole app, called anywhere: once in
+\`main.ts\`, or from a control of the app's own. Import them from
+\`@clyso/ui-kit\`.
+
+| Function | Signature | Description |
+|---|---|---|
+${settings
+  .map(
+    (setting) =>
+      `| \`${setting.name}\` | \`${cell(setting.signature)}\` | ${cell(setting.description)} |`,
   )
   .join('\n')}
 `;
@@ -963,8 +1209,15 @@ const docsDir = resolve(root, 'docs/components');
 const GENERATED =
   '<!-- Generated by `yarn docs:components` from the sources. Do not edit. -->';
 
+// The first sentence of a text.
+function firstSentence(text) {
+  return /^(.+?[.!?])(\s|$)/.exec(text)?.[1] ?? text;
+}
+
 // What each component is for, in one sentence: the first of its playground
-// page's summary.
+// page's summary. A part with no page of its own (`CAccordionItem`, listed
+// on `CAccordion`'s) says it in a comment before the first block of its
+// `.vue` file.
 function readSummaries() {
   const demos = resolve(root, 'dev/demos');
   const summaries = new Map();
@@ -981,10 +1234,15 @@ function readSummaries() {
         .replace(/\\(['"`])/g, '$1')
         .replace(/\[\[([^\]]+)\]\]/g, '$1');
 
-      summaries.set(
-        name,
-        /^(.+?[.!?])(\s|$)/.exec(plainText)?.[1] ?? plainText,
-      );
+      summaries.set(name, firstSentence(plainText));
+    }
+  }
+
+  for (const { name, path } of componentFiles) {
+    const comment = /^\s*<!--([\s\S]*?)-->/.exec(readFileSync(path, 'utf8'));
+
+    if (!summaries.has(name) && comment) {
+      summaries.set(name, firstSentence(oneLine(comment[1])));
     }
   }
 
@@ -992,6 +1250,20 @@ function readSummaries() {
 }
 
 const summaries = readSummaries();
+
+// One line for every component in llms.txt: one without is one an
+// assistant cannot choose.
+const unsummarised = componentFiles
+  .map(({ name }) => name)
+  .filter((name) => !summaries.has(name));
+
+if (unsummarised.length) {
+  process.stderr.write(
+    `Components without a summary (a demo's \`summary\`, or a comment before the first block of the .vue file): ${unsummarised.join(', ')}\n`,
+  );
+  process.exit(1);
+}
+
 const docFiles = new Map();
 
 componentFiles.forEach(({ name }, index) => {
@@ -1008,7 +1280,7 @@ componentFiles.forEach(({ name }, index) => {
 });
 docFiles.set(
   resolve(docsDir, 'composables.md'),
-  `${GENERATED}\n\n${COMPOSABLES_SECTION.replace(/^## /, '# ')}`,
+  `${GENERATED}\n\n${COMPOSABLES_SECTION.replace(/^## /, '# ').replace(/^### /m, '## ')}`,
 );
 docFiles.set(
   resolve(docsDir, 'icons.md'),

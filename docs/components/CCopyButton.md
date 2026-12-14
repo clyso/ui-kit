@@ -4,6 +4,8 @@
 
 Puts `value` on the clipboard: a command, a key, an id.
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `string` | — | yes | What goes on the clipboard: a command, a key, an id. |
@@ -11,8 +13,8 @@ Puts `value` on the clipboard: a command, a key, an id.
 | `copiedText` | `string` | `"Copied"` | no | The tooltip for a moment once the value is on the clipboard. |
 | `failedText` | `string` | `"Couldn’t copy"` | no | The tooltip for a moment when the browser refused the clipboard (no permission, the page not focused): copy it by hand. |
 | `iconOnly` | `boolean` | `false` | no | The icon alone, `label` its accessible name and its tooltip: beside a value in a dense row, a field's end. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "touch"` | `"sm"` | no | As `CButton`'s: `xs` in table rows, `sm` beside a value, `md` follows the density. |
-| `variant` | `"outline" \| "soft" \| "ghost"` | `"soft"` | no | `soft`, a soft fill (the default); `outline`, framed; `ghost`, nothing until the pointer is on it, in a strip or a row. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "touch"` | `"sm"` | no | As `CButton`'s: `xs` in table rows, `sm` beside a value, `md` follows the density. |
+| `variant` | `"soft" \| "outline" \| "ghost"` | `"soft"` | no | `soft`, a soft fill (the default); `outline`, framed; `ghost`, nothing until the pointer is on it, in a strip or a row. |
 | `disabled` | `boolean` | `false` | no | Shown, not usable: nothing to copy yet. |
 
 | Event | Payload | Description |

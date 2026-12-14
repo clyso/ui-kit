@@ -4,6 +4,8 @@
 
 The brand at the start of the header: the CLYSO wordmark, a rule and the product's short name.
 
+Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href` or `to`, else a `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `product` | `string` | `undefined` | no | The product's short name, in capitals as the design system sets it (`CES`), after the CLYSO wordmark and a rule. Leave it out for the wordmark alone, which then stands larger, in the brand colour. |

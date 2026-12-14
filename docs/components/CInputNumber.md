@@ -4,6 +4,8 @@
 
 A number, typed or stepped with the minus and plus at its end.
 
+Native attributes (`InputHTMLAttributes`) go to the `<input>` (a `CInput`'s), `class` and `style` to the box around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `min` | `number` | `undefined` | no | The smallest value. The minus button stops there. |
@@ -11,8 +13,8 @@ A number, typed or stepped with the minus and plus at its end.
 | `step` | `number` | `1` | no | How much a button press or an arrow key changes the value. Page Up and Page Down change it by ten steps. |
 | `precision` | `number` | `undefined` | no | Decimal places. The value is rounded to them when the field is left, and shown with them (`1.50`). Left out, it follows `step`, `min` and `max`. |
 | `placeholder` | `string` | `undefined` | no | An example value, shown while the field is empty. |
-| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) in a toolbar or a table row, `lg` (44) for a prominent field, `touch` where a finger is the input. |
+| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. Its place is kept while the field is empty, so the field keeps its width. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) in a toolbar or a table row, `lg` (44) for a prominent field, `touch` where a finger is the input. |
 | `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable. |
 | `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. Inside one, the field's `error` does this. |

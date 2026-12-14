@@ -4,6 +4,8 @@
 
 The `label`, the `hint` and the `error` of one control: put the control in the default slot.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `label` | `string` | `undefined` | no | What the control is for, above it. Its `<label>` names the control. |

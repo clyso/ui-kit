@@ -4,9 +4,12 @@
 
 Which is biggest, and by how much: buckets, pools or tenants ranked by one value.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `BarItem[]` | — | yes | The rows: a name and a value each. Drawn largest first. |
+| `data` | `BarItem[]` | — | yes | The rows: a name and a value each (a list of values with `series`). Drawn largest first. |
+| `series` | `string[]` | `[]` | no | Grouped bars: the names of each row's values, two to five, in their colour order. Each row's `value` is then a list, one value per name, drawn as bars side by side under the row's name; the header shows the names as a legend, and the rows rank by the first value. |
 | `title` | `string` | `undefined` | no | The header: what is ranked, in what unit ("Storage by bucket · TiB"). |
 | `max` | `number` | `undefined` | no | The value of a full bar: a quota, a limit. Left out, the largest value fills its bar. |
 | `limit` | `number` | `10` | no | How many rows at most; link to the full table for the rest. |
@@ -15,7 +18,7 @@ Which is biggest, and by how much: buckets, pools or tenants ranked by one value
 | `format` | `ChartFormat` | `undefined` | no | How values read at the end of each row. |
 | `locale` | `string` | `undefined` | no | The language of the numbers; left out, the browser's. |
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
-| `loading` | `boolean` | `false` | no | Waiting for data: skeleton rows, the header in place. |
+| `loading` | `boolean` | `false` | no | Waiting for data. With no `data` yet: skeleton rows as tall as the rows to come (up to five), the header in place. With rows on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
 | `emptyText` | `string` | `"Nothing to compare yet"` | no | Shown in the rows' place when there are none. |
 
 | Slot | Props | Description |
@@ -35,7 +38,7 @@ One row of a `CBarChart`.
 |---|---|---|---|
 | `key` | `string \| number` | no | Unique among the rows; the label when left out. |
 | `label` | `string` | yes | The row's name: a bucket, a pool, a tenant. |
-| `value` | `number` | yes | The bar's length, printed at its end. |
+| `value` | `number \| number[]` | yes | The bar's length, printed at its end. In a chart with `series`, a list: one value per series, in its order, drawn as bars side by side. |
 | `to` | `RouteTo` | no | Makes the row a link to a page of the app (a `RouterLink`, no reload). |
 | `href` | `string` | no | Makes the row a link elsewhere: a plain `<a href>`. |
 
@@ -66,6 +69,9 @@ The words the charts say, for translation; each chart takes the ones it uses thr
 | `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
 | `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
 | `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
+| `resetZoom` | `string` | yes | The button that shows a zoomed line chart's whole period again: "Reset zoom". |
+| `zoomHint` | `string` | yes | How to zoom with the keyboard, after `keysHint` on a time axis. |
+| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
 
 ### `RouteTo`
 

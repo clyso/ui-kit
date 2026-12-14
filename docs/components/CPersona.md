@@ -4,6 +4,8 @@
 
 A person or a bot named inline: an avatar and the `name` in a chip, in a sentence, a table cell or a list.
 
+Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href`, else a `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `string` | — | yes | Who: a person's name, or a bot's ("Camila Ortega", "flux-cd"). |

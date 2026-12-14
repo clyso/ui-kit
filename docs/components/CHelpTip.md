@@ -4,12 +4,14 @@
 
 A quiet "?" beside a label that explains it on demand: hover, a click or Enter opens a sentence or three, Esc closes it.
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `content` | `string` | `undefined` | no | The help: a sentence or three. The default slot takes its place for text with a link. |
 | `ariaLabel` | `string` | `"Help"` | no | The button's and the panel's accessible name. Name what it helps with where there are several: "Help: quota". |
-| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where the panel opens, from the button. |
-| `width` | `string \| number` | `280` | no | The panel's width, so the text does not run on one long line. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the panel opens, from the button. |
+| `width` | `number \| string` | `280` | no | The panel's width, so the text does not run on one long line. |
 
 | Slot | Props | Description |
 |---|---|---|
