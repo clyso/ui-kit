@@ -4,6 +4,8 @@
 
 One bar split into the parts of a total: capacity by pool, objects by size.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `data` | `StackItem[]` | — | yes | The parts of one total. |
@@ -14,7 +16,7 @@ One bar split into the parts of a total: capacity by pool, objects by size.
 | `summary` | `string` | `undefined` | no | One sentence for screen readers. Left out, one is written from every part's name, share and value. |
 | `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
 | `otherText` | `string` | `"Other"` | no | The label of the folded rest. |
-| `loading` | `boolean` | `false` | no | Waiting for data: a skeleton bar, the header in place. |
+| `loading` | `boolean` | `false` | no | Waiting for data. With no `data` yet: a skeleton bar and legend, the header in place. With parts on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
 | `emptyText` | `string` | `"Nothing to break down yet"` | no | Shown in the bar's place when the total is nothing. |
 
 | Slot | Props | Description |
@@ -53,6 +55,9 @@ The words the charts say, for translation; each chart takes the ones it uses thr
 | `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
 | `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
 | `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
+| `resetZoom` | `string` | yes | The button that shows a zoomed line chart's whole period again: "Reset zoom". |
+| `zoomHint` | `string` | yes | How to zoom with the keyboard, after `keysHint` on a time axis. |
+| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
 
 ### `StackItem`
 

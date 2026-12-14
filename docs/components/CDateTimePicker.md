@@ -4,10 +4,12 @@
 
 A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00Z`, `[start, end]`; `type` picks which.
 
+Native attributes (`InputHTMLAttributes`) go to the first `<input>` (a range's start), `class` and `style` to the box around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or without times. |
-| `format` | `"locale" \| (string & {}) \| "iso"` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
+| `format` | `"iso" \| "locale" \| (string & {})` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
 | `mask` | `boolean` | `false` | no | Typing fits the format as a mask, as Ant's `format.type: 'mask'`: the whole pattern stays in the field and digits take its letters' places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour locale, `DD.MM.YYYY HH:mm`. |
 | `inputReadOnly` | `boolean` | `false` | no | The field cannot be typed in: a value is picked in the panel only, and a phone shows no keyboard (Ant's `inputReadOnly`). A press or Enter opens the panel. |
 | `placeholder` | `string` | `undefined` | no | Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`. |
@@ -19,7 +21,7 @@ A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `202
 | `utc` | `boolean` | `true` | no | Times are UTC: Today and Now are taken in UTC, and a date with a time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and `CTime` take it. One given without `Z` is read as UTC too. Off, all is in the browser's zone and the value has no zone. |
 | `locale` | `string` | `undefined` | no | The language of the month and day names and of `format="locale"`; left out, the browser's. |
 | `clearable` | `boolean` | `false` | no | A × at the end of the field, while it has a value, that empties it without opening the panel. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density; `touch` also takes the panel's cells to 40 px. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density; `touch` also takes the panel's cells to 40 px. |
 | `disabled` | `boolean` | `false` | no | Cannot be opened or typed in; the value stays readable. |
 | `readonly` | `boolean` | `false` | no | Shown at full strength and focusable, but cannot be opened or typed in. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a picker outside a `CField`. Inside one, the field's `error` does this. |

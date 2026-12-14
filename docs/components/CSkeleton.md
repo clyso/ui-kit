@@ -4,6 +4,8 @@
 
 Shapes standing in for content still arriving, on a page whose layout is known.
 
+Native attributes (`HTMLAttributes`) go to its `tag` element.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `type` | `"block" \| "text" \| "round"` | `"block"` | no | `text`: lines of text. Each line takes the font size and line height of where the skeleton stands, so put it where the text will be and N lines are exactly as tall as N lines of that text: nothing moves when the text arrives. `block`: bars of a set size, for list rows, values, buttons, cards. `round`: an avatar. |

@@ -4,10 +4,13 @@
 
 Switches the content below between views of one thing: Servers and Drives of the inventory.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `TabItem[]` | — | yes | The tabs, in order. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the row of tabs: what they switch. |
+| `activationMode` | `"automatic" \| "manual"` | `"automatic"` | no | What the arrow keys do. `automatic`: they open the tab they move to, for content shown at once. `manual`: they only move the focus, and Enter or Space opens the focused tab, for tabs that open pages (a route each): passing over a tab loads nothing. |
 | `modelValue` | `Key` | — | yes | The key of the open tab. |
 
 | Event | Payload | Description |

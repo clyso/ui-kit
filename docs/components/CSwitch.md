@@ -4,6 +4,8 @@
 
 A setting that takes effect the moment it flips: no Save.
 
+Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `disabled` | `boolean` | `false` | no | Dimmed and not switchable; it keeps its state. |

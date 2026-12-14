@@ -4,6 +4,8 @@
 
 Uploads take three components: `CUploadDrop` is the zone (click, enter or drop), `CUploadList` lays out the files, `CUploadItem` is one file.
 
+Native attributes (`InputHTMLAttributes`) go to the file `<input>`, `class` and `style` to the `<label>` around it, the area that takes a drop.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `accept` | `string` | `undefined` | no | The file types taken, as the input's `accept`: extensions and MIME types, comma-separated (`.pem,.crt`, `image/*`). A dropped file is checked against it too, which the browser does not do. |

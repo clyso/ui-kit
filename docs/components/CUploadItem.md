@@ -2,11 +2,15 @@
 
 # CUploadItem
 
+One file in a `CUploadList`: its `name` and `size`, and the `status` the app sets as the upload goes, which brings the buttons that fit it.
+
+Native attributes (`LiHTMLAttributes`) go to its `<li>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `string` | — | yes | The file's name. Too long for the row, it ends in an ellipsis. |
 | `size` | `number` | `undefined` | no | The file's size in bytes, shown as `8.1 KiB`. |
-| `status` | `"default" \| "success" \| "error" \| "pending" \| "deleting" \| "uploading"` | `"default"` | no | Where the file stands. The buttons follow from it: `default` and `pending` a remove, `uploading` a cancel, `success` a delete, `error` a retry and a delete, `deleting` the delete dimmed, with a spinner by "Removing". |
+| `status` | `"default" \| "pending" \| "uploading" \| "success" \| "error" \| "deleting"` | `"default"` | no | Where the file stands. The buttons follow from it: `default` and `pending` a remove, `uploading` a cancel, `success` a delete, `error` a retry and a delete, `deleting` the delete dimmed, with a spinner by "Removing". |
 | `percentage` | `number` | `0` | no | How far an `uploading` file is, 0 to 100. |
 | `message` | `string` | `undefined` | no | In place of the status's text: why it failed ("Not a PEM certificate"), what it waits for. |
 | `href` | `string` | `undefined` | no | A link on the name, to open or download the stored file. |

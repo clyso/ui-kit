@@ -4,13 +4,15 @@
 
 Facts about one thing, as label and value: a drawer’s sections, a card, a details page.
 
+Native attributes (`HTMLAttributes`) go to its root `<section>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `column` | `number` | `1` | no | How many pairs stand in a row. Fewer when the list is narrow, so the same list fits a drawer and a wide page: a pair with its label to the left needs about 260 px, one with its label on top 170 px. |
 | `labelPlacement` | `"left" \| "top"` | `"left"` | no | `left`: each label in a column of its own, the values sharing one left edge beside them. `top`: the label over its value. A list too narrow for labels on the left (under 400 px) puts them on top. |
-| `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | The space between pairs: `sm` in a side panel, `lg` on a page with room. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | no | The space between pairs: `sm` in a side panel, `lg` on a page with room. |
 | `title` | `string` | `undefined` | no | A heading over the list: the section it is ("Details"). |
-| `loading` | `boolean` | `false` | no | The values are on their way: a skeleton for each, the labels shown. |
+| `loading` | `boolean` | `false` | no | The values are on their way. On a first load (the list not yet shown without `loading` since it mounted), each value is a skeleton, the labels shown. On a refresh, the pairs stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the list keeps its height; the title and `#extra` stay live. |
 | `noValueLabel` | `string` | `"No value"` | no | What a screen reader says for a value left empty, shown as a dash. |
 
 | Slot | Props | Description |

@@ -4,6 +4,8 @@
 
 Every shortcut of the current page, in groups, in a dialog that `?` opens from anywhere but a text field (`:hotkey="false"` when the app binds the key itself).
 
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>` of the `CModal` it is drawn in, while it is open.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `groups` | `ShortcutGroup[]` | — | yes | The shortcuts, a column per group. Build them from the same table that binds the keys (the routes, the page's actions), so the list cannot drift from what the keys do. |

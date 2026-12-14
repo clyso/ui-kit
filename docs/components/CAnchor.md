@@ -4,11 +4,31 @@
 
 Where you are on a long page: its sections in a list beside it, the one in view lit on a rail.
 
+**Beside a page.** A long page of sections (settings, a report) puts the
+anchor in a narrow column at its right, as the playground does on each of its
+pages:
+
+- a grid of the page, `minmax(0, 1fr)`, and the anchor's column,
+  `var(--page-aside-w)`, `var(--space-8)` apart;
+- the column sticks as the page scrolls (`position: sticky` at
+  `top: var(--space-6)`) and scrolls on its own when the list is taller
+  than the window; `offset` is that same top, `24`;
+- on a phone it is left out (`v-if="!isMobile"`, from `useViewport()`) and
+  the page takes the whole width. The playground also leaves it out until
+  the window is 1100 px wide, where its pages beside the menu have room for
+  both; `useViewport().width` gives such a step;
+- each heading it names has that `id` and `tabindex="-1"`: a click moves the
+  focus there.
+
+The whole sample is in Building a page (`docs/pages.md`).
+
+Native attributes (`HTMLAttributes`) go to its root `<nav>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `AnchorItem[]` | — | yes | The sections, in the page's order; `children` one level deeper. |
 | `offset` | `number` | `0` | no | How far below the top a section counts as reached, in pixels, and where a click scrolls it to: the height of a sticky header above the content. |
-| `container` | `string \| HTMLElement` | `undefined` | no | What scrolls: an element, or a selector for one. Left out, the window. |
+| `container` | `HTMLElement \| string` | `undefined` | no | What scrolls: an element, or a selector for one. Left out, the window. |
 | `hash` | `boolean` | `true` | no | A click also puts the section in the address (`#id`), so it can be shared. Off in an app whose router uses the hash itself. |
 | `ariaLabel` | `string` | `"On this page"` | no | Accessible name of the list. |
 | `modelValue` | `string` | `undefined` | no | The `id` of the section in view, as the scroll and the clicks set it: read it to follow. |

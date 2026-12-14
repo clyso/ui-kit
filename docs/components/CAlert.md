@@ -4,13 +4,16 @@
 
 A message in the flow of the page about the page or a section of it: it stays until the state changes or the user closes it.
 
+Native attributes (`HTMLAttributes`) go to the alert's `<div>`, `class` and `style` to the block around it that folds it away.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `color` | `"info" \| "neutral" \| "primary" \| "success" \| "warning" \| "error"` | `"info"` | no | `neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. `primary` is news in the product's own colour that is none of these: a new version, a feature to try. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read. |
+| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `"info"` | no | `neutral` states a fact that is no problem: something paused on purpose. `info` is context the user may ignore, `success` a result they waited for, `warning` something degraded or that can't run here, `error` something that failed. `primary` is news in the product's own colour that is none of these: a new version, a feature to try. Plain information is grey text, not an alert: when every hint is a box, the boxes stop being read. |
 | `title` | `string` | `undefined` | no | What happened, in one line. Often the whole alert. |
-| `icon` | `false \| IconName` | `undefined` | no | The icon before the text, by name. Left out, the colour's own (a bell for `primary`); `false` shows none, where the alert is a frame for content of its own. |
+| `icon` | `IconName \| false` | `undefined` | no | The icon before the text, by name. Left out, the colour's own (a bell for `primary`); `false` shows none, where the alert is a frame for content of its own. |
 | `closable` | `boolean` | `false` | no | A close button: the alert folds away and `close` is emitted. Bind `v-model:show` to bring it back when there is news. |
 | `closeLabel` | `string` | `"Dismiss"` | no | Accessible name of the close button. |
+| `banner` | `boolean` | `false` | no | A strip across the whole window, at the very top of the app, for news about the whole system ("Maintenance tonight at 22:00"): square, with no stripe. Put it in `CLayout`'s `#header` slot, above the `CHeader`. |
 | `show` | `boolean` | `true` | no | Shown or folded away. The close button sets it to `false`. |
 
 | Event | Payload | Description |
@@ -20,7 +23,7 @@ A message in the flow of the page about the page or a section of it: it stays un
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | Small buttons under the text: what to do about it (`sm`, `soft` and `ghost`). |
+| `actions` | — | Small buttons under the text: what to do about it (`sm`, `soft` and `ghost`). They take the alert's colour unless they set a `color`; in a `neutral` or `primary` alert they stay neutral. |
 | `default` | — | Why, and what happens next: a sentence or two, or a list. |
 | `title` | — | The title with markup of its own: a name in bold, a link. |
 

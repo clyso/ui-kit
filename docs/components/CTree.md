@@ -4,6 +4,8 @@
 
 Things inside things: buckets and their prefixes, IAM groups, config files.
 
+Native attributes (`HTMLAttributes`) go to its `<ul>`, or to the skeleton in its place while the first rows load.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `data` | `TreeNode[]` | — | yes | The top-level nodes; a node's `children` hold the next level. |
@@ -20,6 +22,7 @@ Things inside things: buckets and their prefixes, IAM groups, config files.
 | `checkStateOf` | `((node: TreeNode) => "on" \| "off" \| "mixed" \| undefined)` | `undefined` | no | How a row's checkbox reads, over the tree's own count: for a tree that shows part of a larger one (a filtered tree select), whose folders are checked or mixed by what is hidden too. `undefined` leaves a row to the tree. |
 | `loading` | `boolean` | `false` | no | Waiting for the top level. With no rows yet, skeleton rows in the tree's place; with rows, they stay, dimmed and out of reach under a spinner, as in `CDataTable`. |
 | `loadingLabel` | `string` | `"Loading"` | no | Read while a folder's children or the tree load. |
+| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight, for thousands of nodes. The tree scrolls on its own then: give it a `height` or `max-height` in its `style` or `class`. Without one it draws every row; taller than the window then, it warns once, in development. Each row is taken to be as tall as the first ones drawn, which follows the density, so keep a row to one line, the slots' too. Folders open and close at once, without sliding. The keys, typing, the checkboxes and `onLoad` work as without it, and the row holding the focus stays drawn wherever the scroll is. |
 
 | Event | Payload | Description |
 |---|---|---|

@@ -4,17 +4,19 @@
 
 An action the user takes.
 
+Native attributes (`ButtonHTMLAttributes`, `AnchorHTMLAttributes`) go to the `<button>`, or to the `<a>` it draws with `href` or `to`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `variant` | `"link" \| "outline" \| "solid" \| "soft" \| "ghost"` | `"outline"` | no | How it looks. `outline` is the default: most buttons on a screen are not the main action. `solid` is the main action, one per visible region; with `color="error"` it is the final "delete it forever" step, at most one in view. `soft` is a soft fill with no edge: less than `outline`, still a button and not a link (Copy beside a value, a toolbar's commands). `ghost` is for dense rows and toolbars. `link` is a quiet action beside other content ("Show details", "View all"), inline and with no padding: an `<a>` with `href` or `to`, a `<button>` without. |
-| `color` | `"neutral" \| "primary" \| "error"` | `undefined` | no | What it means: `neutral` (the default; `primary` for `solid`), `primary` for a `link` in a sentence in the link colour, `error` for a destructive one (`solid` the final step, `outline` a quiet "Remove"). The design system draws these pairs only; any other is drawn in the variant's own colour, with a warning in development. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg" \| "touch"` | `undefined` | no | `md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`. Left out, a button takes the size its place gives (a result's actions), or `md`. |
-| `disabled` | `boolean` | `false` | no | Blocks interaction and dims the button. `click` is not emitted. |
-| `loading` | `boolean` | `false` | no | Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable. |
+| `variant` | `"solid" \| "outline" \| "soft" \| "ghost" \| "link"` | `"outline"` | no | How it looks. `outline` is the default: most buttons on a screen are not the main action. `solid` is the main action, one per visible region; with `color="error"` it is the final "delete it forever" step, at most one in view. `soft` is a soft fill with no edge: less than `outline`, still a button and not a link (Copy beside a value, a toolbar's commands). `ghost` is for dense rows and toolbars. `link` is a quiet action beside other content ("Show details", "View all"), inline and with no padding: an `<a>` with `href` or `to`, a `<button>` without. |
+| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `undefined` | no | What it means: `neutral` (the default; `primary` for `solid`), `primary` for a `link` in a sentence in the link colour, `error` for a destructive one (`solid` the final step, `outline` a quiet "Remove"). `soft` and `ghost` also come in `info`, `success`, `warning` and `error`: a status's ink and tint, not a destructive action. In an alert's `#actions` they take the alert's colour unless they set one. Only these pairs are drawn; any other is drawn in the variant's own colour, with a warning in development. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "touch"` | `undefined` | no | `md` follows the ambient density. `xs` (26) is for table rows only, `sm` (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px touch target: where a finger is the input, use `touch`. Left out, a button takes the size its place gives (a result's actions), or `md`. |
+| `disabled` | `boolean` | `false` | no | Blocks interaction and dims the button, unless it is `loading`. `click` is not emitted. |
+| `loading` | `boolean` | `false` | no | Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable. That holds whatever else turns it off, its own `disabled` or a disabled `CForm` while it saves: it keeps the spinner and still cannot be pressed. |
 | `icon` | `IconName` | `undefined` | no | Leading icon by name. For artwork outside the icon set, use the `icon` slot instead; the slot wins when both are given. |
 | `block` | `boolean` | `false` | no | Fills the width of its container: form footers, drawers, narrow columns. |
-| `label` | `string` | `undefined` | no | Accessible name, and the tooltip, of a button with no text. Required then: an icon alone tells a screen reader nothing. A button is icon-only when its default slot is empty. |
-| `type` | `"button" \| "submit" \| "reset"` | `"button"` | no | The native `type`. Means what it means in HTML. A `submit` button in a read-only `CForm` is disabled: the form sends nothing. |
+| `label` | `string` | `undefined` | no | The button's name. On an icon-only button (an icon and an empty default slot) it is the accessible name and the tooltip, and required there: an icon alone tells a screen reader nothing. With no icon and no default slot, it is the button's text, as the slot's would be. |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | no | The native `type`. Means what it means in HTML. A `submit` button in a read-only `CForm` is disabled: the form sends nothing. A `submit` button outside its form (in a `CModal`'s or a `CDrawer`'s `#footer`) takes the HTML `form` attribute with the form's `id`: a click on it and Enter in a field then send that form. |
 | `to` | `RouteTo` | `undefined` | no | Navigation drawn as a button: rendered as vue-router's `RouterLink`, so it opens in a new tab on cmd/middle click and its address can be copied. Needs the router installed. Disabled, it is a plain disabled button. |
 | `href` | `string` | `undefined` | no | Like `to`, for an address outside the app: a plain `<a>`. |
 | `disclosure` | `"down" \| "up"` | `undefined` | no | A toggle that shows and hides something under it ("Show details"): a chevron after the label points `down` while it is closed and turns `up` while it is open, and `aria-expanded` follows. Pair it with the `aria-controls` of what it opens. |
@@ -25,7 +27,7 @@ An action the user takes.
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The label. Leave it empty for an icon-only button, and give `label`. |
+| `default` | — | The text. Leave it empty for an icon-only button, and give `label`; with no icon either, `label` is the text. |
 | `icon` | — | Leading icon, drawn as it comes and sized to the button. Decorative: hidden from assistive technology. |
 
 Types: [`IconName`](#iconname), [`RouteTo`](#routeto)

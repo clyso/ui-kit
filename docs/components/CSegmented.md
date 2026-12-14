@@ -4,16 +4,18 @@
 
 One choice of two to four short ones, all in view, that takes effect at once: a chart’s time range, a list or a board.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `options` | `SegmentedOption[]` | — | yes | The choices: two to four, short. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) beside a small field or in a toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a finger is the input. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) beside a small field or in a toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a finger is the input. |
 | `block` | `boolean` | `false` | no | As wide as its container, the choices sharing it equally. |
 | `disabled` | `boolean` | `false` | no | Every choice is off. |
 | `readonly` | `boolean` | `false` | no | Every choice is shown as it is and focusable, but the choice cannot change. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of a control with no field label above it: a view switch in a toolbar. Inside a `CField`, its label names the control. |
 | `name` | `string` | `undefined` | no | The `name` the radios share; one is made up when left out. |
-| `modelValue` | `string \| number` | — | yes | The chosen option's `value`. |
+| `modelValue` | `string \| number` | — | yes | The chosen option's `value`, of the options' own type: the component is generic over it, so with `SegmentedOption<'list' \| 'board'>[]` a `ref<'list' \| 'board'>` binds as is. Any union of strings or numbers works. |
 
 | Event | Payload | Description |
 |---|---|---|

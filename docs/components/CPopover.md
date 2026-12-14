@@ -4,10 +4,12 @@
 
 A panel that opens from a button and holds a few controls: settings for a view, a search, a short list.
 
+Native attributes (`HTMLAttributes`) go to the panel's `<div>`, drawn while it is open. The trigger is the default slot's own element.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `show` | `boolean` | `undefined` | no | Open or closed, for an app that holds that state itself. Bind with `v-model:show`; left out, the popover keeps it. |
-| `placement` | `"left" \| "right" \| "top" \| "bottom" \| "left-start" \| "left-end" \| "right-start" \| "right-end" \| "top-start" \| "top-end" \| "bottom-start" \| "bottom-end"` | `"top"` | no | Where it opens: a side of the trigger, and along it the start, the middle or the end (`top`, `top-start`, `top-end`, `bottom…`, `left…`, `right…`). Above the middle by default, as naive and Ant open it; a panel of settings under a toolbar button is `bottom-start`. With `flip` it turns to the other side when there is no room, and it always shifts along to stay in the window. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where it opens: a side of the trigger, and along it the start, the middle or the end (`top`, `top-start`, `top-end`, `bottom…`, `left…`, `right…`). Above the middle by default, as naive and Ant open it; a panel of settings under a toolbar button is `bottom-start`. With `flip` it turns to the other side when there is no room, and it always shifts along to stay in the window. |
 | `trigger` | `PopoverTrigger` | `"click"` | no | What opens it. `click` toggles it; `hover` opens it while the pointer rests on the trigger or the panel, for a look that asks nothing (a click opens it too, for the keyboard); `focus` while the trigger has the focus; `manual` only through `show`. |
 | `showArrow` | `boolean` | `true` | no | A small arrow on the panel's edge, pointing at the trigger. |
 | `offset` | `number` | `undefined` | no | Space between the trigger and the panel, in px. Left out, 10 with the arrow and 4 without. |
@@ -17,7 +19,7 @@ A panel that opens from a button and holds a few controls: settings for a view, 
 | `title` | `string` | `undefined` | no | A heading on top, over a line. Also the panel's accessible name. |
 | `flush` | `boolean` | `false` | no | The content runs to the panel's edges, with no padding: a list, a search. |
 | `scrollable` | `boolean` | `true` | no | The body scrolls when the content is taller than the panel. Off, the body is a column that does not scroll: the content fills it and scrolls its own part, a list under a head and tabs that stay. |
-| `width` | `string \| number` | `undefined` | no | The panel's width: pixels, a CSS length, or `trigger` for as wide as the trigger. Left out, it fits the content. |
+| `width` | `number \| string` | `undefined` | no | The panel's width: pixels, a CSS length, or `trigger` for as wide as the trigger. Left out, it fits the content. |
 | `ariaLabel` | `string` | `undefined` | no | Accessible name of the panel. Left out, the title or the trigger names it. |
 | `disabled` | `boolean` | `false` | no | Does not open: the trigger is left as it is, its own click working. For a popover needed only sometimes, without re-creating the trigger. |
 

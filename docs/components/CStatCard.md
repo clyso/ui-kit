@@ -4,21 +4,24 @@
 
 One number that matters, in a card: a dashboard’s headline figure.
 
+Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `to`, else a `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `label` | `string` | `undefined` | no | What the number is, in one line: "Replication lag". |
-| `value` | `string \| number \| null` | `undefined` | no | The number. A number is grouped ("1,204,331") and rounded to `precision`; a string is shown as given. Left out, a dash: a metric with no reading is not a metric reading zero — say why in `note`. |
+| `value` | `number \| string \| null` | `undefined` | no | The number. A number is grouped and rounded to `precision` as `locale` writes it ("1,204,331"; "1.204.331" in German); a string is shown as given. Left out, a dash: a metric with no reading is not a metric reading zero — say why in `note`. |
 | `precision` | `number` | `undefined` | no | Digits after the point for a number value. |
+| `locale` | `string` | `undefined` | no | The language of the numbers; left out, the browser's. |
 | `unit` | `string` | `undefined` | no | After the number, on its baseline: "s", "TB", "%". |
-| `color` | `"info" \| "neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | What the number says about the thing measured: the rail and a faint wash take its colour. Only for a state worth looking at. |
+| `color` | `"neutral" \| "info" \| "success" \| "warning" \| "error"` | `"neutral"` | no | What the number says about the thing measured: the rail and a faint wash take its colour. Only for a state worth looking at. |
 | `delta` | `string` | `undefined` | no | The change since the last reading: "0.6 s", "12%". |
-| `trend` | `"flat" \| "down" \| "up"` | `undefined` | no | Which way it moved: draws the arrow before `delta`. |
+| `trend` | `"up" \| "down" \| "flat"` | `undefined` | no | Which way it moved: draws the arrow before `delta`. |
 | `sentiment` | `"good" \| "bad"` | `undefined` | no | Whether the move is good news: colours the delta. Separate from the direction — lag falling is down and good, errors rising up and bad. |
 | `note` | `string` | `undefined` | no | A line under it: what the delta compares to ("vs 1 h ago"), how it is made up. |
 | `stale` | `string` | `undefined` | no | The value is old: its age ("12 min old"). The last good value stays, marked, rather than an hour-old number shown as current. |
 | `to` | `RouteTo` | `undefined` | no | The card leads to a page about the number: it lifts on hover and carries an arrow. |
-| `size` | `"md" \| "sm" \| "lg"` | `"md"` | no | `sm` in a dense grid, `lg` for the one number a page is about. |
-| `loading` | `boolean` | `false` | no | The number is on its way: a skeleton in its place. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | no | `sm` in a dense grid, `lg` for the one number a page is about. |
+| `loading` | `boolean` | `false` | no | The number is on its way. On a first load (the card not yet shown without `loading` since it mounted), a skeleton stands in the number's place. On a refresh, what the card shows (the number or the dash, the delta, the note, the chart) stays in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the card keeps its height; the label stays as it is. |
 
 | Slot | Props | Description |
 |---|---|---|

@@ -4,10 +4,13 @@
 
 The Columns button over a table: a dropdown of toggles, one per column, that shows and hides them.
 
+Native attributes (`ButtonHTMLAttributes`), `class` and `style` go to its `<button>` (a `CButton`).
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `label` | `string` | `"Columns"` | no | The button's text, and the menu's heading. |
 | `resetText` | `string` | `"Reset"` | no | The button that shows every column hidden by the user again, as the app first set them. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"sm"` | no | The size of the filters beside it. `sm` (30), the default, in a toolbar. `md` follows the density, beside `md` filters; `lg` (44) beside large ones; `touch` (44 or more) where a finger is the input. |
 | `columns` | `TableColumn[]` | — | yes | The table's columns: the picker flips their `hidden`. Pass the same array to the table. A column with no label (the actions) is not listed, and the first listed one that shows, the rows' name, cannot be hidden. |
 
 | Event | Payload | Description |
@@ -21,20 +24,22 @@ Types: [`TableColumn`](#tablecolumn), [`TableColumnKey`](#tablecolumnkey)
 
 ### `TableColumn`
 
-One column of a `CDataTable`.
+One column of a `CDataTable`. Left out, `Row` is any object, a row an interface describes too.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `TableColumnKey<Row>` | yes | The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table. |
-| `label` | `string` | no | The heading, and the name of a sortable column's sort button, whatever `#head-<key>` draws beside it (a help tip's own name stays out of it). |
-| `width` | `number \| string` | no | A fixed width: pixels or a CSS length. |
-| `minWidth` | `number \| string` | no | The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable. |
+| `key` | `TableColumnKey<Row>` | yes | The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for what the heading shows beside its label. Unique in the table. |
+| `label` | `string` | no | The heading, and the name of a sortable column's sort button. It stays when `#head-<key>` draws something beside it (a help tip, whose own name stays out of the button's). |
+| `width` | `number \| string` | no | A fixed width, the cell's padding included: pixels or a CSS length. |
+| `minWidth` | `number \| string` | no | The narrowest it gets, the cell's padding included, before the table scrolls sideways instead: on a phone the table keeps every column readable. Narrower than its text, a text cell wraps at a space or a hyphen; a `number` or `id` cell never wraps. Also the narrowest a `resizable` column is dragged; left out, 48 px. |
+| `maxWidth` | `number \| string` | no | The widest a `resizable` column is dragged, the cell's padding included. Left out, as wide as the table's frame. |
+| `resizable` | `boolean` | no | A handle on the right edge of its heading sets its width: dragged, or focused with Tab and moved with the arrow keys, Home and End taking it to its `minWidth` and `maxWidth`. The width the user gives it takes the place of `width`, and is kept in the table's `v-model:column-widths`. |
 | `align` | `'left' \| 'right' \| 'center'` | no | Left unless the column is compared by magnitude (a size, a cost): a console table is read as labelled columns, and one right-aligned column in the middle breaks the scan. |
-| `type` | `'text' \| 'number' \| 'id' \| 'actions'` | no | `number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row. |
+| `type` | `'text' \| 'number' \| 'id' \| 'actions'` | no | `number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. Neither wraps: the table scrolls sideways before an id breaks. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row. |
 | `sortable` | `boolean \| ((a: Row, b: Row) => number)` | no | Sortable by a click on its heading; a function compares two rows its own way. |
 | `sticky` | `'start' \| 'end'` | no | Stays in place while the table scrolls sideways: `start` for the name, `end` for the actions. One column a side. |
 | `hidden` | `boolean` | no | Not shown: a column picker turns it off. |
-| `format` | `(value: unknown, row: Row) => string` | no | The cell's text from the value, when no `#cell-<key>` slot is given. |
+| `format` | `(value: unknown, row: Row) => string` | no | The cell's text from the value, when no `#cell-<key>` slot is given. It gets every value, an empty one too. A cell with no text (a value of `null`, `undefined` or `''` without `format`, or `''` from it) shows a muted dash, "No value" to a screen reader, as `CDescriptionItem` does; `0` and `false` are values. |
 
 ### `TableColumnKey`
 

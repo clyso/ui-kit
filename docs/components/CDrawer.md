@@ -2,7 +2,9 @@
 
 # CDrawer
 
-A panel from the right, over the whole window, to look at one thing without leaving the list: a row of a table, a cluster.
+A panel from the right, over the whole window, to look at one thing without leaving the list (a row of a table, a cluster) or to fill in a short form there (a new bucket); a longer form is a page.
+
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -25,7 +27,7 @@ A panel from the right, over the whole window, to look at one thing without leav
 |---|---|---|
 | `default` | — | The body: sections with a title each, 28 px apart. It scrolls; the head and the foot stay. |
 | `description` | — | The line under the title, with markup. |
-| `footer` | — | The actions at the foot, each as wide as the drawer, one under the other: the main one first. A read-only drawer has none. |
+| `footer` | — | The actions at the foot, each as wide as the drawer, one under the other: the main one first. A read-only drawer has none. They are outside a `CForm` in the body: its Submit is a `type="submit"` button with `form` set to the form's `id`. |
 | `note` | — | Under the actions: what the main one will do ("Restarts every manager once"). |
 | `tabs` | — | Tabs under the head, over the body. |
 | `title` | — | The title with markup of its own: the name and a status tag beside it. |

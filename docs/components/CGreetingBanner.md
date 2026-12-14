@@ -2,16 +2,19 @@
 
 # CGreetingBanner
 
-The greeting at the top of a dashboard: one per dashboard, never stacked or under the page header.
+The greeting at the top of a dashboard, in place of its page header: one per dashboard, never stacked.
+
+Native attributes (`HTMLAttributes`) go to its root `<section>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | — | yes | The greeting itself: "Good morning, Anna". |
 | `eyebrow` | `string` | `undefined` | no | A small line in capitals above it: the date, the workspace. |
 | `description` | `string` | `undefined` | no | One useful status line under it: "All 14 clusters healthy. 2 migrations in flight." Markup goes in the default slot. |
-| `color` | `"green" \| "blue" \| "grey"` | `"green"` | no | The colourway of the wave art: pick one per product and keep it. The art is the design system's, chosen by theme, never recoloured. |
+| `color` | `"blue" \| "green" \| "grey"` | `"green"` | no | The colourway of the wave art: pick one per product and keep it. The art is the design system's, chosen by theme, never recoloured. |
 | `tall` | `boolean` | `false` | no | Taller, for a hero dashboard. |
-| `level` | `1 \| 2 \| 3` | `2` | no | The heading's level, as the page's outline needs it. |
+| `animated` | `boolean` | `false` | no | The waves drift slowly, each at its own pace, as behind a `CCoverPage`. Still under reduced motion. |
+| `level` | `1 \| 2 \| 3` | `1` | no | The heading's level. `1`: the banner opens a dashboard in place of a `CPageHeader`, and its greeting is the page's one `h1`. `2` or `3` only where it stands under another heading. |
 
 | Slot | Props | Description |
 |---|---|---|

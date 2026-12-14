@@ -4,11 +4,13 @@
 
 What an edit changes, line by line, before it is applied: a config, a policy, a manifest.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `before` | `string` | — | yes | The text as it was: a config before an edit, the last applied version. |
 | `after` | `string` | — | yes | The text as it is now, or as it will be once applied. |
-| `language` | `"vue" \| "text" \| "shell" \| "json" \| "yaml" \| "ini" \| "typescript" \| "html"` | `"text"` | no | How lines are coloured; `text` (the default) leaves them plain. |
+| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"text"` | no | How lines are coloured; `text` (the default) leaves them plain. |
 | `title` | `string` | `undefined` | no | The strip above the lines: what changed, usually a file name. |
 | `context` | `number` | `3` | no | Unchanged lines kept on each side of a change; longer unchanged stretches fold into a row that opens them. `Infinity` shows every line. |
 | `wrap` | `boolean` | `false` | no | Long lines break instead of scrolling sideways. |

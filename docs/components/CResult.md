@@ -4,14 +4,16 @@
 
 One block for every outcome where content would be: empty, no results, an error, a success.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | `undefined` | no | What happened, in a few words: "No buckets match these filters". |
 | `description` | `string` | `undefined` | no | The cause the user can act on, and the next step. The body slot takes markup. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg"` | `"md"` | no | Fits the height of the block it stands in: `xs` a dropdown's list or a small widget (the title alone reads best there); `sm` a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font. |
-| `color` | `"info" \| "neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | Colours the icon. `neutral` for empty and no results, `error` for something that failed, `info`, `warning` and `success` for the rest. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | Fits the height of the block it stands in: `xs` a dropdown's list or a small widget (the title alone reads best there); `sm` a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font. |
+| `color` | `"neutral" \| "info" \| "error" \| "warning" \| "success"` | `"neutral"` | no | Colours the icon. `neutral` for empty and no results, `error` for something that failed, `info`, `warning` and `success` for the rest. |
 | `icon` | `IconName` | `undefined` | no | The icon over the title. Left out, the colour's own: none for `neutral`. |
-| `illustration` | `"error" \| "empty"` | `undefined` | no | A picture in place of the icon, sized with the result: the first screen of a new user (`empty`), a page that failed (`error`). |
+| `illustration` | `"empty" \| "error"` | `undefined` | no | A picture in place of the icon, sized with the result: the first screen of a new user (`empty`), a page that failed (`error`). |
 | `level` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | no | The title's heading level, as the page's outline needs it. |
 | `meta` | `string` | `undefined` | no | A line to quote to support: a request ID. Every error carries one. |
 

@@ -4,11 +4,13 @@
 
 The theme and the density of everything inside it.
 
+Native attributes (`HTMLAttributes`) go to its `tag` element, drawn with `target="self"`; with `target="root"` it draws no element and they reach none.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `theme` | `"light" \| "dark" \| "hc"` | `undefined` | no | Colour theme. Leave unset to follow the page-wide value, which starts from the stored choice or, absent one, from the system preference; a scoped provider left unset keeps the theme it sits in. Set, it is applied but not stored as the user's choice. |
 | `density` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | Data density. Leave unset to follow the page-wide value, or for a scoped provider the density it sits in. |
-| `target` | `"root" \| "self"` | `"root"` | no | Where the `data-theme` / `data-density` attributes go. `root` — on `<html>`. The normal case: one provider wrapping the app, and teleported content (modals, tooltips, dropdowns) inherits too, because it still lives inside `<html>`. `self` — on this component's own element, and provided to descendants. For a subtree that must differ from the page — a dark panel on a light page — or for a widget embedded in someone else's page where touching `<html>` is not allowed. |
+| `target` | `"root" \| "self"` | `"root"` | no | Where the `data-theme` / `data-density` attributes go. `root` — on `<html>`. The normal case: one provider wrapping the app, and teleported content (modals, tooltips, dropdowns) inherits too, because it still lives inside `<html>`. It draws no element of its own, so attributes given to it (`id`, `class`, `aria-*`) reach nothing. `self` — on this component's own element, and provided to descendants. For a subtree that must differ from the page — a dark panel on a light page — or for a widget embedded in someone else's page where touching `<html>` is not allowed. |
 | `tag` | `string` | `"div"` | no | Element to render when `target="self"`. Ignored for `target="root"`, which renders no wrapper at all. |
 
 | Slot | Props | Description |

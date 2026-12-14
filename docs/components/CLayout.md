@@ -4,6 +4,57 @@
 
 The frame of the app.
 
+**A sticky bar at the foot of a page.** On a phone the `#bottombar` floats
+over the bottom of the screen, and the page keeps `--layout-bottombar-room`
+free under it (plus the phone's safe area), so its end is not hidden. A bar
+the page sticks to the bottom itself, Save and Discard under a long form,
+would sit behind the bottom bar: on a phone, lift it by the same room.
+`useViewport().isMobile` says when; an app with no `#bottombar` keeps
+`bottom: 0`.
+
+```vue
+<script setup lang="ts">
+  import { CButton, useViewport } from '@clyso/ui-kit';
+
+  const { isMobile } = useViewport();
+</script>
+
+<template>
+  <div
+    class="save-bar"
+    :class="{ 'save-bar--phone': isMobile }"
+  >
+    <CButton type="reset">Discard</CButton>
+    <CButton
+      type="submit"
+      variant="solid"
+      >Save</CButton
+    >
+  </div>
+</template>
+
+<style scoped>
+  .save-bar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: var(--space-3);
+    justify-content: flex-end;
+    padding: var(--space-3) 0;
+    background: var(--bg);
+    border-top: var(--bw-hair) solid var(--border);
+  }
+
+  .save-bar--phone {
+    bottom: calc(
+      var(--layout-bottombar-room) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+</style>
+```
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | Below this window width (768 by default, the design system's) the app takes its phone layout: the header sticks, the menu becomes a drawer and the bottom bar shows. Applies to `useViewport()` across the app too. |
@@ -11,7 +62,7 @@ The frame of the app.
 
 | Slot | Props | Description |
 |---|---|---|
-| `bottombar` | — | Phone only: a bar floating over the bottom of the page, usually a `CBottomBar`. The slot lets no taps through by itself: what goes in it sets `pointer-events: auto` on what should take them. |
+| `bottombar` | — | Phone only: a bar floating over the bottom of the page, usually a `CBottomBar`. The slot lets no taps through by itself: what goes in it sets `pointer-events: auto` on what should take them. While it shows, the page keeps `--layout-bottombar-room` free under it; a bar the page sticks to the bottom itself (a save bar) sits that high. |
 | `default` | — | The page. |
 | `footer` | — | Under the page, pushed to the bottom of the screen on a short page. |
 | `header` | — | The header, full width above everything. |

@@ -4,6 +4,8 @@
 
 Free text in, each entry a tag; no list to pick from.
 
+Native attributes (`InputHTMLAttributes`) go to the `<input>` that takes the next tag, `class` and `style` to the box around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `placeholder` | `string` | `undefined` | no | Shown in the empty field: what a tag is, such as "Add a tag…". |
@@ -11,7 +13,7 @@ Free text in, each entry a tag; no list to pick from.
 | `duplicateMessage` | `((tag: string) => string)` | ``“${tag}” is already in the list.`` | no | The message for a tag that is already in the list. |
 | `max` | `number` | `undefined` | no | The most tags: at that many, the field takes no more typing. |
 | `clearable` | `boolean` | `false` | no | A button at the end that removes every tag. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent field, `touch` (44) where a finger is the input. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent field, `touch` (44) where a finger is the input. |
 | `disabled` | `boolean` | `false` | no | Dimmed, not focusable; the tags stay readable. |
 | `readonly` | `boolean` | `false` | no | Shown and focusable, but no tag can be added or taken out: tags the user may read and copy but not edit. |
 | `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a tag input outside a `CField`. Inside one, the field's `error` does this. |
@@ -27,7 +29,7 @@ Free text in, each entry a tag; no list to pick from.
 | `update:modelValue` | `[value: string[]]` | `v-model`: the new value. |
 | `add` | `[tag: string]` | A tag went in with Enter. |
 | `clear` | `[]` | The clear button removed every tag. |
-| `remove` | `[tag: string]` | A tag was taken out, by its ×, the keyboard or the clear button. |
+| `remove` | `[tag: string]` | A tag was taken out, by its × or the keyboard; the clear button sends `clear`. |
 | `update:error` | `[value: string]` | `v-model:error`: the new value. |
 
 | Slot | Props | Description |

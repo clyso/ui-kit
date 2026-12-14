@@ -4,6 +4,8 @@
 
 The bar across the top of the app.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `minimal` | `boolean` | `false` | no | For signed-out pages (sign-in, first run): taller, with only the brand and what the `end` slot gives it. |

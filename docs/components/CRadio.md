@@ -4,6 +4,8 @@
 
 One option of a `CRadioGroup`: `value` is what the group’s `v-model` gets when it is chosen, the default slot its text.
 
+Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `value` | `ChoiceValue` | — | yes | What the group's `v-model` becomes when this radio is chosen. |

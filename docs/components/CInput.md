@@ -4,13 +4,30 @@
 
 One line of text: the value, the placeholder, an `icon` or short text at either end, a clear or reveal button.
 
+An attribute the input has no prop for goes to the native `<input>`:
+`autocomplete`, `name`, `maxlength`, `inputmode`, `autofocus`, `id`, and a
+listener such as `@keydown` or `@blur`. A `class` and a `style` go to the box
+around it, which is what a layout places and sizes.
+
+```vue
+<CInput
+  v-model="email"
+  type="email"
+  name="email"
+  autocomplete="email"
+  aria-label="Email"
+/>
+```
+
+Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the box around it.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `"search" \| "text" \| "password" \| "email" \| "url" \| "tel"` | `"text"` | no | `password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put "Search" on its Enter key; add `clearable` for a search that filters as you type. `email`, `url` and `tel` give a phone the keyboard for them and the browser its own autofill. Numbers have their own input. |
-| `size` | `"md" \| "sm" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar or a field in a table row, `lg` (44) for a prominent single field, `touch` (44 or more) where a finger is the input. |
+| `type` | `"text" \| "password" \| "search" \| "email" \| "url" \| "tel"` | `"text"` | no | `password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put "Search" on its Enter key; add `clearable` for a search that filters as you type. `email`, `url` and `tel` give a phone the keyboard for them and the browser its own autofill. Numbers have their own input. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar or a field in a table row, `lg` (44) for a prominent single field, `touch` (44 or more) where a finger is the input. |
 | `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
 | `icon` | `IconName` | `undefined` | no | An icon at the start. A search field has the magnifier already. |
-| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. |
+| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. Its place is kept while the field is empty, so the field keeps its width. |
 | `loading` | `boolean` | `false` | no | Work on the value is running (a check on blur): a spinner at the end, in place of the clear button. It never blocks typing. |
 | `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable: a key, an id. |
 | `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |

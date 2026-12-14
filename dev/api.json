@@ -1,5 +1,6 @@
 {
   "CAccordion": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "single",
@@ -42,6 +43,7 @@
     ]
   },
   "CAccordionItem": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "name",
@@ -104,14 +106,15 @@
     ]
   },
   "CAlert": {
+    "native": "Native attributes (`HTMLAttributes`) go to the alert's `<div>`, `class` and `style` to the block around it that folds it away.",
     "props": [
       {
         "name": "color",
-        "type": "\"info\" | \"neutral\" | \"primary\" | \"success\" | \"warning\" | \"error\"",
+        "type": "\"neutral\" | \"primary\" | \"info\" | \"success\" | \"warning\" | \"error\"",
         "values": [
-          "info",
           "neutral",
           "primary",
+          "info",
           "success",
           "warning",
           "error"
@@ -130,7 +133,7 @@
       },
       {
         "name": "icon",
-        "type": "false | IconName",
+        "type": "IconName | false",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -151,6 +154,14 @@
         "default": "\"Dismiss\"",
         "required": false,
         "description": "Accessible name of the close button."
+      },
+      {
+        "name": "banner",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A strip across the whole window, at the very top of the app, for news about the whole system (\"Maintenance tonight at 22:00\"): square, with no stripe. Put it in `CLayout`'s `#header` slot, above the `CHeader`."
       },
       {
         "name": "show",
@@ -177,7 +188,7 @@
       {
         "name": "actions",
         "props": null,
-        "description": "Small buttons under the text: what to do about it (`sm`, `soft` and `ghost`)."
+        "description": "Small buttons under the text: what to do about it (`sm`, `soft` and `ghost`). They take the alert's colour unless they set a `color`; in a `neutral` or `primary` alert they stay neutral."
       },
       {
         "name": "default",
@@ -200,6 +211,7 @@
     ]
   },
   "CAnchor": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<nav>`.",
     "props": [
       {
         "name": "items",
@@ -219,7 +231,7 @@
       },
       {
         "name": "container",
-        "type": "string | HTMLElement",
+        "type": "HTMLElement | string",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -295,6 +307,7 @@
     ]
   },
   "CAvatar": {
+    "native": "Native attributes (`AnchorHTMLAttributes`, `ButtonHTMLAttributes`) go to its root: an `<a>` with `href`, a `<button>` with `clickable`, else a `<span>`.",
     "props": [
       {
         "name": "name",
@@ -322,11 +335,11 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\"",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
         "values": [
-          "md",
           "xs",
           "sm",
+          "md",
           "lg"
         ],
         "default": "\"md\"",
@@ -374,6 +387,7 @@
     "types": []
   },
   "CAvatarGroup": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "items",
@@ -393,11 +407,11 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\"",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
         "values": [
-          "md",
           "xs",
           "sm",
+          "md",
           "lg"
         ],
         "default": "\"md\"",
@@ -479,6 +493,7 @@
     ]
   },
   "CBadge": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<span>`.",
     "props": [
       {
         "name": "value",
@@ -506,11 +521,11 @@
       },
       {
         "name": "color",
-        "type": "\"info\" | \"neutral\" | \"primary\" | \"success\" | \"warning\" | \"error\"",
+        "type": "\"neutral\" | \"primary\" | \"info\" | \"success\" | \"warning\" | \"error\"",
         "values": [
-          "info",
           "neutral",
           "primary",
+          "info",
           "success",
           "warning",
           "error"
@@ -539,6 +554,7 @@
     "types": []
   },
   "CBarChart": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "data",
@@ -546,7 +562,15 @@
         "values": null,
         "default": null,
         "required": true,
-        "description": "The rows: a name and a value each. Drawn largest first."
+        "description": "The rows: a name and a value each (a list of values with `series`). Drawn largest first."
+      },
+      {
+        "name": "series",
+        "type": "string[]",
+        "values": null,
+        "default": "[]",
+        "required": false,
+        "description": "Grouped bars: the names of each row's values, two to five, in their colour order. Each row's `value` is then a list, one value per name, drawn as bars side by side under the row's name; the header shows the names as a legend, and the rows rank by the first value."
       },
       {
         "name": "title",
@@ -618,7 +642,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Waiting for data: skeleton rows, the header in place."
+        "description": "Waiting for data. With no `data` yet: skeleton rows as tall as the rows to come (up to five), the header in place. With rows on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height."
       },
       {
         "name": "emptyText",
@@ -659,9 +683,9 @@
           {
             "name": "value",
             "method": false,
-            "type": "number",
+            "type": "number | number[]",
             "required": true,
-            "description": "The bar's length, printed at its end."
+            "description": "The bar's length, printed at its end. In a chart with `series`, a list: one value per series, in its order, drawn as bars side by side."
           },
           {
             "name": "to",
@@ -794,6 +818,27 @@
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          },
+          {
+            "name": "resetZoom",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "The button that shows a zoomed line chart's whole period again: \"Reset zoom\"."
+          },
+          {
+            "name": "zoomHint",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "How to zoom with the keyboard, after `keysHint` on a time axis."
+          },
+          {
+            "name": "timeRange",
+            "method": false,
+            "type": "(from: string, to: string) => string",
+            "required": true,
+            "description": "A period on a time axis, in its summary and when zoomed: \"Dec 3, 14:00 to Dec 3, 16:00\"."
           }
         ],
         "alias": null
@@ -807,6 +852,7 @@
     ]
   },
   "CBooleanIndicator": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<span>`.",
     "props": [
       {
         "name": "value",
@@ -826,10 +872,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\"",
+        "type": "\"sm\" | \"md\"",
         "values": [
-          "md",
-          "sm"
+          "sm",
+          "md"
         ],
         "default": "\"md\"",
         "required": false,
@@ -870,6 +916,7 @@
     ]
   },
   "CBottomBar": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "items",
@@ -995,6 +1042,7 @@
     ]
   },
   "CBreadcrumbs": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<nav>`.",
     "props": [
       {
         "name": "items",
@@ -1094,16 +1142,17 @@
     ]
   },
   "CButton": {
+    "native": "Native attributes (`ButtonHTMLAttributes`, `AnchorHTMLAttributes`) go to the `<button>`, or to the `<a>` it draws with `href` or `to`.",
     "props": [
       {
         "name": "variant",
-        "type": "\"link\" | \"outline\" | \"solid\" | \"soft\" | \"ghost\"",
+        "type": "\"solid\" | \"outline\" | \"soft\" | \"ghost\" | \"link\"",
         "values": [
-          "link",
-          "outline",
           "solid",
+          "outline",
           "soft",
-          "ghost"
+          "ghost",
+          "link"
         ],
         "default": "\"outline\"",
         "required": false,
@@ -1111,23 +1160,26 @@
       },
       {
         "name": "color",
-        "type": "\"neutral\" | \"primary\" | \"error\"",
+        "type": "\"neutral\" | \"primary\" | \"info\" | \"success\" | \"warning\" | \"error\"",
         "values": [
           "neutral",
           "primary",
+          "info",
+          "success",
+          "warning",
           "error"
         ],
         "default": "undefined",
         "required": false,
-        "description": "What it means: `neutral` (the default; `primary` for `solid`), `primary` for a `link` in a sentence in the link colour, `error` for a destructive one (`solid` the final step, `outline` a quiet \"Remove\"). The design system draws these pairs only; any other is drawn in the variant's own colour, with a warning in development."
+        "description": "What it means: `neutral` (the default; `primary` for `solid`), `primary` for a `link` in a sentence in the link colour, `error` for a destructive one (`solid` the final step, `outline` a quiet \"Remove\"). `soft` and `ghost` also come in `info`, `success`, `warning` and `error`: a status's ink and tint, not a destructive action. In an alert's `#actions` they take the alert's colour unless they set one. Only these pairs are drawn; any other is drawn in the variant's own colour, with a warning in development."
       },
       {
         "name": "size",
-        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "xs",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -1141,7 +1193,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Blocks interaction and dims the button. `click` is not emitted."
+        "description": "Blocks interaction and dims the button, unless it is `loading`. `click` is not emitted."
       },
       {
         "name": "loading",
@@ -1149,7 +1201,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable."
+        "description": "Work started by this button is running. The label stays, a spinner takes the icon's place, `aria-busy` is set and `click` is not emitted. The button is not dimmed: it is busy, not unavailable. That holds whatever else turns it off, its own `disabled` or a disabled `CForm` while it saves: it keeps the spinner and still cannot be pressed."
       },
       {
         "name": "icon",
@@ -1173,7 +1225,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Accessible name, and the tooltip, of a button with no text. Required then: an icon alone tells a screen reader nothing. A button is icon-only when its default slot is empty."
+        "description": "The button's name. On an icon-only button (an icon and an empty default slot) it is the accessible name and the tooltip, and required there: an icon alone tells a screen reader nothing. With no icon and no default slot, it is the button's text, as the slot's would be."
       },
       {
         "name": "type",
@@ -1185,7 +1237,7 @@
         ],
         "default": "\"button\"",
         "required": false,
-        "description": "The native `type`. Means what it means in HTML. A `submit` button in a read-only `CForm` is disabled: the form sends nothing."
+        "description": "The native `type`. Means what it means in HTML. A `submit` button in a read-only `CForm` is disabled: the form sends nothing. A `submit` button outside its form (in a `CModal`'s or a `CDrawer`'s `#footer`) takes the HTML `form` attribute with the form's `id`: a click on it and Enter in a field then send that form."
       },
       {
         "name": "to",
@@ -1226,7 +1278,7 @@
       {
         "name": "default",
         "props": null,
-        "description": "The label. Leave it empty for an icon-only button, and give `label`."
+        "description": "The text. Leave it empty for an icon-only button, and give `label`; with no icon either, `label` is the text."
       },
       {
         "name": "icon",
@@ -1250,6 +1302,7 @@
     ]
   },
   "CCard": {
+    "native": "Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href` or `to`, else a `<div>`.",
     "props": [
       {
         "name": "variant",
@@ -1327,7 +1380,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "The content is on its way: skeleton lines in its place."
+        "description": "The content is on its way. On a first load (the content not yet shown without `loading` since the card mounted), skeleton lines stand in its place. On a refresh, the content stays in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the card keeps its height; the head and the footer stay live."
       }
     ],
     "events": [],
@@ -1368,6 +1421,7 @@
     ]
   },
   "CCheckbox": {
+    "native": "Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.",
     "props": [
       {
         "name": "value",
@@ -1458,6 +1512,7 @@
     ]
   },
   "CCheckboxGroup": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "row",
@@ -1540,6 +1595,7 @@
     ]
   },
   "CCodeBlock": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "code",
@@ -1551,16 +1607,41 @@
       },
       {
         "name": "language",
-        "type": "\"vue\" | \"text\" | \"shell\" | \"json\" | \"yaml\" | \"ini\" | \"typescript\" | \"html\"",
+        "type": "\"text\" | \"shell\" | \"powershell\" | \"json\" | \"yaml\" | \"toml\" | \"ini\" | \"properties\" | \"xml\" | \"typescript\" | \"javascript\" | \"html\" | \"css\" | \"vue\" | \"python\" | \"go\" | \"java\" | \"kotlin\" | \"csharp\" | \"c\" | \"cpp\" | \"rust\" | \"ruby\" | \"php\" | \"swift\" | \"sql\" | \"graphql\" | \"protobuf\" | \"dockerfile\" | \"makefile\" | \"nginx\" | \"markdown\" | \"diff\"",
         "values": [
-          "vue",
           "text",
           "shell",
+          "powershell",
           "json",
           "yaml",
+          "toml",
           "ini",
+          "properties",
+          "xml",
           "typescript",
-          "html"
+          "javascript",
+          "html",
+          "css",
+          "vue",
+          "python",
+          "go",
+          "java",
+          "kotlin",
+          "csharp",
+          "c",
+          "cpp",
+          "rust",
+          "ruby",
+          "php",
+          "swift",
+          "sql",
+          "graphql",
+          "protobuf",
+          "dockerfile",
+          "makefile",
+          "nginx",
+          "markdown",
+          "diff"
         ],
         "default": "\"text\"",
         "required": false,
@@ -1572,7 +1653,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "A strip above the code naming it (\"Install the agent\", a file name), with the copy button at its end. Left out, the button floats in the corner."
+        "description": "A strip above the code naming it (\"Install the agent\", a file name), with the copy button at its end. Left out, the button floats over the code's top corner: a long first line scrolls out from under it, and one that wraps (`wrap`) flows round it."
       },
       {
         "name": "copyable",
@@ -1633,7 +1714,160 @@
     "slots": [],
     "types": []
   },
+  "CCodeEditor": {
+    "native": "Native attributes (`TextareaHTMLAttributes`) go to the `<textarea>` that takes the typing, `class` and `style` to the editor's box.",
+    "props": [
+      {
+        "name": "language",
+        "type": "\"text\" | \"shell\" | \"powershell\" | \"json\" | \"yaml\" | \"toml\" | \"ini\" | \"properties\" | \"xml\" | \"typescript\" | \"javascript\" | \"html\" | \"css\" | \"vue\" | \"python\" | \"go\" | \"java\" | \"kotlin\" | \"csharp\" | \"c\" | \"cpp\" | \"rust\" | \"ruby\" | \"php\" | \"swift\" | \"sql\" | \"graphql\" | \"protobuf\" | \"dockerfile\" | \"makefile\" | \"nginx\" | \"markdown\" | \"diff\"",
+        "values": [
+          "text",
+          "shell",
+          "powershell",
+          "json",
+          "yaml",
+          "toml",
+          "ini",
+          "properties",
+          "xml",
+          "typescript",
+          "javascript",
+          "html",
+          "css",
+          "vue",
+          "python",
+          "go",
+          "java",
+          "kotlin",
+          "csharp",
+          "c",
+          "cpp",
+          "rust",
+          "ruby",
+          "php",
+          "swift",
+          "sql",
+          "graphql",
+          "protobuf",
+          "dockerfile",
+          "makefile",
+          "nginx",
+          "markdown",
+          "diff"
+        ],
+        "default": "\"yaml\"",
+        "required": false,
+        "description": "How the code is coloured: `yaml`, the default, or any language of the code block (`json`, `toml`, `python`, `sql`…); `text` leaves it plain."
+      },
+      {
+        "name": "tabSize",
+        "type": "number",
+        "values": null,
+        "default": "2",
+        "required": false,
+        "description": "Columns one step of indent takes: the spaces Tab inserts, or the width a tab character is drawn at. Two for YAML; JSON often takes four."
+      },
+      {
+        "name": "indentWithTabs",
+        "type": "boolean",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Tab indents with a tab character instead of spaces, and Enter keeps the indent in tabs. Left out, a `makefile` indents with tabs, as make requires, and every other language with spaces."
+      },
+      {
+        "name": "showLineNumbers",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Numbers in a column at the left; a parse error names its line by them."
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Long lines break at the edge instead of scrolling sideways."
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "values": null,
+        "default": "6",
+        "required": false,
+        "description": "How many lines it shows at the least, empty or short."
+      },
+      {
+        "name": "maxRows",
+        "type": "number",
+        "values": null,
+        "default": "20",
+        "required": false,
+        "description": "The most lines it grows to with its code before it scrolls."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "An example value, not an instruction, and never instead of a label."
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Shown, focusable, selectable and copyable, but not editable."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Dimmed, not focusable and left out of a submitted form."
+      },
+      {
+        "name": "invalid",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "A red frame and `aria-invalid`, for an editor outside a `CField`."
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Accessible name for an editor with no visible label."
+      },
+      {
+        "name": "modelValue",
+        "type": "string",
+        "values": null,
+        "default": "\"\"",
+        "required": false,
+        "description": "The code."
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "payload": "[value: string]",
+        "description": "`v-model`: the new value."
+      }
+    ],
+    "slots": [],
+    "types": []
+  },
   "CCollapseTransition": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `<div>`, drawn while `show` is on.",
     "props": [
       {
         "name": "show",
@@ -1642,6 +1876,14 @@
         "default": "true",
         "required": false,
         "description": "Whether the content is there. It slides open from the top and closes the same way; while closed it is not rendered."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "No motion: the content appears and goes at once. For a change the reader did not make, such as a block opened as the page first loads."
       }
     ],
     "events": [],
@@ -1655,6 +1897,7 @@
     "types": []
   },
   "CColumnPicker": {
+    "native": "Native attributes (`ButtonHTMLAttributes`), `class` and `style` go to its `<button>` (a `CButton`).",
     "props": [
       {
         "name": "label",
@@ -1671,6 +1914,19 @@
         "default": "\"Reset\"",
         "required": false,
         "description": "The button that shows every column hidden by the user again, as the app first set them."
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"touch\"",
+        "values": [
+          "sm",
+          "md",
+          "lg",
+          "touch"
+        ],
+        "default": "\"sm\"",
+        "required": false,
+        "description": "The size of the filters beside it. `sm` (30), the default, in a toolbar. `md` follows the density, beside `md` filters; `lg` (44) beside large ones; `touch` (44 or more) where a finger is the input."
       },
       {
         "name": "columns",
@@ -1692,35 +1948,49 @@
     "types": [
       {
         "name": "TableColumn",
-        "description": "One column of a `CDataTable`.",
+        "description": "One column of a `CDataTable`. Left out, `Row` is any object, a row an interface describes too.",
         "fields": [
           {
             "name": "key",
             "method": false,
             "type": "TableColumnKey<Row>",
             "required": true,
-            "description": "The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table."
+            "description": "The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for what the heading shows beside its label. Unique in the table."
           },
           {
             "name": "label",
             "method": false,
             "type": "string",
             "required": false,
-            "description": "The heading, and the name of a sortable column's sort button, whatever `#head-<key>` draws beside it (a help tip's own name stays out of it)."
+            "description": "The heading, and the name of a sortable column's sort button. It stays when `#head-<key>` draws something beside it (a help tip, whose own name stays out of the button's)."
           },
           {
             "name": "width",
             "method": false,
             "type": "number | string",
             "required": false,
-            "description": "A fixed width: pixels or a CSS length."
+            "description": "A fixed width, the cell's padding included: pixels or a CSS length."
           },
           {
             "name": "minWidth",
             "method": false,
             "type": "number | string",
             "required": false,
-            "description": "The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable."
+            "description": "The narrowest it gets, the cell's padding included, before the table scrolls sideways instead: on a phone the table keeps every column readable. Narrower than its text, a text cell wraps at a space or a hyphen; a `number` or `id` cell never wraps. Also the narrowest a `resizable` column is dragged; left out, 48 px."
+          },
+          {
+            "name": "maxWidth",
+            "method": false,
+            "type": "number | string",
+            "required": false,
+            "description": "The widest a `resizable` column is dragged, the cell's padding included. Left out, as wide as the table's frame."
+          },
+          {
+            "name": "resizable",
+            "method": false,
+            "type": "boolean",
+            "required": false,
+            "description": "A handle on the right edge of its heading sets its width: dragged, or focused with Tab and moved with the arrow keys, Home and End taking it to its `minWidth` and `maxWidth`. The width the user gives it takes the place of `width`, and is kept in the table's `v-model:column-widths`."
           },
           {
             "name": "align",
@@ -1734,7 +2004,7 @@
             "method": false,
             "type": "'text' | 'number' | 'id' | 'actions'",
             "required": false,
-            "description": "`number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row."
+            "description": "`number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. Neither wraps: the table scrolls sideways before an id breaks. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row."
           },
           {
             "name": "sortable",
@@ -1762,7 +2032,7 @@
             "method": false,
             "type": "(value: unknown, row: Row) => string",
             "required": false,
-            "description": "The cell's text from the value, when no `#cell-<key>` slot is given."
+            "description": "The cell's text from the value, when no `#cell-<key>` slot is given. It gets every value, an empty one too. A cell with no text (a value of `null`, `undefined` or `''` without `format`, or `''` from it) shows a muted dash, \"No value\" to a screen reader, as `CDescriptionItem` does; `0` and `false` are values."
           }
         ],
         "alias": null
@@ -1778,6 +2048,7 @@
     ]
   },
   "CCommandPalette": {
+    "native": "Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.",
     "props": [
       {
         "name": "options",
@@ -2039,6 +2310,7 @@
     ]
   },
   "CConfigProvider": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `tag` element, drawn with `target=\"self\"`; with `target=\"root\"` it draws no element and they reach none.",
     "props": [
       {
         "name": "theme",
@@ -2073,7 +2345,7 @@
         ],
         "default": "\"root\"",
         "required": false,
-        "description": "Where the `data-theme` / `data-density` attributes go. `root` — on `<html>`. The normal case: one provider wrapping the app, and teleported content (modals, tooltips, dropdowns) inherits too, because it still lives inside `<html>`. `self` — on this component's own element, and provided to descendants. For a subtree that must differ from the page — a dark panel on a light page — or for a widget embedded in someone else's page where touching `<html>` is not allowed."
+        "description": "Where the `data-theme` / `data-density` attributes go. `root` — on `<html>`. The normal case: one provider wrapping the app, and teleported content (modals, tooltips, dropdowns) inherits too, because it still lives inside `<html>`. It draws no element of its own, so attributes given to it (`id`, `class`, `aria-*`) reach nothing. `self` — on this component's own element, and provided to descendants. For a subtree that must differ from the page — a dark panel on a light page — or for a widget embedded in someone else's page where touching `<html>` is not allowed."
       },
       {
         "name": "tag",
@@ -2095,6 +2367,7 @@
     "types": []
   },
   "CCopyAs": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<span>`.",
     "props": [
       {
         "name": "formats",
@@ -2130,10 +2403,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\"",
+        "type": "\"sm\" | \"md\"",
         "values": [
-          "md",
-          "sm"
+          "sm",
+          "md"
         ],
         "default": "\"md\"",
         "required": false,
@@ -2201,6 +2474,7 @@
     ]
   },
   "CCopyButton": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<span>`.",
     "props": [
       {
         "name": "value",
@@ -2244,11 +2518,11 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "xs",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -2258,10 +2532,10 @@
       },
       {
         "name": "variant",
-        "type": "\"outline\" | \"soft\" | \"ghost\"",
+        "type": "\"soft\" | \"outline\" | \"ghost\"",
         "values": [
-          "outline",
           "soft",
+          "outline",
           "ghost"
         ],
         "default": "\"soft\"",
@@ -2287,7 +2561,56 @@
     "slots": [],
     "types": []
   },
+  "CCoverPage": {
+    "native": "Native attributes (`HTMLAttributes`) go to the page's root `<div>` (a `CLayout`'s).",
+    "props": [
+      {
+        "name": "breakpoint",
+        "type": "number",
+        "values": null,
+        "default": "DEFAULT_MOBILE_BREAKPOINT",
+        "required": false,
+        "description": "Below this window width the page takes its phone layout, as `CLayout`'s `breakpoint`, which it sets app-wide while it is shown: give it the value the app's own `CLayout` has."
+      },
+      {
+        "name": "mobileWaves",
+        "type": "\"top\" | \"bottom\"",
+        "values": [
+          "top",
+          "bottom"
+        ],
+        "default": "\"top\"",
+        "required": false,
+        "description": "Where the waves stand in the phone layout: a band across the top, the content below it (`top`), or a band across the foot, behind the footer (`bottom`), for content that fills the top, such as a form."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "brand",
+        "props": null,
+        "description": "The start of the header. The CLYSO wordmark (`CLogo`) by default."
+      },
+      {
+        "name": "default",
+        "props": null,
+        "description": "What the page is for: one block that fills the room between the header and the footer and places what it holds, centred (a card) or on the left, where the waves keep clear of the words."
+      },
+      {
+        "name": "end",
+        "props": "{ mobile: boolean; }",
+        "description": "The end of the header: links, a `CThemePicker`. `mobile` says the page is in its phone layout. Empty by default."
+      },
+      {
+        "name": "footer",
+        "props": null,
+        "description": "The foot of the page in place of the plain `CFooter`: a `CFooter` with the app's links and meta, or a line of the page's own."
+      }
+    ],
+    "types": []
+  },
   "CDataTable": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "columns",
@@ -2295,7 +2618,7 @@
         "values": null,
         "default": null,
         "required": true,
-        "description": "What the table shows and how; cells and headings with markup go in `#cell-<key>` and `#head-<key>`."
+        "description": "What the table shows and how; cells with markup go in `#cell-<key>`, and what a heading shows beside its label in `#head-<key>`."
       },
       {
         "name": "data",
@@ -2319,7 +2642,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "Where a row leads. The lead column's text (the first column with a heading, which the column picker never hides) is the row's link: Enter, a right click, a middle or ⌘/Ctrl click open it as on any link; a click anywhere on the row opens it too. Its `#cell-<key>` slot holds nothing to press. A row with nowhere to go is not clickable."
+        "description": "Where a row leads. The lead column's text (the first column with a heading, which the column picker never hides) is the row's link: Enter, a right click (unless `row-context-menu` gives the row a menu of its own), a middle or ⌘/Ctrl click open it as on any link; a click anywhere on the row opens it too. Its `#cell-<key>` slot holds nothing to press. A row with nowhere to go is not clickable."
       },
       {
         "name": "clickable",
@@ -2379,11 +2702,19 @@
       },
       {
         "name": "maxHeight",
-        "type": "string | number",
+        "type": "number | string",
         "values": null,
         "default": "undefined",
         "required": false,
         "description": "The tallest the table gets before it scrolls on its own, its header staying in place. Left out, the page scrolls."
+      },
+      {
+        "name": "virtualScroll",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Draws only the rows in sight in a table with `max-height`, for thousands of rows. Each row is taken to be as tall as the first ones drawn, so keep a row to one line. The row holding the focus, and the one whose context menu is open, stay drawn wherever the scroll is. Rows do not open (`#expanded`) in it."
       },
       {
         "name": "manualSort",
@@ -2391,7 +2722,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Sorting is the app's: the table only reports the column and the order through `v-model:sort`, for rows sorted on the server."
+        "description": "Sorting is the app's: the table only reports the column and the order through `v-model:sort`, for rows sorted on the server or before they are cut into pages."
       },
       {
         "name": "ariaLabel",
@@ -2407,7 +2738,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "A row's name for a screen reader, in its checkbox and its expand button (\"Select Photos\"). Left out, the row's key."
+        "description": "A row's name for a screen reader, in its checkbox, its expand button (\"Select Photos\") and its context menu. Left out, the row's key."
       },
       {
         "name": "checkable",
@@ -2450,6 +2781,14 @@
         "description": "One row open at a time: opening one closes the other."
       },
       {
+        "name": "rowContextMenu",
+        "type": "((row: object) => DropdownOption[])",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The commands of a row's context menu, as a `CDropdown`'s `options`. It opens at a right-click on the row, at the menu key or Shift + F10 on a control in it, and at a long press where the browser gives one (Android). It acts on that row alone, checked or not; `context-menu-select` says which command and which row. An empty list leaves the browser's own menu, as does a field."
+      },
+      {
         "name": "density",
         "type": "\"compact\" | \"cozy\" | \"comfortable\"",
         "values": [
@@ -2463,12 +2802,12 @@
       },
       {
         "name": "resultSize",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"auto\"",
+        "type": "\"auto\" | \"sm\" | \"md\" | \"lg\"",
         "values": [
-          "md",
+          "auto",
           "sm",
-          "lg",
-          "auto"
+          "md",
+          "lg"
         ],
         "default": "\"auto\"",
         "required": false,
@@ -2513,6 +2852,14 @@
         "default": "\"Open\"",
         "required": false,
         "description": "The chevron column's heading, read by a screen reader only."
+      },
+      {
+        "name": "resizeColumnLabel",
+        "type": "((label: string) => string)",
+        "values": null,
+        "default": "`Resize ${label}`",
+        "required": false,
+        "description": "A `resizable` column's handle, for a screen reader, from the column's label."
       },
       {
         "name": "errorTitle",
@@ -2585,6 +2932,14 @@
         "default": "[]",
         "required": false,
         "description": "The keys of the selected rows. The header checkbox selects the rows shown, never more: with a second page, \"all\" is the app's to offer."
+      },
+      {
+        "name": "columnWidths",
+        "type": "Record<string, number>",
+        "values": null,
+        "default": "{}",
+        "required": false,
+        "description": "The widths the user gave `resizable` columns, in pixels, by column key. Bind it to keep them: saved and given back, the columns open at those widths. Each takes the place of its column's `width`; `{}` brings back the app's own."
       }
     ],
     "events": [
@@ -2604,6 +2959,11 @@
         "description": "The end of the rows is near and `has-more` is on: read the next ones."
       },
       {
+        "name": "context-menu-select",
+        "payload": "[key: Key, row: object]",
+        "description": "A command of a row's context menu was chosen, for that row. Not emitted for a disabled one."
+      },
+      {
         "name": "update:sort",
         "payload": "[value: TableSort | null]",
         "description": "`v-model:sort`: the new value."
@@ -2617,13 +2977,18 @@
         "name": "update:checkedRowKeys",
         "payload": "[value: (string | number)[]]",
         "description": "`v-model:checkedRowKeys`: the new value."
+      },
+      {
+        "name": "update:columnWidths",
+        "payload": "[value: Record<string, number>]",
+        "description": "`v-model:columnWidths`: the new value."
       }
     ],
     "slots": [
       {
         "name": "cell-<key>",
         "props": "(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any",
-        "description": "A cell of the column with this key. In a column of a row's field, `value` is that field's value, typed as the field (a numeric `size` gives `#cell-size` a number); a column of the app's own (the actions) gets `unknown`. `toggleExpanded` opens the row from a control in it: an Edit button among the actions."
+        "description": "A cell of the column with this key, an empty one too. Left out, the value's text, or a muted dash where there is none. In a column of a row's field, `value` is that field's value, typed as the field (a numeric `size` gives `#cell-size` a number); a column of the app's own (the actions) gets `unknown`. `toggleExpanded` opens the row from a control in it: an Edit button among the actions."
       },
       {
         "name": "empty",
@@ -2643,7 +3008,7 @@
       {
         "name": "head-<key>",
         "props": "(props: { column: TableColumn<Row>; }) => any",
-        "description": "The heading of the column with this key."
+        "description": "Beside the label in the heading of the column with this key: a help tip, a badge. The label stays, and alone names a sortable column's sort button."
       },
       {
         "name": "no-match",
@@ -2654,35 +3019,49 @@
     "types": [
       {
         "name": "TableColumn",
-        "description": "One column of a `CDataTable`.",
+        "description": "One column of a `CDataTable`. Left out, `Row` is any object, a row an interface describes too.",
         "fields": [
           {
             "name": "key",
             "method": false,
             "type": "TableColumnKey<Row>",
             "required": true,
-            "description": "The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for the heading. Unique in the table."
+            "description": "The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for what the heading shows beside its label. Unique in the table."
           },
           {
             "name": "label",
             "method": false,
             "type": "string",
             "required": false,
-            "description": "The heading, and the name of a sortable column's sort button, whatever `#head-<key>` draws beside it (a help tip's own name stays out of it)."
+            "description": "The heading, and the name of a sortable column's sort button. It stays when `#head-<key>` draws something beside it (a help tip, whose own name stays out of the button's)."
           },
           {
             "name": "width",
             "method": false,
             "type": "number | string",
             "required": false,
-            "description": "A fixed width: pixels or a CSS length."
+            "description": "A fixed width, the cell's padding included: pixels or a CSS length."
           },
           {
             "name": "minWidth",
             "method": false,
             "type": "number | string",
             "required": false,
-            "description": "The narrowest it gets before the table scrolls sideways instead: on a phone the table keeps every column readable."
+            "description": "The narrowest it gets, the cell's padding included, before the table scrolls sideways instead: on a phone the table keeps every column readable. Narrower than its text, a text cell wraps at a space or a hyphen; a `number` or `id` cell never wraps. Also the narrowest a `resizable` column is dragged; left out, 48 px."
+          },
+          {
+            "name": "maxWidth",
+            "method": false,
+            "type": "number | string",
+            "required": false,
+            "description": "The widest a `resizable` column is dragged, the cell's padding included. Left out, as wide as the table's frame."
+          },
+          {
+            "name": "resizable",
+            "method": false,
+            "type": "boolean",
+            "required": false,
+            "description": "A handle on the right edge of its heading sets its width: dragged, or focused with Tab and moved with the arrow keys, Home and End taking it to its `minWidth` and `maxWidth`. The width the user gives it takes the place of `width`, and is kept in the table's `v-model:column-widths`."
           },
           {
             "name": "align",
@@ -2696,7 +3075,7 @@
             "method": false,
             "type": "'text' | 'number' | 'id' | 'actions'",
             "required": false,
-            "description": "`number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row."
+            "description": "`number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. Neither wraps: the table scrolls sideways before an id breaks. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row."
           },
           {
             "name": "sortable",
@@ -2724,7 +3103,7 @@
             "method": false,
             "type": "(value: unknown, row: Row) => string",
             "required": false,
-            "description": "The cell's text from the value, when no `#cell-<key>` slot is given."
+            "description": "The cell's text from the value, when no `#cell-<key>` slot is given. It gets every value, an empty one too. A cell with no text (a value of `null`, `undefined` or `''` without `format`, or `''` from it) shows a muted dash, \"No value\" to a screen reader, as `CDescriptionItem` does; `0` and `false` are values."
           }
         ],
         "alias": null
@@ -2734,6 +3113,14 @@
         "params": [],
         "description": "Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path (`'/clusters/7'`), or a route by its name with params and query (`{ name: 'cluster', params: { id: 7 } }`). Rendered as a `RouterLink`, so the app's router must be installed.",
         "alias": "string | Record<string, unknown>"
+      },
+      {
+        "name": "DropdownOption",
+        "params": [
+          "K"
+        ],
+        "description": "One entry of a dropdown's `options`.",
+        "alias": "DropdownItem<K> | DropdownGroup<K> | DropdownDivider"
       },
       {
         "name": "TableSort",
@@ -2757,6 +3144,12 @@
         "alias": null
       },
       {
+        "name": "Key",
+        "params": [],
+        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
+        "alias": "string | number"
+      },
+      {
         "name": "TableColumnKey",
         "params": [
           "Row"
@@ -2765,14 +3158,154 @@
         "alias": "Extract<keyof Row, string> | (string & {})"
       },
       {
+        "name": "DropdownItem",
+        "description": "A command in a dropdown.",
+        "fields": [
+          {
+            "name": "type",
+            "method": false,
+            "type": "'item'",
+            "required": false,
+            "description": "Left out: every entry without a `type` is an item."
+          },
+          {
+            "name": "key",
+            "method": false,
+            "type": "K",
+            "required": true,
+            "description": "Unique within the dropdown; `select` and `v-model` carry it."
+          },
+          {
+            "name": "label",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "The command's name, as shown and read out. Typing its first letters jumps to it."
+          },
+          {
+            "name": "icon",
+            "method": false,
+            "type": "IconName",
+            "required": false,
+            "description": "Before the label."
+          },
+          {
+            "name": "description",
+            "method": false,
+            "type": "string",
+            "required": false,
+            "description": "A second, muted line under the label: what the choice means."
+          },
+          {
+            "name": "shortcut",
+            "method": false,
+            "type": "string",
+            "required": false,
+            "description": "A keyboard shortcut at the end of the row, as `CKbd` takes it: `mod+r` is ⌘R on a Mac and Ctrl R elsewhere. Shown only: the app binds it."
+          },
+          {
+            "name": "disabled",
+            "method": false,
+            "type": "boolean",
+            "required": false,
+            "description": "Shown but not chosen; the arrow keys pass over it."
+          },
+          {
+            "name": "danger",
+            "method": false,
+            "type": "boolean",
+            "required": false,
+            "description": "A destructive command, in red, put last by convention."
+          },
+          {
+            "name": "to",
+            "method": false,
+            "type": "RouteTo",
+            "required": false,
+            "description": "A page of the app: the item is a `RouterLink` to it."
+          },
+          {
+            "name": "checked",
+            "method": false,
+            "type": "boolean",
+            "required": false,
+            "description": "A setting the item turns on and off, such as \"Show full document\": the item is a checkbox, shows a tick while `true`, and the dropdown stays open when it is chosen. The app flips it on `select`."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "DropdownGroup",
+        "description": "Items under a heading.",
+        "fields": [
+          {
+            "name": "type",
+            "method": false,
+            "type": "'group'",
+            "required": true,
+            "description": "Marks a group."
+          },
+          {
+            "name": "key",
+            "method": false,
+            "type": "Key",
+            "required": true,
+            "description": "Unique within the dropdown."
+          },
+          {
+            "name": "label",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "The heading, also the group's accessible name."
+          },
+          {
+            "name": "children",
+            "method": false,
+            "type": "DropdownItem<K>[]",
+            "required": true,
+            "description": "The group's items."
+          }
+        ],
+        "alias": null
+      },
+      {
+        "name": "DropdownDivider",
+        "description": "A line between groups of items.",
+        "fields": [
+          {
+            "name": "type",
+            "method": false,
+            "type": "'divider'",
+            "required": true,
+            "description": "Marks a divider."
+          },
+          {
+            "name": "key",
+            "method": false,
+            "type": "Key",
+            "required": false,
+            "description": "Unique within the dropdown, if dividers are reordered."
+          }
+        ],
+        "alias": null
+      },
+      {
         "name": "SortOrder",
         "params": [],
         "description": "Which way a column is sorted: `asc` puts the smallest, or A, first.",
         "alias": "'asc' | 'desc'"
+      },
+      {
+        "name": "IconName",
+        "params": [],
+        "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
+        "alias": null
       }
     ]
   },
   "CDateTimePicker": {
+    "native": "Native attributes (`InputHTMLAttributes`) go to the first `<input>` (a range's start), `class` and `style` to the box around it.",
     "props": [
       {
         "name": "type",
@@ -2790,7 +3323,7 @@
       },
       {
         "name": "format",
-        "type": "\"locale\" | (string & {}) | \"iso\"",
+        "type": "\"iso\" | \"locale\" | (string & {})",
         "values": null,
         "default": "\"iso\"",
         "required": false,
@@ -2886,10 +3419,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -3153,6 +3686,7 @@
     ]
   },
   "CDensityPicker": {
+    "native": "Native attributes (`ButtonHTMLAttributes`) go to its `<button>` (a `CButton`).",
     "props": [
       {
         "name": "labels",
@@ -3172,10 +3706,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\"",
+        "type": "\"sm\" | \"md\"",
         "values": [
-          "md",
-          "sm"
+          "sm",
+          "md"
         ],
         "default": "\"md\"",
         "required": false,
@@ -3205,6 +3739,7 @@
     "types": []
   },
   "CDescriptionItem": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "label",
@@ -3247,6 +3782,7 @@
     "types": []
   },
   "CDescriptionList": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<section>`.",
     "props": [
       {
         "name": "column",
@@ -3269,10 +3805,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\"",
+        "type": "\"sm\" | \"md\" | \"lg\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg"
         ],
         "default": "\"md\"",
@@ -3293,7 +3829,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "The values are on their way: a skeleton for each, the labels shown."
+        "description": "The values are on their way. On a first load (the list not yet shown without `loading` since it mounted), each value is a skeleton, the labels shown. On a refresh, the pairs stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the list keeps its height; the title and `#extra` stay live."
       },
       {
         "name": "noValueLabel",
@@ -3325,6 +3861,7 @@
     "types": []
   },
   "CDialog": {
+    "native": "Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>` of the `CModal` it is drawn in, while it is open.",
     "props": [
       {
         "name": "title",
@@ -3398,7 +3935,7 @@
       },
       {
         "name": "width",
-        "type": "string | number",
+        "type": "number | string",
         "values": null,
         "default": "420",
         "required": false,
@@ -3459,6 +3996,7 @@
     "types": []
   },
   "CDiffView": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "before",
@@ -3478,16 +4016,41 @@
       },
       {
         "name": "language",
-        "type": "\"vue\" | \"text\" | \"shell\" | \"json\" | \"yaml\" | \"ini\" | \"typescript\" | \"html\"",
+        "type": "\"text\" | \"shell\" | \"powershell\" | \"json\" | \"yaml\" | \"toml\" | \"ini\" | \"properties\" | \"xml\" | \"typescript\" | \"javascript\" | \"html\" | \"css\" | \"vue\" | \"python\" | \"go\" | \"java\" | \"kotlin\" | \"csharp\" | \"c\" | \"cpp\" | \"rust\" | \"ruby\" | \"php\" | \"swift\" | \"sql\" | \"graphql\" | \"protobuf\" | \"dockerfile\" | \"makefile\" | \"nginx\" | \"markdown\" | \"diff\"",
         "values": [
-          "vue",
           "text",
           "shell",
+          "powershell",
           "json",
           "yaml",
+          "toml",
           "ini",
+          "properties",
+          "xml",
           "typescript",
-          "html"
+          "javascript",
+          "html",
+          "css",
+          "vue",
+          "python",
+          "go",
+          "java",
+          "kotlin",
+          "csharp",
+          "c",
+          "cpp",
+          "rust",
+          "ruby",
+          "php",
+          "swift",
+          "sql",
+          "graphql",
+          "protobuf",
+          "dockerfile",
+          "makefile",
+          "nginx",
+          "markdown",
+          "diff"
         ],
         "default": "\"text\"",
         "required": false,
@@ -3571,6 +4134,7 @@
     "types": []
   },
   "CDrawer": {
+    "native": "Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.",
     "props": [
       {
         "name": "title",
@@ -3671,7 +4235,7 @@
       {
         "name": "footer",
         "props": null,
-        "description": "The actions at the foot, each as wide as the drawer, one under the other: the main one first. A read-only drawer has none."
+        "description": "The actions at the foot, each as wide as the drawer, one under the other: the main one first. A read-only drawer has none. They are outside a `CForm` in the body: its Submit is a `type=\"submit\"` button with `form` set to the form's `id`."
       },
       {
         "name": "note",
@@ -3692,6 +4256,7 @@
     "types": []
   },
   "CDropdown": {
+    "native": "Native attributes (`HTMLAttributes`) go to the menu's `<div>`, drawn while it is open. The trigger is the default slot's own element.",
     "props": [
       {
         "name": "options",
@@ -3730,7 +4295,7 @@
       },
       {
         "name": "width",
-        "type": "string | number",
+        "type": "number | string",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -3955,6 +4520,7 @@
     ]
   },
   "CEllipsis": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<span>`.",
     "props": [
       {
         "name": "lineClamp",
@@ -3966,20 +4532,20 @@
       },
       {
         "name": "placement",
-        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
+        "type": "\"top\" | \"top-start\" | \"top-end\" | \"bottom\" | \"bottom-start\" | \"bottom-end\" | \"left\" | \"left-start\" | \"left-end\" | \"right\" | \"right-start\" | \"right-end\"",
         "values": [
-          "left",
-          "right",
           "top",
-          "bottom",
-          "left-start",
-          "left-end",
-          "right-start",
-          "right-end",
           "top-start",
           "top-end",
+          "bottom",
           "bottom-start",
-          "bottom-end"
+          "bottom-end",
+          "left",
+          "left-start",
+          "left-end",
+          "right",
+          "right-start",
+          "right-end"
         ],
         "default": "\"top\"",
         "required": false,
@@ -4005,6 +4571,7 @@
     "types": []
   },
   "CField": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "label",
@@ -4164,6 +4731,7 @@
     ]
   },
   "CFooter": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<footer>`.",
     "props": [
       {
         "name": "items",
@@ -4203,7 +4771,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Everything in one centred column, the wordmark on top: for a page with no menu, such as sign-in. A phone always gets this layout."
+        "description": "Everything in one centred column, the wordmark on top: for a page with no menu, such as a first run or an error page. A phone always gets this layout."
       }
     ],
     "events": [
@@ -4276,6 +4844,7 @@
     ]
   },
   "CForm": {
+    "native": "Native attributes (`FormHTMLAttributes`) go to its `<form>`.",
     "props": [
       {
         "name": "model",
@@ -4311,7 +4880,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled=\"false\"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state."
+        "description": "Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled=\"false\"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state, and so does a button outside it tied by `form` (a modal's Submit): give that one `loading` while it saves."
       },
       {
         "name": "readonly",
@@ -4334,7 +4903,7 @@
       {
         "name": "submit",
         "payload": "[model: object]",
-        "description": "Sent and every check passed (Enter in a field, or a `type=\"submit\"` button): the model, to save."
+        "description": "Sent and every check passed (Enter in a field, or a `type=\"submit\"` button, inside the form or tied to it by `form` with its `id`): the model, to save."
       },
       {
         "name": "reset",
@@ -4351,7 +4920,7 @@
       {
         "name": "actions",
         "props": null,
-        "description": "The buttons at the end, in a row: Reset (`type=\"reset\"`), then Submit (`type=\"submit\"`) last. Disabled with the form."
+        "description": "The buttons at the end, in a row: Reset (`type=\"reset\"`), then Submit (`type=\"submit\"`) last. Disabled with the form. In a modal or a drawer they go in its `#footer` instead, tied to the form by `form`."
       },
       {
         "name": "default",
@@ -4583,6 +5152,7 @@
     ]
   },
   "CGauge": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `<figure>`.",
     "props": [
       {
         "name": "value",
@@ -4638,7 +5208,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Waiting for the reading: the ring empty, \"Loading\" in its place."
+        "description": "Waiting for the reading. With none yet: the ring empty, \"Loading\" in its place. With a reading on screen (a refresh): the ring stays in place, dimmed and out of reach, and a spinner takes the number's place in its middle (as `CLoading`: after 200 ms, held at least 300 ms), so the gauge keeps its size."
       },
       {
         "name": "locale",
@@ -4789,6 +5359,27 @@
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          },
+          {
+            "name": "resetZoom",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "The button that shows a zoomed line chart's whole period again: \"Reset zoom\"."
+          },
+          {
+            "name": "zoomHint",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "How to zoom with the keyboard, after `keysHint` on a time axis."
+          },
+          {
+            "name": "timeRange",
+            "method": false,
+            "type": "(from: string, to: string) => string",
+            "required": true,
+            "description": "A period on a time axis, in its summary and when zoomed: \"Dec 3, 14:00 to Dec 3, 16:00\"."
           }
         ],
         "alias": null
@@ -4796,6 +5387,7 @@
     ]
   },
   "CGreetingBanner": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<section>`.",
     "props": [
       {
         "name": "title",
@@ -4823,10 +5415,10 @@
       },
       {
         "name": "color",
-        "type": "\"green\" | \"blue\" | \"grey\"",
+        "type": "\"blue\" | \"green\" | \"grey\"",
         "values": [
-          "green",
           "blue",
+          "green",
           "grey"
         ],
         "default": "\"green\"",
@@ -4842,12 +5434,20 @@
         "description": "Taller, for a hero dashboard."
       },
       {
+        "name": "animated",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The waves drift slowly, each at its own pace, as behind a `CCoverPage`. Still under reduced motion."
+      },
+      {
         "name": "level",
         "type": "1 | 2 | 3",
         "values": null,
-        "default": "2",
+        "default": "1",
         "required": false,
-        "description": "The heading's level, as the page's outline needs it."
+        "description": "The heading's level. `1`: the banner opens a dashboard in place of a `CPageHeader`, and its greeting is the page's one `h1`. `2` or `3` only where it stands under another heading."
       }
     ],
     "events": [],
@@ -4866,6 +5466,7 @@
     "types": []
   },
   "CHeader": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "minimal",
@@ -4918,6 +5519,7 @@
     "types": []
   },
   "CHeatmap": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "data",
@@ -4989,7 +5591,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Waiting for data: a skeleton grid, the header in place."
+        "description": "Waiting for data. With no rows yet: a skeleton grid the size of the one to come, the header and the key in place. With rows on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height."
       },
       {
         "name": "emptyText",
@@ -5139,6 +5741,27 @@
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          },
+          {
+            "name": "resetZoom",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "The button that shows a zoomed line chart's whole period again: \"Reset zoom\"."
+          },
+          {
+            "name": "zoomHint",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "How to zoom with the keyboard, after `keysHint` on a time axis."
+          },
+          {
+            "name": "timeRange",
+            "method": false,
+            "type": "(from: string, to: string) => string",
+            "required": true,
+            "description": "A period on a time axis, in its summary and when zoomed: \"Dec 3, 14:00 to Dec 3, 16:00\"."
           }
         ],
         "alias": null
@@ -5146,6 +5769,7 @@
     ]
   },
   "CHelpTip": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<span>`.",
     "props": [
       {
         "name": "content",
@@ -5165,20 +5789,20 @@
       },
       {
         "name": "placement",
-        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
+        "type": "\"top\" | \"top-start\" | \"top-end\" | \"bottom\" | \"bottom-start\" | \"bottom-end\" | \"left\" | \"left-start\" | \"left-end\" | \"right\" | \"right-start\" | \"right-end\"",
         "values": [
-          "left",
-          "right",
           "top",
-          "bottom",
-          "left-start",
-          "left-end",
-          "right-start",
-          "right-end",
           "top-start",
           "top-end",
+          "bottom",
           "bottom-start",
-          "bottom-end"
+          "bottom-end",
+          "left",
+          "left-start",
+          "left-end",
+          "right",
+          "right-start",
+          "right-end"
         ],
         "default": "\"top\"",
         "required": false,
@@ -5186,7 +5810,7 @@
       },
       {
         "name": "width",
-        "type": "string | number",
+        "type": "number | string",
         "values": null,
         "default": "280",
         "required": false,
@@ -5204,6 +5828,7 @@
     "types": []
   },
   "CIcon": {
+    "native": "Native attributes (`SVGAttributes`) go to its `<svg>`.",
     "props": [
       {
         "name": "name",
@@ -5215,10 +5840,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\" | \"4xl\" | \"inherit\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\" | \"4xl\" | \"inherit\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "xl",
           "2xl",
@@ -5251,14 +5876,15 @@
     ]
   },
   "CInput": {
+    "native": "Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the box around it.",
     "props": [
       {
         "name": "type",
-        "type": "\"search\" | \"text\" | \"password\" | \"email\" | \"url\" | \"tel\"",
+        "type": "\"text\" | \"password\" | \"search\" | \"email\" | \"url\" | \"tel\"",
         "values": [
-          "search",
           "text",
           "password",
+          "search",
           "email",
           "url",
           "tel"
@@ -5269,10 +5895,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -5302,7 +5928,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "A button that empties the field, shown while it has a value."
+        "description": "A button that empties the field, shown while it has a value. Its place is kept while the field is empty, so the field keeps its width."
       },
       {
         "name": "loading",
@@ -5416,6 +6042,7 @@
     ]
   },
   "CInputNumber": {
+    "native": "Native attributes (`InputHTMLAttributes`) go to the `<input>` (a `CInput`'s), `class` and `style` to the box around it.",
     "props": [
       {
         "name": "min",
@@ -5463,14 +6090,14 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "A button that empties the field, shown while it has a value."
+        "description": "A button that empties the field, shown while it has a value. Its place is kept while the field is empty, so the field keeps its width."
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -5565,6 +6192,7 @@
     "types": []
   },
   "CKbd": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<kbd>`.",
     "props": [
       {
         "name": "keys",
@@ -5622,6 +6250,7 @@
     "types": []
   },
   "CKeyValueInput": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "keyPlaceholder",
@@ -5689,10 +6318,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -5910,6 +6539,7 @@
     ]
   },
   "CLayout": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "breakpoint",
@@ -5933,7 +6563,7 @@
       {
         "name": "bottombar",
         "props": null,
-        "description": "Phone only: a bar floating over the bottom of the page, usually a `CBottomBar`. The slot lets no taps through by itself: what goes in it sets `pointer-events: auto` on what should take them."
+        "description": "Phone only: a bar floating over the bottom of the page, usually a `CBottomBar`. The slot lets no taps through by itself: what goes in it sets `pointer-events: auto` on what should take them. While it shows, the page keeps `--layout-bottombar-room` free under it; a bar the page sticks to the bottom itself (a save bar) sits that high."
       },
       {
         "name": "default",
@@ -5959,6 +6589,7 @@
     "types": []
   },
   "CLedger": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<section>`.",
     "props": [
       {
         "name": "data",
@@ -6023,6 +6654,14 @@
         "default": "undefined",
         "required": false,
         "description": "Gives each entry an id, this and the record's: `ledger-` makes `ledger-l-1`, the anchor a `CPersona`'s `href` can point to."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Waiting for records. With none yet: skeleton entries in the list's place, the title and the filter in place. With entries on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the ledger keeps its height; the title and the filter stay live."
       },
       {
         "name": "filter",
@@ -6249,6 +6888,7 @@
     ]
   },
   "CLedgerEntry": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<article>`.",
     "props": [
       {
         "name": "record",
@@ -6260,7 +6900,7 @@
       },
       {
         "name": "now",
-        "type": "number | Date",
+        "type": "Date | number",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -6438,6 +7078,7 @@
     ]
   },
   "CLineChart": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "series",
@@ -6445,15 +7086,23 @@
         "values": null,
         "default": null,
         "required": true,
-        "description": "One to three lines, in a fixed colour order. More: one chart each — past the third, series are not drawn and a dev warning says so."
+        "description": "One to five lines, in a fixed colour order. More: fold the smallest into one \"Other\" series, or split them across charts — past the fifth, series are not drawn and a dev warning says so."
       },
       {
         "name": "xLabels",
         "type": "string[]",
         "values": null,
-        "default": null,
-        "required": true,
-        "description": "The x axis: one label per reading, as the reader knows the time (\"14:00\")."
+        "default": "[]",
+        "required": false,
+        "description": "The x axis: one label per reading, as the reader knows the time (\"14:00\"). Left out when `timestamps` gives the times."
+      },
+      {
+        "name": "timestamps",
+        "type": "number[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A time axis in place of `xLabels`: one time per reading, in ms (`Date.getTime()`), oldest first. Readings are placed by their time, the ticks (seconds to years) are picked to fit and read in `locale` and the browser's time zone, and the plot zooms (`v-model:zoom`)."
       },
       {
         "name": "title",
@@ -6501,7 +7150,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "The language of the numbers; left out, the browser's."
+        "description": "The language of the numbers and the times; left out, the browser's."
       },
       {
         "name": "labels",
@@ -6517,7 +7166,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Waiting for data: a skeleton at the chart's height, the header in place."
+        "description": "Waiting for data. With no readings yet: a skeleton at the chart's height, the header in place. With lines on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height."
       },
       {
         "name": "emptyText",
@@ -6525,7 +7174,7 @@
         "values": null,
         "default": "\"No data for this range\"",
         "required": false,
-        "description": "Shown in the chart's place when no series has a reading."
+        "description": "Shown in the chart's place when no series has a reading (in the period zoomed into, on a time axis)."
       },
       {
         "name": "threshold",
@@ -6544,12 +7193,28 @@
         "description": "Names the threshold beside its value at the line's end (\"Quota\")."
       },
       {
+        "name": "group",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Charts given the same `group` share one cursor, as on a dashboard: pointing at 14:00 on one shows 14:00 on the others. Charts on a time axis meet at the nearest reading, charts on labels at the same label."
+      },
+      {
         "name": "hidden",
         "type": "string[]",
         "values": null,
         "default": "[]",
         "required": false,
         "description": "The names of the series hidden from the legend. With two series or more, a click on a legend entry hides or shows its series; the last one shown stays."
+      },
+      {
+        "name": "zoom",
+        "type": "[number, number] | null",
+        "values": null,
+        "default": "null",
+        "required": false,
+        "description": "The period shown on a time axis, `[from, to]` in ms; `null`, every reading. Set by dragging across the plot with the mouse, by + and − on the keyboard, and back to `null` by Reset zoom or Esc; set it to open the chart on a period."
       }
     ],
     "events": [
@@ -6557,6 +7222,11 @@
         "name": "update:hidden",
         "payload": "[value: string[]]",
         "description": "`v-model:hidden`: the new value."
+      },
+      {
+        "name": "update:zoom",
+        "payload": "[value: [number, number] | null]",
+        "description": "`v-model:zoom`: the new value."
       }
     ],
     "slots": [],
@@ -6577,7 +7247,7 @@
             "method": false,
             "type": "(number | null)[]",
             "required": true,
-            "description": "One reading per `xLabels` entry, oldest first. `null` is a missing reading: the line breaks there instead of inventing a value."
+            "description": "One reading per `xLabels` (or `timestamps`) entry, oldest first. `null` is a missing reading: the line breaks there instead of inventing a value."
           }
         ],
         "alias": null
@@ -6696,6 +7366,27 @@
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          },
+          {
+            "name": "resetZoom",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "The button that shows a zoomed line chart's whole period again: \"Reset zoom\"."
+          },
+          {
+            "name": "zoomHint",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "How to zoom with the keyboard, after `keysHint` on a time axis."
+          },
+          {
+            "name": "timeRange",
+            "method": false,
+            "type": "(from: string, to: string) => string",
+            "required": true,
+            "description": "A period on a time axis, in its summary and when zoomed: \"Dec 3, 14:00 to Dec 3, 16:00\"."
           }
         ],
         "alias": null
@@ -6703,6 +7394,7 @@
     ]
   },
   "CLoading": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "loading",
@@ -6730,28 +7422,42 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\"",
+        "type": "\"sm\" | \"md\" | \"lg\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg"
         ],
         "default": "\"md\"",
         "required": false,
         "description": "The spinner and its label: `sm` for a small card or a row of fields, `md` (the default), `lg` for a whole page or panel. A short block makes them smaller still."
+      },
+      {
+        "name": "fullscreen",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The whole app is busy and nothing can be done meanwhile (a restore, signing in, switching the cluster): the spinner covers the whole window, over everything, modals included. The page under it dims, stops scrolling and takes no clicks or focus; Esc does not close it. Content in the default slot stays in place under it. Same delay and minimum as over a block."
       }
     ],
     "events": [],
     "slots": [
       {
         "name": "default",
+        "props": "{ spinning: boolean; }",
+        "description": "The block that gets busy: a card, a chart, a form. `CLoading` is a block itself, as wide as its container: it wraps a block, never a word or a button inside a line of text (a button has its own `loading`). `spinning` is true while this block's own spinner is drawn over it (past the delay, held for its minimum): what the spinner would cover, such as a number in the block's middle, can step aside."
+      },
+      {
+        "name": "indicator",
         "props": null,
-        "description": "The block that gets busy: a card, a chart, a form. `CLoading` is a block itself, as wide as its container: it wraps a block, never a word or a button inside a line of text (a button has its own `loading`)."
+        "description": "In place of the spinner, an indicator of the app's own: a `CProgress` with its percentage when the wait can be measured. Give it a width; `label` still shows under it. It is read by a screen reader as it is, where the spinner is hidden."
       }
     ],
     "types": []
   },
   "CLogo": {
+    "native": "Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href` or `to`, else a `<span>`.",
     "props": [
       {
         "name": "product",
@@ -6812,6 +7518,7 @@
     ]
   },
   "CLogViewer": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "lines",
@@ -6823,10 +7530,10 @@
       },
       {
         "name": "newest",
-        "type": "\"top\" | \"bottom\"",
+        "type": "\"bottom\" | \"top\"",
         "values": [
-          "top",
-          "bottom"
+          "bottom",
+          "top"
         ],
         "default": "\"bottom\"",
         "required": false,
@@ -6858,7 +7565,7 @@
       },
       {
         "name": "height",
-        "type": "string | number",
+        "type": "number | string",
         "values": null,
         "default": "360",
         "required": false,
@@ -7132,6 +7839,7 @@
     ]
   },
   "CModal": {
+    "native": "Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.",
     "props": [
       {
         "name": "title",
@@ -7191,7 +7899,7 @@
       },
       {
         "name": "width",
-        "type": "string | number",
+        "type": "number | string",
         "values": null,
         "default": "480",
         "required": false,
@@ -7217,12 +7925,12 @@
       {
         "name": "default",
         "props": null,
-        "description": "The message: a sentence or two, the values a form chose. Markup of its own."
+        "description": "The message: a sentence or two, the values a form chose, or a `CForm` asking for one value. Markup of its own."
       },
       {
         "name": "footer",
         "props": null,
-        "description": "The actions, at the end: the secondary one, then the main one last."
+        "description": "The actions, at the end: the secondary one, then the main one last. They are outside a `CForm` in the body: its Submit is a `type=\"submit\"` button with `form` set to the form's `id`."
       },
       {
         "name": "title",
@@ -7233,6 +7941,7 @@
     "types": []
   },
   "CNotificationCenter": {
+    "native": "Native attributes (`HTMLAttributes`) go to the bell's `<span>` (a `CBadge`).",
     "props": [
       {
         "name": "items",
@@ -7541,6 +8250,7 @@
     ]
   },
   "CPageHeader": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "title",
@@ -7674,6 +8384,7 @@
     ]
   },
   "CPagination": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<nav>`.",
     "props": [
       {
         "name": "total",
@@ -7788,6 +8499,7 @@
     "types": []
   },
   "CPersona": {
+    "native": "Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href`, else a `<span>`.",
     "props": [
       {
         "name": "name",
@@ -7849,6 +8561,7 @@
     "types": []
   },
   "CPopconfirm": {
+    "native": "Native attributes (`HTMLAttributes`) go to the panel's `<div>` (a `CPopover`'s), drawn while it is open.",
     "props": [
       {
         "name": "title",
@@ -7900,20 +8613,20 @@
       },
       {
         "name": "placement",
-        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
+        "type": "\"top\" | \"top-start\" | \"top-end\" | \"bottom\" | \"bottom-start\" | \"bottom-end\" | \"left\" | \"left-start\" | \"left-end\" | \"right\" | \"right-start\" | \"right-end\"",
         "values": [
-          "left",
-          "right",
           "top",
-          "bottom",
-          "left-start",
-          "left-end",
-          "right-start",
-          "right-end",
           "top-start",
           "top-end",
+          "bottom",
           "bottom-start",
-          "bottom-end"
+          "bottom-end",
+          "left",
+          "left-start",
+          "left-end",
+          "right",
+          "right-start",
+          "right-end"
         ],
         "default": "\"top\"",
         "required": false,
@@ -7991,6 +8704,7 @@
     ]
   },
   "CPopover": {
+    "native": "Native attributes (`HTMLAttributes`) go to the panel's `<div>`, drawn while it is open. The trigger is the default slot's own element.",
     "props": [
       {
         "name": "show",
@@ -8002,20 +8716,20 @@
       },
       {
         "name": "placement",
-        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
+        "type": "\"top\" | \"top-start\" | \"top-end\" | \"bottom\" | \"bottom-start\" | \"bottom-end\" | \"left\" | \"left-start\" | \"left-end\" | \"right\" | \"right-start\" | \"right-end\"",
         "values": [
-          "left",
-          "right",
           "top",
-          "bottom",
-          "left-start",
-          "left-end",
-          "right-start",
-          "right-end",
           "top-start",
           "top-end",
+          "bottom",
           "bottom-start",
-          "bottom-end"
+          "bottom-end",
+          "left",
+          "left-start",
+          "left-end",
+          "right",
+          "right-start",
+          "right-end"
         ],
         "default": "\"top\"",
         "required": false,
@@ -8100,7 +8814,7 @@
       },
       {
         "name": "width",
-        "type": "string | number",
+        "type": "number | string",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -8162,6 +8876,7 @@
     ]
   },
   "CProgress": {
+    "native": "Native attributes (`HTMLAttributes`) go to the bar, the `<div>` with `role=\"progressbar\"`, `class` and `style` to the block around it.",
     "props": [
       {
         "name": "percentage",
@@ -8182,19 +8897,19 @@
         ],
         "default": "\"neutral\"",
         "required": false,
-        "description": "The outcome once the work ends: the bar takes its colour, its icon stands before the percentage (as in Ant and Element), and a screen reader hears its word (`colorLabels`). A bar with no head (`flush`, no label) has no room for the icon: the text around it says how it ended."
+        "description": "The outcome once the work ends, or for a reading such as a quota how full it is (`warning` nearly, `error` full): the bar takes its colour, its icon stands before the percentage (as in Ant and Element), and a screen reader hears its word (`colorLabels`). The bar never picks it: it has no thresholds, the app sets it from its own. A bar with no head (`flush`, no label) has no room for the icon: the text around it says how it ended."
       },
       {
         "name": "size",
-        "type": "\"md\" | \"xs\" | \"lg\"",
+        "type": "\"xs\" | \"md\" | \"lg\"",
         "values": [
-          "md",
           "xs",
+          "md",
           "lg"
         ],
         "default": "\"md\"",
         "required": false,
-        "description": "`xs` (2 px) on the edge of a row, a card or a toast; `lg` (8 px) for a page's main operation."
+        "description": "`xs` (2 px) on the edge of a row, a card or a toast; `md` (4 px) in a list or a table cell; `lg` (8 px) for a page's main operation."
       },
       {
         "name": "processing",
@@ -8218,7 +8933,7 @@
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "What is in progress, over the bar on the left; also the bar's accessible name."
+        "description": "What is in progress, or the reading (\"412 GB of 500 GB\"), over the bar on the left; also the bar's accessible name."
       },
       {
         "name": "showPercentage",
@@ -8234,7 +8949,23 @@
         "values": null,
         "default": "{}",
         "required": false,
-        "description": "What a screen reader hears for each outcome, after the percentage."
+        "description": "What a screen reader hears for each `color`, after the percentage: a job's \"Done\", \"Warning\" and \"Failed\" when left out. A quota gives its own: `{ warning: 'Nearly full', error: 'Full' }`."
+      },
+      {
+        "name": "steps",
+        "type": "number",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "Cuts the bar into this many segments, one a step (\"step 3 of 5\"): `percentage` fills the nearest whole number of them, so step 3 of 5 is `60`. A screen reader hears the step (`stepLabel`), not the percentage. The percentage still shows over the bar; `#info` can write the step there instead. Needs a `percentage`: without one the sliver runs along a whole bar."
+      },
+      {
+        "name": "stepLabel",
+        "type": "((step: number, steps: number) => string)",
+        "values": null,
+        "default": "`Step ${step} of ${steps}`",
+        "required": false,
+        "description": "What a screen reader hears as the bar's value when it is in `steps`: the steps filled and their number, \"Step 3 of 5\" when left out. The colour's word follows it."
       }
     ],
     "events": [],
@@ -8253,6 +8984,7 @@
     "types": []
   },
   "CRadio": {
+    "native": "Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.",
     "props": [
       {
         "name": "value",
@@ -8313,6 +9045,7 @@
     ]
   },
   "CRadioGroup": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "row",
@@ -8395,6 +9128,7 @@
     ]
   },
   "CResult": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "title",
@@ -8414,11 +9148,11 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\"",
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
         "values": [
-          "md",
           "xs",
           "sm",
+          "md",
           "lg"
         ],
         "default": "\"md\"",
@@ -8427,13 +9161,13 @@
       },
       {
         "name": "color",
-        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\"",
+        "type": "\"neutral\" | \"info\" | \"error\" | \"warning\" | \"success\"",
         "values": [
-          "info",
           "neutral",
-          "success",
+          "info",
+          "error",
           "warning",
-          "error"
+          "success"
         ],
         "default": "\"neutral\"",
         "required": false,
@@ -8449,10 +9183,10 @@
       },
       {
         "name": "illustration",
-        "type": "\"error\" | \"empty\"",
+        "type": "\"empty\" | \"error\"",
         "values": [
-          "error",
-          "empty"
+          "empty",
+          "error"
         ],
         "default": "undefined",
         "required": false,
@@ -8503,6 +9237,7 @@
     ]
   },
   "CSegmented": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "options",
@@ -8514,10 +9249,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -8571,7 +9306,7 @@
         "values": null,
         "default": null,
         "required": true,
-        "description": "The chosen option's `value`."
+        "description": "The chosen option's `value`, of the options' own type: the component is generic over it, so with `SegmentedOption<'list' | 'board'>[]` a `ref<'list' | 'board'>` binds as is. Any union of strings or numbers works."
       }
     ],
     "events": [
@@ -8634,6 +9369,7 @@
     ]
   },
   "CSelect": {
+    "native": "Native attributes (`HTMLAttributes`) go to its control, an `<input>` where it takes typing (`filterable`, `remote`, `multiple`, `allowCreate`), else a `<button>`; `class` and `style` go to the box around it.",
     "props": [
       {
         "name": "options",
@@ -8658,6 +9394,14 @@
         "default": "false",
         "required": false,
         "description": "Typing in the field narrows the list to the options whose label or description holds the text. For a list longer than a screen."
+      },
+      {
+        "name": "remote",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "The options come from a server, found for what is typed: the field takes typing and emits `search` with the text, and the app passes the options that fit as `options`, with `loading` while it waits. The select does not narrow them itself, and a picked value keeps its label when the next answer no longer holds it."
       },
       {
         "name": "allowCreate",
@@ -8700,11 +9444,19 @@
         "description": "The options are on their way: a spinner in the field, a note in the list."
       },
       {
+        "name": "virtualScroll",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Draws only the rows in sight of the open list, for thousands of options; a group's heading is a row too. Each option is taken to be as tall as the first ones drawn, which follows the density, so keep an option to one line, the `option` slot's too. The keys, typing, the filter and `multiple` work over every option, drawn or not, and a screen reader hears which one of how many is lit."
+      },
+      {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -8779,21 +9531,26 @@
     ],
     "events": [
       {
-        "name": "clear",
-        "payload": "[]",
-        "description": "The clear button emptied the select."
+        "name": "search",
+        "payload": "[text: string]",
+        "description": "The typed text changed: what to search for with `remote`. It is `''` again when a pick or the list closing empties the field."
       },
       {
         "name": "update:modelValue",
-        "payload": "[value: SelectValue | SelectValue[] | null | undefined]",
-        "description": "`v-model`: the new value."
+        "payload": "[value: SelectValue | SelectValue[] | null]",
+        "description": "`v-model`: the new value. Clearing sets `null` (`[]` with `multiple`), never `undefined`."
+      },
+      {
+        "name": "clear",
+        "payload": "[]",
+        "description": "The clear button emptied the select."
       }
     ],
     "slots": [
       {
         "name": "empty",
         "props": "{ search: string; }",
-        "description": "The list has nothing to show; `search` is the typed text."
+        "description": "The list has nothing to show; `search` is the typed text. It stands outside the list's options, in a polite status a screen reader reads as the typing changes it."
       },
       {
         "name": "loading",
@@ -8924,6 +9681,7 @@
     ]
   },
   "CShortcutOverlay": {
+    "native": "Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>` of the `CModal` it is drawn in, while it is open.",
     "props": [
       {
         "name": "groups",
@@ -9059,6 +9817,7 @@
     ]
   },
   "CSidebar": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `<nav>`.",
     "props": [
       {
         "name": "groups",
@@ -9083,6 +9842,14 @@
         "default": "true",
         "required": false,
         "description": "Show the fold control at the foot. Turn it off for a menu that never folds, or when the app folds it from elsewhere (a button in the top bar bound to the same `collapsed`)."
+      },
+      {
+        "name": "expandedKeys",
+        "type": "Key[]",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The keys of the open groups among those with `collapsible`. Bind it with `v-model:expandedKeys` and store it yourself if it should survive a reload. Left out, every group starts open. A group that comes to hold the current page opens itself."
       },
       {
         "name": "ariaLabel",
@@ -9127,6 +9894,11 @@
         "name": "update:collapsed",
         "payload": "[collapsed: boolean]",
         "description": "`v-model:collapsed`: the new value."
+      },
+      {
+        "name": "update:expandedKeys",
+        "payload": "[keys: Key[]]",
+        "description": "`v-model:expandedKeys`: a heading was clicked, or the group holding the current page opened itself."
       }
     ],
     "slots": [
@@ -9205,9 +9977,22 @@
             "type": "boolean",
             "required": false,
             "description": "Pushed to the foot of the menu: pages that belong to no scope."
+          },
+          {
+            "name": "collapsible",
+            "method": false,
+            "type": "boolean",
+            "required": false,
+            "description": "The heading opens and closes the rows under it, with a chevron at its end; the open groups are the menu's `v-model:expandedKeys`. Needs a `label`. On the rail every row shows, folded or not."
           }
         ],
         "alias": null
+      },
+      {
+        "name": "Key",
+        "params": [],
+        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
+        "alias": "string | number"
       },
       {
         "name": "SidebarItem",
@@ -9301,12 +10086,6 @@
         "alias": null
       },
       {
-        "name": "Key",
-        "params": [],
-        "description": "What tells one item from another: a tab, a menu item, a row, a tree node. A string or a number, as the app's ids are.",
-        "alias": "string | number"
-      },
-      {
         "name": "IconName",
         "params": [],
         "description": "The name of an icon, such as `'refresh'`: one of the design system's set (every name is listed in COMPONENTS.md under Icons, and drawn on the playground's CIcon page), or one the app added with `registerIcons`. A misspelled name is a type error.",
@@ -9320,7 +10099,66 @@
       }
     ]
   },
+  "CSignInPage": {
+    "native": "Native attributes (`HTMLAttributes`) go to the page's root `<div>` (a `CLayout`'s).",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The heading over the form, the page's one `h1`: \"Sign in\"."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "A line under the title: what the account opens (\"to CLYSO Enterprise Storage\")."
+      },
+      {
+        "name": "breakpoint",
+        "type": "number",
+        "values": null,
+        "default": "DEFAULT_MOBILE_BREAKPOINT",
+        "required": false,
+        "description": "Below this window width the page takes its phone layout, as `CLayout`'s `breakpoint`, which it sets app-wide while it is shown: give it the value the app's own `CLayout` has."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "brand",
+        "props": null,
+        "description": "The start of the header. The CLYSO wordmark (`CLogo`) by default."
+      },
+      {
+        "name": "default",
+        "props": null,
+        "description": "The form: a `CForm` with its fields and a `<CButton type=\"submit\" variant=\"solid\" block>`. A failed sign-in's `CAlert` goes above it, single sign-on buttons under it."
+      },
+      {
+        "name": "end",
+        "props": "{ mobile: boolean; }",
+        "description": "The end of the header: a `CThemePicker`. `mobile` says the page is in its phone layout. Empty by default."
+      },
+      {
+        "name": "footer",
+        "props": null,
+        "description": "The foot of the page in place of the plain `CFooter`: a `CFooter` with the app's links and meta."
+      },
+      {
+        "name": "logo",
+        "props": null,
+        "description": "The brand half of the card, beside the form (above it on a narrow screen): the product's name as a `CTitle` with `size=\"display\"` and its tagline as a `CText`, which take the half's colours and sizes. The CLYSO wordmark by default."
+      }
+    ],
+    "types": []
+  },
   "CSkeleton": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `tag` element.",
     "props": [
       {
         "name": "type",
@@ -9412,6 +10250,7 @@
     ]
   },
   "CSlider": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "min",
@@ -9538,7 +10377,7 @@
       },
       {
         "name": "modelValue",
-        "type": "number | [number, number]",
+        "type": "SliderValue",
         "values": null,
         "default": null,
         "required": false,
@@ -9548,13 +10387,13 @@
     "events": [
       {
         "name": "update:modelValue",
-        "payload": "[value: number | [number, number] | undefined]",
-        "description": "`v-model`: the new value."
+        "payload": "[value: SliderValue]",
+        "description": "`v-model`: the new value, on every move of a drag."
       },
       {
         "name": "change",
-        "payload": "[value: number | [number, number]]",
-        "description": "The value once the operator is done: on release of the pointer, on a key press. For saving, where `update:modelValue` fires on every move."
+        "payload": "[value: SliderValue]",
+        "description": "The value once the operator is done: on release of the pointer, on a key press. For saving, where `update:modelValue` fires on every move. Typed as `v-model` is: a number, or `[from, to]` with `range`."
       }
     ],
     "slots": [
@@ -9564,9 +10403,108 @@
         "description": "On the track's line, after it: a `CInputNumber` bound to the same value, for a slider whose exact value also matters."
       }
     ],
+    "types": [
+      {
+        "name": "SliderValue",
+        "params": [],
+        "description": "What a `CSlider`'s `v-model` holds: a number, or `[from, to]` with `range`.",
+        "alias": "number | [number, number]"
+      }
+    ]
+  },
+  "CSpace": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `tag` element.",
+    "props": [
+      {
+        "name": "gap",
+        "type": "\"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" | \"9b\" | \"10\" | \"12\" | \"stack\"",
+        "values": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "12",
+          "stack"
+        ],
+        "default": "\"2\"",
+        "required": false,
+        "description": "The space between the items, a step of the spacing scale by its name: `2`, the default, 8 px, as the kit's own rows of buttons; `1` 4 px for tags; `3` 12, `4` 16 and on (`--space-*`). `stack` follows the density. Between wrapped lines too."
+      },
+      {
+        "name": "align",
+        "type": "\"start\" | \"center\" | \"end\" | \"baseline\" | \"stretch\"",
+        "values": [
+          "start",
+          "center",
+          "end",
+          "baseline",
+          "stretch"
+        ],
+        "default": "\"center\"",
+        "required": false,
+        "description": "How the items line up in the row: `center`, the default, on their middles, so a button and a tag sit level; `start` at the top; `end` at the bottom, a button level with the boxes of fields labelled above them; `baseline` on their first line of text; `stretch` as tall as the tallest."
+      },
+      {
+        "name": "justify",
+        "type": "\"start\" | \"center\" | \"end\" | \"space-between\" | \"space-around\" | \"space-evenly\"",
+        "values": [
+          "start",
+          "center",
+          "end",
+          "space-between",
+          "space-around",
+          "space-evenly"
+        ],
+        "default": "\"start\"",
+        "required": false,
+        "description": "Where the items gather in the row: `start` (the default), `center`, `end` (buttons at the right of what they act on), or the free space shared between them: `space-between` puts the first at the left and the last at the right (a heading and its button, a toolbar's filters and its action), `space-around`, `space-evenly`."
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "values": null,
+        "default": "true",
+        "required": false,
+        "description": "Items that do not fit go to the next line, `gap` apart, so a narrow column or a phone never scrolls sideways. `false` keeps them on one line: they shrink as far as they can, and what still does not fit runs past the row's end."
+      },
+      {
+        "name": "tag",
+        "type": "\"div\" | \"section\" | \"header\" | \"footer\" | \"nav\" | \"ul\" | \"ol\" | \"li\"",
+        "values": [
+          "div",
+          "section",
+          "header",
+          "footer",
+          "nav",
+          "ul",
+          "ol",
+          "li"
+        ],
+        "default": "\"div\"",
+        "required": false,
+        "description": "The element: `div` (the default), `nav` for a row of links, `header`, `footer`, `section`; `ul` or `ol` for a list, whose items are `li`, shown without bullets and still read as a list; `li` for a row that is an item of a list (a `CStack` with `tag=\"ul\"`)."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The items, laid out without a wrapper around each."
+      }
+    ],
     "types": []
   },
   "CSparkline": {
+    "native": "Native attributes (`SVGAttributes`) go to its `<svg>`.",
     "props": [
       {
         "name": "data",
@@ -9578,10 +10516,10 @@
       },
       {
         "name": "color",
-        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\"",
+        "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"error\"",
         "values": [
-          "info",
           "neutral",
+          "info",
           "success",
           "warning",
           "error"
@@ -9620,13 +10558,14 @@
     "types": []
   },
   "CSpinner": {
+    "native": "Native attributes (`SVGAttributes`) go to its `<svg>`.",
     "props": [
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"inherit\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"inherit\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "inherit"
         ],
@@ -9647,7 +10586,110 @@
     "slots": [],
     "types": []
   },
+  "CStack": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `tag` element.",
+    "props": [
+      {
+        "name": "direction",
+        "type": "\"vertical\" | \"horizontal\"",
+        "values": [
+          "vertical",
+          "horizontal"
+        ],
+        "default": "\"vertical\"",
+        "required": false,
+        "description": "`vertical`, the default, puts the blocks one under another; `horizontal` side by side. Bind it to switch on a phone: `:direction=\"isMobile ? 'vertical' : 'horizontal'\"`."
+      },
+      {
+        "name": "gap",
+        "type": "\"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" | \"9b\" | \"10\" | \"12\" | \"stack\"",
+        "values": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "9b",
+          "10",
+          "12",
+          "stack"
+        ],
+        "default": "\"stack\"",
+        "required": false,
+        "description": "The space between the blocks, a step of the spacing scale by its name: `0` none, `1` 4 px, `2` 8, `3` 12, `4` 16, `5` 20, `6` 24, `7` 32, `8` 40, `9` 56, `9b` 64, `10` 72, `12` 96 (`--space-*`). `stack`, the default, follows the density (16 px in cozy, 10 in compact, 24 in comfortable), as a form's fields do. Between wrapped lines too."
+      },
+      {
+        "name": "align",
+        "type": "\"start\" | \"center\" | \"end\" | \"baseline\" | \"stretch\"",
+        "values": [
+          "start",
+          "center",
+          "end",
+          "baseline",
+          "stretch"
+        ],
+        "default": "\"stretch\"",
+        "required": false,
+        "description": "Where each block stands across the stack. In a column: `stretch`, the default, makes every block as wide as the stack; `start`, `center` and `end` keep each at its own width, at the left, the middle or the right. In a row: the blocks line up at the top, the middle, the bottom or on their first line of text (`baseline`), or `stretch` to the tallest."
+      },
+      {
+        "name": "justify",
+        "type": "\"start\" | \"center\" | \"end\" | \"space-between\" | \"space-around\" | \"space-evenly\"",
+        "values": [
+          "start",
+          "center",
+          "end",
+          "space-between",
+          "space-around",
+          "space-evenly"
+        ],
+        "default": "\"start\"",
+        "required": false,
+        "description": "Where the blocks gather along the stack when it is longer than they are: `start` (the default), `center`, `end`, or the free space shared between them (`space-between`), also around them (`space-around`), evenly (`space-evenly`). A column is longer than its blocks only when it is given a height."
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Blocks that do not fit the row go to the next line, `gap` apart. A column wraps only when it is given a height."
+      },
+      {
+        "name": "tag",
+        "type": "\"div\" | \"section\" | \"header\" | \"footer\" | \"nav\" | \"ul\" | \"ol\" | \"li\"",
+        "values": [
+          "div",
+          "section",
+          "header",
+          "footer",
+          "nav",
+          "ul",
+          "ol",
+          "li"
+        ],
+        "default": "\"div\"",
+        "required": false,
+        "description": "The element: `div` (the default), `section`, `header`, `footer`, `nav`; `ul` or `ol` for a list, whose blocks are `li` (a `CStack` or a `CSpace` with `tag=\"li\"`), shown without bullets and still read as a list; `li` for an item of one."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": null,
+        "description": "The blocks, laid out without a wrapper around each."
+      }
+    ],
+    "types": []
+  },
   "CStackedBar": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "data",
@@ -9722,7 +10764,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Waiting for data: a skeleton bar, the header in place."
+        "description": "Waiting for data. With no `data` yet: a skeleton bar and legend, the header in place. With parts on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height."
       },
       {
         "name": "emptyText",
@@ -9877,6 +10919,27 @@
             "type": "string",
             "required": true,
             "description": "What a screen reader calls a stacked bar: \"stacked bar\"."
+          },
+          {
+            "name": "resetZoom",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "The button that shows a zoomed line chart's whole period again: \"Reset zoom\"."
+          },
+          {
+            "name": "zoomHint",
+            "method": false,
+            "type": "string",
+            "required": true,
+            "description": "How to zoom with the keyboard, after `keysHint` on a time axis."
+          },
+          {
+            "name": "timeRange",
+            "method": false,
+            "type": "(from: string, to: string) => string",
+            "required": true,
+            "description": "A period on a time axis, in its summary and when zoomed: \"Dec 3, 14:00 to Dec 3, 16:00\"."
           }
         ],
         "alias": null
@@ -9884,6 +10947,7 @@
     ]
   },
   "CStatCard": {
+    "native": "Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `to`, else a `<div>`.",
     "props": [
       {
         "name": "label",
@@ -9895,11 +10959,11 @@
       },
       {
         "name": "value",
-        "type": "string | number | null",
+        "type": "number | string | null",
         "values": null,
         "default": "undefined",
         "required": false,
-        "description": "The number. A number is grouped (\"1,204,331\") and rounded to `precision`; a string is shown as given. Left out, a dash: a metric with no reading is not a metric reading zero — say why in `note`."
+        "description": "The number. A number is grouped and rounded to `precision` as `locale` writes it (\"1,204,331\"; \"1.204.331\" in German); a string is shown as given. Left out, a dash: a metric with no reading is not a metric reading zero — say why in `note`."
       },
       {
         "name": "precision",
@@ -9908,6 +10972,14 @@
         "default": "undefined",
         "required": false,
         "description": "Digits after the point for a number value."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "values": null,
+        "default": "undefined",
+        "required": false,
+        "description": "The language of the numbers; left out, the browser's."
       },
       {
         "name": "unit",
@@ -9919,10 +10991,10 @@
       },
       {
         "name": "color",
-        "type": "\"info\" | \"neutral\" | \"success\" | \"warning\" | \"error\"",
+        "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"error\"",
         "values": [
-          "info",
           "neutral",
+          "info",
           "success",
           "warning",
           "error"
@@ -9941,11 +11013,11 @@
       },
       {
         "name": "trend",
-        "type": "\"flat\" | \"down\" | \"up\"",
+        "type": "\"up\" | \"down\" | \"flat\"",
         "values": [
-          "flat",
+          "up",
           "down",
-          "up"
+          "flat"
         ],
         "default": "undefined",
         "required": false,
@@ -9988,10 +11060,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\"",
+        "type": "\"sm\" | \"md\" | \"lg\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg"
         ],
         "default": "\"md\"",
@@ -10004,7 +11076,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "The number is on its way: a skeleton in its place."
+        "description": "The number is on its way. On a first load (the card not yet shown without `loading` since it mounted), a skeleton stands in the number's place. On a refresh, what the card shows (the number or the dash, the delta, the note, the chart) stays in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the card keeps its height; the label stays as it is."
       }
     ],
     "events": [],
@@ -10035,6 +11107,7 @@
     ]
   },
   "CSteps": {
+    "native": "Native attributes (`OlHTMLAttributes`) go to its `<ol>`.",
     "props": [
       {
         "name": "items",
@@ -10046,10 +11119,10 @@
       },
       {
         "name": "status",
-        "type": "\"error\" | \"process\"",
+        "type": "\"process\" | \"error\"",
         "values": [
-          "error",
-          "process"
+          "process",
+          "error"
         ],
         "default": "\"process\"",
         "required": false,
@@ -10150,6 +11223,7 @@
     ]
   },
   "CSwitch": {
+    "native": "Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.",
     "props": [
       {
         "name": "disabled",
@@ -10217,6 +11291,7 @@
     "types": []
   },
   "CTabs": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "items",
@@ -10233,6 +11308,17 @@
         "default": "undefined",
         "required": false,
         "description": "Accessible name of the row of tabs: what they switch."
+      },
+      {
+        "name": "activationMode",
+        "type": "\"automatic\" | \"manual\"",
+        "values": [
+          "automatic",
+          "manual"
+        ],
+        "default": "\"automatic\"",
+        "required": false,
+        "description": "What the arrow keys do. `automatic`: they open the tab they move to, for content shown at once. `manual`: they only move the focus, and Enter or Space opens the focused tab, for tabs that open pages (a route each): passing over a tab loads nothing."
       },
       {
         "name": "modelValue",
@@ -10309,14 +11395,15 @@
     ]
   },
   "CTag": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<span>`.",
     "props": [
       {
         "name": "color",
-        "type": "\"info\" | \"neutral\" | \"primary\" | \"success\" | \"warning\" | \"error\"",
+        "type": "\"neutral\" | \"primary\" | \"info\" | \"success\" | \"warning\" | \"error\"",
         "values": [
-          "info",
           "neutral",
           "primary",
+          "info",
           "success",
           "warning",
           "error"
@@ -10368,6 +11455,7 @@
     ]
   },
   "CTagInput": {
+    "native": "Native attributes (`InputHTMLAttributes`) go to the `<input>` that takes the next tag, `class` and `style` to the box around it.",
     "props": [
       {
         "name": "placeholder",
@@ -10411,10 +11499,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -10514,7 +11602,7 @@
       {
         "name": "remove",
         "payload": "[tag: string]",
-        "description": "A tag was taken out, by its ×, the keyboard or the clear button."
+        "description": "A tag was taken out, by its × or the keyboard; the clear button sends `clear`."
       },
       {
         "name": "update:error",
@@ -10532,6 +11620,7 @@
     "types": []
   },
   "CTerminal": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "lines",
@@ -10639,7 +11728,7 @@
       },
       {
         "name": "downloadable",
-        "type": "string | boolean",
+        "type": "boolean | string",
         "values": null,
         "default": "false",
         "required": false,
@@ -10884,16 +11973,17 @@
     ]
   },
   "CText": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `tag` element.",
     "props": [
       {
         "name": "size",
-        "type": "\"md\" | \"xs\" | \"sm\" | \"lg\" | \"2xs\"",
+        "type": "\"2xs\" | \"xs\" | \"sm\" | \"md\" | \"lg\"",
         "values": [
-          "md",
+          "2xs",
           "xs",
           "sm",
-          "lg",
-          "2xs"
+          "md",
+          "lg"
         ],
         "default": "\"md\"",
         "required": false,
@@ -10937,11 +12027,11 @@
       },
       {
         "name": "tag",
-        "type": "\"div\" | \"span\" | \"p\"",
+        "type": "\"span\" | \"p\" | \"div\"",
         "values": [
-          "div",
           "span",
-          "p"
+          "p",
+          "div"
         ],
         "default": "\"span\"",
         "required": false,
@@ -10959,6 +12049,7 @@
     "types": []
   },
   "CTextarea": {
+    "native": "Native attributes (`TextareaHTMLAttributes`) go to its `<textarea>`.",
     "props": [
       {
         "name": "rows",
@@ -11044,6 +12135,7 @@
     "types": []
   },
   "CThemePicker": {
+    "native": "Native attributes (`ButtonHTMLAttributes`) go to its `<button>` (a `CButton`).",
     "props": [
       {
         "name": "labels",
@@ -11063,10 +12155,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"sm\"",
+        "type": "\"sm\" | \"md\"",
         "values": [
-          "md",
-          "sm"
+          "sm",
+          "md"
         ],
         "default": "\"md\"",
         "required": false,
@@ -11096,10 +12188,11 @@
     "types": []
   },
   "CTime": {
+    "native": "Native attributes (`TimeHTMLAttributes`) go to its `<time>`.",
     "props": [
       {
         "name": "value",
-        "type": "string | number | Date",
+        "type": "Date | number | string",
         "values": null,
         "default": null,
         "required": true,
@@ -11107,13 +12200,13 @@
       },
       {
         "name": "format",
-        "type": "\"date\" | \"utc\" | \"time\" | \"datetime\" | \"relative\"",
+        "type": "\"relative\" | \"date\" | \"time\" | \"datetime\" | \"utc\"",
         "values": [
+          "relative",
           "date",
-          "utc",
           "time",
           "datetime",
-          "relative"
+          "utc"
         ],
         "default": "\"relative\"",
         "required": false,
@@ -11121,7 +12214,7 @@
       },
       {
         "name": "now",
-        "type": "number | Date",
+        "type": "Date | number",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -11149,6 +12242,7 @@
     "types": []
   },
   "CTitle": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `tag` element.",
     "props": [
       {
         "name": "level",
@@ -11160,16 +12254,16 @@
       },
       {
         "name": "tag",
-        "type": "\"div\" | \"span\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\"",
+        "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"span\" | \"div\"",
         "values": [
-          "div",
-          "span",
           "h1",
           "h2",
           "h3",
           "h4",
           "h5",
-          "h6"
+          "h6",
+          "span",
+          "div"
         ],
         "default": "undefined",
         "required": false,
@@ -11206,6 +12300,7 @@
     "types": []
   },
   "CToast": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "color",
@@ -11273,7 +12368,7 @@
       },
       {
         "name": "icon",
-        "type": "false | IconName",
+        "type": "IconName | false",
         "values": null,
         "default": "undefined",
         "required": false,
@@ -11347,6 +12442,7 @@
     ]
   },
   "CTooltip": {
+    "native": "Native attributes (`HTMLAttributes`) go to its trigger, the default slot's element.",
     "props": [
       {
         "name": "content",
@@ -11358,20 +12454,20 @@
       },
       {
         "name": "placement",
-        "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"left-start\" | \"left-end\" | \"right-start\" | \"right-end\" | \"top-start\" | \"top-end\" | \"bottom-start\" | \"bottom-end\"",
+        "type": "\"top\" | \"top-start\" | \"top-end\" | \"bottom\" | \"bottom-start\" | \"bottom-end\" | \"left\" | \"left-start\" | \"left-end\" | \"right\" | \"right-start\" | \"right-end\"",
         "values": [
-          "left",
-          "right",
           "top",
-          "bottom",
-          "left-start",
-          "left-end",
-          "right-start",
-          "right-end",
           "top-start",
           "top-end",
+          "bottom",
           "bottom-start",
-          "bottom-end"
+          "bottom-end",
+          "left",
+          "left-start",
+          "left-end",
+          "right",
+          "right-start",
+          "right-end"
         ],
         "default": "\"top\"",
         "required": false,
@@ -11432,6 +12528,7 @@
     "types": []
   },
   "CTree": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `<ul>`, or to the skeleton in its place while the first rows load.",
     "props": [
       {
         "name": "data",
@@ -11544,6 +12641,14 @@
         "default": "\"Loading\"",
         "required": false,
         "description": "Read while a folder's children or the tree load."
+      },
+      {
+        "name": "virtualScroll",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Draws only the rows in sight, for thousands of nodes. The tree scrolls on its own then: give it a `height` or `max-height` in its `style` or `class`. Without one it draws every row; taller than the window then, it warns once, in development. Each row is taken to be as tall as the first ones drawn, which follows the density, so keep a row to one line, the slots' too. Folders open and close at once, without sliding. The keys, typing, the checkboxes and `onLoad` work as without it, and the row holding the focus stays drawn wherever the scroll is."
       }
     ],
     "events": [
@@ -11669,6 +12774,7 @@
     ]
   },
   "CTreeSelect": {
+    "native": "Native attributes (`HTMLAttributes`) go to its root `<div>`.",
     "props": [
       {
         "name": "data",
@@ -11712,7 +12818,15 @@
         ],
         "default": "\"parent\"",
         "required": false,
-        "description": "With `multiple`, which checked nodes go into `v-model`: `parent` keeps a full folder instead of all it holds, `child` only what holds nothing, `all` every one."
+        "description": "With `multiple`, which checked nodes go into `v-model`: `parent` keeps a full folder instead of all it holds, `child` only what holds nothing, `all` every one. Not used with `checkStrictly`."
+      },
+      {
+        "name": "checkStrictly",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "With `multiple`, each box is its node's own: checking a folder leaves what it holds as it is, and a folder is never checked or mixed by its contents. `v-model` lists exactly the checked nodes."
       },
       {
         "name": "leafOnly",
@@ -11771,11 +12885,19 @@
         "description": "The nodes are on their way: a spinner in the field, a note in the panel."
       },
       {
+        "name": "virtualScroll",
+        "type": "boolean",
+        "values": null,
+        "default": "false",
+        "required": false,
+        "description": "Draws only the rows in sight of the open tree, for thousands of nodes, as a `CTree`'s `virtualScroll`. Each row is taken to be as tall as the first ones drawn, which follows the density. The keys, the filter and the checks work over every node, drawn or not."
+      },
+      {
         "name": "size",
-        "type": "\"md\" | \"sm\" | \"lg\" | \"touch\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"touch\"",
         "values": [
-          "md",
           "sm",
+          "md",
           "lg",
           "touch"
         ],
@@ -11858,21 +12980,21 @@
     ],
     "events": [
       {
+        "name": "update:modelValue",
+        "payload": "[value: Key | Key[] | null]",
+        "description": "`v-model`: the new value. Clearing sets `null` (`[]` with `multiple`), never `undefined`."
+      },
+      {
         "name": "clear",
         "payload": "[]",
         "description": "The clear button emptied the select."
-      },
-      {
-        "name": "update:modelValue",
-        "payload": "[value: Key | Key[] | null | undefined]",
-        "description": "`v-model`: the new value."
       }
     ],
     "slots": [
       {
         "name": "empty",
         "props": "{ search: string; }",
-        "description": "The tree has nothing to show; `search` is the typed text."
+        "description": "The tree has nothing to show; `search` is the typed text. It stands outside the tree, in a polite status a screen reader reads as the typing changes it."
       },
       {
         "name": "loading",
@@ -11975,6 +13097,7 @@
     ]
   },
   "CUploadDrop": {
+    "native": "Native attributes (`InputHTMLAttributes`) go to the file `<input>`, `class` and `style` to the `<label>` around it, the area that takes a drop.",
     "props": [
       {
         "name": "accept",
@@ -12145,6 +13268,7 @@
     ]
   },
   "CUploadItem": {
+    "native": "Native attributes (`LiHTMLAttributes`) go to its `<li>`.",
     "props": [
       {
         "name": "name",
@@ -12164,14 +13288,14 @@
       },
       {
         "name": "status",
-        "type": "\"default\" | \"success\" | \"error\" | \"pending\" | \"deleting\" | \"uploading\"",
+        "type": "\"default\" | \"pending\" | \"uploading\" | \"success\" | \"error\" | \"deleting\"",
         "values": [
           "default",
+          "pending",
+          "uploading",
           "success",
           "error",
-          "pending",
-          "deleting",
-          "uploading"
+          "deleting"
         ],
         "default": "\"default\"",
         "required": false,
@@ -12331,6 +13455,7 @@
     ]
   },
   "CUploadList": {
+    "native": "Native attributes (`HTMLAttributes`) go to its `<ul>`.",
     "props": [],
     "events": [],
     "slots": [

@@ -4,13 +4,15 @@
 
 Beside every button that does a real operation: the same operation as chorusctl, curl, kubectl or Terraform, filled in with the form’s values, so an operator can paste it into a runbook.
 
+Native attributes (`HTMLAttributes`) go to its root `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `formats` | `CopyFormat[]` | — | yes | The same action written for other tools, already filled in with the form's values: chorusctl, curl, kubectl, Terraform. |
 | `label` | `string` | `"Copy as"` | no | The button's text: "Copy as". |
 | `copiedText` | `string` | `"Copied"` | no | The tooltip for a moment once the code is on the clipboard. |
 | `failedText` | `string` | `"Couldn’t copy"` | no | The tooltip for a moment when the browser refused the clipboard (no permission, not a secure page). |
-| `size` | `"md" \| "sm"` | `"md"` | no | The size of the buttons it sits beside, as `CButton`'s. |
+| `size` | `"sm" \| "md"` | `"md"` | no | The size of the buttons it sits beside, as `CButton`'s. |
 | `disabled` | `boolean` | `false` | no | Shown, not usable: the form is not valid yet. |
 
 | Event | Payload | Description |

@@ -4,6 +4,8 @@
 
 One choice of a few, all shown.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `row` | `boolean` | `false` | no | Side by side, wrapping, instead of one under another. |

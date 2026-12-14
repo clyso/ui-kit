@@ -4,10 +4,12 @@
 
 An icon from the kit’s set, by `name`, in the colour of the text around it; `size` sets how big.
 
+Native attributes (`SVGAttributes`) go to its `<svg>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `IconName` | — | yes | An icon of the design-system set, or one the application added with `registerIcons`. A misspelled name is a type error. |
-| `size` | `"md" \| "sm" \| "lg" \| "xl" \| "2xl" \| "3xl" \| "4xl" \| "inherit"` | `"md"` | no | `sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows and lists, `xl` 24 standalone, `2xl`–`4xl` (32, 40, 48) for the result icon of a card, a section or a page. `inherit` is 1em: as big as the text it sits in. Inside a button the button sizes it. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl" \| "3xl" \| "4xl" \| "inherit"` | `"md"` | no | `sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows and lists, `xl` 24 standalone, `2xl`–`4xl` (32, 40, 48) for the result icon of a card, a section or a page. `inherit` is 1em: as big as the text it sits in. Inside a button the button sizes it. |
 | `ariaLabel` | `string` | `undefined` | no | What the icon means, for assistive technology. Give it only when no text beside the icon says it; without it the icon is decorative and hidden from screen readers. |
 
 Types: [`IconName`](#iconname)

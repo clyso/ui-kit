@@ -4,6 +4,15 @@
 
 On a phone, the few places a user goes most, two to five, at the foot of the screen; the rest of the app is in the menu drawer.
 
+In `CLayout`'s `#bottombar` it shows on a phone only, floating over the
+bottom of the screen, and the page keeps `--layout-bottombar-room` free under
+it. A bar the page sticks to the bottom itself (Save and Discard under a long
+form) is lifted by that room on a phone, or the bottom bar hides it:
+`bottom: calc(var(--layout-bottombar-room) + env(safe-area-inset-bottom, 0px))`
+while `useViewport().isMobile`. The whole sample is in `CLayout`'s notes.
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `BottomBarItem[]` | — | yes | The few places a phone user goes most, two to five: the rest of the app is in the menu drawer. Each is a page (`to`) or an action. |

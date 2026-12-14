@@ -2,6 +2,10 @@
 
 # CUploadList
 
+The files of an upload, one `CUploadItem` each: under a `CUploadDrop`, or alone for the files a form already has.
+
+Native attributes (`HTMLAttributes`) go to its `<ul>`.
+
 | Slot | Props | Description |
 |---|---|---|
 | `default` | — | The `CUploadItem`s, one per file. |

@@ -4,6 +4,8 @@
 
 Sections that open in place: grouped settings, a list of findings, questions and answers.
 
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `single` | `boolean` | `false` | no | One section open at a time: opening one closes the other. |

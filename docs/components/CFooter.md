@@ -4,13 +4,15 @@
 
 The foot of every page, never fixed: a row of links, a row of meta (copyright, address, build) and the CLYSO wordmark.
 
+Native attributes (`HTMLAttributes`) go to its root `<footer>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `items` | `FooterLink[]` | `[]` | no | The links row: About, Imprint, Privacy, Contact. An `href` opens in a new tab, a `to` is a page of the app, and a link with neither is a button that emits `select`. |
 | `linksLabel` | `string` | `"Footer"` | no | Accessible name of the links row. |
 | `markHref` | `string` | `undefined` | no | Where the CLYSO wordmark leads, such as the company's site. |
 | `markLabel` | `string` | `"CLYSO"` | no | Accessible name of the wordmark when it is a link. |
-| `centered` | `boolean` | `false` | no | Everything in one centred column, the wordmark on top: for a page with no menu, such as sign-in. A phone always gets this layout. |
+| `centered` | `boolean` | `false` | no | Everything in one centred column, the wordmark on top: for a page with no menu, such as a first run or an error page. A phone always gets this layout. |
 
 | Event | Payload | Description |
 |---|---|---|

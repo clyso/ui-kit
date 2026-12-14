@@ -4,12 +4,14 @@
 
 Initials, or a picture, in a circle or a rounded square.
 
+Native attributes (`AnchorHTMLAttributes`, `ButtonHTMLAttributes`) go to its root: an `<a>` with `href`, a `<button>` with `clickable`, else a `<span>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `name` | `string` | `undefined` | no | Whose avatar: a name ("Camila Ortega", "flux-cd"). The letters come from it, and it is the avatar's accessible name unless `decorative`. |
 | `initials` | `string` | `undefined` | no | The letters, in place of those taken from `name` ("FX"). Two at most read well. |
 | `src` | `string` | `undefined` | no | A picture. While it loads, and if it fails, the letters show in its place. |
-| `size` | `"md" \| "xs" \| "sm" \| "lg"` | `"md"` | no | `xs` 16 inside a chip, `sm` 24 in a dense row, `md` 32, `lg` 40 on a profile. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | `xs` 16 inside a chip, `sm` 24 in a dense row, `md` 32, `lg` 40 on a profile. |
 | `shape` | `"circle" \| "square"` | `"circle"` | no | `circle`, or `square` with rounded corners. Two shapes can tell two kinds apart: people and bots, people and teams. |
 | `clickable` | `boolean` | `false` | no | Opens something, the account menu in a header: the avatar becomes a button. Put it in a `CDropdown` as the trigger, or listen to `click`. Its accessible name is `name`. |
 | `href` | `string` | `undefined` | no | Where it leads, a profile page: the avatar becomes a link. |

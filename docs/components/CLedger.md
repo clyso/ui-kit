@@ -4,6 +4,8 @@
 
 The trust ledger: who did what, when, and why, newest first.
 
+Native attributes (`HTMLAttributes`) go to its root `<section>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `data` | `LedgerRecord[]` | — | yes | The records, in any order: shown newest first. |
@@ -14,6 +16,7 @@ The trust ledger: who did what, when, and why, newest first.
 | `level` | `2 \| 3 \| 4 \| 5` | `3` | no | The level of each entry's heading, as the page's outline needs it. |
 | `labels` | `Partial<LedgerLabels>` | `{}` | no | The words, for translation. |
 | `idPrefix` | `string` | `undefined` | no | Gives each entry an id, this and the record's: `ledger-` makes `ledger-l-1`, the anchor a `CPersona`'s `href` can point to. |
+| `loading` | `boolean` | `false` | no | Waiting for records. With none yet: skeleton entries in the list's place, the title and the filter in place. With entries on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the ledger keeps its height; the title and the filter stay live. |
 | `filter` | `"all" \| "destructive" \| "config" \| "bots"` | `"all"` | no | The filter shown: `v-model:filter`. |
 | `selectedKey` | `string \| null` | `null` | no | The id of the entry whose detail is open: `v-model:selected-key`. |
 

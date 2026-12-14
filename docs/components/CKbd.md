@@ -4,6 +4,8 @@
 
 A keyboard shortcut, shown as keys: `keys="mod+k"` is ⌘ K on a Mac and Ctrl K on Windows and Linux.
 
+Native attributes (`HTMLAttributes`) go to its root `<kbd>`.
+
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `keys` | `string` | `undefined` | no | The shortcut: keys pressed together joined by `+`, steps one after the other by a space. `mod` is ⌘ on a Mac and Ctrl elsewhere: `mod+k`, `shift+enter`, `esc`, `g d`. Left out, the default slot is drawn as one key. |

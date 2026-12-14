@@ -2,7 +2,9 @@
 
 # CToast
 
-Confirms what the user just did, top right under the header.
+Confirms what the user just did, top right under the header or where the app puts the stack.
+
+Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
@@ -14,7 +16,7 @@ Confirms what the user just did, top right under the header.
 | `duration` | `number` | `undefined` | no | How long it stays, in ms; `0` stays until closed. Left out: 8 s, and an error, a toast with actions and a working one stay. |
 | `loading` | `boolean` | `false` | no | Work under way: a spinner in place of the icon, no timer. |
 | `percentage` | `number` | `undefined` | no | How far the work has got, 0 to 100: a bar along the foot, no timer. |
-| `icon` | `false \| IconName` | `undefined` | no | The icon before the title, by name. Left out, the colour's own (a bell for `primary`); `false` shows none. |
+| `icon` | `IconName \| false` | `undefined` | no | The icon before the title, by name. Left out, the colour's own (a bell for `primary`); `false` shows none. |
 | `closable` | `boolean` | `true` | no | Shows a × that closes the toast; off for one that closes itself when the work ends. |
 | `closeLabel` | `string` | `"Dismiss"` | no | Accessible name of the close button. |
 
