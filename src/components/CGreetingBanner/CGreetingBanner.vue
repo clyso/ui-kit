@@ -1,17 +1,23 @@
 <script setup lang="ts">
   import { computed, useSlots } from 'vue';
+  import type { HTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import CText from '../CText/CText.vue';
   import CTitle from '../CTitle/CTitle.vue';
-  import blueDark from '../../assets/banners/greeting-blue-dark.svg';
-  import blueLight from '../../assets/banners/greeting-blue-light.svg';
-  import greenDark from '../../assets/banners/greeting-green-dark.svg';
-  import greenLight from '../../assets/banners/greeting-green-light.svg';
-  import greyDark from '../../assets/banners/greeting-grey-dark.svg';
-  import greyLight from '../../assets/banners/greeting-grey-light.svg';
+  import blueDark from '../../assets/banners/greeting-ground-blue-dark.svg';
+  import blueLight from '../../assets/banners/greeting-ground-blue-light.svg';
+  import greenDark from '../../assets/banners/greeting-ground-green-dark.svg';
+  import greenLight from '../../assets/banners/greeting-ground-green-light.svg';
+  import greyDark from '../../assets/banners/greeting-ground-grey-dark.svg';
+  import greyLight from '../../assets/banners/greeting-ground-grey-light.svg';
+  import WaveArt from '../art/WaveArt.vue';
   import type { GreetingColor } from '../../types/greeting';
 
-  interface Props {
+  // Native attributes (`HTMLAttributes`) go to its root `<section>`.
+  interface Props extends /* @vue-ignore */ Omit<
+    HTMLAttributes,
+    'title' | 'color'
+  > {
     /** The greeting itself: "Good morning, Anna". */
     title: string;
 
@@ -32,8 +38,17 @@
 
     /** Taller, for a hero dashboard. */
     tall?: boolean;
+    /**
+     * The waves drift slowly, each at its own pace, as behind a
+     * `CCoverPage`. Still under reduced motion.
+     */
+    animated?: boolean;
 
-    /** The heading's level, as the page's outline needs it. */
+    /**
+     * The heading's level. `1`: the banner opens a dashboard in place of a
+     * `CPageHeader`, and its greeting is the page's one `h1`. `2` or `3`
+     * only where it stands under another heading.
+     */
     level?: 1 | 2 | 3;
   }
 
@@ -42,7 +57,8 @@
     description: undefined,
     color: 'green',
     tall: false,
-    level: 2,
+    animated: false,
+    level: 1,
   });
 
   defineSlots<{
@@ -52,13 +68,14 @@
     actions?: () => unknown;
   }>();
 
-  const ART: Record<GreetingColor, { light: string; dark: string }> = {
+  // The ground of the art; its waves are drawn over it by WaveArt.
+  const GROUND: Record<GreetingColor, { light: string; dark: string }> = {
     blue: { light: blueLight, dark: blueDark },
     green: { light: greenLight, dark: greenDark },
     grey: { light: greyLight, dark: greyDark },
   };
 
-  const art = computed(() => ART[props.color] ?? ART.green);
+  const ground = computed(() => GROUND[props.color] ?? GROUND.green);
   const heading = computed(() => `h${props.level}` as const);
 
   // A slot passed but empty does not count (a wrapper that always forwards
@@ -73,18 +90,24 @@
     class="c-greeting"
     :class="{ 'c-greeting--tall': tall }"
   >
-    <!-- The art for each theme; the theme's tokens show one of them. -->
+    <!-- The art for each theme, its ground and its waves; the theme's
+         tokens show one of each. -->
     <img
       class="c-greeting__art c-greeting__art--light"
-      :src="art.light"
+      :src="ground.light"
       alt=""
       aria-hidden="true"
     />
     <img
       class="c-greeting__art c-greeting__art--dark"
-      :src="art.dark"
+      :src="ground.dark"
       alt=""
       aria-hidden="true"
+    />
+    <WaveArt
+      class="c-greeting__art"
+      :color="color"
+      :animated="animated"
     />
     <span
       class="c-greeting__scrim"
@@ -125,13 +148,17 @@
 
 <style scoped>
   .c-greeting {
+    /* The waves show with the ground, in the same theme. */
+    --waves-art-light: var(--greeting-art-light);
+    --waves-art-dark: var(--greeting-art-dark);
+
     position: relative;
     box-sizing: border-box;
     display: grid;
     align-content: center;
     width: 100%;
     min-height: var(--greeting-min-h);
-    padding: 24px 0;
+    padding: var(--space-6) 0;
     overflow: hidden;
     color: var(--greeting-fg);
     background: var(--greeting-bg);
@@ -183,11 +210,11 @@
   .c-greeting__copy {
     position: relative;
     box-sizing: border-box;
-    padding-inline: clamp(20px, 4cqi, 48px);
+    padding-inline: var(--greeting-pad-x);
     display: grid;
-    gap: 6px;
+    gap: var(--greeting-gap);
     justify-items: start;
-    max-width: min(60%, 640px);
+    max-width: min(60%, var(--greeting-copy-max-w));
   }
 
   /* CText eyebrow, CTitle level 1 at a hero's size and CText lg, in the
@@ -199,7 +226,7 @@
   }
 
   .c-greeting__title {
-    --title-1-size: 32px;
+    --title-1-size: var(--greeting-title-size);
     --title-fg: currentColor;
 
     line-height: 1.15;
@@ -207,7 +234,7 @@
   }
 
   .c-greeting--tall .c-greeting__title {
-    --title-1-size: 36px;
+    --title-1-size: var(--greeting-title-size-tall);
   }
 
   .c-greeting__sub {
@@ -236,7 +263,7 @@
 
     .c-greeting__title,
     .c-greeting--tall .c-greeting__title {
-      --title-1-size: 26px;
+      --title-1-size: var(--greeting-title-size-narrow);
     }
   }
 </style>

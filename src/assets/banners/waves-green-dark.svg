@@ -1,6 +1,5 @@
 <svg width="1286" height="196" viewBox="0 0 1286 196" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g clip-path="url(#clip0_1407_958)">
-<path d="M1286 0H0V196H1286V0Z" fill="url(#paint0_linear_1407_958)"></path>
 <mask id="mask0_1407_958" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="1032" y="92" width="254" height="159">
 <path d="M1168.48 133.77C1210.87 66.3553 1286 102.471 1286 102.471V250.369H1032.24C1039.81 131.023 1126.09 201.185 1168.48 133.77Z" fill="white"></path>
 </mask>
@@ -27,10 +26,6 @@
 </g>
 </g>
 <defs>
-<linearGradient id="paint0_linear_1407_958" x1="9.88566" y1="185.696" x2="1287.42" y2="131.497" gradientUnits="userSpaceOnUse">
-<stop stop-color="#262A23"></stop>
-<stop offset="1" stop-color="#364B1F"></stop>
-</linearGradient>
 <linearGradient id="paint1_linear_1407_958" x1="1313.03" y1="273.614" x2="1198.66" y2="138.19" gradientUnits="userSpaceOnUse">
 <stop stop-color="#D7FF84"></stop>
 <stop offset="0.39" stop-color="#AADF62"></stop>

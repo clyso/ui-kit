@@ -38,20 +38,45 @@ CConfigProvider          theme and density for everything, modals included
       key: 'fleet',
       label: 'Fleet',
       children: [
-        { key: 'overview', label: 'Overview', icon: 'home', to: '/' },
-        { key: 'clusters', label: 'Clusters', icon: 'clusters', to: '/clusters', count: 12 },
+        {
+          key: 'overview',
+          label: 'Overview',
+          icon: 'home',
+          to: '/',
+          match: 'exact',
+        },
+        {
+          key: 'clusters',
+          label: 'Clusters',
+          icon: 'clusters',
+          to: '/clusters',
+          count: 12,
+        },
         { key: 'buckets', label: 'Buckets', icon: 'buckets', to: '/buckets' },
       ],
     },
     {
       key: 'account',
       pinned: true,
-      children: [{ key: 'settings', label: 'Settings', icon: 'settings', to: '/settings' }],
+      children: [
+        {
+          key: 'settings',
+          label: 'Settings',
+          icon: 'settings',
+          to: '/settings',
+        },
+      ],
     },
   ];
 
   const places: BottomBarItem[] = [
-    { key: 'overview', label: 'Overview', icon: 'home', to: '/' },
+    {
+      key: 'overview',
+      label: 'Overview',
+      icon: 'home',
+      to: '/',
+      match: 'exact',
+    },
     { key: 'clusters', label: 'Clusters', icon: 'clusters', to: '/clusters' },
   ];
 
@@ -69,7 +94,10 @@ CConfigProvider          theme and density for everything, modals included
       <template #header>
         <CHeader>
           <template #brand>
-            <CLogo product="Console" to="/" />
+            <CLogo
+              product="Console"
+              to="/"
+            />
           </template>
           <template #end>
             <CThemePicker />
@@ -90,11 +118,16 @@ CConfigProvider          theme and density for everything, modals included
       <RouterView />
 
       <template #footer>
-        <CFooter :items="[{ label: 'Imprint', href: 'https://clyso.com/imprint' }]" />
+        <CFooter
+          :items="[{ label: 'Imprint', href: 'https://clyso.com/imprint' }]"
+        />
       </template>
 
       <template #bottombar>
-        <CBottomBar :items="places" aria-label="Main places" />
+        <CBottomBar
+          :items="places"
+          aria-label="Main places"
+        />
       </template>
     </CLayout>
   </CConfigProvider>
@@ -111,15 +144,20 @@ CConfigProvider          theme and density for everything, modals included
   menu at the left, the page beside it, the footer at the bottom of the page.
   Under 768 px it switches to the phone layout on its own: the header sticks,
   the menu becomes a drawer opened from the header's ☰ button, and the
-  `#bottombar` floats over the bottom. Pages never handle this themselves.
+  `#bottombar` floats over the bottom. Pages never handle this themselves,
+  but for a bar of their own stuck to the bottom of the screen: see
+  [A sticky bar at the foot of a page](#a-sticky-bar-at-the-foot-of-a-page).
 - **`CHeader`** — `#brand` (a `CLogo`), `#start` after it (a scope or cluster
   switch), `#end` pushed right (actions, account, `CThemePicker`,
   `CDensityPicker`). On a phone, what does not fit goes in `#sheet`, opened by
   a ⋮ button; `#end` gets `mobile` to decide what stays.
 - **`CSidebar`** — the menu as data (`groups`), never as markup. A row with
   `to` is a link and is marked current by the route on its own; `count` shows
-  how many items a page holds; `pinned` groups sit at the foot. It folds to a
-  rail of icons (`v-model:collapsed`): every row needs an `icon`.
+  how many items a page holds; `pinned` groups sit at the foot. A group with
+  `collapsible` folds under its heading (`v-model:expandedKeys`, every group
+  open until the reader closes one), and opens itself when one of its rows
+  becomes the current page. It folds to a rail of icons
+  (`v-model:collapsed`): every row needs an `icon`.
 - **`CFooter`** — links and the meta row (copyright, version). `centered` for a
   page with no menu.
 - **`CBottomBar`** — phone only, two to five places. Everything else is in the
@@ -135,17 +173,106 @@ CConfigProvider          theme and density for everything, modals included
   toast.success('Bucket deleted');
   ```
 
+  A toast's `description` render function, and a `useDialog()` dialog's,
+  has the app's router, global components, plugins and `app.provide`:
+  called in a component, `useToast()` and `useDialog()` take its app. A
+  store that may show the first toast passes the app's context,
+  `useToast(app._context)`.
+
+  To put the stack elsewhere, set it once in `main.ts`:
+  `configureToasts({ placement: 'bottom-right' })`. It takes another
+  corner or the middle of the top or bottom edge (`top`, `bottom`); at the
+  bottom the stack stands above the phone's `CBottomBar`.
+
 - **Modals and drawers** render where they are written (`CModal`, `CDrawer`
   with `v-model:show`); they lift themselves above the page.
 - **Phone or not**: `useLayout()` inside the layout gives `isMobile` and the
   menu's `openSidebar` / `closeSidebar`; `useViewport()` gives `isMobile`
   anywhere.
 
+## A message about the whole system
+
+Maintenance tonight, an outage, a licence about to end: news that concerns
+every page is a `CAlert` with `banner`, a square strip across the whole
+window. It goes in the `#header` slot, before the `CHeader`: the layout
+measures it with the header, so the menu below keeps its place and the
+toasts stand under both, and it leaves with the header as the page
+scrolls. On a phone the header slot
+sticks, the banner with it: make it `closable`.
+
+```vue
+<template #header>
+  <CAlert
+    v-if="maintenance"
+    banner
+    color="warning"
+    title="Maintenance tonight from 22:00 to 23:00 CET"
+    closable
+  >
+    Writes to Production pause for about 15 minutes.
+  </CAlert>
+  <CHeader>…</CHeader>
+</template>
+```
+
 ## Pages without the menu
 
-Sign-in and first-run pages use the same `CLayout` with no `#sidebar`, a
-`CHeader minimal` (taller, brand only) and a `CFooter centered`. Switch on the
-route, not on two separate apps.
+A page of its own, with no menu (a product's start page, a first-run
+welcome), is a `CCoverPage`, rendered in place of the app's `CLayout` on its
+route: the minimal header, the page's content in its default slot, the
+footer, over moving waves that catch a light following the pointer. The
+sign-in page is `CSignInPage`, a cover page with a card holding the form in
+its middle. Switch on the route, not on two separate apps.
+
+## A sticky bar at the foot of a page
+
+On a phone the `CBottomBar` floats over the bottom of the screen, and
+`CLayout` keeps `--layout-bottombar-room` free under the page (plus the
+phone's safe area), so the page's end is not hidden behind it. A bar the
+page sticks to the bottom itself, Save and Discard under a long form, would
+sit behind the bottom bar: on a phone, lift it by the same room.
+`useViewport().isMobile` says when; an app with no `#bottombar` keeps
+`bottom: 0`.
+
+```vue
+<script setup lang="ts">
+  import { CButton, CSpace, useViewport } from '@clyso/ui-kit';
+
+  const { isMobile } = useViewport();
+</script>
+
+<template>
+  <CSpace
+    class="save-bar"
+    :class="{ 'save-bar--phone': isMobile }"
+    gap="3"
+    justify="end"
+  >
+    <CButton type="reset">Discard</CButton>
+    <CButton
+      type="submit"
+      variant="solid"
+      >Save</CButton
+    >
+  </CSpace>
+</template>
+
+<style scoped>
+  .save-bar {
+    position: sticky;
+    bottom: 0;
+    padding: var(--space-3) 0;
+    background: var(--bg);
+    border-top: var(--bw-hair) solid var(--border);
+  }
+
+  .save-bar--phone {
+    bottom: calc(
+      var(--layout-bottombar-room) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+</style>
+```
 
 ## Rules
 
