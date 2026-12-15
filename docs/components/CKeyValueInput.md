@@ -2,42 +2,42 @@
 
 # CKeyValueInput
 
-Pairs of a key and a value the user types: bucket labels, tags, an object’s S3 metadata.
+A key–value input lets the user type a list of pairs, each made of a key and a value, such as bucket labels, tags or the S3 metadata of an object.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `keyPlaceholder` | `string` | `undefined` | no | An example key in an empty key input: `env`. |
-| `valuePlaceholder` | `string` | `undefined` | no | An example value in an empty value input: `production`. |
-| `keyPrefix` | `string` | `undefined` | no | Shown at the start of every key input and not part of the key: the `x-amz-meta-` an S3 metadata key is sent with. |
-| `keyPattern` | `RegExp` | `undefined` | no | A key must match it whole, or its row says so (`labels.pattern`): `/^[a-z0-9-]+$/` for S3 metadata. |
-| `validateKey` | `((key: string, pairs: KeyValuePair[]) => string \| true \| undefined)` | `undefined` | no | Checks a key, before `keyPattern`: a message marks the row, nothing (or `true`) lets it be. For a reserved prefix, a length. |
-| `validateValue` | `((value: string, pair: KeyValuePair) => string \| true \| undefined)` | `undefined` | no | Checks a value: a message marks the row, nothing (or `true`) lets it be. |
-| `allowDuplicates` | `boolean` | `false` | no | A key may stand in several rows; otherwise a repeat is marked. |
-| `max` | `number` | `undefined` | no | The most rows: at that many, the add button gives way to a note. |
-| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a dense panel, `lg` (44) for a prominent form, `touch` (44) where a finger is the input. |
-| `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable; no add or remove. |
-| `disabled` | `boolean` | `false` | no | Dimmed and not focusable; the rows stay readable. |
-| `invalid` | `boolean` | `false` | no | Red frames on every input, for a key–value input outside a `CField`. Inside one, the field's `error` does this. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of the group with no visible label. Inside a `CField`, its label names the group. |
-| `labels` | `Partial<KeyValueLabels>` | `{}` | no | The built-in words, for translation: headings, buttons, messages. |
-| `modelValue` | `KeyValuePair[]` | `[]` | no | The rows, in order: `{ key, value }` each. A blank row (no key, no value) is never marked; drop it when you save. The rows' checks are the component's own: in a `CForm`, give its `CField` a rule whose `validator` calls the exposed `validate()` (through a template ref) and returns a message when it finds issues, so a submit shows every row's message and is refused while one is wrong. |
+| `keyPlaceholder` | `string` | `undefined` | no | Grey text shown in an empty key input, such as an example key (`env`). |
+| `valuePlaceholder` | `string` | `undefined` | no | Grey text shown in an empty value input, such as an example value (`production`). |
+| `keyPrefix` | `string` | `undefined` | no | Text shown at the start of every key input. It is not part of the key. Use it, for example, for the `x-amz-meta-` that is sent with every S3 metadata key. |
+| `keyPattern` | `RegExp` | `undefined` | no | A regular expression that every key must match as a whole, such as `/^[a-z0-9-]+$/` for S3 metadata. A row whose key does not match shows the message from `labels.pattern`. |
+| `validateKey` | `((key: string, pairs: KeyValuePair[]) => string \| true \| undefined)` | `undefined` | no | A function that checks a key before `keyPattern` does, for example for a reserved prefix or a length. Return a message to mark the row as wrong; return nothing (or `true`) to accept the key. |
+| `validateValue` | `((value: string, pair: KeyValuePair) => string \| true \| undefined)` | `undefined` | no | A function that checks a value. Return a message to mark the row as wrong; return nothing (or `true`) to accept the value. |
+| `allowDuplicates` | `boolean` | `false` | no | Allows the same key in several rows. Without it, a repeated key is marked as an error. |
+| `max` | `number` | `undefined` | no | The largest number of rows. Once there are that many, the add button is replaced by a note. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | The height of the inputs. `md` follows the density. Use `sm` (30 px) in a dense panel, `lg` (44 px) in a prominent form, and `touch` (44 px) where the user taps with a finger. |
+| `readonly` | `boolean` | `false` | no | The rows are shown and can be focused and copied, but not edited, and no row can be added or removed. |
+| `disabled` | `boolean` | `false` | no | Turns the input off: it looks dimmed and cannot take focus. The rows stay readable. |
+| `invalid` | `boolean` | `false` | no | Marks the whole input as wrong: every key and value input gets a red frame. Use it for a key–value input outside a `CField`; inside a field, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for the group of rows when it has no visible label. Inside a `CField`, the field's label names the group. |
+| `labels` | `Partial<KeyValueLabels>` | `{}` | no | Your own texts for the built-in words: headings, buttons and messages. Each entry you give replaces the text from the current language. |
+| `modelValue` | `KeyValuePair[]` | `[]` | no | The rows in order, each one a `{ key, value }` object. A blank row (no key and no value) is never marked as wrong; drop such rows when you save. The component checks the rows itself. In a `CForm`, give its `CField` a rule whose `validator` calls the exposed `validate()` (through a template ref) and returns a message when there are issues. Then a submit shows every row's message, and the form is not sent while a row is wrong. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:modelValue` | `[value: KeyValuePair[]]` | `v-model`: the new value. |
-| `add` | `[index: number]` | A row was added, by the button or Enter, at this index. |
-| `remove` | `[pair: KeyValuePair, index: number]` | A row was taken out, by its button or Backspace. |
+| `add` | `[index: number]` | Emitted when a row is added with the button or with Enter; `index` is the new row's place. |
+| `remove` | `[pair: KeyValuePair, index: number]` | Emitted when a row is removed with its button or with Backspace. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | — | In place of the dash a read-only field shows while it has no rows. |
+| `empty` | — | Your own content in place of the dash that a read-only input shows while it has no rows. |
 
 | Exposed | Type | Description |
 |---|---|---|
-| `focus` | `() => void` | Puts the caret in the first key, or on the add button with no rows. |
-| `validate` | `() => KeyValueIssue[]` | Shows every row's message and returns the issues: an empty array means the rows are right. Call it on submit, or from a `CField` rule's `validator` inside a `CForm`. |
+| `focus` | `() => void` | Moves the focus into the first key, or to the add button when there are no rows. |
+| `validate` | `() => KeyValueIssue[]` | Shows the message of every wrong row and returns the list of issues; an empty array means that all the rows are right. Call it on submit, or from the `validator` of a `CField` rule inside a `CForm`. |
 
 Types: [`KeyValuePair`](#keyvaluepair), [`KeyValueLabels`](#keyvaluelabels), [`KeyValueIssue`](#keyvalueissue)
 
@@ -46,37 +46,37 @@ Types: [`KeyValuePair`](#keyvaluepair), [`KeyValueLabels`](#keyvaluelabels), [`K
 
 ### `KeyValueIssue`
 
-Why a row is not right yet, as `validate()` returns it.
+A problem in one row, as `validate()` returns it.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `index` | `number` | yes | The row's place in `v-model`, from 0. |
-| `field` | `'key' \| 'value'` | yes | The input the message is about. |
+| `index` | `number` | yes | The row's place in `v-model`, counted from 0. |
+| `field` | `'key' \| 'value'` | yes | Which input of the row the message is about. |
 | `message` | `string` | yes | The message shown under the row. |
 
 ### `KeyValueLabels`
 
-The words a key–value input shows or reads out, for translation.
+The words that a key–value input shows or reads out, set through its `labels`. Each one replaces the text from the current language.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `string` | yes | The heading over the keys, and the start of each key's accessible name. |
-| `value` | `string` | yes | The heading over the values, and the start of each value's accessible name. |
-| `add` | `string` | yes | The button that adds a row. |
-| `noValue` | `string` | yes | What a screen reader says for the dash an empty read-only field shows. |
-| `keyName` | `(index: number) => string` | yes | Accessible name of a row's key input: "Key 2". |
-| `valueName` | `(index: number) => string` | yes | Accessible name of a row's value input: "Value 2". |
-| `remove` | `(key: string, index: number) => string` | yes | Accessible name of a row's remove button, by its key (or its number). |
-| `required` | `string` | yes | The message under a row with a value and no key. |
-| `duplicate` | `(key: string) => string` | yes | The message under each row whose key another row has too. |
+| `key` | `string` | yes | The heading above the keys, and the start of the name that screen readers announce for each key. |
+| `value` | `string` | yes | The heading above the values, and the start of the name that screen readers announce for each value. |
+| `add` | `string` | yes | The text of the button that adds a row. |
+| `noValue` | `string` | yes | What screen readers say for the dash that an empty read-only input shows. |
+| `keyName` | `(index: number) => string` | yes | The name that screen readers announce for a row's key input: "Key 2". |
+| `valueName` | `(index: number) => string` | yes | The name that screen readers announce for a row's value input: "Value 2". |
+| `remove` | `(key: string, index: number) => string` | yes | The name that screen readers announce for a row's remove button, built from the row's key (or its number). |
+| `required` | `string` | yes | The message under a row that has a value but no key. |
+| `duplicate` | `(key: string) => string` | yes | The message under each row whose key another row also has. |
 | `pattern` | `(key: string) => string` | yes | The message under a row whose key does not match `keyPattern`. |
-| `limit` | `(count: number, max: number) => string` | yes | In the add button's place at `max`: "10 of 10", or "12 of 10" when the rows came in over it. |
+| `limit` | `(count: number, max: number) => string` | yes | The note that replaces the add button at `max`: "10 of 10", or "12 of 10" when `v-model` already held more rows than `max`. |
 
 ### `KeyValuePair`
 
-One row of a `CKeyValueInput`: a label, a tag, an S3 object's metadata entry. The rows are an array, not an object, so their order holds and a key typed twice stays visible until it is fixed.
+One row of a `CKeyValueInput`, such as a label, a tag or an S3 metadata entry of an object. The rows are an array, not an object, so their order is kept, and a key typed twice stays visible until it is fixed.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `string` | yes | The name: `env`, `owner`, `content-language`. |
-| `value` | `string` | yes | What it is set to; may be empty. |
+| `key` | `string` | yes | The name, such as `env`, `owner` or `content-language`. |
+| `value` | `string` | yes | The value of the key. It may be empty. |

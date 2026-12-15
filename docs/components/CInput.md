@@ -2,12 +2,12 @@
 
 # CInput
 
-One line of text: the value, the placeholder, an `icon` or short text at either end, a clear or reveal button.
+An input is a box where the user types one line of text, such as a name, an address or a search query.
 
-An attribute the input has no prop for goes to the native `<input>`:
-`autocomplete`, `name`, `maxlength`, `inputmode`, `autofocus`, `id`, and a
-listener such as `@keydown` or `@blur`. A `class` and a `style` go to the box
-around it, which is what a layout places and sizes.
+Any attribute that the input has no prop for goes to the native `<input>`:
+`autocomplete`, `name`, `maxlength`, `inputmode`, `autofocus`, `id`, and
+listeners such as `@keydown` or `@blur`. A `class` and a `style` go to the box
+around the input, because that box is what a layout places and sizes.
 
 ```vue
 <CInput
@@ -23,36 +23,36 @@ Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `styl
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `"text" \| "password" \| "search" \| "email" \| "url" \| "tel"` | `"text"` | no | `password` hides the value and adds a show/hide button. `search` draws the magnifier, and tells a screen reader it is a search field and a phone to put "Search" on its Enter key; add `clearable` for a search that filters as you type. `email`, `url` and `tel` give a phone the keyboard for them and the browser its own autofill. Numbers have their own input. |
-| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar or a field in a table row, `lg` (44) for a prominent single field, `touch` (44 or more) where a finger is the input. |
-| `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
-| `icon` | `IconName` | `undefined` | no | An icon at the start. A search field has the magnifier already. |
-| `clearable` | `boolean` | `false` | no | A button that empties the field, shown while it has a value. Its place is kept while the field is empty, so the field keeps its width. |
-| `loading` | `boolean` | `false` | no | Work on the value is running (a check on blur): a spinner at the end, in place of the clear button. It never blocks typing. |
-| `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable: a key, an id. |
-| `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
-| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. Inside one, the field's `error` does this. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a control with no visible label: a filter in a toolbar. Inside a `CField`, its label names the control. |
-| `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
-| `revealLabel` | `string` | `"Show password"` | no | Accessible name of the password's show button. |
-| `hideLabel` | `string` | `"Hide password"` | no | Accessible name of the password's hide button. |
-| `modelValue` | `string` | `""` | no | The text in the field. |
+| `type` | `"text" \| "password" \| "search" \| "email" \| "url" \| "tel"` | `"text"` | no | The kind of text the input takes. `password` hides the value and adds a button that shows and hides it. `search` draws a magnifier icon, tells screen readers that this is a search field, and makes a phone show "Search" on its Enter key; add `clearable` to a search that filters as the user types. `email`, `url` and `tel` make a phone show the matching keyboard and let the browser offer its autofill. For numbers, use `CInputNumber`. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | The height of the input. `md` follows the density. Use `sm` (30 px) for a filter in a toolbar or a field in a table row, `lg` (44 px) for a single prominent field, and `touch` (44 px or more) where the user taps with a finger. |
+| `placeholder` | `string` | `undefined` | no | Grey text shown while the field is empty. Use it for an example value, not for an instruction, and never instead of a label. |
+| `icon` | `IconName` | `undefined` | no | An icon at the start of the box. A search field already shows a magnifier. |
+| `clearable` | `boolean` | `false` | no | Adds a button that empties the field. It is shown while the field has a value. Its space is kept while the field is empty, so the text does not jump. |
+| `loading` | `boolean` | `false` | no | Shows that the value is being checked, for example after the user leaves the field. A spinner appears at the end in place of the clear button. The user can keep typing. |
+| `readonly` | `boolean` | `false` | no | The value is shown and can be focused and copied, but not edited. Use it for a key or an id. |
+| `disabled` | `boolean` | `false` | no | Turns the input off: it looks dimmed, cannot take focus, and its value is not sent with the form. |
+| `invalid` | `boolean` | `false` | no | Marks the value as wrong: the box gets a red frame, and screen readers hear that the value is invalid (`aria-invalid`). Use it for an input outside a `CField`; inside a field, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for an input with no visible label, such as a filter in a toolbar. Inside a `CField`, the field's label names the input. |
+| `clearLabel` | `string` | `undefined` | no | The name that screen readers announce for the clear button. When it is left out, the text comes from the current language ("Clear" in English). |
+| `revealLabel` | `string` | `undefined` | no | The name that screen readers announce for the button that shows the password. When it is left out, the text comes from the current language ("Show password" in English). |
+| `hideLabel` | `string` | `undefined` | no | The name that screen readers announce for the button that hides the password. When it is left out, the text comes from the current language ("Hide password" in English). |
+| `modelValue` | `string` | `""` | no | The text in the input. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:modelValue` | `[value: string]` | `v-model`: the new value. |
-| `clear` | `[]` | The clear button emptied the field. |
+| `clear` | `[]` | Emitted when the user empties the field with the clear button. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | Buttons of your own at the very end, after clear: a copy button, a stepper. They touch the clear button, as the built-in ones do. |
-| `prefix` | — | At the start, inside the box: a short text such as `https://`. |
-| `suffix` | — | At the end, inside the box, right after the value: a unit (`GB`) or a kbd hint (`⌘K`). Inert text; it comes before the clear button. |
+| `actions` | — | Your own buttons at the very end, after the clear button, such as a copy button or a stepper. Like the built-in buttons, they sit right next to the clear button with no gap. |
+| `prefix` | — | Short text at the start, inside the box, such as `https://`. |
+| `suffix` | — | Short text at the end, inside the box, right after the value, such as a unit (`GB`) or a keyboard shortcut hint (`⌘K`). It cannot be clicked and stands before the clear button. |
 
 | Exposed | Type | Description |
 |---|---|---|
-| `focus` | `() => void` | Puts the caret in the field. |
-| `select` | `() => void` | Selects the whole value, to replace it by typing. |
+| `focus` | `() => void` | Moves the focus into the input, with the text cursor in it. |
+| `select` | `() => void` | Selects the whole value, so that typing replaces it. |
 
 Types: [`IconName`](#iconname)
 

@@ -2,16 +2,16 @@
 
 # CDensityPicker
 
-The density button for a header: it opens a menu of `compact`, `cozy` and `comfortable`, and its icon shows the one in use.
+The density picker is a button for the page header that lets the user choose how tightly the interface is packed: `compact`, `cozy` or `comfortable`.
 
 Native attributes (`ButtonHTMLAttributes`) go to its `<button>` (a `CButton`).
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `labels` | `Partial<Record<"compact" \| "cozy" \| "comfortable", string>>` | `{}` | no | The names of the densities, as the menu shows them. |
-| `ariaLabel` | `string` | `"Density"` | no | What the button is for, read out before the density that is on. |
-| `size` | `"sm" \| "md"` | `"md"` | no | The button's size: `md` in a header. |
-| `modelValue` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | The density, for an app that keeps it (`v-model`). Left unbound, the picker shows the density in effect where it stands and sets the page's (stored as the user's choice). Inside a `CConfigProvider` that fixes its own `density`, bind this to that provider's. |
+| `labels` | `Partial<Record<"compact" \| "cozy" \| "comfortable", string>>` | `{}` | no | Your own names for the densities in the menu, for example `{ cozy: 'Normal' }`. The names you leave out come from the locale. |
+| `ariaLabel` | `string` | `undefined` | no | The button's name for screen readers, read out before the current density. When left out, the locale's text ("Density" in English). |
+| `size` | `"sm" \| "md"` | `"md"` | no | The size of the button. Use `md` in a header. |
+| `modelValue` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | The current density (`v-model`), for an app that keeps the density itself. When unbound, the picker shows the density in effect where it stands, and a choice changes the density of the page and is stored as the user's choice. Inside a `CConfigProvider` that sets its own `density`, bind this to that provider's `density`. |
 
 | Event | Payload | Description |
 |---|---|---|

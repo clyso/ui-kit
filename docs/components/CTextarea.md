@@ -2,21 +2,21 @@
 
 # CTextarea
 
-Text of several lines.
+A textarea is a box where the user types text of several lines, such as a description, a comment or pasted configuration.
 
 Native attributes (`TextareaHTMLAttributes`) go to its `<textarea>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `rows` | `number` | `3` | no | How many lines it shows empty. |
-| `maxRows` | `number` | `undefined` | no | Grow with the text up to this many lines, then scroll. Left out, the height is fixed at `rows` and the user can drag it taller. |
-| `mono` | `boolean` | `false` | no | The code face, for pasted config, YAML, CSV or commands; no spell check. |
-| `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
-| `readonly` | `boolean` | `false` | no | Shown, focusable and copyable, but not editable. |
-| `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
-| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a control outside a `CField`. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a control with no visible label. |
-| `modelValue` | `string` | `""` | no | The text in the field. |
+| `rows` | `number` | `3` | no | How many lines of text the empty box is tall. |
+| `maxRows` | `number` | `undefined` | no | Makes the box grow with its text up to this many lines; after that, it scrolls. When it is left out, the box is `rows` lines tall and the user can drag it taller. |
+| `mono` | `boolean` | `false` | no | Uses the code font and turns off the spell check. Use it for pasted configuration, YAML, CSV or commands. |
+| `placeholder` | `string` | `undefined` | no | Grey text shown while the box is empty. Use it for an example value, not for an instruction, and never instead of a label. |
+| `readonly` | `boolean` | `false` | no | The text is shown and can be focused, scrolled and copied, but not edited. |
+| `disabled` | `boolean` | `false` | no | Turns the textarea off: it looks dimmed, cannot take focus, and its value is not sent with the form. |
+| `invalid` | `boolean` | `false` | no | Marks the text as wrong: the box gets a red frame, and screen readers hear that the value is invalid (`aria-invalid`). Use it for a textarea outside a `CField`; inside a field, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a textarea with no visible label. Inside a `CField`, the field's label names it. |
+| `modelValue` | `string` | `""` | no | The text in the textarea. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -24,6 +24,6 @@ Native attributes (`TextareaHTMLAttributes`) go to its `<textarea>`.
 
 | Exposed | Type | Description |
 |---|---|---|
-| `focus` | `() => void` | Puts the caret in the field. |
-| `select` | `() => void` | Selects the whole value. |
+| `focus` | `() => void` | Moves the focus into the textarea, with the text cursor in it. |
+| `select` | `() => void` | Selects the whole text. |
 

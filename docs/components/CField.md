@@ -2,28 +2,28 @@
 
 # CField
 
-The `label`, the `hint` and the `error` of one control: put the control in the default slot.
+A field wraps one form control, such as an input or a select, and adds a label above it and a hint or an error message below it.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `label` | `string` | `undefined` | no | What the control is for, above it. Its `<label>` names the control. |
-| `hint` | `string` | `undefined` | no | A short line under the control: the format, an example, a limit. The error takes its place while there is one. |
-| `error` | `string \| boolean` | `undefined` | no | What is wrong and how to fix it: "Port must be 1–65535, got 70000". While it is set, the label and the message turn red, the control gets a red frame and `aria-invalid`, and a screen reader is told. Set it on submit, or on blur for a format check; never on every keystroke. `true` marks the field wrong with the message from the `error` slot, for one that holds a link or a button. |
-| `required` | `boolean` | `undefined` | no | Marks the field as required: an asterisk after the label (hidden from screen readers, which hear the control's own `required` instead). |
-| `id` | `string` | `undefined` | no | Id of the control; one is made up when left out. |
-| `name` | `string` | `undefined` | no | Inside a `CForm`: where the value sits in the form's `model` (`bucket`, or a path, `quota.size`). The form's rules for it apply, its message shows here (an `error` set on the field wins), and a change or a blur checks it. Outside a form it does nothing. |
-| `rules` | `FormRule<unknown, Record<string, unknown>> \| FormRule<unknown, Record<string, unknown>>[]` | `undefined` | no | Inside a `CForm`: rules of this field alone, checked after the form's for its `name`. |
+| `label` | `string` | `undefined` | no | The text above the control that says what it is for. It is a `<label>` element, so it also names the control for screen readers. |
+| `hint` | `string` | `undefined` | no | A short line under the control, such as the expected format, an example or a limit. While there is an error, the error replaces it. |
+| `error` | `string \| boolean` | `undefined` | no | The error message: what is wrong and how to fix it, such as "Port must be 1–65535, got 70000". While it is set, the label and the message turn red, the control gets a red frame and `aria-invalid`, and screen readers announce the message. Set it on submit, or when the focus leaves the field for a format check; never on every keystroke. Set it to `true` to mark the field as wrong and show the message from the `error` slot, for a message that holds a link or a button. |
+| `required` | `boolean` | `undefined` | no | Marks the field as required with an asterisk after the label. Screen readers skip the asterisk and announce that the control itself is required. |
+| `id` | `string` | `undefined` | no | The `id` of the control. When it is left out, the field makes up a unique one. |
+| `name` | `string` | `undefined` | no | Inside a `CForm`, the place of the value in the form's `model`: a key (`bucket`) or a path (`quota.size`). The form's rules for this name apply, their message shows in this field (an `error` set on the field wins), and the value is checked when it changes or when the focus leaves the field. Outside a form, it does nothing. |
+| `rules` | `FormRule<unknown, Record<string, unknown>> \| FormRule<unknown, Record<string, unknown>>[]` | `undefined` | no | Inside a `CForm`, rules for this field only. They are checked after the form's rules for the same `name`. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The control: a `CInput`, a `CTextarea`, a `CSelect`. |
-| `error` | — | In place of the `error` text, for a message with a link or a button. |
-| `hint` | — | In place of the `hint` text. |
-| `label` | — | In place of the `label` text, for rich content. |
-| `label-after` | — | Right after the label's text, outside the label, so it is not part of the field's name: a `CHelpTip` that explains the field. |
-| `label-end` | — | At the end of the label's line, outside the label: an action about the field, such as "Generate" or "Forgot password?". |
+| `default` | — | The control, such as a `CInput`, a `CTextarea` or a `CSelect`. |
+| `error` | — | Your own content in place of the `error` text, for a message with a link or a button. |
+| `hint` | — | Your own content in place of the `hint` text. |
+| `label` | — | Your own content in place of the `label` text, for text with markup. |
+| `label-after` | — | Content right after the label's text, such as a `CHelpTip` that explains the field. It stays outside the label, so it is not part of the field's name. |
+| `label-end` | — | Content at the end of the label's line, outside the label: an action for the field, such as "Generate" or "Forgot password?". |
 
 Types: [`FormRule`](#formrule), [`FormValidator`](#formvalidator), [`FormValidatorResult`](#formvalidatorresult)
 
@@ -32,25 +32,25 @@ Types: [`FormRule`](#formrule), [`FormValidator`](#formvalidator), [`FormValidat
 
 ### `FormRule`
 
-One rule of a field. The checks of a rule run in this order: `required`, `min`/`max`, `pattern`, `validator`; the first that fails gives the message. `min`, `max` and `pattern` pass an empty value: only `required` asks for one.
+One rule of a field. The checks of a rule run in this order: `required`, `min`/`max`, `pattern`, `validator`; the first check that fails gives the message. `min`, `max` and `pattern` let an empty value pass; only `required` demands a value.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `required` | `boolean` | no | A value is needed. Empty is `undefined`, `null`, an empty array, and text with nothing but spaces in it. |
-| `min` | `number` | no | The least it may be: characters of a text, items of an array, the value of a number. |
-| `max` | `number` | no | The most it may be: characters of a text, items of an array, the value of a number. |
-| `pattern` | `RegExp` | no | The text must match it: `/^[a-z0-9-]+$/`. |
-| `validator` | `FormValidator<Value, Model>` | no | A check of the app's own, sync or async: returns the message, or nothing when the value passes. An async one that a newer check overtakes is ignored. A check that throws (the server is down) fails with the rule's `message`; the error goes to the console, not to the user. |
-| `message` | `string` | no | The message when this rule fails, over the form's `labels`: "Lowercase letters, digits and hyphens only." |
+| `required` | `boolean` | no | The field needs a value. `undefined`, `null`, an empty array, and text made only of spaces count as empty. |
+| `min` | `number` | no | The smallest allowed size: the number of characters of a text, the number of items in an array, or the value of a number. |
+| `max` | `number` | no | The largest allowed size: the number of characters of a text, the number of items in an array, or the value of a number. |
+| `pattern` | `RegExp` | no | A regular expression that the text must match, such as `/^[a-z0-9-]+$/`. |
+| `validator` | `FormValidator<Value, Model>` | no | Your own check, sync or async. It returns the message, or nothing when the value passes. The result of an async check is ignored if a newer check has started meanwhile. A check that throws (for example, because the server is down) fails with the rule's `message`; the error goes to the console, not to the user. |
+| `message` | `string` | no | The message shown when this rule fails, such as "Lowercase letters, digits and hyphens only." It replaces the message from the form's `labels`. |
 
 ### `FormValidator`
 
-A custom check on one value: "Name taken". Gets the value and the whole model, for a check that compares two fields. Typed by the form's model when the rules are `FormRules<Model>`.
+A custom check of one value, such as "Name taken". It gets the value and the whole model, so it can compare two fields. When the rules have the type `FormRules<Model>`, its arguments get the types of the form's model.
 
 `(value: Value, model: Model) => FormValidatorResult \| Promise<FormValidatorResult>`
 
 ### `FormValidatorResult`
 
-What a custom check returns: a message says what is wrong, anything else (`undefined`, `''`, `true`) passes. `false` fails with the rule's `message`. A Promise of any of these for a check that asks a server.
+What a custom check returns. A message says what is wrong; `undefined`, `''` or `true` means the value passes. `false` fails with the rule's `message`. A check that asks a server returns a Promise of any of these.
 
 `string \| boolean \| undefined \| null \| void`

@@ -2,12 +2,13 @@
 
 # CForm
 
-Checks, sends and resets a set of fields.
+A form groups a set of fields, checks their values against rules, and sends or resets them together.
 
-The form checks values; it does not bind them. Each control keeps its own
+The form checks values, but it does not bind them. Each control keeps its own
 `v-model`, and the `CField` around it carries the `name` of that value in the
-model, which is the key of its rules. Give the rules the model's type: a
-misspelt name is then an error, and each `validator` gets its field's type.
+model; the same name is the key of its rules. Give the rules the model's type:
+a misspelt name is then an error, and each `validator` gets the type of its
+field.
 
 ```vue
 <script setup lang="ts">
@@ -86,19 +87,19 @@ misspelt name is then an error, and each `validator` gets its field's type.
 </template>
 ```
 
-- A rule whose name has no `CField` on screen checks nothing: a control
+- A rule whose name has no `CField` on screen checks nothing, so a control
   outside a `CField` is not checked.
-- `submit` comes only when every check passes; a `validator` that throws
-  fails with its rule's `message` and logs the error.
-- An error from the server after the save goes on the field: `CField`'s
-  `error`.
+- The `submit` event comes only when every check passes. A `validator` that
+  throws fails with its rule's `message` and logs the error.
+- To show an error that the server returns after the save, set the `error`
+  of the matching `CField`.
 
 **A form in a modal or a drawer.** The buttons of a `CModal` or a
-`CDrawer` go in its `#footer`, which is outside the form in its body. Tie
-them to the form the HTML way: give the form an `id`, and the footer's
-Submit `type="submit"` and `form` with that id. A click on it and Enter in
-a field then check the form and send `submit`, as a button inside it would;
-the form's `#actions` stays empty.
+`CDrawer` go in its `#footer`, which lies outside the form in its body. Tie
+them to the form in the usual HTML way: give the form an `id`, and give the
+footer's Submit button `type="submit"` and `form` with that id. Then a click
+on that button, or Enter in a field, checks the form and emits `submit`,
+just as a button inside the form would. Leave the form's `#actions` empty.
 
 ```vue
 <script setup lang="ts">
@@ -157,42 +158,42 @@ the form's `#actions` stays empty.
 </template>
 ```
 
-- A button outside the form does not take its `disabled` or `readonly`:
-  give Submit `loading` while it saves, Cancel `disabled`, and the modal or
-  drawer `persistent`.
-- A modal asks for one value, such as a new name. A few fields to create
-  something go in a `CDrawer`, beside the list, its actions one under the
-  other; a longer form is a page.
+- A button outside the form does not follow the form's `disabled` or
+  `readonly`. While the form saves, give Submit `loading`, give Cancel
+  `disabled`, and make the modal or drawer `persistent`.
+- Use a modal to ask for one value, such as a new name. Put a few fields
+  that create something in a `CDrawer` beside the list, with its actions one
+  under the other. Give a longer form a page of its own.
 
 Native attributes (`FormHTMLAttributes`) go to its `<form>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `model` | `object` | — | yes | The values the fields edit, as one `reactive` object. The form does not bind them: each control keeps its own `v-model="model.bucket"`, and the `CField` around it with `name="bucket"` tells the form which value to check there. `reset()` puts back what the model held when the form was set up; after loading a record, `reset(record)`. |
-| `rules` | `NoInfer<FormRules>` | `{}` | no | The checks, by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as `FormRules<typeof model>`, a misspelt name is an error. A field's own `rules` run after these. Only the fields on screen are checked: a rule with no `CField` of its name checks nothing. |
-| `validateOn` | `FormValidateOn` | `"submit"` | no | When a field is first checked: `submit` (nothing turns red before the first submit), `blur` (from the first time the field is left) or `change` (from the first change). After a submit, each change and blur checks the field again. |
-| `disabled` | `boolean` | `false` | no | Every control and button in the form is disabled, however deep, and it cannot be sent: while it is saved, or for a user who may not change it. The form wins over a control's own `disabled="false"`. A modal, a drawer or a popover written inside is drawn apart from the form and keeps its own state, and so does a button outside it tied by `form` (a modal's Submit): give that one `loading` while it saves. |
-| `readonly` | `boolean` | `false` | no | Every control shows its value, stays focusable but takes no change, and the form cannot be sent (its `type="submit"` buttons are off): a settings page before Edit is pressed. As with `disabled`, a modal, a drawer or a popover inside keeps its own state. |
-| `labels` | `Partial<FormLabels>` | `undefined` | no | The messages of the built-in checks, for another language. |
+| `model` | `object` | — | yes | The values that the fields edit, as one `reactive` object. The form does not bind them: each control keeps its own `v-model="model.bucket"`, and the `CField` around it with `name="bucket"` tells the form which value to check there. `reset()` puts back what the model held when the form was created; after loading a record, call `reset(record)`. |
+| `rules` | `NoInfer<FormRules>` | `{}` | no | The checks, keyed by the `name` of the field: `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. With the type `FormRules<typeof model>`, a misspelt name is an error. A field's own `rules` run after these. Only the fields on screen are checked: a rule without a `CField` of the same name checks nothing. |
+| `validateOn` | `FormValidateOn` | `"submit"` | no | When a field is checked for the first time: `submit` (nothing turns red before the first submit), `blur` (from the first time the focus leaves the field) or `change` (from the first change). After a submit, each change and blur checks the field again. |
+| `disabled` | `boolean` | `false` | no | Turns off every control and button in the form, however deeply nested, and the form cannot be submitted. Use it while the form is being saved, or for a user who may not change it. It wins over a control's own `disabled="false"`. A modal, a drawer or a popover written inside the form is drawn outside it and keeps its own state. The same is true for a button outside the form that is tied to it by `form` (a modal's Submit): give that button `loading` while the form saves. |
+| `readonly` | `boolean` | `false` | no | Every control shows its value and can take focus, but the user cannot change it, and the form cannot be submitted (its `type="submit"` buttons are off). Use it, for example, for a settings page before the user presses Edit. As with `disabled`, a modal, a drawer or a popover inside keeps its own state. |
+| `labels` | `Partial<FormLabels>` | `undefined` | no | Your own messages for the built-in checks. Each one you give replaces the text from the current language ("This field is required." in English). |
 
 | Event | Payload | Description |
 |---|---|---|
-| `submit` | `[model: object]` | Sent and every check passed (Enter in a field, or a `type="submit"` button, inside the form or tied to it by `form` with its `id`): the model, to save. |
-| `reset` | `[]` | `reset()` ran, or a `type="reset"` button was pressed. |
-| `invalid` | `[errors: FormErrors]` | Sent with a check failing: the messages by name. The first wrong field already has the focus. |
+| `submit` | `[model: object]` | Emitted with the model, ready to save, when the form is submitted and every check passes. The form is submitted by Enter in a field, or by a `type="submit"` button inside the form or tied to it by `form` with the form's `id`. |
+| `reset` | `[]` | Emitted when `reset()` runs or a `type="reset"` button is pressed. |
+| `invalid` | `[errors: FormErrors]` | Emitted when the form is submitted but a check fails, with the messages keyed by field name. The first wrong field already has the focus. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | The buttons at the end, in a row: Reset (`type="reset"`), then Submit (`type="submit"`) last. Disabled with the form. In a modal or a drawer they go in its `#footer` instead, tied to the form by `form`. |
-| `default` | — | The fields: `CField`s with a `name`, and anything around them. |
+| `actions` | — | The buttons at the end of the form, in a row: Reset (`type="reset"`) first, then Submit (`type="submit"`) last. They are disabled together with the form. In a modal or a drawer, put them in its `#footer` instead and tie them to the form with `form`. |
+| `default` | — | The fields: `CField`s with a `name`, and any content around them. |
 
 | Exposed | Type | Description |
 |---|---|---|
-| `validate` | `(names?: string[]) => Promise<boolean>` | Checks every field on screen, or the `names` given, and shows the messages; from then on each change checks its field again. Resolves whether all passed. |
-| `validateField` | `(name: string) => Promise<boolean>` | Checks one field and shows its message. Resolves whether it passed. |
-| `reset` | `(values?: Model) => void` | Puts back the values the model held when the form was set up, and clears every message. Given `values` (the record just loaded), puts those in the model and makes them what a later reset goes back to. |
-| `clearValidate` | `(names?: string[]) => void` | Takes the messages away, of the `names` given or of every field, without changing a value. |
-| `errors` | `Readonly<FormErrors>` | The messages on screen, by name. |
+| `validate` | `(names?: string[]) => Promise<boolean>` | Checks every field on screen, or only the fields in `names`, and shows their messages. From then on, each change checks its field again. The promise resolves to `true` when all the checks pass. |
+| `validateField` | `(name: string) => Promise<boolean>` | Checks one field and shows its message. The promise resolves to `true` when the check passes. |
+| `reset` | `(values?: Model) => void` | Puts back the values that the model held when the form was created, and clears every message. With `values` (a record just loaded), it puts those into the model instead and makes them the state that a later reset goes back to. |
+| `clearValidate` | `(names?: string[]) => void` | Removes the messages of the fields in `names`, or of every field, without changing any value. |
+| `errors` | `Readonly<FormErrors>` | The messages on screen, keyed by field name. |
 
 Types: [`FormRules`](#formrules), [`FormValidateOn`](#formvalidateon), [`FormLabels`](#formlabels), [`FormErrors`](#formerrors), [`FormExpose`](#formexpose), [`FormRule`](#formrule), [`FormPath`](#formpath), [`FormPathValue`](#formpathvalue), [`FormValidator`](#formvalidator), [`Key`](#key), [`FormValidatorResult`](#formvalidatorresult)
 
@@ -201,84 +202,84 @@ Types: [`FormRules`](#formrules), [`FormValidateOn`](#formvalidateon), [`FormLab
 
 ### `FormErrors`
 
-The messages on screen, by the field's `name`.
+The messages on screen, keyed by the field's `name`.
 
 `Record<string, string>`
 
 ### `FormExpose`
 
-What a form's `ref` holds: `const form = ref<FormExpose | null>(null)`, then `<CForm ref="form">`.
+The type of what a form's template `ref` holds: `const form = ref<FormExpose | null>(null)`, then `<CForm ref="form">`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `validate` | `(names?: string[]) => Promise<boolean>` | yes | Checks every field on screen, or the `names` given, and shows the messages; from then on each change checks its field again. Resolves whether all passed. |
-| `validateField` | `(name: string) => Promise<boolean>` | yes | Checks one field and shows its message. Resolves whether it passed. |
-| `reset` | `(values?: Model) => void` | yes | Puts back the values the form started with and clears every message. Given `values` (the record just loaded), puts those in the model and makes them what a later reset goes back to. |
-| `clearValidate` | `(names?: string[]) => void` | yes | Takes the messages away, of the `names` given or of every field, without changing a value. |
-| `errors` | `Readonly<FormErrors>` | yes | The messages on screen, by name. |
+| `validate` | `(names?: string[]) => Promise<boolean>` | yes | Checks every field on screen, or only the fields in `names`, and shows their messages. From then on, each change checks its field again. The promise resolves to `true` when all the checks pass. |
+| `validateField` | `(name: string) => Promise<boolean>` | yes | Checks one field and shows its message. The promise resolves to `true` when the check passes. |
+| `reset` | `(values?: Model) => void` | yes | Puts back the values that the form started with, and clears every message. With `values` (a record just loaded), it puts those into the model instead and makes them the state that a later reset goes back to. |
+| `clearValidate` | `(names?: string[]) => void` | yes | Removes the messages of the fields in `names`, or of every field, without changing any value. |
+| `errors` | `Readonly<FormErrors>` | yes | The messages on screen, keyed by field name. |
 
 ### `FormLabels`
 
-The messages of the built-in checks, for another language.
+The messages of the built-in checks, set through the form's `labels`. Each one replaces the text from the current language.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `required` | `(label?: string) => string` | yes | A `required` field left empty; gets the field's label, if it has one. |
-| `minLength` | `(min: number) => string` | yes | A text shorter than `min`. |
-| `maxLength` | `(max: number) => string` | yes | A text longer than `max`. |
-| `minItems` | `(min: number) => string` | yes | An array with fewer than `min` items. |
-| `maxItems` | `(max: number) => string` | yes | An array with more than `max` items. |
-| `minValue` | `(min: number) => string` | yes | A number under `min`. |
-| `maxValue` | `(max: number) => string` | yes | A number over `max`. |
-| `pattern` | `string` | yes | A text that does not match `pattern`. |
-| `invalid` | `string` | yes | A `validator` that returned `false`, with no `message` on its rule. |
+| `required` | `(label?: string) => string` | yes | For a `required` field left empty. It gets the field's label, if the field has one. |
+| `minLength` | `(min: number) => string` | yes | For a text shorter than `min`. |
+| `maxLength` | `(max: number) => string` | yes | For a text longer than `max`. |
+| `minItems` | `(min: number) => string` | yes | For an array with fewer than `min` items. |
+| `maxItems` | `(max: number) => string` | yes | For an array with more than `max` items. |
+| `minValue` | `(min: number) => string` | yes | For a number below `min`. |
+| `maxValue` | `(max: number) => string` | yes | For a number above `max`. |
+| `pattern` | `string` | yes | For a text that does not match `pattern`. |
+| `invalid` | `string` | yes | For a `validator` that returned `false` when its rule has no `message`. |
 
 ### `FormPath`
 
-Every field name of a model, dotted: `'bucket'`, `'quota.size'`, `'tags.0'`. A plain `Record<string, unknown>` gives any string.
+Every field name of a model, written as a dotted path: `'bucket'`, `'quota.size'`, `'tags.0'`. For a plain `Record<string, unknown>`, any string is allowed.
 
 `[Depth] extends [never] ? never : Model extends readonly (infer Item)[] ? `${number}` \| `${number}.${FormPath<NonNullable<Item>, Down[Depth]>}` : Model extends object ? { [Key in keyof Model & string]: \| Key \| (NonNullable<Model[Key]> extends Leaf ? never : NonNullable<Model[Key]> extends object ? `${Key}.${FormPath<NonNullable<Model[Key]>, Down[Depth]>}` : never); }[keyof Model & string] : never`
 
 ### `FormPathValue`
 
-The value at a dotted field name of a model.
+The type of the value at a dotted field name of a model.
 
 `Path extends `${infer Key}.${infer Rest}` ? Key extends keyof Model ? FormPathValue<NonNullable<Model[Key]>, Rest> : Model extends readonly (infer Item)[] ? FormPathValue<NonNullable<Item>, Rest> : unknown : Path extends keyof Model ? Model[Path] : Model extends readonly (infer Item)[] ? Item : unknown`
 
 ### `FormRule`
 
-One rule of a field. The checks of a rule run in this order: `required`, `min`/`max`, `pattern`, `validator`; the first that fails gives the message. `min`, `max` and `pattern` pass an empty value: only `required` asks for one.
+One rule of a field. The checks of a rule run in this order: `required`, `min`/`max`, `pattern`, `validator`; the first check that fails gives the message. `min`, `max` and `pattern` let an empty value pass; only `required` demands a value.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `required` | `boolean` | no | A value is needed. Empty is `undefined`, `null`, an empty array, and text with nothing but spaces in it. |
-| `min` | `number` | no | The least it may be: characters of a text, items of an array, the value of a number. |
-| `max` | `number` | no | The most it may be: characters of a text, items of an array, the value of a number. |
-| `pattern` | `RegExp` | no | The text must match it: `/^[a-z0-9-]+$/`. |
-| `validator` | `FormValidator<Value, Model>` | no | A check of the app's own, sync or async: returns the message, or nothing when the value passes. An async one that a newer check overtakes is ignored. A check that throws (the server is down) fails with the rule's `message`; the error goes to the console, not to the user. |
-| `message` | `string` | no | The message when this rule fails, over the form's `labels`: "Lowercase letters, digits and hyphens only." |
+| `required` | `boolean` | no | The field needs a value. `undefined`, `null`, an empty array, and text made only of spaces count as empty. |
+| `min` | `number` | no | The smallest allowed size: the number of characters of a text, the number of items in an array, or the value of a number. |
+| `max` | `number` | no | The largest allowed size: the number of characters of a text, the number of items in an array, or the value of a number. |
+| `pattern` | `RegExp` | no | A regular expression that the text must match, such as `/^[a-z0-9-]+$/`. |
+| `validator` | `FormValidator<Value, Model>` | no | Your own check, sync or async. It returns the message, or nothing when the value passes. The result of an async check is ignored if a newer check has started meanwhile. A check that throws (for example, because the server is down) fails with the rule's `message`; the error goes to the console, not to the user. |
+| `message` | `string` | no | The message shown when this rule fails, such as "Lowercase letters, digits and hyphens only." It replaces the message from the form's `labels`. |
 
 ### `FormRules`
 
-The rules of a form, by the `name` of the field (`'bucket'`, `'quota.size'`). Give it the model's type, `FormRules<Bucket>`, and a misspelt name is an error and each `validator` gets its field's type.
+The rules of a form, keyed by the `name` of the field (`'bucket'`, `'quota.size'`). Give it the model's type, as in `FormRules<Bucket>`: a misspelt name is then an error, and each `validator` gets the type of its field.
 
 `{ [Path in FormPath<Model>]?: \| FormRule<FormPathValue<Model, Path>, Model> \| FormRule<FormPathValue<Model, Path>, Model>[]; }`
 
 ### `FormValidateOn`
 
-When a field is checked before the form is first sent. After the first submit (or `validate()`), every field is checked on each change and blur, whatever this says. - `submit` — not before the first submit: nothing turns red while the form is filled in for the first time. - `blur` — from the first time the field is left, then on each change: the timing `CField` recommends. - `change` — from the first change.
+When a field is checked before the form is submitted for the first time. After the first submit (or `validate()`), every field is checked on each change and blur, whatever this says. - `submit` — not before the first submit: nothing turns red while the user fills in the form for the first time. - `blur` — from the first time the focus leaves the field, and then on each change. This is the timing that `CField` recommends. - `change` — from the first change.
 
 `'submit' \| 'blur' \| 'change'`
 
 ### `FormValidator`
 
-A custom check on one value: "Name taken". Gets the value and the whole model, for a check that compares two fields. Typed by the form's model when the rules are `FormRules<Model>`.
+A custom check of one value, such as "Name taken". It gets the value and the whole model, so it can compare two fields. When the rules have the type `FormRules<Model>`, its arguments get the types of the form's model.
 
 `(value: Value, model: Model) => FormValidatorResult \| Promise<FormValidatorResult>`
 
 ### `FormValidatorResult`
 
-What a custom check returns: a message says what is wrong, anything else (`undefined`, `''`, `true`) passes. `false` fails with the rule's `message`. A Promise of any of these for a check that asks a server.
+What a custom check returns. A message says what is wrong; `undefined`, `''` or `true` means the value passes. `false` fails with the rule's `message`. A check that asks a server returns a Promise of any of these.
 
 `string \| boolean \| undefined \| null \| void`
 

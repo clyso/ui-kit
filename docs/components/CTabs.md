@@ -2,15 +2,15 @@
 
 # CTabs
 
-Switches the content below between views of one thing: Servers and Drives of the inventory.
+Tabs are a row of labels that switch the content below them between different views of the same thing, for example the Servers and Drives of an inventory.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `items` | `TabItem[]` | — | yes | The tabs, in order. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of the row of tabs: what they switch. |
-| `activationMode` | `"automatic" \| "manual"` | `"automatic"` | no | What the arrow keys do. `automatic`: they open the tab they move to, for content shown at once. `manual`: they only move the focus, and Enter or Space opens the focused tab, for tabs that open pages (a route each): passing over a tab loads nothing. |
+| `items` | `TabItem[]` | — | yes | The tabs, in the order they are shown. |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the row of tabs, read by screen readers. Say what the tabs switch between. |
+| `activationMode` | `"automatic" \| "manual"` | `"automatic"` | no | What the arrow keys do. `automatic`: they open each tab they move to; use it when the content is shown at once. `manual`: they only move the focus, and Enter or Space opens the focused tab; use it for tabs that open pages (one route each), so moving across the tabs does not load each page. |
 | `modelValue` | `Key` | — | yes | The key of the open tab. |
 
 | Event | Payload | Description |
@@ -19,7 +19,7 @@ Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | `{ active: Key; }` | The open tab's content, under the tabs. It fades out and the next one in on a switch. Left out, the tabs are only the row, and the app draws the content itself. |
+| `default` | `{ active: Key; }` | The content of the open tab, shown below the tabs. On a switch, the old content fades out and the new one fades in. Without this slot, only the row of tabs is shown, and the app draws the content itself. |
 
 Types: [`TabItem`](#tabitem), [`Key`](#key)
 
@@ -38,8 +38,8 @@ One tab of `CTabs`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `K` | yes | Unique among the tabs; `v-model` carries it. |
-| `label` | `string` | yes | The tab's name, as shown and read out. |
-| `count` | `number \| null` | no | A number beside the label: how many rows the tab holds. `null` keeps its room with no number, so the label does not move while it loads. |
-| `countColor` | `'warning' \| 'error'` | no | The count is something waiting on the reader: a badge in this colour instead of a grey number, shown only above zero. `warning` for alerts to look at, `error` for unread (as the notification center's). |
-| `disabled` | `boolean` | no | Shown but not chosen; the arrow keys pass over it. |
+| `key` | `K` | yes | Identifies the tab. It must be unique among the tabs. `v-model` holds the key of the open tab. |
+| `label` | `string` | yes | The tab's name, shown on the tab and read by screen readers. |
+| `count` | `number \| null` | no | A number beside the label, such as how many rows the tab holds. `null` shows a placeholder while the number is loading, so the label does not move when it arrives. |
+| `countColor` | `'warning' \| 'error'` | no | Shows the count as a badge in this colour instead of a grey number, meaning something in the tab waits for the user. The badge appears only when the count is above zero. Use `warning` for alerts to look at, and `error` for unread items (as in the notification center). |
+| `disabled` | `boolean` | no | The tab is shown but cannot be opened; the arrow keys skip it. |

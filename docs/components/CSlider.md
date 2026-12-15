@@ -2,37 +2,39 @@
 
 # CSlider
 
-A value picked roughly, in one gesture: a level, a share, a band.
+A slider lets the user pick a value from a range by dragging a thumb along a track.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `min` | `number` | `0` | no | The smallest value, at the track's start. |
-| `max` | `number` | `100` | no | The largest value, at the track's end. |
-| `step` | `number` | `1` | no | The values snap to it: an arrow key moves one step, Shift + arrow or Page Up / Page Down ten. |
-| `range` | `boolean` | `false` | no | Two thumbs picking a band: `v-model` is `[from, to]`. The thumbs stop at each other and never swap. |
-| `marks` | `Record<number, string>` | `undefined` | no | Labels under the track at these values, in place of the min and max: `{ 0: '0', 512: '512 MB', 1024: '1 GB' }`. |
-| `scale` | `boolean` | `true` | no | The min and max under the track. Off, the track stands alone. |
-| `ticks` | `boolean` | `false` | no | A tick at every step, for a slider of a few steps (up to 100). |
-| `format` | `((value: number) => string)` | `undefined` | no | How a value reads: in the scale, the marks and to a screen reader (`(v) => v + ' GB'`). |
-| `size` | `"md" \| "touch"` | `"md"` | no | `md` is a 14 px thumb for a pointer; `touch` a 20 px thumb in a 44 px band. A coarse pointer gets `touch` on its own. |
-| `disabled` | `boolean` | `false` | no | Dimmed and out of the tab order; it keeps its value. |
-| `readonly` | `boolean` | `false` | no | Shown at full strength and focusable, but its value cannot change. |
-| `invalid` | `boolean` | `false` | no | A red fill and `aria-invalid`, for a slider outside a `CField`. Inside one, the field's `error` does this. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a slider with no field label. |
-| `startLabel` | `string` | `"minimum"` | no | Accessible name of a range's first thumb, after the slider's name. |
-| `endLabel` | `string` | `"maximum"` | no | Accessible name of a range's second thumb, after the slider's name. |
-| `modelValue` | `SliderValue` | — | no | The value: a number, or `[from, to]` with `range`. It follows the thumb while it is dragged; `change` tells when the operator lets go. |
+| `min` | `number` | `0` | no | The smallest value. It sits at the start of the track. |
+| `max` | `number` | `100` | no | The largest value. It sits at the end of the track. |
+| `step` | `number` | `1` | no | The distance between two allowed values. The value always snaps to a step. An arrow key moves the thumb by one step; Shift + arrow, Page Up and Page Down move it by ten steps. |
+| `range` | `boolean` | `false` | no | Shows two thumbs, so the user picks a range of values instead of one value. `v-model` is then a pair `[from, to]`. A thumb stops when it reaches the other one; the two never swap places. |
+| `marks` | `Record<number, string>` | `undefined` | no | Labels shown under the track at the given values, instead of the min and max. The keys are values, the strings are the labels: `{ 0: '0', 512: '512 MB', 1024: '1 GB' }`. |
+| `scale` | `boolean` | `true` | no | Shows the min and max values under the track. Set it to `false` to show the track without any labels. |
+| `ticks` | `boolean` | `false` | no | Draws a small tick on the track at every step. Use it for a slider with few steps; it draws nothing when there are more than 100 steps. |
+| `format` | `((value: number) => string)` | `undefined` | no | Turns a value into the text that is shown under the track and read by a screen reader, for example `(v) => v + ' GB'`. `marks` keep their own labels; screen readers still use this function. |
+| `showTooltip` | `boolean` | `false` | no | Shows a tooltip with a value above the track. While the mouse pointer rests on the track, the tooltip shows the value under the pointer; while a thumb is dragged, it shows that thumb's value. Useful, for example, on a player's timeline to show the time. |
+| `formatTooltip` | `((value: number) => string)` | `undefined` | no | Turns a value into the text shown in the tooltip, for example `(v) => v + ' %'`. If it is not set, the tooltip uses `format`. |
+| `size` | `"md" \| "touch"` | `"md"` | no | The size of the thumb. `md` is a 14 px thumb for a mouse. `touch` is a 20 px thumb in a 44 px tall area, easy to hit with a finger. On a touch screen the slider uses the `touch` size automatically. |
+| `disabled` | `boolean` | `false` | no | Dims the slider and removes it from the tab order. The value stays visible but cannot be changed. |
+| `readonly` | `boolean` | `false` | no | The slider looks normal and can be focused, but the user cannot change its value. |
+| `invalid` | `boolean` | `false` | no | Marks the value as wrong: the filled part turns red and `aria-invalid` is set. Use it for a slider outside a `CField`; inside a field, the field's `error` does the same. |
+| `ariaLabel` | `string` | `undefined` | no | The name a screen reader announces. Set it when the slider has no field label. |
+| `startLabel` | `string` | `undefined` | no | The name a screen reader announces for the first thumb of a range, after the slider's name. If it is not set, the locale's word is used ("minimum" in English). |
+| `endLabel` | `string` | `undefined` | no | The name a screen reader announces for the second thumb of a range, after the slider's name. If it is not set, the locale's word is used ("maximum" in English). |
+| `modelValue` | `SliderValue` | — | no | The value: a number, or a pair `[from, to]` with `range`. It updates on every move while a thumb is dragged. To act only when the user lets go of the thumb, listen to `change`. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[value: SliderValue]` | `v-model`: the new value, on every move of a drag. |
-| `change` | `[value: SliderValue]` | The value once the operator is done: on release of the pointer, on a key press. For saving, where `update:modelValue` fires on every move. Typed as `v-model` is: a number, or `[from, to]` with `range`. |
+| `update:modelValue` | `[value: SliderValue]` | Updates `v-model`. Fires on every move while a thumb is dragged. |
+| `change` | `[value: SliderValue]` | Fires once the user has finished changing the value: when they let go of the thumb, or after a key press moves it. Save the value here, not in `update:modelValue`, which fires on every move. The value has the same type as `v-model`: a number, or `[from, to]` with `range`. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `end` | — | On the track's line, after it: a `CInputNumber` bound to the same value, for a slider whose exact value also matters. |
+| `end` | — | Content placed on the same line, after the track. Put a `CInputNumber` bound to the same value here when the user also needs to type an exact value. |
 
 Types: [`SliderValue`](#slidervalue)
 

@@ -2,20 +2,20 @@
 
 # CHeader
 
-The bar across the top of the app.
+The header is the bar across the top of the app, with the logo and the buttons that work on every page, such as an account menu or a theme switch.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `minimal` | `boolean` | `false` | no | For signed-out pages (sign-in, first run): taller, with only the brand and what the `end` slot gives it. |
-| `menuLabel` | `string` | `"Open menu"` | no | Accessible name of the phone's menu button. |
-| `moreLabel` | `string` | `"More"` | no | Accessible name of the phone's ⋮ button that opens the `sheet`. |
+| `minimal` | `boolean` | `false` | no | A plainer bar for pages where the user is not signed in (sign-in, first start): it is taller and has no menu button. Put only the brand and what the page needs, such as a language switch, in it. |
+| `menuLabel` | `string` | `undefined` | no | The name a screen reader announces for the menu button, which opens the menu drawer on a phone. If you leave it out, the locale's text is used ("Open menu" in English). |
+| `moreLabel` | `string` | `undefined` | no | The name a screen reader announces for the ⋮ button that opens the `sheet` on a phone. If you leave it out, the locale's text is used ("More" in English). |
 
 | Slot | Props | Description |
 |---|---|---|
-| `brand` | — | The brand, at the start: usually a `CLogo`. |
-| `end` | `{ mobile: boolean; }` | Pushed to the end: switches, buttons, the account menu. `mobile` says the bar is on a phone, so the app shows there only what fits. |
-| `sheet` | `{ close: () => void; }` | Phone only: what did not fit in the bar. When given, a ⋮ button at the end opens it as a panel under the bar; `close` shuts it. |
-| `start` | `{ mobile: boolean; }` | After the brand. |
+| `brand` | — | The brand at the start of the bar, usually a `CLogo`. |
+| `end` | `{ mobile: boolean; }` | Content at the end of the bar: switches, buttons, the account menu. `mobile` is `true` on a phone, so the app can show there only what fits. |
+| `sheet` | `{ close: () => void; }` | Phone only: what does not fit in the bar. When this slot is given, a ⋮ button at the end of the bar opens it as a panel under the bar. Call `close` to close the panel. |
+| `start` | `{ mobile: boolean; }` | Content right after the brand. `mobile` is `true` on a phone. |
 

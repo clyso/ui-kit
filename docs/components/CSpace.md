@@ -2,11 +2,11 @@
 
 # CSpace
 
-A row of small items that wraps onto the next line when it runs out of room: buttons, tags, a toolbar’s filters.
+Space is a layout container that places small items in a row with an even space between them.
 
-**A toolbar.** The search and the filters in a `CSpace` of their own, the
-list's action after them, split by `justify="space-between"`. On a phone the
-action wraps under the filters.
+**A toolbar.** Put the search and the filters in their own `CSpace`, and the
+button for the list after them. `justify="space-between"` pushes the two
+parts apart. On a phone, the button wraps under the filters.
 
 ```vue
 <template>
@@ -37,21 +37,22 @@ action wraps under the filters.
 </template>
 ```
 
-**Not inside the kit's own rows.** `CPageHeader`'s and `CAlert`'s
-`#actions`, `CCard`'s, `CModal`'s and `CDrawer`'s `#footer`, `CForm`'s
-`#actions` lay their buttons out already: put the buttons straight in.
+**Not inside the kit's own rows.** These slots already lay out their
+buttons: `#actions` of `CPageHeader`, `CAlert` and `CForm`, and `#footer` of
+`CCard`, `CModal` and `CDrawer`. Put the buttons there directly, without a
+`CSpace`.
 
 Native attributes (`HTMLAttributes`) go to its `tag` element.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `gap` | `"0" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "9" \| "9b" \| "10" \| "12" \| "stack"` | `"2"` | no | The space between the items, a step of the spacing scale by its name: `2`, the default, 8 px, as the kit's own rows of buttons; `1` 4 px for tags; `3` 12, `4` 16 and on (`--space-*`). `stack` follows the density. Between wrapped lines too. |
-| `align` | `"start" \| "center" \| "end" \| "baseline" \| "stretch"` | `"center"` | no | How the items line up in the row: `center`, the default, on their middles, so a button and a tag sit level; `start` at the top; `end` at the bottom, a button level with the boxes of fields labelled above them; `baseline` on their first line of text; `stretch` as tall as the tallest. |
-| `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | `"start"` | no | Where the items gather in the row: `start` (the default), `center`, `end` (buttons at the right of what they act on), or the free space shared between them: `space-between` puts the first at the left and the last at the right (a heading and its button, a toolbar's filters and its action), `space-around`, `space-evenly`. |
-| `wrap` | `boolean` | `true` | no | Items that do not fit go to the next line, `gap` apart, so a narrow column or a phone never scrolls sideways. `false` keeps them on one line: they shrink as far as they can, and what still does not fit runs past the row's end. |
-| `tag` | `"div" \| "section" \| "header" \| "footer" \| "nav" \| "ul" \| "ol" \| "li"` | `"div"` | no | The element: `div` (the default), `nav` for a row of links, `header`, `footer`, `section`; `ul` or `ol` for a list, whose items are `li`, shown without bullets and still read as a list; `li` for a row that is an item of a list (a `CStack` with `tag="ul"`). |
+| `gap` | `"0" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "9" \| "9b" \| "10" \| "12" \| "stack"` | `"2"` | no | The space between the items, as a step of the spacing scale (`--space-*`) by name. `2` (the default) is 8 px, as in the kit's own rows of buttons; `1` is 4 px, for tags; `3` is 12 px, `4` is 16 px, and so on. `stack` follows the density. The same space is used between wrapped lines. |
+| `align` | `"start" \| "center" \| "end" \| "baseline" \| "stretch"` | `"center"` | no | How the items line up vertically in the row. `center` (the default) aligns their middles, so a button and a tag are level. `start` aligns their tops. `end` aligns their bottoms, for example a button and fields with labels above them. `baseline` aligns their first line of text. `stretch` makes them as tall as the tallest item. |
+| `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | `"start"` | no | Where the items go in the row. `start` (the default), `center` and `end` gather them on the left, in the middle or on the right; use `end` for buttons on the right of what they act on. `space-between` puts the first item on the left and the last on the right, for example a heading and its button, or a toolbar's filters and its button. `space-around` and `space-evenly` also share the free space around the items. |
+| `wrap` | `boolean` | `true` | no | Items that do not fit move to the next line, with `gap` between the lines, so a narrow column or a phone never scrolls sideways. `false` keeps them on one line: they shrink as far as they can, and whatever still does not fit sticks out past the end of the row. |
+| `tag` | `"div" \| "section" \| "header" \| "footer" \| "nav" \| "ul" \| "ol" \| "li"` | `"div"` | no | The HTML element to render: `div` (the default), `nav` for a row of links, `header`, `footer` or `section`. Use `ul` or `ol` for a list: it is shown without bullets but is still read as a list, and its items must be `li` elements. Use `li` for a row that is an item of a list (for example, of a `CStack` with `tag="ul"`). |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The items, laid out without a wrapper around each. |
+| `default` | — | The items. Each child is laid out as it is, without a wrapper. |
 

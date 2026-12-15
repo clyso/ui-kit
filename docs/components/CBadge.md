@@ -2,19 +2,19 @@
 
 # CBadge
 
-A count, or a dot for “something changed here”, pinned to the top-right corner of a button, an icon button or a menu item it wraps; wrapping nothing, it stands in the line.
+A badge is a small number or dot in the top-right corner of a button or a menu item.
 
 Native attributes (`HTMLAttributes`) go to its root `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `value` | `number` | `undefined` | no | The count. Left out, or 0 without `showZero`, no badge shows. |
-| `max` | `number` | `99` | no | Past it the badge reads `99+`: a bigger number is noise. |
-| `dot` | `boolean` | `false` | no | A dot with no number: something changed here. |
-| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `"error"` | no | `error` by default: the usual reason to badge something is that it needs attention. `neutral` for a count with no urgency, such as items selected. |
-| `showZero` | `boolean` | `false` | no | Shows the badge at 0, for a count whose zero is news. |
+| `value` | `number` | `undefined` | no | The number to show. When it is not set, or is 0 without `showZero`, the badge is hidden. |
+| `max` | `number` | `99` | no | The largest number shown in full. A bigger count shows as this number with a plus, such as `99+`. |
+| `dot` | `boolean` | `false` | no | Shows a dot instead of a number, to say that something has changed. |
+| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `"error"` | no | The colour, chosen by meaning. The default, `error`, is for something that needs attention. Use `neutral` for a count that is not urgent, such as the number of selected items. |
+| `showZero` | `boolean` | `false` | no | Shows the badge when the count is 0, for a count where zero is worth showing. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | What the badge is pinned to: a button, an icon button, a menu item. It needs a visible border or fill. Left empty, the badge stands in the line as it is: a count beside a name, a dot beside a host. |
+| `default` | — | The element the badge sits on: a button, an icon button or a menu item. It needs a visible border or fill. When the slot is empty, the badge stands in the line of text, for example next to a name. |
 

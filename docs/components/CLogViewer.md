@@ -2,42 +2,42 @@
 
 # CLogViewer
 
-Structured logs as they are written: time, level, source and message in columns.
+A log viewer shows the lines of a log as they are written, with the time, level, source and message of each line in columns.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `lines` | `LogLine[]` | — | yes | The lines, oldest first, as a log is written. |
-| `newest` | `"bottom" \| "top"` | `"bottom"` | no | Where the newest line is drawn. `bottom` as a terminal tails; `top` for a feed read from the latest down. |
-| `showFilter` | `boolean` | `true` | no | The level filter over the lines. Off, every line shows. |
-| `filterable` | `boolean` | `true` | no | A search field over the messages and sources: matching lines only, the match marked. |
-| `total` | `number` | `undefined` | no | How many lines the log holds in all, when `lines` is only the part loaded (`12,448 lines`). Left out, the lines given are counted. |
-| `height` | `number \| string` | `360` | no | The box's height: pixels or a CSS length. The rows scroll inside it. |
-| `wrap` | `boolean` | `false` | no | Long lines wrap, and every line is drawn. Off (the default), a line is cut with an ellipsis, its whole text on hover, and only the lines in view are drawn, so a log of a hundred thousand lines scrolls as one of ten. |
-| `loading` | `boolean` | `false` | no | Loading: skeleton rows while the first lines load; with lines shown, a spinner and "Loading…" in place of the count while more are fetched (older lines on `load-older`). |
-| `format` | `((time: Date) => string)` | `undefined` | no | How a `Date` or epoch-milliseconds time reads. Left out, `14:08:22.184` in local time. |
-| `ariaLabel` | `string` | `"Log"` | no | Accessible name of the log. |
-| `labels` | `Partial<LogViewerLabels>` | `{}` | no | The words the viewer says, for translation. |
-| `follow` | `boolean` | `true` | no | Following the newest line: the view stays on it as lines arrive. Scrolling away turns it off; scrolling back, or the button, on again. |
-| `filter` | `LogLevelFilter` | `"all"` | no | The level shown: one level, or `all`. |
-| `search` | `string` | `""` | no | The search text. |
+| `lines` | `LogLine[]` | — | yes | The log lines to show. Pass them oldest first, in the order they were written. |
+| `newest` | `"bottom" \| "top"` | `"bottom"` | no | Where the newest line appears. `bottom` puts it at the end, as in a terminal. `top` puts it first, for a feed that is read from the latest line down. |
+| `showFilter` | `boolean` | `true` | no | Shows the level filter in the head. The user picks one level and only lines of that level stay visible. Turn it off for a log whose lines have no level; then every line is shown. |
+| `filterable` | `boolean` | `true` | no | Shows a search field in the head. It searches the message and the source of each line, shows only the lines that match and highlights the matching text. |
+| `total` | `number` | `undefined` | no | The number of lines in the whole log, for when `lines` holds only the part loaded so far. The head shows it as the count ("12,448 lines"). If you leave it out, the head counts the lines in `lines`. |
+| `height` | `number \| string` | `360` | no | The height of the log area, as a number of pixels or a CSS length. The lines scroll inside it. `auto` makes the area as tall as all its lines. |
+| `wrap` | `boolean` | `false` | no | Wraps long lines onto several rows, so every message is shown in full. Then every line is rendered at once, so use it for short logs. When it is off (the default), a long line is cut with an ellipsis and its full text appears on hover. Only the lines in view are rendered, so even a log of a hundred thousand lines scrolls smoothly. |
+| `loading` | `boolean` | `false` | no | Marks the log as loading. With no lines yet, the log shows skeleton rows (grey placeholder bars). With lines already shown, the head shows a spinner and "Loading…" instead of the count, for example while older lines are fetched after `load-older`. |
+| `format` | `((time: Date) => string)` | `undefined` | no | Formats a line's time when it is a `Date` or a number of epoch milliseconds. If you leave it out, the time is shown in local time as `14:08:22.184`. A time given as a string is always shown as it is. |
+| `ariaLabel` | `string` | `undefined` | no | The name a screen reader announces for the log. If you leave it out, the locale's word is used ("Log" in English). |
+| `labels` | `Partial<LogViewerLabels>` | `{}` | no | Your own texts for the log's words (the count, the filter, the empty results). Each text you give replaces the locale's one. |
+| `follow` | `boolean` | `true` | no | Whether the log follows the newest line. While it is `true`, the view stays on the newest line as new lines arrive. When the user scrolls toward older lines it becomes `false`. Scrolling back to the newest line, or pressing Latest, sets it to `true` again. |
+| `filter` | `LogLevelFilter` | `"all"` | no | The level picked in the level filter: one level, or `all` for every line. |
+| `search` | `string` | `""` | no | The text in the search field. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:search` | `[value: string]` | `v-model:search`: the new value. |
 | `update:filter` | `[value: LogLevelFilter]` | `v-model:filter`: the new value. |
 | `update:follow` | `[value: boolean]` | `v-model:follow`: the new value. |
-| `load-older` | `[]` | The oldest loaded line came into view: load the ones before it and prepend them to `lines`; the view keeps its place. |
+| `load-older` | `[]` | Fires when the oldest loaded line comes into view. Load the lines that came before it and add them to the start of `lines`; the view stays where the user is reading. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | In the head, after the count: actions such as Download. |
-| `empty` | — | In place of the line "No lines" when nothing is logged or matches. |
+| `actions` | — | Buttons for the log, such as Download. They appear at the end of the head. |
+| `empty` | — | Your own empty state. It replaces the built-in one ("No lines yet." or "No lines match.") when there are no lines, or when no line matches the filter and the search. |
 
 | Exposed | Type | Description |
 |---|---|---|
-| `scrollToNewest` | `() => void` | Scrolls to the newest line and follows again. |
+| `scrollToNewest` | `() => void` | Scrolls to the newest line and turns following back on. |
 
 Types: [`LogLine`](#logline), [`LogViewerLabels`](#logviewerlabels), [`LogLevelFilter`](#loglevelfilter), [`LogLevel`](#loglevel)
 
@@ -52,7 +52,7 @@ One of these values.
 
 ### `LogLevelFilter`
 
-The level filter: one level, or every line.
+The value of the level filter: one level, or `all` for every line.
 
 `LogLevel \| 'all'`
 
@@ -62,29 +62,29 @@ One line of a log.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | `string \| number` | no | A stable key; left out, the line's place is its key. |
-| `time` | `string \| number \| Date` | no | When it happened. A string is shown as it is; a `Date` or epoch milliseconds as the local `14:08:22.184`, or by the viewer's `format`. |
-| `level` | `LogLevel` | no | Its level; left out, the line has no level column of its own. |
-| `source` | `string` | no | What wrote it: a daemon, a worker, a host (`osd.12`, `worker-3`). |
-| `message` | `string` | yes | The text. |
+| `id` | `string \| number` | no | A stable, unique key for the line. If you leave it out, the line's position is used. |
+| `time` | `string \| number \| Date` | no | When the line was written. A string is shown as it is. A `Date` or a number of epoch milliseconds is shown in local time as `14:08:22.184`, or as the viewer's `format` returns it. |
+| `level` | `LogLevel` | no | The line's level. If you leave it out, the level column of this line stays empty. |
+| `source` | `string` | no | What wrote the line: a daemon, a worker or a host (`osd.12`, `worker-3`). |
+| `message` | `string` | yes | The text of the line. |
 
 ### `LogViewerLabels`
 
-The words the log viewer says, for translation, through its `labels`. The functions build the count; they get plain numbers to format.
+The texts of the log viewer, given through its `labels` prop. Each text you give replaces the locale's one. The two functions build the count text; they receive plain numbers and should format them.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `loading` | `string` | yes | In the head while lines load, and while older lines are fetched: "Loading…". |
-| `count` | `(total: number) => string` | yes | The count: "12,448 lines". |
-| `countFiltered` | `(shown: number, total: number) => string` | yes | The count while the filter or the search hides lines: "3 of 12,448 lines". |
-| `levelFilter` | `string` | yes | Accessible name of the level filter: "Log level". |
-| `all` | `string` | yes | The filter's option for every line: "all". |
-| `debug` | `string` | yes | The filter's option for `debug` lines: "debug". |
-| `info` | `string` | yes | The filter's option for `info` lines: "info". |
-| `warn` | `string` | yes | The filter's option for `warn` lines: "warn". |
-| `error` | `string` | yes | The filter's option for `error` lines: "error". |
-| `search` | `string` | yes | The search field's placeholder and accessible name: "Search the log". |
-| `tailing` | `string` | yes | Beside the dot while the view follows the newest line: "tailing". |
-| `latest` | `string` | yes | The button back to the newest line: "Latest". |
-| `noMatch` | `string` | yes | In the body when the filter or the search leaves no line: "No lines match.". |
-| `empty` | `string` | yes | In the body when there are no lines: "No lines yet.". |
+| `loading` | `string` | yes | Shown in the head while lines load, including older lines: "Loading…". |
+| `count` | `(total: number) => string` | yes | The number of lines: "12,448 lines". |
+| `countFiltered` | `(shown: number, total: number) => string` | yes | The count while the filter or the search hides some lines: "3 of 12,448 lines". |
+| `levelFilter` | `string` | yes | The name a screen reader announces for the level filter: "Log level". |
+| `all` | `string` | yes | The filter option that shows every line: "all". |
+| `debug` | `string` | yes | The filter option for `debug` lines: "debug". |
+| `info` | `string` | yes | The filter option for `info` lines: "info". |
+| `warn` | `string` | yes | The filter option for `warn` lines: "warn". |
+| `error` | `string` | yes | The filter option for `error` lines: "error". |
+| `search` | `string` | yes | The placeholder of the search field, also its name for screen readers: "Search the log". |
+| `tailing` | `string` | yes | Shown beside a dot while the view follows the newest line: "tailing". |
+| `latest` | `string` | yes | The button that scrolls back to the newest line: "Latest". |
+| `noMatch` | `string` | yes | The empty state when no line matches the filter or the search: "No lines match.". |
+| `empty` | `string` | yes | The empty state when there are no lines: "No lines yet.". |

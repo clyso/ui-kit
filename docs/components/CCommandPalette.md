@@ -2,38 +2,38 @@
 
 # CCommandPalette
 
-Search over everything of one kind, from anywhere: mod+k opens it (`hotkey`).
+A command palette is a search window that opens over the page and lets the user find and open anything of one kind from anywhere: a page, a cluster, a command.
 
-Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>`: the layer over the whole window that holds the panel. It exists only while the palette is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `options` | `SelectEntry[]` | — | yes | What can be found: a select's options, groups and all ("Recent", "All clusters"). |
-| `placeholder` | `string` | `"Search"` | no | The search field's placeholder; it also names the field and the dialog. |
-| `filterMethod` | `((option: SelectOption, search: string) => boolean)` | `undefined` | no | Whether a row matches what was typed. Left out, the label and the description are searched. |
-| `hotkey` | `boolean` | `true` | no | ⌘K or Ctrl+K opens and closes it from anywhere on the page. Off where the app binds its own key. |
-| `showCount` | `boolean` | `true` | no | How many rows match, of all, at the field's end. On by default: the palette is for long lists. |
-| `size` | `"md" \| "sm"` | `"md"` | no | `md` rows for pages and commands, with their icons; `sm` for a long list of things (clusters, buckets). Every row takes it, the recent ones too. |
-| `recent` | `SelectOption[]` | `undefined` | no | Shown while nothing is typed, as their own group over the options: the pages or items opened lately, newest first. The app keeps them, and drops one on `remove-recent`: its button, or Delete on the lit row. |
-| `recentText` | `string` | `"Recent"` | no | The recent group's heading. |
-| `recentEmptyText` | `string` | `undefined` | no | In the recent group when it is empty. Left out, the group is not shown. |
-| `removeRecentLabel` | `string` | `"Remove from recent"` | no | Accessible name of a recent row's remove button. |
-| `show` | `boolean` | `false` | no | Open or closed. |
-| `modelValue` | `SelectValue \| null` | `null` | no | The value that carries a tick: where the user is now. |
-| `search` | `string` | `""` | no | What is typed; it starts empty each time the palette opens. |
+| `options` | `SelectEntry[]` | — | yes | What can be found, in the same format as a select's options, groups included ("Recent", "All clusters"). |
+| `placeholder` | `string` | `undefined` | no | The placeholder of the search field; it is also the accessible name of the field and the dialog. When left out, the locale's text is used ("Search" in English). |
+| `filterMethod` | `((option: SelectOption, search: string) => boolean)` | `undefined` | no | Decides whether a row matches what was typed. When left out, the label and the description are searched. |
+| `hotkey` | `boolean` | `true` | no | Lets ⌘K (Ctrl+K outside a Mac) open and close the palette from anywhere on the page. Turn it off when the app binds its own key. |
+| `showCount` | `boolean` | `true` | no | Shows at the end of the field how many rows match, out of all rows. On by default, because the palette is meant for long lists. |
+| `size` | `"md" \| "sm"` | `"md"` | no | The row size: `md` for pages and commands, with their icons; `sm` for a long list of things (clusters, buckets). All rows use it, the recent ones too. |
+| `recent` | `SelectOption[]` | `undefined` | no | The pages or items opened lately, newest first. They show as a group of their own above the options while nothing is typed. The app keeps this list and removes an item on `remove-recent`, which the row's remove button or Delete on the highlighted row emits. |
+| `recentText` | `string` | `undefined` | no | The heading of the recent group. When left out, the locale's text is used ("Recent" in English). |
+| `recentEmptyText` | `string` | `undefined` | no | The text shown in the recent group when it is empty. When left out, an empty group is not shown. |
+| `removeRecentLabel` | `string` | `undefined` | no | The accessible name of the remove button on a recent row. When left out, the locale's text is used ("Remove from recent" in English). |
+| `show` | `boolean` | `false` | no | Whether the palette is open (`v-model:show`). |
+| `modelValue` | `SelectValue \| null` | `null` | no | The value whose row is ticked: where the user is now (`v-model`). |
+| `search` | `string` | `""` | no | The text typed in the search field (`v-model:search`). It is empty each time the palette opens. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:modelValue` | `[value: SelectValue \| null]` | `v-model`: the new value. |
 | `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
-| `select` | `[value: SelectValue, option: SelectOption]` | A row was chosen; the palette has closed. |
+| `select` | `[value: SelectValue, option: SelectOption]` | Emitted when the user chooses a row, after the palette has closed. |
 | `update:search` | `[value: string]` | `v-model:search`: the new value. |
-| `remove-recent` | `[value: SelectValue, option: SelectOption]` | A recent row's remove button was pressed: drop it from `recent`. |
+| `remove-recent` | `[value: SelectValue, option: SelectOption]` | Emitted when the remove button of a recent row is pressed (or Delete on it). Remove the item from `recent`. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | `{ search: string; }` | Shown when nothing matches. |
-| `option` | `{ option: SelectOption; selected: boolean; active: boolean; }` | A row's content in place of its label and description. |
+| `empty` | `{ search: string; }` | Content shown when nothing matches what was typed. |
+| `option` | `{ option: SelectOption; selected: boolean; active: boolean; }` | Your own content for a row, in place of its label and description. |
 
 Types: [`SelectEntry`](#selectentry), [`SelectOption`](#selectoption), [`SelectValue`](#selectvalue), [`SelectGroup`](#selectgroup), [`IconName`](#iconname)
 
@@ -46,37 +46,37 @@ The name of an icon, such as `'refresh'`: one of the design system's set (every 
 
 ### `SelectEntry`
 
-One entry of a select's `options`.
+One entry of a select's `options`: an option or a group.
 
 `SelectOption \| SelectGroup`
 
 ### `SelectGroup`
 
-Options under a heading.
+A group of options under a heading.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `type` | `'group'` | yes | Marks a group. |
-| `key` | `string` | yes | Unique within the select. |
-| `label` | `string` | yes | The heading, also the group's accessible name. |
+| `type` | `'group'` | yes | Marks the entry as a group. |
+| `key` | `string` | yes | A key that no other group in the same list has. |
+| `label` | `string` | yes | The heading, which is also the name that screen readers announce for the group. |
 | `children` | `SelectOption[]` | yes | The group's options. |
 
 ### `SelectOption`
 
-One value to pick.
+One option that the user can pick.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `type` | `'option'` | no | Left out: every entry without a `type` is an option. |
-| `value` | `SelectValue` | yes | What `v-model` carries; unique within the select. |
-| `label` | `string` | yes | The value's name, as shown in the list and in the field. The filter and typing match it. |
-| `description` | `string` | no | Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too. |
-| `disabled` | `boolean` | no | Shown but not picked; the arrow keys pass over it. |
+| `type` | `'option'` | no | Can be left out: every entry without a `type` is an option. |
+| `value` | `SelectValue` | yes | What `v-model` receives when this option is picked. Each option needs its own value. |
+| `label` | `string` | yes | The text of the option, shown in the list and in the field. The filter and typing search it. |
+| `description` | `string` | no | Muted text at the end of the row, such as where `eu-central-1` is or why an option is off. The filter searches it too. |
+| `disabled` | `boolean` | no | The option is shown, but the user cannot pick it; the arrow keys skip it. |
 | `icon` | `IconName` | no | An icon before the label, in a select, a menu and a command palette: the page a row opens, as the app's menu draws it. |
 | `shortcut` | `string` | no | A keyboard shortcut at the row's end in a command palette, as `CKbd` takes it (`mod+r`, `g d`). Shown only: the app binds it. |
 
 ### `SelectValue`
 
-What a `CSelect` option stands for in its `v-model`: an id, a name, a number.
+The type of an option's `value`: what the option puts into the `v-model` of a `CSelect`, such as an id, a name or a number.
 
 `string \| number`

@@ -2,22 +2,22 @@
 
 # CCopyAs
 
-Beside every button that does a real operation: the same operation as chorusctl, curl, kubectl or Terraform, filled in with the form’s values, so an operator can paste it into a runbook.
+“Copy as” is a button that copies the operation a form is about to run, written as a command or code for another tool: chorusctl, curl, kubectl or Terraform.
 
 Native attributes (`HTMLAttributes`) go to its root `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `formats` | `CopyFormat[]` | — | yes | The same action written for other tools, already filled in with the form's values: chorusctl, curl, kubectl, Terraform. |
-| `label` | `string` | `"Copy as"` | no | The button's text: "Copy as". |
-| `copiedText` | `string` | `"Copied"` | no | The tooltip for a moment once the code is on the clipboard. |
-| `failedText` | `string` | `"Couldn’t copy"` | no | The tooltip for a moment when the browser refused the clipboard (no permission, not a secure page). |
-| `size` | `"sm" \| "md"` | `"md"` | no | The size of the buttons it sits beside, as `CButton`'s. |
-| `disabled` | `boolean` | `false` | no | Shown, not usable: the form is not valid yet. |
+| `formats` | `CopyFormat[]` | — | yes | The formats to offer: the same operation written for other tools, such as chorusctl, curl, kubectl or Terraform, already filled in with the form's values. When the list is empty, the button is disabled. |
+| `label` | `string` | `undefined` | no | The text of the button. When left out, the locale's text is used ("Copy as" in English). |
+| `copiedText` | `string` | `undefined` | no | The tooltip shown for a moment after the code is copied. When left out, the locale's text is used ("Copied" in English). |
+| `failedText` | `string` | `undefined` | no | The tooltip shown for a moment when the browser did not allow access to the clipboard (no permission, or the page is not secure). When left out, the locale's text is used ("Couldn’t copy" in English). |
+| `size` | `"sm" \| "md"` | `"md"` | no | The size, as in `CButton`. Match it to the buttons next to it. |
+| `disabled` | `boolean` | `false` | no | The button is shown but cannot be clicked, for example while the form is not valid yet. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `copy` | `[format: CopyFormat]` | The format's code was put on the clipboard. |
+| `copy` | `[format: CopyFormat]` | A format's code was copied to the clipboard. Receives the format. |
 
 Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 
@@ -26,14 +26,14 @@ Types: [`CopyFormat`](#copyformat), [`Key`](#key)
 
 ### `CopyFormat`
 
-One way to write an action down: as a chorusctl call, a curl, a manifest.
+One way to write down an operation, such as a chorusctl command, a curl call or a manifest.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `Key` | yes | Unique among the formats. |
-| `label` | `string` | yes | Its name in the menu: "chorusctl", "curl". |
-| `code` | `string` | yes | What is put on the clipboard: the action, filled in with the form's values. |
-| `description` | `string` | no | A second line in the menu: what it is for ("for a runbook"). |
+| `key` | `Key` | yes | Identifies the format. It must be unique among the formats. |
+| `label` | `string` | yes | The name of the format in the menu, such as "chorusctl" or "curl". |
+| `code` | `string` | yes | The text copied to the clipboard: the operation, filled in with the form's values. |
+| `description` | `string` | no | A second line in the menu that says what the format is for ("for a runbook"). |
 
 ### `Key`
 

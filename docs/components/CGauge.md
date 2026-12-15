@@ -2,21 +2,21 @@
 
 # CGauge
 
-One value against a known maximum: capacity used, memory, a quota.
+A gauge is a ring that fills up to show one value as a share of a known maximum, such as used capacity, memory or a quota.
 
 Native attributes (`HTMLAttributes`) go to its `<figure>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `value` | `number \| null` | — | yes | The reading, in the unit of `max`. `null`: no reading, never 0%. |
-| `max` | `number` | `100` | no | The full ring: a quota, a disk, 100 for a percent. |
-| `threshold` | `number` | `80` | no | Where danger starts, in percent of `max`: the pink zone, and red above it. |
-| `label` | `string` | — | yes | Under the ring, in small caps: what is measured ("Storage used"). |
-| `sub` | `string` | `undefined` | no | Under the percent: the reading in its unit ("847 / 1322 TiB"). |
-| `details` | `GaugeDetail[]` | `undefined` | no | Exact values for the tooltip on hover and focus: used, free, the limit. With them the gauge is focusable. |
-| `loading` | `boolean` | `false` | no | Waiting for the reading. With none yet: the ring empty, "Loading" in its place. With a reading on screen (a refresh): the ring stays in place, dimmed and out of reach, and a spinner takes the number's place in its middle (as `CLoading`: after 200 ms, held at least 300 ms), so the gauge keeps its size. |
-| `locale` | `string` | `undefined` | no | The language of the percent ("79,6 %" in German); left out, the browser's. |
-| `labels` | `Partial<ChartLabels>` | `{}` | no | The words the gauge says, for translation. |
+| `value` | `number \| null` | — | yes | The current value, in the same unit as `max`. `null` means there is no reading: the gauge says "no data", never 0%. |
+| `max` | `number` | `100` | no | The value of a full ring: a quota, the size of a disk, or 100 for a percentage. |
+| `threshold` | `number` | `80` | no | Where danger starts, in percent of `max`. The part of the ring above it is marked in pink, and the value turns red when it goes past it. |
+| `label` | `string` | — | yes | What is measured, shown in small capitals under the ring ("Storage used"). |
+| `sub` | `string` | `undefined` | no | A line under the percentage with the value in its unit ("847 / 1322 TiB"). |
+| `details` | `GaugeDetail[]` | `undefined` | no | Exact values for a tooltip that opens on hover and on focus, such as used, free and the limit. When they are given, the gauge can be focused with the keyboard. |
+| `loading` | `boolean` | `false` | no | Shows that the value is loading. When there is no value yet, the ring is empty and says "Loading". When a value is already on screen, as during a refresh, the ring stays in place, dimmed and out of reach of the mouse and the keyboard, and a spinner takes the place of the number in its middle, so the gauge keeps its size. As in `CLoading`, the spinner appears after 200 ms and stays for at least 300 ms. |
+| `locale` | `string` | `undefined` | no | The language used to write the percentage ("79,6 %" in German), as a language tag such as `de`. When left out, the app's language (the `code` of its locale) is used; when the app has set no locale, the browser's language. |
+| `labels` | `Partial<ChartLabels>` | `{}` | no | Replaces some of the gauge's built-in words, such as what a screen reader hears, with your own. The words you leave out come from the current locale. |
 
 Types: [`GaugeDetail`](#gaugedetail), [`ChartLabels`](#chartlabels)
 
@@ -25,34 +25,34 @@ Types: [`GaugeDetail`](#gaugedetail), [`ChartLabels`](#chartlabels)
 
 ### `ChartLabels`
 
-The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.
+The words the charts show or read out. Pass the ones you want to change in a chart's `labels`; the others come from the current locale. The functions build the sentences a screen reader hears.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `loading` | `string` | yes | Read while the skeleton stands in: "Loading". |
-| `noReading` | `string` | yes | A point or cell with no value, in a readout: "no reading". |
-| `noData` | `string` | yes | A gauge with no value: "no data". |
-| `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger starts, read after its value: "limit 80 %". |
-| `lineRange` | `(name: string, first: string, last: string) => string` | yes | A line's summary: "Frankfurt from 412 to 581". |
-| `lineEmpty` | `(name: string) => string` | yes | A line's summary when it has no reading: "Frankfurt with no readings". |
+| `loading` | `string` | yes | Read out while the loading placeholder is shown: "Loading". |
+| `noReading` | `string` | yes | Said in a readout for a point or cell without a value: "no reading". |
+| `noData` | `string` | yes | Shown for a gauge without a value: "no data". |
+| `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger zone starts, read out after its value: "limit 80 %". |
+| `lineRange` | `(name: string, first: string, last: string) => string` | yes | Describes one line in the chart's summary: "Frankfurt from 412 to 581". |
+| `lineEmpty` | `(name: string) => string` | yes | Describes a line that has no readings: "Frankfurt with no readings". |
 | `lineChart` | `string` | yes | The chart's name in its summary when it has no `title`: "Line chart". |
 | `stackedBar` | `string` | yes | The same for a stacked bar: "Stacked bar". |
 | `heatmap` | `string` | yes | The same for a heatmap: "Heatmap". |
 | `heatmapRole` | `string` | yes | What a screen reader calls the heatmap's grid: "heatmap". |
-| `heatmapPeak` | `(row: string, column: string, value: string) => string` | yes | The heatmap's summary: "busiest Mon at 14, 812". |
-| `heatmapQuiet` | `string` | yes | The heatmap's summary with nothing in it: "no activity". |
-| `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
+| `heatmapPeak` | `(row: string, column: string, value: string) => string` | yes | The heatmap's summary, naming its busiest cell: "busiest Mon at 14, 812". |
+| `heatmapQuiet` | `string` | yes | The heatmap's summary when all its cells are empty: "no activity". |
+| `keysHint` | `string` | yes | Tells how to read the values with the keyboard; read out after a chart's summary. |
 | `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
 | `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
-| `resetZoom` | `string` | yes | The button that shows a zoomed line chart's whole period again: "Reset zoom". |
-| `zoomHint` | `string` | yes | How to zoom with the keyboard, after `keysHint` on a time axis. |
-| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
+| `resetZoom` | `string` | yes | The button that shows the whole period again after a line chart is zoomed: "Reset zoom". |
+| `zoomHint` | `string` | yes | Tells how to zoom with the keyboard; read out after `keysHint` on a time axis. |
+| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, read out in the summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
 
 ### `GaugeDetail`
 
-A line of a `CGauge`'s tooltip: "Used · 847.2 TiB".
+One line in the tooltip of a `CGauge`, such as "Used · 847.2 TiB".
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `label` | `string` | yes | What the line is: "Used", "Free", "Limit". |
-| `value` | `string` | yes | The exact value, already in its unit: "847.2 TiB". |
+| `label` | `string` | yes | What the line shows: "Used", "Free", "Limit". |
+| `value` | `string` | yes | The exact value as text, with its unit: "847.2 TiB". |

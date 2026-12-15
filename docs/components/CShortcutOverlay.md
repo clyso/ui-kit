@@ -2,21 +2,21 @@
 
 # CShortcutOverlay
 
-Every shortcut of the current page, in groups, in a dialog that `?` opens from anywhere but a text field (`:hotkey="false"` when the app binds the key itself).
+A shortcut overlay is a window that lists all keyboard shortcuts of the current page, in groups.
 
-Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>` of the `CModal` it is drawn in, while it is open.
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>` of the `CModal` the overlay is drawn in, while it is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `groups` | `ShortcutGroup[]` | — | yes | The shortcuts, a column per group. Build them from the same table that binds the keys (the routes, the page's actions), so the list cannot drift from what the keys do. |
-| `title` | `string` | `"Keyboard shortcuts"` | no | The heading. |
-| `description` | `string` | `undefined` | no | One line under it: the scope the list is for ("Cluster detail"). |
-| `note` | `string` | `undefined` | no | A line in the foot: a hint about the keys ("Sequences time out after 1.2 s"). |
-| `countText` | `((count: number) => string)` | `shortcutsInEnglish` | no | How the count in the foot reads ("17 shortcuts"). |
-| `hotkey` | `boolean` | `true` | no | `?` opens it from anywhere but a text field, as on GitHub, Gmail and Linear. Off when the app binds the key itself. |
-| `thenText` | `string` | `"then"` | no | The word between the steps of a sequence ("g then c"). |
-| `closeLabel` | `string` | `"Close"` | no | Accessible name of the close button. |
-| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. |
+| `groups` | `ShortcutGroup[]` | — | yes | The shortcuts, shown as one column per group. Build them from the same table that binds the keys (the routes, the page's actions), so the list cannot differ from what the keys do. |
+| `title` | `string` | `undefined` | no | The heading. When left out, the locale's text is used ("Keyboard shortcuts" in English). |
+| `description` | `string` | `undefined` | no | One line under the heading that says what the list is for ("Cluster detail"). |
+| `note` | `string` | `undefined` | no | A line at the bottom with a hint about the keys ("Sequences time out after 1.2 s"). |
+| `countText` | `((count: number) => string)` | `undefined` | no | The text of the shortcut count at the bottom. When left out, the locale's text is used ("17 shortcuts" in English). |
+| `hotkey` | `boolean` | `true` | no | Lets the `?` key open the overlay from anywhere except a text field, as on GitHub, Gmail and Linear. Turn it off when the app binds the key itself. |
+| `thenText` | `string` | `undefined` | no | The word between the steps of a key sequence ("g then c"). When left out, the word of `CKbd` from the locale is used. |
+| `closeLabel` | `string` | `undefined` | no | The accessible name of the close button. When left out, the text of `CModal` from the locale is used ("Close" in English). |
+| `show` | `boolean` | `false` | no | Whether the overlay is open (`v-model:show`). |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -33,7 +33,7 @@ A column of the overlay: shortcuts that belong together.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `label` | `string` | yes | Its heading: "Global", "Navigate", "On this page". |
+| `label` | `string` | yes | The heading of the column: "Global", "Navigate", "On this page". |
 | `children` | `ShortcutItem[]` | yes | The shortcuts, in the order they are listed. |
 
 ### `ShortcutItem`
@@ -42,6 +42,6 @@ One shortcut in the overlay: what it does and its keys.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `label` | `string` | yes | What it does: "Open command palette". |
-| `keys` | `string` | yes | Its keys as `CKbd` reads them: `+` joins keys pressed together, a space separates steps (`mod+k`, `shift+backspace`, `g c`). |
+| `label` | `string` | yes | What the shortcut does: "Open command palette". |
+| `keys` | `string` | yes | The keys, written as `CKbd` reads them: `+` joins keys pressed together, and a space separates steps (`mod+k`, `shift+backspace`, `g c`). |
 | `keysLabel` | `string` | no | What a screen reader says instead of the key names ("Strg K"). |

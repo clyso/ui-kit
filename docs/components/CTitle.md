@@ -2,16 +2,16 @@
 
 # CTitle
 
-A heading on the kit’s scale.
+Title is a heading in one of the kit's heading sizes.
 
 Native attributes (`HTMLAttributes`) go to its `tag` element.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | no | The heading's level, 1 to 6: its size (26, 22, 20, 18, 16, 14 px) and, without `tag`, its tag `h1`–`h6`. |
-| `tag` | `"h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "span" \| "div"` | `undefined` | no | The tag, when the page's outline needs another than the level's: a modal's title looks like level 5 and is an `h2`. `span` or `div` for a title that is not a heading (a `div` holds a heading of its own). |
-| `font` | `"accent" \| "sans"` | `"accent"` | no | `accent`, the design system's display font (NeueMachina where the app loads it, see Theming, else Noto Sans), or `sans`, the text font (Noto Sans), for a quieter heading. |
-| `size` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "display"` | `undefined` | no | The look of another level, over this one's: an `h2` that reads as a level 1. `display` is the design system's display size, for a home page's hero title. Left out, the level's own size. |
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | no | The heading's level, from 1 to 6. It sets the size (26, 22, 20, 18, 16 or 14 px) and, unless `tag` is set, the HTML tag (`h1`–`h6`). |
+| `tag` | `"h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "span" \| "div"` | `undefined` | no | The HTML tag, when the page structure needs a different one than the level gives. For example, a modal's title looks like level 5 but is an `h2`. Use `span` or `div` for a title that is not a heading (a `div` can contain a heading element of its own). |
+| `font` | `"accent" \| "sans"` | `"accent"` | no | The font. `accent` is the design system's display font (NeueMachina if the app loads it, see Theming; otherwise Noto Sans). `sans` is the text font (Noto Sans), for a quieter heading. |
+| `size` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "display"` | `undefined` | no | Gives the heading the look of another level, for example an `h2` that looks like level 1. `display` is the design system's largest size, for the big title at the top of a home page. When left out, the heading uses the size of its `level`. |
 
 | Slot | Props | Description |
 |---|---|---|

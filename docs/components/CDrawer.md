@@ -2,21 +2,21 @@
 
 # CDrawer
 
-A panel from the right, over the whole window, to look at one thing without leaving the list (a row of a table, a cluster) or to fill in a short form there (a new bucket); a longer form is a page.
+A drawer is a panel that slides in from the right edge of the window, over the page.
 
-Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>`: the layer over the whole window that holds the panel. It exists only while the drawer is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `title` | `string` | `undefined` | no | The resource it shows: "ceph-prod-1". |
-| `eyebrow` | `string` | `undefined` | no | A small line in capitals above the title: what kind of thing it is ("Cluster"), when the same drawer opens for clusters and servers. |
-| `description` | `string` | `undefined` | no | One line of context under the title: "Cluster · Frankfurt". Markup goes in `#description`. |
-| `persistent` | `boolean` | `false` | no | Esc, a click outside and the close button do nothing: while its action runs. |
-| `closable` | `boolean` | `true` | no | The close button in the corner. |
-| `closeLabel` | `string` | `"Close"` | no | Accessible name of the close button. |
-| `resizeLabel` | `string` | `"Resize"` | no | Accessible name of the edge that resizes it. |
-| `show` | `boolean` | `false` | no | Open or closed. Esc, a click outside and the close button set it to `false`. |
-| `width` | `number` | `480` | no | Its width in pixels; dragging the left edge changes it, from 400 to 800 and never past 60% of the window. Bind it to keep a user's width between visits. |
+| `title` | `string` | `undefined` | no | The title: the item the drawer shows, such as "ceph-prod-1". |
+| `eyebrow` | `string` | `undefined` | no | A small line in capitals above the title that says what kind of thing it is ("Cluster"), useful when the same drawer opens for clusters and servers. |
+| `description` | `string` | `undefined` | no | One line of context under the title: "Cluster · Frankfurt". For markup, use the `#description` slot. |
+| `persistent` | `boolean` | `false` | no | Makes Esc, a click outside and the close button do nothing. Set it while the drawer's action runs. |
+| `closable` | `boolean` | `true` | no | Shows the close button in the corner. |
+| `closeLabel` | `string` | `undefined` | no | The accessible name of the close button, read by screen readers. When left out, the locale's text is used ("Close" in English). |
+| `resizeLabel` | `string` | `undefined` | no | The accessible name of the edge that resizes the drawer. When left out, the locale's text is used ("Resize" in English). |
+| `show` | `boolean` | `false` | no | Whether the drawer is open. Esc, a click outside and the close button set it to `false`. |
+| `width` | `number` | `480` | no | The width of the drawer, in pixels. Dragging the left edge changes it, from 400 to 800 px and never wider than 60% of the window. Bind it to keep the user's width between visits. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -25,10 +25,10 @@ Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dial
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The body: sections with a title each, 28 px apart. It scrolls; the head and the foot stay. |
-| `description` | — | The line under the title, with markup. |
-| `footer` | — | The actions at the foot, each as wide as the drawer, one under the other: the main one first. A read-only drawer has none. They are outside a `CForm` in the body: its Submit is a `type="submit"` button with `form` set to the form's `id`. |
-| `note` | — | Under the actions: what the main one will do ("Restarts every manager once"). |
-| `tabs` | — | Tabs under the head, over the body. |
-| `title` | — | The title with markup of its own: the name and a status tag beside it. |
+| `default` | — | The body: sections, each with a title, 28 px apart. The body scrolls, while the header and the footer stay. |
+| `description` | — | The line under the title, with markup. Use it instead of `description`. |
+| `footer` | — | The actions at the bottom, each as wide as the drawer, one under the other, with the main action first. A read-only drawer has none. They are outside a `CForm` in the body, so the form's submit button is a `type="submit"` button with `form` set to the form's `id`. |
+| `note` | — | Text under the actions that says what the main action will do ("Restarts every manager once"). |
+| `tabs` | — | Tabs under the header, above the body. |
+| `title` | — | The title with markup, such as the name with a status tag next to it. Use it instead of `title`. |
 

@@ -2,32 +2,32 @@
 
 # CStatCard
 
-One number that matters, in a card: a dashboard’s headline figure.
+A stat card shows one important number in a card, such as the replication lag or the number of objects.
 
 Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `to`, else a `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `label` | `string` | `undefined` | no | What the number is, in one line: "Replication lag". |
-| `value` | `number \| string \| null` | `undefined` | no | The number. A number is grouped and rounded to `precision` as `locale` writes it ("1,204,331"; "1.204.331" in German); a string is shown as given. Left out, a dash: a metric with no reading is not a metric reading zero — say why in `note`. |
-| `precision` | `number` | `undefined` | no | Digits after the point for a number value. |
-| `locale` | `string` | `undefined` | no | The language of the numbers; left out, the browser's. |
-| `unit` | `string` | `undefined` | no | After the number, on its baseline: "s", "TB", "%". |
-| `color` | `"neutral" \| "info" \| "success" \| "warning" \| "error"` | `"neutral"` | no | What the number says about the thing measured: the rail and a faint wash take its colour. Only for a state worth looking at. |
-| `delta` | `string` | `undefined` | no | The change since the last reading: "0.6 s", "12%". |
-| `trend` | `"up" \| "down" \| "flat"` | `undefined` | no | Which way it moved: draws the arrow before `delta`. |
-| `sentiment` | `"good" \| "bad"` | `undefined` | no | Whether the move is good news: colours the delta. Separate from the direction — lag falling is down and good, errors rising up and bad. |
-| `note` | `string` | `undefined` | no | A line under it: what the delta compares to ("vs 1 h ago"), how it is made up. |
-| `stale` | `string` | `undefined` | no | The value is old: its age ("12 min old"). The last good value stays, marked, rather than an hour-old number shown as current. |
-| `to` | `RouteTo` | `undefined` | no | The card leads to a page about the number: it lifts on hover and carries an arrow. |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | no | `sm` in a dense grid, `lg` for the one number a page is about. |
-| `loading` | `boolean` | `false` | no | The number is on its way. On a first load (the card not yet shown without `loading` since it mounted), a skeleton stands in the number's place. On a refresh, what the card shows (the number or the dash, the delta, the note, the chart) stays in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the card keeps its height; the label stays as it is. |
+| `label` | `string` | `undefined` | no | What the number is, in one line, such as "Replication lag". Inside a `CDashboard` it also names the block for screen readers. |
+| `value` | `number \| string \| null` | `undefined` | no | The value to show. A number is rounded to `precision` digits (when `precision` is set) and written with thousands separators in the language of `locale` ("1,204,331" in English, "1.204.331" in German). A string is shown as it is. When the value is not set, the card shows a dash, because a missing value is not the same as zero; explain the reason in `note`. |
+| `precision` | `number` | `undefined` | no | How many digits to show after the decimal point when `value` is a number. |
+| `locale` | `string` | `undefined` | no | The language used to write the number. When not set, the app's language is used, or else the browser's. |
+| `unit` | `string` | `undefined` | no | The unit shown after the number, such as "s", "TB" or "%". |
+| `color` | `"neutral" \| "info" \| "success" \| "warning" \| "error"` | `"neutral"` | no | The colour of the card, chosen by what the number means. The stripe on the left edge and a light tint at the top take this colour. Set it only when the number shows a state that needs attention. |
+| `delta` | `string` | `undefined` | no | How much the number has changed since the previous value, such as "0.6 s" or "12%". |
+| `trend` | `"up" \| "down" \| "flat"` | `undefined` | no | The direction of the change. Shows an arrow before `delta`. |
+| `sentiment` | `"good" \| "bad"` | `undefined` | no | Whether the change is good or bad news; it sets the colour of `delta`. It is separate from the direction: falling lag is `down` and `good`, while rising errors are `up` and `bad`. |
+| `note` | `string` | `undefined` | no | A line of text under the number, for example what `delta` is compared with ("vs 1 h ago"). |
+| `stale` | `string` | `undefined` | no | Marks the value as out of date and says how old it is, such as "12 min old". The last known value stays visible, dimmed, so an old number is never mistaken for a current one. |
+| `to` | `RouteTo` | `undefined` | no | Makes the card a link to a page about the number. The card then rises on hover and shows an arrow. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | no | The size: `sm` for a dense grid, `md` by default, `lg` for the one main number of a page. |
+| `loading` | `boolean` | `false` | no | Shows that the number is loading. On the first load (the card has not yet been shown without `loading`), a skeleton placeholder stands in place of the number. On a later refresh, what the card shows (the number or the dash, the delta, the note and the chart) stays in place, dimmed and not clickable, under a spinner, so the card keeps its height. As in `CLoading`, the spinner appears after 200 ms and stays at least 300 ms. The label does not change. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `chart` | — | A trend line under the value: a `CSparkline`, which takes the card's colour. Not on a `sm` card. |
-| `footer` | — | The foot with markup of its own, in place of `note`. |
-| `label` | — | The label with markup of its own. |
+| `chart` | — | A small chart under the number, usually a `CSparkline`, which takes the card's colour. Not shown on a `sm` card. |
+| `footer` | — | The line under the number, when it needs its own markup. Replaces `note`. |
+| `label` | — | The label, when it needs its own markup. Replaces `label`. |
 
 Types: [`RouteTo`](#routeto)
 

@@ -2,41 +2,41 @@
 
 # CTree
 
-Things inside things: buckets and their prefixes, IAM groups, config files.
+A tree shows nested items as rows that open and close, like folders in a file manager.
 
 Native attributes (`HTMLAttributes`) go to its `<ul>`, or to the skeleton in its place while the first rows load.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `TreeNode[]` | — | yes | The top-level nodes; a node's `children` hold the next level. |
-| `ariaLabel` | `string` | `undefined` | no | The tree's accessible name: "Buckets", "Prefixes of photos". |
-| `expandedKeys` | `Key[]` | `undefined` | no | Open folders, by key. Leave unbound to let the tree keep them. |
-| `defaultExpandAll` | `boolean` | `false` | no | With `expandedKeys` unbound: every folder starts open, those in data that arrives after the tree is shown too, until a folder is toggled. |
-| `selectedKey` | `Key \| null` | `undefined` | no | The selected node's key. Leave unbound to let the tree keep it. |
-| `selectable` | `boolean` | `true` | no | `false`: rows open and close but are never selected. |
-| `checkable` | `boolean` | `false` | no | A checkbox on every row. Checking a folder checks everything in it; a folder with some of its contents checked shows a dash. |
-| `checkedKeys` | `Key[]` | `undefined` | no | Checked nodes, by key. A folder listed checks all it holds, whether its contents are listed or not; once a box is clicked the value lists every checked node, a fully checked folder too. |
-| `showIcon` | `boolean` | `true` | no | The folder and file icons before each label. |
-| `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | Fetches a folder's children when it first opens: for a node with `isLeaf: false` and no `children`. Return them; a rejected promise leaves the folder closed, to be opened again. |
-| `emptyText` | `string` | `"Nothing here"` | no | Shown in place of the rows when `data` is empty. |
-| `checkStateOf` | `((node: TreeNode) => "on" \| "off" \| "mixed" \| undefined)` | `undefined` | no | How a row's checkbox reads, over the tree's own count: for a tree that shows part of a larger one (a filtered tree select), whose folders are checked or mixed by what is hidden too. `undefined` leaves a row to the tree. |
-| `loading` | `boolean` | `false` | no | Waiting for the top level. With no rows yet, skeleton rows in the tree's place; with rows, they stay, dimmed and out of reach under a spinner, as in `CDataTable`. |
-| `loadingLabel` | `string` | `"Loading"` | no | Read while a folder's children or the tree load. |
-| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight, for thousands of nodes. The tree scrolls on its own then: give it a `height` or `max-height` in its `style` or `class`. Without one it draws every row; taller than the window then, it warns once, in development. Each row is taken to be as tall as the first ones drawn, which follows the density, so keep a row to one line, the slots' too. Folders open and close at once, without sliding. The keys, typing, the checkboxes and `onLoad` work as without it, and the row holding the focus stays drawn wherever the scroll is. |
+| `data` | `TreeNode[]` | — | yes | The nodes of the top level. Each node's `children` hold the level below it. |
+| `ariaLabel` | `string` | `undefined` | no | The name a screen reader announces for the tree: "Buckets", "Prefixes of photos". |
+| `expandedKeys` | `Key[]` | `undefined` | no | The keys of the open folders (`v-model:expandedKeys`). If you do not bind it, the tree keeps track of the open folders itself. |
+| `defaultExpandAll` | `boolean` | `false` | no | Opens every folder at the start, when `expandedKeys` is not bound. Folders in data that arrives later open too, until the user opens or closes a folder for the first time. |
+| `selectedKey` | `Key \| null` | `undefined` | no | The key of the selected node (`v-model:selectedKey`). If you do not bind it, the tree keeps track of the selection itself. |
+| `selectable` | `boolean` | `true` | no | Whether a row can be selected. With `false`, a click on a row only opens or closes it, and no row is ever selected. |
+| `checkable` | `boolean` | `false` | no | Adds a checkbox to every row. Checking a folder checks everything inside it. A folder where only some of the contents are checked shows a dash in its checkbox. |
+| `checkedKeys` | `Key[]` | `undefined` | no | The keys of the checked nodes (`v-model:checkedKeys`). A folder in the list checks everything inside it, even if its contents are not listed. After the user clicks a checkbox, the list holds every checked node, including folders whose contents are all checked. |
+| `showIcon` | `boolean` | `true` | no | Shows the folder and file icons before each label. |
+| `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | Loads a folder's children the first time it opens. It is called for a node with `isLeaf: false` and no `children`. Return the children. If the promise is rejected, the folder stays closed, and the user can try to open it again. |
+| `emptyText` | `string` | `undefined` | no | The title of the empty state, shown instead of the rows when `data` is empty. If you leave it out, the locale's text is used ("Nothing here" in English). |
+| `checkStateOf` | `((node: TreeNode) => "on" \| "off" \| "mixed" \| undefined)` | `undefined` | no | Sets the state of a row's checkbox instead of the tree's own count. Use it when the tree shows only part of a larger tree (for example, a filtered tree select), where a folder is checked or partly checked because of hidden nodes too. Return `undefined` to let the tree decide for that row. |
+| `loading` | `boolean` | `false` | no | Marks the top level as loading. With no rows yet, the tree shows skeleton rows (grey placeholder bars). With rows already shown, the rows stay but are dimmed and cannot be used, under a spinner, as in `CDataTable`. |
+| `loadingLabel` | `string` | `undefined` | no | What a screen reader announces while the tree or a folder's children load. If you leave it out, the locale's word is used ("Loading" in English). |
+| `virtualScroll` | `boolean` | `false` | no | Renders only the rows in view, for trees with thousands of nodes. The tree then scrolls inside itself, so give it a `height` or `max-height` in its `style` or `class`. Without one, it renders every row, and if it is taller than the window it shows a warning once, in development. Every row is assumed to be as tall as the first rows rendered, which depends on the density, so keep each row, slot content included, to one line. Folders open and close at once, without the sliding animation. The keyboard, typing to find a row, the checkboxes and `onLoad` work as usual, and the focused row stays rendered wherever the tree is scrolled. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `select` | `[node: TreeNode]` | A row was chosen: a click, Enter, or Space when the tree has no checkboxes (with them Space checks). Not sent with `selectable` off. |
+| `select` | `[node: TreeNode]` | Fires when the user selects a row: by a click, by Enter, or by Space when the tree has no checkboxes (with checkboxes, Space checks the row). It does not fire when `selectable` is `false`. |
 | `update:selectedKey` | `[key: Key \| null]` | `v-model:selectedKey`: the new value. |
 | `update:expandedKeys` | `[keys: Key[]]` | `v-model:expandedKeys`: the new value. |
 | `update:checkedKeys` | `[keys: Key[]]` | `v-model:checkedKeys`: the new value. |
-| `expand` | `[node: TreeNode, open: boolean]` | A folder opened or closed. |
+| `expand` | `[node: TreeNode, open: boolean]` | Fires when a folder opens or closes; `open` is `true` when it opened. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | — | In place of the rows when `data` is empty: a result with an action. |
-| `label` | `{ node: TreeNode; }` | The row's label with markup of its own: a tag, a highlight. |
-| `suffix` | `{ node: TreeNode; }` | The row's end with markup: a count, a status. |
+| `empty` | — | Replaces the whole empty state when `data` is empty, for example with a `CResult` that has a button. |
+| `label` | `{ node: TreeNode; }` | Replaces the row's text with your own content, such as a tag or a highlight. |
+| `suffix` | `{ node: TreeNode; }` | Your own content at the end of the row, such as a count or a status. |
 
 Types: [`TreeNode`](#treenode), [`Key`](#key), [`IconName`](#iconname)
 
@@ -55,15 +55,15 @@ What tells one item from another: a tab, a menu item, a row, a tree node. A stri
 
 ### `TreeNode`
 
-One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise. `K` is the keys' type and `D` the app's `data`, so the tree's events, slots and `v-model`s hand them back as they went in.
+One node of a `CTree` or a `CTreeSelect`: a row that is either a folder or a leaf (an item with nothing inside). A node is a folder when it has `children`, or when it has `isLeaf: false` and its children are loaded later by `onLoad`. Any other node is a leaf. `K` is the type of the keys, and `D` is the type of your own `data`; the component's events, slots and `v-model`s give them back with the same types.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `K` | yes | Unique in the whole tree. `v-model`s carry it. |
-| `label` | `string` | yes | The row's text: a bucket, a prefix, a file. |
-| `children` | `TreeNode<K, D>[]` | no | What the folder holds. Leave out, with `isLeaf: false`, to load it on opening. |
-| `isLeaf` | `boolean` | no | `false`: a folder whose children `onLoad` fetches when it opens. Leave out to tell by `children`. |
-| `icon` | `IconName` | no | In place of the folder or file icon. |
-| `suffix` | `string` | no | At the row's end, in mono: a size, a count ("847 GiB", "1.2 M obj"). |
-| `disabled` | `boolean` | no | Shown, opened and closed, but not selected or checked. |
-| `data` | `D` | no | The app's own object behind the row (a bucket, a prefix record): handed back with the node in events and slots, never read by the tree. |
+| `key` | `K` | yes | A key that no other node in the whole tree has. The `v-model`s hold these keys. |
+| `label` | `string` | yes | The text of the row, such as the name of a bucket, a prefix or a file. `CTreeSelect` also searches in it. |
+| `children` | `TreeNode<K, D>[]` | no | The nodes inside this folder. To load them only when the folder is opened, leave this out and set `isLeaf: false`. |
+| `isLeaf` | `boolean` | no | Set it to `false` for a folder whose children are not known yet: the component calls `onLoad` to fetch them the first time the folder opens. If you leave it out, the node is a folder when it has `children`. |
+| `icon` | `IconName` | no | An icon to show instead of the usual folder or file icon. |
+| `suffix` | `string` | no | A short text at the end of the row, in a monospace font, such as a size or a count ("847 GiB", "1.2 M obj"). |
+| `disabled` | `boolean` | no | Shows the node dimmed: it cannot be selected or checked. A disabled folder can still be opened and closed. |
+| `data` | `D` | no | Your own object behind the row, such as a bucket record. The component never reads it; it only gives it back with the node in events and slots. |

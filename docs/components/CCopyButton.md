@@ -2,22 +2,22 @@
 
 # CCopyButton
 
-Puts `value` on the clipboard: a command, a key, an id.
+A copy button copies a piece of text to the clipboard with one click.
 
 Native attributes (`HTMLAttributes`) go to its root `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `value` | `string` | — | yes | What goes on the clipboard: a command, a key, an id. |
-| `label` | `string` | `"Copy"` | no | What the button says, never changed by a click. With `iconOnly`, its accessible name and its tooltip. |
-| `copiedText` | `string` | `"Copied"` | no | The tooltip for a moment once the value is on the clipboard. |
-| `failedText` | `string` | `"Couldn’t copy"` | no | The tooltip for a moment when the browser refused the clipboard (no permission, the page not focused): copy it by hand. |
-| `iconOnly` | `boolean` | `false` | no | The icon alone, `label` its accessible name and its tooltip: beside a value in a dense row, a field's end. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "touch"` | `"sm"` | no | As `CButton`'s: `xs` in table rows, `sm` beside a value, `md` follows the density. |
-| `variant` | `"soft" \| "outline" \| "ghost"` | `"soft"` | no | `soft`, a soft fill (the default); `outline`, framed; `ghost`, nothing until the pointer is on it, in a strip or a row. |
-| `disabled` | `boolean` | `false` | no | Shown, not usable: nothing to copy yet. |
+| `value` | `string` | — | yes | The text to copy to the clipboard, such as a command, a key or an id. |
+| `label` | `string` | `undefined` | no | The text of the button. It does not change after a click. With `iconOnly`, it is the button's accessible name and its tooltip. When left out, the locale's text is used ("Copy" in English). |
+| `copiedText` | `string` | `undefined` | no | The tooltip shown for a moment after the value is copied. When left out, the locale's text is used ("Copied" in English). |
+| `failedText` | `string` | `undefined` | no | The tooltip shown for a moment when the browser did not allow access to the clipboard (no permission, or the page is not focused), so the user has to copy by hand. When left out, the locale's text is used ("Couldn’t copy" in English). |
+| `iconOnly` | `boolean` | `false` | no | Shows only the icon, without text. `label` becomes the accessible name and the tooltip. Use it next to a value in a dense row, or at the end of a field. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "touch"` | `"sm"` | no | The size, as in `CButton`: `xs` in table rows, `sm` next to a value, `md` follows the density. |
+| `variant` | `"soft" \| "outline" \| "ghost"` | `"soft"` | no | The look of the button. `soft` (the default): a light fill. `outline`: a border. `ghost`: no fill or border until hovered, for a toolbar or a row. |
+| `disabled` | `boolean` | `false` | no | The button is shown but cannot be clicked, for example when there is nothing to copy yet. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `copy` | `[value: string]` | The value was put on the clipboard. Not emitted when the browser refused. |
+| `copy` | `[value: string]` | The value was copied to the clipboard. Receives the value. It is not emitted when the browser denied access to the clipboard. |
 

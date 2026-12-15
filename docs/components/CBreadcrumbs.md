@@ -2,15 +2,15 @@
 
 # CBreadcrumbs
 
-The trail to the current page.
+Breadcrumbs show where the current page sits in the app: the chain of pages from the top level down to this one.
 
 Native attributes (`HTMLAttributes`) go to its root `<nav>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `items` | `BreadcrumbItem[]` | — | yes | The trail, from the top down, each step a `RouterLink` to its page (`to`: a path or a named route). The last step is the current page: it is not a link, whatever it carries. A step with no `to` is plain text, for a level with no page of its own ("S3 Management"). |
-| `ariaLabel` | `string` | `"Breadcrumb"` | no | Accessible name of the trail. |
-| `loadingLabel` | `string` | `"Loading"` | no | Read out for a step that is still loading. |
+| `items` | `BreadcrumbItem[]` | — | yes | The steps of the trail, from the top level down. A step with `to` (a path or a named route) is a `RouterLink` to its page. The last step is the current page and is never a link, even if it has `to`. A step without `to` is plain text, for a level that has no page of its own ("S3 Management"). |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the trail, read by screen readers. When left out, the locale's text is used ("Breadcrumb" in English). |
+| `loadingLabel` | `string` | `undefined` | no | What screen readers say for a step that is still loading. When left out, the locale's text is used ("Loading" in English). |
 
 Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto), [`IconName`](#iconname)
 
@@ -23,12 +23,12 @@ One step of the trail. The last one is the current page.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `Key` | no | Unique within the trail; the label is used when left out. |
-| `label` | `string` | yes | The step's name as shown. Ignored while `loading`. |
-| `to` | `RouteTo` | no | The page of this step: a path or a named route (`{ name: 'cluster', params: { id: 7 } }`). Left out, the step is plain text, for a level with no page of its own ("S3 Management"). |
-| `icon` | `IconName` | no | Before the label. |
-| `pill` | `boolean` | no | Drawn as a pill: the crumb that is the thing the page is about, such as the cluster in scope, so it is found at a glance. |
-| `loading` | `boolean` | no | The label is still loading (an id resolving to a name): a placeholder. |
+| `key` | `Key` | no | A unique key for the step within the trail. When left out, the label and position are used. |
+| `label` | `string` | yes | The text of the step. It is not shown while `loading` is on. |
+| `to` | `RouteTo` | no | Where the step links to: a path or a named route (`{ name: 'cluster', params: { id: 7 } }`). When left out, the step is plain text, for a level that has no page of its own ("S3 Management"). |
+| `icon` | `IconName` | no | An icon shown before the label. |
+| `pill` | `boolean` | no | Draws the step as a pill. Use it for the step that names the object the page is about, such as the current cluster, so the user finds it at a glance. |
+| `loading` | `boolean` | no | The label is not known yet (for example, an id is still being resolved to a name). A placeholder is shown in its place. |
 
 ### `IconName`
 

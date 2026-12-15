@@ -2,15 +2,16 @@
 
 # CSelect
 
-One value, or several, from a list the app supplies in `options`; `v-model` is the picked value.
+A select lets the user pick one value, or several, from a list that opens below the field.
 
-**Options a server finds.** With `remote` the field takes typing and emits
-`search` with the text; ask the server, pass its answer as `options` and set
-`loading` while it runs. Wait for a pause in the typing and keep only the
-answer to the last search. The select does not narrow the options itself,
-and a picked value keeps its label when the next answer no longer holds it.
-Picking or closing the list empties the field and emits an empty search:
-answer it with the options to start from. With `multiple` too.
+**Options from a server.** With `remote`, the user types in the field and the
+select emits `search` with the text. Ask the server, pass its answer as
+`options`, and set `loading` while the request runs. Wait for a pause in the
+typing before you ask, and use only the answer to the last search. The select
+does not filter the options itself, and a picked value keeps its label even
+when the next answer no longer contains it. Picking a value or closing the
+list empties the field and emits an empty search: answer it with the options
+to start from. This works with `multiple` too.
 
 ```vue
 <script setup lang="ts">
@@ -59,49 +60,51 @@ answer it with the options to start from. With `multiple` too.
 </template>
 ```
 
-**A value the list may not hold.** `allowCreate` heads the list with the
-typed text, so a name the options do not know yet can be picked too.
+**A value that is not in the list.** With `allowCreate`, the typed text
+appears at the top of the list, so the user can also pick a name that the
+options do not know yet.
 
 Native attributes (`HTMLAttributes`) go to its control, an `<input>` where it takes typing (`filterable`, `remote`, `multiple`, `allowCreate`), else a `<button>`; `class` and `style` go to the box around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `options` | `SelectEntry[]` | — | yes | The values to pick from: options, and groups of them under a heading. |
-| `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "All clusters". |
-| `filterable` | `boolean` | `false` | no | Typing in the field narrows the list to the options whose label or description holds the text. For a list longer than a screen. |
-| `remote` | `boolean` | `false` | no | The options come from a server, found for what is typed: the field takes typing and emits `search` with the text, and the app passes the options that fit as `options`, with `loading` while it waits. The select does not narrow them itself, and a picked value keeps its label when the next answer no longer holds it. |
-| `allowCreate` | `boolean` | `false` | no | A value not in the list can be typed and picked: the typed text heads the list as a row of its own. For a name the options may not know yet, such as an alert rule that has not fired. |
-| `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array, the picked ones are tokens in the field, and the list stays open while you pick. The field takes typing to narrow the list, as `filterable` does. |
-| `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. For a filter in a toolbar. |
-| `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
-| `loading` | `boolean` | `false` | no | The options are on their way: a spinner in the field, a note in the list. |
-| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight of the open list, for thousands of options; a group's heading is a row too. Each option is taken to be as tall as the first ones drawn, which follows the density, so keep an option to one line, the `option` slot's too. The keys, typing, the filter and `multiple` work over every option, drawn or not, and a screen reader hears which one of how many is lit. |
-| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
-| `disabled` | `boolean` | `false` | no | Cannot be opened or changed; the value stays readable. |
-| `readonly` | `boolean` | `false` | no | Shown and focusable, but cannot be opened or changed: a value the user may read and copy but not edit. |
-| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a select with no visible label: a filter in a toolbar. Inside a `CField`, its label names the select. |
-| `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
-| `removeLabel` | `string` | `"Remove"` | no | Accessible name of a token's remove button, before the token's label. |
-| `removedLabel` | `string` | `"Removed"` | no | What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". |
-| `modelValue` | `SelectValue \| SelectValue[] \| null` | — | no | The picked value or `null`; with `multiple`, an array of them. |
+| `options` | `SelectEntry[]` | — | yes | The values to pick from: single options, and groups of options under a heading. |
+| `placeholder` | `string` | `undefined` | no | Grey text shown while nothing is picked. It says what picking means, such as "All clusters". |
+| `filterable` | `boolean` | `false` | no | Lets the user type in the field to narrow the list to the options whose label or description contains the text. Use it for a list longer than one screen. |
+| `remote` | `boolean` | `false` | no | Loads the options from a server, based on what the user types. The field takes typing and emits `search` with the text. The app passes the matching options in `options` and sets `loading` while it waits. The select does not filter the options itself, and a picked value keeps its label even when the next answer no longer contains it. |
+| `allowCreate` | `boolean` | `false` | no | Lets the user type and pick a value that is not in the list: the typed text appears as a row of its own at the top of the list. Use it for a name that the options may not know yet, such as an alert rule that has not fired. |
+| `multiple` | `boolean` | `false` | no | Lets the user pick several values. `v-model` is then an array, each picked value shows as a token (a small chip) in the field, and the list stays open while the user picks. Typing in the field narrows the list, as with `filterable`. |
+| `maxTagCount` | `number` | `undefined` | no | With `multiple`, the largest number of tokens to show. The others are replaced by a count, and its tooltip lists them; the field stays one line tall. Use it for a filter in a toolbar. |
+| `clearable` | `boolean` | `false` | no | Adds a button that empties the select and sets the value to `null` (`[]` with `multiple`). The button replaces the chevron while the pointer is over the field or the focus is in it, and it is always shown on a touch screen. |
+| `loading` | `boolean` | `false` | no | Shows that the options are loading: a spinner appears in the field, and the open list says that it is loading. |
+| `virtualScroll` | `boolean` | `false` | no | Draws only the rows that are in view in the open list. Use it for thousands of options; a group's heading counts as a row too. The select assumes that every option is as tall as the first ones drawn (this height follows the density), so keep each option to one line, also in the `option` slot. The keys, typing, the filter and `multiple` work over all the options, drawn or not, and screen readers announce the place of the highlighted option ("403 of 1,000"). |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | The height of the field. `md` follows the density. Use `sm` (30 px) for a filter in a toolbar, `lg` (44 px) for a single prominent field, and `touch` (44 px) where the user taps with a finger. |
+| `disabled` | `boolean` | `false` | no | Turns the select off: it cannot be opened or changed. The value stays readable. |
+| `readonly` | `boolean` | `false` | no | The select looks normal and can take focus, but it cannot be opened or changed. Use it for a value that the user may read and copy but not edit. |
+| `invalid` | `boolean` | `false` | no | Marks the value as wrong: the field gets a red frame, and screen readers hear that the value is invalid (`aria-invalid`). Use it for a select outside a `CField`; inside a field, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a select with no visible label, such as a filter in a toolbar. Inside a `CField`, the field's label names the select. |
+| `clearLabel` | `string` | `undefined` | no | The name that screen readers announce for the clear button. When it is left out, the text comes from the current language ("Clear" in English). |
+| `removeLabel` | `string` | `undefined` | no | The word that screen readers announce for a token's remove button, before the token's label. When it is left out, the text comes from the current language ("Remove Lisbon" in English). |
+| `removedLabel` | `string` | `undefined` | no | The word that screen readers announce when a token is removed, before the token's label. When it is left out, the text comes from the current language ("Removed Lisbon" in English). |
+| `modelValue` | `SelectValue \| SelectValue[] \| null` | — | no | The picked value, or `null` while nothing is picked. With `multiple`, an array of the picked values. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `search` | `[text: string]` | The typed text changed: what to search for with `remote`. It is `''` again when a pick or the list closing empties the field. |
-| `update:modelValue` | `[value: SelectValue \| SelectValue[] \| null]` | `v-model`: the new value. Clearing sets `null` (`[]` with `multiple`), never `undefined`. |
-| `clear` | `[]` | The clear button emptied the select. |
+| `search` | `[text: string]` | Emitted when the typed text changes, with the text to search for (used with `remote`). It is emitted with `''` when picking a value or closing the list empties the field. |
+| `update:modelValue` | `[value: SelectValue \| SelectValue[] \| null]` | Emitted with the new value for `v-model`. Clearing sets `null` (`[]` with `multiple`), never `undefined`. |
+| `clear` | `[]` | Emitted when the user empties the select with the clear button. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | `{ search: string; }` | The list has nothing to show; `search` is the typed text. It stands outside the list's options, in a polite status a screen reader reads as the typing changes it. |
-| `loading` | — | Beside the spinner while `loading`. |
-| `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
-| `option` | `{ option: SelectOption; selected: boolean; }` | Content of a row in place of its label and description: a status dot, an icon. |
+| `empty` | `{ search: string; }` | What the list shows when it has no options to show; `search` is the typed text. Screen readers read it out each time it changes as the user types. |
+| `icon` | `{ option: SelectOption; }` | Your own picture in place of each option's icon, such as a `CAvatar`. The select still draws the label and the description beside it. |
+| `loading` | — | The text beside the spinner while `loading`, such as "Loading cities…". |
+| `more` | `{ count: number; }` | Your own text for the count of the tokens that `maxTagCount` hides; `count` is their number. |
+| `option` | `{ option: SelectOption; selected: boolean; }` | Your own content for each row, in place of its label and description, for example with a status dot or an icon. |
 
 | Exposed | Type | Description |
 |---|---|---|
-| `focus` | `() => void` | Puts the focus in the select. |
+| `focus` | `() => void` | Moves the focus into the select. |
 
 Types: [`SelectEntry`](#selectentry), [`SelectValue`](#selectvalue), [`SelectOption`](#selectoption), [`SelectGroup`](#selectgroup), [`IconName`](#iconname)
 
@@ -114,37 +117,37 @@ The name of an icon, such as `'refresh'`: one of the design system's set (every 
 
 ### `SelectEntry`
 
-One entry of a select's `options`.
+One entry of a select's `options`: an option or a group.
 
 `SelectOption \| SelectGroup`
 
 ### `SelectGroup`
 
-Options under a heading.
+A group of options under a heading.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `type` | `'group'` | yes | Marks a group. |
-| `key` | `string` | yes | Unique within the select. |
-| `label` | `string` | yes | The heading, also the group's accessible name. |
+| `type` | `'group'` | yes | Marks the entry as a group. |
+| `key` | `string` | yes | A key that no other group in the same list has. |
+| `label` | `string` | yes | The heading, which is also the name that screen readers announce for the group. |
 | `children` | `SelectOption[]` | yes | The group's options. |
 
 ### `SelectOption`
 
-One value to pick.
+One option that the user can pick.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `type` | `'option'` | no | Left out: every entry without a `type` is an option. |
-| `value` | `SelectValue` | yes | What `v-model` carries; unique within the select. |
-| `label` | `string` | yes | The value's name, as shown in the list and in the field. The filter and typing match it. |
-| `description` | `string` | no | Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too. |
-| `disabled` | `boolean` | no | Shown but not picked; the arrow keys pass over it. |
+| `type` | `'option'` | no | Can be left out: every entry without a `type` is an option. |
+| `value` | `SelectValue` | yes | What `v-model` receives when this option is picked. Each option needs its own value. |
+| `label` | `string` | yes | The text of the option, shown in the list and in the field. The filter and typing search it. |
+| `description` | `string` | no | Muted text at the end of the row, such as where `eu-central-1` is or why an option is off. The filter searches it too. |
+| `disabled` | `boolean` | no | The option is shown, but the user cannot pick it; the arrow keys skip it. |
 | `icon` | `IconName` | no | An icon before the label, in a select, a menu and a command palette: the page a row opens, as the app's menu draws it. |
 | `shortcut` | `string` | no | A keyboard shortcut at the row's end in a command palette, as `CKbd` takes it (`mod+r`, `g d`). Shown only: the app binds it. |
 
 ### `SelectValue`
 
-What a `CSelect` option stands for in its `v-model`: an id, a name, a number.
+The type of an option's `value`: what the option puts into the `v-model` of a `CSelect`, such as an id, a name or a number.
 
 `string \| number`

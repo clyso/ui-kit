@@ -2,29 +2,29 @@
 
 # CCard
 
-A box around one thing or one section of a page: a cluster, its pools, the recent tasks.
+A card is a framed box that holds one section of a page, such as the details of a cluster, a list of pools or the recent tasks.
 
 Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href` or `to`, else a `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `variant` | `"strip" \| "plain"` | `"strip"` | no | `strip`, the console's card: a 44 px strip on top with the name in small capitals, a fact beside it and tools at its end, so a page of a dozen cards has no shouting heads and neighbours line up. `plain`, for docs and marketing: padded, the title in the display font, a tag or a button at its end. |
-| `title` | `string` | `undefined` | no | The card's name: what it holds ("Recent", "Inventory") or the thing it is. |
-| `meta` | `string` | `undefined` | no | A quiet fact beside the title, in normal letters: a count, "last 24 h". |
-| `description` | `string` | `undefined` | no | One or two lines saying what the card is about. The payload goes in the content. |
-| `flush` | `boolean` | `false` | no | The content runs to the card's edges, with no padding: a table. |
-| `size` | `"md" \| "sm"` | `"md"` | no | `md`; `sm` a lower strip and less padding, for a dense dashboard. |
-| `to` | `RouteTo` | `undefined` | no | The whole card leads to a page of the app (vue-router): its frame firms and it lifts on hover, and it takes the focus. Nothing inside it may be a control then. |
-| `href` | `string` | `undefined` | no | The whole card is a link to an address, as `to` outside the app. |
-| `loading` | `boolean` | `false` | no | The content is on its way. On a first load (the content not yet shown without `loading` since the card mounted), skeleton lines stand in its place. On a refresh, the content stays in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the card keeps its height; the head and the footer stay live. |
+| `variant` | `"strip" \| "plain"` | `"strip"` | no | The look of the card. `strip` is made for the console: a 44 px strip at the top holds the title in small capital letters, a fact beside it and tools at its end, so a page with many cards stays calm and the cards line up. `plain` is made for docs and marketing pages: the card has padding all round, the title is a heading in the display font, and a tag or a button can sit at its end. |
+| `title` | `string` | `undefined` | no | The card's name: what it holds ("Recent", "Inventory") or the thing it shows. In a block of a `CDashboard`, it also names the block for screen readers. |
+| `meta` | `string` | `undefined` | no | A short fact shown quietly beside the title, such as a count or "last 24 h". |
+| `description` | `string` | `undefined` | no | One or two lines under the title that say what the card is about. The main content goes in the default slot. |
+| `flush` | `boolean` | `false` | no | Removes the padding around the content, so it runs to the edges of the card. Use it for a table. |
+| `size` | `"md" \| "sm"` | `"md"` | no | The size of the card. `sm` makes the strip lower and the padding smaller, for a dense dashboard. |
+| `to` | `RouteTo` | `undefined` | no | Makes the whole card a link to a page of the app (a vue-router route). On hover, its border gets stronger and the card lifts; it can also take the keyboard focus. Do not put buttons or other controls inside such a card. |
+| `href` | `string` | `undefined` | no | Makes the whole card a link to an address, like `to` but for pages outside the app. |
+| `loading` | `boolean` | `false` | no | Shows that the content is loading. On the first load (the content has not yet been shown without `loading` since the card was mounted), skeleton lines stand in its place. On a later refresh, the content stays in place, dimmed and not clickable, under a spinner, so the card keeps its height. As in `CLoading`, the spinner appears after 200 ms and stays at least 300 ms. The head and the footer stay usable. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The payload: a table, a list, a chart, a row of facts. |
-| `description` | — | The description with markup of its own: a name in code, a link. |
-| `extra` | — | At the end of the head: buttons in a strip, one tag or button in a plain card. |
-| `footer` | — | Under the content, behind a rule: actions, a "View all", a last-checked note. |
-| `title` | — | The title with markup of its own, in place of `title`: an `<h2>` where the card is a section of the page. |
+| `default` | — | The main content: a table, a list, a chart or a row of facts. |
+| `description` | — | The description with its own markup, such as a name in code or a link. Replaces `description`. |
+| `extra` | — | Content at the end of the head: buttons in a `strip` card, or one tag or button in a `plain` card. In a block of a `CDashboard` that is being edited, the grip that moves the block follows it. |
+| `footer` | — | Content under the main content, behind a dividing line: actions, a "View all" link, or a note on when the data was last checked. |
+| `title` | — | The title with its own markup, in place of `title`. For example, an `<h2>` when the card is a section of the page. |
 
 Types: [`RouteTo`](#routeto)
 

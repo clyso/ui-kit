@@ -2,28 +2,28 @@
 
 # CPagination
 
-Pages of a long list: the arrows, the page numbers and, with `page-sizes`, how many rows a page holds.
+Pagination splits a long list into pages and lets the user move between them.
 
-Under a `CDataTable`, follow that table's **Pages**: `total` counts the rows
-that match the search, a new search or sort goes back to page 1, and the app
-sorts every row before it cuts the page.
+Under a `CDataTable`, follow the **Pages** example of that table: `total` is
+the number of rows that match the search, a new search or sort returns to
+page 1, and the app sorts all rows before it takes the rows of the page.
 
 Native attributes (`HTMLAttributes`) go to its root `<nav>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `total` | `number` | — | yes | How many rows there are in all, across the pages. |
-| `pageSizes` | `number[]` | `undefined` | no | The page sizes to choose from ("10 / page"), in a select at the end. Left out, there is no select and `v-model:page-size` stays as set. |
-| `ariaLabel` | `string` | `"Pages"` | no | Accessible name of the navigation: what is paged. |
-| `previousLabel` | `string` | `"Previous page"` | no | Accessible name of the previous-page arrow. |
-| `nextLabel` | `string` | `"Next page"` | no | Accessible name of the next-page arrow. |
-| `earlierPagesLabel` | `string` | `"Earlier pages"` | no | Accessible name of the gap before the pages shown, which opens the list of the pages it hides. |
-| `laterPagesLabel` | `string` | `"Later pages"` | no | Accessible name of the gap after the pages shown, which opens the list of the pages it hides. |
-| `hiddenPagesLabel` | `string` | `"Go to page"` | no | Accessible name of the list of the pages a gap hides. |
-| `pageSizeText` | `((size: number) => string)` | ``${size} / page`` | no | A page size as the select shows it. |
-| `pageSizeSelectLabel` | `string` | `"Rows per page"` | no | Accessible name of the page size select. |
-| `page` | `number` | `1` | no | The page shown, from 1. When rows go and it is past the last page, it moves to the last one. |
-| `pageSize` | `number` | `10` | no | How many rows a page holds. A new size keeps the first row of the page in view, on whichever page it now falls. |
+| `total` | `number` | — | yes | The total number of rows on all pages. |
+| `pageSizes` | `number[]` | `undefined` | no | The page sizes the user can choose from ("10 / page"), shown in a select at the end. When left out, there is no select, and `v-model:page-size` keeps the value you set. |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the navigation, read by screen readers. Say what is paged. When left out, the locale's text is used ("Pages" in English). |
+| `previousLabel` | `string` | `undefined` | no | The accessible name of the previous-page arrow, read by screen readers. When left out, the locale's text is used ("Previous page" in English). |
+| `nextLabel` | `string` | `undefined` | no | The accessible name of the next-page arrow, read by screen readers. When left out, the locale's text is used ("Next page" in English). |
+| `earlierPagesLabel` | `string` | `undefined` | no | The accessible name of the gap (…) before the visible page numbers. The gap opens a list of the pages it hides. When left out, the locale's text is used ("Earlier pages" in English). |
+| `laterPagesLabel` | `string` | `undefined` | no | The accessible name of the gap (…) after the visible page numbers. The gap opens a list of the pages it hides. When left out, the locale's text is used ("Later pages" in English). |
+| `hiddenPagesLabel` | `string` | `undefined` | no | The accessible name of the list of pages that a gap hides, read by screen readers. When left out, the locale's text is used ("Go to page" in English). |
+| `pageSizeText` | `((size: number) => string)` | `undefined` | no | Formats a page size for the select. When left out, the locale's format is used ("10 / page" in English). |
+| `pageSizeSelectLabel` | `string` | `undefined` | no | The accessible name of the page size select, read by screen readers. When left out, the locale's text is used ("Rows per page" in English). |
+| `page` | `number` | `1` | no | The current page, counted from 1. If rows are removed and the page is now past the last one, it moves to the last page. |
+| `pageSize` | `number` | `10` | no | The number of rows on each page. When the size changes, the page changes too, so that the first row the user saw stays in view. |
 
 | Event | Payload | Description |
 |---|---|---|

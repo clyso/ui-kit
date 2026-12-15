@@ -8,20 +8,20 @@ Native attributes (`LiHTMLAttributes`) go to its `<li>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `name` | `string` | — | yes | The file's name. Too long for the row, it ends in an ellipsis. |
-| `size` | `number` | `undefined` | no | The file's size in bytes, shown as `8.1 KiB`. |
-| `status` | `"default" \| "pending" \| "uploading" \| "success" \| "error" \| "deleting"` | `"default"` | no | Where the file stands. The buttons follow from it: `default` and `pending` a remove, `uploading` a cancel, `success` a delete, `error` a retry and a delete, `deleting` the delete dimmed, with a spinner by "Removing". |
-| `percentage` | `number` | `0` | no | How far an `uploading` file is, 0 to 100. |
-| `message` | `string` | `undefined` | no | In place of the status's text: why it failed ("Not a PEM certificate"), what it waits for. |
-| `href` | `string` | `undefined` | no | A link on the name, to open or download the stored file. |
-| `labels` | `Partial<UploadItemLabels>` | `undefined` | no | The texts, for another language. |
-| `confirmDelete` | `boolean` | `true` | no | Ask before a stored (`success`) file is deleted, in a popconfirm at the button. A file not yet stored goes at once: nothing is lost. |
+| `name` | `string` | — | yes | The file name. When it is too long for the row, it is cut with an ellipsis. |
+| `size` | `number` | `undefined` | no | The file size in bytes, shown as `8.1 KiB`. |
+| `status` | `"default" \| "pending" \| "uploading" \| "success" \| "error" \| "deleting"` | `"default"` | no | The state of the file, which decides the buttons. `default` and `pending` show Remove, `uploading` shows Cancel, `success` shows Delete, and `error` shows Retry and Delete. `deleting` shows the Delete button dimmed, with a spinner next to "Deleting". |
+| `percentage` | `number` | `0` | no | The progress of an `uploading` file, from 0 to 100. |
+| `message` | `string` | `undefined` | no | Text shown in place of the status text, such as why the upload failed ("Not a PEM certificate") or what the file is waiting for. |
+| `href` | `string` | `undefined` | no | Turns the file name into a link that opens or downloads the stored file. |
+| `labels` | `Partial<UploadItemLabels>` | `undefined` | no | Your own texts for the status words and the button names. Each entry you give replaces the text from the current language. |
+| `confirmDelete` | `boolean` | `true` | no | Asks for confirmation, in a small popup at the button, before a stored (`success`) file is deleted. A file that is not stored yet is removed at once, because nothing is lost. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `retry` | `[]` | Upload a failed file again. |
-| `cancel` | `[]` | Stop the upload in flight. |
-| `remove` | `[]` | The remove or delete button: take a file not uploaded off the list, or delete a stored one (set `deleting` until the server agrees). |
+| `retry` | `[]` | Emitted when the user presses Retry: upload the failed file again. |
+| `cancel` | `[]` | Emitted when the user presses Cancel: stop the running upload. |
+| `remove` | `[]` | Emitted when the user presses Remove or Delete. Take a file that is not uploaded off the list, or delete a stored one (set `deleting` until the server confirms). |
 
 Types: [`UploadItemLabels`](#uploaditemlabels)
 
@@ -30,19 +30,19 @@ Types: [`UploadItemLabels`](#uploaditemlabels)
 
 ### `UploadItemLabels`
 
-The texts of an upload item, for another language.
+The texts of an upload item, set through its `labels`. Each one replaces the text from the current language.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `pending` | `string` | yes | The status text of a file waiting for its turn. |
+| `pending` | `string` | yes | The status text of a file that waits for its turn. |
 | `success` | `string` | yes | The status text of a stored file. |
 | `error` | `string` | yes | The status text of a failed file, where no `message` says why. |
-| `deleting` | `string` | yes | The status text while a stored file is removed. |
-| `remove` | `(name: string) => string` | yes | Accessible name of the button on a file not uploaded yet. |
-| `delete` | `(name: string) => string` | yes | Accessible name of the button on an uploaded file. |
-| `cancel` | `(name: string) => string` | yes | Accessible name of the button that stops an upload. |
-| `retry` | `(name: string) => string` | yes | Accessible name of the button that uploads a failed file again. |
-| `removing` | `(name: string) => string` | yes | Accessible name of the busy button while the file is removed. |
+| `deleting` | `string` | yes | The status text while a stored file is being deleted. |
+| `remove` | `(name: string) => string` | yes | The name that screen readers announce for the button on a file that is not uploaded yet. |
+| `delete` | `(name: string) => string` | yes | The name that screen readers announce for the button on an uploaded file. |
+| `cancel` | `(name: string) => string` | yes | The name that screen readers announce for the button that stops an upload. |
+| `retry` | `(name: string) => string` | yes | The name that screen readers announce for the button that uploads a failed file again. |
+| `removing` | `(name: string) => string` | yes | The name that screen readers announce for the busy button while the file is being deleted. |
 | `confirmDelete` | `(name: string) => string` | yes | The question before a stored file is deleted. |
 | `confirmDeleteOk` | `string` | yes | The confirm button of that question. |
-| `confirmDeleteCancel` | `string` | yes | Its cancel button. |
+| `confirmDeleteCancel` | `string` | yes | The cancel button of that question. |

@@ -2,27 +2,27 @@
 
 # CLedger
 
-The trust ledger: who did what, when, and why, newest first.
+A ledger is an audit log of important actions: for each action, it shows who did it, what was done, when, and why.
 
 Native attributes (`HTMLAttributes`) go to its root `<section>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `LedgerRecord[]` | — | yes | The records, in any order: shown newest first. |
-| `title` | `string` | `undefined` | no | Over the stream, small: "Trust ledger · last 24 h · 14 entries". |
-| `showFilter` | `boolean` | `true` | no | The filter by class: all, destructive, config, bots. |
-| `selectable` | `boolean` | `false` | no | The entries open a detail pane: clicking one sets `v-model:selected-key` and emits `select`. |
-| `locale` | `string` | `undefined` | no | The language of "4 minutes ago"; left out, the browser's. |
-| `level` | `2 \| 3 \| 4 \| 5` | `3` | no | The level of each entry's heading, as the page's outline needs it. |
-| `labels` | `Partial<LedgerLabels>` | `{}` | no | The words, for translation. |
-| `idPrefix` | `string` | `undefined` | no | Gives each entry an id, this and the record's: `ledger-` makes `ledger-l-1`, the anchor a `CPersona`'s `href` can point to. |
-| `loading` | `boolean` | `false` | no | Waiting for records. With none yet: skeleton entries in the list's place, the title and the filter in place. With entries on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the ledger keeps its height; the title and the filter stay live. |
-| `filter` | `"all" \| "destructive" \| "config" \| "bots"` | `"all"` | no | The filter shown: `v-model:filter`. |
-| `selectedKey` | `string \| null` | `null` | no | The id of the entry whose detail is open: `v-model:selected-key`. |
+| `data` | `LedgerRecord[]` | — | yes | The records to show, in any order. They are always shown newest first. |
+| `title` | `string` | `undefined` | no | A small heading above the entries, such as "Trust ledger · last 24 h · 14 entries". |
+| `showFilter` | `boolean` | `true` | no | Shows the filter above the entries. It lets the user show all entries, only destructive actions, only high-impact config changes, or only the bots' actions. |
+| `selectable` | `boolean` | `false` | no | Lets the user open an entry's details. Clicking an entry sets `v-model:selected-key` and emits `select`. |
+| `locale` | `string` | `undefined` | no | The language of relative times such as "4 minutes ago". When not set, the app's language is used (its locale's `code`), or else the browser's. |
+| `level` | `2 \| 3 \| 4 \| 5` | `3` | no | The heading level (`h2` to `h5`) of each entry's title. Choose it to fit the page's heading structure. |
+| `labels` | `Partial<LedgerLabels>` | `{}` | no | Your own words for the ledger's texts. Each word you set replaces the locale's word. |
+| `idPrefix` | `string` | `undefined` | no | Gives each entry an HTML id made of this prefix and the record's id: with `ledger-`, the record `l-1` gets the id `ledger-l-1`. A link, such as a `CPersona`'s `href`, can then point to the entry. |
+| `loading` | `boolean` | `false` | no | Shows that the records are loading. When there are no records yet, skeleton placeholders stand in place of the entries, while the title and the filter are shown. When entries are already on screen (a refresh), they stay in place, dimmed and not clickable, under a spinner, so the ledger keeps its height. As in `CLoading`, the spinner appears after 200 ms and stays at least 300 ms. The title and the filter stay usable. |
+| `filter` | `"all" \| "destructive" \| "config" \| "bots"` | `"all"` | no | The selected filter: `v-model:filter`. |
+| `selectedKey` | `string \| null` | `null` | no | The id of the entry whose details are open: `v-model:selected-key`. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `select` | `[record: LedgerRecord]` | An entry was opened: show its detail. Its title opens at once, a click on the entry 250 ms later; a double click or a text selection opens nothing. |
+| `select` | `[record: LedgerRecord]` | Emitted when the user opens an entry; show its details in response. A click on the entry's title opens it at once, and a click elsewhere on the entry opens it after 250 ms. A double click or selecting text does not open it. |
 | `update:filter` | `[value: "all" \| "destructive" \| "config" \| "bots"]` | `v-model:filter`: the new value. |
 | `update:selectedKey` | `[value: string \| null]` | `v-model:selectedKey`: the new value. |
 
@@ -33,15 +33,15 @@ Types: [`LedgerRecord`](#ledgerrecord), [`LedgerLabels`](#ledgerlabels), [`Ledge
 
 ### `LedgerActor`
 
-Who did it: a person, or a bot acting for one.
+Who did the action: a person, or a bot acting for a person.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `name` | `string` | yes | Their name, or the bot's: "Camila Ortega", "flux-cd". |
-| `role` | `string` | no | What they are: "SRE · platform", "bot · automation". |
-| `via` | `string` | no | How it reached the cluster: "via web · MFA · 84.16.219.4". A bot's line names the human change behind it: "on behalf of |
-| `bot` | `boolean` | no | An automation: Ansible, a GitOps reconcile, a scheduled job. |
-| `initials` | `string` | no | The avatar's letters; left out, taken from the name ("CO"). |
+| `name` | `string` | yes | The name of the person or bot, such as "Camila Ortega" or "flux-cd". |
+| `role` | `string` | no | Their role, such as "SRE · platform" or "bot · automation". |
+| `via` | `string` | no | How the action reached the cluster, such as "via web · MFA · 84.16.219.4". For a bot, name the person whose change it carried out, such as `on behalf of @lho`. |
+| `bot` | `boolean` | no | Marks an automation, such as Ansible, a GitOps sync or a scheduled job. |
+| `initials` | `string` | no | The letters in the avatar. When not set, they are taken from `name` ("CO"). |
 
 ### `LedgerImpact`
 
@@ -51,31 +51,31 @@ One of these values.
 
 ### `LedgerLabels`
 
-The words of a ledger, for translation.
+The words of a `CLedger`, set through its `labels` prop. Each word you set replaces the locale's word.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `all` | `string` | yes | The filter's choice for every entry. |
-| `destructive` | `string` | yes | The filter's choice for destructive actions, and a destructive entry's class as a screen reader hears it. |
-| `config` | `string` | yes | The filter's choice for high-impact config changes. |
-| `bots` | `string` | yes | The filter's choice for automation. |
-| `filter` | `string` | yes | Accessible name of the filter. |
-| `empty` | `string` | yes | In place of the entries when none match. |
-| `bot` | `string` | yes | After a bot's name, so it is never taken for a person. |
-| `high` | `string` | yes | A high-impact entry's class as a screen reader hears it. |
-| `routine` | `string` | yes | A routine entry's class as a screen reader hears it. |
+| `all` | `string` | yes | The filter option that shows all entries. |
+| `destructive` | `string` | yes | The filter option for destructive actions. Screen readers also read it for a destructive entry. |
+| `config` | `string` | yes | The filter option for high-impact config changes. |
+| `bots` | `string` | yes | The filter option for the bots' actions. |
+| `filter` | `string` | yes | The name of the filter that screen readers read. |
+| `empty` | `string` | yes | The message shown when there are no entries to show. |
+| `bot` | `string` | yes | The word screen readers read after a bot's name, so that it is not taken for a person. |
+| `high` | `string` | yes | What screen readers read for a high-impact entry. |
+| `routine` | `string` | yes | What screen readers read for a routine entry. |
 
 ### `LedgerRecord`
 
-One record of the trust ledger: when, what, why, who.
+One record of the ledger: when, what, why and who.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | `string` | yes | Unique: the selection and `v-model:selected-key` carry it. |
-| `at` | `Date \| number \| string` | yes | When it happened: shown in UTC, with how long ago. |
-| `impact` | `LedgerImpact` | yes | Its class: `destructive` red, `high` (high-impact config) amber. |
-| `action` | `string` | yes | The verb and the kind of thing: "Delete · bucket". |
-| `target` | `string` | yes | The thing itself, by its full name: "mcb-archive-2024-q3". |
-| `reason` | `string` | no | Why, as the operator wrote it: required for a destructive action. |
-| `facts` | `string[]` | no | The impact in short facts: "2.4 TB freed", "incident: none". |
-| `actor` | `LedgerActor` | yes | Who did it. |
+| `id` | `string` | yes | A unique id. `v-model:selected-key` uses it to say which entry is selected. |
+| `at` | `Date \| number \| string` | yes | When it happened. It is shown in UTC, together with how long ago it was. |
+| `impact` | `LedgerImpact` | yes | How much harm the action can do: `destructive` (shown in red), `high` for a high-impact config change (amber), or `routine`. |
+| `action` | `string` | yes | What was done and to what kind of thing, such as "Delete · bucket". |
+| `target` | `string` | yes | The full name of the thing the action was done to, such as "mcb-archive-2024-q3". |
+| `reason` | `string` | no | Why it was done, in the operator's own words. Give it for every destructive action. |
+| `facts` | `string[]` | no | The result of the action as short facts, such as "2.4 TB freed" or "incident: none". |
+| `actor` | `LedgerActor` | yes | Who did the action. |

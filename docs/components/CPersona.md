@@ -2,20 +2,20 @@
 
 # CPersona
 
-A person or a bot named inline: an avatar and the `name` in a chip, in a sentence, a table cell or a list.
+A persona shows a person or a bot as a small avatar followed by the name, in one line.
 
 Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href`, else a `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `name` | `string` | — | yes | Who: a person's name, or a bot's ("Camila Ortega", "flux-cd"). |
-| `initials` | `string` | `undefined` | no | The avatar's letters; left out, taken from the name. |
-| `src` | `string` | `undefined` | no | The avatar's picture; while it loads, and if it fails, the letters show. |
-| `bot` | `boolean` | `false` | no | An automation, not a person: the avatar takes the bot colour. |
-| `href` | `string` | `undefined` | no | Where the name leads (their profile, the record they made): the chip becomes a link. |
-| `botLabel` | `string` | `"bot"` | no | Read after a bot's name, so it is never taken for a person. |
+| `name` | `string` | — | yes | The name of the person or bot, such as "Camila Ortega" or "flux-cd". |
+| `initials` | `string` | `undefined` | no | The letters in the avatar. When not set, they are taken from `name`. |
+| `src` | `string` | `undefined` | no | The address of the avatar's picture. While it loads, or if it fails to load, the initials show. |
+| `bot` | `boolean` | `false` | no | Marks an automation, not a person. The avatar takes the bot colour, and screen readers read `botLabel` after the name. |
+| `href` | `string` | `undefined` | no | Makes the persona a link to this address, for example the person's profile. |
+| `botLabel` | `string` | `undefined` | no | The word screen readers read after a bot's name, so that it is not taken for a person. When not set, the locale's word is used ("bot" in English). |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The text of the chip, in place of the name. |
+| `default` | — | Text to show instead of the name. The avatar still uses `name`. |
 

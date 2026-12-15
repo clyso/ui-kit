@@ -76,6 +76,9 @@ version to point it at. It moves to `2.0.0` when that is out.
 
 ## Release notes
 
+`CHANGELOG.md` is kept with the code (the rules are in `CLAUDE.md`, "The
+changelog"). Before the tag, its version's `` `unreleased` `` becomes the date.
+
 GitHub writes them: `gh release create --generate-notes` lists the **pull
 requests** merged since the last release, by their titles, and who made
 them. Commits pushed straight to `main` are not listed.
@@ -95,6 +98,7 @@ at the top: what changed and what to write instead.
 | What happened                                 | Result                                                               | What to do                                                                                  |
 | --------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | The tag and `package.json` disagree           | The workflow stops at its first step; nothing is published           | Delete the tag (`git tag -d v…`, `git push --delete origin v…`), fix the version, tag again |
+| The changelog does not date the version       | It stops: "is followed by `unreleased`"; nothing is published        | Put the date in `CHANGELOG.md` under `## <version>`, on `main`, then move the tag           |
 | The tag is not on `main`                      | It stops: "is not on main"; nothing is published                     | Merge to `main`, tag there                                                                  |
 | A check fails on the tag                      | Nothing is published; the version number is still free               | Fix it on `main`, then move the tag: `git tag -f v… <commit>`, `git push -f origin v…`      |
 | npm refuses the login                         | It fails at "Publish to npm"; the checks passed                      | Check the trusted publisher on npmjs.com ("Setup, once"), then Re-run the job in Actions    |

@@ -2,17 +2,19 @@
 
 # CCodeEditor
 
-Code to edit: a config in YAML, a policy in JSON.
+A code editor is a text field for editing code, such as a YAML configuration or a JSON policy.
 
-An attribute the editor has no prop for goes to its native `<textarea>`:
-`name`, `autofocus`, `maxlength`, `id`, and a listener such as `@blur`. A
-`class` and a `style` go to the frame around it, which is what a layout
-places and sizes. It is for a config, a policy or a manifest, up to a few
-thousand lines; a log goes in a `CLogViewer`.
+Attributes that the editor has no prop for go to its native `<textarea>`.
+Examples are `name`, `autofocus`, `maxlength`, `id`, and listeners such as
+`@blur`. A `class` and a `style` go to the frame around the textarea, so use
+them to place and size the editor in a layout. The editor is made for a
+configuration, a policy or a manifest of up to a few thousand lines. To show
+a log, use a `CLogViewer`.
 
-**Checking the YAML.** The kit ships no YAML parser. Use the one the app
-already has in a `CForm` rule, and name the line in the message: the field
-shows it under the editor, and the line numbers find it.
+**Checking the YAML.** The kit does not include a YAML parser. Use the
+parser that your app already has in a `CForm` rule, and put the line number
+in the error message. The field shows the message under the editor, and the
+user finds the line by its number.
 
 ```vue
 <script setup lang="ts">
@@ -75,38 +77,40 @@ shows it under the editor, and the line numbers find it.
 </template>
 ```
 
-- Tab indents, so it does not leave the field: Esc, then Tab or Shift+Tab,
-  does. The two keys show at its corner while it has the focus, in room
-  kept under the code, so they never cover a line; a screen reader hears
-  the way out with the field. `readonly` and `disabled` leave Tab to the
-  page.
-- Tab indents with `tabSize` spaces. A `makefile` indents with tab
-  characters, as make requires; `indentWithTabs` sets either way for any
-  language. Shift+Tab takes one step away, a tab or up to `tabSize`
-  spaces, and Enter starts the new line as far in, in the same kind.
-- In a `CModal` or a `CDrawer`, the first Esc in the editor stays in it, so
-  the dialog does not close on the key that starts the way out; a second
-  Esc closes it.
-- A value set by the app (a reset, a record loaded again) starts the undo
-  history over, as it does in any textarea.
+- Tab indents, so it does not move the focus out of the editor. To leave,
+  the user presses Esc, then Tab or Shift+Tab. While the editor has the
+  focus, these keys are shown in its corner, in space kept below the code,
+  so they never cover a line. Screen readers announce the same hint with
+  the field. In a `readonly` or `disabled` editor, Tab moves the focus as
+  usual.
+- Tab indents with `tabSize` spaces. A `makefile` is indented with tab
+  characters, because make requires them. `indentWithTabs` chooses tabs or
+  spaces for any language. Shift+Tab removes one indent step (one tab
+  character, or up to `tabSize` spaces), and Enter starts the new line with
+  the same indent, using the same kind of characters.
+- In a `CModal` or a `CDrawer`, the first Esc inside the editor does not
+  close the dialog, because it starts the way out of the editor. A second
+  Esc closes the dialog.
+- When the app sets the value itself (for example, a reset, or a record
+  loaded again), the undo history starts over, as in any textarea.
 
 Native attributes (`TextareaHTMLAttributes`) go to the `<textarea>` that takes the typing, `class` and `style` to the editor's box.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"yaml"` | no | How the code is coloured: `yaml`, the default, or any language of the code block (`json`, `toml`, `python`, `sql`…); `text` leaves it plain. |
-| `tabSize` | `number` | `2` | no | Columns one step of indent takes: the spaces Tab inserts, or the width a tab character is drawn at. Two for YAML; JSON often takes four. |
-| `indentWithTabs` | `boolean` | `undefined` | no | Tab indents with a tab character instead of spaces, and Enter keeps the indent in tabs. Left out, a `makefile` indents with tabs, as make requires, and every other language with spaces. |
-| `showLineNumbers` | `boolean` | `true` | no | Numbers in a column at the left; a parse error names its line by them. |
-| `wrap` | `boolean` | `false` | no | Long lines break at the edge instead of scrolling sideways. |
-| `rows` | `number` | `6` | no | How many lines it shows at the least, empty or short. |
-| `maxRows` | `number` | `20` | no | The most lines it grows to with its code before it scrolls. |
-| `placeholder` | `string` | `undefined` | no | An example value, not an instruction, and never instead of a label. |
-| `readonly` | `boolean` | `false` | no | Shown, focusable, selectable and copyable, but not editable. |
-| `disabled` | `boolean` | `false` | no | Dimmed, not focusable and left out of a submitted form. |
-| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for an editor outside a `CField`. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for an editor with no visible label. |
-| `modelValue` | `string` | `""` | no | The code. |
+| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"yaml"` | no | The language used to colour the code (syntax highlighting). The default is `yaml`. Any language that `CCodeBlock` supports works, such as `json`, `toml`, `python` or `sql`. `text` leaves the code plain. |
+| `tabSize` | `number` | `2` | no | The width of one indent step, in columns. It is the number of spaces that Tab inserts, and the width at which a tab character is drawn. YAML usually uses 2; JSON often uses 4. |
+| `indentWithTabs` | `boolean` | `undefined` | no | Makes Tab insert a tab character instead of spaces, and makes Enter keep the indent in tab characters. When left out, a `makefile` is indented with tab characters (make requires them) and every other language with spaces. Set it to `false` to indent a makefile with spaces. |
+| `showLineNumbers` | `boolean` | `true` | no | Shows line numbers in a column on the left. They help the user find the line that an error message names. |
+| `wrap` | `boolean` | `false` | no | Breaks long lines at the right edge instead of scrolling them sideways. |
+| `rows` | `number` | `6` | no | The minimum height, in lines. The editor is at least this tall, even when it is empty or its code is short. |
+| `maxRows` | `number` | `20` | no | The maximum height, in lines. The editor grows with its code up to this height, then scrolls inside. |
+| `placeholder` | `string` | `undefined` | no | Text shown while the editor is empty. Use an example of the expected code, not an instruction, and never use it instead of a label. |
+| `readonly` | `boolean` | `false` | no | The code cannot be changed. The user can still focus, scroll, select and copy it, and Tab moves the focus on instead of indenting. |
+| `disabled` | `boolean` | `false` | no | The editor is dimmed and cannot be focused, and its value is not sent when a native form is submitted. |
+| `invalid` | `boolean` | `false` | no | Shows a red frame and sets `aria-invalid`. Use it for an editor outside a `CField`; inside one, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce. Use it when the editor has no visible label, for example when it is not inside a `CField`. |
+| `modelValue` | `string` | `""` | no | The code in the editor, bound with `v-model`. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -114,6 +118,6 @@ Native attributes (`TextareaHTMLAttributes`) go to the `<textarea>` that takes t
 
 | Exposed | Type | Description |
 |---|---|---|
-| `focus` | `() => void` | Puts the caret in the editor. |
-| `select` | `() => void` | Selects the whole code. |
+| `focus` | `() => void` | Moves the focus into the editor. |
+| `select` | `() => void` | Selects all of the code. |
 

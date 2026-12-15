@@ -2,20 +2,20 @@
 
 # CTag
 
-A label on a thing: its state, in one or two words.
+A tag is a small coloured label that shows the state or the kind of something in one or two words, such as “Healthy” next to a cluster’s name.
 
 Native attributes (`HTMLAttributes`) go to its root `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `"neutral"` | no | What the tag says about its thing. `neutral` for a state with no urgency (paused, draft); `primary` marks what is Clyso's own and is never a status. |
-| `dot` | `boolean` | `false` | no | A status dot before the text. The dot and the word carry the state; the colour reinforces it. |
-| `icon` | `IconName` | `undefined` | no | An icon before the text, in place of the dot. |
-| `live` | `boolean` | `false` | no | The dot pulses slowly: something really connected and live. |
+| `color` | `"neutral" \| "primary" \| "info" \| "success" \| "warning" \| "error"` | `"neutral"` | no | The colour, chosen by meaning: `success`, `info`, `warning`, `error`, or `neutral` for a state that needs no attention (paused, draft). `primary` marks something that belongs to Clyso; never use it for a state. |
+| `dot` | `boolean` | `false` | no | Shows a small dot before the text. Use it when the tag shows a state. |
+| `icon` | `IconName` | `undefined` | no | The name of an icon to show before the text. The icon replaces the dot. |
+| `live` | `boolean` | `false` | no | Makes the dot pulse slowly, for something that is connected right now. Shows the dot even without `dot`. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The label: one or two words. |
+| `default` | — | The text of the tag: one or two words. |
 
 Types: [`IconName`](#iconname)
 

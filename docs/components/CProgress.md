@@ -2,16 +2,18 @@
 
 # CProgress
 
-How far a job has got (a migration, a copy, a burn-in), or how much of a quota or a disk is used.
+A progress bar shows how far a job has got (a migration, a copy, a burn-in test), or how much of a quota or a disk is used.
 
-**A reading: a quota, a disk.** The same bar shows how much of something is
-used, in a table cell or a card. It is a value, not a job: never
-`processing`. The bar has no thresholds: the app sets `color` from its own,
-`warning` when nearly full, `error` when full, and leaves it `neutral` below.
-`label` gives the numbers and is the bar's accessible name; the default `md`
-fits a table row. A screen reader hears the label, the percentage and the
-colour's word, by default a job's ("Done", "Warning", "Failed"); a quota
-gives its own in `colorLabels`: "412 GB of 500 GB, 82%, Nearly full".
+**A reading: a quota, a disk.** The same bar can show how much of something
+is used, in a table cell or a card. This is a value, not a job, so never set
+`processing`. The bar has no thresholds of its own: the app sets `color` from
+its own thresholds, `warning` when nearly full and `error` when full, and
+leaves it `neutral` below that. `label` gives the numbers and is the bar's
+accessible name; the default size `md` fits a table row. A screen reader
+hears the label, the percentage and a word for the colour. By default these
+are a job's words from the locale ("Done", "Warning", "Failed" in English);
+for a quota, give your own words in `colorLabels`: "412 GB of 500 GB, 82%,
+Nearly full".
 
 ```vue
 <script setup lang="ts">
@@ -66,26 +68,26 @@ gives its own in `colorLabels`: "412 GB of 500 GB, 82%, Nearly full".
 </template>
 ```
 
-A `CGauge` is one reading on its own, as a ring; in a table row or a list,
-use this bar.
+To show one reading on its own, as a ring, use a `CGauge`. In a table row or
+a list, use this bar.
 
-Native attributes (`HTMLAttributes`) go to the bar, the `<div>` with `role="progressbar"`, `class` and `style` to the block around it.
+Native attributes (`HTMLAttributes`) go to the bar, the `<div>` with `role="progressbar"`. `class` and `style` go to the block around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `percentage` | `number` | `undefined` | no | How far along, 0 to 100. Left out, the total is not known: a sliver runs along the track, and a screen reader hears "busy", not zero. |
-| `color` | `"neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | The outcome once the work ends, or for a reading such as a quota how full it is (`warning` nearly, `error` full): the bar takes its colour, its icon stands before the percentage (as in Ant and Element), and a screen reader hears its word (`colorLabels`). The bar never picks it: it has no thresholds, the app sets it from its own. A bar with no head (`flush`, no label) has no room for the icon: the text around it says how it ended. |
-| `size` | `"xs" \| "md" \| "lg"` | `"md"` | no | `xs` (2 px) on the edge of a row, a card or a toast; `md` (4 px) in a list or a table cell; `lg` (8 px) for a page's main operation. |
-| `processing` | `boolean` | `false` | no | Still moving at this value: a sheen runs over the filled part, so a stalled bar looks stalled. |
-| `flush` | `boolean` | `false` | no | Square ends, for a bar laid on an edge. |
-| `label` | `string` | `undefined` | no | What is in progress, or the reading ("412 GB of 500 GB"), over the bar on the left; also the bar's accessible name. |
-| `showPercentage` | `boolean` | `true` | no | The percentage over the bar on the right ("48%"). Off for a bar on an edge (`flush`), which has no room for it; `#info` takes its place. |
-| `colorLabels` | `Partial<Record<"success" \| "warning" \| "error", string>>` | `{}` | no | What a screen reader hears for each `color`, after the percentage: a job's "Done", "Warning" and "Failed" when left out. A quota gives its own: `{ warning: 'Nearly full', error: 'Full' }`. |
-| `steps` | `number` | `undefined` | no | Cuts the bar into this many segments, one a step ("step 3 of 5"): `percentage` fills the nearest whole number of them, so step 3 of 5 is `60`. A screen reader hears the step (`stepLabel`), not the percentage. The percentage still shows over the bar; `#info` can write the step there instead. Needs a `percentage`: without one the sliver runs along a whole bar. |
-| `stepLabel` | `((step: number, steps: number) => string)` | ``Step ${step} of ${steps}`` | no | What a screen reader hears as the bar's value when it is in `steps`: the steps filled and their number, "Step 3 of 5" when left out. The colour's word follows it. |
+| `percentage` | `number` | `undefined` | no | How far the work has got, from 0 to 100. When left out, the total is not known: a short sliver runs along the track, and a screen reader hears "busy" instead of zero. |
+| `color` | `"neutral" \| "success" \| "warning" \| "error"` | `"neutral"` | no | The result when the work ends, or the state of a reading such as a quota (`warning` when nearly full, `error` when full). The bar takes its colour, its icon appears before the percentage, and a screen reader hears its word (see `colorLabels`). The bar never sets it by itself, because it has no thresholds; the app sets it from its own. A bar without a header line (`flush` and no label) has no room for the icon, so the text around it must say how the work ended. |
+| `size` | `"xs" \| "md" \| "lg"` | `"md"` | no | The thickness of the bar: `xs` (2 px) on the edge of a row, a card or a toast; `md` (4 px) in a list or a table cell; `lg` (8 px) for the main operation of a page. |
+| `processing` | `boolean` | `false` | no | Shows that the work is still running: a moving shine runs over the filled part. Turn it off when the work stops, so that a stalled job looks stalled. |
+| `flush` | `boolean` | `false` | no | Gives the bar square ends, for a bar placed along an edge. |
+| `label` | `string` | `undefined` | no | What is in progress, or the reading ("412 GB of 500 GB"). It shows over the bar on the left and is also the bar's accessible name. |
+| `showPercentage` | `boolean` | `true` | no | Shows the percentage over the bar on the right ("48%"). Turn it off for a bar on an edge (`flush`), which has no room for it. The `#info` slot can show other text in its place. |
+| `colorLabels` | `Partial<Record<"success" \| "warning" \| "error", string>>` | `{}` | no | What a screen reader hears for each `color`, after the percentage. When left out, the locale's words for a job are used ("Done", "Warning" and "Failed" in English). For a quota, pass your own words: `{ warning: 'Nearly full', error: 'Full' }`. |
+| `steps` | `number` | `undefined` | no | Splits the bar into this many segments, one per step ("step 3 of 5"). `percentage` fills the nearest whole number of segments, so step 3 of 5 is `60`. A screen reader hears the step (see `stepLabel`) instead of the percentage. The percentage still shows over the bar; the `#info` slot can show the step there instead. It needs a `percentage`: without one, the sliver runs along the whole bar. |
+| `stepLabel` | `((step: number, steps: number) => string)` | `undefined` | no | What a screen reader hears as the value of a bar with `steps`, from the number of filled steps and the total. When left out, the locale's text is used ("Step 3 of 5" in English). The word for the colour follows it. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `info` | — | Over the bar on the right, in place of the percentage: the raw numbers ("412 / 847 GiB · 48%"). |
-| `note` | — | Under the bar: what is left ("~ 8 min remaining"). |
+| `info` | — | Content over the bar on the right, in place of the percentage, such as the real numbers ("412 / 847 GiB · 48%"). |
+| `note` | — | Content under the bar, such as what is left ("~ 8 min remaining"). |
 

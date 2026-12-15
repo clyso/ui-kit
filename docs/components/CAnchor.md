@@ -2,23 +2,24 @@
 
 # CAnchor
 
-Where you are on a long page: its sections in a list beside it, the one in view lit on a rail.
+An anchor is a list of the sections of a long page, shown beside the page.
 
-**Beside a page.** A long page of sections (settings, a report) puts the
-anchor in a narrow column at its right, as the playground does on each of its
+**Beside a page.** On a long page of sections (settings, a report), put the
+anchor in a narrow column on the right, as the playground does on each of its
 pages:
 
-- a grid of the page, `minmax(0, 1fr)`, and the anchor's column,
-  `var(--page-aside-w)`, `var(--space-8)` apart;
-- the column sticks as the page scrolls (`position: sticky` at
-  `top: var(--space-6)`) and scrolls on its own when the list is taller
-  than the window; `offset` is that same top, `24`;
-- on a phone it is left out (`v-if="!isMobile"`, from `useViewport()`) and
-  the page takes the whole width. The playground also leaves it out until
-  the window is 1100 px wide, where its pages beside the menu have room for
-  both; `useViewport().width` gives such a step;
-- each heading it names has that `id` and `tabindex="-1"`: a click moves the
-  focus there.
+- Lay out the page as a grid of two columns: the page, `minmax(0, 1fr)`, and
+  the anchor, `var(--page-aside-w)`, with a gap of `var(--space-8)`.
+- Make the anchor's column stick while the page scrolls (`position: sticky`
+  with `top: var(--space-6)`). When the list is taller than the window, the
+  column scrolls on its own. Set `offset` to the same top, `24`.
+- On a phone, leave the anchor out (`v-if="!isMobile"`, from
+  `useViewport()`), so the page takes the whole width. The playground also
+  hides it until the window is 1100 px wide, because only then do its pages
+  have room for both the menu and the anchor. Use `useViewport().width` for
+  such a breakpoint.
+- Give each heading that the anchor lists its `id` and `tabindex="-1"`. A
+  click moves the keyboard focus to that heading.
 
 The whole sample is in Building a page (`docs/pages.md`).
 
@@ -26,17 +27,17 @@ Native attributes (`HTMLAttributes`) go to its root `<nav>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `items` | `AnchorItem[]` | — | yes | The sections, in the page's order; `children` one level deeper. |
-| `offset` | `number` | `0` | no | How far below the top a section counts as reached, in pixels, and where a click scrolls it to: the height of a sticky header above the content. |
-| `container` | `HTMLElement \| string` | `undefined` | no | What scrolls: an element, or a selector for one. Left out, the window. |
-| `hash` | `boolean` | `true` | no | A click also puts the section in the address (`#id`), so it can be shared. Off in an app whose router uses the hash itself. |
-| `ariaLabel` | `string` | `"On this page"` | no | Accessible name of the list. |
-| `modelValue` | `string` | `undefined` | no | The `id` of the section in view, as the scroll and the clicks set it: read it to follow. |
+| `items` | `AnchorItem[]` | — | yes | The sections, in the order they appear on the page. An entry's `children` are its subsections, shown one level deeper. |
+| `offset` | `number` | `0` | no | Distance from the top, in pixels, that counts as the top of the content. A section is highlighted when its heading passes this line, and a click scrolls the section to it. Set it to the height of a sticky header above the content. |
+| `container` | `HTMLElement \| string` | `undefined` | no | The element that scrolls the sections, or a CSS selector for it. When left out, the window scrolls. |
+| `hash` | `boolean` | `true` | no | A click also writes the section's `id` into the page URL (`#id`), so the link can be shared. Turn it off in an app whose router uses the hash itself. |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the list, read by screen readers. When left out, the locale's text is used ("On this page" in English). |
+| `modelValue` | `string` | `undefined` | no | The `id` of the section in view. It changes as the page scrolls and when an entry is clicked; bind it to know where the reader is. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:modelValue` | `[value: string \| undefined]` | `v-model`: the new value. |
-| `click` | `[id: string]` | An entry was clicked: the page scrolls to its section. |
+| `click` | `[id: string]` | An entry was clicked, and the page scrolls to its section. Receives the section's `id`. |
 
 Types: [`AnchorItem`](#anchoritem)
 
@@ -49,6 +50,6 @@ One entry of `CAnchor`: a section of the page.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | `string` | yes | The `id` of the section's heading (or of the section itself). |
-| `title` | `string` | yes | What the entry says: the heading's text, or a shorter one. |
-| `children` | `Omit<AnchorItem, 'children'>[]` | no | The sections under it, one level deeper; the list goes no deeper. |
+| `id` | `string` | yes | The `id` of the section's heading, or of the section element itself. |
+| `title` | `string` | yes | The text of the entry: the heading's text, or a shorter version of it. |
+| `children` | `Omit<AnchorItem, 'children'>[]` | no | The subsections of this section, shown one level deeper. Only one level of nesting is supported. |

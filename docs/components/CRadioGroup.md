@@ -2,19 +2,19 @@
 
 # CRadioGroup
 
-One choice of a few, all shown.
+A radio group lets the user pick exactly one option out of a small set, with all the options visible at once.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `row` | `boolean` | `false` | no | Side by side, wrapping, instead of one under another. |
-| `disabled` | `boolean` | `false` | no | Every choice in the group is off. |
-| `readonly` | `boolean` | `false` | no | Every choice in the group is shown as it is and focusable, but none can change. |
-| `invalid` | `boolean` | `false` | no | Every choice in red and `aria-invalid`, for a group outside a `CField`. Inside one, the field's `error` does this. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of a group with no field label above it. Inside a `CField`, the field's label names the group. |
-| `name` | `string` | `undefined` | no | The `name` the inputs share; one is made up when left out. |
-| `modelValue` | `ChoiceValue \| null` | `null` | no | The value of the chosen radio, or `null` before one is chosen. |
+| `row` | `boolean` | `false` | no | Places the radios side by side and wraps them onto the next line when they do not fit. By default they stand one under another. |
+| `disabled` | `boolean` | `false` | no | Turns off every radio in the group. |
+| `readonly` | `boolean` | `false` | no | The radios look normal and can take focus, but the user cannot change the choice. |
+| `invalid` | `boolean` | `false` | no | Marks the group as wrong: every radio turns red, and screen readers hear that the value is invalid (`aria-invalid`). Use it for a group outside a `CField`; inside a field, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a group with no field label above it. Inside a `CField`, the field's label names the group. |
+| `name` | `string` | `undefined` | no | The `name` attribute that all the radio inputs share. When it is left out, the group makes up a unique one. |
+| `modelValue` | `ChoiceValue \| null` | `null` | no | The `value` of the chosen radio, or `null` while no radio is chosen. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -22,7 +22,7 @@ Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The choices: `CRadio` each. |
+| `default` | — | The options, one `CRadio` for each. |
 
 Types: [`ChoiceValue`](#choicevalue)
 
@@ -31,6 +31,6 @@ Types: [`ChoiceValue`](#choicevalue)
 
 ### `ChoiceValue`
 
-What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.
+The type of the `value` of a `CCheckbox` or a `CRadio`: what the option puts into its group's `v-model`, such as an id, a mode or a number of replicas.
 
 `string \| number \| boolean`

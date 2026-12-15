@@ -2,15 +2,15 @@
 
 # CTime
 
-A moment in time: how long ago ("5 minutes ago", in the reader’s language, moving on by itself), or the date and the clock, or UTC.
+A time component shows a date or a time in a readable form.
 
 Native attributes (`TimeHTMLAttributes`) go to its `<time>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `value` | `Date \| number \| string` | — | yes | The moment: a `Date`, milliseconds, or a string `Date` reads (ISO 8601). A string that is no date is shown as it is, with no tooltip. |
-| `format` | `"relative" \| "date" \| "time" \| "datetime" \| "utc"` | `"relative"` | no | `relative` (the default) says how long ago, "5 minutes ago", and moves on by itself. `date`, `time` (the clock, "14:22") and `datetime` are the reader's own zone and language; `utc` is "14:22:18 UTC" today and "2026-05-09 14:22:18 UTC" another day, the same for every reader. |
-| `now` | `Date \| number` | `undefined` | no | The time a relative one is counted from. Left out, the moment it is drawn, moving on by itself: every second under a minute, less often as it gets older. A list passes one clock to all its rows. |
-| `locale` | `string` | `undefined` | no | The language of the words and the date (BCP 47, `de-DE`); left out, the browser's. |
-| `tooltip` | `boolean` | `true` | no | The exact time, in the reader's zone with its name, in a tooltip on hover and keyboard focus. Off where the exact time is written beside. |
+| `value` | `Date \| number \| string` | — | yes | The moment to show: a `Date`, a number of milliseconds, or a string that `Date` can read (ISO 8601). A string that is not a date is shown as it is, without a tooltip. |
+| `format` | `"relative" \| "date" \| "time" \| "datetime" \| "utc"` | `"relative"` | no | How the moment is written. `relative` (the default) says how long ago, such as "5 minutes ago", and updates by itself. `date`, `time` (the clock, "14:22") and `datetime` use the reader's time zone and language. `utc` looks the same for every reader: "14:22:18 UTC" for today and "2026-05-09 14:22:18 UTC" for another day. |
+| `now` | `Date \| number` | `undefined` | no | The moment a relative time is counted from. When it is not set, the current time is used and the text updates by itself: every second during the first minute, then less often as the moment gets older. When it is set, the text does not update by itself. A list can pass the same `now` to all its rows. |
+| `locale` | `string` | `undefined` | no | The language of the words and the date, as a BCP 47 code such as `de-DE`. When it is not set, the app's language is used, or else the browser's. |
+| `tooltip` | `boolean` | `true` | no | Shows the exact time, in the reader's time zone with the zone's name, in a tooltip on hover and keyboard focus. Turn it off when the exact time is already written next to it. |
 

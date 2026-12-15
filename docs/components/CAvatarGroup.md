@@ -2,18 +2,18 @@
 
 # CAvatarGroup
 
-Several people as overlapping avatars, given as `items`: reviewers, owners, who is on call; `max` shows the first few and one `+N` for the rest.
+Shows several people as a row of overlapping avatars, such as reviewers, owners or who is on call.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `items` | `AvatarGroupItem[]` | — | yes | The people, in order: the first ones are shown. |
-| `max` | `number` | `undefined` | no | The most avatars shown; past it, the rest are one `+N` whose tooltip names them. Left out, all are shown. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | Every avatar's size. |
-| `shape` | `"circle" \| "square"` | `"circle"` | no | The shape of those that do not give their own. |
-| `ariaLabel` | `string` | `undefined` | no | What the group is, for a screen reader: "Reviewers". |
-| `moreLabel` | `((count: number, names: string[]) => string)` | ``${count} more: ${names.join(", ")}`` | no | The `+N`'s accessible name: "3 more: Anna, Ben, Chloe". |
+| `items` | `AvatarGroupItem[]` | — | yes | The people to show, in order. When `max` cuts the row, the first ones are shown. |
+| `max` | `number` | `undefined` | no | The largest number of circles in the row, the `+N` circle included. The people who do not fit are shown as one `+N` circle, and its tooltip lists their names. When it is not set, everyone is shown. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | The size of every avatar in the group. |
+| `shape` | `"circle" \| "square"` | `"circle"` | no | The shape of the avatars whose item does not set its own `shape`. |
+| `ariaLabel` | `string` | `undefined` | no | A name for the whole group that screen readers read, such as "Reviewers". |
+| `moreLabel` | `((count: number, names: string[]) => string)` | `undefined` | no | A function that returns the accessible name of the `+N` circle from the number and the names of the hidden people. When it is not set, the locale's text is used ("3 more: Anna, Ben, Chloe" in English). |
 
 Types: [`AvatarGroupItem`](#avatargroupitem), [`AvatarShape`](#avatarshape)
 
@@ -22,14 +22,14 @@ Types: [`AvatarGroupItem`](#avatargroupitem), [`AvatarShape`](#avatarshape)
 
 ### `AvatarGroupItem`
 
-One person (or bot) in an avatar group.
+One person or bot in a `CAvatarGroup`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `name` | `string` | yes | Their name: the letters come from it, and the tooltip of `+N` lists it. |
-| `src` | `string` | no | A picture; the letters show while it loads and if it fails. |
-| `initials` | `string` | no | The letters, in place of those taken from `name`. |
-| `shape` | `AvatarShape` | no | Their own shape: a bot square among people. |
+| `name` | `string` | yes | The name. The initials are taken from it, and the tooltip of the `+N` circle lists it. |
+| `src` | `string` | no | The address of a picture. The initials show while it loads and if it fails to load. |
+| `initials` | `string` | no | Initials to show instead of those taken from `name`. |
+| `shape` | `AvatarShape` | no | A shape for this item only, for example a square bot among round people. |
 
 ### `AvatarShape`
 

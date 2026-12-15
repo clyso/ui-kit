@@ -2,18 +2,18 @@
 
 # CHelpTip
 
-A quiet "?" beside a label that explains it on demand: hover, a click or Enter opens a sentence or three, Esc closes it.
+A help tip is a small, quiet "?" button next to a label that explains the label when the user asks.
 
-Native attributes (`HTMLAttributes`) go to its root `<span>`.
+Native attributes (`HTMLAttributes`) go to the root `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `content` | `string` | `undefined` | no | The help: a sentence or three. The default slot takes its place for text with a link. |
-| `ariaLabel` | `string` | `"Help"` | no | The button's and the panel's accessible name. Name what it helps with where there are several: "Help: quota". |
-| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the panel opens, from the button. |
-| `width` | `number \| string` | `280` | no | The panel's width, so the text does not run on one long line. |
+| `content` | `string` | `undefined` | no | The help text: one to three sentences. For text with a link, use the `#content` slot instead. |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the button and the panel. Where there are several help tips, name what each one explains: "Help: quota". When left out, the locale's text is used ("Help" in English). |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the panel opens next to the button. |
+| `width` | `number \| string` | `280` | no | The width of the panel, so the text does not run on one long line. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `content` | — | The help with markup, in place of `content`: a link, a key. |
+| `content` | — | The help with markup, such as a link or a key. Use it instead of `content`. |
 

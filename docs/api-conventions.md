@@ -31,6 +31,7 @@ top of the kit, use the same names.
 | Rows ticked with a checkbox | `checkable`, `v-model:checkedKeys`; a table's `v-model:checkedRowKeys` |
 | A box that is its row's own: a folder ticked alone, its contents left as they are | `checkStrictly` |
 | Rows open | `v-model:expandedKeys`; a table's `v-model:expandedRowKeys` |
+| Items put in another order by dragging (Element, Naive, Ant `draggable`) | `draggable` |
 | Only the rows in sight drawn, for thousands of them | `virtualScroll` |
 | Typing hides what does not match | `filterable` |
 | Typing finds without hiding (a terminal's output) | `searchable` |
@@ -40,6 +41,9 @@ top of the kit, use the same names.
 | Text of an empty state; of a filter that matches nothing | `emptyText`; `noMatchText`, `noMatchDescription` |
 | A line under a title | `description` |
 | A small line at the foot | `note` |
+| Which way the items go: `horizontal`, `vertical` (a stack's items, a splitter's panels) | `direction` |
+| A panel's size, in pixels or percent; its bounds | `v-model:size`; `min`, `max` |
+| A panel that folds to nothing and opens again | `collapsible` |
 | The element rendered | `tag` |
 | How many lines show before the text is cut | `lineClamp` |
 | The key of an item | `Key`: a string or a number |
@@ -69,7 +73,8 @@ and an anchor `title`. A tree row's text at its end is `suffix`.
 `update:<model>` for each `v-model`, `select` when an item is chosen,
 `clear`, `remove`, `confirm` and `cancel`, `load-more` when the end of a list
 is near (a log loading older lines emits `load-older`: it adds them at the
-top).
+top). A bar dragged between panels emits `resize-start`, `resize` and
+`resize-end`, a panel folded or opened `collapse` (Element Plus `Splitter`).
 
 ## Slots
 

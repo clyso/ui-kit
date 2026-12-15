@@ -157,7 +157,10 @@ CConfigProvider          theme and density for everything, modals included
   `collapsible` folds under its heading (`v-model:expandedKeys`, every group
   open until the reader closes one), and opens itself when one of its rows
   becomes the current page. It folds to a rail of icons
-  (`v-model:collapsed`): every row needs an `icon`.
+  (`v-model:collapsed`): every row needs an `icon`. With
+  `:collapsed-width="0"` it never takes the page's room: the page has the
+  full width, and the menu slides in over it from a tab at its edge, closing
+  again on a pick, a click outside or Esc.
 - **`CFooter`** — links and the meta row (copyright, version). `centered` for a
   page with no menu.
 - **`CBottomBar`** — phone only, two to five places. Everything else is in the

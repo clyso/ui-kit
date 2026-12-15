@@ -2,21 +2,21 @@
 
 # CLogo
 
-The brand at the start of the header: the CLYSO wordmark, a rule and the product's short name.
+The logo shows the brand at the start of the app header: the CLYSO wordmark, a thin vertical line and the short name of the product.
 
 Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with `href` or `to`, else a `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `product` | `string` | `undefined` | no | The product's short name, in capitals as the design system sets it (`CES`), after the CLYSO wordmark and a rule. Leave it out for the wordmark alone, which then stands larger, in the brand colour. |
-| `wordmark` | `boolean` | `true` | no | Show the CLYSO wordmark. Off, the product's name stands alone. Below 360 px it is dropped anyway, to leave the product room. |
-| `to` | `RouteTo` | `undefined` | no | Where the lockup leads, usually the app's home: a `RouterLink`. |
-| `href` | `string` | `undefined` | no | Like `to`, for an address outside the app. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of the link. Defaults to the visible text; say where it goes when that is not obvious ("CLYSO, fleet overview"). |
+| `product` | `string` | `undefined` | no | The product's short name in capitals, as the design system writes it (`CES`). It is shown after the CLYSO wordmark and a thin line. Leave it out to show only the wordmark, which is then larger and in the brand colour. |
+| `wordmark` | `boolean` | `true` | no | Shows the CLYSO wordmark. When off, only the product's name is shown. On screens narrower than 360 px, the wordmark is hidden anyway when there is a product name, so the name has room. |
+| `to` | `RouteTo` | `undefined` | no | Makes the logo a `RouterLink` to this route, usually the app's home page. |
+| `href` | `string` | `undefined` | no | Makes the logo a link to an address outside the app. |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the link, read by screen readers. By default it is the visible text. Say where the link goes when that is not obvious ("CLYSO, fleet overview"). |
 
 | Slot | Props | Description |
 |---|---|---|
-| `mark` | — | The product's 24 px mark, before its name. |
+| `mark` | — | The product's 24 px icon, shown before its name. |
 
 Types: [`RouteTo`](#routeto)
 

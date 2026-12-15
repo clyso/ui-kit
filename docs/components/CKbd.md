@@ -2,19 +2,19 @@
 
 # CKbd
 
-A keyboard shortcut, shown as keys: `keys="mod+k"` is ⌘ K on a Mac and Ctrl K on Windows and Linux.
+Kbd shows a keyboard shortcut as keys, such as ⌘ K.
 
 Native attributes (`HTMLAttributes`) go to its root `<kbd>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `keys` | `string` | `undefined` | no | The shortcut: keys pressed together joined by `+`, steps one after the other by a space. `mod` is ⌘ on a Mac and Ctrl elsewhere: `mod+k`, `shift+enter`, `esc`, `g d`. Left out, the default slot is drawn as one key. |
-| `platform` | `"auto" \| "mac" \| "other"` | `"auto"` | no | Whose keyboard to draw. `auto` asks the browser; set it to show a Mac's keys on every machine, as in docs. |
-| `plain` | `boolean` | `false` | no | Text, not plates: the keys in the surrounding text's colour and weight, for a menu row or a footer of hints that would be noisy with frames. |
-| `ariaLabel` | `string` | `undefined` | no | What a screen reader says instead of the key names ("Command K"). Left out, the names are read. |
-| `thenText` | `string` | `"then"` | no | The word between the steps of a sequence (`g d`), seen and read. |
+| `keys` | `string` | `undefined` | no | The shortcut. Join keys pressed together with `+`, and separate keys pressed one after the other with a space. `mod` is ⌘ on a Mac and Ctrl on other computers. Examples: `mod+k`, `shift+enter`, `esc`, `g d`. When not set, the default slot is shown as one key. |
+| `platform` | `"auto" \| "mac" \| "other"` | `"auto"` | no | Which keyboard to show. `auto` detects it from the browser. Set `mac` or `other` to show the same keys on every computer, for example in docs. |
+| `plain` | `boolean` | `false` | no | Shows the keys as plain text, without frames, in the colour and weight of the text around them. Use it in a menu row or a row of hints, where frames would look too busy. |
+| `ariaLabel` | `string` | `undefined` | no | What screen readers say instead of the key names. When not set, they read the key names, such as "Command K". |
+| `thenText` | `string` | `undefined` | no | The word shown and read between keys pressed one after the other (`g d`). When not set, the locale's word is used ("then" in English). |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | One key of your own text (`Fn`, `↑ ↓`) where `keys` is left out. |
+| `default` | — | Your own text for one key, such as `Fn` or `↑ ↓`. Used when `keys` is not set. |
 

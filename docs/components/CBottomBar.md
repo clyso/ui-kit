@@ -2,25 +2,27 @@
 
 # CBottomBar
 
-On a phone, the few places a user goes most, two to five, at the foot of the screen; the rest of the app is in the menu drawer.
+A bottom bar is the main navigation of an app on a phone: a row of two to five icons with labels at the bottom of the screen.
 
-In `CLayout`'s `#bottombar` it shows on a phone only, floating over the
-bottom of the screen, and the page keeps `--layout-bottombar-room` free under
-it. A bar the page sticks to the bottom itself (Save and Discard under a long
-form) is lifted by that room on a phone, or the bottom bar hides it:
+In the `#bottombar` slot of `CLayout`, the bar is shown only on a phone. It
+floats over the bottom of the screen, and the page keeps
+`--layout-bottombar-room` free under it. If the page has its own bar stuck to
+the bottom (Save and Discard under a long form), raise that bar by the same
+room on a phone, or the bottom bar covers it:
 `bottom: calc(var(--layout-bottombar-room) + env(safe-area-inset-bottom, 0px))`
-while `useViewport().isMobile`. The whole sample is in `CLayout`'s notes.
+while `useViewport().isMobile` is true. The full sample is in the notes of
+`CLayout`.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `items` | `BottomBarItem[]` | — | yes | The few places a phone user goes most, two to five: the rest of the app is in the menu drawer. Each is a page (`to`) or an action. |
-| `ariaLabel` | `string` | `"Main places"` | no | Accessible name of the bar. |
+| `items` | `BottomBarItem[]` | — | yes | The places a phone user visits most, two to five of them; the rest of the app stays in the menu drawer. Each item is either a page (`to`) or an action that emits `select`. |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the bar, read by screen readers. When left out, the locale's text is used ("Main places" in English). |
 
 | Event | Payload | Description |
 |---|---|---|
-| `select` | `[item: BottomBarItem]` | An item was chosen. A `to` item also navigates. |
+| `select` | `[item: BottomBarItem]` | An item was tapped. Receives the item. An item with `to` also goes to its page. |
 
 Types: [`BottomBarItem`](#bottombaritem), [`Key`](#key), [`IconName`](#iconname), [`RouteTo`](#routeto)
 
@@ -33,16 +35,16 @@ One place in the phone's bottom bar.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `Key` | yes | Unique within the bar; `select` carries it. |
-| `label` | `string` | yes | The place's name under the icon, short: one word fits. |
-| `icon` | `IconName` | yes | The place's icon. |
-| `to` | `RouteTo` | no | The page it leads to, a path or a named route: the item is a `RouterLink`. Left out, the item is a button that emits `select`, for a place that is not a page (a pane, a picker). |
-| `active` | `boolean` | no | The reader is at this place: the item is lit. Left out for a `to` item, the current path decides, by `match`. |
-| `match` | `'prefix' \| 'exact'` | no | How a `to` item matches the current path: `prefix` (the default) also lights it on every page below it (`/clusters` on `/clusters/7`), `exact` only on its own. Give a home item (`/`) `exact`. |
-| `count` | `number` | no | A number on the icon's corner: what waits there. Hidden at 0. |
-| `countColor` | `'primary' \| 'warning'` | no | The count's colour: `primary` for news (new replies), `warning` for what waits on the reader (approvals). `primary` by default. |
-| `countLabel` | `string` | no | What the count means, read out after the label ("2 new replies"). Left out, the number alone is read. |
-| `hidden` | `boolean` | no | Left out of the bar. |
+| `key` | `Key` | yes | Identifies the item. It must be unique within the bar. |
+| `label` | `string` | yes | The name shown under the icon. Keep it short: there is room for one word. |
+| `icon` | `IconName` | yes | The icon of the item. |
+| `to` | `RouteTo` | no | The page the item leads to: a path or a named route. The item is then a `RouterLink`. When left out, the item is a button that emits `select`, for something that is not a page, such as a pane or a picker. |
+| `active` | `boolean` | no | Highlights the item as the place where the user is. When left out on an item with `to`, the current path decides, according to `match`. |
+| `match` | `'prefix' \| 'exact'` | no | How an item with `to` is compared with the current path. `prefix` (the default): the item is highlighted on its own page and on every page below it (`/clusters` on `/clusters/7`). `exact`: only on its own page. Use `exact` for a home item (`/`). |
+| `count` | `number` | no | A number on the corner of the icon, such as how many items wait there. It is hidden at 0. |
+| `countColor` | `'primary' \| 'warning'` | no | The colour of the count: `primary` for news (new replies), `warning` for something that waits for the user (approvals). `primary` by default. |
+| `countLabel` | `string` | no | What the count means, read by screen readers after the label ("2 new replies"). When left out, only the number is read. |
+| `hidden` | `boolean` | no | Hides the item from the bar. |
 
 ### `IconName`
 

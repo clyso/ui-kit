@@ -2,20 +2,20 @@
 
 # CSteps
 
-Where a flow stands: done steps, the current one, the ones ahead.
+Steps show the user where they are in a process of several stages: which steps are done, which one is current, and which are still ahead.
 
 Native attributes (`OlHTMLAttributes`) go to its `<ol>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `items` | `StepItem[]` | — | yes | The steps, in order. |
-| `status` | `"process" \| "error"` | `"process"` | no | How the current step stands: `error` when it failed and holds the flow (a check that did not pass). |
-| `vertical` | `boolean` | `false` | no | Steps under each other: for a long or detailed flow, on any screen. A row too narrow for its steps (under about 120 px each) stacks them anyway. |
-| `clickable` | `boolean` | `false` | no | Steps are buttons that go to themselves: back to one already done. Mark the ones not reached yet `disabled`. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of the list: the flow it walks through. |
-| `doneLabel` | `string` | `"completed"` | no | Read after a done step's title. |
-| `errorLabel` | `string` | `"failed"` | no | Read after the current step's title when it failed. |
-| `modelValue` | `number` | `0` | no | The current step, from 0. The ones before it are done. |
+| `items` | `StepItem[]` | — | yes | The steps, in the order they are done. |
+| `status` | `"process" \| "error"` | `"process"` | no | The state of the current step. `process`: it is in progress. `error`: it has failed and blocks the process, for example a check that did not pass. |
+| `vertical` | `boolean` | `false` | no | Stacks the steps on top of each other, on any screen. Use it for a long or detailed process. Without it, the steps also stack when the row is too narrow for them (less than about 120 px per step). |
+| `clickable` | `boolean` | `false` | no | Makes each step a button that opens that step, so the user can go back to a step already done. Mark the steps that have not been reached yet as `disabled`. |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the list, read by screen readers. Name the process the steps belong to. |
+| `doneLabel` | `string` | `undefined` | no | What screen readers say after the title of a done step. When left out, the locale's text is used ("completed" in English). |
+| `errorLabel` | `string` | `undefined` | no | What screen readers say after the title of the current step when it has failed. When left out, the locale's text is used ("failed" in English). |
+| `modelValue` | `number` | `0` | no | The index of the current step, counted from 0. The steps before it are done. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -23,7 +23,7 @@ Native attributes (`OlHTMLAttributes`) go to its `<ol>`.
 
 | Slot | Props | Description |
 |---|---|---|
-| `description` | `{ step: StepItem; index: number; state: "done" \| "current" \| "upcoming"; }` | Under a step's title in place of its description: a summary of what was chosen. |
+| `description` | `{ step: StepItem; index: number; state: "done" \| "current" \| "upcoming"; }` | Content under a step's title, shown instead of its description. Use it to summarize what was chosen in that step. |
 
 Types: [`StepItem`](#stepitem)
 
@@ -36,6 +36,6 @@ One step of `CSteps`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `title` | `string` | yes | What the step is: "Map targets". |
-| `description` | `string` | no | A line under it: what it asks, or what was chosen there. |
-| `disabled` | `boolean` | no | Not reachable yet: a clickable stepper does not go there. |
+| `title` | `string` | yes | The name of the step, such as "Map targets". |
+| `description` | `string` | no | A line under the title: what the step asks for, or what was chosen in it. |
+| `disabled` | `boolean` | no | The step cannot be reached yet: a click on it does nothing, even with `clickable`. |

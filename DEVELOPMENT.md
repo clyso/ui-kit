@@ -63,8 +63,18 @@ the last vendoring.
 7. **Docs.** `yarn docs:components` — writes `COMPONENTS.md` and `dev/api.json`,
    which is what gives the playground its prop controls. `yarn lint` fails while
    either is stale, and nothing regenerates them for you.
-8. **Verify.** `yarn lint && yarn lint:types && yarn test && yarn build && yarn tokens:check`
-9. **Commit.** `git commit -s -m "feat: add CX"`.
+8. **Translate.** Every language, in the same change:
+   - the component's words in each `src/i18n/lang/<code>.ts`;
+   - its page in the playground: summary, every example's title and
+     description in each `dev/i18n/<code>/demos.json`;
+   - its API table: every prop's, event's and slot's description in each
+     `dev/i18n/<code>/api.json`;
+   - any new playground word in each `dev/i18n/<code>/ui.ts`, and any guide
+     changed in `docs/` in each `docs/i18n/<code>/`.
+   A changed English text is changed in every language too. The locale
+   tests fail on a missing translation.
+9. **Verify.** `yarn lint && yarn lint:types && yarn test && yarn build && yarn tokens:check`
+10. **Commit.** `git commit -s -m "feat: add CX"`.
 
 ## 2. Definition of done
 
@@ -117,6 +127,8 @@ the last vendoring.
 **Done also means**
 
 - A test exists and `COMPONENTS.md` is regenerated.
+- Translated into every language: its words, its playground page, its API
+  table (step 8).
 - Everything that describes the component says what the code does. An API or
   behaviour change updates, in the same change, the JSDoc, the component's
   `usage.md`, the guides in `docs/`, the demo and its prose. `yarn lint`,

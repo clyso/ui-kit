@@ -2,19 +2,19 @@
 
 # CCheckboxGroup
 
-Boxes ticked together: `v-model` is the list of the ticked boxes' values, each `CCheckbox` gives its `value`.
+A checkbox group collects several checkboxes into one list, so the user can tick any number of options.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `row` | `boolean` | `false` | no | Side by side, wrapping, instead of one under another. |
-| `disabled` | `boolean` | `false` | no | Every choice in the group is off. |
-| `readonly` | `boolean` | `false` | no | Every choice in the group is shown as it is and focusable, but none can change. |
-| `invalid` | `boolean` | `false` | no | Every choice in red and `aria-invalid`, for a group outside a `CField`. Inside one, the field's `error` does this. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of a group with no field label above it. Inside a `CField`, the field's label names the group. |
-| `name` | `string` | `undefined` | no | The `name` the inputs share; one is made up when left out. |
-| `modelValue` | `ChoiceValue[]` | `[]` | no | The values of the ticked boxes. |
+| `row` | `boolean` | `false` | no | Places the boxes side by side and wraps them onto the next line when they do not fit. By default they stand one under another. |
+| `disabled` | `boolean` | `false` | no | Turns off every box in the group. |
+| `readonly` | `boolean` | `false` | no | The boxes look normal and can take focus, but the user cannot tick or untick any of them. |
+| `invalid` | `boolean` | `false` | no | Marks the group as wrong: every box turns red, and screen readers hear that each one is invalid (`aria-invalid`). Use it for a group outside a `CField`; inside a field, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a group with no field label above it. Inside a `CField`, the field's label names the group. |
+| `name` | `string` | `undefined` | no | The `name` attribute that all the checkbox inputs share. When it is left out, the group makes up a unique one. |
+| `modelValue` | `ChoiceValue[]` | `[]` | no | The list of the `value`s of the ticked boxes. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -22,7 +22,7 @@ Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The choices: `CCheckbox` each. |
+| `default` | — | The options, one `CCheckbox` with a `value` for each. |
 
 Types: [`ChoiceValue`](#choicevalue)
 
@@ -31,6 +31,6 @@ Types: [`ChoiceValue`](#choicevalue)
 
 ### `ChoiceValue`
 
-What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.
+The type of the `value` of a `CCheckbox` or a `CRadio`: what the option puts into its group's `v-model`, such as an id, a mode or a number of replicas.
 
 `string \| number \| boolean`

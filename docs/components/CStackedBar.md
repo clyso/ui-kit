@@ -2,26 +2,26 @@
 
 # CStackedBar
 
-One bar split into the parts of a total: capacity by pool, objects by size.
+A stacked bar is one bar split into coloured parts that together make a total, such as used capacity by pool or objects by size.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `StackItem[]` | — | yes | The parts of one total. |
-| `type` | `"category" \| "sequence"` | `"category"` | no | `category` (pools, tenants): largest first, three colours and the rest folded into one grey "Other", always last. `sequence` (size or age ranges): kept in the order given, one colour from strong to light; past five, the last ones fold into the fifth, labelled `otherText`. |
-| `title` | `string` | `undefined` | no | The header: the total and what it is ("Capacity by pool · 1.4 PiB used"). |
-| `format` | `ChartFormat` | `undefined` | no | How a part's absolute value reads in its tooltip ("336 k objects"). |
-| `locale` | `string` | `undefined` | no | The language of the numbers and percents ("42 %" in German); left out, the browser's. |
-| `summary` | `string` | `undefined` | no | One sentence for screen readers. Left out, one is written from every part's name, share and value. |
-| `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
-| `otherText` | `string` | `"Other"` | no | The label of the folded rest. |
-| `loading` | `boolean` | `false` | no | Waiting for data. With no `data` yet: a skeleton bar and legend, the header in place. With parts on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
-| `emptyText` | `string` | `"Nothing to break down yet"` | no | Shown in the bar's place when the total is nothing. |
+| `data` | `StackItem[]` | — | yes | The parts of the total, each with a `label` and a `value`. Negative values and values that are not numbers are ignored. |
+| `type` | `"category" \| "sequence"` | `"category"` | no | How the parts are ordered and coloured. `category` (pools, tenants) sorts them from largest to smallest and leaves out empty ones; with more than four parts, the three largest keep their colours, and the rest are combined into one grey "Other" part at the end. `sequence` (size or age ranges) keeps the order you give, even for an empty range, and shades one colour from strong to light; with more than five parts, the fifth and all after it are combined into one part, named by `otherText`. |
+| `title` | `string` | `undefined` | no | The heading above the chart: the total and what it is, for example "Capacity by pool · 1.4 PiB used". |
+| `format` | `ChartFormat` | `undefined` | no | Turns a part's value into the text shown in its tooltip, for example "336 k objects". When left out, numbers are written for `locale`. |
+| `locale` | `string` | `undefined` | no | The language used to write numbers and percentages ("42 %" in German), as a language tag such as `de`. When left out, the app's language (the `code` of its locale) is used; when the app has set no locale, the browser's language. |
+| `summary` | `string` | `undefined` | no | One sentence that tells screen-reader users what the bar shows. When left out, the chart writes one from the name, share and value of each part. |
+| `labels` | `Partial<ChartLabels>` | `{}` | no | Replaces some of the chart's built-in words, such as what a screen reader hears, with your own. The words you leave out come from the current locale. |
+| `otherText` | `string` | `undefined` | no | The name of the part that combines the rest. When only one part is left over, it keeps its own name. When left out, the locale's text ("Other" in English). |
+| `loading` | `boolean` | `false` | no | Shows that data is loading. When there is no `data` yet, a grey placeholder bar and legend stand in their place under the title. When parts are already on screen, as during a refresh, they stay in place under a spinner, dimmed and out of reach of the mouse and the keyboard, so the chart keeps its height. As in `CLoading`, the spinner appears after 200 ms and stays for at least 300 ms. |
+| `emptyText` | `string` | `undefined` | no | The text shown in place of the bar when the total is zero. When left out, the locale's text ("Nothing to break down yet" in English). |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | — | In place of the bar when the total is nothing: a result with an action. |
+| `empty` | — | Replaces the empty message when the total is zero, for example with a `CResult` and a button that adds the first item. |
 
 Types: [`StackItem`](#stackitem), [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
@@ -30,40 +30,40 @@ Types: [`StackItem`](#stackitem), [`ChartFormat`](#chartformat), [`ChartLabels`]
 
 ### `ChartFormat`
 
-Turns a value into the text a chart prints: axis, readout, legend.
+A function that turns a value into the text a chart shows: on the axis, in the readout, in the legend.
 
 `(value: number) => string`
 
 ### `ChartLabels`
 
-The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.
+The words the charts show or read out. Pass the ones you want to change in a chart's `labels`; the others come from the current locale. The functions build the sentences a screen reader hears.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `loading` | `string` | yes | Read while the skeleton stands in: "Loading". |
-| `noReading` | `string` | yes | A point or cell with no value, in a readout: "no reading". |
-| `noData` | `string` | yes | A gauge with no value: "no data". |
-| `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger starts, read after its value: "limit 80 %". |
-| `lineRange` | `(name: string, first: string, last: string) => string` | yes | A line's summary: "Frankfurt from 412 to 581". |
-| `lineEmpty` | `(name: string) => string` | yes | A line's summary when it has no reading: "Frankfurt with no readings". |
+| `loading` | `string` | yes | Read out while the loading placeholder is shown: "Loading". |
+| `noReading` | `string` | yes | Said in a readout for a point or cell without a value: "no reading". |
+| `noData` | `string` | yes | Shown for a gauge without a value: "no data". |
+| `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger zone starts, read out after its value: "limit 80 %". |
+| `lineRange` | `(name: string, first: string, last: string) => string` | yes | Describes one line in the chart's summary: "Frankfurt from 412 to 581". |
+| `lineEmpty` | `(name: string) => string` | yes | Describes a line that has no readings: "Frankfurt with no readings". |
 | `lineChart` | `string` | yes | The chart's name in its summary when it has no `title`: "Line chart". |
 | `stackedBar` | `string` | yes | The same for a stacked bar: "Stacked bar". |
 | `heatmap` | `string` | yes | The same for a heatmap: "Heatmap". |
 | `heatmapRole` | `string` | yes | What a screen reader calls the heatmap's grid: "heatmap". |
-| `heatmapPeak` | `(row: string, column: string, value: string) => string` | yes | The heatmap's summary: "busiest Mon at 14, 812". |
-| `heatmapQuiet` | `string` | yes | The heatmap's summary with nothing in it: "no activity". |
-| `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
+| `heatmapPeak` | `(row: string, column: string, value: string) => string` | yes | The heatmap's summary, naming its busiest cell: "busiest Mon at 14, 812". |
+| `heatmapQuiet` | `string` | yes | The heatmap's summary when all its cells are empty: "no activity". |
+| `keysHint` | `string` | yes | Tells how to read the values with the keyboard; read out after a chart's summary. |
 | `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
 | `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
-| `resetZoom` | `string` | yes | The button that shows a zoomed line chart's whole period again: "Reset zoom". |
-| `zoomHint` | `string` | yes | How to zoom with the keyboard, after `keysHint` on a time axis. |
-| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
+| `resetZoom` | `string` | yes | The button that shows the whole period again after a line chart is zoomed: "Reset zoom". |
+| `zoomHint` | `string` | yes | Tells how to zoom with the keyboard; read out after `keysHint` on a time axis. |
+| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, read out in the summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
 
 ### `StackItem`
 
-One part of a `CStackedBar`'s total.
+One part of the total in a `CStackedBar`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `label` | `string` | yes | In the legend and the tooltip: a pool, a size range. |
-| `value` | `number` | yes | In the total's unit; the share is worked out from it. |
+| `label` | `string` | yes | The part's name, shown in the legend and the tooltip: a pool, a size range. |
+| `value` | `number` | yes | The part's size, in the unit of the total. The chart works out its share from it. |

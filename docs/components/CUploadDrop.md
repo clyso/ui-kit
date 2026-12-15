@@ -2,40 +2,40 @@
 
 # CUploadDrop
 
-Uploads take three components: `CUploadDrop` is the zone (click, enter or drop), `CUploadList` lays out the files, `CUploadItem` is one file.
+An upload zone lets the user add files by dropping them on it, or by clicking it (or pressing enter) to open the file chooser.
 
 Native attributes (`InputHTMLAttributes`) go to the file `<input>`, `class` and `style` to the `<label>` around it, the area that takes a drop.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `accept` | `string` | `undefined` | no | The file types taken, as the input's `accept`: extensions and MIME types, comma-separated (`.pem,.crt`, `image/*`). A dropped file is checked against it too, which the browser does not do. |
-| `multiple` | `boolean` | `false` | no | Several files at once, and whole folders dropped on the zone (every file in them, at any depth). Off, the first file is taken. |
-| `directory` | `boolean` | `false` | no | A click opens the system's folder chooser, not its file chooser: every file in the folder picked is taken, each with its path. As Ant's and naive's `directory`. A drop still takes files and folders alike. |
-| `maxSize` | `number` | `undefined` | no | The largest file taken, in bytes. |
-| `maxCount` | `number` | `undefined` | no | How many more files may be added: the list's room left, not the total. Files past it are turned down with `count`. |
-| `text` | `string` | `undefined` | no | The line in the zone. |
-| `dropText` | `string` | `undefined` | no | The line while a file is dragged over the zone. |
-| `meta` | `string` | `undefined` | no | The small line under it. Left out, it is made from `accept` and `maxSize`: `.pem · .crt · max 256 KiB`. |
-| `disabled` | `boolean` | `false` | no | Dimmed; takes neither a click nor a drop. |
-| `readonly` | `boolean` | `false` | no | Shown at full strength, but takes neither a click nor a drop. |
-| `invalid` | `boolean` | `false` | no | A red border and `aria-invalid`, for a zone outside a `CField`. Inside one, the field's `error` does this. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a zone with no field label. |
-| `rejectMessage` | `((rejection: UploadRejection) => string)` | `undefined` | no | The message for a file turned down, set on `v-model:error`. Left out, the zone says it in English: "“bundle.zip” is not an accepted type." Several files turned down give one line each; past three, a count comes first and the rest are counted ("and 4 more."). |
-| `error` | `string` | — | no | Why the last files were turned down, a line per file; cleared by the next pick that is taken whole. Bind it to the `CField`'s `error`, which keeps the lines apart. Left unbound, the zone does not turn red: say it from `reject`. |
+| `accept` | `string` | `undefined` | no | The file types that are accepted, as in the `accept` attribute of a file input: extensions and MIME types separated by commas (`.pem,.crt`, `image/*`). Dropped files are checked against it too, which the browser does not do on its own. |
+| `multiple` | `boolean` | `false` | no | Accepts several files at once, and whole folders dropped on the zone (every file inside, at any depth). When it is off, only one file is taken. |
+| `directory` | `boolean` | `false` | no | Makes a click open the system's folder chooser instead of the file chooser. Every file in the chosen folder is taken, each with its path. A drop still takes both files and folders. |
+| `maxSize` | `number` | `undefined` | no | The largest file size that is accepted, in bytes. |
+| `maxCount` | `number` | `undefined` | no | How many more files may be added: the room left in the list, not the total. Files beyond it are refused with the reason `count`. |
+| `text` | `string` | `undefined` | no | The main line of text in the zone. When it is left out, the text comes from the current language ("Drag and drop your file here" in English). |
+| `dropText` | `string` | `undefined` | no | The main line while a file is dragged over the zone. When it is left out, the text comes from the current language ("Drop your file here" in English). |
+| `meta` | `string` | `undefined` | no | The small line under the main one. When it is left out, it is built from `accept` and `maxSize` in the current language: `.pem · .crt · max 256 KiB`. |
+| `disabled` | `boolean` | `false` | no | Turns the zone off: it looks dimmed and takes neither a click nor a drop. |
+| `readonly` | `boolean` | `false` | no | The zone looks normal, but it takes neither a click nor a drop. |
+| `invalid` | `boolean` | `false` | no | Marks the zone as wrong: it gets a red border, and screen readers hear that it is invalid (`aria-invalid`). Use it for a zone outside a `CField`; inside a field, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a zone with no field label. Inside a `CField`, the field's label names it. |
+| `rejectMessage` | `((rejection: UploadRejection) => string)` | `undefined` | no | A function that returns the message for a refused file; the message goes to `v-model:error`. When it is left out, the message comes from the current language ("“bundle.zip” is not an accepted type." in English). Each refused file gets its own line. With more than three lines, the message starts with the number of refused files, shows three lines, and counts the rest ("and 4 more."). |
+| `error` | `string` | — | no | Why the last files were refused, one line per file. It is cleared by the next pick in which every file is accepted. Bind it to the `error` of the `CField`, which shows each line separately. When it is not bound, the zone does not turn red; show the problem yourself from the `reject` event. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `select` | `[files: File[], paths: string[]]` | The files taken, in the order picked: start their upload. `paths` keeps where each sat in a dropped folder (`certs/eu/ca.pem`), for an object key; a file dropped or picked alone has its name. |
+| `select` | `[files: File[], paths: string[]]` | Emitted with the accepted files, in the order they were picked; start their upload here. `paths` holds the place of each file inside a dropped folder (`certs/eu/ca.pem`), which can serve as an object key; for a file dropped or picked on its own, it is just the file name. |
 | `update:error` | `[value: string \| undefined]` | `v-model:error`: the new value. |
-| `reject` | `[rejections: UploadRejection[]]` | The files turned down, and why. |
+| `reject` | `[rejections: UploadRejection[]]` | Emitted with the refused files and the reason for each. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | In place of the icon and the two lines. |
+| `default` | — | Your own content in place of the icon and the two lines of text. |
 
 | Exposed | Type | Description |
 |---|---|---|
-| `open` | `() => void` | Opens the file chooser, for a button elsewhere that adds files. |
+| `open` | `() => void` | Opens the file chooser. Use it for a button elsewhere on the page that adds files. |
 
 Types: [`UploadRejection`](#uploadrejection)
 
@@ -44,10 +44,10 @@ Types: [`UploadRejection`](#uploadrejection)
 
 ### `UploadRejection`
 
-A file the drop zone turned down, and why.
+A file that the drop zone refused, and the reason.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `file` | `File` | yes | The file as the browser gave it. |
-| `reason` | `'type' \| 'size' \| 'count'` | yes | `type`: not in `accept`. `size`: over `maxSize`. `count`: past `maxCount`, or a second file where `multiple` is off. |
-| `path` | `string` | yes | Where it sat in a dropped folder: `certs/eu/ca.pem`; else its name. |
+| `file` | `File` | yes | The file as the browser passed it. |
+| `reason` | `'type' \| 'size' \| 'count'` | yes | Why the file was refused. `type`: its type is not in `accept`. `size`: it is larger than `maxSize`. `count`: it goes beyond `maxCount`, or it is a second file while `multiple` is off. |
+| `path` | `string` | yes | The place of the file inside a dropped folder (`certs/eu/ca.pem`), or just its name. |
