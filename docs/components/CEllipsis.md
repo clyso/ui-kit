@@ -2,17 +2,17 @@
 
 # CEllipsis
 
-Text cut to the room it has, at the end or in the middle, one line or a few, with the whole text in a tooltip, but only when it is really cut.
+Ellipsis shortens text that does not fit into its space and ends it with “…”.
 
 Native attributes (`HTMLAttributes`) go to its root `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `lineClamp` | `number` | `1` | no | How many lines the text may take before it is cut: one (the default) cuts it on its line, more cut it after the last one. |
-| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the whole text shows, as `CTooltip`'s `placement`. |
-| `tail` | `number` | `0` | no | How many characters at the end always stay in view: the text is cut in the middle, `replication-eu-cen…osd.14.log`, so a table shows both how a name starts and how it ends. One line of plain text only; with `lineClamp` above one, or markup in the text, it is ignored. |
+| `lineClamp` | `number` | `1` | no | How many lines the text may take before it is cut. With one line (the default), the text is cut at the end of that line; with more, it is cut at the end of the last line. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the tooltip with the full text appears. Takes the same values as `CTooltip`'s `placement`. |
+| `tail` | `number` | `0` | no | How many characters at the end always stay visible. The text is then cut in the middle, as in `replication-eu-cen…osd.14.log`, so the reader sees both how a name starts and how it ends. It works only for one line of plain text: with `lineClamp` above one, or with markup in the text, it is ignored. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The text: plain, or with inline markup. The tooltip shows it whole, as plain text, and only when it is cut. |
+| `default` | — | The text, plain or with inline markup. When the text is cut, the tooltip shows all of it as plain text. |
 

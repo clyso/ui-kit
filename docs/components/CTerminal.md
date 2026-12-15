@@ -2,40 +2,40 @@
 
 # CTerminal
 
-A terminal on the page, in three ways.
+A terminal shows command-line output on the page, and can also let the user type commands.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `lines` | `(string \| TerminalLine)[]` | `[]` | no | Output to show, oldest first: a string is a line as a CLI prints it, `{ type: 'command', text }` a command typed at the prompt. Lines added at the end are printed as they come; any other change prints them again. With `interactive`, they come before the first prompt. |
-| `title` | `string` | `undefined` | no | The title bar: the command or the place ("ceph · stockholm-1"). |
-| `prompt` | `string` | `"$"` | no | The prompt before a command. |
-| `interactive` | `boolean` | `false` | no | The user types at a prompt: Enter runs the command through `run`, ↑ and ↓ go through the commands run before, Ctrl+C stops the running one, Ctrl+L clears the screen, Tab completes through `complete`. |
-| `run` | `TerminalRunHandler` | `undefined` | no | Runs a command typed at the prompt (with `interactive`). Return its output — a string or lines — or a promise of it; while the promise is pending the prompt waits. `context.write` prints output as it arrives; `context.signal` is aborted by Ctrl+C. |
-| `complete` | `((input: string) => string[])` | `undefined` | no | Tab at the prompt: the whole commands that could finish what is typed before the caret ("ceph osd t" → `['ceph osd tree', 'ceph osd tier']`). One fills the line; several are listed under it. Tab no longer leaves the terminal then: Esc, then Tab, does, and says so. |
-| `connection` | `TerminalConnection` | `undefined` | no | A live shell on a server: every key goes to it and it prints all the output, its prompt and the echo of the keys included. Takes the place of `interactive`, `run` and `lines`. Tab goes to the shell: Esc, then Tab, leaves the terminal, and says so. |
-| `rows` | `number` | `undefined` | no | A fixed height in lines. Left out, the terminal grows with its output up to `maxRows`, then scrolls; with a `connection`, it is `maxRows`. |
-| `maxRows` | `number` | `20` | no | The tallest it grows, in lines, before the output scrolls. |
-| `ariaLabel` | `string` | `"Terminal"` | no | Accessible name of the terminal when there is no `title`. |
-| `inputLabel` | `string` | `"Terminal input"` | no | Accessible name of the field the user types in. |
-| `searchable` | `boolean` | `false` | no | A search button in the bar, and Ctrl+F: find text in the output. |
-| `copyable` | `boolean` | `false` | no | A button in the bar that copies the whole output. |
-| `downloadable` | `boolean \| string` | `false` | no | A button in the bar that saves the output as a text file; a string is the file's name (left out: the title, or "terminal", with `.txt`). |
-| `clearable` | `boolean` | `false` | no | A Clear button in the bar, as Ctrl+L. |
-| `labels` | `Partial<TerminalLabels>` | `{}` | no | The tools' words, for translation; each one left out stays English. |
+| `lines` | `(string \| TerminalLine)[]` | `[]` | no | The output to show, oldest first. A string is a line of output, as a CLI prints it. `{ type: 'command', text }` is a command shown after the prompt. Lines you add at the end are printed as they arrive; any other change to the array prints all the lines again. With `interactive`, these lines are shown before the first prompt. |
+| `title` | `string` | `undefined` | no | The text in the title bar, such as the command or the server ("ceph · stockholm-1"). Without a title, the terminal has no bar unless one of its tools is on. |
+| `prompt` | `string` | `"$"` | no | The prompt shown before each command. |
+| `interactive` | `boolean` | `false` | no | Lets the user type commands at a prompt. Enter runs the command through `run`. ↑ and ↓ go through the commands run before. Ctrl+C stops the running command, Ctrl+L clears the screen, and Tab completes the command through `complete`. |
+| `run` | `TerminalRunHandler` | `undefined` | no | Runs a command the user typed at the prompt (with `interactive`). Return the command's output, as a string or as lines, or a promise of it. The prompt comes back only when the promise settles. To print output while the command runs, call `context.write`. When the user presses Ctrl+C, `context.signal` is aborted. |
+| `complete` | `((input: string) => string[])` | `undefined` | no | Completes a command when the user presses Tab at the prompt. It gets the text before the caret and returns the full commands that could complete it ("ceph osd t" → `['ceph osd tree', 'ceph osd tier']`). If there is one, it fills the line; if there are several, they are listed under it. With `complete` set, Tab no longer moves the focus out of the terminal; Esc and then Tab does, and the terminal shows this hint. |
+| `connection` | `TerminalConnection` | `undefined` | no | Connects the terminal to a live shell on a server. Every key goes to the server, and the terminal prints everything the server sends back, including its prompt and the echo of the typed keys. It replaces `interactive`, `run` and `lines`. Tab goes to the shell; to move the focus out of the terminal, the user presses Esc and then Tab, and the terminal shows this hint. |
+| `rows` | `number` | `undefined` | no | A fixed height, in lines. If you leave it out, the terminal grows with its output up to `maxRows` and then scrolls. With a `connection`, it is always `maxRows` lines tall. |
+| `maxRows` | `number` | `20` | no | The largest height, in lines, the terminal grows to before its output scrolls. |
+| `ariaLabel` | `string` | `undefined` | no | The name a screen reader announces for the terminal when there is no `title`. If you leave it out, the locale's word is used ("Terminal" in English). |
+| `inputLabel` | `string` | `undefined` | no | The name a screen reader announces for the field the user types in. If you leave it out, the locale's words are used ("Terminal input" in English). |
+| `searchable` | `boolean` | `false` | no | Adds a search button to the bar, also opened with Ctrl+F, to find text in the output. |
+| `copyable` | `boolean` | `false` | no | Adds a button to the bar that copies the whole output. |
+| `downloadable` | `boolean \| string` | `false` | no | Adds a button to the bar that saves the output as a text file. A string sets the file name. With `true`, the file is named after the `title`, or after the locale's word ("terminal" in English), with `.txt` at the end. |
+| `clearable` | `boolean` | `false` | no | Adds a Clear button to the bar. It clears the screen, as Ctrl+L does. |
+| `labels` | `Partial<TerminalLabels>` | `{}` | no | Your own texts for the bar's tools and hints. Each text you give replaces the locale's one. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `clear` | `[]` | Ctrl+L, or `clear()`: the screen was cleared. |
-| `command` | `[command: string]` | A command was entered at the prompt (with `interactive`). |
-| `interrupt` | `[]` | Ctrl+C: the running command was stopped, or the line dropped. |
+| `clear` | `[]` | Fires when the screen is cleared, by Ctrl+L, the Clear button or `clear()`. |
+| `command` | `[command: string]` | Fires when the user runs a command at the prompt (with `interactive`). |
+| `interrupt` | `[]` | Fires when the user presses Ctrl+C. It stops the running command, or drops the line being typed. |
 
 | Exposed | Type | Description |
 |---|---|---|
-| `write` | `(text: string) => void` | Prints text (ANSI codes act as in a terminal) above the prompt. |
-| `clear` | `() => void` | Clears the screen and its scrollback; the prompt stays. |
-| `focus` | `() => void` | Puts the caret in the terminal. |
+| `write` | `(text: string) => void` | Prints text above the prompt. ANSI codes in it work as in a real terminal. |
+| `clear` | `() => void` | Clears the screen and its scrollback (the output above it). The prompt stays. |
+| `focus` | `() => void` | Moves the keyboard focus into the terminal. |
 
 Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandler), [`TerminalConnection`](#terminalconnection), [`TerminalLabels`](#terminallabels), [`TerminalTone`](#terminaltone), [`TerminalRunContext`](#terminalruncontext), [`TerminalRunResult`](#terminalrunresult)
 
@@ -44,63 +44,63 @@ Types: [`TerminalLine`](#terminalline), [`TerminalRunHandler`](#terminalrunhandl
 
 ### `TerminalConnection`
 
-A live session on a server (a shell over a WebSocket): every key goes to it, and it prints everything, the echo of typed keys too.
+A live session on a server, such as a shell over a WebSocket. Every key the user presses goes to the server, and the terminal prints everything the server sends back, including the echo of the typed keys.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `send` | `(data: string) => void` | yes | The user's keys and pastes, as a terminal sends them. |
-| `subscribe` | `(write: (data: string) => void) => () => void` | yes | Starts the server's output; returns a function that stops it. |
-| `resize` | `(cols: number, rows: number) => void` | no | The screen's size changed: tell the server's terminal. |
+| `send` | `(data: string) => void` | yes | Sends the user's keys and pasted text to the server, encoded as a terminal sends them. |
+| `subscribe` | `(write: (data: string) => void) => () => void` | yes | Starts passing the server's output to `write`. Returns a function that stops it. |
+| `resize` | `(cols: number, rows: number) => void` | no | Called when the terminal's size changes, in columns and lines. Pass the new size to the server. |
 
 ### `TerminalLabels`
 
-The words a terminal's tools say, for translation.
+The texts of a terminal's tools, given through its `labels` prop. Each text you give replaces the locale's one.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `search` | `string` | yes | The search button and field: "Search the output". |
-| `previous` | `string` | yes | The previous match. |
-| `next` | `string` | yes | The next match. |
-| `closeSearch` | `string` | yes | Closes the search. |
-| `matches` | `(current: number, total: number) => string` | yes | Where the match is among them: "3 of 12". |
-| `noMatches` | `string` | yes | The search found nothing. |
-| `copy` | `string` | yes | Copies the whole output. |
-| `copied` | `string` | yes | After copying. |
-| `copyFailed` | `string` | yes | The browser refused the clipboard. |
-| `download` | `string` | yes | Saves the output as a file. |
-| `clear` | `string` | yes | Clears the screen. |
-| `latest` | `string` | yes | Back to the newest output, shown once the user scrolled up. |
-| `leave` | `string` | yes | How to leave a terminal that keeps Tab (a shell, completion): read out with its input, and shown as keys while the keyboard is in it. |
+| `search` | `string` | yes | The label of the search button and field: "Search the output". |
+| `previous` | `string` | yes | The button that goes to the previous match. |
+| `next` | `string` | yes | The button that goes to the next match. |
+| `closeSearch` | `string` | yes | The button that closes the search. |
+| `matches` | `(current: number, total: number) => string` | yes | The current match and the number of matches: "3 of 12". |
+| `noMatches` | `string` | yes | Shown when the search finds nothing. |
+| `copy` | `string` | yes | The button that copies the whole output. |
+| `copied` | `string` | yes | Shown after the output was copied. |
+| `copyFailed` | `string` | yes | Shown when the browser did not allow copying to the clipboard. |
+| `download` | `string` | yes | The button that saves the output as a file. |
+| `clear` | `string` | yes | The button that clears the screen. |
+| `latest` | `string` | yes | The button that scrolls back to the newest output. It appears after the user scrolls up. |
+| `leave` | `string` | yes | Explains how to move the focus out of a terminal that uses Tab itself (a shell, or completion). A screen reader reads it with the input, and it is shown as keys while the terminal has the keyboard focus. |
 
 ### `TerminalLine`
 
-One line in a terminal: a command typed at the prompt, or what it printed.
+One line in a terminal: a command typed at the prompt, or output that a command printed.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | `string \| number` | no | A stable key, unique among the lines (`1` and `'1'` are two); left out, the line's place is its key. |
-| `type` | `'command' \| 'output'` | no | `command` is drawn after the prompt; `output` (the default) is printed text. |
-| `text` | `string` | yes | The text, as a CLI prints it: ANSI colours (`\u001b[32m`) are drawn in the design system's colours (green as `ok`, yellow `warn`, red `error`, blue, cyan and magenta `info`, grey `dim`), and every other terminal code acts as in a terminal — a carriage return rewrites the line, so a progress bar shows its last state. A line break starts a new line. |
-| `tone` | `TerminalTone` | no | The whole line's colour, over any in its text. |
+| `id` | `string \| number` | no | A stable key, unique among the lines (`1` and `'1'` count as different keys). If you leave it out, the line's position is used. |
+| `type` | `'command' \| 'output'` | no | `command` shows the text after the prompt, as a typed command. `output` (the default) shows it as printed text. |
+| `text` | `string` | yes | The text, exactly as a CLI prints it. ANSI colours (`\u001b[32m`) are shown in the design system's colours: green as `ok`, yellow as `warn`, red as `error`, blue, cyan and magenta as `info`, and grey as `dim`. Every other terminal code works as in a real terminal. For example, a carriage return rewrites the line, so a progress bar shows its last state. A line break starts a new line. |
+| `tone` | `TerminalTone` | no | A colour for the whole line. It overrides any colours in the text. |
 
 ### `TerminalRunContext`
 
-What a `run` handler gets besides the command.
+The second argument of a `run` handler, passed with the command.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `signal` | `AbortSignal` | yes | Aborted when the user presses Ctrl+C: stop the work. |
-| `write` | `(text: string) => void` | yes | Prints output while the command runs, as it arrives. |
+| `signal` | `AbortSignal` | yes | Aborted when the user presses Ctrl+C. Stop the command's work when it fires. |
+| `write` | `(text: string) => void` | yes | Prints output while the command is still running, as it arrives. |
 
 ### `TerminalRunHandler`
 
-A command typed at an interactive terminal: print its output and return when it is done. While its promise is pending the prompt waits.
+Runs a command the user typed in an interactive terminal and returns its output when it is done. If it returns a promise, the prompt comes back only when the promise settles.
 
 `(command: string, context: TerminalRunContext) => TerminalRunResult \| Promise<TerminalRunResult>`
 
 ### `TerminalRunResult`
 
-What a command printed when it ended: a string (line breaks start new lines), the lines, or nothing.
+What a `run` handler returns when the command ends: a string (each line break starts a new line), an array of lines, or nothing.
 
 `string \| (string \| TerminalLine)[] \| void`
 

@@ -2,20 +2,20 @@
 
 # CSegmented
 
-One choice of two to four short ones, all in view, that takes effect at once: a chart’s time range, a list or a board.
+A segmented control is a bar of two to four short options joined together.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `options` | `SegmentedOption[]` | — | yes | The choices: two to four, short. |
-| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) beside a small field or in a toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a finger is the input. |
-| `block` | `boolean` | `false` | no | As wide as its container, the choices sharing it equally. |
-| `disabled` | `boolean` | `false` | no | Every choice is off. |
-| `readonly` | `boolean` | `false` | no | Every choice is shown as it is and focusable, but the choice cannot change. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of a control with no field label above it: a view switch in a toolbar. Inside a `CField`, its label names the control. |
-| `name` | `string` | `undefined` | no | The `name` the radios share; one is made up when left out. |
-| `modelValue` | `string \| number` | — | yes | The chosen option's `value`, of the options' own type: the component is generic over it, so with `SegmentedOption<'list' \| 'board'>[]` a `ref<'list' \| 'board'>` binds as is. Any union of strings or numbers works. |
+| `options` | `SegmentedOption[]` | — | yes | The options to choose from: two to four, each with a short label. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | The height of the bar. `md` follows the density. Use `sm` (30 px) beside a small field or in a toolbar, `lg` (44 px) beside a large field, and `touch` (44 px or more) where the user taps with a finger. |
+| `block` | `boolean` | `false` | no | Makes the bar as wide as its container, with the options sharing the width equally. |
+| `disabled` | `boolean` | `false` | no | Turns off every option. The chosen one still looks chosen. |
+| `readonly` | `boolean` | `false` | no | The bar looks normal and can take focus, but the user cannot change the choice. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a bar with no field label above it, such as a view switch in a toolbar. Inside a `CField`, the field's label names the bar. |
+| `name` | `string` | `undefined` | no | The `name` attribute that the options' radio inputs share. When it is left out, the bar makes up a unique one. |
+| `modelValue` | `string \| number` | — | yes | The `value` of the chosen option. Its type follows the type of the options: with `SegmentedOption<'list' \| 'board'>[]`, you can bind a `ref<'list' \| 'board'>` directly. Any union of strings or numbers works. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -32,12 +32,12 @@ The name of an icon, such as `'refresh'`: one of the design system's set (every 
 
 ### `SegmentedOption`
 
-One choice of a segmented control.
+One option of a `CSegmented`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `value` | `T` | yes | What `v-model` carries; unique within the control. |
-| `label` | `string` | yes | The choice's name, shown, and read out when only the icon is. |
-| `icon` | `IconName` | no | Before the label. |
-| `iconOnly` | `boolean` | no | Only the icon is shown; the label is its tooltip and accessible name. |
-| `disabled` | `boolean` | no | Shown but not chosen. |
+| `value` | `T` | yes | What `v-model` receives when this option is chosen. Each option needs its own value. |
+| `label` | `string` | yes | The text of the option. When only the icon is shown, screen readers still read this text. |
+| `icon` | `IconName` | no | An icon shown before the label. |
+| `iconOnly` | `boolean` | no | Shows only the icon. The label becomes the tooltip and the name that screen readers announce. |
+| `disabled` | `boolean` | no | The option is shown, but the user cannot choose it. |

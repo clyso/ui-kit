@@ -2,21 +2,21 @@
 
 # CModal
 
-A question the user answers before going on: a short message and at most two actions.
+A modal is a window that opens over the page and asks the user to answer before going on: a short message and at most two actions.
 
-Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dialog>`, the layer over the whole window that holds the panel, drawn while it is open.
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>`: the layer over the whole window that holds the panel. It exists only while the modal is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `title` | `string` | `undefined` | no | What the user is asked, as a question or a command: "Pause replication?". |
-| `eyebrow` | `string` | `undefined` | no | A small line in capitals above the title: the thing the dialog is about ("Production · new server"). |
-| `description` | `string` | `undefined` | no | One line under the title. The rest goes in the body. |
-| `danger` | `boolean` | `false` | no | An action that cannot be undone, such as a delete: a warning sign before the title, and the dialog is announced as an alert. The button that does it is the `danger` one. |
-| `persistent` | `boolean` | `false` | no | Esc, a click outside and the close button do nothing: while the dialog's action runs, so the result is not lost. |
-| `closable` | `boolean` | `true` | no | The close button in the corner. |
-| `closeLabel` | `string` | `"Close"` | no | Accessible name of the close button. |
-| `width` | `number \| string` | `480` | no | The panel's width; it never gets wider than the window less 16 px a side. |
-| `show` | `boolean` | `false` | no | Open or closed. Esc, a click outside and the close button set it to `false`. |
+| `title` | `string` | `undefined` | no | The title: what the user is asked, as a question or a command ("Pause replication?"). |
+| `eyebrow` | `string` | `undefined` | no | A small line in capitals above the title that names the thing the modal is about ("Production · new server"). |
+| `description` | `string` | `undefined` | no | One line under the title. Everything else goes in the body. |
+| `danger` | `boolean` | `false` | no | Marks an action that cannot be undone, such as a delete: a warning sign appears before the title, and screen readers announce the modal as an alert. Make the button that does it a `danger` button. |
+| `persistent` | `boolean` | `false` | no | Makes Esc, a click outside and the close button do nothing. Set it while the modal's action runs, so the result is not lost. |
+| `closable` | `boolean` | `true` | no | Shows the close button in the corner. |
+| `closeLabel` | `string` | `undefined` | no | The accessible name of the close button, read by screen readers. When left out, the locale's text is used ("Close" in English). |
+| `width` | `number \| string` | `480` | no | The width of the panel, in pixels or any CSS length. It never gets wider than the window minus 16 px on each side. |
+| `show` | `boolean` | `false` | no | Whether the modal is open. Esc, a click outside and the close button set it to `false`. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -24,7 +24,7 @@ Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its `<dial
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The message: a sentence or two, the values a form chose, or a `CForm` asking for one value. Markup of its own. |
-| `footer` | — | The actions, at the end: the secondary one, then the main one last. They are outside a `CForm` in the body: its Submit is a `type="submit"` button with `form` set to the form's `id`. |
-| `title` | — | The title with markup of its own. |
+| `default` | — | The body: a message of a sentence or two, the values chosen in a form, or a `CForm` that asks for one value. It takes any markup. |
+| `footer` | — | The actions at the bottom: the secondary action first, then the main action last. They are outside a `CForm` in the body, so the form's submit button is a `type="submit"` button with `form` set to the form's `id`. |
+| `title` | — | The title with markup. Use it instead of `title`. |
 

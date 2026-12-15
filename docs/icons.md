@@ -12,7 +12,9 @@ CIcon page shows every icon with its name, and `COMPONENTS.md` lists the names.
 <CButton icon="refresh">Refresh</CButton>
 ```
 
-A misspelled name is a type error, not an empty gap on the page.
+Only names from the set are accepted. A typo such as `refesh` is caught
+by TypeScript: the editor marks it and the build fails, so the page never
+shows an empty space where the icon should be.
 
 **Sizes.** `sm` 14 in buttons and dense rows, `md` 16 inline (the default),
 `lg` 20 in table rows and lists, `xl` 24 standalone, and `2xl`, `3xl`, `4xl`
@@ -32,7 +34,8 @@ hidden from screen readers. Alone, give it an `aria-label`:
 />
 ```
 
-Icons go before a label, never after it.
+In a button or a menu row the icon stands before the text: the `icon`
+prop puts it there, and no prop puts it after.
 
 ## When the icon you need is not in the set
 

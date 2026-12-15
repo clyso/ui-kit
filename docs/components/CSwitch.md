@@ -2,18 +2,18 @@
 
 # CSwitch
 
-A setting that takes effect the moment it flips: no Save.
+A switch turns a setting on or off, and the change takes effect at once, with no Save button.
 
 Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | no | Dimmed and not switchable; it keeps its state. |
-| `readonly` | `boolean` | `false` | no | Shown at full strength and focusable, but its state cannot change. |
-| `invalid` | `boolean` | `false` | no | A red track and `aria-invalid`, for a switch outside a `CField`. Inside one, the field's `error` does this. |
-| `label` | `string` | `undefined` | no | The text beside the switch. The default slot takes markup in its place. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a switch with no text beside it. |
-| `modelValue` | `boolean` | `false` | no | On or off. A switch takes effect at once; a choice applied by a Save button is a checkbox. |
+| `disabled` | `boolean` | `false` | no | Turns the switch off: it looks dimmed and cannot be flipped. It still shows whether it is on. |
+| `readonly` | `boolean` | `false` | no | The switch looks normal and can take focus, but the user cannot flip it. |
+| `invalid` | `boolean` | `false` | no | Marks the switch as wrong: its track turns red, and screen readers hear that the value is invalid (`aria-invalid`). Use it for a switch outside a `CField`; inside a field, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | The text after the switch. For text with markup, use the default slot instead. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a switch with no text beside it. |
+| `modelValue` | `boolean` | `false` | no | Whether the switch is on. A switch is for a setting that takes effect at once; for a choice applied by a Save button, use a checkbox. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -21,5 +21,5 @@ Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `styl
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The text after the switch. Clicking it flips the switch too. |
+| `default` | — | The text after the switch. Clicking the text also flips the switch. |
 

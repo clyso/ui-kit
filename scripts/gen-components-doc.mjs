@@ -166,12 +166,41 @@ function signatureOf(fn, source) {
   );
 }
 
+// The tags a description may carry. Any other `@word` is prose (a handle,
+// "on behalf of @lho") that TypeScript reads as a tag and cuts off: it goes
+// back into the text.
+const DOC_TAGS = new Set([
+  'default',
+  'defaultValue',
+  'deprecated',
+  'example',
+  'internal',
+  'param',
+  'private',
+  'returns',
+  'see',
+]);
+
+function jsDocText(doc) {
+  let text = ts.getTextOfJSDocComment(doc.comment) ?? '';
+
+  for (const tag of doc.tags ?? []) {
+    if (!DOC_TAGS.has(tag.tagName.text)) {
+      const rest = ts.getTextOfJSDocComment(tag.comment) ?? '';
+
+      text += ` @${tag.tagName.text}${/^[\w-]/.test(rest) ? ' ' : ''}${rest}`;
+    }
+  }
+
+  return text;
+}
+
 function docOf(node) {
   const doc = ts
     .getJSDocCommentsAndTags(node)
     .find((entry) => ts.isJSDoc(entry));
 
-  return doc ? oneLine(ts.getTextOfJSDocComment(doc.comment) ?? '') : '';
+  return doc ? oneLine(jsDocText(doc)) : '';
 }
 
 const TYPES = new Map();
@@ -755,8 +784,11 @@ function exposedFromSource(path) {
           : 'void')
       }`,
     );
-  const jsDoc = (node) =>
-    oneLine((ts.getJSDocCommentsAndTags(node)[0]?.comment ?? '').toString());
+  const jsDoc = (node) => {
+    const doc = ts.getJSDocCommentsAndTags(node)[0];
+
+    return doc && ts.isJSDoc(doc) ? oneLine(jsDocText(doc)) : '';
+  };
 
   const members = object.properties.map((property) => {
     const name = property.name.getText(source);

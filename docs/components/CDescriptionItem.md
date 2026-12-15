@@ -2,18 +2,18 @@
 
 # CDescriptionItem
 
-One fact in a `CDescriptionList`: `label` says what it is, the default slot holds the value.
+One fact in a `CDescriptionList`: `label` names the fact, and the default slot holds its value.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `label` | `string` | `undefined` | no | What the value is: "Owner". Markup goes in `#label`. |
-| `span` | `number \| "all"` | `1` | no | How many of the list's columns it takes: a long description takes them all. |
-| `type` | `"id"` | `undefined` | no | `id`: an identifier, in the code font and broken anywhere. Prose stays in the text font: a pane set all in mono reads as a dump. |
+| `label` | `string` | `undefined` | no | The label that names the value, such as "Owner". For a label with markup, use the `#label` slot. |
+| `span` | `number \| "all"` | `1` | no | How many of the list's columns the pair takes, or `all` for the full row. Use it for a long value, such as a description. |
+| `type` | `"id"` | `undefined` | no | Set to `id` for an identifier: the value is shown in the code font and can break onto a new line at any character. Leave it unset for normal text. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The value. Left empty, a dash: a blank reads as a rendering bug. |
-| `label` | — | The label with markup of its own. |
+| `default` | — | The value. When it is empty, a dash is shown. |
+| `label` | — | The label, when it needs its own markup. Replaces `label`. |
 

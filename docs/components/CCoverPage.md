@@ -2,11 +2,12 @@
 
 # CCoverPage
 
-One page that fills the window, with no menu: a product's start page, a first-run welcome.
+A cover page is a full-window page without the app's side menu, for a product's start page or a first-run welcome.
 
-**In place of the app's layout.** `CCoverPage` brings its own `CLayout`:
-render it instead of the app's `CLayout` on its route, not inside it. Give
-it the `breakpoint` the app's `CLayout` has, if that one moved it.
+**Use it instead of the app's layout.** `CCoverPage` brings its own
+`CLayout`, so render it instead of the app's `CLayout` on its route, not
+inside it. If your app's `CLayout` has a different `breakpoint` from the
+default, give the cover page the same value.
 
 ```vue
 <script setup lang="ts">
@@ -29,12 +30,14 @@ it the `breakpoint` the app's `CLayout` has, if that one moved it.
 </template>
 ```
 
-**The content places itself.** The default slot is one block that fills the
-room between the header and the footer. A start page stands its words in the
-middle of the left half, clear of the waves, as wide as the words; on a phone,
-in one column. The page's title is its `h1`. Words in the middle of the page
-go on a `CCard`: in high contrast the waves are lines across the right of the
-window, and only a card's ground keeps them from behind words.
+**You place the content.** The default slot is one block that fills the
+space between the header and the footer, and your content decides where its
+parts go. On a start page, put the text in the middle of the left half, away
+from the waves, and make the block only as wide as its text; on a phone, it
+fills one column. The page's title is its `h1`. Text in the middle of the
+page goes on a `CCard`: in the high-contrast theme the waves are lines across
+the right of the window, and only the background of a card keeps them out
+from behind the text.
 
 ```vue
 <template>
@@ -96,29 +99,30 @@ window, and only a card's ground keeps them from behind words.
 </style>
 ```
 
-**The waves need nothing.** They fill the window behind the content and the
-footer, drift, and catch a light that follows the pointer; above the footer
-they sink into the page's ground, so its small words stay readable. Under
-reduced motion they stand still; in high contrast and forced colours they
-are outlines that keep clear of the header and the footer. On a phone they
-are a band across the top, and the content starts where they have faded; for
-content that fills the top, such as a form, `mobileWaves="bottom"` puts the
-band behind the footer instead.
+**The waves need no setup.** They fill the window behind the content and the
+footer, drift slowly, and catch a light that follows the pointer. Above the
+footer they fade into the page's background, so the footer's small text stays
+readable. When the user has turned motion off (reduced motion), they stand
+still. In the high-contrast theme and in forced-colours mode, they are
+outlines that stay clear of the header and the footer. On a phone they are a
+band across the top, and the content starts where they fade out. For content
+that fills the top, such as a form, `mobileWaves="bottom"` moves the band
+behind the footer instead.
 
-**A sign-in page** is `CSignInPage`, a cover page with its card in the
-middle: use it rather than a form in a `CCoverPage`.
+**For a sign-in page,** use `CSignInPage`, a cover page with a card in the
+middle, rather than putting a form in a `CCoverPage` yourself.
 
 Native attributes (`HTMLAttributes`) go to the page's root `<div>` (a `CLayout`'s).
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | Below this window width the page takes its phone layout, as `CLayout`'s `breakpoint`, which it sets app-wide while it is shown: give it the value the app's own `CLayout` has. |
-| `mobileWaves` | `"top" \| "bottom"` | `"top"` | no | Where the waves stand in the phone layout: a band across the top, the content below it (`top`), or a band across the foot, behind the footer (`bottom`), for content that fills the top, such as a form. |
+| `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | The window width in pixels below which the page switches to its phone layout. It works like the `breakpoint` of `CLayout` and sets that value for the whole app while the page is shown, so give it the same value as your app's own `CLayout`. |
+| `mobileWaves` | `"top" \| "bottom"` | `"top"` | no | Where the waves go in the phone layout. `top`: a band across the top of the page, with the content below it. `bottom`: a band across the bottom, behind the footer, for content that fills the top, such as a form. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `brand` | — | The start of the header. The CLYSO wordmark (`CLogo`) by default. |
-| `default` | — | What the page is for: one block that fills the room between the header and the footer and places what it holds, centred (a card) or on the left, where the waves keep clear of the words. |
-| `end` | `{ mobile: boolean; }` | The end of the header: links, a `CThemePicker`. `mobile` says the page is in its phone layout. Empty by default. |
-| `footer` | — | The foot of the page in place of the plain `CFooter`: a `CFooter` with the app's links and meta, or a line of the page's own. |
+| `brand` | — | The left end of the header. By default, the CLYSO wordmark (`CLogo`). |
+| `default` | — | The page's content. It fills the space between the header and the footer; place your content in it, either in the middle (on a card) or on the left, where the waves leave room for text. |
+| `end` | `{ mobile: boolean; }` | The right end of the header, for links or a `CThemePicker`. The `mobile` value is `true` when the page is in its phone layout. Empty by default. |
+| `footer` | — | Replaces the plain `CFooter` at the bottom of the page, for example with a `CFooter` that has the app's links and details, or with a line of your own. |
 

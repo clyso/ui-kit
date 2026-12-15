@@ -2,17 +2,17 @@
 
 # CSidebar
 
-The side menu, given as data in `groups`: rows with an icon, an address and an optional count.
+The side menu is the main navigation of an app: a column of links to its pages along the left edge, sorted into groups under headings.
 
-**Groups that fold.** A group with `collapsible` and a `label` gets a
-chevron at the end of its heading; a click, Enter or Space on the heading
-folds its rows away and opens them again. `v-model:expandedKeys` holds the
-keys of the open groups: left out, every group starts open; store it to keep
-the reader's choice across visits. A group with no `collapsible` stays open
-whatever the keys say. A group opens itself when one of its rows becomes the
-current page: at once on the page's first load, sliding on a later page.
-Closed by the reader while that row stays current, it stays closed. On the
-rail every row shows, and a heading is a plain title.
+**Groups that fold.** Give a group `collapsible` and a `label`, and its
+heading gets an arrow at the end. A click on the heading, or Enter or Space
+on it, hides the group's rows; doing it again shows them. `v-model:expandedKeys`
+holds the keys of the open groups. If you leave it out, every group starts
+open. Save it to keep the user's choice for the next visit. A group without
+`collapsible` always stays open, whatever the keys say. A group opens by
+itself when one of its rows becomes the current page. If the user then closes
+it while that row is still the current page, it stays closed. While the menu
+is narrowed to icons, every row shows, and a heading is a plain title.
 
 ```vue
 <script setup lang="ts">
@@ -48,34 +48,84 @@ rail every row shows, and a heading is a plain title.
 </template>
 ```
 
+**A menu that slides over the page.** With `:collapsed-width="0"` the menu
+does not narrow to a column of icons and never takes the page's room: the
+page has the full width. A narrow tab hangs at the left edge of the page; it
+opens the menu over the page and closes it again, and so does ⌘B (Ctrl+B
+outside a Mac; `hotkey`), which its tooltip shows. The menu also
+closes when the user picks a row, clicks outside it or presses Esc. Such a
+menu has no fold button at its bottom. A closed menu cannot be reached with Tab, and screen readers skip
+it; if the focus was inside it, the focus moves to the tab. Bind
+`v-model:collapsed` and save it to keep the menu open after a reload. On a
+phone the menu is a drawer, as always.
+
+```vue
+<script setup lang="ts">
+  import { ref } from 'vue';
+  import { CHeader, CLayout, CLogo, CSidebar } from '@clyso/ui-kit';
+  import { menu } from './menu';
+
+  const hidden = ref(localStorage.getItem('menu-hidden') === '1');
+
+  function rememberHidden(value: boolean): void {
+    localStorage.setItem('menu-hidden', value ? '1' : '0');
+  }
+</script>
+
+<template>
+  <CLayout>
+    <template #header>
+      <CHeader>
+        <template #brand>
+          <CLogo to="/" />
+        </template>
+      </CHeader>
+    </template>
+
+    <template #sidebar>
+      <CSidebar
+        v-model:collapsed="hidden"
+        :groups="menu"
+        :collapsed-width="0"
+        @update:collapsed="rememberHidden"
+      />
+    </template>
+
+    <RouterView />
+  </CLayout>
+</template>
+```
+
 Native attributes (`HTMLAttributes`) go to its `<nav>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `groups` | `SidebarGroup[]` | — | yes | The menu, as data: groups of rows, each with a label, an icon, a `to` or `href`, and an optional count. Hidden rows are left out, and so is a group with nothing left to show. |
-| `collapsed` | `boolean` | `false` | no | Folded to a rail of icons. Pointing at the rail, or tabbing into it, opens it over the page. Bind it with `v-model:collapsed` and store it yourself if it should survive a reload. |
-| `collapsible` | `boolean` | `true` | no | Show the fold control at the foot. Turn it off for a menu that never folds, or when the app folds it from elsewhere (a button in the top bar bound to the same `collapsed`). |
-| `expandedKeys` | `Key[]` | `undefined` | no | The keys of the open groups among those with `collapsible`. Bind it with `v-model:expandedKeys` and store it yourself if it should survive a reload. Left out, every group starts open. A group that comes to hold the current page opens itself. |
-| `ariaLabel` | `string` | `"Main"` | no | Accessible name of the menu. |
-| `collapseText` | `string` | `"Collapse"` | no | The fold control's text while the menu is open. |
-| `expandText` | `string` | `"Expand"` | no | The fold control's text while the menu is folded. |
-| `closeLabel` | `string` | `"Close menu"` | no | Accessible name of the drawer's close button on a phone. |
+| `groups` | `SidebarGroup[]` | — | yes | The menu, as data: a list of groups, each with its rows. A row has a label, an icon, a `to` or `href`, and an optional count. Rows with `hidden` are not shown, and a group with no rows left to show is not shown either. |
+| `collapsed` | `boolean` | `false` | no | Narrows the menu to a column of icons (a rail). When the user points at the rail, or moves the focus into it with Tab, the full menu opens over the page. With `collapsedWidth` 0 it hides the menu completely instead. Bind it with `v-model:collapsed`, and save the value yourself if it should stay after a reload. |
+| `collapsedWidth` | `0` | `undefined` | no | The width of the menu when `collapsed` is set. The only value is `0`: the menu never narrows to a rail of icons and never takes the page's room. Collapsed, it is off the screen; opened, it slides in over the page. A tab at the menu's edge opens and closes it; a pick, a click outside or [Esc] closes it. If you leave it out, `collapsed` narrows the menu to the rail. On a phone the menu is a drawer either way. |
+| `collapsible` | `boolean` | `true` | no | Shows the button at the bottom of the menu that narrows it to icons and widens it again. Turn it off for a menu that never narrows, or when the app does it from somewhere else (for example, a button in the top bar bound to the same `collapsed`). With `collapsedWidth` 0 the menu has no such button: its tab opens and closes it. |
+| `hotkey` | `boolean` | `true` | no | With `collapsedWidth` 0, lets ⌘B (Ctrl+B outside a Mac) open and close the menu from anywhere on the page; opened so, the menu takes the focus. The tab's tooltip shows the key. Turn it off when the app binds its own key. List the key in the app's `CShortcutOverlay` yourself. |
+| `expandedKeys` | `Key[]` | `undefined` | no | The keys of the open groups (only groups with `collapsible` can be closed). Bind it with `v-model:expandedKeys`, and save the value yourself if it should stay after a reload. If you leave it out, every group starts open. When the current page moves to a row of a closed group, that group opens by itself. |
+| `ariaLabel` | `string` | `undefined` | no | The name a screen reader announces for the menu. If you leave it out, the locale's text is used ("Main" in English). |
+| `collapseText` | `string` | `undefined` | no | The text of the button at the bottom while the menu is wide. If you leave it out, the locale's text is used ("Collapse" in English). |
+| `expandText` | `string` | `undefined` | no | The text of the button at the bottom while the menu is narrowed (or hidden). If you leave it out, the locale's text is used ("Expand" in English). |
+| `closeLabel` | `string` | `undefined` | no | The name a screen reader announces for the drawer's close button on a phone, and for the tab of an open menu with `collapsedWidth` 0. If you leave it out, the locale's text is used ("Close menu" in English). |
 
 | Event | Payload | Description |
 |---|---|---|
-| `select` | `[item: SidebarItem]` | A row was chosen. Rows with neither `to` nor `href` only emit this. |
+| `select` | `[item: SidebarItem]` | Fires when the user chooses a row. A row with neither `to` nor `href` does nothing else, so handle it here. |
 | `update:collapsed` | `[collapsed: boolean]` | `v-model:collapsed`: the new value. |
-| `update:expandedKeys` | `[keys: Key[]]` | `v-model:expandedKeys`: a heading was clicked, or the group holding the current page opened itself. |
+| `update:expandedKeys` | `[keys: Key[]]` | Fires with the new list of open groups (`v-model:expandedKeys`): when the user clicks a group's heading, or when a group opens by itself because it holds the current page. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `brand` | — | Phone only: the drawer's top row, beside the close button. |
-| `drawer-footer` | — | Phone only: the drawer's foot, where a desktop has the footer. |
-| `footer` | `{ folded: boolean; }` | Under the groups, above the fold control: a version, a user card. |
-| `header` | `{ folded: boolean; drawer: boolean; hold: (held: boolean) => void; }` | Above the groups: a scope or workspace switch, or on a phone a status row under the drawer's brand. `folded` says the menu is a rail (show only a tile), `drawer` that it is the phone drawer. |
-| `item-label` | `{ item: SidebarItem; folded: boolean; }` | A row's name with markup of its own. |
-| `item-prefix` | `{ item: SidebarItem; folded: boolean; }` | A row's start, in place of its icon. A menu that folds needs something here: the rail shows nothing else. |
-| `item-suffix` | `{ item: SidebarItem; folded: boolean; }` | A row's end, in place of its count: a dot, a tag. Hidden on the rail. |
+| `brand` | — | Phone only: the top row of the drawer, beside its close button (for example, the app's name). |
+| `drawer-footer` | — | Phone only: the bottom of the drawer, in place of the `footer` slot. |
+| `footer` | `{ folded: boolean; }` | Content under the groups, above the button at the bottom: for example, the app's version or a card of the signed-in user. Not shown on a phone. |
+| `header` | `{ folded: boolean; drawer: boolean; hold: (held: boolean) => void; }` | Content above the groups, such as a switch between workspaces, or on a phone a status row under the drawer's brand. `folded` is `true` while the menu is narrowed to icons (show only a small tile then), and `drawer` is `true` when it is the phone drawer. |
+| `item-label` | `{ item: SidebarItem; folded: boolean; }` | Replaces the text of each row with your own markup. |
+| `item-prefix` | `{ item: SidebarItem; folded: boolean; }` | Replaces the icon at the start of each row. A menu that narrows to icons needs something here, because the narrow menu shows nothing else. |
+| `item-suffix` | `{ item: SidebarItem; folded: boolean; }` | Replaces the count at the end of each row, for example with a dot or a tag. Hidden while the menu is narrowed to icons. |
 
 Types: [`SidebarGroup`](#sidebargroup), [`Key`](#key), [`SidebarItem`](#sidebaritem), [`IconName`](#iconname), [`RouteTo`](#routeto)
 
@@ -100,16 +150,16 @@ Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path 
 
 ### `SidebarGroup`
 
-A block of rows under a heading.
+A group of rows in the side menu, under a heading.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `Key` | yes | Unique within the menu. |
-| `label` | `string` | no | Its heading. Leave it out for a group with no heading. |
-| `children` | `SidebarItem[]` | yes | The rows. A group with none left to show is left out. |
-| `hidden` | `boolean` | no | Left out of the menu, rows and all. |
-| `pinned` | `boolean` | no | Pushed to the foot of the menu: pages that belong to no scope. |
-| `collapsible` | `boolean` | no | The heading opens and closes the rows under it, with a chevron at its end; the open groups are the menu's `v-model:expandedKeys`. Needs a `label`. On the rail every row shows, folded or not. |
+| `key` | `Key` | yes | A key that no other group in the menu has. |
+| `label` | `string` | no | The group's heading. Leave it out for a group without a heading. |
+| `children` | `SidebarItem[]` | yes | The rows. A group with no rows left to show is not shown. |
+| `hidden` | `boolean` | no | Leaves the whole group out of the menu, with its rows. |
+| `pinned` | `boolean` | no | Moves the group to the bottom of the menu, for example for pages that stand apart from the rest. |
+| `collapsible` | `boolean` | no | Lets the user close and open the group: its heading gets an arrow, and a click on it hides or shows the rows. The menu's `v-model:expandedKeys` holds the open groups. Works only with a `label`. While the menu is narrowed to icons, every row shows, whether the group is closed or not. |
 
 ### `SidebarItem`
 
@@ -117,15 +167,15 @@ One row of the side menu.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `Key` | yes | Unique within the menu. |
-| `label` | `string` | yes | The row's name as shown, and as read out. |
-| `icon` | `IconName` | no | Before the label: it is all that shows when the menu is folded. |
-| `to` | `RouteTo` | no | A route: rendered as vue-router's `RouterLink`. |
-| `href` | `string` | no | An address outside the app: a plain `<a>`. |
-| `external` | `boolean` | no | Open `href` in a new tab. |
-| `active` | `boolean` | no | Whether the row is the current page. Leave it out for a `to` row and the router decides, by `match`. |
-| `match` | `'prefix' \| 'exact'` | no | How a `to` row matches the current path: `prefix` (the default) also lights it on every page below it (`/clusters` on `/clusters/7`), `exact` only on its own. Give a root row (`/`) `exact`. |
-| `hidden` | `boolean` | no | Left out of the menu: a page the user's role or the app's flags hide. |
-| `disabled` | `boolean` | no | Shown but not followed: dimmed, no hover, skipped by Tab — a page that is not there yet, or not for this user. |
-| `count` | `number` | no | A number at the end of the row. `plain` is a total ("122 clusters"); `chip` counts what waits for you ("2 running tasks"), is filled, and hides itself at 0. |
-| `countStyle` | `'plain' \| 'chip'` | no | `plain` (the default) or `chip`; see `count`. |
+| `key` | `Key` | yes | A key that no other row in the menu has. |
+| `label` | `string` | yes | The row's text. Screen readers read it out too. |
+| `icon` | `IconName` | no | The icon before the label. It is all that shows when the menu is narrowed to icons. |
+| `to` | `RouteTo` | no | A route inside the app. The row becomes a vue-router `RouterLink`. |
+| `href` | `string` | no | An address outside the app. The row becomes a plain `<a>` link. |
+| `external` | `boolean` | no | Opens the `href` in a new browser tab. |
+| `active` | `boolean` | no | Marks the row as the current page. Leave it out for a row with `to`: the router then decides, as `match` says. |
+| `match` | `'prefix' \| 'exact'` | no | How a row with `to` decides that it is the current page. `prefix` (the default) also marks it on every page under its address (`/clusters` on `/clusters/7`). `exact` marks it only on its own address. Give the row of the root page (`/`) `exact`, or it is marked on every page. |
+| `hidden` | `boolean` | no | Leaves the row out of the menu, for example a page that the user's role may not see. |
+| `disabled` | `boolean` | no | Shows the row dimmed and makes it do nothing: it does not react to the pointer, and Tab skips it. Use it for a page that is not ready yet, or not open to this user. |
+| `count` | `number` | no | A number at the end of the row. `countStyle` sets how it looks. While the menu is narrowed to icons the number is hidden, and a `chip` count leaves a dot on the icon's corner. |
+| `countStyle` | `'plain' \| 'chip'` | no | How `count` looks. `plain` (the default) is a total, such as 122 clusters. `chip` is filled and stands for things that wait for the user, such as 2 running tasks; it hides at 0. |

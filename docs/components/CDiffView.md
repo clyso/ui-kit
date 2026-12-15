@@ -2,22 +2,22 @@
 
 # CDiffView
 
-What an edit changes, line by line, before it is applied: a config, a policy, a manifest.
+A diff view compares two versions of a text and shows, line by line, what was removed and what was added.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `before` | `string` | — | yes | The text as it was: a config before an edit, the last applied version. |
-| `after` | `string` | — | yes | The text as it is now, or as it will be once applied. |
-| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"text"` | no | How lines are coloured; `text` (the default) leaves them plain. |
-| `title` | `string` | `undefined` | no | The strip above the lines: what changed, usually a file name. |
-| `context` | `number` | `3` | no | Unchanged lines kept on each side of a change; longer unchanged stretches fold into a row that opens them. `Infinity` shows every line. |
-| `wrap` | `boolean` | `false` | no | Long lines break instead of scrolling sideways. |
-| `changesText` | `((count: number) => string)` | `changesInEnglish` | no | How the count of changes reads in the strip ("3 changes"). |
-| `foldText` | `((count: number) => string)` | `foldInEnglish` | no | How a fold reads ("12 unchanged lines"). |
-| `emptyText` | `string` | `"No changes"` | no | Shown in place of the lines when the two texts are the same. |
-| `breaksText` | `string` | `"Only the line breaks differ"` | no | Shown when the texts differ only in their line breaks (CRLF or LF, a newline at the end), which the lines do not show. |
-| `removedLabel` | `string` | `"Removed"` | no | Read by a screen reader before a removed line. |
-| `addedLabel` | `string` | `"Added"` | no | Read by a screen reader before an added line. |
+| `before` | `string` | — | yes | The old text, for example a configuration before an edit or the version that was last applied. |
+| `after` | `string` | — | yes | The new text: the current version, or the version about to be applied. |
+| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"text"` | no | The language used to colour the lines (syntax highlighting). `text`, the default, leaves them plain. |
+| `title` | `string` | `undefined` | no | A heading in the strip above the lines that names what changed, usually a file name. The strip also shows the language and the number of changes. |
+| `context` | `number` | `3` | no | How many unchanged lines to show on each side of a change. Longer runs of unchanged lines are folded into one row, and clicking the row shows them. `0` shows only the changed lines; `Infinity` shows every line. |
+| `wrap` | `boolean` | `false` | no | Breaks long lines onto the next line instead of scrolling them sideways. |
+| `changesText` | `((count: number) => string)` | `undefined` | no | A function that returns the text for the number of changes shown in the strip. When left out, the text comes from the locale ("3 changes" in English). |
+| `foldText` | `((count: number) => string)` | `undefined` | no | A function that returns the text of a folded row for the number of hidden lines. When left out, the text comes from the locale ("12 unchanged lines" in English). |
+| `emptyText` | `string` | `undefined` | no | The message shown instead of the lines when the two texts are the same. When left out, the text comes from the locale ("No changes" in English). |
+| `breaksText` | `string` | `undefined` | no | The message shown when the texts differ only in their line breaks (CRLF or LF line endings, or a newline at the end). The lines themselves cannot show this difference. When left out, the text comes from the locale ("Only the line breaks differ" in English). |
+| `removedLabel` | `string` | `undefined` | no | What screen readers announce before a removed line. When left out, the text comes from the locale ("Removed" in English). |
+| `addedLabel` | `string` | `undefined` | no | What screen readers announce before an added line. When left out, the text comes from the locale ("Added" in English). |
 

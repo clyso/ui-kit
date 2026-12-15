@@ -2,18 +2,18 @@
 
 # CText
 
-Text on the kit’s scale, instead of a size and a colour set by hand.
+Text shows a piece of text in one of the kit's text sizes and colours.
 
 Native attributes (`HTMLAttributes`) go to its `tag` element.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `size` | `"2xs" \| "xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | Sizes in cozy; each follows the density. `md` 13 px, the interface's text (the default); `lg` 15 px, a paragraph to read; `sm` 12 px, secondary text beside something; `xs` 11 px, meta (a time, a hint); `2xs` 10 px, inside a tag or on a chart. |
-| `tone` | `"default" \| "strong" \| "muted"` | `"default"` | no | The colour: `default` takes the colour of where it stands, `strong` the brightest for what must stand out (a name, a number), `muted` grey for what is secondary. Smaller text is usually `muted`: the colour, not the pixel, tells the two apart. |
-| `strong` | `boolean` | `false` | no | Bold, 600: a word that stands out within the same size. |
-| `eyebrow` | `boolean` | `false` | no | A label over a block: 10 px capitals, spaced, muted. It takes no `size`. |
-| `mono` | `boolean` | `false` | no | The monospaced font, with even digits: an id, a version, a number. |
-| `tag` | `"span" \| "p" \| "div"` | `"span"` | no | The element: `span` within a line (the default), `p` for a paragraph, `div` for a block. |
+| `size` | `"2xs" \| "xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | The text size. The pixel sizes are for cozy density; each size changes with the density. `md` 13 px (the default): normal interface text. `lg` 15 px: a paragraph meant for reading. `sm` 12 px: secondary text beside something. `xs` 11 px: small details, such as a time or a hint. `2xs` 10 px: only inside a tag or on a chart. |
+| `tone` | `"default" \| "strong" \| "muted"` | `"default"` | no | The text colour. `default` uses the colour of the surrounding content. `strong` is the brightest colour, for text that must stand out, such as a name or a number. `muted` is grey, for secondary text. Smaller text is usually `muted`: the colour, more than the size, shows that it matters less. |
+| `strong` | `boolean` | `false` | no | Makes the text bold (weight 600), so it stands out without changing size. |
+| `eyebrow` | `boolean` | `false` | no | Shows the text as a small label above a block: 10 px capital letters with extra letter spacing, in a muted colour. `size` is ignored. |
+| `mono` | `boolean` | `false` | no | Uses the monospaced font, where all digits have the same width. Use it for an id, a version or a number. |
+| `tag` | `"span" \| "p" \| "div"` | `"span"` | no | The HTML element to render: `span` (the default) inside a line of text, `p` for a paragraph, `div` for a block. |
 
 | Slot | Props | Description |
 |---|---|---|

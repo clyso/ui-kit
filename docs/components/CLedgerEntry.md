@@ -2,24 +2,24 @@
 
 # CLedgerEntry
 
-One record of the trust ledger, passed as `record`: when, what and why, and who (a person or a bot).
+A ledger entry shows one record of the audit log: when an action happened, what was done and why, and who did it, a person or a bot.
 
 Native attributes (`HTMLAttributes`) go to its root `<article>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `record` | `LedgerRecord` | — | yes | The record: when, what, why, who. |
-| `now` | `Date \| number` | `undefined` | no | The time "ago" is counted from. Left out, the moment the entry was drawn; `CLedger` passes its own, which moves on each minute. |
-| `locale` | `string` | `undefined` | no | The language of "4 minutes ago"; left out, the browser's. |
-| `selectable` | `boolean` | `false` | no | The entry opens a detail pane: it can be clicked and reached with Tab, and says so when it is the one open. |
-| `selected` | `boolean` | `false` | no | The entry whose detail pane is open. |
-| `botText` | `string` | `"bot"` | no | After a bot's name, so it is never taken for a person. |
-| `level` | `2 \| 3 \| 4 \| 5` | `3` | no | The level of the target's heading, as the page's outline needs it. |
-| `impactLabels` | `Partial<Record<"destructive" \| "high" \| "routine", string>>` | `{}` | no | The entry's class as a screen reader hears it, which the colour alone does not say, for translation: `destructive` ("Destructive"), `high` ("High impact"), `routine` ("Routine"). A class left out keeps its English word. |
+| `record` | `LedgerRecord` | — | yes | The record to show: when, what, why and who. |
+| `now` | `Date \| number` | `undefined` | no | The moment that "ago" is counted from. When not set, the time the entry was first shown is used. `CLedger` passes its own time, which updates every minute. |
+| `locale` | `string` | `undefined` | no | The language of relative times such as "4 minutes ago". When not set, the app's language is used (its locale's `code`), or else the browser's. |
+| `selectable` | `boolean` | `false` | no | Lets the user open the entry's details. The entry can then be clicked and reached with the Tab key, and screen readers say when it is the one that is open. |
+| `selected` | `boolean` | `false` | no | Marks the entry whose details are open. Works only with `selectable`. |
+| `botText` | `string` | `undefined` | no | The word screen readers read after a bot's name, so that it is not taken for a person. When not set, the locale's word is used ("bot" in English). |
+| `level` | `2 \| 3 \| 4 \| 5` | `3` | no | The heading level (`h2` to `h5`) of the entry's title. Choose it to fit the page's heading structure. |
+| `impactLabels` | `Partial<Record<"destructive" \| "high" \| "routine", string>>` | `{}` | no | What screen readers read for each kind of impact (`destructive`, `high`, `routine`), because the colour alone does not tell them. A word you leave out comes from the locale ("Destructive", "High impact", "Routine" in English). |
 
 | Event | Payload | Description |
 |---|---|---|
-| `select` | `[record: LedgerRecord]` | Open its detail: the title pressed (at once), or the entry clicked (250 ms later; a double click or a text selection opens nothing). |
+| `select` | `[record: LedgerRecord]` | Emitted when the user opens the entry; show its details in response. A click on the title opens it at once, and a click elsewhere on the entry opens it after 250 ms. A double click or selecting text does not open it. |
 
 Types: [`LedgerRecord`](#ledgerrecord), [`LedgerImpact`](#ledgerimpact), [`LedgerActor`](#ledgeractor)
 
@@ -28,15 +28,15 @@ Types: [`LedgerRecord`](#ledgerrecord), [`LedgerImpact`](#ledgerimpact), [`Ledge
 
 ### `LedgerActor`
 
-Who did it: a person, or a bot acting for one.
+Who did the action: a person, or a bot acting for a person.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `name` | `string` | yes | Their name, or the bot's: "Camila Ortega", "flux-cd". |
-| `role` | `string` | no | What they are: "SRE · platform", "bot · automation". |
-| `via` | `string` | no | How it reached the cluster: "via web · MFA · 84.16.219.4". A bot's line names the human change behind it: "on behalf of |
-| `bot` | `boolean` | no | An automation: Ansible, a GitOps reconcile, a scheduled job. |
-| `initials` | `string` | no | The avatar's letters; left out, taken from the name ("CO"). |
+| `name` | `string` | yes | The name of the person or bot, such as "Camila Ortega" or "flux-cd". |
+| `role` | `string` | no | Their role, such as "SRE · platform" or "bot · automation". |
+| `via` | `string` | no | How the action reached the cluster, such as "via web · MFA · 84.16.219.4". For a bot, name the person whose change it carried out, such as `on behalf of @lho`. |
+| `bot` | `boolean` | no | Marks an automation, such as Ansible, a GitOps sync or a scheduled job. |
+| `initials` | `string` | no | The letters in the avatar. When not set, they are taken from `name` ("CO"). |
 
 ### `LedgerImpact`
 
@@ -46,15 +46,15 @@ One of these values.
 
 ### `LedgerRecord`
 
-One record of the trust ledger: when, what, why, who.
+One record of the ledger: when, what, why and who.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | `string` | yes | Unique: the selection and `v-model:selected-key` carry it. |
-| `at` | `Date \| number \| string` | yes | When it happened: shown in UTC, with how long ago. |
-| `impact` | `LedgerImpact` | yes | Its class: `destructive` red, `high` (high-impact config) amber. |
-| `action` | `string` | yes | The verb and the kind of thing: "Delete · bucket". |
-| `target` | `string` | yes | The thing itself, by its full name: "mcb-archive-2024-q3". |
-| `reason` | `string` | no | Why, as the operator wrote it: required for a destructive action. |
-| `facts` | `string[]` | no | The impact in short facts: "2.4 TB freed", "incident: none". |
-| `actor` | `LedgerActor` | yes | Who did it. |
+| `id` | `string` | yes | A unique id. `v-model:selected-key` uses it to say which entry is selected. |
+| `at` | `Date \| number \| string` | yes | When it happened. It is shown in UTC, together with how long ago it was. |
+| `impact` | `LedgerImpact` | yes | How much harm the action can do: `destructive` (shown in red), `high` for a high-impact config change (amber), or `routine`. |
+| `action` | `string` | yes | What was done and to what kind of thing, such as "Delete · bucket". |
+| `target` | `string` | yes | The full name of the thing the action was done to, such as "mcb-archive-2024-q3". |
+| `reason` | `string` | no | Why it was done, in the operator's own words. Give it for every destructive action. |
+| `facts` | `string[]` | no | The result of the action as short facts, such as "2.4 TB freed" or "incident: none". |
+| `actor` | `LedgerActor` | yes | Who did the action. |

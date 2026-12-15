@@ -2,24 +2,24 @@
 
 # CPageHeader
 
-The top of every page: the trail (`breadcrumbs`), the `title` (the page's one h1), one line of `description` saying what the page is for, and the page's buttons in `#actions`, on a row under the title.
+The page header is the top part of a page: it names the page and holds its main buttons.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `title` | `string` | — | yes | The page's name: the one `<h1>` of the page. |
-| `description` | `string` | `undefined` | no | One line under the title saying what the page is for. |
-| `breadcrumbs` | `BreadcrumbItem[]` | `undefined` | no | The trail above the title. The `breadcrumbs` slot replaces it. |
-| `breadcrumbsLabel` | `string` | `undefined` | no | Accessible name of the trail. |
+| `title` | `string` | — | yes | The name of the page. It is rendered as the page's only `<h1>`. |
+| `description` | `string` | `undefined` | no | One line under the title that says what the page is for. |
+| `breadcrumbs` | `BreadcrumbItem[]` | `undefined` | no | The breadcrumbs shown above the title. The `breadcrumbs` slot replaces them. |
+| `breadcrumbsLabel` | `string` | `undefined` | no | The accessible name of the breadcrumbs, read by screen readers. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | The page's buttons, on their own row under the title and its description, on the left, never to the right of the title: on a wide screen they would end up far from it, and on a laptop they wrap in odd places. |
-| `breadcrumbs` | — | Above the title, in place of the `breadcrumbs` prop. |
-| `description` | — | Under the description: the page's own descriptions, rich text. |
-| `media` | — | Before the title: an avatar or the object's icon. |
-| `status` | — | After the title, on its line: status tags. |
+| `actions` | — | The page's buttons. They are placed on their own row under the title and the description, aligned to the left. |
+| `breadcrumbs` | — | Content above the title, shown instead of the `breadcrumbs` prop. |
+| `description` | — | The description with markup. It replaces the `description` prop. |
+| `media` | — | Content before the title, such as an avatar or the object's icon. |
+| `status` | — | Content after the title, on the same line, such as status tags. |
 
 Types: [`BreadcrumbItem`](#breadcrumbitem), [`Key`](#key), [`RouteTo`](#routeto), [`IconName`](#iconname)
 
@@ -32,12 +32,12 @@ One step of the trail. The last one is the current page.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `Key` | no | Unique within the trail; the label is used when left out. |
-| `label` | `string` | yes | The step's name as shown. Ignored while `loading`. |
-| `to` | `RouteTo` | no | The page of this step: a path or a named route (`{ name: 'cluster', params: { id: 7 } }`). Left out, the step is plain text, for a level with no page of its own ("S3 Management"). |
-| `icon` | `IconName` | no | Before the label. |
-| `pill` | `boolean` | no | Drawn as a pill: the crumb that is the thing the page is about, such as the cluster in scope, so it is found at a glance. |
-| `loading` | `boolean` | no | The label is still loading (an id resolving to a name): a placeholder. |
+| `key` | `Key` | no | A unique key for the step within the trail. When left out, the label and position are used. |
+| `label` | `string` | yes | The text of the step. It is not shown while `loading` is on. |
+| `to` | `RouteTo` | no | Where the step links to: a path or a named route (`{ name: 'cluster', params: { id: 7 } }`). When left out, the step is plain text, for a level that has no page of its own ("S3 Management"). |
+| `icon` | `IconName` | no | An icon shown before the label. |
+| `pill` | `boolean` | no | Draws the step as a pill. Use it for the step that names the object the page is about, such as the current cluster, so the user finds it at a glance. |
+| `loading` | `boolean` | no | The label is not known yet (for example, an id is still being resolved to a name). A placeholder is shown in its place. |
 
 ### `IconName`
 

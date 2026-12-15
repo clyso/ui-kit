@@ -8,5 +8,5 @@ Native attributes (`HTMLAttributes`) go to its `<ul>`.
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The `CUploadItem`s, one per file. |
+| `default` | — | The files, one `CUploadItem` for each. |
 

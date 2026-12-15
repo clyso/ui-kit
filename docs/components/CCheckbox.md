@@ -2,20 +2,20 @@
 
 # CCheckbox
 
-A choice applied by a Save button, or one of several that can all be on.
+A checkbox lets the user turn one option on or off.
 
 Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `value` | `ChoiceValue` | `undefined` | no | Inside a `CCheckboxGroup`: what this box adds to the group's list when ticked. |
-| `indeterminate` | `boolean` | `false` | no | "Some of the children are on": a select-all box over a list ticked part way. Drawn filled with a dash. Clicking it ticks it; clear it yourself when the children change. |
-| `disabled` | `boolean` | `false` | no | Dimmed and not tickable; its value stays as it is. |
-| `readonly` | `boolean` | `false` | no | Shown at full strength and focusable, but it cannot be ticked or unticked. |
-| `invalid` | `boolean` | `false` | no | A red box and `aria-invalid`, for a checkbox outside a `CField`. Inside one, the field's `error` does this. |
-| `label` | `string` | `undefined` | no | The text beside the box: "Keep previous versions". The default slot takes markup in its place. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a box with no text beside it: a row's checkbox in a table. |
-| `modelValue` | `boolean` | `false` | no | Ticked or not, outside a group. Inside one, the group holds the list. |
+| `value` | `ChoiceValue` | `undefined` | no | The value that this box adds to the group's `v-model` list when it is ticked. Use it only inside a `CCheckboxGroup`. |
+| `indeterminate` | `boolean` | `false` | no | Shows the box as partly ticked, filled with a dash. Use it for a "select all" box when only some of the items in its list are ticked. Clicking the box changes `v-model` as usual, but the dash stays until you set this prop back to `false`. |
+| `disabled` | `boolean` | `false` | no | Turns the box off: it looks dimmed and cannot be ticked or unticked. It still shows whether it is ticked. |
+| `readonly` | `boolean` | `false` | no | The box looks normal and can take focus, but the user cannot tick or untick it. |
+| `invalid` | `boolean` | `false` | no | Marks the box as wrong: it turns red, and screen readers hear that the value is invalid (`aria-invalid`). Use it for a checkbox outside a `CField`; inside a field, the field's `error` does this. |
+| `label` | `string` | `undefined` | no | The text beside the box, such as "Keep previous versions". For text with markup, use the default slot instead. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a box with no text beside it, such as the checkbox of a table row. |
+| `modelValue` | `boolean` | `false` | no | Whether the box is ticked, for a box outside a group. Inside a `CCheckboxGroup`, the group's `v-model` holds the ticked values instead. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -23,7 +23,7 @@ Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `styl
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The text beside the box. Clicking it ticks the box too. |
+| `default` | — | The text beside the box. Clicking the text also ticks the box. |
 
 Types: [`ChoiceValue`](#choicevalue)
 
@@ -32,6 +32,6 @@ Types: [`ChoiceValue`](#choicevalue)
 
 ### `ChoiceValue`
 
-What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.
+The type of the `value` of a `CCheckbox` or a `CRadio`: what the option puts into its group's `v-model`, such as an id, a mode or a number of replicas.
 
 `string \| number \| boolean`

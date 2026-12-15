@@ -237,7 +237,7 @@ search, the filters, a `CSegmented`. A `CColumnPicker` is `sm` by itself.
       { required: true },
       {
         pattern: /^[a-z0-9-]{1,63}$/,
-        message: 'Lowercase letters, digits and hyphens, at most 63.',
+        message: 'Use lowercase letters, digits and hyphens, up to 63 characters.',
       },
     ],
     city: { required: true },
@@ -1001,7 +1001,7 @@ by what is lost:
 ```vue
 <CPopconfirm
   :title="`Revoke key ${key.id}?`"
-  description="Scripts using it stop at once."
+  description="Scripts that use it stop working at once."
   confirm-text="Revoke"
   danger
   @confirm="revoke(key.id)"

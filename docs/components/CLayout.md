@@ -2,15 +2,16 @@
 
 # CLayout
 
-The frame of the app.
+The layout is the frame of the whole app.
 
-**A sticky bar at the foot of a page.** On a phone the `#bottombar` floats
-over the bottom of the screen, and the page keeps `--layout-bottombar-room`
-free under it (plus the phone's safe area), so its end is not hidden. A bar
-the page sticks to the bottom itself, Save and Discard under a long form,
-would sit behind the bottom bar: on a phone, lift it by the same room.
-`useViewport().isMobile` says when; an app with no `#bottombar` keeps
-`bottom: 0`.
+**A sticky bar at the bottom of a page.** On a phone the `#bottombar` floats
+over the bottom of the screen. The page keeps a space of
+`--layout-bottombar-room` free under it (plus the phone's safe area), so the
+end of the page is not hidden. A bar that the page itself sticks to the
+bottom, such as Save and Discard under a long form, would sit behind the
+bottom bar. On a phone, lift such a bar by the same space.
+`useViewport().isMobile` tells you when the app is on a phone. An app without
+a `#bottombar` keeps `bottom: 0`.
 
 ```vue
 <script setup lang="ts">
@@ -57,14 +58,14 @@ Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | Below this window width (768 by default, the design system's) the app takes its phone layout: the header sticks, the menu becomes a drawer and the bottom bar shows. Applies to `useViewport()` across the app too. |
-| `skipLinkText` | `string` | `"Skip to content"` | no | Text of the link a keyboard user meets first, which jumps over the top bar and the menu to the page. Translate it with the rest of the app. |
+| `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | The window width, in pixels, below which the app takes its phone layout: the header stays at the top, the menu becomes a drawer and the bottom bar appears. `useViewport()` uses the same width everywhere in the app. |
+| `skipLinkText` | `string` | `undefined` | no | The text of the skip link: a hidden link that appears when a keyboard user presses Tab for the first time, and jumps over the top bar and the menu to the page. If you leave it out, the locale's text is used ("Skip to content" in English). |
 
 | Slot | Props | Description |
 |---|---|---|
-| `bottombar` | — | Phone only: a bar floating over the bottom of the page, usually a `CBottomBar`. The slot lets no taps through by itself: what goes in it sets `pointer-events: auto` on what should take them. While it shows, the page keeps `--layout-bottombar-room` free under it; a bar the page sticks to the bottom itself (a save bar) sits that high. |
-| `default` | — | The page. |
-| `footer` | — | Under the page, pushed to the bottom of the screen on a short page. |
-| `header` | — | The header, full width above everything. |
-| `sidebar` | — | The side menu. Leave it out for an app or a page with no menu. |
+| `bottombar` | — | Phone only: a bar that floats over the bottom of the page, usually a `CBottomBar`. The slot itself does not take taps, so the content you put in it must set `pointer-events: auto` on the parts that should. While the bar shows, the page keeps a space of `--layout-bottombar-room` free under it. A bar that the page itself sticks to the bottom (such as a save bar) should sit that high. |
+| `default` | — | The page content. |
+| `footer` | — | The footer under the page, usually a `CFooter`. On a short page it stays at the bottom of the screen. |
+| `header` | — | The top bar, usually a `CHeader`. It spans the full width above everything else. |
+| `sidebar` | — | The side menu, usually a `CSidebar`. Leave it out for an app or a page without a menu. |
 

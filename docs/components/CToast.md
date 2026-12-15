@@ -2,27 +2,27 @@
 
 # CToast
 
-Confirms what the user just did, top right under the header or where the app puts the stack.
+A toast is a short message that pops up in a corner of the window to confirm what the user has just done ("Bucket deleted") and then disappears by itself.
 
-Native attributes (`HTMLAttributes`) go to its root `<div>`.
+Native attributes (`HTMLAttributes`) go to the toast's root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `color` | `ToastColor` | `"info"` | no | What happened to the action. |
-| `title` | `string` | — | yes | What happened, in a few words. |
-| `description` | `string \| (() => VNodeChild)` | `undefined` | no | The detail. A render function for markup. |
-| `meta` | `string` | `undefined` | no | A small line under it: "just now", a request ID. |
-| `actions` | `ToastAction[]` | `undefined` | no | At most two; the last is the main one. A toast with actions stays. |
-| `duration` | `number` | `undefined` | no | How long it stays, in ms; `0` stays until closed. Left out: 8 s, and an error, a toast with actions and a working one stay. |
-| `loading` | `boolean` | `false` | no | Work under way: a spinner in place of the icon, no timer. |
-| `percentage` | `number` | `undefined` | no | How far the work has got, 0 to 100: a bar along the foot, no timer. |
-| `icon` | `IconName \| false` | `undefined` | no | The icon before the title, by name. Left out, the colour's own (a bell for `primary`); `false` shows none. |
-| `closable` | `boolean` | `true` | no | Shows a × that closes the toast; off for one that closes itself when the work ends. |
-| `closeLabel` | `string` | `"Dismiss"` | no | Accessible name of the close button. |
+| `color` | `ToastColor` | `"info"` | no | What happened to the action: `success`, `error`, `warning`, `info`, or `primary` for news in the product's colour. It sets the colour and the icon. |
+| `title` | `string` | — | yes | The main line: what happened, in a few words. |
+| `description` | `string \| (() => VNodeChild)` | `undefined` | no | The details under the title. Pass a render function to show markup. |
+| `meta` | `string` | `undefined` | no | A small line of extra information under the text, such as "just now" or a request ID. |
+| `actions` | `ToastAction[]` | `undefined` | no | The buttons on the toast, at most two. The last one is the main action. A toast with actions stays until it is closed. |
+| `duration` | `number` | `undefined` | no | How long the toast stays on screen, in milliseconds. `0` keeps it until it is closed. When left out, the toast stays for 8 seconds, but an error, a toast with actions and a toast with work in progress stay until closed. |
+| `loading` | `boolean` | `false` | no | Shows that work is in progress: a spinner replaces the icon, and the toast has no timer. |
+| `percentage` | `number` | `undefined` | no | How far the work has got, from 0 to 100. A progress bar runs along the bottom of the toast, and the toast has no timer. |
+| `icon` | `IconName \| false` | `undefined` | no | The icon before the title, by name. When left out, each `color` has its own icon (a bell for `primary`). `false` shows no icon. |
+| `closable` | `boolean` | `true` | no | Shows a × button that closes the toast. Turn it off for a toast that closes by itself when the work ends. |
+| `closeLabel` | `string` | `undefined` | no | The accessible name of the close button, read by screen readers. When left out, the locale's text is used ("Dismiss" in English). |
 
 | Event | Payload | Description |
 |---|---|---|
-| `close` | `[]` | Its time ran out, or it was dismissed, or an action was pressed. |
+| `close` | `[]` | Emitted when the toast closes: its time ran out, the user closed it, or the user pressed an action. |
 
 Types: [`ToastColor`](#toastcolor), [`ToastAction`](#toastaction), [`IconName`](#iconname), [`Color`](#color)
 
@@ -45,11 +45,11 @@ A button on a toast. Pressing it closes the toast.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `label` | `string` | yes | The button's text: "Retry". |
-| `onClick` | `() => void` | no | What it does; the toast closes after it. Left out, it only closes the toast. |
+| `label` | `string` | yes | The button's text, such as "Retry". |
+| `onClick` | `() => void` | no | Called when the button is pressed; the toast closes after it. When left out, the button only closes the toast. |
 
 ### `ToastColor`
 
-What happened to the action: `info`, `success`, `warning`, `error`, and `primary` for news in the product's own colour that is none of them ("A new version is out").
+What happened to the action: `info`, `success`, `warning` or `error`. `primary` is for news in the product's own colour that is none of these ("A new version is out").
 
 `Exclude<Color, 'neutral'>`

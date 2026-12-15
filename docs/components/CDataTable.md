@@ -2,12 +2,12 @@
 
 # CDataTable
 
-A table of records: buckets, users, tasks.
+A data table shows a list of records in rows and columns, such as buckets, users or tasks, and lets the user sort, select and open them.
 
-**Pages.** A long table takes a `CPagination` in the row under it, the
-count on the left. The table holds one page: the app filters the rows,
-sorts them and cuts the page, in that order, so the count and the sort
-cover every row that matches, not only the page shown.
+**Pages.** For a long list, put a `CPagination` in a row under the table,
+with the count on the left. The table holds only one page. The app filters
+the rows, sorts them and then takes out the page, in that order, so that
+the count and the sort cover every matching row, not only the page shown.
 
 ```vue
 <script setup lang="ts">
@@ -120,19 +120,21 @@ cover every row that matches, not only the page shown.
 </template>
 ```
 
-- `total` is the number of rows that match, so the pages and the count
+- `total` is the number of matching rows, so the pages and the count
   follow the search.
-- `manual-sort`: the table would sort only the page it holds, so the app
-  sorts every matching row before the page is cut.
-- A new search or sort goes back to page 1. When rows go and the page is
-  past the last one, `CPagination` moves to the last page itself.
-- With the rows on the server, watch the page, the size, the search and
-  the sort, ask the server for that page, and set the table's `loading`
-  meanwhile; `total` is the server's count.
+- Set `manual-sort`. Otherwise the table would sort only the page it
+  holds; with it, the app sorts every matching row before it takes out
+  the page.
+- A new search or a new sort goes back to page 1. When rows are removed
+  and the current page is past the last one, `CPagination` moves to the
+  last page by itself.
+- When the rows are on the server, watch the page, the page size, the
+  search and the sort, ask the server for that page, and set the table's
+  `loading` while you wait. `total` is then the count the server returns.
 
-**Column widths set by hand.** A column with `resizable: true` has a
-handle on the right edge of its heading that sets its width. Bind
-`v-model:column-widths` to keep what the user chose.
+**Resizable columns.** A column with `resizable: true` has a handle on
+the right edge of its heading that sets its width. Bind
+`v-model:column-widths` to keep the widths the user chose.
 
 ```vue
 <script setup lang="ts">
@@ -175,27 +177,28 @@ handle on the right edge of its heading that sets its width. Bind
 </template>
 ```
 
-- The handle, at least 24 px wide and centred on the column's edge,
-  takes a drag from a mouse, a pen or a finger. Once Tab reaches it, the
-  arrow keys move the edge 16 px a press, and Home and End take it to
-  the column's narrowest and widest. A screen reader hears "Resize User"
-  (`resize-column-label`) and the width in pixels.
-- `minWidth` and `maxWidth` bound it; left out, 48 px and the width of
-  the table's frame. A column also stops at its heading or its longest word: the
-  text holds it.
-- `v-model:column-widths` holds pixels by column key and changes as the
-  edge moves: debounce a save to a server. A width in it takes the place
-  of the column's `width`; `{}` brings back the app's own.
-- Leave one column without a width (Buckets here): it takes the room the
-  others leave. When every column has one, the spare room is shared
-  among them all, and the edge no longer follows the pointer.
-- Wider than the room, the table scrolls sideways, its sticky columns in
-  place. A column the column picker hides keeps its width for when it
-  comes back.
+- The handle is at least 24 px wide and centred on the column's edge. It
+  can be dragged with a mouse, a pen or a finger. After Tab reaches it,
+  each press of an arrow key moves the edge 16 px, and Home and End make
+  the column as narrow or as wide as it can be. A screen reader announces
+  "Resize User" (the locale's text, or `resize-column-label`) and the
+  width in pixels.
+- `minWidth` and `maxWidth` limit the width; without them, the limits are
+  48 px and the width of the table's frame. A column also stops shrinking
+  at the width of its heading or its longest word.
+- `v-model:column-widths` holds pixels by column key and changes while
+  the edge moves, so debounce a save to a server. A width in it replaces
+  the column's `width`; `{}` restores the widths set by the app.
+- Leave one column without a width (Buckets here), so it takes the room
+  the others leave. When every column has a width, the spare room is
+  shared among all of them, and the edge no longer follows the pointer.
+- When the columns are wider than the room, the table scrolls sideways
+  and its sticky columns stay in place. A column hidden with the column
+  picker keeps its width for when it comes back.
 
-**A context menu on a row.** `row-context-menu` gives a row's commands,
-as a `CDropdown`'s `options`; `context-menu-select` says which command
-was chosen for which row.
+**A context menu on a row.** `row-context-menu` returns a row's commands,
+in the same form as a `CDropdown`'s `options`. `context-menu-select` says
+which command was chosen and for which row.
 
 ```vue
 <script setup lang="ts">
@@ -252,26 +255,27 @@ was chosen for which row.
 </template>
 ```
 
-- A right-click on the row opens the menu where it was pressed. The
-  menu key or Shift + F10 on a control in the row (its link, its
-  checkbox, a button) opens it under that control; Esc closes it and
-  the focus goes back where it was. The row stays lit while its menu
-  is open, and the menu is named after the row (`row-label`).
-- The menu acts on the row pressed alone: checked rows stay checked,
-  and the right-click does not check it. To act on every checked row,
-  read `v-model:checked-row-keys` in your handler.
-- An empty list leaves that row the browser's own menu. A field in a
-  row keeps it too, for cut, copy and paste.
-- A phone has no right-click: Android opens the menu on a long press,
-  an iPhone does not. A row with nothing to focus has no key for it
-  either. Put the same commands in the row's actions column (a
-  `CDropdown` on a ⋮ button), which every device reaches.
-- The menu follows its row as the table scrolls, and closes when the row
-  goes out of sight, refreshes or leaves the data.
+- A right-click on the row opens the menu where the pointer is. The menu
+  key or Shift + F10, pressed on a control in the row (its link, its
+  checkbox or a button), opens it under that control. Esc closes it and
+  returns the focus to where it was. The row stays highlighted while its
+  menu is open, and the menu is named after the row (`row-label`).
+- The menu acts only on the row it was opened on. Checked rows stay
+  checked, and the right-click does not check the row. To act on every
+  checked row, read `v-model:checked-row-keys` in your handler.
+- When the function returns an empty list, that row gets the browser's
+  own menu. A text field in a row keeps the browser's menu too, for cut,
+  copy and paste.
+- Phones have no right-click: Android opens the menu on a long press, an
+  iPhone does not. A row with nothing to focus cannot open it from the
+  keyboard either. So put the same commands in the row's actions column
+  too (a `CDropdown` on a ⋮ button), which every device can reach.
+- The menu moves with its row as the table scrolls. It closes when the row
+  scrolls out of view, refreshes or is removed from the data.
 
-**Thousands of rows.** `virtual-scroll` draws only the rows in sight of
-a table with `max-height`, and a few past each edge: 10,000 rows show at
-once and scroll smoothly.
+**Thousands of rows.** In a table with `max-height`, `virtual-scroll`
+draws only the rows in view and a few beyond each edge, so 10,000 rows
+scroll smoothly.
 
 ```vue
 <script setup lang="ts">
@@ -317,75 +321,75 @@ once and scroll smoothly.
 </template>
 ```
 
-- It needs `max-height`: without it the table warns and draws every row.
-- Every row is taken to be as tall as the first ones drawn. That height
-  follows the density, so keep a row to one line: text, a tag, a
-  checkbox, small buttons. A row that wraps to two lines throws the
-  scroll off.
-- Sorting, sticky columns, `loading`, the empty state and the context
-  menu work as in any table. The header box checks every row in `data`,
-  drawn or not. A screen reader hears the number of rows
-  (`aria-rowcount`) and which one it is on (`aria-rowindex`).
-- Rows do not open: `#expanded` is left out, with a warning.
-- Tab reaches the controls of the rows drawn. To go further, scroll the
-  table from its frame (it takes the focus) with the arrows, Page Down
-  and End. The row holding the focus stays drawn while the table
-  scrolls away from it, and so does the row whose menu is open: the
-  focus is never dropped.
-- For a list that grows from the server as it scrolls, `has-more` and
-  `load-more` work with it too.
+- It needs `max-height`. Without it, the table logs a warning and draws
+  every row.
+- Every row is assumed to be as tall as the first ones drawn. That height
+  depends on the density, so keep each row to one line: text, a tag, a
+  checkbox, small buttons. A row that wraps to two lines makes the
+  scrolling jump.
+- Sorting, sticky columns, `loading`, the empty view and the context menu
+  work as in any table. The header checkbox checks every row in `data`,
+  drawn or not. A screen reader announces the number of rows
+  (`aria-rowcount`) and which row it is on (`aria-rowindex`).
+- Rows cannot expand: the `#expanded` slot is ignored, with a warning.
+- Tab reaches the controls of the drawn rows. To go further, focus the
+  table's frame and scroll with the arrow keys, Page Down and End. The row
+  that holds the focus stays drawn while the table scrolls away from it,
+  and so does the row whose menu is open, so the focus is never lost.
+- `has-more` and `load-more` also work in such a table, for a list that
+  loads more rows from the server as it scrolls.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `columns` | `TableColumn[]` | — | yes | What the table shows and how; cells with markup go in `#cell-<key>`, and what a heading shows beside its label in `#head-<key>`. |
-| `data` | `object[]` | — | yes | The rows, in the order given; a sortable column orders them when clicked. |
-| `rowKey` | `keyof object \| ((row: object) => string \| number)` | — | yes | A row's unique id: a field of the row, or a function of it. |
-| `rowTo` | `((row: object) => RouteTo \| undefined)` | `undefined` | no | Where a row leads. The lead column's text (the first column with a heading, which the column picker never hides) is the row's link: Enter, a right click (unless `row-context-menu` gives the row a menu of its own), a middle or ⌘/Ctrl click open it as on any link; a click anywhere on the row opens it too. Its `#cell-<key>` slot holds nothing to press. A row with nowhere to go is not clickable. |
-| `clickable` | `boolean` | `false` | no | Rows are clickable and emit `row-click`: for a row that opens a drawer, not a page. The lead column's text is the row's button, the way in for the keyboard and a screen reader; its `#cell-<key>` slot holds nothing to press. |
-| `loading` | `boolean` | `false` | no | Waiting for rows. With none yet, skeleton rows stand under the header. With rows (a refresh, a new sort or filter from the server), they stay in place, dimmed and out of reach, with a spinner over the body (as `CLoading`: after 200 ms, held at least 300 ms); the header stays live. |
-| `skeletonRows` | `number` | `5` | no | How many skeleton rows a first load shows. |
-| `hasMore` | `boolean` | `false` | no | More rows wait past the last one: scrolled near the end, the table emits `load-more`. Sort on the server (`manual-sort`), or a sort orders only the rows read so far. |
-| `loadingMore` | `boolean` | `false` | no | The next rows are on their way: skeleton rows stand under the last one. |
-| `error` | `string \| boolean` | `false` | no | The rows could not be read: the table says so in its frame and offers to retry (`retry`). The text is the cause, shown under the title. An empty text is no error. |
-| `filtered` | `boolean` | `false` | no | The rows are narrowed by a search or filters, so an empty table says nothing matches, not that nothing exists. |
-| `maxHeight` | `number \| string` | `undefined` | no | The tallest the table gets before it scrolls on its own, its header staying in place. Left out, the page scrolls. |
-| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight in a table with `max-height`, for thousands of rows. Each row is taken to be as tall as the first ones drawn, so keep a row to one line. The row holding the focus, and the one whose context menu is open, stay drawn wherever the scroll is. Rows do not open (`#expanded`) in it. |
-| `manualSort` | `boolean` | `false` | no | Sorting is the app's: the table only reports the column and the order through `v-model:sort`, for rows sorted on the server or before they are cut into pages. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of the table: what its rows are. |
-| `rowLabel` | `((row: object) => string)` | `undefined` | no | A row's name for a screen reader, in its checkbox, its expand button ("Select Photos") and its context menu. Left out, the row's key. |
-| `checkable` | `boolean` | `false` | no | A checkbox on every row and one in the header for all of them; the keys in `v-model:checked-row-keys`. |
-| `rowCheckable` | `((row: object) => boolean)` | `undefined` | no | Whether a row can be selected; one that cannot shows a disabled checkbox. |
-| `expandColumn` | `boolean` | `true` | no | With an `#expanded` slot, a column of chevrons on the left opens and closes rows. Off when only a control of the row's own opens it (an Edit button among the actions, through `toggleExpanded`). |
-| `rowExpandable` | `((row: object) => boolean)` | `undefined` | no | Whether a row has anything to open; one that has not gets no chevron. |
-| `single` | `boolean` | `false` | no | One row open at a time: opening one closes the other. |
-| `rowContextMenu` | `((row: object) => DropdownOption[])` | `undefined` | no | The commands of a row's context menu, as a `CDropdown`'s `options`. It opens at a right-click on the row, at the menu key or Shift + F10 on a control in it, and at a long press where the browser gives one (Android). It acts on that row alone, checked or not; `context-menu-select` says which command and which row. An empty list leaves the browser's own menu, as does a field. |
-| `density` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | How tall the rows are, for this table only: `compact` for a log or an audit, `comfortable` for a short list read at leisure. Left out, the page's density. |
-| `resultSize` | `"auto" \| "sm" \| "md" \| "lg"` | `"auto"` | no | How big the empty, nothing-matching and failed results are. `auto` follows the table's width: `sm` in a narrow table (a card, a drawer), `md` in a wider one. `lg` for a table that is the whole page: its empty and failed results get the illustrations. |
-| `selectAllLabel` | `string` | `"Select all rows"` | no | The header checkbox's name for a screen reader. |
-| `selectRowLabel` | `((name: string) => string)` | ``Select ${name}`` | no | A row checkbox's name for a screen reader, from the row's name (`row-label`). |
-| `openRowLabel` | `((name: string) => string)` | ``Open ${name}`` | no | A closed row's chevron, for a screen reader, from the row's name. |
-| `closeRowLabel` | `((name: string) => string)` | ``Close ${name}`` | no | An open row's chevron, for a screen reader, from the row's name. |
-| `expandColumnLabel` | `string` | `"Open"` | no | The chevron column's heading, read by a screen reader only. |
-| `resizeColumnLabel` | `((label: string) => string)` | ``Resize ${label}`` | no | A `resizable` column's handle, for a screen reader, from the column's label. |
-| `errorTitle` | `string` | `"Couldn’t load the rows"` | no | The title of the error state; `error`'s text goes under it. |
-| `retryText` | `string` | `"Retry"` | no | The error state's retry button. |
-| `loadingLabel` | `string` | `"Loading"` | no | Read out when a refresh's spinner appears over the rows (`loading` with rows). |
-| `emptyText` | `string` | `"Nothing here yet"` | no | The title of the empty state, when no `#empty` slot is given. |
-| `noMatchText` | `string` | `"Nothing matches the filters"` | no | The title shown when `filtered` hides every row, when no `#no-match` slot is given. |
-| `noMatchDescription` | `string` | `"Change the search or the filters to see more."` | no | The line under `noMatchText`. |
-| `sort` | `TableSort \| null` | `null` | no | The column it is sorted by and which way, or `null`. A click on a sortable heading goes none → ascending → descending → none. |
-| `expandedRowKeys` | `(string \| number)[]` | `[]` | no | The keys of the open rows. |
-| `checkedRowKeys` | `(string \| number)[]` | `[]` | no | The keys of the selected rows. The header checkbox selects the rows shown, never more: with a second page, "all" is the app's to offer. |
-| `columnWidths` | `Record<string, number>` | `{}` | no | The widths the user gave `resizable` columns, in pixels, by column key. Bind it to keep them: saved and given back, the columns open at those widths. Each takes the place of its column's `width`; `{}` brings back the app's own. |
+| `columns` | `TableColumn[]` | — | yes | The columns: what each one shows and how. To draw a column's cells yourself, use the `#cell-<key>` slot; to add content next to a heading's label, use `#head-<key>`. |
+| `data` | `object[]` | — | yes | The rows, shown in the order given. Clicking a sortable column's heading sorts them. |
+| `rowKey` | `keyof object \| ((row: object) => string \| number)` | — | yes | The unique id of a row: the name of one of its fields, or a function that returns the id. |
+| `rowTo` | `((row: object) => RouteTo \| undefined)` | `undefined` | no | Turns each row into a link: the function returns where the row leads. The text in the lead column (the first column with a heading, which the column picker never hides) becomes the row's link. Enter, a middle click and a ⌘/Ctrl click work as on any link, and a right click opens the browser's menu for links, unless `row-context-menu` gives the row its own menu. A click anywhere on the row opens the link too. Do not put anything clickable in that column's `#cell-<key>` slot. A row for which the function returns nothing is not clickable. |
+| `clickable` | `boolean` | `false` | no | Makes rows clickable: a click on a row emits `row-click`. Use it for a row that opens a drawer; for a row that opens a page, use `row-to`. The text in the lead column becomes the row's button, which the keyboard and screen readers use. Do not put anything clickable in that column's `#cell-<key>` slot. |
+| `loading` | `boolean` | `false` | no | Shows that rows are loading. Before any rows have arrived, skeleton rows show under the header. When there are rows already (a refresh, or a new sort or filter from the server), they stay in place, dimmed and not clickable, with a spinner over them. As in `CLoading`, the spinner appears after 200 ms and stays at least 300 ms. The header still works meanwhile. |
+| `skeletonRows` | `number` | `5` | no | How many skeleton rows show while the first rows load. |
+| `hasMore` | `boolean` | `false` | no | Tells the table that more rows come after the last one. When the user scrolls near the end, the table emits `load-more`. Sort on the server too (`manual-sort`); otherwise a sort orders only the rows loaded so far. |
+| `loadingMore` | `boolean` | `false` | no | Shows skeleton rows under the last row while the next rows load. |
+| `error` | `string \| boolean` | `false` | no | Shows that the rows could not be loaded. The table shows an error view in its frame with a Retry button, which emits `retry`. A text is the cause of the error and shows under the title. An empty text means no error. |
+| `filtered` | `boolean` | `false` | no | Tells the table that a search or filters narrow the rows. An empty table then says that nothing matches, rather than that there is nothing at all. |
+| `maxHeight` | `number \| string` | `undefined` | no | The greatest height of the table. Past it, the table scrolls on its own and the header stays in place. When left out, the page scrolls. |
+| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in view, for tables with thousands of rows. It needs `max-height`. Every row is assumed to be as tall as the first ones drawn, so keep each row to one line. The row that holds the focus and the row whose context menu is open stay drawn wherever the table is scrolled. Rows cannot expand (`#expanded`) in such a table. |
+| `manualSort` | `boolean` | `false` | no | Leaves sorting to the app. The table does not reorder the rows; it only reports the column and the order through `v-model:sort`. Use it when the server sorts the rows, or when the app sorts them before it splits them into pages. |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the table, which says what its rows are. |
+| `rowLabel` | `((row: object) => string)` | `undefined` | no | A row's name for screen readers, used in the names of its checkbox ("Select Photos"), its expand button and its context menu. When left out, the row's key is used. |
+| `checkable` | `boolean` | `false` | no | Adds a checkbox to every row and one to the header that selects them all. The keys of the selected rows are in `v-model:checked-row-keys`. |
+| `rowCheckable` | `((row: object) => boolean)` | `undefined` | no | Whether a row can be selected. A row that cannot shows a disabled checkbox. |
+| `expandColumn` | `boolean` | `true` | no | Shows a column of chevrons on the left that open and close rows, when there is an `#expanded` slot. Set it to `false` when a control in the row opens it instead (such as an Edit button that calls `toggleExpanded`). |
+| `rowExpandable` | `((row: object) => boolean)` | `undefined` | no | Whether a row has anything to expand. A row that has not gets no chevron. |
+| `single` | `boolean` | `false` | no | Allows only one open row at a time: opening a row closes the other one. |
+| `rowContextMenu` | `((row: object) => DropdownOption[])` | `undefined` | no | The commands of a row's context menu, in the same form as a `CDropdown`'s `options`. The menu opens on a right click on the row, on the menu key or Shift + F10 pressed on a control in the row, and on a long press where the browser supports it (Android). It acts only on that row, whether the row is checked or not; `context-menu-select` says which command was chosen and for which row. When the function returns an empty list, the browser's own menu opens, as it does on a text field. |
+| `density` | `"compact" \| "cozy" \| "comfortable"` | `undefined` | no | The height of the rows, for this table only: `compact` for a log or an audit trail, `cozy` for most lists, `comfortable` for a short list that is read slowly. When left out, the table follows the page's density. |
+| `resultSize` | `"auto" \| "sm" \| "md" \| "lg"` | `"auto"` | no | The size of the empty, no-match and error views. `auto` follows the table's width: `sm` in a narrow table (in a card or a drawer), `md` in a wider one. Use `lg` for a table that fills the whole page: its empty and error views then show illustrations. |
+| `selectAllLabel` | `string` | `undefined` | no | The accessible name of the header checkbox. When left out, the locale's text is used ("Select all rows" in English). |
+| `selectRowLabel` | `((name: string) => string)` | `undefined` | no | The accessible name of a row's checkbox, built from the row's name (`row-label`). When left out, the locale's text is used ("Select Photos" in English). |
+| `openRowLabel` | `((name: string) => string)` | `undefined` | no | The accessible name of a closed row's chevron, built from the row's name. When left out, the locale's text is used ("Open Photos" in English). |
+| `closeRowLabel` | `((name: string) => string)` | `undefined` | no | The accessible name of an open row's chevron, built from the row's name. When left out, the locale's text is used ("Close Photos" in English). |
+| `expandColumnLabel` | `string` | `undefined` | no | The heading of the chevron column, read only by screen readers. When left out, the locale's text is used ("Open" in English). |
+| `resizeColumnLabel` | `((label: string) => string)` | `undefined` | no | The accessible name of a `resizable` column's handle, built from the column's label. When left out, the locale's text is used ("Resize Bucket" in English). |
+| `errorTitle` | `string` | `undefined` | no | The title of the error view; the text of `error` shows under it. When left out, the locale's text is used ("Couldn’t load the rows" in English). |
+| `retryText` | `string` | `undefined` | no | The label of the error view's retry button. When left out, the locale's text is used ("Retry" in English). |
+| `loadingLabel` | `string` | `undefined` | no | What screen readers announce when the spinner appears over the rows (`loading` while rows are shown). When left out, the locale's text is used ("Loading" in English). |
+| `emptyText` | `string` | `undefined` | no | The title of the empty view, when there is no `#empty` slot. When left out, the locale's text is used ("Nothing here yet" in English). |
+| `noMatchText` | `string` | `undefined` | no | The title shown when `filtered` is set and no row matches, when there is no `#no-match` slot. When left out, the locale's text is used ("Nothing matches the filters" in English). |
+| `noMatchDescription` | `string` | `undefined` | no | The line under `noMatchText`. When left out, the locale's text is used ("Change the search or the filters to see more." in English). |
+| `sort` | `TableSort \| null` | `null` | no | The column the table is sorted by and the order, or `null` when it is not sorted. Each click on a sortable heading moves through: not sorted, ascending, descending, and back to not sorted. |
+| `expandedRowKeys` | `(string \| number)[]` | `[]` | no | The keys of the expanded rows. |
+| `checkedRowKeys` | `(string \| number)[]` | `[]` | no | The keys of the selected rows. The header checkbox selects only the rows that are shown. When the list has more pages, offering to select all of them is up to the app. |
+| `columnWidths` | `Record<string, number>` | `{}` | no | The widths the user gave to `resizable` columns, in pixels, by column key. Bind it to keep the widths: save the value and pass it back, and the columns open at those widths. A width here replaces its column's `width`; `{}` restores the widths set by the app. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `row-click` | `[row: object, event: MouseEvent \| KeyboardEvent]` | A clickable row was clicked, not on a control inside it. |
-| `retry` | `[]` | The retry in the error state was pressed. |
-| `load-more` | `[]` | The end of the rows is near and `has-more` is on: read the next ones. |
-| `context-menu-select` | `[key: Key, row: object]` | A command of a row's context menu was chosen, for that row. Not emitted for a disabled one. |
+| `row-click` | `[row: object, event: MouseEvent \| KeyboardEvent]` | Fires when the user clicks a `clickable` row (but not a control inside it), or activates the row's button from the keyboard. |
+| `retry` | `[]` | Fires when the user presses the Retry button in the error view. |
+| `load-more` | `[]` | Fires when the user scrolls near the last row while `has-more` is set. Load the next rows here. |
+| `context-menu-select` | `[key: Key, row: object]` | Fires when the user chooses a command in a row's context menu. It gives the command's key and the row. It does not fire for a disabled command. |
 | `update:sort` | `[value: TableSort \| null]` | `v-model:sort`: the new value. |
 | `update:expandedRowKeys` | `[value: (string \| number)[]]` | `v-model:expandedRowKeys`: the new value. |
 | `update:checkedRowKeys` | `[value: (string \| number)[]]` | `v-model:checkedRowKeys`: the new value. |
@@ -393,12 +397,12 @@ Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Slot | Props | Description |
 |---|---|---|
-| `cell-<key>` | `(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any` | A cell of the column with this key, an empty one too. Left out, the value's text, or a muted dash where there is none. In a column of a row's field, `value` is that field's value, typed as the field (a numeric `size` gives `#cell-size` a number); a column of the app's own (the actions) gets `unknown`. `toggleExpanded` opens the row from a control in it: an Edit button among the actions. |
-| `empty` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when there are no rows and nothing narrows them: what is missing and how to add the first one. `size` is the result's size the table would use (`result-size`), for a `CResult` of your own. |
-| `error` | `{ message: string \| undefined; retry: () => void; size: "md" \| "sm" \| "lg"; }` | Shown on `error`: what failed and why. |
-| `expanded` | `{ row: object; collapse: () => void; }` | What a row opens to, under it, as wide as the table's frame. |
-| `head-<key>` | `(props: { column: TableColumn<Row>; }) => any` | Beside the label in the heading of the column with this key: a help tip, a badge. The label stays, and alone names a sortable column's sort button. |
-| `no-match` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when `filtered` hides every row: repeat the filters, offer to clear them. |
+| `cell-<key>` | `(props: { row: Row; value: unknown; index: number; expanded: boolean; toggleExpanded: () => void; selected: boolean; }) => any` | Draws the cells of the column with this key, empty cells included. Without it, a cell shows the value as text, or a grey dash when there is no value. In a column that shows a field of the row, `value` is that field's value, with the field's type (a numeric `size` gives `#cell-size` a number); a column that is not a field (such as the actions) gets `unknown`. `toggleExpanded` opens and closes the row from a control in it, such as an Edit button among the actions. |
+| `empty` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when there are no rows and no filter is set. Say what is missing and how to add the first one. `size` is the size the table would use for its own view (`result-size`), for your own `CResult`. |
+| `error` | `{ message: string \| undefined; retry: () => void; size: "md" \| "sm" \| "lg"; }` | Shown when `error` is set. Say what failed and why; `message` is the text of `error`, and `retry` emits `retry`. |
+| `expanded` | `{ row: object; collapse: () => void; }` | The content an expanded row shows under itself, as wide as the table's frame. `collapse` closes the row. |
+| `head-<key>` | `(props: { column: TableColumn<Row>; }) => any` | Adds content next to the label in the heading of the column with this key, such as a help tip or a badge. The label stays, and it alone names the sort button of a sortable column. |
+| `no-match` | `{ size: "md" \| "sm" \| "lg"; }` | Shown when `filtered` is set and no row matches. Repeat the filters and offer to clear them. |
 
 Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`DropdownOption`](#dropdownoption), [`TableSort`](#tablesort), [`Key`](#key), [`TableColumnKey`](#tablecolumnkey), [`DropdownItem`](#dropdownitem), [`DropdownGroup`](#dropdowngroup), [`DropdownDivider`](#dropdowndivider), [`SortOrder`](#sortorder), [`IconName`](#iconname)
 
@@ -407,44 +411,44 @@ Types: [`TableColumn`](#tablecolumn), [`RouteTo`](#routeto), [`DropdownOption`](
 
 ### `DropdownDivider`
 
-A line between groups of items.
+A horizontal line that separates items.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `type` | `'divider'` | yes | Marks a divider. |
-| `key` | `Key` | no | Unique within the dropdown, if dividers are reordered. |
+| `key` | `Key` | no | A key unique within the dropdown. Set it if the dividers can be reordered. |
 
 ### `DropdownGroup`
 
-Items under a heading.
+A group of items under a heading.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `type` | `'group'` | yes | Marks a group. |
 | `key` | `Key` | yes | Unique within the dropdown. |
-| `label` | `string` | yes | The heading, also the group's accessible name. |
+| `label` | `string` | yes | The heading. A screen reader also uses it as the group's name. |
 | `children` | `DropdownItem<K>[]` | yes | The group's items. |
 
 ### `DropdownItem`
 
-A command in a dropdown.
+An item of a dropdown: a command the user can choose.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `type` | `'item'` | no | Left out: every entry without a `type` is an item. |
-| `key` | `K` | yes | Unique within the dropdown; `select` and `v-model` carry it. |
-| `label` | `string` | yes | The command's name, as shown and read out. Typing its first letters jumps to it. |
-| `icon` | `IconName` | no | Before the label. |
-| `description` | `string` | no | A second, muted line under the label: what the choice means. |
-| `shortcut` | `string` | no | A keyboard shortcut at the end of the row, as `CKbd` takes it: `mod+r` is ⌘R on a Mac and Ctrl R elsewhere. Shown only: the app binds it. |
-| `disabled` | `boolean` | no | Shown but not chosen; the arrow keys pass over it. |
-| `danger` | `boolean` | no | A destructive command, in red, put last by convention. |
-| `to` | `RouteTo` | no | A page of the app: the item is a `RouterLink` to it. |
-| `checked` | `boolean` | no | A setting the item turns on and off, such as "Show full document": the item is a checkbox, shows a tick while `true`, and the dropdown stays open when it is chosen. The app flips it on `select`. |
+| `type` | `'item'` | no | Can be left out: every entry without a `type` is an item. |
+| `key` | `K` | yes | A key that is unique within the dropdown. `select` and `v-model` pass it. |
+| `label` | `string` | yes | The item's text, shown and read by a screen reader. Typing its first letters moves the focus to the item. |
+| `icon` | `IconName` | no | An icon shown before the label. |
+| `description` | `string` | no | A second line in a lighter colour under the label. Use it to explain what the choice means. |
+| `shortcut` | `string` | no | A keyboard shortcut shown at the end of the row, in the format `CKbd` takes: `mod+r` is shown as ⌘R on a Mac and Ctrl R elsewhere. It is only shown; the app must handle the key itself. |
+| `disabled` | `boolean` | no | The item is shown but cannot be chosen. The arrow keys skip it. |
+| `danger` | `boolean` | no | Marks a destructive command, such as Delete, and shows it in red. By convention it goes last. |
+| `to` | `RouteTo` | no | A page of the app. The item becomes a `RouterLink` to this page. |
+| `checked` | `boolean` | no | Makes the item a toggle for a setting, such as "Show full document". The item works as a checkbox and shows a tick while the value is `true`. Choosing it does not close the menu. The app changes the value itself in the `select` handler. |
 
 ### `DropdownOption`
 
-One entry of a dropdown's `options`.
+One entry of a dropdown's `options`: an item, a group or a divider.
 
 `DropdownItem<K> \| DropdownGroup<K> \| DropdownDivider`
 
@@ -466,40 +470,40 @@ Where a link goes inside the app, as vue-router's `RouterLink` takes it: a path 
 
 ### `SortOrder`
 
-Which way a column is sorted: `asc` puts the smallest, or A, first.
+The order of a sorted column: `asc` puts the smallest value (or A) first, `desc` the largest.
 
 `'asc' \| 'desc'`
 
 ### `TableColumn`
 
-One column of a `CDataTable`. Left out, `Row` is any object, a row an interface describes too.
+One column of a `CDataTable`. When `Row` is left out, a row can be any object, including one described by an interface.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `TableColumnKey<Row>` | yes | The row field it shows, and the name of its slots: `#cell-<key>` for the cells, `#head-<key>` for what the heading shows beside its label. Unique in the table. |
-| `label` | `string` | no | The heading, and the name of a sortable column's sort button. It stays when `#head-<key>` draws something beside it (a help tip, whose own name stays out of the button's). |
+| `key` | `TableColumnKey<Row>` | yes | The field of the row the column shows. It also names the column's slots: `#cell-<key>` for its cells and `#head-<key>` for content next to its heading's label. It must be unique in the table. |
+| `label` | `string` | no | The heading. In a sortable column it is also the name of the sort button. It stays when `#head-<key>` adds something next to it (such as a help tip, whose own name is not part of the button's name). |
 | `width` | `number \| string` | no | A fixed width, the cell's padding included: pixels or a CSS length. |
-| `minWidth` | `number \| string` | no | The narrowest it gets, the cell's padding included, before the table scrolls sideways instead: on a phone the table keeps every column readable. Narrower than its text, a text cell wraps at a space or a hyphen; a `number` or `id` cell never wraps. Also the narrowest a `resizable` column is dragged; left out, 48 px. |
-| `maxWidth` | `number \| string` | no | The widest a `resizable` column is dragged, the cell's padding included. Left out, as wide as the table's frame. |
-| `resizable` | `boolean` | no | A handle on the right edge of its heading sets its width: dragged, or focused with Tab and moved with the arrow keys, Home and End taking it to its `minWidth` and `maxWidth`. The width the user gives it takes the place of `width`, and is kept in the table's `v-model:column-widths`. |
-| `align` | `'left' \| 'right' \| 'center'` | no | Left unless the column is compared by magnitude (a size, a cost): a console table is read as labelled columns, and one right-aligned column in the middle breaks the scan. |
-| `type` | `'text' \| 'number' \| 'id' \| 'actions'` | no | `number`: the code font with even digits, so a column lines up. `id`: the code font, grey, so names and numbers stand out. Neither wraps: the table scrolls sideways before an id breaks. `actions`: the row's buttons, at the end; the whole cell is a dead zone, so a click that misses a button never opens the row. |
-| `sortable` | `boolean \| ((a: Row, b: Row) => number)` | no | Sortable by a click on its heading; a function compares two rows its own way. |
-| `sticky` | `'start' \| 'end'` | no | Stays in place while the table scrolls sideways: `start` for the name, `end` for the actions. One column a side. |
-| `hidden` | `boolean` | no | Not shown: a column picker turns it off. |
-| `format` | `(value: unknown, row: Row) => string` | no | The cell's text from the value, when no `#cell-<key>` slot is given. It gets every value, an empty one too. A cell with no text (a value of `null`, `undefined` or `''` without `format`, or `''` from it) shows a muted dash, "No value" to a screen reader, as `CDescriptionItem` does; `0` and `false` are values. |
+| `minWidth` | `number \| string` | no | The narrowest the column can get, the cell's padding included. When the columns do not fit, the table scrolls sideways instead of making them narrower, so every column stays readable on a phone. A text cell narrower than its text wraps at a space or a hyphen; a `number` or `id` cell never wraps. It is also the narrowest a `resizable` column can be dragged to; when left out, that is 48 px. |
+| `maxWidth` | `number \| string` | no | The widest a `resizable` column can be dragged to, the cell's padding included. When left out, the column can be as wide as the table's frame. |
+| `resizable` | `boolean` | no | Adds a handle on the right edge of the heading that sets the column's width. The user drags it, or focuses it with Tab and moves it with the arrow keys; Home and End take it to `minWidth` and `maxWidth`. The width the user sets replaces `width` and is kept in the table's `v-model:column-widths`. |
+| `align` | `'left' \| 'right' \| 'center'` | no | How the column's content is aligned. Keep it `left` unless the values are compared by size (a size, a cost): people read a table column by column, and one right-aligned column in the middle breaks that. |
+| `type` | `'text' \| 'number' \| 'id' \| 'actions'` | no | What kind of values the column holds. `number`: the code font with digits of even width, so the values line up. `id`: the code font in grey, so that names and numbers stand out. Neither wraps: the table scrolls sideways before an id breaks. `actions`: the row's buttons, at the end of the row. A click anywhere in that cell that misses a button does nothing, so it never opens the row. |
+| `sortable` | `boolean \| ((a: Row, b: Row) => number)` | no | Makes the column sortable by a click on its heading. A function sorts by your own order: it compares two rows, like the function given to `Array.prototype.sort`. |
+| `sticky` | `'start' \| 'end'` | no | Keeps the column in place while the table scrolls sideways: `start` for the name column, `end` for the actions. One column on each side at most. |
+| `hidden` | `boolean` | no | Hides the column. A column picker sets it. |
+| `format` | `(value: unknown, row: Row) => string` | no | Turns the value into the cell's text, when there is no `#cell-<key>` slot. It gets every value, empty ones too. A cell with no text (a value of `null`, `undefined` or `''` without `format`, or `''` returned by it) shows a grey dash, read as "No value" by screen readers, as in `CDescriptionItem`. `0` and `false` count as values. |
 
 ### `TableColumnKey`
 
-A column's key: a field of the row, offered as you type and its value typed in `#cell-<key>`, or any other name for a column of the app's own (the row's actions, two fields in one cell).
+A column's key. For a field of the row, editors suggest it as you type, and `#cell-<key>` gets the field's value with its type. Any other name works too, for a column that is not a field (the row's actions, or two fields in one cell).
 
 `Extract<keyof Row, string> \| (string & {})`
 
 ### `TableSort`
 
-The column a table is sorted by, and which way.
+The column a table is sorted by, and the order.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `key` | `string` | yes | The `key` of the sorted column. |
-| `order` | `SortOrder` | yes | Which way it is sorted. |
+| `order` | `SortOrder` | yes | The order of the sort. |

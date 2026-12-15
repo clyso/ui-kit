@@ -2,32 +2,32 @@
 
 # CDialog
 
-A question asked from code: `await dialog.confirm({ … })` is `true` or `false`, with nothing to place in the app and no `show` to keep.
+A dialog asks the user to confirm an action, or tells them something, in a small window over the page.
 
-Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>` of the `CModal` it is drawn in, while it is open.
+Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the `<dialog>` of the `CModal` the dialog is drawn in, while it is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | — | yes | The question, or what the user is told: "Pause replication?". |
-| `description` | `string` | `undefined` | no | The consequence, in a sentence: read out with the title. Markup goes in the default slot. |
-| `type` | `"confirm" \| "alert"` | `"confirm"` | no | `confirm` asks, with Cancel and the confirm button; `alert` tells, with one button. |
-| `confirmText` | `string` | `undefined` | no | The confirm button: a verb ("Pause replication"). Left out: "Confirm", or "OK" in an alert. |
-| `cancelText` | `string` | `"Cancel"` | no | The way out of a `confirm`. |
-| `danger` | `boolean` | `false` | no | An action that cannot be undone: a warning sign before the title, the dialog announced as an alert, the confirm button red, and Cancel holds the focus unless `focus` says otherwise. |
-| `focus` | `"confirm" \| "cancel"` | `undefined` | no | Which button holds the focus as it opens, so Enter presses it. Left out: the confirm button, Cancel in a `danger` dialog. |
-| `loading` | `boolean` | `false` | no | The action runs elsewhere (a store, a job): the confirm button spins, Cancel, Esc and a click outside do nothing. A promise from `@confirm` does this by itself. |
-| `width` | `number \| string` | `420` | no | The panel's width. |
-| `confirmName` | `string` | `undefined` | no | The resource's name, typed to confirm: for an action that cannot be undone (deleting a bucket). A field asks for it under the message, holds the focus, and the confirm button stays disabled until the name matches; spaces around it do not count. |
-| `confirmNameText` | `string` | `"Type the name to confirm"` | no | Above the name field. |
-| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`: the confirm button, or Enter outside a button. While a Promise it returns runs, the button spins and the dialog waits; it closes when the promise resolves and stays open when it rejects, so the action can be tried again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. As `CPopconfirm` and `useDialog` do. An inline handler returns what it assigns: `@confirm="open = false"` keeps it open; use a block, `@confirm="() => { open = false }"`. |
-| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. Confirming closes it, at once or when the promise `@confirm` returns resolves; never when `@confirm` returns `false`. |
+| `description` | `string` | `undefined` | no | The consequence, in one sentence. Screen readers read it together with the title. For markup, use the default slot. |
+| `type` | `"confirm" \| "alert"` | `"confirm"` | no | The kind of dialog: `confirm` asks a question and has Cancel and a confirm button; `alert` tells something and has one button. |
+| `confirmText` | `string` | `undefined` | no | The text of the confirm button: a verb ("Pause replication"). When left out, the locale's text is used: "Confirm", or "OK" in an alert, in English. |
+| `cancelText` | `string` | `undefined` | no | The text of the cancel button in a `confirm` dialog. When left out, the locale's text is used ("Cancel" in English). |
+| `danger` | `boolean` | `false` | no | Marks an action that cannot be undone: a warning sign appears before the title, screen readers announce the dialog as an alert, the confirm button turns red, and Cancel gets the focus unless `focus` says otherwise. |
+| `focus` | `"confirm" \| "cancel"` | `undefined` | no | Which button has the focus when the dialog opens, so Enter presses it. When left out, it is the confirm button, or Cancel in a `danger` dialog. |
+| `loading` | `boolean` | `false` | no | Shows that the action is running elsewhere (in a store or a job): the confirm button shows a spinner, and Cancel, Esc and a click outside do nothing. A Promise returned from `@confirm` does this on its own. |
+| `width` | `number \| string` | `420` | no | The width of the panel, in pixels or any CSS length. |
+| `confirmName` | `string` | `undefined` | no | The name of the resource, which the user must type to confirm an action that cannot be undone (deleting a bucket). A field under the message asks for it and has the focus, and the confirm button stays disabled until the name matches. Spaces before and after the name are ignored. |
+| `confirmNameText` | `string` | `undefined` | no | The text above the name field. When left out, the locale's text is used ("Type the name to confirm" in English). |
+| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. It runs when the user presses the confirm button, or Enter outside a button. While a Promise it returns is running, the button shows a spinner and the dialog waits. The dialog closes when the Promise resolves and stays open when it rejects, so the action can be tried again; the error is reported the way Vue reports errors in handlers. Returning `false`, or a Promise of `false`, keeps the dialog open with nothing reported: the app declined on purpose. `CPopconfirm` and `useDialog` work the same way. Note that an inline handler returns the value it assigns, so `@confirm="open = false"` keeps the dialog open; use a block instead: `@confirm="() => { open = false }"`. |
+| `show` | `boolean` | `false` | no | Whether the dialog is open (`v-model:show`). Confirming closes it, either at once or when the Promise returned by `@confirm` resolves. It never closes when `@confirm` returns `false`. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
-| `cancel` | `[]` | Closed without confirming: Cancel, Esc, a click outside, the close button. |
+| `cancel` | `[]` | Emitted when the dialog closes without confirming: with Cancel, Esc, a click outside or the close button. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The message with markup of its own, under the title. |
+| `default` | — | The message with markup, under the title. Use it instead of `description`. |
 

@@ -2,25 +2,25 @@
 
 # CTooltip
 
-A short label on hover or keyboard focus: the exact value behind a rounded one, a full date, the name of an icon button, why a button is off.
+A tooltip is a short text label that appears when the user points at an element or moves the keyboard focus to it.
 
-Native attributes (`HTMLAttributes`) go to its trigger, the default slot's element.
+Native attributes (`HTMLAttributes`) go to the trigger, the element in the default slot.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `content` | `string` | `undefined` | no | The text: one short line, plain. Never the only place for something the user needs. |
-| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Above the middle by default. A side, and along it the start, the middle or the end (`top-start`, `right-end`…); it flips to the other side when there is no room. |
-| `showDelay` | `number` | `400` | no | Milliseconds the pointer rests on the trigger before the tooltip shows. Keyboard focus shows it at once. |
-| `disabled` | `boolean` | `false` | no | No tooltip: a button's reason to be disabled, while it is enabled. |
-| `show` | `boolean` | `undefined` | no | Shown or hidden, for an app that holds that state itself: bind it with `v-model:show`, and the pointer and the focus still open and close it through it. A result said for a moment after a click ("Copied") sets it. Left out, the tooltip keeps its own state. |
-| `keyboard` | `boolean` | `true` | no | Off, a trigger that takes no focus gets no tab stop: where the keyboard has another way to the same thing, such as a select's hidden values, which are ticked in its list. |
+| `content` | `string` | `undefined` | no | The text of the tooltip: one short line of plain text. Never put something the user needs only here. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the tooltip appears: a side of the trigger and, along it, the start, the middle or the end (`top-start`, `right-end`…). The default is above the middle. It flips to the other side when there is no room. |
+| `showDelay` | `number` | `400` | no | How many milliseconds the pointer must rest on the trigger before the tooltip shows. Keyboard focus shows it at once. |
+| `disabled` | `boolean` | `false` | no | Stops the tooltip from showing. Use it, for example, for a tooltip that explains why a button is disabled, while the button is enabled. |
+| `show` | `boolean` | `undefined` | no | Whether the tooltip is shown, for an app that keeps this state itself. Bind it with `v-model:show`; the pointer and the focus still open and close the tooltip through it. Set it, for example, to show a result for a moment after a click ("Copied"). When left out, the tooltip keeps its own state. |
+| `keyboard` | `boolean` | `true` | no | Gives a trigger that takes no focus (such as text) a tab stop, so keyboard users can reach the tooltip. Turn it off when the keyboard has another way to the same information, such as a select's hidden values, which are ticked in its list. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:show` | `[shown: boolean]` | `v-model:show`: the pointer or the focus opened or closed it. |
+| `update:show` | `[shown: boolean]` | Emitted for `v-model:show` when the pointer or the focus opens or closes the tooltip. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `content` | — | The content with markup of its own: a value in bold, a short list. |
-| `default` | — | The trigger: one element. One that takes no focus (text) gets a tab stop, so the keyboard reaches the tooltip too. A disabled button takes no pointer either: wrap it in a `<span>`, which then gets the tab stop. |
+| `content` | — | The content with markup, such as a value in bold or a short list. Use it instead of `content`. |
+| `default` | — | The trigger: one element. An element that takes no focus (text) gets a tab stop, so keyboard users can reach the tooltip too. A disabled button does not react to the pointer either: wrap it in a `<span>`, which then gets the tab stop. |
 

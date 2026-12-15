@@ -2,14 +2,14 @@
 
 # CAccordion
 
-Sections that open in place: grouped settings, a list of findings, questions and answers.
+An accordion is a stack of sections that the user opens and closes in place.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `single` | `boolean` | `false` | no | One section open at a time: opening one closes the other. |
-| `modelValue` | `Key[]` | `[]` | no | The `name`s of the open sections. |
+| `single` | `boolean` | `false` | no | Only one section can be open at a time: opening a section closes the one that was open. |
+| `modelValue` | `Key[]` | `[]` | no | The `name`s of the sections that are open. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -17,7 +17,7 @@ Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The sections: `CAccordionItem`s. |
+| `default` | — | The sections: one `CAccordionItem` for each. |
 
 Types: [`Key`](#key)
 

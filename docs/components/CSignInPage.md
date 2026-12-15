@@ -2,11 +2,12 @@
 
 # CSignInPage
 
-The sign-in screen, rendered in place of the app's `CLayout` on the sign-in route.
+The sign-in page is the full-window screen where users sign in to the app.
 
-**In place of the app's layout.** `CSignInPage` brings its own `CLayout`:
-render it instead of the app's `CLayout` on the sign-in route, not inside it.
-Give it the `breakpoint` the app's `CLayout` has, if that one moved it.
+**Use it instead of the app's layout.** `CSignInPage` brings its own
+`CLayout`, so render it instead of the app's `CLayout` on the sign-in route,
+not inside it. If your app's `CLayout` has a different `breakpoint` from the
+default, give the sign-in page the same value.
 
 ```vue
 <script setup lang="ts">
@@ -33,16 +34,17 @@ Give it the `breakpoint` the app's `CLayout` has, if that one moved it.
 </template>
 ```
 
-**The waves need nothing.** The page is a `CCoverPage` with its card in the
-middle: the waves fill the window behind the card and the footer, drift, and
-catch a light that follows the pointer. Under reduced
-motion they stand still; in high contrast and forced colours they are
-outlines that keep clear of the header and the footer. On a phone they are a
-band across the foot of the page, behind the footer.
+**The waves need no setup.** The page is a `CCoverPage` with a card in the
+middle. The waves fill the window behind the card and the footer, drift
+slowly, and catch a light that follows the pointer. When the user has turned
+motion off (reduced motion), they stand still. In the high-contrast theme and
+in forced-colours mode, they are outlines that stay clear of the header and
+the footer. On a phone they are a band across the bottom of the page, behind
+the footer.
 
-**A refused sign-in** shows a `CAlert` with `color="error"` above the form,
-in the default slot, never a modal. While the request runs, give the submit
-button `loading` and the form `disabled`.
+**When the sign-in is refused,** show a `CAlert` with `color="error"` above
+the form, in the default slot, never a modal. While the request runs, set
+`loading` on the submit button and `disabled` on the form.
 
 ```vue
 <CSignInPage title="Sign in">
@@ -101,15 +103,15 @@ Native attributes (`HTMLAttributes`) go to the page's root `<div>` (a `CLayout`'
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `title` | `string` | `undefined` | no | The heading over the form, the page's one `h1`: "Sign in". |
-| `description` | `string` | `undefined` | no | A line under the title: what the account opens ("to CLYSO Enterprise Storage"). |
-| `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | Below this window width the page takes its phone layout, as `CLayout`'s `breakpoint`, which it sets app-wide while it is shown: give it the value the app's own `CLayout` has. |
+| `title` | `string` | `undefined` | no | The heading above the form, which is the page's only `h1`: "Sign in". |
+| `description` | `string` | `undefined` | no | A line under the title that says what the account gives access to ("to CLYSO Enterprise Storage"). |
+| `breakpoint` | `number` | `DEFAULT_MOBILE_BREAKPOINT` | no | The window width in pixels below which the page switches to its phone layout. It works like the `breakpoint` of `CLayout` and sets that value for the whole app while the page is shown, so give it the same value as your app's own `CLayout`. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `brand` | — | The start of the header. The CLYSO wordmark (`CLogo`) by default. |
-| `default` | — | The form: a `CForm` with its fields and a `<CButton type="submit" variant="solid" block>`. A failed sign-in's `CAlert` goes above it, single sign-on buttons under it. |
-| `end` | `{ mobile: boolean; }` | The end of the header: a `CThemePicker`. `mobile` says the page is in its phone layout. Empty by default. |
-| `footer` | — | The foot of the page in place of the plain `CFooter`: a `CFooter` with the app's links and meta. |
-| `logo` | — | The brand half of the card, beside the form (above it on a narrow screen): the product's name as a `CTitle` with `size="display"` and its tagline as a `CText`, which take the half's colours and sizes. The CLYSO wordmark by default. |
+| `brand` | — | The left end of the header. By default, the CLYSO wordmark (`CLogo`). |
+| `default` | — | The form: a `CForm` with its fields and a `<CButton type="submit" variant="solid" block>`. When a sign-in fails, put a `CAlert` above the form; put single sign-on buttons under it. |
+| `end` | `{ mobile: boolean; }` | The right end of the header, for example for a `CThemePicker`. The `mobile` value is `true` when the page is in its phone layout. Empty by default. |
+| `footer` | — | Replaces the plain `CFooter` at the bottom of the page, for example with a `CFooter` that has the app's links and details. |
+| `logo` | — | The brand half of the card, beside the form (above it on a narrow screen). Put the product's name in it as a `CTitle` with `size="display"` and its tagline as a `CText`; they take the colours and sizes of the brand half. By default, the CLYSO wordmark. |
 

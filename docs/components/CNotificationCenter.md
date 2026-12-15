@@ -2,31 +2,31 @@
 
 # CNotificationCenter
 
-The inbox of system events that outlast a `CToast`: a bell for `CHeader`’s `#end` with the unread count, and a panel of the events by day, filtered by All, Unread, Mentions and Alerts.
+A notification center is the inbox of system events: a bell with the number of unread events, which opens a panel with the events listed by day.
 
 Native attributes (`HTMLAttributes`) go to the bell's `<span>` (a `CBadge`).
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `items` | `NotificationItem[]` | — | yes | The events, in any order: shown newest first, grouped by day. |
-| `loading` | `boolean` | `false` | no | Waiting for the events: skeleton rows in the panel. |
-| `note` | `string` | `undefined` | no | A line in the panel's foot: how long events are kept ("Kept for 30 days"). |
-| `locale` | `string` | `undefined` | no | The language of the times and the day headings; left out, the browser's. |
-| `labels` | `Partial<NotificationLabels>` | `{}` | no | The words in the bell and the panel, for translation. |
-| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`. |
-| `filter` | `NotificationFilter` | `"all"` | no | The tab: `v-model:filter`. |
+| `items` | `NotificationItem[]` | — | yes | The events, in any order. The panel shows them newest first, grouped by day. |
+| `loading` | `boolean` | `false` | no | Shows placeholder (skeleton) rows in the panel while the events are loading. |
+| `note` | `string` | `undefined` | no | A line at the bottom of the panel, such as how long events are kept ("Kept for 30 days"). |
+| `locale` | `string` | `undefined` | no | The language of the times and the day headings. When left out, the app's language is used (its locale's `code`), or else the browser's. |
+| `labels` | `Partial<NotificationLabels>` | `{}` | no | Your own wording for the texts of the bell and the panel. Each entry you set replaces the locale's text. |
+| `show` | `boolean` | `false` | no | Whether the panel is open (`v-model:show`). |
+| `filter` | `NotificationFilter` | `"all"` | no | The selected tab (`v-model:filter`). |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
-| `select` | `[item: NotificationItem]` | A row was chosen: open what it is about. The panel closes; a row with an `href` follows it too. |
+| `select` | `[item: NotificationItem]` | Emitted when the user chooses a row; open what the event is about. The panel closes. A row with an `href` also follows its link. |
 | `update:filter` | `[value: NotificationFilter]` | `v-model:filter`: the new value. |
-| `read` | `[keys: (string \| number)[]]` | These events are seen: a row chosen, or Mark all read. Set their `read` in `items`. |
+| `read` | `[keys: (string \| number)[]]` | Emitted when events have been seen: the user chose a row or pressed Mark all read. Set `read` on these events in `items`. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | Beside Mark all read in the panel's head: a settings menu. |
-| `footer` | `{ close: () => void; }` | The panel's foot, beside `note`: a link to the full history. |
+| `actions` | — | Extra controls next to Mark all read at the top of the panel, such as a settings menu. |
+| `footer` | `{ close: () => void; }` | Content at the bottom of the panel, next to `note`, such as a link to the full history. `close` closes the panel. |
 
 Types: [`NotificationItem`](#notificationitem), [`NotificationLabels`](#notificationlabels), [`NotificationFilter`](#notificationfilter), [`NotificationType`](#notificationtype), [`RouteTo`](#routeto)
 
@@ -35,7 +35,7 @@ Types: [`NotificationItem`](#notificationitem), [`NotificationLabels`](#notifica
 
 ### `NotificationFilter`
 
-The notification center's tabs.
+The tabs of the notification center.
 
 `'all' \| 'unread' \| 'mentions' \| 'alerts'`
 
@@ -45,38 +45,38 @@ One event in the notification center.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `string \| number` | yes | Unique among the items; events carry it. |
-| `type` | `NotificationType` | yes | What kind of event: its colour, its icon and its tab. |
-| `title` | `string` | yes | What happened, in one line: "Quorum lost on frankfurt-1". |
-| `description` | `string` | no | One line of detail under it: "2 of 5 monitors reachable". |
-| `time` | `Date \| number \| string` | yes | When it happened: a `Date`, epoch milliseconds or an ISO string. |
-| `read` | `boolean` | no | Seen already: no dot, a quieter title. |
-| `to` | `RouteTo` | no | A page of the app the row leads to: a `RouterLink`, no reload. |
-| `href` | `string` | no | Where the row leads elsewhere: a plain `<a href>`. |
+| `key` | `string \| number` | yes | A unique ID of the event. The `read` event passes these keys. |
+| `type` | `NotificationType` | yes | The kind of event. It sets the colour, the icon and the tab. |
+| `title` | `string` | yes | What happened, in one line, such as "Quorum lost on frankfurt-1". |
+| `description` | `string` | no | One line of detail under the title, such as "2 of 5 monitors reachable". |
+| `time` | `Date \| number \| string` | yes | When it happened: a `Date`, a number of milliseconds since 1970 (epoch), or an ISO string. |
+| `read` | `boolean` | no | The user has already seen it: the row has no dot and a quieter title. |
+| `to` | `RouteTo` | no | A page of the app that the row opens, through a `RouterLink` (no page reload). |
+| `href` | `string` | no | A link outside the app that the row opens, as a plain `<a href>`. |
 
 ### `NotificationLabels`
 
-The words in the notification center, for translation.
+The texts of the notification center, set through its `labels`. Each one replaces the locale's text.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `title` | `string` | yes | The panel's heading, and the bell's accessible name. |
-| `bellUnread` | `string \| ((count: number) => string)` | yes | The bell's accessible name with unread events: `{count}` is replaced, or a function of the count for plurals. |
-| `all` | `string` | yes | The tab of every event. |
-| `unread` | `string` | yes | The tab of the events not yet seen. |
-| `mentions` | `string` | yes | The tab of the events that name the reader. |
-| `alerts` | `string` | yes | The tab of the errors and warnings. |
-| `newCount` | `string \| ((count: number) => string)` | yes | The tag by the heading ("4 new"): `{count}` replaced, or a function. |
-| `markAllRead` | `string` | yes | The head's button that marks every event seen. |
-| `unreadDot` | `string` | yes | Read for a row's dot. |
-| `today` | `string` | yes | The day heading of today's events. |
-| `yesterday` | `string` | yes | The day heading of yesterday's events. |
-| `caughtUp` | `string` | yes | The Unread tab with nothing left. |
+| `title` | `string` | yes | The heading of the panel, also used as the accessible name of the bell. |
+| `bellUnread` | `string \| ((count: number) => string)` | yes | The accessible name of the bell when there are unread events. `{count}` is replaced with the number; or pass a function of the count, for plural forms. |
+| `all` | `string` | yes | The tab with all events. |
+| `unread` | `string` | yes | The tab with the events the user has not seen yet. |
+| `mentions` | `string` | yes | The tab with the events that mention the user. |
+| `alerts` | `string` | yes | The tab with the errors and warnings. |
+| `newCount` | `string \| ((count: number) => string)` | yes | The tag next to the heading ("4 new"). `{count}` is replaced with the number; or pass a function of the count. |
+| `markAllRead` | `string` | yes | The button at the top that marks all events as seen. |
+| `unreadDot` | `string` | yes | What screen readers say for the unread dot of a row. |
+| `today` | `string` | yes | The heading above today's events. |
+| `yesterday` | `string` | yes | The heading above yesterday's events. |
+| `caughtUp` | `string` | yes | The title shown in the Unread tab when nothing is left. |
 | `caughtUpDescription` | `string` | yes | The line under `caughtUp`. |
-| `empty` | `string` | yes | Any other tab with nothing in it. |
-| `loading` | `string` | yes | Read while loading. |
-| `undated` | `string` | yes | The heading of events with no readable time, after the rest. |
-| `types` | `Partial<Record<NotificationType, string>>` | yes | Read before each row: what kind of event it is ("Error"). |
+| `empty` | `string` | yes | The title shown in any other tab when it is empty. |
+| `loading` | `string` | yes | What screen readers say while the events are loading. |
+| `undated` | `string` | yes | The heading of events whose time cannot be read; they are listed after the rest. |
+| `types` | `Partial<Record<NotificationType, string>>` | yes | What screen readers say before each row: the kind of event ("Error"). |
 
 ### `NotificationType`
 

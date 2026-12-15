@@ -2,15 +2,15 @@
 
 # CSparkline
 
-A small line with no axes, labels or grid: the shape of a recent trend — rising, falling, steady, spiking — beside the number it belongs to.
+A sparkline is a small line chart without axes, labels or grid.
 
 Native attributes (`SVGAttributes`) go to its `<svg>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `(number \| null)[]` | — | yes | The readings, oldest first, evenly spaced. A `null` is a missing reading: the line breaks there instead of inventing a value. |
-| `color` | `"neutral" \| "info" \| "success" \| "warning" \| "error"` | `undefined` | no | What the trend means — not which way it goes: rising lag is `error`. Left out, a sparkline in a `CStatCard` follows the card's colour, and one elsewhere is `neutral`. |
-| `area` | `boolean` | `false` | no | A faint fill under the line: only for the one headline number of a card. |
-| `min` | `number` | `undefined` | no | The bottom of the scale. Left out, the lowest reading. |
-| `max` | `number` | `undefined` | no | The top of the scale (1 for a fraction). Left out, the highest reading. |
+| `data` | `(number \| null)[]` | — | yes | The readings, oldest first, evenly spaced. `null` marks a missing reading: the line has a gap there instead of an invented value. |
+| `color` | `"neutral" \| "info" \| "success" \| "warning" \| "error"` | `undefined` | no | The colour of the line. Choose it by what the trend means, not by which way it goes: rising lag is `error`. When left out, a sparkline inside a `CStatCard` takes the card's colour, and one elsewhere is `neutral`. |
+| `area` | `boolean` | `false` | no | Fills the space under the line with a faint colour. Use it only for the one headline number of a card. |
+| `min` | `number` | `undefined` | no | The bottom of the scale. When left out, the lowest reading. Readings below it are drawn at the bottom. |
+| `max` | `number` | `undefined` | no | The top of the scale, for example 1 for a fraction. When left out, the highest reading. Readings above it are drawn at the top. |
 

@@ -2,34 +2,34 @@
 
 # CPopconfirm
 
-A question asked right at the button, before an action that is small but hard to take back: revoke a key, delete a stored file, remove a tag.
+A popconfirm is a small panel that opens next to a button and asks the user to confirm before an action that is small but hard to undo: revoking a key, deleting a stored file, removing a tag.
 
-Native attributes (`HTMLAttributes`) go to the panel's `<div>` (a `CPopover`'s), drawn while it is open.
+Native attributes (`HTMLAttributes`) go to the panel's `<div>` (the `<div>` of a `CPopover`), which exists only while the panel is open.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `title` | `string` | — | yes | The question, naming the thing: "Delete osd-cluster-ca.crt?". It is also the panel's accessible name. |
-| `description` | `string` | `undefined` | no | One line on what follows: "The gateways stop trusting it." |
-| `confirmText` | `string` | `"Confirm"` | no | The confirm button: a verb ("Delete", "Revoke"), not "OK". |
-| `cancelText` | `string` | `"Cancel"` | no | The cancel button. |
-| `danger` | `boolean` | `false` | no | An action that destroys: a red confirm button (and a red icon), and Cancel holds the focus, so a stray Enter does nothing. The same `danger` as `CModal` and `CDialog`. |
-| `icon` | `IconName` | `undefined` | no | An icon before the question, by name (`warning`, `info`…); left out, none: the question and the button usually say it already. Amber, red with `danger`. `#icon` for art outside the set. |
-| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where it opens: above the button's middle by default, `top-end` for a button at a row's right end. Any of the popover's twelve; it turns to the other side when there is no room. |
-| `showArrow` | `boolean` | `true` | no | The arrow pointing at the button. |
-| `disabled` | `boolean` | `false` | no | No question: the trigger's own click does the work. For a question asked only sometimes, without re-creating the trigger. |
-| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. While a Promise it returns runs, the button spins; the panel closes when it resolves and stays open when it rejects, so the operator can try again, the error reported as Vue reports a handler's. Returning `false`, or a promise of `false`, keeps it open with nothing reported: the app declined on purpose. An inline handler returns what it assigns: `@confirm="enabled = false"` keeps it open; use a block, `@confirm="() => { enabled = false }"`. |
-| `show` | `boolean` | `false` | no | Open or closed: `v-model:show`, for a page that opens it from elsewhere or must know it is open. Left unbound, its trigger opens it. |
+| `title` | `string` | — | yes | The question, naming the thing: "Delete osd-cluster-ca.crt?". It is also the accessible name of the panel. |
+| `description` | `string` | `undefined` | no | One line on what happens next: "The gateways stop trusting it." |
+| `confirmText` | `string` | `undefined` | no | The text of the confirm button: a verb ("Delete", "Revoke"), not "OK". When left out, the locale's text is used ("Confirm" in English). |
+| `cancelText` | `string` | `undefined` | no | The text of the cancel button. When left out, the locale's text is used ("Cancel" in English). |
+| `danger` | `boolean` | `false` | no | Marks an action that destroys something: the confirm button (and the icon) turn red, and Cancel gets the focus, so pressing Enter by mistake does nothing. It is the same `danger` as in `CModal` and `CDialog`. |
+| `icon` | `IconName` | `undefined` | no | An icon before the question, by name (`warning`, `info`…). When left out, there is no icon, because the question and the button usually say enough. The icon is amber, or red with `danger`. For a picture outside the icon set, use the `#icon` slot. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the panel opens. The default is above the middle of the button; use `top-end` for a button at the right end of a row. It takes any of the popover's twelve positions and turns to the other side when there is no room. |
+| `showArrow` | `boolean` | `true` | no | Shows the arrow that points at the button. |
+| `disabled` | `boolean` | `false` | no | Asks no question: the trigger's own click does the work. Use it for a question that is asked only sometimes, without re-creating the trigger. |
+| `onConfirm` | `(() => unknown)` | `undefined` | no | The confirm handler, bound as `@confirm`. While a Promise it returns is running, the button shows a spinner. The panel closes when the Promise resolves and stays open when it rejects, so the user can try again; the error is reported the way Vue reports errors in handlers. Returning `false`, or a Promise of `false`, keeps the panel open with nothing reported: the app declined on purpose. Note that an inline handler returns the value it assigns, so `@confirm="enabled = false"` keeps the panel open; use a block instead: `@confirm="() => { enabled = false }"`. |
+| `show` | `boolean` | `false` | no | Whether the panel is open (`v-model:show`), for a page that opens it from elsewhere or needs to know that it is open. When left unbound, the trigger opens it. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:show` | `[value: boolean]` | `v-model:show`: the new value. |
-| `cancel` | `[]` | Cancel, Escape or a click elsewhere. |
+| `cancel` | `[]` | Emitted when the user cancels: with the Cancel button, Escape or a click elsewhere. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The trigger: one button, usually a delete. |
-| `description` | — | In place of the description, for a line with markup. |
-| `icon` | — | Before the question, in place of `icon`: any art, in the icon's colour. |
+| `default` | — | The trigger: one button, usually a delete button. |
+| `description` | — | A description with markup. Use it instead of `description`. |
+| `icon` | — | Your own picture before the question, in place of `icon`. It takes the icon's colour. |
 
 Types: [`IconName`](#iconname)
 

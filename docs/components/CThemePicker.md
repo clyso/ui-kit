@@ -2,16 +2,16 @@
 
 # CThemePicker
 
-The theme button of a header: its icon shows the theme that is on, and it opens a menu of the three.
+The theme picker is a button for the page header that lets the user switch the colour theme: light, dark or high contrast.
 
 Native attributes (`ButtonHTMLAttributes`) go to its `<button>` (a `CButton`).
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `labels` | `Partial<Record<"light" \| "dark" \| "hc", string>>` | `{}` | no | The names of the themes, as the menu shows them. |
-| `ariaLabel` | `string` | `"Theme"` | no | What the button is for, read out before the theme that is on. |
-| `size` | `"sm" \| "md"` | `"md"` | no | The button's size: `md` in a header. |
-| `modelValue` | `"light" \| "dark" \| "hc"` | `undefined` | no | The theme, for an app that keeps it (`v-model`). Left unbound, the picker shows the theme in effect where it stands and sets the page's (stored as the user's choice). Inside a `CConfigProvider` that fixes its own `theme`, bind this to that provider's. |
+| `labels` | `Partial<Record<"light" \| "dark" \| "hc", string>>` | `{}` | no | Your own names for the themes in the menu, for example `{ hc: 'Contrast' }`. The names you leave out come from the locale. |
+| `ariaLabel` | `string` | `undefined` | no | The button's name for screen readers, read out before the current theme. When left out, the locale's text ("Theme" in English). |
+| `size` | `"sm" \| "md"` | `"md"` | no | The size of the button. Use `md` in a header. |
+| `modelValue` | `"light" \| "dark" \| "hc"` | `undefined` | no | The current theme (`v-model`), for an app that keeps the theme itself. When unbound, the picker shows the theme in effect where it stands, and a choice changes the theme of the page and is stored as the user's choice. Inside a `CConfigProvider` that sets its own `theme`, bind this to that provider's `theme`. |
 
 | Event | Payload | Description |
 |---|---|---|

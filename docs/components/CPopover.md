@@ -2,26 +2,26 @@
 
 # CPopover
 
-A panel that opens from a button and holds a few controls: settings for a view, a search, a short list.
+A popover is a floating panel that opens next to a button and holds a few controls: settings for a view, a search, a short list.
 
-Native attributes (`HTMLAttributes`) go to the panel's `<div>`, drawn while it is open. The trigger is the default slot's own element.
+Native attributes (`HTMLAttributes`) go to the panel's `<div>`, which exists only while the panel is open. The trigger is the element in the default slot.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `show` | `boolean` | `undefined` | no | Open or closed, for an app that holds that state itself. Bind with `v-model:show`; left out, the popover keeps it. |
-| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where it opens: a side of the trigger, and along it the start, the middle or the end (`top`, `top-start`, `top-end`, `bottom…`, `left…`, `right…`). Above the middle by default, as naive and Ant open it; a panel of settings under a toolbar button is `bottom-start`. With `flip` it turns to the other side when there is no room, and it always shifts along to stay in the window. |
-| `trigger` | `PopoverTrigger` | `"click"` | no | What opens it. `click` toggles it; `hover` opens it while the pointer rests on the trigger or the panel, for a look that asks nothing (a click opens it too, for the keyboard); `focus` while the trigger has the focus; `manual` only through `show`. |
-| `showArrow` | `boolean` | `true` | no | A small arrow on the panel's edge, pointing at the trigger. |
-| `offset` | `number` | `undefined` | no | Space between the trigger and the panel, in px. Left out, 10 with the arrow and 4 without. |
-| `flip` | `boolean` | `true` | no | Find room on its own: at a window's edge it first lines up with the trigger's other edge (`top` becomes `top-end` at the right edge), then turns to the other side. Off, it keeps `placement` and only shifts along to stay in the window. |
-| `showDelay` | `number` | `150` | no | Milliseconds the pointer rests before a `hover` popover opens. |
-| `hideDelay` | `number` | `150` | no | Milliseconds before a `hover` popover closes once the pointer leaves: the grace to cross the gap to the panel. |
-| `title` | `string` | `undefined` | no | A heading on top, over a line. Also the panel's accessible name. |
-| `flush` | `boolean` | `false` | no | The content runs to the panel's edges, with no padding: a list, a search. |
-| `scrollable` | `boolean` | `true` | no | The body scrolls when the content is taller than the panel. Off, the body is a column that does not scroll: the content fills it and scrolls its own part, a list under a head and tabs that stay. |
-| `width` | `number \| string` | `undefined` | no | The panel's width: pixels, a CSS length, or `trigger` for as wide as the trigger. Left out, it fits the content. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of the panel. Left out, the title or the trigger names it. |
-| `disabled` | `boolean` | `false` | no | Does not open: the trigger is left as it is, its own click working. For a popover needed only sometimes, without re-creating the trigger. |
+| `show` | `boolean` | `undefined` | no | Whether the panel is open, for an app that keeps this state itself. Bind it with `v-model:show`. When left out, the popover keeps its own state. |
+| `placement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end" \| "left" \| "left-start" \| "left-end" \| "right" \| "right-start" \| "right-end"` | `"top"` | no | Where the panel opens: a side of the trigger and, along it, the start, the middle or the end (`top`, `top-start`, `top-end`, `bottom…`, `left…`, `right…`). The default is above the middle; a settings panel under a toolbar button is usually `bottom-start`. With `flip`, the panel turns to the other side when there is no room, and it always shifts along the side to stay inside the window. |
+| `trigger` | `PopoverTrigger` | `"click"` | no | What opens the panel. `click` opens and closes it. `hover` opens it while the pointer rests on the trigger or the panel, for information the user only looks at (a click opens it too, for keyboard users). `focus` opens it while the trigger has the focus. `manual` opens it only through `show`. |
+| `showArrow` | `boolean` | `true` | no | Shows a small arrow on the edge of the panel, pointing at the trigger. |
+| `offset` | `number` | `undefined` | no | The space between the trigger and the panel, in pixels. When left out, it is 10 with the arrow and 4 without. |
+| `flip` | `boolean` | `true` | no | Lets the panel find room by itself. At the edge of the window it first aligns with the other edge of the trigger (`top` becomes `top-end` at the right edge), and then turns to the other side. When off, the panel keeps `placement` and only shifts along the side to stay inside the window. |
+| `showDelay` | `number` | `150` | no | How many milliseconds the pointer must rest before a `hover` popover opens. |
+| `hideDelay` | `number` | `150` | no | How many milliseconds a `hover` popover waits before it closes after the pointer leaves. This gives the user time to move the pointer across the gap to the panel. |
+| `title` | `string` | `undefined` | no | A heading at the top of the panel, above a dividing line. It is also the panel's accessible name. |
+| `flush` | `boolean` | `false` | no | Removes the padding, so the content reaches the edges of the panel, such as a list or a search. |
+| `scrollable` | `boolean` | `true` | no | Makes the body scroll when the content is taller than the panel. When off, the body is a column that does not scroll: the content fills it and scrolls a part of its own, such as a list under a header and tabs that stay in place. |
+| `width` | `number \| string` | `undefined` | no | The width of the panel: a number of pixels, a CSS length, or `trigger` to make it as wide as the trigger. When left out, it fits the content. |
+| `ariaLabel` | `string` | `undefined` | no | The accessible name of the panel. When left out, the title or the trigger names it. |
+| `disabled` | `boolean` | `false` | no | Stops the panel from opening. The trigger stays as it is, and its own click still works. Use it for a popover that is needed only sometimes, without re-creating the trigger. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -29,10 +29,10 @@ Native attributes (`HTMLAttributes`) go to the panel's `<div>`, drawn while it i
 
 | Slot | Props | Description |
 |---|---|---|
-| `content` | `{ close: () => void; }` | What opens: anything, built from the kit's components. |
-| `default` | — | The trigger: one element, a button usually. It gets the ARIA. |
-| `footer` | `{ close: () => void; }` | Under a line at the bottom: the panel's own actions. |
-| `header` | — | In place of `title`, over a line: a heading with markup. |
+| `content` | `{ close: () => void; }` | The content of the panel: anything, built from the kit's components. `close` closes the panel. |
+| `default` | — | The trigger: one element, usually a button. It gets the ARIA attributes. |
+| `footer` | `{ close: () => void; }` | The panel's actions, at the bottom under a dividing line. `close` closes the panel. |
+| `header` | — | A heading with markup, above a dividing line. Use it instead of `title`. |
 
 Types: [`PopoverTrigger`](#popovertrigger)
 
@@ -41,6 +41,6 @@ Types: [`PopoverTrigger`](#popovertrigger)
 
 ### `PopoverTrigger`
 
-What opens a popover: a `click`, the pointer resting (`hover`), the keyboard's or a click's `focus`, or only the app (`manual`, through `v-model:show`).
+What opens a popover: a `click`, the pointer resting on the trigger (`hover`), the trigger getting the focus from the keyboard or a click (`focus`), or only the app (`manual`, through `v-model:show`).
 
 `'click' \| 'hover' \| 'focus' \| 'manual'`

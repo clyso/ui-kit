@@ -2,16 +2,16 @@
 
 # CCollapseTransition
 
-Wrap a block that opens and closes in the flow of the page: `show` slides it open or shut, so what is below moves instead of jumping.
+Collapse transition animates a block of the page as it opens and closes: its height slides, so the content below moves smoothly instead of jumping.
 
 Native attributes (`HTMLAttributes`) go to its `<div>`, drawn while `show` is on.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `show` | `boolean` | `true` | no | Whether the content is there. It slides open from the top and closes the same way; while closed it is not rendered. |
-| `disabled` | `boolean` | `false` | no | No motion: the content appears and goes at once. For a change the reader did not make, such as a block opened as the page first loads. |
+| `show` | `boolean` | `true` | no | Whether the content is shown. It slides open from the top and closes the same way. While closed, it is not rendered. |
+| `disabled` | `boolean` | `false` | no | Turns off the animation: the content appears and disappears at once. Use it for a change the user did not make, such as a block that opens when the page first loads. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | What opens and closes. |
+| `default` | — | The content that opens and closes. |
 

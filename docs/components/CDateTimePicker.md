@@ -2,33 +2,33 @@
 
 # CDateTimePicker
 
-A day, a time of day, both, or a range, as ISO text: `2026-09-24`, `14:00`, `2026-09-24T14:00Z`, `[start, end]`; `type` picks which.
+A date and time picker lets the user enter a day, a time of day, both, or a range of days.
 
 Native attributes (`InputHTMLAttributes`) go to the first `<input>` (a range's start), `class` and `style` to the box around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `type` | `DateTimeType` | `"date"` | no | A day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or without times. |
-| `format` | `"iso" \| "locale" \| (string & {})` | `"iso"` | no | How the field shows and reads the value; the `v-model` stays ISO. `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens, as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name and `A` the AM or PM of the `locale`; text in brackets is kept: `[at]`. ISO can always be typed too. |
-| `mask` | `boolean` | `false` | no | Typing fits the format as a mask, as Ant's `format.type: 'mask'`: the whole pattern stays in the field and digits take its letters' places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour locale, `DD.MM.YYYY HH:mm`. |
-| `inputReadOnly` | `boolean` | `false` | no | The field cannot be typed in: a value is picked in the panel only, and a phone shows no keyboard (Ant's `inputReadOnly`). A press or Enter opens the panel. |
-| `placeholder` | `string` | `undefined` | no | Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`. |
-| `min` | `string` | `undefined` | no | The earliest value that can be picked, in the `v-model`'s format. |
-| `max` | `string` | `undefined` | no | The latest value that can be picked, in the `v-model`'s format. |
-| `disabledDate` | `((day: string) => boolean)` | `undefined` | no | Days that cannot be picked besides those outside `min` and `max`: weekends, holidays. |
-| `timeStep` | `number` | `30` | no | Minutes between the times in the list. Any minute can still be typed. |
-| `firstDayOfWeek` | `number` | `1` | no | The day a week starts on: 0 Sunday, 1 Monday. |
-| `utc` | `boolean` | `true` | no | Times are UTC: Today and Now are taken in UTC, and a date with a time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and `CTime` take it. One given without `Z` is read as UTC too. Off, all is in the browser's zone and the value has no zone. |
-| `locale` | `string` | `undefined` | no | The language of the month and day names and of `format="locale"`; left out, the browser's. |
-| `clearable` | `boolean` | `false` | no | A × at the end of the field, while it has a value, that empties it without opening the panel. |
-| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density; `touch` also takes the panel's cells to 40 px. |
-| `disabled` | `boolean` | `false` | no | Cannot be opened or typed in; the value stays readable. |
-| `readonly` | `boolean` | `false` | no | Shown at full strength and focusable, but cannot be opened or typed in. |
-| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a picker outside a `CField`. Inside one, the field's `error` does this. |
-| `invalidText` | `string` | `"Not a date this field takes."` | no | Inside a `CField`: the message for typed text the picker does not take (not a date, outside `min` and `max`, a `disabledDate`). It stands in place of the field's other message until the text is put right, and a `CForm` is not sent while it shows. |
-| `ariaLabel` | `string` | — | no | Accessible name for a picker with no visible label. |
-| `labels` | `Partial<DateTimeLabels>` | `{}` | no | The words in the panel, for translation. |
-| `modelValue` | `string \| DateTimeRange \| null` | `null` | no | The value as ISO text, or `null`: `2026-09-24`, `14:00` or `2026-09-24T14:00Z`; for a range, `[start, end]` in the same forms. In UTC unless `utc` is off: a date with a time then ends in `Z`, and is taken with or without it. With `utc` off it is the browser's time, with no zone: `2026-09-24T14:00`. |
+| `type` | `DateTimeType` | `"date"` | no | What the user picks: a day (`2026-09-24`), a time of day (`14:00`), both (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or without times. |
+| `format` | `"iso" \| "locale" \| (string & {})` | `"iso"` | no | How the field shows and reads the value; `v-model` stays in ISO. Use `iso` (`2026-09-24 14:00`), `locale` (the usual form in the `locale`: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name, and `A` is AM or PM, in the `locale`; text in brackets is shown as it is: `[at]`. The user can always type ISO too. |
+| `mask` | `boolean` | `false` | no | Shows the format as a mask while the user types: the whole pattern stays in the field, and each digit replaces the next letter (`2025` → `2025-MM-DD`). The separators are never typed. It works only with a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`, `mm`), such as `iso`, `locale` in a 24-hour locale, or `DD.MM.YYYY HH:mm`. |
+| `inputReadOnly` | `boolean` | `false` | no | Stops typing in the field: the value is picked only in the panel, and a phone shows no keyboard. A press or Enter opens the panel. |
+| `placeholder` | `string` | `undefined` | no | Grey text shown while the field is empty. When it is left out, the field shows the format's pattern, such as `YYYY-MM-DD`. |
+| `min` | `string` | `undefined` | no | The earliest value that can be picked, written in the format of `v-model`. |
+| `max` | `string` | `undefined` | no | The latest value that can be picked, written in the format of `v-model`. |
+| `disabledDate` | `((day: string) => boolean)` | `undefined` | no | A function that returns `true` for days that cannot be picked, such as weekends or holidays, in addition to the days outside `min` and `max`. |
+| `timeStep` | `number` | `30` | no | The number of minutes between the times in the list. The user can still type any minute. |
+| `firstDayOfWeek` | `number` | `1` | no | The day the week starts on: 0 for Sunday, 1 for Monday. |
+| `utc` | `boolean` | `true` | no | Treats all times as UTC. Today and Now are taken in UTC, and a date with a time is written with `Z` (`2026-09-24T14:00Z`), the form that `new Date()` and `CTime` read. A value given without `Z` is read as UTC too. When it is off, everything uses the browser's time zone and the value has no zone. |
+| `locale` | `string` | `undefined` | no | The language of the month and day names, and of `format="locale"`. When it is left out, the app's language is used, or the browser's if the app sets none. |
+| `clearable` | `boolean` | `false` | no | Adds a × button at the end of the field. It is shown while the field has a value, and it empties the field without opening the panel. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | The height of the field. `md` follows the density; `touch` also makes the panel's cells 40 px. |
+| `disabled` | `boolean` | `false` | no | Turns the picker off: it cannot be opened or typed in. The value stays readable. |
+| `readonly` | `boolean` | `false` | no | The picker looks normal and can take focus, but it cannot be opened or typed in. |
+| `invalid` | `boolean` | `false` | no | Marks the value as wrong: the field gets a red frame, and screen readers hear that the value is invalid (`aria-invalid`). Use it for a picker outside a `CField`; inside a field, the field's `error` does this. |
+| `invalidText` | `string` | `undefined` | no | Inside a `CField`, the message for typed text that the picker does not accept: text that is not a date, a date outside `min` and `max`, or a day that `disabledDate` turns off. It replaces the field's other message until the text is fixed, and a `CForm` is not sent while it shows. When it is left out, the text comes from the current language ("Not a date this field takes." in English). |
+| `ariaLabel` | `string` | — | no | The name that screen readers announce for a picker with no visible label. Inside a `CField`, the field's label names it. |
+| `labels` | `Partial<DateTimeLabels>` | `{}` | no | Your own texts for the words in the panel and in the range field. Each entry you give replaces the text from the current language. |
+| `modelValue` | `string \| DateTimeRange \| null` | `null` | no | The value as ISO text, or `null` while it is empty: `2026-09-24`, `14:00` or `2026-09-24T14:00Z`; for a range, `[start, end]` in the same forms. Times are in UTC unless `utc` is off: a date with a time then ends in `Z`, and is accepted with or without it. With `utc` off, the value is in the browser's time and has no zone: `2026-09-24T14:00`. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -36,7 +36,7 @@ Native attributes (`InputHTMLAttributes`) go to the first `<input>` (a range's s
 
 | Exposed | Type | Description |
 |---|---|---|
-| `focus` | `() => void` | Puts the caret in the field. |
+| `focus` | `() => void` | Moves the focus into the field, with the text cursor in it. |
 
 Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`DateTimeRange`](#datetimerange)
 
@@ -45,43 +45,43 @@ Types: [`DateTimeType`](#datetimetype), [`DateTimeLabels`](#datetimelabels), [`D
 
 ### `DateTimeLabels`
 
-The words a date and time picker shows or reads out, for translation.
+The words that a date and time picker shows or reads out, set through its `labels`. Each one replaces the text from the current language.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `previousMonth` | `string` | yes | The head's left arrow on the days. |
-| `nextMonth` | `string` | yes | The head's right arrow on the days. |
-| `previousYear` | `string` | yes | The left arrow on the month page. |
-| `nextYear` | `string` | yes | The right arrow on the month page. |
-| `previousYears` | `string` | yes | The left arrow on the year page. |
-| `nextYears` | `string` | yes | The right arrow on the year page. |
-| `chooseMonth` | `string` | yes | Read before the month's name in the head, which opens the month page. |
-| `chooseYear` | `string` | yes | Read before the year in the head, which opens the year page. |
-| `backToDays` | `string` | yes | The year page's title, back to the days. |
-| `now` | `string` | yes | The foot's left button: today, or this minute. |
-| `clear` | `string` | yes | The × at the end of a range field. |
-| `confirm` | `string` | yes | The foot's right button when a value takes two picks. |
-| `dialog` | `string` | yes | Accessible name of the panel. |
-| `timeDialog` | `string` | yes | Accessible name of the panel when it picks a time only. |
-| `time` | `string` | yes | Heading of the time list and note by the range's times: the zone. |
-| `startDate` | `string` | yes | A range field's first half. |
-| `endDate` | `string` | yes | A range field's second half. |
-| `pickStart` | `string` | yes | The foot of a range while its start is picked. |
-| `pickEnd` | `string` | yes | The foot of a range while its end is picked. |
-| `from` | `string` | yes | Before a range's start time in the foot. |
-| `to` | `string` | yes | Before a range's end time in the foot. |
-| `startTime` | `string` | yes | Accessible name of a range's start time. |
-| `endTime` | `string` | yes | Accessible name of a range's end time. |
-| `days` | `(count: number) => string` | yes | The foot of a picked range: how many days it holds, ends counted. |
+| `previousMonth` | `string` | yes | The left arrow in the header of the days page. |
+| `nextMonth` | `string` | yes | The right arrow in the header of the days page. |
+| `previousYear` | `string` | yes | The left arrow on the months page. |
+| `nextYear` | `string` | yes | The right arrow on the months page. |
+| `previousYears` | `string` | yes | The left arrow on the years page. |
+| `nextYears` | `string` | yes | The right arrow on the years page. |
+| `chooseMonth` | `string` | yes | Read before the month's name in the header; clicking the name opens the months page. |
+| `chooseYear` | `string` | yes | Read before the year in the header; clicking the year opens the years page. |
+| `backToDays` | `string` | yes | The title of the years page, which leads back to the days. |
+| `now` | `string` | yes | The left button in the footer: today, or the current minute. |
+| `clear` | `string` | yes | The × button at the end of a range field. |
+| `confirm` | `string` | yes | The right button in the footer, when a value needs two picks. |
+| `dialog` | `string` | yes | The name that screen readers announce for the panel. |
+| `timeDialog` | `string` | yes | The name that screen readers announce for the panel when it picks only a time. |
+| `time` | `string` | yes | The heading of the time list, and the note beside a range's times: the time zone. |
+| `startDate` | `string` | yes | The first half of a range field. |
+| `endDate` | `string` | yes | The second half of a range field. |
+| `pickStart` | `string` | yes | The footer of a range while the user picks its start. |
+| `pickEnd` | `string` | yes | The footer of a range while the user picks its end. |
+| `from` | `string` | yes | Shown before a range's start time in the footer. |
+| `to` | `string` | yes | Shown before a range's end time in the footer. |
+| `startTime` | `string` | yes | The name that screen readers announce for a range's start time. |
+| `endTime` | `string` | yes | The name that screen readers announce for a range's end time. |
+| `days` | `(count: number) => string` | yes | The footer of a picked range: how many days it holds, counting both ends. |
 
 ### `DateTimeRange`
 
-A range's two ends as ISO text, start first.
+The two ends of a range as ISO text, the start first.
 
 `[start: string, end: string]`
 
 ### `DateTimeType`
 
-What a date and time picker picks: a day, a time of day, both, or a range of days with or without times (Element's and naive's names).
+What a date and time picker picks: a day, a time of day, both, or a range of days with or without times.
 
 `'date' \| 'time' \| 'datetime' \| 'daterange' \| 'datetimerange'`

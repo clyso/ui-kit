@@ -2,18 +2,18 @@
 
 # CAvatar
 
-Initials, or a picture, in a circle or a rounded square.
+An avatar is a small picture or the initials of a person, a bot or a team, shown in a circle or a rounded square.
 
 Native attributes (`AnchorHTMLAttributes`, `ButtonHTMLAttributes`) go to its root: an `<a>` with `href`, a `<button>` with `clickable`, else a `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `name` | `string` | `undefined` | no | Whose avatar: a name ("Camila Ortega", "flux-cd"). The letters come from it, and it is the avatar's accessible name unless `decorative`. |
-| `initials` | `string` | `undefined` | no | The letters, in place of those taken from `name` ("FX"). Two at most read well. |
-| `src` | `string` | `undefined` | no | A picture. While it loads, and if it fails, the letters show in its place. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | `xs` 16 inside a chip, `sm` 24 in a dense row, `md` 32, `lg` 40 on a profile. |
-| `shape` | `"circle" \| "square"` | `"circle"` | no | `circle`, or `square` with rounded corners. Two shapes can tell two kinds apart: people and bots, people and teams. |
-| `clickable` | `boolean` | `false` | no | Opens something, the account menu in a header: the avatar becomes a button. Put it in a `CDropdown` as the trigger, or listen to `click`. Its accessible name is `name`. |
-| `href` | `string` | `undefined` | no | Where it leads, a profile page: the avatar becomes a link. |
-| `decorative` | `boolean` | `false` | no | The name is written beside it: hidden from assistive technology, so the name is not read twice. |
+| `name` | `string` | `undefined` | no | The name of the person or thing, such as "Camila Ortega" or "flux-cd". The initials are taken from it. Screen readers read it as the avatar's name, unless `decorative` is set. |
+| `initials` | `string` | `undefined` | no | Initials to show instead of those taken from `name`, such as "FX". Use two letters at most. |
+| `src` | `string` | `undefined` | no | The address of a picture. While it loads, or if it fails to load, the initials show in its place. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | The size in pixels: `xs` is 16, for a chip inside text; `sm` is 24, for a dense row; `md` is 32; `lg` is 40, for a profile. |
+| `shape` | `"circle" \| "square"` | `"circle"` | no | `circle`, or `square` with rounded corners. You can use the two shapes to tell two kinds apart, such as people and bots. |
+| `clickable` | `boolean` | `false` | no | Makes the avatar a button, for example to open the account menu in a header. Use it as the trigger of a `CDropdown`, or listen to `click`. The button's accessible name is `name`, so always give `name`. |
+| `href` | `string` | `undefined` | no | Makes the avatar a link to this address, for example a profile page. |
+| `decorative` | `boolean` | `false` | no | Hides the avatar from screen readers. Use it when the name is written next to the avatar, so the name is not read twice. Has no effect on a clickable avatar or a link. |
 

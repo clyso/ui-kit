@@ -2,15 +2,15 @@
 
 # CBooleanIndicator
 
-Yes, no, or not known, as a word with an icon, to report a setting or a fact.
+A boolean indicator shows a yes-or-no value as a word with an icon: “Yes”, “No”, or “Unknown” when the value is not known.
 
 Native attributes (`HTMLAttributes`) go to its root `<span>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `value` | `boolean \| null` | — | yes | Yes, no, or `null` when it is not known (not loaded, does not apply). |
-| `labels` | `Partial<BooleanLabels>` | `{}` | no | The words, for what the value means: `{ yes: 'On', no: 'Off' }`. The word is always shown: the icon and the colour only reinforce it. |
-| `size` | `"sm" \| "md"` | `"md"` | no | `sm` in a table row or a dense list, `md` beside body text. |
+| `value` | `boolean \| null` | — | yes | The value: `true` (yes), `false` (no), or `null` when it is not known, for example not loaded yet or not applicable. |
+| `labels` | `Partial<BooleanLabels>` | `{}` | no | Words to show instead of the default ones, such as `{ yes: 'On', no: 'Off' }`. The word is always shown; the icon and the colour only support it. A word you leave out comes from the locale ("Yes", "No", "Unknown" in English). |
+| `size` | `"sm" \| "md"` | `"md"` | no | The size: `sm` for a table row or a dense list, `md` next to body text. |
 
 Types: [`BooleanLabels`](#booleanlabels)
 
@@ -19,10 +19,10 @@ Types: [`BooleanLabels`](#booleanlabels)
 
 ### `BooleanLabels`
 
-The words of a yes/no indicator, for translation ("Ja", "On", "Enabled").
+The words of a `CBooleanIndicator`, set through its `labels` prop. Each word you set replaces the locale's word.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `yes` | `string` | yes | `true`. |
-| `no` | `string` | yes | `false`. |
-| `unknown` | `string` | yes | `null`: not known, not loaded, does not apply. |
+| `yes` | `string` | yes | The word for `true`. |
+| `no` | `string` | yes | The word for `false`. |
+| `unknown` | `string` | yes | The word for `null`: the value is not known, not loaded yet or does not apply. |

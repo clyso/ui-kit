@@ -2,26 +2,26 @@
 
 # CResult
 
-One block for every outcome where content would be: empty, no results, an error, a success.
+A result is a block with an icon, a title and a short text that stands where content would be when there is none to show: the list is empty, a search found nothing, loading failed, or a job succeeded.
 
-Native attributes (`HTMLAttributes`) go to its root `<div>`.
+Native attributes (`HTMLAttributes`) go to the root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `title` | `string` | `undefined` | no | What happened, in a few words: "No buckets match these filters". |
-| `description` | `string` | `undefined` | no | The cause the user can act on, and the next step. The body slot takes markup. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | Fits the height of the block it stands in: `xs` a dropdown's list or a small widget (the title alone reads best there); `sm` a table, a card or a panel; `md` a section of a page; `lg` a page that is empty as a whole, its title in the display font. |
-| `color` | `"neutral" \| "info" \| "error" \| "warning" \| "success"` | `"neutral"` | no | Colours the icon. `neutral` for empty and no results, `error` for something that failed, `info`, `warning` and `success` for the rest. |
-| `icon` | `IconName` | `undefined` | no | The icon over the title. Left out, the colour's own: none for `neutral`. |
-| `illustration` | `"empty" \| "error"` | `undefined` | no | A picture in place of the icon, sized with the result: the first screen of a new user (`empty`), a page that failed (`error`). |
-| `level` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | no | The title's heading level, as the page's outline needs it. |
-| `meta` | `string` | `undefined` | no | A line to quote to support: a request ID. Every error carries one. |
+| `title` | `string` | `undefined` | no | What happened, in a few words, such as "No buckets match these filters". |
+| `description` | `string` | `undefined` | no | The reason the user can act on, and the next step. For markup, use the default slot. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | no | Fits the result to the height of the block it stands in: `xs` for a dropdown list or a small widget (the title alone reads best there), `sm` for a table, a card or a panel, `md` for a section of a page, and `lg` for a page that is empty as a whole, with the title in the display font. |
+| `color` | `"neutral" \| "info" \| "error" \| "warning" \| "success"` | `"neutral"` | no | The colour of the icon: `neutral` for an empty list and no results, `error` for something that failed, and `info`, `warning` or `success` for other cases. |
+| `icon` | `IconName` | `undefined` | no | The icon above the title, by name. When left out, each `color` has its own icon; `neutral` has none. |
+| `illustration` | `"empty" \| "error"` | `undefined` | no | A picture in place of the icon, scaled with the result: `empty` for the first screen of a new user, `error` for a page that failed. |
+| `level` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | no | The heading level of the title (`h2` to `h6`), to fit the outline of the page. |
+| `meta` | `string` | `undefined` | no | A line the user can quote to support, such as a request ID. Every error should have one. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | The next step: the main button first, then at most one more, as a `link` button. Side by side in a `xs` or `sm` result, one under the other in `md` and `lg`. A button with no `size` takes the result's (`md` on `lg`). |
-| `default` | — | The description with markup of its own: the filters in bold. |
-| `title` | — | The title with markup of its own. |
+| `actions` | — | The next step: the main button first, then at most one more as a `link` button. The buttons stand side by side in an `xs` or `sm` result and one under the other in `md` and `lg`. A button without a `size` takes the result's size (`md` in an `lg` result). |
+| `default` | — | The description with markup, such as the filters in bold. Use it instead of `description`. |
+| `title` | — | The title with markup. Use it instead of `title`. |
 
 Types: [`IconName`](#iconname)
 

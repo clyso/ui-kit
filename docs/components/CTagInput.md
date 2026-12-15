@@ -2,41 +2,41 @@
 
 # CTagInput
 
-Free text in, each entry a tag; no list to pick from.
+A tag input lets the user type a list of short values.
 
 Native attributes (`InputHTMLAttributes`) go to the `<input>` that takes the next tag, `class` and `style` to the box around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `placeholder` | `string` | `undefined` | no | Shown in the empty field: what a tag is, such as "Add a tag…". |
-| `validate` | `((tag: string, tags: string[]) => string \| true \| undefined)` | `undefined` | no | Checks the typed text as Enter is pressed: a message refuses it and goes to `v-model:error`, nothing (or `true`) lets it in. Once a message is shown, it is checked again as the text changes, so the message goes as soon as the text is right. |
-| `duplicateMessage` | `((tag: string) => string)` | ``“${tag}” is already in the list.`` | no | The message for a tag that is already in the list. |
-| `max` | `number` | `undefined` | no | The most tags: at that many, the field takes no more typing. |
-| `clearable` | `boolean` | `false` | no | A button at the end that removes every tag. |
-| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent field, `touch` (44) where a finger is the input. |
-| `disabled` | `boolean` | `false` | no | Dimmed, not focusable; the tags stay readable. |
-| `readonly` | `boolean` | `false` | no | Shown and focusable, but no tag can be added or taken out: tags the user may read and copy but not edit. |
-| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a tag input outside a `CField`. Inside one, the field's `error` does this. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a tag input with no visible label. Inside a `CField`, its label names it. |
-| `removeLabel` | `string` | `"Remove"` | no | Accessible name of a tag's remove button, before the tag. |
-| `removedLabel` | `string` | `"Removed"` | no | What a screen reader hears when a tag is taken out, before it: "Removed staging". |
-| `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
-| `modelValue` | `string[]` | `[]` | no | The tags, in the order they were added. |
-| `error` | `string` | `""` | no | Why the typed text was not let in, or `''`. Bind it to the `CField`'s `error`, so the message stands where every other control's does. |
+| `placeholder` | `string` | `undefined` | no | Grey text shown in the empty field. It says what a tag is, such as "Add a tag…". |
+| `validate` | `((tag: string, tags: string[]) => string \| true \| undefined)` | `undefined` | no | A function that checks the typed text when the user presses Enter. Return a message to refuse the tag; the message goes to `v-model:error`. Return nothing (or `true`) to accept the tag. While a message is shown, the text is checked again on every change, so the message disappears as soon as the text is right. |
+| `duplicateMessage` | `((tag: string) => string)` | `undefined` | no | A function that returns the message for a tag that is already in the list. When it is left out, the message comes from the current language ("“staging” is already in the list." in English). |
+| `max` | `number` | `undefined` | no | The largest number of tags. Once the field holds that many, it stops taking typing. |
+| `clearable` | `boolean` | `false` | no | Adds a button at the end that removes all the tags. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | The height of the field. `md` follows the density. Use `sm` (30 px) for a filter in a toolbar, `lg` (44 px) for a prominent field, and `touch` (44 px) where the user taps with a finger. |
+| `disabled` | `boolean` | `false` | no | Turns the tag input off: it looks dimmed and cannot take focus. The tags stay readable. |
+| `readonly` | `boolean` | `false` | no | The tag input looks normal and can take focus, but no tag can be added or removed. Use it for tags that the user may read and copy but not edit. |
+| `invalid` | `boolean` | `false` | no | Marks the value as wrong: the field gets a red frame, and screen readers hear that the value is invalid (`aria-invalid`). Use it for a tag input outside a `CField`; inside a field, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a tag input with no visible label. Inside a `CField`, the field's label names it. |
+| `removeLabel` | `string` | `undefined` | no | The word that screen readers announce for a tag's remove button, before the tag. When it is left out, the text comes from the current language ("Remove staging" in English). |
+| `removedLabel` | `string` | `undefined` | no | The word that screen readers announce when a tag is removed, before the tag. When it is left out, the text comes from the current language ("Removed staging" in English). |
+| `clearLabel` | `string` | `undefined` | no | The name that screen readers announce for the clear button. When it is left out, the text comes from the current language ("Clear" in English). |
+| `modelValue` | `string[]` | `[]` | no | The list of tags, in the order they were added. |
+| `error` | `string` | `""` | no | The message that says why the typed text was refused, or `''`. Bind it to the `error` of the `CField`, so that the message appears in the same place as for every other control. |
 
 | Event | Payload | Description |
 |---|---|---|
 | `update:modelValue` | `[value: string[]]` | `v-model`: the new value. |
-| `add` | `[tag: string]` | A tag went in with Enter. |
-| `clear` | `[]` | The clear button removed every tag. |
-| `remove` | `[tag: string]` | A tag was taken out, by its × or the keyboard; the clear button sends `clear`. |
+| `add` | `[tag: string]` | Emitted when the user adds a tag with Enter. |
+| `clear` | `[]` | Emitted when the user removes all the tags with the clear button. |
+| `remove` | `[tag: string]` | Emitted when a tag is removed with its × button or the keyboard. The clear button emits `clear` instead. |
 | `update:error` | `[value: string]` | `v-model:error`: the new value. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `tag` | `{ tag: string; index: number; }` | A tag's text in place of the plain one: a key in bold, an icon. |
+| `tag` | `{ tag: string; index: number; }` | Your own content for a tag in place of its plain text, such as a key in bold or an icon. `tag` is the text and `index` its place in the list. |
 
 | Exposed | Type | Description |
 |---|---|---|
-| `focus` | `() => void` | Puts the focus in the tag input. |
+| `focus` | `() => void` | Moves the focus into the tag input. |
 

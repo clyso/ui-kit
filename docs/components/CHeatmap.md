@@ -2,28 +2,28 @@
 
 # CHeatmap
 
-Activity across two time scales — day × hour, week × day — to see busy and quiet periods, not exact values.
+A heatmap is a grid of coloured cells that shows activity across two time scales, such as day × hour or week × day.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `(number \| null)[][]` | — | yes | The readings, one row per day (or week), one value per hour (or day). `null` or 0 is a quiet cell. |
-| `rowLabels` | `string[]` | `undefined` | no | One per row. Left out: Monday to Sunday, short, in `locale`. |
-| `columnLabels` | `string[]` | `Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0"))` | no | One per column. Left out: the hours, 00 to 23. |
-| `title` | `string` | `undefined` | no | The header: what, over what span ("Replication volume · last 7 days · GiB"). |
-| `format` | `ChartFormat` | `undefined` | no | How a value reads in the tooltip; left out, numbers in `locale`. |
-| `locale` | `string` | `undefined` | no | The language of the numbers and the day names; left out, the browser's. |
-| `summary` | `string` | `undefined` | no | One sentence for screen readers. Left out, one names the busiest cell and how to read the rest. |
-| `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
-| `loading` | `boolean` | `false` | no | Waiting for data. With no rows yet: a skeleton grid the size of the one to come, the header and the key in place. With rows on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
-| `emptyText` | `string` | `"No activity recorded"` | no | Shown in the grid's place when there are no rows. |
-| `lessText` | `string` | `"Less"` | no | The key's quiet end. |
-| `moreText` | `string` | `"More"` | no | The key's busy end. |
+| `data` | `(number \| null)[][]` | — | yes | The values, one array per row: for example one row per day (or week) and one value per hour (or day). `null` or 0 is an empty cell. |
+| `rowLabels` | `string[]` | `undefined` | no | One name per row. When left out, Monday to Sunday, shortened, in `locale`. |
+| `columnLabels` | `string[]` | `Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0"))` | no | One name per column. When left out, the hours from 00 to 23. |
+| `title` | `string` | `undefined` | no | The heading above the chart: what is shown and over what period, for example "Replication volume · last 7 days · GiB". |
+| `format` | `ChartFormat` | `undefined` | no | Turns a cell's value into the text shown in its tooltip. When left out, numbers are written for `locale`. |
+| `locale` | `string` | `undefined` | no | The language used to write numbers and day names, as a language tag such as `de`. When left out, the app's language (the `code` of its locale) is used; when the app has set no locale, the browser's language. |
+| `summary` | `string` | `undefined` | no | One sentence that tells screen-reader users what the map shows. When left out, the chart writes one that names the busiest cell and says how to read the rest. |
+| `labels` | `Partial<ChartLabels>` | `{}` | no | Replaces some of the chart's built-in words, such as what a screen reader hears, with your own. The words you leave out come from the current locale. |
+| `loading` | `boolean` | `false` | no | Shows that data is loading. When there are no rows yet, a grey placeholder grid of the expected size stands in their place, with the title and the colour key in place. When rows are already on screen, as during a refresh, they stay in place under a spinner, dimmed and out of reach of the mouse and the keyboard, so the chart keeps its height. As in `CLoading`, the spinner appears after 200 ms and stays for at least 300 ms. |
+| `emptyText` | `string` | `undefined` | no | The text shown in place of the grid when there are no rows. When left out, the locale's text ("No activity recorded" in English). |
+| `lessText` | `string` | `undefined` | no | The label at the quiet end of the colour key. When left out, the locale's text ("Less" in English). |
+| `moreText` | `string` | `undefined` | no | The label at the busy end of the colour key. When left out, the locale's text ("More" in English). |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | — | In place of the grid when there are no rows: a result with an action. |
+| `empty` | — | Replaces the empty message when there are no rows, for example with a `CResult` and a button that starts the activity. |
 
 Types: [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
@@ -32,31 +32,31 @@ Types: [`ChartFormat`](#chartformat), [`ChartLabels`](#chartlabels)
 
 ### `ChartFormat`
 
-Turns a value into the text a chart prints: axis, readout, legend.
+A function that turns a value into the text a chart shows: on the axis, in the readout, in the legend.
 
 `(value: number) => string`
 
 ### `ChartLabels`
 
-The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.
+The words the charts show or read out. Pass the ones you want to change in a chart's `labels`; the others come from the current locale. The functions build the sentences a screen reader hears.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `loading` | `string` | yes | Read while the skeleton stands in: "Loading". |
-| `noReading` | `string` | yes | A point or cell with no value, in a readout: "no reading". |
-| `noData` | `string` | yes | A gauge with no value: "no data". |
-| `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger starts, read after its value: "limit 80 %". |
-| `lineRange` | `(name: string, first: string, last: string) => string` | yes | A line's summary: "Frankfurt from 412 to 581". |
-| `lineEmpty` | `(name: string) => string` | yes | A line's summary when it has no reading: "Frankfurt with no readings". |
+| `loading` | `string` | yes | Read out while the loading placeholder is shown: "Loading". |
+| `noReading` | `string` | yes | Said in a readout for a point or cell without a value: "no reading". |
+| `noData` | `string` | yes | Shown for a gauge without a value: "no data". |
+| `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger zone starts, read out after its value: "limit 80 %". |
+| `lineRange` | `(name: string, first: string, last: string) => string` | yes | Describes one line in the chart's summary: "Frankfurt from 412 to 581". |
+| `lineEmpty` | `(name: string) => string` | yes | Describes a line that has no readings: "Frankfurt with no readings". |
 | `lineChart` | `string` | yes | The chart's name in its summary when it has no `title`: "Line chart". |
 | `stackedBar` | `string` | yes | The same for a stacked bar: "Stacked bar". |
 | `heatmap` | `string` | yes | The same for a heatmap: "Heatmap". |
 | `heatmapRole` | `string` | yes | What a screen reader calls the heatmap's grid: "heatmap". |
-| `heatmapPeak` | `(row: string, column: string, value: string) => string` | yes | The heatmap's summary: "busiest Mon at 14, 812". |
-| `heatmapQuiet` | `string` | yes | The heatmap's summary with nothing in it: "no activity". |
-| `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
+| `heatmapPeak` | `(row: string, column: string, value: string) => string` | yes | The heatmap's summary, naming its busiest cell: "busiest Mon at 14, 812". |
+| `heatmapQuiet` | `string` | yes | The heatmap's summary when all its cells are empty: "no activity". |
+| `keysHint` | `string` | yes | Tells how to read the values with the keyboard; read out after a chart's summary. |
 | `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
 | `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
-| `resetZoom` | `string` | yes | The button that shows a zoomed line chart's whole period again: "Reset zoom". |
-| `zoomHint` | `string` | yes | How to zoom with the keyboard, after `keysHint` on a time axis. |
-| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
+| `resetZoom` | `string` | yes | The button that shows the whole period again after a line chart is zoomed: "Reset zoom". |
+| `zoomHint` | `string` | yes | Tells how to zoom with the keyboard; read out after `keysHint` on a time axis. |
+| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, read out in the summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |

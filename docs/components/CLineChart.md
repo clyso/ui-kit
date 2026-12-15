@@ -2,29 +2,30 @@
 
 # CLineChart
 
-Values over time for one to five series on one axis: throughput, latency, capacity used.
+A line chart shows how values change over time, as one to five lines on one shared axis: throughput, latency, used capacity.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `series` | `LineSeries[]` | — | yes | One to five lines, in a fixed colour order. More: fold the smallest into one "Other" series, or split them across charts — past the fifth, series are not drawn and a dev warning says so. |
-| `xLabels` | `string[]` | `[]` | no | The x axis: one label per reading, as the reader knows the time ("14:00"). Left out when `timestamps` gives the times. |
-| `timestamps` | `number[]` | `undefined` | no | A time axis in place of `xLabels`: one time per reading, in ms (`Date.getTime()`), oldest first. Readings are placed by their time, the ticks (seconds to years) are picked to fit and read in `locale` and the browser's time zone, and the plot zooms (`v-model:zoom`). |
-| `title` | `string` | `undefined` | no | The header: what, over what span, in what unit ("Throughput · 24 h · MiB/s"). |
-| `summary` | `string` | `undefined` | no | One sentence for screen readers: what the lines do. Left out, one is written from the first and last readings of each series. |
-| `height` | `number` | `undefined` | no | The plot's height in px. Left out: 200, or 240 from 600px wide. |
-| `max` | `number` | `undefined` | no | The top of the y axis: a quota, a link's capacity. Never below the highest reading; left out, a round number over it. |
-| `format` | `ChartFormat` | `undefined` | no | How values read on the axis and in the readout. Left out, numbers in `locale` with as many decimals as the axis's steps need, large ones short on the axis ("4 Mrd."); given, it is used as it is everywhere. |
-| `locale` | `string` | `undefined` | no | The language of the numbers and the times; left out, the browser's. |
-| `labels` | `Partial<ChartLabels>` | `{}` | no | The words the chart says, for translation. |
-| `loading` | `boolean` | `false` | no | Waiting for data. With no readings yet: a skeleton at the chart's height, the header in place. With lines on screen (a refresh): they stay in place, dimmed and out of reach under a spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps its height. |
-| `emptyText` | `string` | `"No data for this range"` | no | Shown in the chart's place when no series has a reading (in the period zoomed into, on a time axis). |
-| `threshold` | `number` | `undefined` | no | A limit drawn across the plot as a dashed line: a quota, a link's capacity, an alert level. In the series' unit. |
-| `thresholdText` | `string` | `undefined` | no | Names the threshold beside its value at the line's end ("Quota"). |
-| `group` | `string` | `undefined` | no | Charts given the same `group` share one cursor, as on a dashboard: pointing at 14:00 on one shows 14:00 on the others. Charts on a time axis meet at the nearest reading, charts on labels at the same label. |
-| `hidden` | `string[]` | `[]` | no | The names of the series hidden from the legend. With two series or more, a click on a legend entry hides or shows its series; the last one shown stays. |
-| `zoom` | `[number, number] \| null` | `null` | no | The period shown on a time axis, `[from, to]` in ms; `null`, every reading. Set by dragging across the plot with the mouse, by + and − on the keyboard, and back to `null` by Reset zoom or Esc; set it to open the chart on a period. |
+| `series` | `LineSeries[]` | — | yes | The lines to draw, one to five, each with a `name` and its readings in `data`. The lines get their colours in a fixed order. If you have more series, combine the smallest into one "Other" series or split them across several charts: series after the fifth are not drawn, and a warning in development says so. |
+| `xLabels` | `string[]` | `[]` | no | The labels along the x axis, one per reading, written the way the reader knows the time ("14:00"). Leave it out when you pass `timestamps`. |
+| `timestamps` | `number[]` | `undefined` | no | Turns the x axis into a time axis, in place of `xLabels`. Give one time per reading, in milliseconds (`Date.getTime()`), oldest first. Each reading is placed at its time, and the axis picks ticks that fit (from seconds to years), written in `locale` and the browser's time zone. The user can then zoom into a period (`v-model:zoom`). |
+| `title` | `string` | `undefined` | no | The heading above the chart. Say what is shown, over what period and in which unit, for example "Throughput · 24 h · MiB/s". |
+| `summary` | `string` | `undefined` | no | One sentence that tells screen-reader users what the lines show. When left out, the chart writes one from the first and the last reading of each line. |
+| `height` | `number` | `undefined` | no | The height of the plot in pixels, at least 80. When left out, 200, or 240 when the chart is 600 px wide or more. |
+| `fill` | `boolean` | `false` | no | The plot takes the height its container leaves it, such as a card in a `CDashboard` block: it grows and shrinks with the block, under the title and the legend however many lines they take. `height` is then ignored. The container's height must not depend on the chart. |
+| `max` | `number` | `undefined` | no | The top of the y axis, such as a quota or the capacity of a link. It is used only when it is above the highest reading. When left out, the axis ends at a round number above the highest reading. |
+| `format` | `ChartFormat` | `undefined` | no | Turns a value into the text shown on the axis and in the readout. When left out, numbers are written for `locale` with as many decimals as the steps of the axis need, and very large numbers are shortened on the axis ("4 Mrd." in German). When given, it is used everywhere as it is. |
+| `locale` | `string` | `undefined` | no | The language used to write numbers and times, as a language tag such as `de`. When left out, the app's language (the `code` of its locale) is used; when the app has set no locale, the browser's language. |
+| `labels` | `Partial<ChartLabels>` | `{}` | no | Replaces some of the chart's built-in words, such as what a screen reader hears, with your own. The words you leave out come from the current locale. |
+| `loading` | `boolean` | `false` | no | Shows that data is loading. When there are no readings yet, a grey placeholder as tall as the chart stands in its place under the title. When lines are already on screen, as during a refresh, they stay in place under a spinner, dimmed and out of reach of the mouse and the keyboard, so the chart keeps its height. As in `CLoading`, the spinner appears after 200 ms and stays for at least 300 ms. |
+| `emptyText` | `string` | `undefined` | no | The text shown in the chart's place when no series has a reading (on a time axis: none in the zoomed period). When left out, the locale's text ("No data for this range" in English). |
+| `threshold` | `number` | `undefined` | no | Draws a dashed line across the plot at this value to mark a limit, such as a quota, the capacity of a link or an alert level. Give it in the same unit as the series. The y axis always stretches to show it. |
+| `thresholdText` | `string` | `undefined` | no | A name for the threshold, shown next to its value at the end of the line ("Quota"). |
+| `group` | `string` | `undefined` | no | Charts with the same `group` share one cursor, as on a dashboard: pointing at 14:00 on one chart shows 14:00 on the others. Charts on a time axis meet at the nearest reading; charts on `xLabels` meet at the same label. |
+| `hidden` | `string[]` | `[]` | no | The names of the hidden series (`v-model:hidden`). With two or more series, a click on an entry in the legend hides or shows its line. The last visible line cannot be hidden. |
+| `zoom` | `[number, number] \| null` | `null` | no | The period shown on a time axis, as `[from, to]` in milliseconds, or `null` for all readings (`v-model:zoom`). The user changes it by dragging across the plot or with + and − on the keyboard, and resets it to `null` with Reset zoom or Esc. Set it yourself to open the chart on a period. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -38,40 +39,40 @@ Types: [`LineSeries`](#lineseries), [`ChartFormat`](#chartformat), [`ChartLabels
 
 ### `ChartFormat`
 
-Turns a value into the text a chart prints: axis, readout, legend.
+A function that turns a value into the text a chart shows: on the axis, in the readout, in the legend.
 
 `(value: number) => string`
 
 ### `ChartLabels`
 
-The words the charts say, for translation; each chart takes the ones it uses through `labels`. The functions build the screen-reader sentences.
+The words the charts show or read out. Pass the ones you want to change in a chart's `labels`; the others come from the current locale. The functions build the sentences a screen reader hears.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `loading` | `string` | yes | Read while the skeleton stands in: "Loading". |
-| `noReading` | `string` | yes | A point or cell with no value, in a readout: "no reading". |
-| `noData` | `string` | yes | A gauge with no value: "no data". |
-| `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger starts, read after its value: "limit 80 %". |
-| `lineRange` | `(name: string, first: string, last: string) => string` | yes | A line's summary: "Frankfurt from 412 to 581". |
-| `lineEmpty` | `(name: string) => string` | yes | A line's summary when it has no reading: "Frankfurt with no readings". |
+| `loading` | `string` | yes | Read out while the loading placeholder is shown: "Loading". |
+| `noReading` | `string` | yes | Said in a readout for a point or cell without a value: "no reading". |
+| `noData` | `string` | yes | Shown for a gauge without a value: "no data". |
+| `gaugeLimit` | `(percent: string) => string` | yes | Where a gauge's danger zone starts, read out after its value: "limit 80 %". |
+| `lineRange` | `(name: string, first: string, last: string) => string` | yes | Describes one line in the chart's summary: "Frankfurt from 412 to 581". |
+| `lineEmpty` | `(name: string) => string` | yes | Describes a line that has no readings: "Frankfurt with no readings". |
 | `lineChart` | `string` | yes | The chart's name in its summary when it has no `title`: "Line chart". |
 | `stackedBar` | `string` | yes | The same for a stacked bar: "Stacked bar". |
 | `heatmap` | `string` | yes | The same for a heatmap: "Heatmap". |
 | `heatmapRole` | `string` | yes | What a screen reader calls the heatmap's grid: "heatmap". |
-| `heatmapPeak` | `(row: string, column: string, value: string) => string` | yes | The heatmap's summary: "busiest Mon at 14, 812". |
-| `heatmapQuiet` | `string` | yes | The heatmap's summary with nothing in it: "no activity". |
-| `keysHint` | `string` | yes | How to read the values with the keyboard, after a chart's summary. |
+| `heatmapPeak` | `(row: string, column: string, value: string) => string` | yes | The heatmap's summary, naming its busiest cell: "busiest Mon at 14, 812". |
+| `heatmapQuiet` | `string` | yes | The heatmap's summary when all its cells are empty: "no activity". |
+| `keysHint` | `string` | yes | Tells how to read the values with the keyboard; read out after a chart's summary. |
 | `lineRole` | `string` | yes | What a screen reader calls a line chart's plot: "line chart". |
 | `stackedRole` | `string` | yes | What a screen reader calls a stacked bar: "stacked bar". |
-| `resetZoom` | `string` | yes | The button that shows a zoomed line chart's whole period again: "Reset zoom". |
-| `zoomHint` | `string` | yes | How to zoom with the keyboard, after `keysHint` on a time axis. |
-| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, in its summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
+| `resetZoom` | `string` | yes | The button that shows the whole period again after a line chart is zoomed: "Reset zoom". |
+| `zoomHint` | `string` | yes | Tells how to zoom with the keyboard; read out after `keysHint` on a time axis. |
+| `timeRange` | `(from: string, to: string) => string` | yes | A period on a time axis, read out in the summary and when zoomed: "Dec 3, 14:00 to Dec 3, 16:00". |
 
 ### `LineSeries`
 
-One line of a `CLineChart`: a cluster, a pool.
+One line of a `CLineChart`, such as a cluster or a pool.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `name` | `string` | yes | In the legend and the readout. |
-| `data` | `(number \| null)[]` | yes | One reading per `xLabels` (or `timestamps`) entry, oldest first. `null` is a missing reading: the line breaks there instead of inventing a value. |
+| `name` | `string` | yes | The line's name, shown in the legend and the readout. |
+| `data` | `(number \| null)[]` | yes | The readings, one for each entry of `xLabels` (or `timestamps`), oldest first. `null` marks a missing reading: the line has a gap there instead of an invented value. |

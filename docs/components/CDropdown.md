@@ -2,32 +2,33 @@
 
 # CDropdown
 
-A list of commands opened from a button: a row's actions, the account menu, a sort order.
+A dropdown is a menu of commands that opens from a button.
 
 Native attributes (`HTMLAttributes`) go to the menu's `<div>`, drawn while it is open. The trigger is the default slot's own element.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `options` | `DropdownOption[]` | — | yes | The commands: items, groups with a heading, dividers. |
-| `modelValue` | `Key \| null` | `undefined` | no | The chosen key, for a dropdown that picks one of several (a sort order, a preset): its items become radio items with a tick on the chosen one. Bind with `v-model`; `null` is nothing chosen. Leave it out for a dropdown of plain commands. |
-| `show` | `boolean` | `undefined` | no | Open or closed, for an app that holds that state itself (in a store, or to keep the menu open while something else is open). Bind with `v-model:show`; left out, the dropdown keeps it. |
-| `placement` | `"bottom-start" \| "bottom-end"` | `"bottom-start"` | no | Under the trigger, against its left (`bottom-start`) or right (`bottom-end`) edge. It flips above, and shifts along, when there is no room. |
-| `width` | `number \| string` | `undefined` | no | `'trigger'`: as wide as the trigger. A number of pixels or a CSS length: that width. Left out: at least 200 px, wider for long labels. |
-| `maxHeight` | `number` | `undefined` | no | The tallest the menu gets before it scrolls, in pixels. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name of the menu. Left out, the trigger's own text or label names it. |
+| `options` | `DropdownOption[]` | — | yes | The entries of the menu: items, groups of items under a heading, and dividers. |
+| `modelValue` | `Key \| null` | `undefined` | no | The key of the chosen item, for a dropdown that picks one option out of several, such as a sort order or a preset. When it is set, the items work as radio items and the chosen one shows a tick. Bind it with `v-model`; `null` means that nothing is chosen. Leave it out for a dropdown of plain commands. |
+| `show` | `boolean` | `undefined` | no | Whether the menu is open. Bind it with `v-model:show` when the app needs to open or close the menu itself, for example from a store or to keep it open while something else is open. If it is not bound, the dropdown opens and closes on its own. |
+| `placement` | `"bottom-start" \| "bottom-end" \| "top-start" \| "top-end"` | `"bottom-start"` | no | Where the menu opens. `bottom-start` and `bottom-end` open it below the trigger, lined up with the trigger's left or right edge. `top-start` and `top-end` open it above the trigger, which suits a trigger near the bottom of the screen, such as a player's speed button. If there is not enough room, the menu moves to the other side or shifts sideways. |
+| `width` | `number \| string` | `undefined` | no | The width of the menu. `'trigger'` makes it as wide as the trigger. A number sets the width in pixels; a string sets any CSS length. If it is not set, the menu is at least 200 px wide and grows for long labels. |
+| `maxHeight` | `number` | `undefined` | no | The maximum height of the menu in pixels. Longer menus scroll. |
+| `ariaLabel` | `string` | `undefined` | no | The name a screen reader announces for the menu. If it is not set, the trigger's text or label is used. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[key: Key]` | `v-model`: the new value. |
-| `update:show` | `[show: boolean]` | `v-model:show`: the new value. |
-| `select` | `[key: Key, item: DropdownItem]` | An item was chosen. Not emitted for a disabled one. |
+| `update:modelValue` | `[key: Key]` | Updates `v-model` with the key of the chosen item. |
+| `update:show` | `[show: boolean]` | Updates `v-model:show` when the menu opens or closes. |
+| `select` | `[key: Key, item: DropdownItem]` | Fires when the user chooses an item, with its key and the item itself. It does not fire for a disabled item. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The trigger: one element, a button usually. It gets the ARIA and the keys. |
-| `footer` | `{ close: () => void; }` | Under the items: a note. |
-| `header` | `{ close: () => void; }` | Above the items: a heading with an action, a filter field. |
-| `item` | `{ option: DropdownItem; checked: boolean; }` | Content of an item in place of its label and description. |
+| `default` | — | The trigger that opens the menu: one element, usually a button. The dropdown adds the ARIA attributes and the keyboard handling to it. |
+| `footer` | `{ close: () => void; }` | Content below the items, such as a short note. |
+| `header` | `{ close: () => void; }` | Content above the items, such as a heading with an action or a filter field. |
+| `icon` | `{ option: DropdownItem; }` | Custom content shown in the icon's place for every item, such as a `CAvatar` of a person. |
+| `item` | `{ option: DropdownItem; checked: boolean; }` | Custom content for each item, shown instead of its label and description. |
 
 Types: [`DropdownOption`](#dropdownoption), [`Key`](#key), [`DropdownItem`](#dropdownitem), [`DropdownGroup`](#dropdowngroup), [`DropdownDivider`](#dropdowndivider), [`IconName`](#iconname), [`RouteTo`](#routeto)
 
@@ -36,44 +37,44 @@ Types: [`DropdownOption`](#dropdownoption), [`Key`](#key), [`DropdownItem`](#dro
 
 ### `DropdownDivider`
 
-A line between groups of items.
+A horizontal line that separates items.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `type` | `'divider'` | yes | Marks a divider. |
-| `key` | `Key` | no | Unique within the dropdown, if dividers are reordered. |
+| `key` | `Key` | no | A key unique within the dropdown. Set it if the dividers can be reordered. |
 
 ### `DropdownGroup`
 
-Items under a heading.
+A group of items under a heading.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `type` | `'group'` | yes | Marks a group. |
 | `key` | `Key` | yes | Unique within the dropdown. |
-| `label` | `string` | yes | The heading, also the group's accessible name. |
+| `label` | `string` | yes | The heading. A screen reader also uses it as the group's name. |
 | `children` | `DropdownItem<K>[]` | yes | The group's items. |
 
 ### `DropdownItem`
 
-A command in a dropdown.
+An item of a dropdown: a command the user can choose.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `type` | `'item'` | no | Left out: every entry without a `type` is an item. |
-| `key` | `K` | yes | Unique within the dropdown; `select` and `v-model` carry it. |
-| `label` | `string` | yes | The command's name, as shown and read out. Typing its first letters jumps to it. |
-| `icon` | `IconName` | no | Before the label. |
-| `description` | `string` | no | A second, muted line under the label: what the choice means. |
-| `shortcut` | `string` | no | A keyboard shortcut at the end of the row, as `CKbd` takes it: `mod+r` is ⌘R on a Mac and Ctrl R elsewhere. Shown only: the app binds it. |
-| `disabled` | `boolean` | no | Shown but not chosen; the arrow keys pass over it. |
-| `danger` | `boolean` | no | A destructive command, in red, put last by convention. |
-| `to` | `RouteTo` | no | A page of the app: the item is a `RouterLink` to it. |
-| `checked` | `boolean` | no | A setting the item turns on and off, such as "Show full document": the item is a checkbox, shows a tick while `true`, and the dropdown stays open when it is chosen. The app flips it on `select`. |
+| `type` | `'item'` | no | Can be left out: every entry without a `type` is an item. |
+| `key` | `K` | yes | A key that is unique within the dropdown. `select` and `v-model` pass it. |
+| `label` | `string` | yes | The item's text, shown and read by a screen reader. Typing its first letters moves the focus to the item. |
+| `icon` | `IconName` | no | An icon shown before the label. |
+| `description` | `string` | no | A second line in a lighter colour under the label. Use it to explain what the choice means. |
+| `shortcut` | `string` | no | A keyboard shortcut shown at the end of the row, in the format `CKbd` takes: `mod+r` is shown as ⌘R on a Mac and Ctrl R elsewhere. It is only shown; the app must handle the key itself. |
+| `disabled` | `boolean` | no | The item is shown but cannot be chosen. The arrow keys skip it. |
+| `danger` | `boolean` | no | Marks a destructive command, such as Delete, and shows it in red. By convention it goes last. |
+| `to` | `RouteTo` | no | A page of the app. The item becomes a `RouterLink` to this page. |
+| `checked` | `boolean` | no | Makes the item a toggle for a setting, such as "Show full document". The item works as a checkbox and shows a tick while the value is `true`. Choosing it does not close the menu. The app changes the value itself in the `select` handler. |
 
 ### `DropdownOption`
 
-One entry of a dropdown's `options`.
+One entry of a dropdown's `options`: an item, a group or a divider.
 
 `DropdownItem<K> \| DropdownGroup<K> \| DropdownDivider`
 

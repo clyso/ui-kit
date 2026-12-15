@@ -2,21 +2,21 @@
 
 # CRadio
 
-One option of a `CRadioGroup`: `value` is what the group’s `v-model` gets when it is chosen, the default slot its text.
+A radio button is one option of a `CRadioGroup`, the control that lets the user pick exactly one option out of a small set.
 
 Native attributes (`InputHTMLAttributes`) go to the `<input>`, `class` and `style` to the `<label>` around it.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `value` | `ChoiceValue` | — | yes | What the group's `v-model` becomes when this radio is chosen. |
-| `disabled` | `boolean` | `false` | no | Dimmed and not choosable; the group skips it with the arrow keys. |
-| `readonly` | `boolean` | `false` | no | Shown at full strength and focusable, but it cannot be chosen. |
-| `label` | `string` | `undefined` | no | The text beside the circle. The default slot takes markup in its place. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a radio with no text beside it. |
+| `value` | `ChoiceValue` | — | yes | The value that the group's `v-model` receives when the user chooses this radio. |
+| `disabled` | `boolean` | `false` | no | Turns the radio off: it looks dimmed, cannot be chosen, and the arrow keys skip it. |
+| `readonly` | `boolean` | `false` | no | The radio looks normal and can take focus, but the user cannot choose it. |
+| `label` | `string` | `undefined` | no | The text beside the circle. For text with markup, use the default slot instead. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a radio with no text beside it. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | The text beside the circle. Clicking it chooses the radio too. |
+| `default` | — | The text beside the circle. Clicking the text also chooses the radio. |
 
 Types: [`ChoiceValue`](#choicevalue)
 
@@ -25,6 +25,6 @@ Types: [`ChoiceValue`](#choicevalue)
 
 ### `ChoiceValue`
 
-What a `CCheckbox` or a `CRadio` stands for in its group's `v-model`: an id, a mode, a number of replicas.
+The type of the `value` of a `CCheckbox` or a `CRadio`: what the option puts into its group's `v-model`, such as an id, a mode or a number of replicas.
 
 `string \| number \| boolean`

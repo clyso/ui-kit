@@ -2,22 +2,22 @@
 
 # CAccordionItem
 
-One section of a `CAccordion`: `name` is what the accordion's `v-model` holds while it is open, `title` its heading, the default slot what it holds.
+One section of a `CAccordion`.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `name` | `Key` | — | yes | Unique in the accordion; `v-model` carries it. |
-| `title` | `string` | `undefined` | no | The section's heading. Markup goes in `#title`. |
-| `extra` | `string` | `undefined` | no | At the header's end: a count or a state ("3 fields", "on"). Markup goes in `#extra`. |
-| `disabled` | `boolean` | `false` | no | Shown but not opened or closed. |
+| `name` | `Key` | — | yes | Identifies the section. It must be unique within the accordion. The accordion's `v-model` holds the names of the open sections. |
+| `title` | `string` | `undefined` | no | The heading of the section. For a heading with markup, use the `#title` slot. |
+| `extra` | `string` | `undefined` | no | Short text at the end of the heading row, such as a count or a state ("3 fields", "on"). For markup, use the `#extra` slot. |
+| `disabled` | `boolean` | `false` | no | The section is shown, but the user cannot open or close it. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `default` | — | What the section holds. |
-| `extra` | — | The header's end with markup: a tag, a count. |
-| `title` | — | The heading with markup of its own. |
+| `default` | — | The content of the section, shown while it is open. |
+| `extra` | — | The end of the heading row, when it needs markup such as a tag. Replaces `extra`. |
+| `title` | — | The heading, when it needs markup. Replaces `title`. |
 
 Types: [`Key`](#key)
 

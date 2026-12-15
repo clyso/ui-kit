@@ -34,7 +34,7 @@
 
 ## Features
 
-- **91 components** for storage consoles: tables, forms, charts, logs, a
+- **92 components** for storage consoles: tables, forms, charts, logs, a
   terminal, a command palette and the app shell.
 - **Three themes and three densities**, switched at runtime.
 - **Keyboard and screen-reader support** in every component.

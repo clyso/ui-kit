@@ -2,22 +2,22 @@
 
 # CGreetingBanner
 
-The greeting at the top of a dashboard, in place of its page header: one per dashboard, never stacked.
+A greeting banner is a wide banner with a greeting and wave art that opens a dashboard ("Good morning, Anna").
 
 Native attributes (`HTMLAttributes`) go to its root `<section>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `title` | `string` | — | yes | The greeting itself: "Good morning, Anna". |
-| `eyebrow` | `string` | `undefined` | no | A small line in capitals above it: the date, the workspace. |
-| `description` | `string` | `undefined` | no | One useful status line under it: "All 14 clusters healthy. 2 migrations in flight." Markup goes in the default slot. |
-| `color` | `"blue" \| "green" \| "grey"` | `"green"` | no | The colourway of the wave art: pick one per product and keep it. The art is the design system's, chosen by theme, never recoloured. |
-| `tall` | `boolean` | `false` | no | Taller, for a hero dashboard. |
-| `animated` | `boolean` | `false` | no | The waves drift slowly, each at its own pace, as behind a `CCoverPage`. Still under reduced motion. |
-| `level` | `1 \| 2 \| 3` | `1` | no | The heading's level. `1`: the banner opens a dashboard in place of a `CPageHeader`, and its greeting is the page's one `h1`. `2` or `3` only where it stands under another heading. |
+| `eyebrow` | `string` | `undefined` | no | A small line in capitals above the greeting, such as the date or the workspace. |
+| `description` | `string` | `undefined` | no | One useful status line under the greeting: "All 14 clusters healthy. 2 migrations in flight." For a line with markup, use the default slot instead. |
+| `color` | `"blue" \| "green" \| "grey"` | `"green"` | no | The colour of the wave art. Pick one per product and keep it. The art comes from the design system in a version for each theme, and is never recoloured. |
+| `tall` | `boolean` | `false` | no | Makes the banner taller, for a dashboard where it is the main element. |
+| `animated` | `boolean` | `false` | no | Makes the waves drift slowly, each at its own pace, as on a `CCoverPage`. They stand still when the user has turned motion off. |
+| `level` | `1 \| 2 \| 3` | `1` | no | The level of the greeting's heading. Use `1` (the default) when the banner opens a dashboard instead of a `CPageHeader`: the greeting is then the page's only `h1`. Use `2` or `3` only when the banner stands under another heading. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `actions` | — | At the end of the copy: one or two buttons ("Open fleet"). |
-| `default` | — | The status line with markup of its own, in place of `description`. |
+| `actions` | — | One or two buttons after the text, for the next thing to do ("Open fleet"). |
+| `default` | — | The status line with its own markup, used instead of `description`. |
 

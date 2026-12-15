@@ -2,52 +2,52 @@
 
 # CTreeSelect
 
-A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRUSH map.
+A tree select is a select whose list is a tree: items nested inside other items, such as buckets and their prefixes, or the hosts and OSDs of a CRUSH map.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `data` | `TreeNode[]` | — | yes | The nodes to pick from, as a `CTree` takes them. |
-| `placeholder` | `string` | `undefined` | no | Shown while nothing is picked: what picking means, such as "Any bucket". |
-| `filterable` | `boolean` | `false` | no | Typing in the field narrows the tree to the nodes whose label holds the text, with the folders on the way to them opened. It searches what is loaded. |
-| `multiple` | `boolean` | `false` | no | Several values: `v-model` is an array of keys, the tree gets checkboxes, the picked ones are tokens in the field, and the tree stays open while you pick. The field takes typing, as `filterable` does. |
-| `checkStrategy` | `TreeCheckStrategy` | `"parent"` | no | With `multiple`, which checked nodes go into `v-model`: `parent` keeps a full folder instead of all it holds, `child` only what holds nothing, `all` every one. Not used with `checkStrictly`. |
-| `checkStrictly` | `boolean` | `false` | no | With `multiple`, each box is its node's own: checking a folder leaves what it holds as it is, and a folder is never checked or mixed by its contents. `v-model` lists exactly the checked nodes. |
-| `leafOnly` | `boolean` | `false` | no | Only nodes that hold nothing can be picked: a click or Enter on a folder opens or closes it. For a pick that must be an object, an OSD, not a bucket or a host. |
-| `showPath` | `boolean` | `false` | no | The field shows the picked node's path, its folders first (`default / rack-2 / osd.14`), not its label alone. |
-| `defaultExpandAll` | `boolean` | `false` | no | Every folder in `data` starts open. |
-| `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | Fetches a folder's children when it first opens, as a `CTree`'s `onLoad`: for a node with `isLeaf: false` and no `children`. They are kept while the select lives, so reopening asks no more. |
-| `maxTagCount` | `number` | `undefined` | no | With `multiple`, the most tokens shown; the rest is a count whose tooltip names them, and the field keeps to one line. |
-| `clearable` | `boolean` | `false` | no | A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's place while the pointer is over the field or the focus is in it, and stays on a touch screen. |
-| `loading` | `boolean` | `false` | no | The nodes are on their way: a spinner in the field, a note in the panel. |
-| `virtualScroll` | `boolean` | `false` | no | Draws only the rows in sight of the open tree, for thousands of nodes, as a `CTree`'s `virtualScroll`. Each row is taken to be as tall as the first ones drawn, which follows the density. The keys, the filter and the checks work over every node, drawn or not. |
-| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | `md` follows the density. `sm` (30) for a filter in a toolbar, `lg` (44) for a prominent single field, `touch` (44) where a finger is the input. |
-| `disabled` | `boolean` | `false` | no | Cannot be opened or changed; the value stays readable. |
-| `readonly` | `boolean` | `false` | no | Shown and focusable, but cannot be opened or changed: a value the user may read and copy but not edit. |
-| `invalid` | `boolean` | `false` | no | A red frame and `aria-invalid`, for a select outside a `CField`. Inside one, the field's `error` does this. |
-| `ariaLabel` | `string` | `undefined` | no | Accessible name for a select with no visible label: a filter in a toolbar. Inside a `CField`, its label names the select and the tree. |
-| `clearLabel` | `string` | `"Clear"` | no | Accessible name of the clear button. |
-| `removeLabel` | `string` | `"Remove"` | no | Accessible name of a token's remove button, before the token's label. |
-| `removedLabel` | `string` | `"Removed"` | no | What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". |
-| `loadingText` | `string` | `"Loading"` | no | Shown beside the spinner while the tree or a folder's children load; read out too. |
-| `modelValue` | `Key \| Key[] \| null` | — | no | The picked node's key or `null`; with `multiple`, an array of keys. |
+| `data` | `TreeNode[]` | — | yes | The nodes to pick from, in the same shape as for a `CTree`. |
+| `placeholder` | `string` | `undefined` | no | Grey text shown while nothing is picked. It says what picking means, such as "Any bucket". |
+| `filterable` | `boolean` | `false` | no | Lets the user type in the field to narrow the tree to the nodes whose label contains the text; the folders that lead to them open. It searches only the nodes that are loaded. |
+| `multiple` | `boolean` | `false` | no | Lets the user pick several nodes. `v-model` is then an array of keys, the tree gets checkboxes, each picked node shows as a token (a small chip) in the field, and the tree stays open while the user picks. Typing in the field narrows the tree, as with `filterable`. |
+| `checkStrategy` | `TreeCheckStrategy` | `"parent"` | no | With `multiple`, decides which checked nodes go into `v-model`. `parent` puts a fully checked folder in place of everything inside it, `child` puts only the nodes without children, and `all` puts every checked node. It has no effect with `checkStrictly`. |
+| `checkStrictly` | `boolean` | `false` | no | With `multiple`, makes each checkbox belong to its own node only. Checking a folder leaves the nodes inside it as they are, and a folder is never checked or half-checked because of its contents. `v-model` lists exactly the checked nodes. |
+| `leafOnly` | `boolean` | `false` | no | Allows only nodes without children to be picked; a click or Enter on a folder opens or closes it. Use it when the pick must be an end item, such as an OSD, and not a bucket or a host. |
+| `showPath` | `boolean` | `false` | no | Shows the whole path of the picked node in the field, starting with its folders (`default / rack-2 / osd.14`), instead of its label alone. |
+| `defaultExpandAll` | `boolean` | `false` | no | Opens every folder in `data` from the start. |
+| `onLoad` | `((node: TreeNode) => Promise<void \| TreeNode[]>)` | `undefined` | no | A function that fetches a folder's children the first time it opens, like the `onLoad` of a `CTree`. It is called for a node with `isLeaf: false` and no `children`. The children are kept while the select exists, so opening the folder again does not fetch them again. |
+| `maxTagCount` | `number` | `undefined` | no | With `multiple`, the largest number of tokens to show. The others are replaced by a count, and its tooltip lists them; the field stays one line tall. |
+| `clearable` | `boolean` | `false` | no | Adds a button that empties the select and sets the value to `null` (`[]` with `multiple`). The button replaces the chevron while the pointer is over the field or the focus is in it, and it is always shown on a touch screen. |
+| `loading` | `boolean` | `false` | no | Shows that the nodes are loading: a spinner appears in the field, and the open panel says that it is loading. |
+| `virtualScroll` | `boolean` | `false` | no | Draws only the rows that are in view in the open tree, like the `virtualScroll` of a `CTree`. Use it for thousands of nodes. The select assumes that every row is as tall as the first ones drawn (this height follows the density). The keys, the filter and the checkboxes work over all the nodes, drawn or not. |
+| `size` | `"sm" \| "md" \| "lg" \| "touch"` | `"md"` | no | The height of the field. `md` follows the density. Use `sm` (30 px) for a filter in a toolbar, `lg` (44 px) for a single prominent field, and `touch` (44 px) where the user taps with a finger. |
+| `disabled` | `boolean` | `false` | no | Turns the select off: it cannot be opened or changed. The value stays readable. |
+| `readonly` | `boolean` | `false` | no | The select looks normal and can take focus, but it cannot be opened or changed. Use it for a value that the user may read and copy but not edit. |
+| `invalid` | `boolean` | `false` | no | Marks the value as wrong: the field gets a red frame, and screen readers hear that the value is invalid (`aria-invalid`). Use it for a select outside a `CField`; inside a field, the field's `error` does this. |
+| `ariaLabel` | `string` | `undefined` | no | The name that screen readers announce for a select with no visible label, such as a filter in a toolbar. Inside a `CField`, the field's label names both the select and the tree. |
+| `clearLabel` | `string` | `undefined` | no | The name that screen readers announce for the clear button. When it is left out, the text comes from the current language ("Clear" in English). |
+| `removeLabel` | `string` | `undefined` | no | The word that screen readers announce for a token's remove button, before the token's label. When it is left out, the text comes from the current language ("Remove Lisbon" in English). |
+| `removedLabel` | `string` | `undefined` | no | The word that screen readers announce when a token is removed, before the token's label. When it is left out, the text comes from the current language ("Removed Lisbon" in English). |
+| `loadingText` | `string` | `undefined` | no | The text beside the spinner while the tree or a folder's children load; screen readers read it out too. When it is left out, the text comes from the current language ("Loading" in English). |
+| `modelValue` | `Key \| Key[] \| null` | — | no | The key of the picked node, or `null` while nothing is picked. With `multiple`, an array of keys. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `update:modelValue` | `[value: Key \| Key[] \| null]` | `v-model`: the new value. Clearing sets `null` (`[]` with `multiple`), never `undefined`. |
-| `clear` | `[]` | The clear button emptied the select. |
+| `update:modelValue` | `[value: Key \| Key[] \| null]` | Emitted with the new value for `v-model`. Clearing sets `null` (`[]` with `multiple`), never `undefined`. |
+| `clear` | `[]` | Emitted when the user empties the select with the clear button. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `empty` | `{ search: string; }` | The tree has nothing to show; `search` is the typed text. It stands outside the tree, in a polite status a screen reader reads as the typing changes it. |
-| `loading` | — | Beside the spinner while `loading`. |
-| `more` | `{ count: number; }` | The count of tokens `maxTagCount` hides. |
-| `suffix` | `{ node: TreeNode; }` | The row's end with markup: a count, a status. |
+| `empty` | `{ search: string; }` | What the panel shows when the tree has no nodes to show; `search` is the typed text. Screen readers read it out each time it changes as the user types. |
+| `loading` | — | The text beside the spinner while `loading`. |
+| `more` | `{ count: number; }` | Your own text for the count of the tokens that `maxTagCount` hides; `count` is their number. |
+| `suffix` | `{ node: TreeNode; }` | Your own content at the end of each row, such as a count or a status. `node` is the row's node. |
 
 | Exposed | Type | Description |
 |---|---|---|
-| `focus` | `() => void` | Puts the focus in the select. |
+| `focus` | `() => void` | Moves the focus into the select. |
 
 Types: [`TreeNode`](#treenode), [`TreeCheckStrategy`](#treecheckstrategy), [`Key`](#key), [`IconName`](#iconname)
 
@@ -66,21 +66,21 @@ What tells one item from another: a tab, a menu item, a row, a tree node. A stri
 
 ### `TreeCheckStrategy`
 
-Which checked nodes a multiple `CTreeSelect` puts in its `v-model`, as naive's `checkStrategy` and Ant's `showCheckedStrategy`: - `parent`: a folder whose contents are all checked stands for them, and what it holds is left out. `["photos/"]`, not every prefix inside. - `child`: only what holds nothing: the leaves, and a folder whose contents are not loaded yet. - `all`: every checked node, folders and what they hold.
+Which checked nodes a `CTreeSelect` with `multiple` puts into its `v-model`: - `parent`: a folder whose contents are all checked stands for them, and the nodes inside it are left out: `["photos/"]`, not every prefix inside. - `child`: only the nodes without children, and folders whose contents are not loaded yet. - `all`: every checked node, both the folders and the nodes inside them.
 
 `'parent' \| 'child' \| 'all'`
 
 ### `TreeNode`
 
-One row of a `CTree`: a folder when it has `children`, or when `isLeaf` is `false` and the children come later from `onLoad`; a leaf otherwise. `K` is the keys' type and `D` the app's `data`, so the tree's events, slots and `v-model`s hand them back as they went in.
+One node of a `CTree` or a `CTreeSelect`: a row that is either a folder or a leaf (an item with nothing inside). A node is a folder when it has `children`, or when it has `isLeaf: false` and its children are loaded later by `onLoad`. Any other node is a leaf. `K` is the type of the keys, and `D` is the type of your own `data`; the component's events, slots and `v-model`s give them back with the same types.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `K` | yes | Unique in the whole tree. `v-model`s carry it. |
-| `label` | `string` | yes | The row's text: a bucket, a prefix, a file. |
-| `children` | `TreeNode<K, D>[]` | no | What the folder holds. Leave out, with `isLeaf: false`, to load it on opening. |
-| `isLeaf` | `boolean` | no | `false`: a folder whose children `onLoad` fetches when it opens. Leave out to tell by `children`. |
-| `icon` | `IconName` | no | In place of the folder or file icon. |
-| `suffix` | `string` | no | At the row's end, in mono: a size, a count ("847 GiB", "1.2 M obj"). |
-| `disabled` | `boolean` | no | Shown, opened and closed, but not selected or checked. |
-| `data` | `D` | no | The app's own object behind the row (a bucket, a prefix record): handed back with the node in events and slots, never read by the tree. |
+| `key` | `K` | yes | A key that no other node in the whole tree has. The `v-model`s hold these keys. |
+| `label` | `string` | yes | The text of the row, such as the name of a bucket, a prefix or a file. `CTreeSelect` also searches in it. |
+| `children` | `TreeNode<K, D>[]` | no | The nodes inside this folder. To load them only when the folder is opened, leave this out and set `isLeaf: false`. |
+| `isLeaf` | `boolean` | no | Set it to `false` for a folder whose children are not known yet: the component calls `onLoad` to fetch them the first time the folder opens. If you leave it out, the node is a folder when it has `children`. |
+| `icon` | `IconName` | no | An icon to show instead of the usual folder or file icon. |
+| `suffix` | `string` | no | A short text at the end of the row, in a monospace font, such as a size or a count ("847 GiB", "1.2 M obj"). |
+| `disabled` | `boolean` | no | Shows the node dimmed: it cannot be selected or checked. A disabled folder can still be opened and closed. |
+| `data` | `D` | no | Your own object behind the row, such as a bucket record. The component never reads it; it only gives it back with the node in events and slots. |

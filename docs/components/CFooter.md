@@ -2,26 +2,26 @@
 
 # CFooter
 
-The foot of every page, never fixed: a row of links, a row of meta (copyright, address, build) and the CLYSO wordmark.
+The footer is the bottom part of every page.
 
 Native attributes (`HTMLAttributes`) go to its root `<footer>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `items` | `FooterLink[]` | `[]` | no | The links row: About, Imprint, Privacy, Contact. An `href` opens in a new tab, a `to` is a page of the app, and a link with neither is a button that emits `select`. |
-| `linksLabel` | `string` | `"Footer"` | no | Accessible name of the links row. |
-| `markHref` | `string` | `undefined` | no | Where the CLYSO wordmark leads, such as the company's site. |
-| `markLabel` | `string` | `"CLYSO"` | no | Accessible name of the wordmark when it is a link. |
-| `centered` | `boolean` | `false` | no | Everything in one centred column, the wordmark on top: for a page with no menu, such as a first run or an error page. A phone always gets this layout. |
+| `items` | `FooterLink[]` | `[]` | no | The row of links: About, Imprint, Privacy, Contact. A link with `href` opens in a new tab, a link with `to` goes to a page of the app, and a link with neither is a button that emits `select`. |
+| `linksLabel` | `string` | `undefined` | no | The accessible name of the row of links, read by screen readers. When left out, the locale's text is used ("Footer" in English). |
+| `markHref` | `string` | `undefined` | no | Makes the CLYSO wordmark a link to this address, such as the company's site. |
+| `markLabel` | `string` | `"CLYSO"` | no | The accessible name of the wordmark when it is a link, read by screen readers. |
+| `centered` | `boolean` | `false` | no | Puts everything in one centred column with the wordmark on top. Use it on a page without a menu, such as a first-run page or an error page. On a phone, the footer always uses this layout. |
 
 | Event | Payload | Description |
 |---|---|---|
-| `select` | `[link: FooterLink]` | A link with neither `href` nor `to` was chosen. |
+| `select` | `[link: FooterLink]` | A link without `href` or `to` was clicked. Receives the link. |
 
 | Slot | Props | Description |
 |---|---|---|
-| `mark` | — | In place of the CLYSO wordmark. |
-| `meta` | — | The meta row under the links: the copyright, the address, the build. Each child is one item; the footer draws the rules between them. |
+| `mark` | — | Replaces the CLYSO wordmark. |
+| `meta` | — | The row of details under the links: the copyright, the address, the build. Each child element is one item, and the footer draws dividers between them. |
 
 Types: [`FooterLink`](#footerlink), [`Key`](#key), [`RouteTo`](#routeto)
 
@@ -30,14 +30,14 @@ Types: [`FooterLink`](#footerlink), [`Key`](#key), [`RouteTo`](#routeto)
 
 ### `FooterLink`
 
-One link of the footer's links row.
+One link in the footer's row of links.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | `Key` | no | Unique within the row; the label is used when left out. |
-| `label` | `string` | yes | The link's text, translated by the app. |
-| `href` | `string` | no | An address outside the app (the company's site, the imprint); it opens in a new tab. The address may depend on the language: pass the one for the current locale. |
-| `to` | `RouteTo` | no | A page of the app: a path or a named route. |
+| `key` | `Key` | no | A unique key for the link within the row. When left out, the label is used. |
+| `label` | `string` | yes | The text of the link. The app passes it already translated. |
+| `href` | `string` | no | An address outside the app, such as the company's site or the imprint. It opens in a new tab. If the address depends on the language, pass the one for the current locale. |
+| `to` | `RouteTo` | no | A page of the app, as a path or a named route. |
 
 ### `Key`
 

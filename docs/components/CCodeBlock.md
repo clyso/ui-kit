@@ -2,23 +2,23 @@
 
 # CCodeBlock
 
-Code to read or to copy: a command to run, a config, a key.
+A code block shows a piece of code that the user reads or copies, such as a command to run, a configuration file or an access key.
 
 Native attributes (`HTMLAttributes`) go to its root `<div>`.
 
 | Prop | Type | Default | Required | Description |
 |---|---|---|---|---|
-| `code` | `string` | — | yes | The code, as it is copied. |
-| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"text"` | no | How it is coloured. `text` (the default) leaves it plain: a command's output, a key. `vue` is markup whose bindings read as TypeScript. |
-| `title` | `string` | `undefined` | no | A strip above the code naming it ("Install the agent", a file name), with the copy button at its end. Left out, the button floats over the code's top corner: a long first line scrolls out from under it, and one that wraps (`wrap`) flows round it. |
-| `copyable` | `boolean` | `true` | no | A copy button. Off for code that is shown, not run. |
-| `wrap` | `boolean` | `false` | no | Long lines break instead of scrolling sideways: a key, a token. |
-| `plain` | `boolean` | `false` | no | No accent rail on the left: a block inside a card or an alert that already has one. |
-| `copyText` | `string` | `"Copy"` | no | The copy button's label. |
-| `copiedText` | `string` | `"Copied"` | no | What the copy button says once the code is on the clipboard. |
-| `failedText` | `string` | `"Couldn’t copy"` | no | What the copy button announces for a moment when the browser refused the clipboard. |
+| `code` | `string` | — | yes | The code to show. The copy button copies exactly this text. |
+| `language` | `"text" \| "shell" \| "powershell" \| "json" \| "yaml" \| "toml" \| "ini" \| "properties" \| "xml" \| "typescript" \| "javascript" \| "html" \| "css" \| "vue" \| "python" \| "go" \| "java" \| "kotlin" \| "csharp" \| "c" \| "cpp" \| "rust" \| "ruby" \| "php" \| "swift" \| "sql" \| "graphql" \| "protobuf" \| "dockerfile" \| "makefile" \| "nginx" \| "markdown" \| "diff"` | `"text"` | no | The language used to colour the code (syntax highlighting). `text`, the default, shows it plain, which suits a command's output or a key. `vue` colours a Vue template and its bindings (`:prop`, `@event`) as TypeScript. |
+| `title` | `string` | `undefined` | no | A heading shown in a strip above the code, such as "Install the agent" or a file name. The copy button sits at the end of this strip. Without a title, the button floats over the top-right corner of the code. A long first line can then be scrolled out from under the button, and with `wrap` the text flows around it. |
+| `copyable` | `boolean` | `true` | no | Shows the copy button. Turn it off for code that the user only reads and does not run or paste. |
+| `wrap` | `boolean` | `false` | no | Breaks long lines onto the next line instead of scrolling them sideways. Useful for a long key or token. |
+| `plain` | `boolean` | `false` | no | Hides the coloured bar (accent rail) on the left edge. Use it for a block inside a card or an alert that already has its own. |
+| `copyText` | `string` | `undefined` | no | The copy button's label. When left out, the text comes from the locale ("Copy" in English). |
+| `copiedText` | `string` | `undefined` | no | What the copy button says after the code is copied to the clipboard. When left out, the text comes from the locale ("Copied" in English). |
+| `failedText` | `string` | `undefined` | no | What the copy button says for a moment when the browser does not allow copying to the clipboard. When left out, the text comes from the locale ("Couldn’t copy" in English). |
 
 | Event | Payload | Description |
 |---|---|---|
-| `copy` | `[code: string]` | The code was put on the clipboard. |
+| `copy` | `[code: string]` | Fires after the code is copied to the clipboard. Receives the code. |
 
