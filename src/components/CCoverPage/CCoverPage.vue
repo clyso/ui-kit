@@ -15,16 +15,18 @@
   // `CLayout`'s).
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * Below this window width the page takes its phone layout, as
-     * `CLayout`'s `breakpoint`, which it sets app-wide while it is shown:
-     * give it the value the app's own `CLayout` has.
+     * The window width in pixels below which the page switches to its phone
+     * layout. It works like the `breakpoint` of `CLayout` and sets that
+     * value for the whole app while the page is shown, so give it the same
+     * value as your app's own `CLayout`.
      */
     breakpoint?: number;
 
     /**
-     * Where the waves stand in the phone layout: a band across the top, the
-     * content below it (`top`), or a band across the foot, behind the
-     * footer (`bottom`), for content that fills the top, such as a form.
+     * Where the waves go in the phone layout. `top`: a band across the top
+     * of the page, with the content below it. `bottom`: a band across the
+     * bottom, behind the footer, for content that fills the top, such as a
+     * form.
      */
     mobileWaves?: 'top' | 'bottom';
   }
@@ -36,21 +38,26 @@
 
   defineSlots<{
     /**
-     * What the page is for: one block that fills the room between the
-     * header and the footer and places what it holds, centred (a card) or
-     * on the left, where the waves keep clear of the words.
+     * The page's content. It fills the space between the header and the
+     * footer; place your content in it, either in the middle (on a card) or
+     * on the left, where the waves leave room for text.
      */
     default?: () => unknown;
-    /** The start of the header. The CLYSO wordmark (`CLogo`) by default. */
+    /**
+     * The left end of the header. By default, the CLYSO wordmark
+     * (`CLogo`).
+     */
     brand?: () => unknown;
     /**
-     * The end of the header: links, a `CThemePicker`. `mobile` says the
-     * page is in its phone layout. Empty by default.
+     * The right end of the header, for links or a `CThemePicker`. The
+     * `mobile` value is `true` when the page is in its phone layout. Empty
+     * by default.
      */
     end?: (props: { mobile: boolean }) => unknown;
     /**
-     * The foot of the page in place of the plain `CFooter`: a `CFooter`
-     * with the app's links and meta, or a line of the page's own.
+     * Replaces the plain `CFooter` at the bottom of the page, for example
+     * with a `CFooter` that has the app's links and details, or with a line
+     * of your own.
      */
     footer?: () => unknown;
   }>();

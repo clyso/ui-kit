@@ -1,7 +1,7 @@
-**Stacks and rows together.** A panel is a `CStack` of its blocks; a row of
-buttons among them is a `CSpace`, so the buttons keep their width while the
-blocks fill the column. Each stack keeps its own `gap`: a title and its line
-`1` apart, the blocks `stack` apart.
+**Stacks and rows together.** Build a panel as a `CStack` of its blocks. Put
+a row of buttons among them in a `CSpace`, so the buttons keep their width
+while the other blocks fill the column. Each stack has its own `gap`: here a
+title and the line under it are `1` apart, and the blocks are `stack` apart.
 
 ```vue
 <template>
@@ -26,14 +26,15 @@ blocks fill the column. Each stack keeps its own `gap`: a title and its line
 </template>
 ```
 
-**A list.** `tag="ul"` (or `ol`) makes the stack a list without bullets,
-which a screen reader still announces as a list; its children are `li`: a
-`CSpace` or a `CStack` with `tag="li"`, or your own `<li>`.
+**A list.** `tag="ul"` (or `ol`) turns the stack into a list without
+bullets, which screen readers still announce as a list. Its children must be
+`li` elements: a `CSpace` or a `CStack` with `tag="li"`, or your own `<li>`.
 
 **Side by side on a wide screen only.** Bind `direction` to the viewport:
 `:direction="isMobile ? 'vertical' : 'horizontal'"`, with `isMobile` from
-`useViewport()`, the same step the app shell takes its phone layout at.
+`useViewport()`. This is the same breakpoint at which the app shell switches
+to its phone layout.
 
-**Not a grid.** A stack lines blocks up in one direction. Cards and charts in
-columns that fill the row are a CSS grid, as Building a page (`docs/pages.md`)
-shows.
+**Not a grid.** A stack lines up blocks in one direction only. For cards and
+charts in columns that fill the row, use a CSS grid, as shown in Building a
+page (`docs/pages.md`).

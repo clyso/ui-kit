@@ -117,6 +117,35 @@ describe('CDropdown', () => {
     ).toContain('Export');
   });
 
+  it('puts #icon in place of every item’s icon, groups included', async () => {
+    mountDropdown(
+      {},
+      {
+        icon: ({ option }: { option: { key: string } }) =>
+          h('b', { class: 'mine' }, option.key),
+      },
+    );
+    await clickTrigger();
+
+    const icons = rows().map(
+      (row) => row.querySelector('.c-dropdown-row__icon')?.textContent,
+    );
+
+    expect(icons).toEqual([
+      'edit',
+      'duplicate',
+      'archive',
+      'csv',
+      'json',
+      'delete',
+    ]);
+    expect(document.querySelectorAll('.c-dropdown-row__icon svg')).toHaveLength(
+      0,
+    );
+    // The label and its description stay the dropdown's own.
+    expect(rows()[3]!.textContent).toContain('One row per object');
+  });
+
   it('gives items, groups and dividers their roles', async () => {
     mountDropdown();
     await clickTrigger();

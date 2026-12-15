@@ -27,7 +27,9 @@ export const ICONS = {
   subnet:
     '<rect x="2.5" y="2.5" width="19" height="19" rx="2" stroke-dasharray="3 2.5"></rect><circle cx="8" cy="10" r="1.5"></circle><circle cx="16" cy="10" r="1.5"></circle><circle cx="12" cy="16" r="1.5"></circle><path d="M9.5 11l2 4M14.5 11l-2 4M9.5 10h5"></path>',
   dns:
-    '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9s-1.3 6.6-3.8 9M12 3c-2.5 2.4-3.8 5.5-3.8 9s1.3 6.6 3.8 9"></path>',
+    '<circle cx="12" cy="12" r="9"></circle><path d="M5.5 6.5h13M5.5 17.5h13"></path><path d="M6.5 9.5v5h1a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2zM10.5 14.5v-5l3 5v-5M17.5 10.1c-.3-.4-.8-.6-1.4-.6-.9 0-1.6.5-1.6 1.2 0 1.6 3 .8 3 2.3 0 .7-.7 1.2-1.6 1.2-.6 0-1.2-.2-1.6-.6"></path>',
+  globe:
+    '<circle cx="12" cy="12" r="9"></circle><path d="M12 3c-2.3 2.5-3.4 5.5-3.4 9s1.1 6.5 3.4 9M12 3c2.3 2.5 3.4 5.5 3.4 9s-1.1 6.5-3.4 9M4 8.5h16M4 15.5h16"></path>',
   'load-balancer':
     '<path d="M2 12h4"></path><circle cx="9" cy="12" r="3"></circle><path d="M12 12h3"></path><circle cx="19" cy="6" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle><circle cx="19" cy="18" r="1.5"></circle><path d="M15 12l3-5M15 12l3 5M15 12h3"></path>',
   'disk-hdd':
@@ -84,6 +86,10 @@ export const ICONS = {
     '<rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M5 4h4v16H5a2 2 0 01-2-2V6a2 2 0 012-2z" fill="currentColor"></path>',
   menu:
     '<path d="M4 6h16M4 12h16M4 18h16"></path>',
+  'panel-left-open':
+    '<path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9.5 4v16M13 9l3 3-3 3"></path>',
+  'panel-left-close':
+    '<path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9.5 4v16M16 9l-3 3 3 3"></path>',
   'more-vertical':
     '<circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle>',
   logout:
@@ -142,6 +148,10 @@ export const ICONS = {
     '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"></path>',
   'skip-forward':
     '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"></path>',
+  rewind:
+    '<path d="M11 18l-7-6 7-6zM20 18l-7-6 7-6z"></path>',
+  'fast-forward':
+    '<path d="M13 18l7-6-7-6zM4 18l7-6-7-6z"></path>',
   'skip-start':
     '<path d="M19 20L9 12l10-8zM5 19V5"></path>',
   'skip-end':
@@ -208,6 +218,8 @@ export const ICONS = {
     '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12h8"></path>',
   columns:
     '<path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 4v16M15 4v16"></path>',
+  'grip-vertical':
+    '<circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle>',
   'density-compact':
     '<rect x="3" y="3.5" width="10.5" height="4.2" rx="1.2" fill="currentColor" stroke="none"></rect><rect x="16" y="3.5" width="5" height="4.2" rx="1.2" fill="currentColor" stroke="none"></rect><rect x="3" y="9.9" width="10.5" height="4.2" rx="1.2" fill="currentColor" stroke="none"></rect><rect x="16" y="9.9" width="5" height="4.2" rx="1.2" fill="currentColor" stroke="none"></rect><rect x="3" y="16.3" width="10.5" height="4.2" rx="1.2" fill="currentColor" stroke="none"></rect><rect x="16" y="16.3" width="5" height="4.2" rx="1.2" fill="currentColor" stroke="none"></rect>',
   'density-cozy':

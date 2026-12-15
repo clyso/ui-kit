@@ -1,6 +1,6 @@
-**A toolbar.** The search and the filters in a `CSpace` of their own, the
-list's action after them, split by `justify="space-between"`. On a phone the
-action wraps under the filters.
+**A toolbar.** Put the search and the filters in their own `CSpace`, and the
+button for the list after them. `justify="space-between"` pushes the two
+parts apart. On a phone, the button wraps under the filters.
 
 ```vue
 <template>
@@ -31,6 +31,7 @@ action wraps under the filters.
 </template>
 ```
 
-**Not inside the kit's own rows.** `CPageHeader`'s and `CAlert`'s
-`#actions`, `CCard`'s, `CModal`'s and `CDrawer`'s `#footer`, `CForm`'s
-`#actions` lay their buttons out already: put the buttons straight in.
+**Not inside the kit's own rows.** These slots already lay out their
+buttons: `#actions` of `CPageHeader`, `CAlert` and `CForm`, and `#footer` of
+`CCard`, `CModal` and `CDrawer`. Put the buttons there directly, without a
+`CSpace`.

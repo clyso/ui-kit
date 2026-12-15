@@ -19,6 +19,7 @@ export {
 export {
   LAYOUT_INJECTION_KEY,
   useLayout,
+  type HidingSidebar,
   type LayoutContext,
 } from './useLayout';
 export { configureToasts, useToast } from './useToast';

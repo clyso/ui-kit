@@ -2,8 +2,9 @@
   import { computed, ref, useId, watch } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
+  import { useLocale, useLocaleCode } from '../../i18n/useLocale';
   import type { ChartFormat, ChartLabels } from '../../types/chart';
-  import { CHART_LABELS } from '../charts/labels';
+  import { useChartLabels } from '../charts/labels';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import ChartHead from '../charts/ChartHead.vue';
   import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
@@ -16,51 +17,81 @@
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
-     * The readings, one row per day (or week), one value per hour (or
-     * day). `null` or 0 is a quiet cell.
+     * The values, one array per row: for example one row per day (or week)
+     * and one value per hour (or day). `null` or 0 is an empty cell.
      */
     data: (number | null)[][];
 
-    /** One per row. Left out: Monday to Sunday, short, in `locale`. */
+    /**
+     * One name per row. When left out, Monday to Sunday, shortened, in
+     * `locale`.
+     */
     rowLabels?: string[];
 
-    /** One per column. Left out: the hours, 00 to 23. */
+    /** One name per column. When left out, the hours from 00 to 23. */
     columnLabels?: string[];
 
-    /** The header: what, over what span ("Replication volume · last 7 days · GiB"). */
+    /**
+     * The heading above the chart: what is shown and over what period, for
+     * example "Replication volume · last 7 days · GiB".
+     */
     title?: string;
 
-    /** How a value reads in the tooltip; left out, numbers in `locale`. */
+    /**
+     * Turns a cell's value into the text shown in its tooltip. When left
+     * out, numbers are written for `locale`.
+     */
     format?: ChartFormat;
 
-    /** The language of the numbers and the day names; left out, the browser's. */
+    /**
+     * The language used to write numbers and day names, as a language tag
+     * such as `de`. When left out, the app's language (the `code` of its
+     * locale) is used; when the app has set no locale, the browser's
+     * language.
+     */
     locale?: string;
 
     /**
-     * One sentence for screen readers. Left out, one names the busiest cell
-     * and how to read the rest.
+     * One sentence that tells screen-reader users what the map shows. When
+     * left out, the chart writes one that names the busiest cell and says
+     * how to read the rest.
      */
     summary?: string;
 
-    /** The words the chart says, for translation. */
+    /**
+     * Replaces some of the chart's built-in words, such as what a screen
+     * reader hears, with your own. The words you leave out come from the
+     * current locale.
+     */
     labels?: Partial<ChartLabels>;
 
     /**
-     * Waiting for data. With no rows yet: a skeleton grid the size of the
-     * one to come, the header and the key in place. With rows on screen (a
-     * refresh): they stay in place, dimmed and out of reach under a spinner
-     * (as `CLoading`: after 200 ms, held at least 300 ms), so the chart
-     * keeps its height.
+     * Shows that data is loading. When there are no rows yet, a grey
+     * placeholder grid of the expected size stands in their place, with the
+     * title and the colour key in place. When rows are already on screen, as
+     * during a refresh, they stay in place under a spinner, dimmed and out
+     * of reach of the mouse and the keyboard, so the chart keeps its
+     * height. As in `CLoading`, the spinner appears after 200 ms and stays
+     * for at least 300 ms.
      */
     loading?: boolean;
 
-    /** Shown in the grid's place when there are no rows. */
+    /**
+     * The text shown in place of the grid when there are no rows. When left
+     * out, the locale's text ("No activity recorded" in English).
+     */
     emptyText?: string;
 
-    /** The key's quiet end. */
+    /**
+     * The label at the quiet end of the colour key. When left out, the
+     * locale's text ("Less" in English).
+     */
     lessText?: string;
 
-    /** The key's busy end. */
+    /**
+     * The label at the busy end of the colour key. When left out, the
+     * locale's text ("More" in English).
+     */
     moreText?: string;
   }
 
@@ -74,15 +105,23 @@
     summary: undefined,
     labels: () => ({}),
     loading: false,
-    emptyText: 'No activity recorded',
-    lessText: 'Less',
-    moreText: 'More',
+    emptyText: undefined,
+    lessText: undefined,
+    moreText: undefined,
   });
 
-  // A tag the browser does not take reads in its own language.
-  const lang = computed(() => usableLocale(props.locale));
+  // Its own `locale`, else the app's; a tag the browser does not take
+  // reads in the browser's language.
+  const localeCode = useLocaleCode();
+  const lang = computed(() => usableLocale(props.locale ?? localeCode.value));
 
-  const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
+  const text = useChartLabels(() => props.labels);
+  const locale = useLocale();
+  const emptyTitle = computed(
+    () => props.emptyText ?? locale.value.heatmap.empty,
+  );
+  const lessWord = computed(() => props.lessText ?? locale.value.heatmap.less);
+  const moreWord = computed(() => props.moreText ?? locale.value.heatmap.more);
   const format = computed(() => props.format ?? localeFormat(lang.value));
 
   // Monday to Sunday in the chart's language: 5 Jan 2026 is a Monday.
@@ -97,7 +136,10 @@
   );
 
   defineSlots<{
-    /** In place of the grid when there are no rows: a result with an action. */
+    /**
+     * Replaces the empty message when there are no rows, for example with
+     * a `CResult` and a button that starts the activity.
+     */
     empty?: () => unknown;
   }>();
 
@@ -465,7 +507,7 @@
         <CResult
           size="sm"
           icon="activity"
-          :title="emptyText"
+          :title="emptyTitle"
         />
       </slot>
 
@@ -549,14 +591,14 @@
       class="c-heatmap__key"
       aria-hidden="true"
     >
-      <span>{{ lessText }}</span>
+      <span>{{ lessWord }}</span>
       <span
         v-for="step in 4"
         :key="step"
         class="c-heatmap__cell c-heatmap__swatch"
         :class="`c-heatmap__cell--l${step - 1}`"
       ></span>
-      <span>{{ moreText }}</span>
+      <span>{{ moreWord }}</span>
     </div>
   </div>
 </template>

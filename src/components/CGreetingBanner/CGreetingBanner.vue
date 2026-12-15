@@ -21,33 +21,36 @@
     /** The greeting itself: "Good morning, Anna". */
     title: string;
 
-    /** A small line in capitals above it: the date, the workspace. */
+    /** A small line in capitals above the greeting, such as the date or the workspace. */
     eyebrow?: string;
 
     /**
-     * One useful status line under it: "All 14 clusters healthy. 2
-     * migrations in flight." Markup goes in the default slot.
+     * One useful status line under the greeting: "All 14 clusters healthy.
+     * 2 migrations in flight." For a line with markup, use the default slot
+     * instead.
      */
     description?: string;
 
     /**
-     * The colourway of the wave art: pick one per product and keep it.
-     * The art is the design system's, chosen by theme, never recoloured.
+     * The colour of the wave art. Pick one per product and keep it. The art
+     * comes from the design system in a version for each theme, and is
+     * never recoloured.
      */
     color?: GreetingColor;
 
-    /** Taller, for a hero dashboard. */
+    /** Makes the banner taller, for a dashboard where it is the main element. */
     tall?: boolean;
     /**
-     * The waves drift slowly, each at its own pace, as behind a
-     * `CCoverPage`. Still under reduced motion.
+     * Makes the waves drift slowly, each at its own pace, as on a
+     * `CCoverPage`. They stand still when the user has turned motion off.
      */
     animated?: boolean;
 
     /**
-     * The heading's level. `1`: the banner opens a dashboard in place of a
-     * `CPageHeader`, and its greeting is the page's one `h1`. `2` or `3`
-     * only where it stands under another heading.
+     * The level of the greeting's heading. Use `1` (the default) when the
+     * banner opens a dashboard instead of a `CPageHeader`: the greeting is
+     * then the page's only `h1`. Use `2` or `3` only when the banner stands
+     * under another heading.
      */
     level?: 1 | 2 | 3;
   }
@@ -62,9 +65,9 @@
   });
 
   defineSlots<{
-    /** The status line with markup of its own, in place of `description`. */
+    /** The status line with its own markup, used instead of `description`. */
     default?: () => unknown;
-    /** At the end of the copy: one or two buttons ("Open fleet"). */
+    /** One or two buttons after the text, for the next thing to do ("Open fleet"). */
     actions?: () => unknown;
   }>();
 

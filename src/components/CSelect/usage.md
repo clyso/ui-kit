@@ -1,10 +1,11 @@
-**Options a server finds.** With `remote` the field takes typing and emits
-`search` with the text; ask the server, pass its answer as `options` and set
-`loading` while it runs. Wait for a pause in the typing and keep only the
-answer to the last search. The select does not narrow the options itself,
-and a picked value keeps its label when the next answer no longer holds it.
-Picking or closing the list empties the field and emits an empty search:
-answer it with the options to start from. With `multiple` too.
+**Options from a server.** With `remote`, the user types in the field and the
+select emits `search` with the text. Ask the server, pass its answer as
+`options`, and set `loading` while the request runs. Wait for a pause in the
+typing before you ask, and use only the answer to the last search. The select
+does not filter the options itself, and a picked value keeps its label even
+when the next answer no longer contains it. Picking a value or closing the
+list empties the field and emits an empty search: answer it with the options
+to start from. This works with `multiple` too.
 
 ```vue
 <script setup lang="ts">
@@ -53,5 +54,6 @@ answer it with the options to start from. With `multiple` too.
 </template>
 ```
 
-**A value the list may not hold.** `allowCreate` heads the list with the
-typed text, so a name the options do not know yet can be picked too.
+**A value that is not in the list.** With `allowCreate`, the typed text
+appears at the top of the list, so the user can also pick a name that the
+options do not know yet.

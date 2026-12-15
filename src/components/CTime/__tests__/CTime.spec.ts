@@ -1,7 +1,11 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick, type VNode } from 'vue';
 import CTime from '../CTime.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import type { LocaleOverrides } from '../../../i18n/types';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 
 const NOW = Date.UTC(2026, 10, 19, 14, 26, 0);
 
@@ -147,5 +151,29 @@ describe('CTime', () => {
     await vi.advanceTimersByTimeAsync(60_000);
 
     expect(wrapper.text()).toBe('2026-11-19 23:59:00 UTC');
+  });
+});
+
+// Inside a provider whose locale changes the given words.
+function inLocale(overrides: LocaleOverrides, render: () => VNode | VNode[]) {
+  return mount(
+    () =>
+      h(
+        CConfigProvider,
+        { locale: extendLocale(en, overrides), target: 'self' },
+        render,
+      ),
+    { attachTo: document.body },
+  );
+}
+
+describe('CTime in a locale', () => {
+  it('writes the date in the locale’s language', () => {
+    const wrapper = inLocale({ code: 'en-GB' }, () =>
+      h(CTime, { value: NOW, format: 'date' }),
+    );
+
+    expect(wrapper.get('time').text()).toBe('19 Nov 2026');
+    expect(wrapper.get('time').attributes('lang')).toBe('en-GB');
   });
 });

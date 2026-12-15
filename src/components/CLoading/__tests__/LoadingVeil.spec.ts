@@ -1,6 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { h } from 'vue';
 import LoadingVeil from '../LoadingVeil.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const INDICATOR = 14;
 
@@ -60,5 +64,21 @@ describe('LoadingVeil', () => {
   it('keeps its inset from the edge of a tall block low in the window', async () => {
     // jsdom's window is 768 px tall: only the block's top 68 px are in view.
     expect(await placed(700, 1100)).toBe('40px');
+  });
+});
+
+describe('LoadingVeil locale', () => {
+  it('reads out the provided locale’s word', async () => {
+    const words = extendLocale(en, { common: { loading: 'Fetching' } });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words }, () =>
+        h(LoadingVeil, { shown: true }),
+      ),
+    );
+
+    await flushPromises();
+
+    expect(wrapper.get('[role="status"]').text()).toBe('Fetching');
+    wrapper.unmount();
   });
 });

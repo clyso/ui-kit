@@ -12,41 +12,51 @@
   import CPopconfirm from '../CPopconfirm/CPopconfirm.vue';
   import CProgress from '../CProgress/CProgress.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Native attributes (`LiHTMLAttributes`) go to its `<li>`.
   interface Props extends /* @vue-ignore */ LiHTMLAttributes {
-    /** The file's name. Too long for the row, it ends in an ellipsis. */
+    /**
+     * The file name. When it is too long for the row, it is cut with an
+     * ellipsis.
+     */
     name: string;
 
-    /** The file's size in bytes, shown as `8.1 KiB`. */
+    /** The file size in bytes, shown as `8.1 KiB`. */
     size?: number;
 
     /**
-     * Where the file stands. The buttons follow from it: `default` and
-     * `pending` a remove, `uploading` a cancel, `success` a delete,
-     * `error` a retry and a delete, `deleting` the delete dimmed, with a
-     * spinner by "Removing".
+     * The state of the file, which decides the buttons. `default` and
+     * `pending` show Remove, `uploading` shows Cancel, `success` shows
+     * Delete, and `error` shows Retry and Delete. `deleting` shows the Delete
+     * button dimmed, with a spinner next to "Deleting".
      */
     status?: UploadStatus;
 
-    /** How far an `uploading` file is, 0 to 100. */
+    /** The progress of an `uploading` file, from 0 to 100. */
     percentage?: number;
 
     /**
-     * In place of the status's text: why it failed ("Not a PEM
-     * certificate"), what it waits for.
+     * Text shown in place of the status text, such as why the upload failed
+     * ("Not a PEM certificate") or what the file is waiting for.
      */
     message?: string;
 
-    /** A link on the name, to open or download the stored file. */
+    /**
+     * Turns the file name into a link that opens or downloads the stored file.
+     */
     href?: string;
 
-    /** The texts, for another language. */
+    /**
+     * Your own texts for the status words and the button names. Each entry
+     * you give replaces the text from the current language.
+     */
     labels?: Partial<UploadItemLabels>;
 
     /**
-     * Ask before a stored (`success`) file is deleted, in a popconfirm at
-     * the button. A file not yet stored goes at once: nothing is lost.
+     * Asks for confirmation, in a small popup at the button, before a stored
+     * (`success`) file is deleted. A file that is not stored yet is removed
+     * at once, because nothing is lost.
      */
     confirmDelete?: boolean;
   }
@@ -63,37 +73,26 @@
 
   const emit = defineEmits<{
     /**
-     * The remove or delete button: take a file not uploaded off the list,
-     * or delete a stored one (set `deleting` until the server agrees).
+     * Emitted when the user presses Remove or Delete. Take a file that is not
+     * uploaded off the list, or delete a stored one (set `deleting` until
+     * the server confirms).
      */
     remove: [];
-    /** Stop the upload in flight. */
+    /** Emitted when the user presses Cancel: stop the running upload. */
     cancel: [];
-    /** Upload a failed file again. */
+    /** Emitted when the user presses Retry: upload the failed file again. */
     retry: [];
   }>();
 
-  const DEFAULT_LABELS: UploadItemLabels = {
-    pending: 'Pending',
-    success: 'Uploaded',
-    error: 'Upload failed',
-    deleting: 'Removing',
-    remove: (name) => `Remove ${name}`,
-    delete: (name) => `Delete ${name}`,
-    cancel: (name) => `Cancel upload of ${name}`,
-    retry: (name) => `Retry ${name}`,
-    removing: (name) => `Removing ${name}`,
-    confirmDelete: (name) => `Delete ${name}?`,
-    confirmDeleteOk: 'Delete',
-    confirmDeleteCancel: 'Cancel',
-  };
+  const locale = useLocale();
 
   const asks = computed(
     () => props.confirmDelete && props.status === 'success',
   );
 
   const text = computed<UploadItemLabels>(() => ({
-    ...DEFAULT_LABELS,
+    ...locale.value.uploadItem,
+    confirmDeleteCancel: locale.value.common.cancel,
     ...props.labels,
   }));
 
@@ -291,7 +290,7 @@
             @click="onMain"
           >
             <!-- Busy, it keeps its glyph, dimmed: the one spinner is the
-                 status's, by "Removing". -->
+                 status's, by "Deleting". -->
             <CIcon
               :name="status === 'uploading' ? 'x' : 'trash'"
               size="inherit"

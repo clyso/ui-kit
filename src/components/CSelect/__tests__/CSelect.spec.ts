@@ -170,6 +170,27 @@ describe('CSelect', () => {
     expect(wrapper!.emitted('update:modelValue')).toEqual([['us-east-1']]);
   });
 
+  it('puts #icon in place of every option’s icon, the label and description kept', async () => {
+    wrapper = mount(CSelect, {
+      props: { options: REGIONS, ariaLabel: 'Region' },
+      slots: {
+        icon: ({ option }: { option: { value: SelectValue } }) =>
+          h('b', { class: 'mine' }, String(option.value).slice(0, 2)),
+      },
+      attachTo: document.body,
+    });
+
+    await key('ArrowDown');
+    const rows = [...list()!.querySelectorAll<HTMLElement>('[role="option"]')];
+
+    expect(
+      rows.map(
+        (row) => row.querySelector('.c-select__icon .mine')?.textContent,
+      ),
+    ).toEqual(['eu', 'eu', 'sa', 'us']);
+    expect(rows[0]!.textContent).toContain('Frankfurt');
+  });
+
   it('marks the picked option and names the groups', async () => {
     mountSelect({ modelValue: 'eu-west-2' });
 

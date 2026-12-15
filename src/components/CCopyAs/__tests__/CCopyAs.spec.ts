@@ -1,7 +1,10 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import CCopyAs from '../CCopyAs.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 enableAutoUnmount(afterEach);
 
@@ -109,5 +112,18 @@ describe('CCopyAs', () => {
       wrapper.getComponent({ name: 'CDropdown' }).props('modelValue'),
     ).toBeUndefined();
     expect(wrapper.find('[role="menuitemradio"]').exists()).toBe(false);
+  });
+});
+
+describe('CCopyAs locale', () => {
+  it('writes its button in the provided locale’s word', () => {
+    const words = extendLocale(en, { copyAs: { label: 'Copy for' } });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words }, () =>
+        h(CCopyAs, { formats: FORMATS }),
+      ),
+    );
+
+    expect(wrapper.get('button').text()).toBe('Copy for');
   });
 });

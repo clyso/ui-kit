@@ -292,7 +292,7 @@ describe('CForm', () => {
             {
               model,
               rules: { bucket: { required: true, min: 3 } },
-              labels: { required: () => 'Pflichtfeld.' },
+              labels: { required: () => 'Fill this in.' },
             },
             () =>
               h(CField, { name: 'bucket', label: 'Name' }, () =>
@@ -304,7 +304,7 @@ describe('CForm', () => {
 
     await wrapper.find('form').trigger('submit');
     await flushPromises();
-    expect(wrapper.text()).toContain('Pflichtfeld.');
+    expect(wrapper.text()).toContain('Fill this in.');
 
     model.bucket = 'ab';
     await flushPromises();

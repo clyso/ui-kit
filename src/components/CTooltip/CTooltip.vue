@@ -3,6 +3,7 @@
     cloneVNode,
     computed,
     getCurrentInstance,
+    nextTick,
     onBeforeUnmount,
     onMounted,
     onUpdated,
@@ -25,40 +26,48 @@
   // go on to it.
   defineOptions({ inheritAttrs: false });
 
-  // Native attributes (`HTMLAttributes`) go to its trigger, the default slot's
-  // element.
+  // Native attributes (`HTMLAttributes`) go to the trigger, the element in the
+  // default slot.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** The text: one short line, plain. Never the only place for something the user needs. */
+    /**
+     * The text of the tooltip: one short line of plain text. Never put
+     * something the user needs only here.
+     */
     content?: string;
 
     /**
-     * Above the middle by default. A side, and along it the start, the
-     * middle or the end (`top-start`, `right-end`…); it flips to the other
-     * side when there is no room.
+     * Where the tooltip appears: a side of the trigger and, along it, the
+     * start, the middle or the end (`top-start`, `right-end`…). The default is
+     * above the middle. It flips to the other side when there is no room.
      */
     placement?: PopoverPlacement;
 
     /**
-     * Milliseconds the pointer rests on the trigger before the tooltip
-     * shows. Keyboard focus shows it at once.
+     * How many milliseconds the pointer must rest on the trigger before the
+     * tooltip shows. Keyboard focus shows it at once.
      */
     showDelay?: number;
 
-    /** No tooltip: a button's reason to be disabled, while it is enabled. */
+    /**
+     * Stops the tooltip from showing. Use it, for example, for a tooltip that
+     * explains why a button is disabled, while the button is enabled.
+     */
     disabled?: boolean;
 
     /**
-     * Shown or hidden, for an app that holds that state itself: bind it with
-     * `v-model:show`, and the pointer and the focus still open and close it
-     * through it. A result said for a moment after a click ("Copied") sets
-     * it. Left out, the tooltip keeps its own state.
+     * Whether the tooltip is shown, for an app that keeps this state itself.
+     * Bind it with `v-model:show`; the pointer and the focus still open and
+     * close the tooltip through it. Set it, for example, to show a result for a
+     * moment after a click ("Copied"). When left out, the tooltip keeps its own
+     * state.
      */
     show?: boolean;
 
     /**
-     * Off, a trigger that takes no focus gets no tab stop: where the
-     * keyboard has another way to the same thing, such as a select's hidden
-     * values, which are ticked in its list.
+     * Gives a trigger that takes no focus (such as text) a tab stop, so
+     * keyboard users can reach the tooltip. Turn it off when the keyboard has
+     * another way to the same information, such as a select's hidden values,
+     * which are ticked in its list.
      */
     keyboard?: boolean;
   }
@@ -73,18 +82,25 @@
   });
 
   const emit = defineEmits<{
-    /** `v-model:show`: the pointer or the focus opened or closed it. */
+    /**
+     * Emitted for `v-model:show` when the pointer or the focus opens or closes
+     * the tooltip.
+     */
     'update:show': [shown: boolean];
   }>();
 
   defineSlots<{
     /**
-     * The trigger: one element. One that takes no focus (text) gets a tab
-     * stop, so the keyboard reaches the tooltip too. A disabled button takes
-     * no pointer either: wrap it in a `<span>`, which then gets the tab stop.
+     * The trigger: one element. An element that takes no focus (text) gets a
+     * tab stop, so keyboard users can reach the tooltip too. A disabled button
+     * does not react to the pointer either: wrap it in a `<span>`, which then
+     * gets the tab stop.
      */
     default?: () => unknown;
-    /** The content with markup of its own: a value in bold, a short list. */
+    /**
+     * The content with markup, such as a value in bold or a short list. Use it
+     * instead of `content`.
+     */
     content?: () => unknown;
   }>();
 
@@ -132,16 +148,26 @@
 
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const { placement: placed, arrowOffset } = useFloatingPosition(
-    anchor,
-    floating,
-    open,
-    {
-      placement: () => props.placement,
-      gap: 10,
-      arrow,
-      realign: () => true,
-      hideDetached: true,
+  const {
+    placement: placed,
+    arrowOffset,
+    update: place,
+  } = useFloatingPosition(anchor, floating, open, {
+    placement: () => props.placement,
+    gap: 10,
+    arrow,
+    realign: () => true,
+    hideDetached: true,
+  });
+
+  // A text that changes while open (a slider's value under the pointer,
+  // "Copied") may come with an anchor that moved: placed again at once.
+  watch(
+    () => props.content,
+    () => {
+      if (open.value) {
+        void nextTick(place);
+      }
     },
   );
 

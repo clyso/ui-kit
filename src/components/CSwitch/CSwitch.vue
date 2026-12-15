@@ -15,22 +15,35 @@
     InputAttributes,
     'disabled' | 'readonly'
   > {
-    /** Dimmed and not switchable; it keeps its state. */
+    /**
+     * Turns the switch off: it looks dimmed and cannot be flipped. It still
+     * shows whether it is on.
+     */
     disabled?: boolean;
 
-    /** Shown at full strength and focusable, but its state cannot change. */
+    /**
+     * The switch looks normal and can take focus, but the user cannot flip
+     * it.
+     */
     readonly?: boolean;
 
     /**
-     * A red track and `aria-invalid`, for a switch outside a `CField`.
-     * Inside one, the field's `error` does this.
+     * Marks the switch as wrong: its track turns red, and screen readers
+     * hear that the value is invalid (`aria-invalid`). Use it for a switch
+     * outside a `CField`; inside a field, the field's `error` does this.
      */
     invalid?: boolean;
 
-    /** The text beside the switch. The default slot takes markup in its place. */
+    /**
+     * The text after the switch. For text with markup, use the default slot
+     * instead.
+     */
     label?: string;
 
-    /** Accessible name for a switch with no text beside it. */
+    /**
+     * The name that screen readers announce for a switch with no text
+     * beside it.
+     */
     ariaLabel?: string;
   }
 
@@ -57,13 +70,13 @@
   }
 
   /**
-   * On or off. A switch takes effect at once; a choice applied by a Save
-   * button is a checkbox.
+   * Whether the switch is on. A switch is for a setting that takes effect at
+   * once; for a choice applied by a Save button, use a checkbox.
    */
   const model = defineModel<boolean>({ default: false });
 
   defineSlots<{
-    /** The text after the switch. Clicking it flips the switch too. */
+    /** The text after the switch. Clicking the text also flips the switch. */
     default?: () => unknown;
   }>();
 

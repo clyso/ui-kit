@@ -1,3 +1,6 @@
+import { en } from '../i18n/en';
+import type { Locale } from '../i18n/types';
+
 /** One key of a shortcut, as it is drawn and as it is read out. */
 export interface KeyFace {
   /** What the plate shows: `⌘`, `Ctrl`, `K`, `↵`. */
@@ -7,6 +10,9 @@ export interface KeyFace {
 }
 
 export type KeyPlatform = 'mac' | 'other';
+
+/** The words of the keys, as the locale's `kbd` section holds them. */
+export type KeyWords = Pick<Locale['kbd'], 'caps' | 'names'>;
 
 /** Apple's order for modifiers, which macOS menus follow: ⌃ ⌥ ⇧ ⌘. */
 const MAC_ORDER = ['ctrl', 'alt', 'shift', 'meta'];
@@ -31,35 +37,6 @@ const ALIASES: Record<string, string> = {
   plus: '+',
 };
 
-/** Keys drawn the same everywhere: [glyph, name]. */
-const COMMON: Record<string, [string, string]> = {
-  enter: ['↵', 'Enter'],
-  esc: ['Esc', 'Escape'],
-  tab: ['Tab', 'Tab'],
-  space: ['Space', 'Space'],
-  up: ['↑', 'Up arrow'],
-  down: ['↓', 'Down arrow'],
-  left: ['←', 'Left arrow'],
-  right: ['→', 'Right arrow'],
-  pageup: ['PgUp', 'Page up'],
-  pagedown: ['PgDn', 'Page down'],
-  home: ['Home', 'Home'],
-  end: ['End', 'End'],
-  '+': ['+', 'Plus'],
-  '-': ['-', 'Minus'],
-  '=': ['=', 'Equals'],
-  '/': ['/', 'Slash'],
-  '\\': ['\\', 'Backslash'],
-  '?': ['?', 'Question mark'],
-  ',': [',', 'Comma'],
-  '.': ['.', 'Period'],
-  ';': [';', 'Semicolon'],
-  "'": ["'", 'Quote'],
-  '`': ['`', 'Backquote'],
-  '[': ['[', 'Left bracket'],
-  ']': [']', 'Right bracket'],
-};
-
 /** A table lookup that never reaches `Object.prototype` (`constructor`). */
 function lookup<T>(table: Record<string, T>, key: string): T | undefined {
   return Object.prototype.hasOwnProperty.call(table, key)
@@ -67,23 +44,60 @@ function lookup<T>(table: Record<string, T>, key: string): T | undefined {
     : undefined;
 }
 
-const MAC: Record<string, [string, string]> = {
-  meta: ['⌘', 'Command'],
-  ctrl: ['⌃', 'Control'],
-  alt: ['⌥', 'Option'],
-  shift: ['⇧', 'Shift'],
-  backspace: ['⌫', 'Delete'],
-  delete: ['⌦', 'Forward delete'],
-};
+type KeyTable = Record<string, [string, string]>;
 
-const OTHER: Record<string, [string, string]> = {
-  meta: ['Win', 'Windows'],
-  ctrl: ['Ctrl', 'Control'],
-  alt: ['Alt', 'Alt'],
-  shift: ['Shift', 'Shift'],
-  backspace: ['Backspace', 'Backspace'],
-  delete: ['Del', 'Delete'],
-};
+/** Keys drawn the same everywhere: [glyph, name]. */
+function common({ caps, names }: KeyWords): KeyTable {
+  return {
+    enter: ['↵', names.enter],
+    esc: [caps.esc, names.escape],
+    tab: [caps.tab, names.tab],
+    space: [caps.space, names.space],
+    up: ['↑', names.up],
+    down: ['↓', names.down],
+    left: ['←', names.left],
+    right: ['→', names.right],
+    pageup: [caps.pageUp, names.pageUp],
+    pagedown: [caps.pageDown, names.pageDown],
+    home: [caps.home, names.home],
+    end: [caps.end, names.end],
+    '+': ['+', names.plus],
+    '-': ['-', names.minus],
+    '=': ['=', names.equals],
+    '/': ['/', names.slash],
+    '\\': ['\\', names.backslash],
+    '?': ['?', names.questionMark],
+    ',': [',', names.comma],
+    '.': ['.', names.period],
+    ';': [';', names.semicolon],
+    "'": ["'", names.quote],
+    '`': ['`', names.backquote],
+    '[': ['[', names.leftBracket],
+    ']': [']', names.rightBracket],
+  };
+}
+
+function mac({ names }: KeyWords): KeyTable {
+  return {
+    meta: ['⌘', names.command],
+    ctrl: ['⌃', names.control],
+    alt: ['⌥', names.option],
+    shift: ['⇧', names.shift],
+    backspace: ['⌫', names.macDelete],
+    delete: ['⌦', names.forwardDelete],
+  };
+}
+
+function other({ caps, names }: KeyWords): KeyTable {
+  return {
+    meta: [caps.win, names.windows],
+    ctrl: [caps.ctrl, names.control],
+    alt: [caps.alt, names.alt],
+    shift: [caps.shift, names.shift],
+    backspace: [caps.backspace, names.backspace],
+    delete: [caps.delete, names.delete],
+  };
+}
 
 /** The platform the page runs on, for ⌘ against Ctrl. */
 export function detectPlatform(): KeyPlatform {
@@ -111,9 +125,14 @@ function normalise(raw: string, platform: KeyPlatform): string {
   return known;
 }
 
-function face(key: string, platform: KeyPlatform, raw: string): KeyFace {
-  const table = platform === 'mac' ? MAC : OTHER;
-  const found = lookup(table, key) ?? lookup(COMMON, key);
+function face(
+  key: string,
+  platform: KeyPlatform,
+  raw: string,
+  words: KeyWords,
+): KeyFace {
+  const table = platform === 'mac' ? mac(words) : other(words);
+  const found = lookup(table, key) ?? lookup(common(words), key);
 
   if (found) {
     return { glyph: found[0], name: found[1] };
@@ -132,11 +151,14 @@ function face(key: string, platform: KeyPlatform, raw: string): KeyFace {
 /**
  * A shortcut as keys to draw: `mod+k` is ⌘ K on a Mac and Ctrl K elsewhere.
  * `+` joins keys pressed together; a space separates steps pressed one after
- * the other (`g d`). A plus key itself is `plus` (`mod+plus`).
+ * the other (`g d`). A plus key itself is `plus` (`mod+plus`). `words`
+ * are the keys' words, the locale's `kbd` (`useLocale().value.kbd`);
+ * left out, English.
  */
 export function parseShortcut(
   shortcut: string,
   platform: KeyPlatform,
+  words: KeyWords = en.kbd,
 ): KeyFace[][] {
   return (
     shortcut
@@ -168,7 +190,7 @@ export function parseShortcut(
           });
         }
 
-        return keys.map(({ key, raw }) => face(key, platform, raw));
+        return keys.map(({ key, raw }) => face(key, platform, raw, words));
       })
       .filter((step) => step.length > 0)
   );

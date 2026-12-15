@@ -19,43 +19,55 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'id'> {
-    /** What the control is for, above it. Its `<label>` names the control. */
+    /**
+     * The text above the control that says what it is for. It is a `<label>`
+     * element, so it also names the control for screen readers.
+     */
     label?: string;
 
     /**
-     * A short line under the control: the format, an example, a limit. The
-     * error takes its place while there is one.
+     * A short line under the control, such as the expected format, an
+     * example or a limit. While there is an error, the error replaces it.
      */
     hint?: string;
 
     /**
-     * What is wrong and how to fix it: "Port must be 1–65535, got 70000".
-     * While it is set, the label and the message turn red, the control gets
-     * a red frame and `aria-invalid`, and a screen reader is told. Set it on
-     * submit, or on blur for a format check; never on every keystroke.
-     * `true` marks the field wrong with the message from the `error` slot,
-     * for one that holds a link or a button.
+     * The error message: what is wrong and how to fix it, such as "Port must
+     * be 1–65535, got 70000". While it is set, the label and the message turn
+     * red, the control gets a red frame and `aria-invalid`, and screen
+     * readers announce the message. Set it on submit, or when the focus
+     * leaves the field for a format check; never on every keystroke. Set it
+     * to `true` to mark the field as wrong and show the message from the
+     * `error` slot, for a message that holds a link or a button.
      */
     error?: string | boolean;
 
     /**
-     * Marks the field as required: an asterisk after the label (hidden from
-     * screen readers, which hear the control's own `required` instead).
+     * Marks the field as required with an asterisk after the label. Screen
+     * readers skip the asterisk and announce that the control itself is
+     * required.
      */
     required?: boolean;
 
-    /** Id of the control; one is made up when left out. */
+    /**
+     * The `id` of the control. When it is left out, the field makes up a unique
+     * one.
+     */
     id?: string;
 
     /**
-     * Inside a `CForm`: where the value sits in the form's `model`
-     * (`bucket`, or a path, `quota.size`). The form's rules for it apply,
-     * its message shows here (an `error` set on the field wins), and a
-     * change or a blur checks it. Outside a form it does nothing.
+     * Inside a `CForm`, the place of the value in the form's `model`: a key
+     * (`bucket`) or a path (`quota.size`). The form's rules for this name
+     * apply, their message shows in this field (an `error` set on the field
+     * wins), and the value is checked when it changes or when the focus
+     * leaves the field. Outside a form, it does nothing.
      */
     name?: string;
 
-    /** Inside a `CForm`: rules of this field alone, checked after the form's for its `name`. */
+    /**
+     * Inside a `CForm`, rules for this field only. They are checked after the
+     * form's rules for the same `name`.
+     */
     rules?: FormRule | FormRule[];
   }
 
@@ -70,22 +82,26 @@
   });
 
   defineSlots<{
-    /** The control: a `CInput`, a `CTextarea`, a `CSelect`. */
+    /** The control, such as a `CInput`, a `CTextarea` or a `CSelect`. */
     default?: () => unknown;
-    /** In place of the `label` text, for rich content. */
+    /** Your own content in place of the `label` text, for text with markup. */
     label?: () => unknown;
-    /** In place of the `hint` text. */
+    /** Your own content in place of the `hint` text. */
     hint?: () => unknown;
-    /** In place of the `error` text, for a message with a link or a button. */
+    /**
+     * Your own content in place of the `error` text, for a message with a
+     * link or a button.
+     */
     error?: () => unknown;
     /**
-     * Right after the label's text, outside the label, so it is not part of
-     * the field's name: a `CHelpTip` that explains the field.
+     * Content right after the label's text, such as a `CHelpTip` that
+     * explains the field. It stays outside the label, so it is not part of
+     * the field's name.
      */
     'label-after'?: () => unknown;
     /**
-     * At the end of the label's line, outside the label: an action about the
-     * field, such as "Generate" or "Forgot password?".
+     * Content at the end of the label's line, outside the label: an action
+     * for the field, such as "Generate" or "Forgot password?".
      */
     'label-end'?: () => unknown;
   }>();

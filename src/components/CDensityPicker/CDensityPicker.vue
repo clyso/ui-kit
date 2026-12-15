@@ -3,6 +3,7 @@
   import type { ButtonHTMLAttributes } from 'vue';
   import { useBound } from '../../helpers/model';
   import { useDensity } from '../../composables/useDensity';
+  import { useLocale } from '../../i18n/useLocale';
   import type { DropdownOption } from '../../types/dropdown';
   import { DENSITIES, type Density } from '../../types/theme';
   import CButton from '../CButton/CButton.vue';
@@ -19,27 +20,34 @@
     ButtonHTMLAttributes,
     'color' | 'disabled' | 'type'
   > {
-    /** The names of the densities, as the menu shows them. */
+    /**
+     * Your own names for the densities in the menu, for example
+     * `{ cozy: 'Normal' }`. The names you leave out come from the locale.
+     */
     labels?: Partial<Record<Density, string>>;
 
-    /** What the button is for, read out before the density that is on. */
+    /**
+     * The button's name for screen readers, read out before the current
+     * density. When left out, the locale's text ("Density" in English).
+     */
     ariaLabel?: string;
 
-    /** The button's size: `md` in a header. */
+    /** The size of the button. Use `md` in a header. */
     size?: 'sm' | 'md';
 
     /**
-     * The density, for an app that keeps it (`v-model`). Left unbound, the
-     * picker shows the density in effect where it stands and sets the
-     * page's (stored as the user's choice). Inside a `CConfigProvider`
-     * that fixes its own `density`, bind this to that provider's.
+     * The current density (`v-model`), for an app that keeps the density
+     * itself. When unbound, the picker shows the density in effect where it
+     * stands, and a choice changes the density of the page and is stored as
+     * the user's choice. Inside a `CConfigProvider` that sets its own
+     * `density`, bind this to that provider's `density`.
      */
     modelValue?: Density;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     labels: () => ({}),
-    ariaLabel: 'Density',
+    ariaLabel: undefined,
     size: 'md',
     modelValue: undefined,
   });
@@ -57,13 +65,14 @@
     () => props.modelValue ?? page.density.value,
   );
 
-  const NAMES: Record<Density, string> = {
-    compact: 'Compact',
-    cozy: 'Cozy',
-    comfortable: 'Comfortable',
-  };
+  const locale = useLocale();
 
-  const nameOf = (density: Density) => props.labels[density] ?? NAMES[density];
+  const nameOf = (density: Density) =>
+    props.labels[density] ?? locale.value.densityPicker[density];
+
+  const label = computed(
+    () => props.ariaLabel ?? locale.value.densityPicker.label,
+  );
 
   const options = computed<DropdownOption<Density>[]>(() =>
     DENSITIES.map((density) => ({ key: density, label: nameOf(density) })),
@@ -82,7 +91,7 @@
   <CDropdown
     :options="options"
     :model-value="current"
-    :aria-label="ariaLabel"
+    :aria-label="label"
     placement="bottom-end"
     @update:model-value="choose"
   >
@@ -91,7 +100,7 @@
       class="c-density-picker"
       variant="ghost"
       :size="size"
-      :label="`${ariaLabel}: ${nameOf(current)}`"
+      :label="`${label}: ${nameOf(current)}`"
     >
       <template #icon>
         <CIcon

@@ -1,9 +1,9 @@
 import type { Color } from './color';
 
 /**
- * How a button looks, as in Nuxt UI: `solid` a fill, `outline` an edge,
- * `soft` a soft fill with no edge, `ghost` nothing until pointed at, `link`
- * inline text.
+ * How a button looks: `solid` has a fill, `outline` has a border, `soft` has
+ * a light fill and no border, `ghost` shows nothing until the pointer is
+ * over it, and `link` is inline text.
  */
 export const BUTTON_VARIANTS = [
   'solid',

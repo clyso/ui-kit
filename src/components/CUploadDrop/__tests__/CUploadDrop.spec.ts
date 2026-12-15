@@ -3,6 +3,9 @@ import { h } from 'vue';
 import { describe, expect, it } from 'vitest';
 import CField from '../../CField/CField.vue';
 import CUploadDrop from '../CUploadDrop.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 function file(name: string, size = 100, type = ''): File {
   return new File([new Uint8Array(size)], name, { type });
@@ -304,5 +307,27 @@ describe('CUploadDrop readonly', () => {
 
     expect(wrapper.emitted('select')).toBeUndefined();
     expect(wrapper.get('input').attributes('disabled')).toBeUndefined();
+  });
+});
+
+describe('CUploadDrop in a locale', () => {
+  it('takes its words from the locale it stands in', () => {
+    const locale = extendLocale(en, {
+      uploadDrop: {
+        text: 'Put a file here',
+        maxSize: (size: string) => `up to ${size}`,
+      },
+    });
+    const root = mount(
+      () =>
+        h(CConfigProvider, { locale }, () =>
+          h(CUploadDrop, { maxSize: 262144 }),
+        ),
+      { attachTo: document.body },
+    );
+
+    expect(root.get('.c-upload-drop__text').text()).toBe('Put a file here');
+    expect(root.get('.c-upload-drop__meta').text()).toBe('up to 256 KiB');
+    root.unmount();
   });
 });

@@ -7,8 +7,8 @@ export interface DescriptionListContext {
   placement: ComputedRef<'left' | 'top'>;
   /** A first load: each value a skeleton. A refresh keeps the values. */
   firstLoad: ComputedRef<boolean>;
-  /** What a screen reader says for a value left empty. */
-  noValueLabel: ComputedRef<string>;
+  /** What a screen reader says for a value left empty; `undefined`, the locale's. */
+  noValueLabel: ComputedRef<string | undefined>;
 }
 
 export const DESCRIPTION_LIST_KEY: InjectionKey<DescriptionListContext> =

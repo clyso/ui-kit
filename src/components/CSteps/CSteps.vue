@@ -2,39 +2,49 @@
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
   import type { OlHTMLAttributes } from 'vue';
   import type { StepItem } from '../../types/steps';
+  import { useLocale } from '../../i18n/useLocale';
   import CIcon from '../CIcon/CIcon.vue';
 
   // Native attributes (`OlHTMLAttributes`) go to its `<ol>`.
   interface Props extends /* @vue-ignore */ OlHTMLAttributes {
-    /** The steps, in order. */
+    /** The steps, in the order they are done. */
     items: StepItem[];
 
     /**
-     * How the current step stands: `error` when it failed and holds the
-     * flow (a check that did not pass).
+     * The state of the current step. `process`: it is in progress. `error`:
+     * it has failed and blocks the process, for example a check that did
+     * not pass.
      */
     status?: 'process' | 'error';
 
     /**
-     * Steps under each other: for a long or detailed flow, on any screen.
-     * A row too narrow for its steps (under about 120 px each) stacks them
-     * anyway.
+     * Stacks the steps on top of each other, on any screen. Use it for a
+     * long or detailed process. Without it, the steps also stack when the
+     * row is too narrow for them (less than about 120 px per step).
      */
     vertical?: boolean;
 
     /**
-     * Steps are buttons that go to themselves: back to one already done.
-     * Mark the ones not reached yet `disabled`.
+     * Makes each step a button that opens that step, so the user can go
+     * back to a step already done. Mark the steps that have not been
+     * reached yet as `disabled`.
      */
     clickable?: boolean;
 
-    /** Accessible name of the list: the flow it walks through. */
+    /** The accessible name of the list, read by screen readers. Name the process the steps belong to. */
     ariaLabel?: string;
 
-    /** Read after a done step's title. */
+    /**
+     * What screen readers say after the title of a done step. When left
+     * out, the locale's text is used ("completed" in English).
+     */
     doneLabel?: string;
 
-    /** Read after the current step's title when it failed. */
+    /**
+     * What screen readers say after the title of the current step when it
+     * has failed. When left out, the locale's text is used ("failed" in
+     * English).
+     */
     errorLabel?: string;
   }
 
@@ -43,15 +53,15 @@
     vertical: false,
     clickable: false,
     ariaLabel: undefined,
-    doneLabel: 'completed',
-    errorLabel: 'failed',
+    doneLabel: undefined,
+    errorLabel: undefined,
   });
 
-  /** The current step, from 0. The ones before it are done. */
+  /** The index of the current step, counted from 0. The steps before it are done. */
   const current = defineModel<number>({ default: 0 });
 
   defineSlots<{
-    /** Under a step's title in place of its description: a summary of what was chosen. */
+    /** Content under a step's title, shown instead of its description. Use it to summarize what was chosen in that step. */
     description?: (props: {
       step: StepItem;
       index: number;
@@ -74,6 +84,13 @@
   }
 
   // ── Too narrow for a row: stack ──
+
+  const locale = useLocale();
+
+  const words = computed(() => ({
+    done: props.doneLabel ?? locale.value.steps.done,
+    error: props.errorLabel ?? locale.value.steps.error,
+  }));
 
   const MIN_STEP_WIDTH = 120;
   const root = ref<HTMLElement | null>(null);
@@ -151,11 +168,11 @@
             }}<span
               v-if="stateOf(index) === 'done'"
               class="c-visually-hidden"
-              >, {{ doneLabel }}</span
+              >, {{ words.done }}</span
             ><span
               v-else-if="stateOf(index) === 'current' && status === 'error'"
               class="c-visually-hidden"
-              >, {{ errorLabel }}</span
+              >, {{ words.error }}</span
             ></span
           >
           <span

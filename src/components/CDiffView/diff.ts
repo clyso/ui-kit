@@ -237,11 +237,3 @@ export function foldLines(
 
   return rows;
 }
-
-/** The strip's count in English: "1 change", "3 changes". */
-export const changesInEnglish = (count: number): string =>
-  count === 1 ? '1 change' : `${count} changes`;
-
-/** A fold in English: "12 unchanged lines". */
-export const foldInEnglish = (count: number): string =>
-  count === 1 ? '1 unchanged line' : `${count} unchanged lines`;

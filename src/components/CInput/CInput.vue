@@ -6,6 +6,7 @@
   import CIcon from '../CIcon/CIcon.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
   import { useFormState } from '../../composables/useFormState';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Attributes go to the <input> itself, where they mean something:
   // `autocomplete`, `maxlength`, `name`, `inputmode`, `autofocus`. A class
@@ -19,65 +20,95 @@
     'type' | 'size' | 'placeholder' | 'readonly' | 'disabled'
   > {
     /**
-     * `password` hides the value and adds a show/hide button. `search` draws
-     * the magnifier, and tells a screen reader it is a search field and a
-     * phone to put "Search" on its Enter key; add `clearable` for a search
-     * that filters as you type. `email`, `url` and `tel` give a phone the
-     * keyboard for them and the browser its own autofill. Numbers have their
-     * own input.
+     * The kind of text the input takes. `password` hides the value and adds
+     * a button that shows and hides it. `search` draws a magnifier icon,
+     * tells screen readers that this is a search field, and makes a phone
+     * show "Search" on its Enter key; add `clearable` to a search that
+     * filters as the user types. `email`, `url` and `tel` make a phone show
+     * the matching keyboard and let the browser offer its autofill. For
+     * numbers, use `CInputNumber`.
      */
     type?: 'text' | 'password' | 'search' | 'email' | 'url' | 'tel';
 
     /**
-     * `md` follows the density. `sm` (30) for a filter in a toolbar or a
-     * field in a table row, `lg` (44) for a prominent single field,
-     * `touch` (44 or more) where a finger is the input.
+     * The height of the input. `md` follows the density. Use `sm` (30 px)
+     * for a filter in a toolbar or a field in a table row, `lg` (44 px) for
+     * a single prominent field, and `touch` (44 px or more) where the user
+     * taps with a finger.
      */
     size?: 'sm' | 'md' | 'lg' | 'touch';
 
-    /** An example value, not an instruction, and never instead of a label. */
+    /**
+     * Grey text shown while the field is empty. Use it for an example value,
+     * not for an instruction, and never instead of a label.
+     */
     placeholder?: string;
 
-    /** An icon at the start. A search field has the magnifier already. */
+    /**
+     * An icon at the start of the box. A search field already shows a
+     * magnifier.
+     */
     icon?: IconName;
 
     /**
-     * A button that empties the field, shown while it has a value. Its
-     * place is kept while the field is empty, so the field keeps its width.
+     * Adds a button that empties the field. It is shown while the field has
+     * a value. Its space is kept while the field is empty, so the text does
+     * not jump.
      */
     clearable?: boolean;
 
     /**
-     * Work on the value is running (a check on blur): a spinner at the end,
-     * in place of the clear button. It never blocks typing.
+     * Shows that the value is being checked, for example after the user
+     * leaves the field. A spinner appears at the end in place of the clear
+     * button. The user can keep typing.
      */
     loading?: boolean;
 
-    /** Shown, focusable and copyable, but not editable: a key, an id. */
+    /**
+     * The value is shown and can be focused and copied, but not edited. Use
+     * it for a key or an id.
+     */
     readonly?: boolean;
 
-    /** Dimmed, not focusable and left out of a submitted form. */
+    /**
+     * Turns the input off: it looks dimmed, cannot take focus, and its value
+     * is not sent with the form.
+     */
     disabled?: boolean;
 
     /**
-     * A red frame and `aria-invalid`, for a control outside a `CField`.
-     * Inside one, the field's `error` does this.
+     * Marks the value as wrong: the box gets a red frame, and screen readers
+     * hear that the value is invalid (`aria-invalid`). Use it for an input
+     * outside a `CField`; inside a field, the field's `error` does this.
      */
     invalid?: boolean;
 
     /**
-     * Accessible name for a control with no visible label: a filter in a
-     * toolbar. Inside a `CField`, its label names the control.
+     * The name that screen readers announce for an input with no visible
+     * label, such as a filter in a toolbar. Inside a `CField`, the field's
+     * label names the input.
      */
     ariaLabel?: string;
 
-    /** Accessible name of the clear button. */
+    /**
+     * The name that screen readers announce for the clear button. When it is
+     * left out, the text comes from the current language ("Clear" in
+     * English).
+     */
     clearLabel?: string;
 
-    /** Accessible name of the password's show button. */
+    /**
+     * The name that screen readers announce for the button that shows the
+     * password. When it is left out, the text comes from the current
+     * language ("Show password" in English).
+     */
     revealLabel?: string;
 
-    /** Accessible name of the password's hide button. */
+    /**
+     * The name that screen readers announce for the button that hides the
+     * password. When it is left out, the text comes from the current
+     * language ("Hide password" in English).
+     */
     hideLabel?: string;
   }
 
@@ -92,9 +123,9 @@
     disabled: false,
     invalid: false,
     ariaLabel: undefined,
-    clearLabel: 'Clear',
-    revealLabel: 'Show password',
-    hideLabel: 'Hide password',
+    clearLabel: undefined,
+    revealLabel: undefined,
+    hideLabel: undefined,
   });
 
   // The form's disabled and read-only states reach the control here.
@@ -103,25 +134,27 @@
     readonly: props.readonly,
   }));
 
-  /** The text in the field. */
+  /** The text in the input. */
   const model = defineModel<string>({ default: '' });
 
   const emit = defineEmits<{
-    /** The clear button emptied the field. */
+    /** Emitted when the user empties the field with the clear button. */
     clear: [];
   }>();
 
   defineSlots<{
-    /** At the start, inside the box: a short text such as `https://`. */
+    /** Short text at the start, inside the box, such as `https://`. */
     prefix?: () => unknown;
     /**
-     * At the end, inside the box, right after the value: a unit (`GB`) or a
-     * kbd hint (`⌘K`). Inert text; it comes before the clear button.
+     * Short text at the end, inside the box, right after the value, such as
+     * a unit (`GB`) or a keyboard shortcut hint (`⌘K`). It cannot be clicked
+     * and stands before the clear button.
      */
     suffix?: () => unknown;
     /**
-     * Buttons of your own at the very end, after clear: a copy button, a
-     * stepper. They touch the clear button, as the built-in ones do.
+     * Your own buttons at the very end, after the clear button, such as a
+     * copy button or a stepper. Like the built-in buttons, they sit right
+     * next to the clear button with no gap.
      */
     actions?: () => unknown;
   }>();
@@ -136,6 +169,16 @@
 
   const input = ref<HTMLInputElement | null>(null);
   const revealed = ref(false);
+
+  const locale = useLocale();
+  const clearName = computed(
+    () => props.clearLabel ?? locale.value.common.clear,
+  );
+  const revealName = computed(() =>
+    revealed.value
+      ? (props.hideLabel ?? locale.value.input.hide)
+      : (props.revealLabel ?? locale.value.input.reveal),
+  );
 
   const isInvalid = computed(() => props.invalid || fieldInvalid.value);
   const isEditable = computed(() => !isDisabled.value && !isReadonly.value);
@@ -219,9 +262,9 @@
   }
 
   defineExpose({
-    /** Puts the caret in the field. */
+    /** Moves the focus into the input, with the text cursor in it. */
     focus: () => input.value?.focus(),
-    /** Selects the whole value, to replace it by typing. */
+    /** Selects the whole value, so that typing replaces it. */
     select: () => input.value?.select(),
   });
 </script>
@@ -301,7 +344,7 @@
       :class="{ 'c-input__button--idle': !showsClear }"
       :tabindex="showsClear ? undefined : -1"
       :aria-hidden="!showsClear || undefined"
-      :aria-label="clearLabel"
+      :aria-label="clearName"
       @click="clear"
     >
       <CIcon name="x" />
@@ -311,7 +354,7 @@
       v-if="type === 'password'"
       type="button"
       class="c-input__affix c-input__affix--end c-input__button"
-      :aria-label="revealed ? hideLabel : revealLabel"
+      :aria-label="revealName"
       :aria-pressed="revealed"
       :disabled="isDisabled"
       @click="revealed = !revealed"

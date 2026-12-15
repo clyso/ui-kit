@@ -1,6 +1,10 @@
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { h } from 'vue';
 import CSteps from '../CSteps.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const STEPS = [
   { title: 'Connect' },
@@ -67,5 +71,17 @@ describe('CSteps', () => {
 
   it('stands vertical when asked', () => {
     expect(steps({ vertical: true }).classes()).toContain('c-steps--vertical');
+  });
+
+  it('takes its words from a provided locale', () => {
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, { steps: { done: 'finished' } }),
+      },
+      slots: { default: () => h(CSteps, { items: STEPS, modelValue: 1 }) },
+    });
+
+    expect(wrapper.find('.c-steps__title').text()).toBe('Connect, finished');
   });
 });

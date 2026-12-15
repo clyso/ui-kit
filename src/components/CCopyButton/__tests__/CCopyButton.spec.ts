@@ -1,6 +1,10 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { h } from 'vue';
 import CCopyButton from '../CCopyButton.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 enableAutoUnmount(afterEach);
 
@@ -126,5 +130,17 @@ describe('CCopyButton', () => {
 
     expect(status.text()).toBe('');
     expect(wrapper.classes()).toContain('c-copy-button--idle');
+  });
+
+  it('takes its words from a provided locale', () => {
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, { copyButton: { label: 'Copy it' } }),
+      },
+      slots: { default: () => h(CCopyButton, { value: 'abc' }) },
+    });
+
+    expect(wrapper.get('button').text()).toBe('Copy it');
   });
 });

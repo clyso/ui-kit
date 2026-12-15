@@ -1,6 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { h } from 'vue';
 import CProgress from '../CProgress.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 describe('CProgress', () => {
   it('is a progress bar at its value, named by its label', () => {
@@ -181,5 +185,26 @@ describe('CProgress', () => {
     expect(bar.findAll('i')).toHaveLength(1);
     expect(bar.attributes('aria-valuenow')).toBe('40');
     expect(bar.attributes('aria-valuetext')).toBeUndefined();
+  });
+});
+
+describe('CProgress locale', () => {
+  it('reads its step and outcome in the provided locale’s words', () => {
+    const words = extendLocale(en, {
+      progress: {
+        step: (step: string, steps: string) => `Stage ${step} out of ${steps}`,
+        success: 'Finished',
+      },
+    });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words }, () =>
+        h(CProgress, { percentage: 60, steps: 5, color: 'success' }),
+      ),
+    );
+
+    expect(
+      wrapper.get('[role="progressbar"]').attributes('aria-valuetext'),
+    ).toBe('Stage 3 out of 5, Finished');
+    wrapper.unmount();
   });
 });

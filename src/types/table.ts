@@ -1,26 +1,27 @@
 /**
- * A column's key: a field of the row, offered as you type and its value
- * typed in `#cell-<key>`, or any other name for a column of the app's own
- * (the row's actions, two fields in one cell).
+ * A column's key. For a field of the row, editors suggest it as you type,
+ * and `#cell-<key>` gets the field's value with its type. Any other name
+ * works too, for a column that is not a field (the row's actions, or two
+ * fields in one cell).
  */
 export type TableColumnKey<Row> = Extract<keyof Row, string> | (string & {});
 
 /**
- * One column of a `CDataTable`. Left out, `Row` is any object, a row an
- * interface describes too.
+ * One column of a `CDataTable`. When `Row` is left out, a row can be any
+ * object, including one described by an interface.
  */
 export interface TableColumn<Row = object> {
   /**
-   * The row field it shows, and the name of its slots: `#cell-<key>` for
-   * the cells, `#head-<key>` for what the heading shows beside its label.
-   * Unique in the table.
+   * The field of the row the column shows. It also names the column's
+   * slots: `#cell-<key>` for its cells and `#head-<key>` for content next to
+   * its heading's label. It must be unique in the table.
    */
   key: TableColumnKey<Row>;
 
   /**
-   * The heading, and the name of a sortable column's sort button. It stays
-   * when `#head-<key>` draws something beside it (a help tip, whose own name
-   * stays out of the button's).
+   * The heading. In a sortable column it is also the name of the sort
+   * button. It stays when `#head-<key>` adds something next to it (such as
+   * a help tip, whose own name is not part of the button's name).
    */
   label?: string;
 
@@ -28,73 +29,83 @@ export interface TableColumn<Row = object> {
   width?: number | string;
 
   /**
-   * The narrowest it gets, the cell's padding included, before the table
-   * scrolls sideways instead: on a phone the table keeps every column
-   * readable. Narrower than its text, a text cell wraps at a space or a
-   * hyphen; a `number` or `id` cell never wraps. Also the narrowest a
-   * `resizable` column is dragged; left out, 48 px.
+   * The narrowest the column can get, the cell's padding included. When
+   * the columns do not fit, the table scrolls sideways instead of making
+   * them narrower, so every column stays readable on a phone. A text cell
+   * narrower than its text wraps at a space or a hyphen; a `number` or `id`
+   * cell never wraps. It is also the narrowest a `resizable` column can be
+   * dragged to; when left out, that is 48 px.
    */
   minWidth?: number | string;
 
   /**
-   * The widest a `resizable` column is dragged, the cell's padding
-   * included. Left out, as wide as the table's frame.
+   * The widest a `resizable` column can be dragged to, the cell's padding
+   * included. When left out, the column can be as wide as the table's
+   * frame.
    */
   maxWidth?: number | string;
 
   /**
-   * A handle on the right edge of its heading sets its width: dragged, or
-   * focused with Tab and moved with the arrow keys, Home and End taking it
-   * to its `minWidth` and `maxWidth`. The width the user gives it takes the
-   * place of `width`, and is kept in the table's `v-model:column-widths`.
+   * Adds a handle on the right edge of the heading that sets the column's
+   * width. The user drags it, or focuses it with Tab and moves it with the
+   * arrow keys; Home and End take it to `minWidth` and `maxWidth`. The
+   * width the user sets replaces `width` and is kept in the table's
+   * `v-model:column-widths`.
    */
   resizable?: boolean;
 
   /**
-   * Left unless the column is compared by magnitude (a size, a cost): a
-   * console table is read as labelled columns, and one right-aligned
-   * column in the middle breaks the scan.
+   * How the column's content is aligned. Keep it `left` unless the values
+   * are compared by size (a size, a cost): people read a table column by
+   * column, and one right-aligned column in the middle breaks that.
    */
   align?: 'left' | 'right' | 'center';
 
   /**
-   * `number`: the code font with even digits, so a column lines up.
-   * `id`: the code font, grey, so names and numbers stand out.
+   * What kind of values the column holds.
+   * `number`: the code font with digits of even width, so the values line
+   * up. `id`: the code font in grey, so that names and numbers stand out.
    * Neither wraps: the table scrolls sideways before an id breaks.
-   * `actions`: the row's buttons, at the end; the whole cell is a dead
-   * zone, so a click that misses a button never opens the row.
+   * `actions`: the row's buttons, at the end of the row. A click anywhere
+   * in that cell that misses a button does nothing, so it never opens the
+   * row.
    */
   type?: 'text' | 'number' | 'id' | 'actions';
 
-  /** Sortable by a click on its heading; a function compares two rows its own way. */
+  /**
+   * Makes the column sortable by a click on its heading. A function sorts
+   * by your own order: it compares two rows, like the function given to
+   * `Array.prototype.sort`.
+   */
   sortable?: boolean | ((a: Row, b: Row) => number);
 
   /**
-   * Stays in place while the table scrolls sideways: `start` for the
-   * name, `end` for the actions. One column a side.
+   * Keeps the column in place while the table scrolls sideways: `start` for
+   * the name column, `end` for the actions. One column on each side at
+   * most.
    */
   sticky?: 'start' | 'end';
 
-  /** Not shown: a column picker turns it off. */
+  /** Hides the column. A column picker sets it. */
   hidden?: boolean;
 
   /**
-   * The cell's text from the value, when no `#cell-<key>` slot is given. It
-   * gets every value, an empty one too. A cell with no text (a value of
-   * `null`, `undefined` or `''` without `format`, or `''` from it) shows a
-   * muted dash, "No value" to a screen reader, as `CDescriptionItem` does;
-   * `0` and `false` are values.
+   * Turns the value into the cell's text, when there is no `#cell-<key>`
+   * slot. It gets every value, empty ones too. A cell with no text (a
+   * value of `null`, `undefined` or `''` without `format`, or `''` returned
+   * by it) shows a grey dash, read as "No value" by screen readers, as in
+   * `CDescriptionItem`. `0` and `false` count as values.
    */
   format?: (value: unknown, row: Row) => string;
 }
 
-/** Which way a column is sorted: `asc` puts the smallest, or A, first. */
+/** The order of a sorted column: `asc` puts the smallest value (or A) first, `desc` the largest. */
 export type SortOrder = 'asc' | 'desc';
 
-/** The column a table is sorted by, and which way. */
+/** The column a table is sorted by, and the order. */
 export interface TableSort {
   /** The `key` of the sorted column. */
   key: string;
-  /** Which way it is sorted. */
+  /** The order of the sort. */
   order: SortOrder;
 }

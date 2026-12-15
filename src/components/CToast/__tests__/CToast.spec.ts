@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import { toastDialog, toasts } from '../../../composables/toastStore';
 import { configureToasts, useToast } from '../../../composables/useToast';
 import type { ToastPlacement } from '../../../types/toast';
@@ -8,6 +8,9 @@ import CIcon from '../../CIcon/CIcon.vue';
 import CLayout from '../../CLayout/CLayout.vue';
 import CToast from '../CToast.vue';
 import CToastRegion from '../CToastRegion.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'performance'] });
@@ -879,6 +882,20 @@ describe('CToastRegion', () => {
     // 300 − 100 − 80: as far from the stack's foot as it was.
     expect(leaving.style.bottom).toBe('120px');
     expect(leaving.style.top).toBe('');
+    wrapper.unmount();
+  });
+});
+
+describe('CToast locale', () => {
+  it('names its close button with the provided locale’s word', () => {
+    const words = extendLocale(en, { toast: { dismiss: 'Hide message' } });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words }, () =>
+        h(CToast, { title: 'Bucket deleted' }),
+      ),
+    );
+
+    expect(wrapper.get('button').attributes('aria-label')).toBe('Hide message');
     wrapper.unmount();
   });
 });

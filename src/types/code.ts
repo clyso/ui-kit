@@ -1,7 +1,9 @@
 /**
- * Languages a code block, a code editor and a diff view colour, grouped:
- * plain text; commands; data and configs; the web; SDK languages; queries
- * and schemas; build and server files; text. `text` is shown as it is.
+ * The languages that `CCodeBlock`, `CCodeEditor` and `CDiffView` can colour.
+ * They are grouped in this order: plain text, shell commands, data and config
+ * formats, web languages, programming languages used by SDKs, query and
+ * schema languages, build and server files, and text formats. `text` is not
+ * coloured at all.
  */
 export const CODE_LANGUAGES = [
   'text',

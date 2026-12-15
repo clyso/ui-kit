@@ -1,7 +1,11 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { h } from 'vue';
 import { parseShortcut } from '../../../helpers/keys';
 import CKbd from '../CKbd.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 function glyphs(wrapper: ReturnType<typeof mount>): string[] {
   return wrapper.findAll('.c-kbd__key').map((key) => key.text());
@@ -82,5 +86,27 @@ describe('CKbd', () => {
       'Slash',
     ]);
     expect(parseShortcut(',', 'other')[0]![0]!.name).toBe('Comma');
+  });
+
+  it('takes its words from a provided locale', () => {
+    const locale = extendLocale(en, {
+      kbd: {
+        sequence: 'and next',
+        caps: { ctrl: 'Control key' },
+        names: { control: 'The control key' },
+      },
+    });
+    const wrapper = mount(CConfigProvider, {
+      props: { target: 'self', locale },
+      slots: {
+        default: () => h(CKbd, { keys: 'ctrl+k g', platform: 'other' }),
+      },
+    });
+
+    expect(glyphs(wrapper)).toEqual(['Control key', 'K', 'G']);
+    expect(wrapper.find('.c-kbd__then').text()).toBe('and next');
+    expect(wrapper.find('.c-kbd__spoken').text()).toBe(
+      'The control key K, and next G',
+    );
   });
 });

@@ -1,11 +1,12 @@
 <!--
-  Several people as overlapping avatars, given as `items`: reviewers,
-  owners, who is on call; `max` shows the first few and one `+N` for the
-  rest.
+  Shows several people as a row of overlapping avatars, such as reviewers,
+  owners or who is on call. Pass the people in `items`; with `max`, the
+  first few are shown and one `+N` circle stands for the rest.
 -->
 <script setup lang="ts">
   import { computed } from 'vue';
   import type { HTMLAttributes } from 'vue';
+  import { useLocale } from '../../i18n/useLocale';
   import type {
     AvatarGroupItem,
     AvatarShape,
@@ -16,25 +17,30 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** The people, in order: the first ones are shown. */
+    /** The people to show, in order. When `max` cuts the row, the first ones are shown. */
     items: AvatarGroupItem[];
 
     /**
-     * The most avatars shown; past it, the rest are one `+N` whose tooltip
-     * names them. Left out, all are shown.
+     * The largest number of circles in the row, the `+N` circle included.
+     * The people who do not fit are shown as one `+N` circle, and its
+     * tooltip lists their names. When it is not set, everyone is shown.
      */
     max?: number;
 
-    /** Every avatar's size. */
+    /** The size of every avatar in the group. */
     size?: AvatarSize;
 
-    /** The shape of those that do not give their own. */
+    /** The shape of the avatars whose item does not set its own `shape`. */
     shape?: AvatarShape;
 
-    /** What the group is, for a screen reader: "Reviewers". */
+    /** A name for the whole group that screen readers read, such as "Reviewers". */
     ariaLabel?: string;
 
-    /** The `+N`'s accessible name: "3 more: Anna, Ben, Chloe". */
+    /**
+     * A function that returns the accessible name of the `+N` circle from
+     * the number and the names of the hidden people. When it is not set, the
+     * locale's text is used ("3 more: Anna, Ben, Chloe" in English).
+     */
     moreLabel?: (count: number, names: string[]) => string;
   }
 
@@ -43,8 +49,7 @@
     size: 'md',
     shape: 'circle',
     ariaLabel: undefined,
-    moreLabel: (count: number, names: string[]) =>
-      `${count} more: ${names.join(', ')}`,
+    moreLabel: undefined,
   });
 
   // A `+N` in place of one avatar never hides just one: then that one is
@@ -61,6 +66,15 @@
 
   const hidden = computed(() => props.items.slice(shown.value.length));
   const hiddenNames = computed(() => hidden.value.map((item) => item.name));
+
+  const locale = useLocale();
+
+  const moreName = computed(() =>
+    (props.moreLabel ?? locale.value.avatarGroup.more)(
+      hidden.value.length,
+      hiddenNames.value,
+    ),
+  );
 </script>
 
 <template>
@@ -96,7 +110,7 @@
         :class="{ 'c-avatar-group__item--square': shape === 'square' }"
         tabindex="0"
         role="img"
-        :aria-label="moreLabel(hidden.length, hiddenNames)"
+        :aria-label="moreName"
       >
         <CAvatar
           :initials="`+${hidden.length}`"

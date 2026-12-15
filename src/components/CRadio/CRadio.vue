@@ -19,19 +19,33 @@
     InputAttributes,
     'value' | 'disabled' | 'readonly'
   > {
-    /** What the group's `v-model` becomes when this radio is chosen. */
+    /**
+     * The value that the group's `v-model` receives when the user chooses this
+     * radio.
+     */
     value: ChoiceValue;
 
-    /** Dimmed and not choosable; the group skips it with the arrow keys. */
+    /**
+     * Turns the radio off: it looks dimmed, cannot be chosen, and the arrow
+     * keys skip it.
+     */
     disabled?: boolean;
 
-    /** Shown at full strength and focusable, but it cannot be chosen. */
+    /**
+     * The radio looks normal and can take focus, but the user cannot choose it.
+     */
     readonly?: boolean;
 
-    /** The text beside the circle. The default slot takes markup in its place. */
+    /**
+     * The text beside the circle. For text with markup, use the default slot
+     * instead.
+     */
     label?: string;
 
-    /** Accessible name for a radio with no text beside it. */
+    /**
+     * The name that screen readers announce for a radio with no text beside
+     * it.
+     */
     ariaLabel?: string;
   }
 
@@ -48,7 +62,7 @@
   );
 
   defineSlots<{
-    /** The text beside the circle. Clicking it chooses the radio too. */
+    /** The text beside the circle. Clicking the text also chooses the radio. */
     default?: () => unknown;
   }>();
 

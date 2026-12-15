@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FooterLink } from '../../../types/footer';
 import CLayout from '../../CLayout/CLayout.vue';
 import CFooter from '../CFooter.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const links: FooterLink[] = [
   { label: 'About Clyso', href: 'https://clyso.com/about' },
@@ -167,5 +170,18 @@ describe('CFooter without a router', () => {
     expect(link.attributes('href')).toBe('/status');
     expect(warn.mock.calls.flat().join(' ')).toContain('vue-router');
     warn.mockRestore();
+  });
+
+  it('takes its words from a provided locale', async () => {
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, { footer: { links: 'Site links' } }),
+      },
+      slots: { default: () => h(CFooter, { items: links }) },
+      global: { plugins: [await makeRouter()] },
+    });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Site links');
   });
 });

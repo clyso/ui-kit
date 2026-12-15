@@ -41,94 +41,106 @@
     'color' | 'disabled' | 'type' | 'href' | 'onClick'
   > {
     /**
-     * How it looks. `outline` is the default: most buttons on a screen are
-     * not the main action. `solid` is the main action, one per visible
-     * region; with `color="error"` it is the final "delete it forever" step,
-     * at most one in view. `soft` is a soft fill with no edge: less than
-     * `outline`, still a button and not a link (Copy beside a value, a
-     * toolbar's commands). `ghost` is for dense rows and toolbars. `link` is
-     * a quiet action beside other content ("Show details", "View all"),
-     * inline and with no padding: an `<a>` with `href` or `to`, a `<button>`
-     * without.
+     * How the button looks. `outline` is the default, because most buttons
+     * on a screen are not the main action. `solid` is for the main action,
+     * one per visible region; with `color="error"`, it is the final "delete
+     * it forever" step, with at most one in view. `soft` has a light fill and
+     * no border: it is quieter than `outline` but still looks like a button
+     * (Copy beside a value, a toolbar's commands). `ghost` is for dense rows
+     * and toolbars. `link` is a quiet action beside other content ("Show
+     * details", "View all"); it sits inline with no padding and renders as
+     * an `<a>` with `href` or `to`, or as a `<button>` without them.
      */
     variant?: ButtonVariant;
 
     /**
-     * What it means: `neutral` (the default; `primary` for `solid`),
-     * `primary` for a `link` in a sentence in the link colour, `error` for a
-     * destructive one (`solid` the final step, `outline` a quiet "Remove").
-     * `soft` and `ghost` also come in `info`, `success`, `warning` and
-     * `error`: a status's ink and tint, not a destructive action. In an
-     * alert's `#actions` they take the alert's colour unless they set one.
-     * Only these pairs are drawn; any other is drawn in the variant's own
-     * colour, with a warning in development.
+     * What the button means. The default is `neutral`, or `primary` for
+     * `solid`. Use `primary` on a `link` to show it in the link colour inside
+     * a sentence, and `error` for a destructive action (`solid` for the final
+     * step, `outline` for a quiet "Remove"). `soft` and `ghost` also come in
+     * `info`, `success`, `warning` and `error`; there these are status
+     * colours, not a destructive action. In an alert's `#actions`, `soft` and
+     * `ghost` buttons take the alert's colour unless they set their own.
+     * Only these pairs exist. Any other pair is drawn in the variant's own
+     * colour, and a warning appears in development.
      */
     color?: ButtonColor;
 
     /**
-     * `md` follows the ambient density. `xs` (26) is for table rows only, `sm`
-     * (30) and `lg` (44) are fixed heights. `sm` and `md` are below the 44px
-     * touch target: where a finger is the input, use `touch`. Left out, a
-     * button takes the size its place gives (a result's actions), or `md`.
+     * The height of the button. `md` follows the current density. `xs`
+     * (26 px) is for table rows only; `sm` (30 px) and `lg` (44 px) are fixed.
+     * `sm` and `md` are smaller than the 44 px a finger needs, so use `touch`
+     * where the user taps. When it is left out, the button takes the size
+     * that its container sets (for example, a `CResult`'s actions), or `md`.
      */
     size?: ButtonSize;
 
     /**
-     * Blocks interaction and dims the button, unless it is `loading`.
-     * `click` is not emitted.
+     * Turns the button off: it cannot be pressed, `click` is not emitted, and
+     * it looks dimmed (unless it is also `loading`).
      */
     disabled?: boolean;
 
     /**
-     * Work started by this button is running. The label stays, a spinner
-     * takes the icon's place, `aria-busy` is set and `click` is not emitted.
-     * The button is not dimmed: it is busy, not unavailable. That holds
-     * whatever else turns it off, its own `disabled` or a disabled `CForm`
-     * while it saves: it keeps the spinner and still cannot be pressed.
+     * Shows that the work this button started is running. The label stays, a
+     * spinner replaces the icon, `aria-busy` is set, and `click` is not
+     * emitted. The button is not dimmed, because it is busy, not unavailable.
+     * This stays true when something else also turns it off, such as its own
+     * `disabled` or a disabled `CForm` while it saves: it keeps the spinner
+     * and still cannot be pressed.
      */
     loading?: boolean;
 
     /**
-     * Leading icon by name. For artwork outside the icon set, use the `icon`
-     * slot instead; the slot wins when both are given.
+     * The name of an icon shown before the label. For artwork outside the
+     * icon set, use the `icon` slot instead; when both are given, the slot
+     * wins.
      */
     icon?: IconName;
 
-    /** Fills the width of its container: form footers, drawers, narrow columns. */
+    /**
+     * Makes the button fill the width of its container. Use it in form
+     * footers, drawers and narrow columns.
+     */
     block?: boolean;
 
     /**
      * The button's name. On an icon-only button (an icon and an empty
-     * default slot) it is the accessible name and the tooltip, and required
-     * there: an icon alone tells a screen reader nothing. With no icon and
-     * no default slot, it is the button's text, as the slot's would be.
+     * default slot), it is required: it is the name that screen readers
+     * announce and the tooltip, because an icon alone tells a screen reader
+     * nothing. With no icon and no default slot, it is the button's text,
+     * just like text in the slot.
      */
     label?: string;
 
     /**
-     * The native `type`. Means what it means in HTML. A `submit` button in a
-     * read-only `CForm` is disabled: the form sends nothing. A `submit`
-     * button outside its form (in a `CModal`'s or a `CDrawer`'s `#footer`)
-     * takes the HTML `form` attribute with the form's `id`: a click on it
-     * and Enter in a field then send that form.
+     * The native HTML `type` of the button, with its usual meaning. A
+     * `submit` button in a read-only `CForm` is disabled, so the form sends
+     * nothing. A `submit` button placed outside its form (in the `#footer` of
+     * a `CModal` or a `CDrawer`) gets the HTML `form` attribute with the
+     * form's `id`. Then a click on it, or Enter in a field, submits that form.
      */
     type?: 'button' | 'submit' | 'reset';
 
     /**
-     * Navigation drawn as a button: rendered as vue-router's `RouterLink`, so
-     * it opens in a new tab on cmd/middle click and its address can be copied.
-     * Needs the router installed. Disabled, it is a plain disabled button.
+     * A page of the app to go to. The button renders as vue-router's
+     * `RouterLink`, so cmd-click or a middle click opens it in a new tab and
+     * its address can be copied. It needs vue-router installed. When it is
+     * disabled, it renders as a plain disabled button.
      */
     to?: RouteTo;
 
-    /** Like `to`, for an address outside the app: a plain `<a>`. */
+    /**
+     * An address outside the app to go to, like `to`. The button renders as
+     * a plain `<a>`.
+     */
     href?: string;
 
     /**
-     * A toggle that shows and hides something under it ("Show details"):
-     * a chevron after the label points `down` while it is closed and turns
-     * `up` while it is open, and `aria-expanded` follows. Pair it with the
-     * `aria-controls` of what it opens.
+     * Makes the button a toggle that shows and hides something below it
+     * ("Show details"). A chevron after the label points `down` while the
+     * content is closed and `up` while it is open, and `aria-expanded`
+     * follows. Also set `aria-controls` to the id of the content it opens.
      */
     disclosure?: 'down' | 'up';
   }
@@ -229,17 +241,23 @@
   );
 
   const emit = defineEmits<{
-    /** The button was pressed. Not emitted while `disabled` or `loading`. */
+    /**
+     * Emitted when the button is pressed, but not while it is `disabled` or
+     * `loading`.
+     */
     click: [event: MouseEvent];
   }>();
 
   defineSlots<{
     /**
-     * The text. Leave it empty for an icon-only button, and give `label`;
-     * with no icon either, `label` is the text.
+     * The button's text. For an icon-only button, leave it empty and set
+     * `label`. With no icon either, `label` becomes the text.
      */
     default?: () => VNode[];
-    /** Leading icon, drawn as it comes and sized to the button. Decorative: hidden from assistive technology. */
+    /**
+     * Your own icon artwork before the label, drawn as given and sized to
+     * the button. It is decorative, so screen readers skip it.
+     */
     icon?: () => VNode[];
   }>();
 

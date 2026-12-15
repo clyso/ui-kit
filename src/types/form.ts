@@ -1,14 +1,14 @@
 /**
- * What a custom check returns: a message says what is wrong, anything else
- * (`undefined`, `''`, `true`) passes. `false` fails with the rule's
- * `message`. A Promise of any of these for a check that asks a server.
+ * What a custom check returns. A message says what is wrong; `undefined`,
+ * `''` or `true` means the value passes. `false` fails with the rule's
+ * `message`. A check that asks a server returns a Promise of any of these.
  */
 export type FormValidatorResult = string | boolean | undefined | null | void;
 
 /**
- * A custom check on one value: "Name taken". Gets the value and the whole
- * model, for a check that compares two fields. Typed by the form's model
- * when the rules are `FormRules<Model>`.
+ * A custom check of one value, such as "Name taken". It gets the value and
+ * the whole model, so it can compare two fields. When the rules have the
+ * type `FormRules<Model>`, its arguments get the types of the form's model.
  */
 export type FormValidator<
   Value = unknown,
@@ -20,41 +20,43 @@ export type FormValidator<
 
 /**
  * One rule of a field. The checks of a rule run in this order: `required`,
- * `min`/`max`, `pattern`, `validator`; the first that fails gives the
- * message. `min`, `max` and `pattern` pass an empty value: only `required`
- * asks for one.
+ * `min`/`max`, `pattern`, `validator`; the first check that fails gives the
+ * message. `min`, `max` and `pattern` let an empty value pass; only
+ * `required` demands a value.
  */
 export interface FormRule<
   Value = unknown,
   Model extends object = Record<string, unknown>,
 > {
   /**
-   * A value is needed. Empty is `undefined`, `null`, an empty array, and
-   * text with nothing but spaces in it.
+   * The field needs a value. `undefined`, `null`, an empty array, and text
+   * made only of spaces count as empty.
    */
   required?: boolean;
 
   /**
-   * The least it may be: characters of a text, items of an array, the
-   * value of a number.
+   * The smallest allowed size: the number of characters of a text, the
+   * number of items in an array, or the value of a number.
    */
   min?: number;
 
   /**
-   * The most it may be: characters of a text, items of an array, the
-   * value of a number.
+   * The largest allowed size: the number of characters of a text, the
+   * number of items in an array, or the value of a number.
    */
   max?: number;
 
-  /** The text must match it: `/^[a-z0-9-]+$/`. */
+  /**
+   * A regular expression that the text must match, such as `/^[a-z0-9-]+$/`.
+   */
   pattern?: RegExp;
 
   /**
-   * A check of the app's own, sync or async: returns the message, or
-   * nothing when the value passes. An async one that a newer check
-   * overtakes is ignored. A check that throws (the server is down) fails
-   * with the rule's `message`; the error goes to the console, not to the
-   * user.
+   * Your own check, sync or async. It returns the message, or nothing when
+   * the value passes. The result of an async check is ignored if a newer
+   * check has started meanwhile. A check that throws (for example, because
+   * the server is down) fails with the rule's `message`; the error goes to
+   * the console, not to the user.
    */
   // A method, not a property, so a rule of one field's value fits a list
   // of any field's.
@@ -64,8 +66,9 @@ export interface FormRule<
   ): FormValidatorResult | Promise<FormValidatorResult>;
 
   /**
-   * The message when this rule fails, over the form's `labels`: "Lowercase
-   * letters, digits and hyphens only."
+   * The message shown when this rule fails, such as "Lowercase letters,
+   * digits and hyphens only." It replaces the message from the form's
+   * `labels`.
    */
   message?: string;
 }
@@ -77,8 +80,9 @@ type Down = [never, 0, 1, 2, 3];
 type Leaf = Date | RegExp | ((...args: never[]) => unknown);
 
 /**
- * Every field name of a model, dotted: `'bucket'`, `'quota.size'`,
- * `'tags.0'`. A plain `Record<string, unknown>` gives any string.
+ * Every field name of a model, written as a dotted path: `'bucket'`,
+ * `'quota.size'`, `'tags.0'`. For a plain `Record<string, unknown>`, any
+ * string is allowed.
  */
 export type FormPath<Model, Depth extends number = 4> = [Depth] extends [never]
   ? never
@@ -96,7 +100,7 @@ export type FormPath<Model, Depth extends number = 4> = [Depth] extends [never]
         }[keyof Model & string]
       : never;
 
-/** The value at a dotted field name of a model. */
+/** The type of the value at a dotted field name of a model. */
 export type FormPathValue<
   Model,
   Path extends string,
@@ -113,9 +117,10 @@ export type FormPathValue<
       : unknown;
 
 /**
- * The rules of a form, by the `name` of the field (`'bucket'`,
- * `'quota.size'`). Give it the model's type, `FormRules<Bucket>`, and a
- * misspelt name is an error and each `validator` gets its field's type.
+ * The rules of a form, keyed by the `name` of the field (`'bucket'`,
+ * `'quota.size'`). Give it the model's type, as in `FormRules<Bucket>`: a
+ * misspelt name is then an error, and each `validator` gets the type of its
+ * field.
  */
 export type FormRules<Model extends object = Record<string, unknown>> = {
   [Path in FormPath<Model>]?:
@@ -124,67 +129,76 @@ export type FormRules<Model extends object = Record<string, unknown>> = {
 };
 
 /**
- * What a form's `ref` holds: `const form = ref<FormExpose | null>(null)`,
- * then `<CForm ref="form">`.
+ * The type of what a form's template `ref` holds:
+ * `const form = ref<FormExpose | null>(null)`, then `<CForm ref="form">`.
  */
 export interface FormExpose<Model extends object = Record<string, unknown>> {
   /**
-   * Checks every field on screen, or the `names` given, and shows the
-   * messages; from then on each change checks its field again. Resolves
-   * whether all passed.
+   * Checks every field on screen, or only the fields in `names`, and shows
+   * their messages. From then on, each change checks its field again. The
+   * promise resolves to `true` when all the checks pass.
    */
   validate: (names?: string[]) => Promise<boolean>;
-  /** Checks one field and shows its message. Resolves whether it passed. */
+  /**
+   * Checks one field and shows its message. The promise resolves to `true`
+   * when the check passes.
+   */
   validateField: (name: string) => Promise<boolean>;
   /**
-   * Puts back the values the form started with and clears every message.
-   * Given `values` (the record just loaded), puts those in the model and
-   * makes them what a later reset goes back to.
+   * Puts back the values that the form started with, and clears every
+   * message. With `values` (a record just loaded), it puts those into the
+   * model instead and makes them the state that a later reset goes back to.
    */
   reset: (values?: Model) => void;
   /**
-   * Takes the messages away, of the `names` given or of every field,
-   * without changing a value.
+   * Removes the messages of the fields in `names`, or of every field,
+   * without changing any value.
    */
   clearValidate: (names?: string[]) => void;
-  /** The messages on screen, by name. */
+  /** The messages on screen, keyed by field name. */
   errors: Readonly<FormErrors>;
 }
 
 /**
- * When a field is checked before the form is first sent. After the first
- * submit (or `validate()`), every field is checked on each change and blur,
- * whatever this says.
+ * When a field is checked before the form is submitted for the first time.
+ * After the first submit (or `validate()`), every field is checked on each
+ * change and blur, whatever this says.
  *
  * - `submit` — not before the first submit: nothing turns red while the
- *   form is filled in for the first time.
- * - `blur` — from the first time the field is left, then on each change:
- *   the timing `CField` recommends.
+ *   user fills in the form for the first time.
+ * - `blur` — from the first time the focus leaves the field, and then on
+ *   each change. This is the timing that `CField` recommends.
  * - `change` — from the first change.
  */
 export type FormValidateOn = 'submit' | 'blur' | 'change';
 
-/** The messages of the built-in checks, for another language. */
+/**
+ * The messages of the built-in checks, set through the form's `labels`. Each
+ * one replaces the text from the current language.
+ */
 export interface FormLabels {
-  /** A `required` field left empty; gets the field's label, if it has one. */
+  /**
+   * For a `required` field left empty. It gets the field's label, if the
+   * field has one.
+   */
   required: (label?: string) => string;
-  /** A text shorter than `min`. */
+  /** For a text shorter than `min`. */
   minLength: (min: number) => string;
-  /** A text longer than `max`. */
+  /** For a text longer than `max`. */
   maxLength: (max: number) => string;
-  /** An array with fewer than `min` items. */
+  /** For an array with fewer than `min` items. */
   minItems: (min: number) => string;
-  /** An array with more than `max` items. */
+  /** For an array with more than `max` items. */
   maxItems: (max: number) => string;
-  /** A number under `min`. */
+  /** For a number below `min`. */
   minValue: (min: number) => string;
-  /** A number over `max`. */
+  /** For a number above `max`. */
   maxValue: (max: number) => string;
-  /** A text that does not match `pattern`. */
+  /** For a text that does not match `pattern`. */
   pattern: string;
-  /** A `validator` that returned `false`, with no `message` on its rule. */
+  /** For a `validator` that returned `false` when its rule has no `message`. */
   invalid: string;
 }
 
-/** The messages on screen, by the field's `name`. */
+/** The messages on screen, keyed by the field's `name`. */
 export type FormErrors = Record<string, string>;

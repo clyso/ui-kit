@@ -13,16 +13,20 @@
   // Native attributes (`HTMLAttributes`) go to the page's root `<div>` (a
   // `CLayout`'s).
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
-    /** The heading over the form, the page's one `h1`: "Sign in". */
+    /** The heading above the form, which is the page's only `h1`: "Sign in". */
     title?: string;
 
-    /** A line under the title: what the account opens ("to CLYSO Enterprise Storage"). */
+    /**
+     * A line under the title that says what the account gives access to
+     * ("to CLYSO Enterprise Storage").
+     */
     description?: string;
 
     /**
-     * Below this window width the page takes its phone layout, as
-     * `CLayout`'s `breakpoint`, which it sets app-wide while it is shown:
-     * give it the value the app's own `CLayout` has.
+     * The window width in pixels below which the page switches to its phone
+     * layout. It works like the `breakpoint` of `CLayout` and sets that
+     * value for the whole app while the page is shown, so give it the same
+     * value as your app's own `CLayout`.
      */
     breakpoint?: number;
   }
@@ -36,27 +40,31 @@
   defineSlots<{
     /**
      * The form: a `CForm` with its fields and a `<CButton type="submit"
-     * variant="solid" block>`. A failed sign-in's `CAlert` goes above it,
-     * single sign-on buttons under it.
+     * variant="solid" block>`. When a sign-in fails, put a `CAlert` above
+     * the form; put single sign-on buttons under it.
      */
     default?: () => unknown;
     /**
      * The brand half of the card, beside the form (above it on a narrow
-     * screen): the product's name as a `CTitle` with `size="display"` and
-     * its tagline as a `CText`, which take the half's colours and sizes.
-     * The CLYSO wordmark by default.
+     * screen). Put the product's name in it as a `CTitle` with
+     * `size="display"` and its tagline as a `CText`; they take the colours
+     * and sizes of the brand half. By default, the CLYSO wordmark.
      */
     logo?: () => unknown;
-    /** The start of the header. The CLYSO wordmark (`CLogo`) by default. */
+    /**
+     * The left end of the header. By default, the CLYSO wordmark
+     * (`CLogo`).
+     */
     brand?: () => unknown;
     /**
-     * The end of the header: a `CThemePicker`. `mobile` says the page is in
-     * its phone layout. Empty by default.
+     * The right end of the header, for example for a `CThemePicker`. The
+     * `mobile` value is `true` when the page is in its phone layout. Empty
+     * by default.
      */
     end?: (props: { mobile: boolean }) => unknown;
     /**
-     * The foot of the page in place of the plain `CFooter`: a `CFooter`
-     * with the app's links and meta.
+     * Replaces the plain `CFooter` at the bottom of the page, for example
+     * with a `CFooter` that has the app's links and details.
      */
     footer?: () => unknown;
   }>();

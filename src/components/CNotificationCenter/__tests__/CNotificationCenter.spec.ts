@@ -8,9 +8,12 @@ import {
   it,
   vi,
 } from 'vitest';
-import { nextTick, reactive } from 'vue';
+import { h, nextTick, reactive } from 'vue';
 import type { NotificationItem } from '../../../types/notification';
 import CNotificationCenter from '../CNotificationCenter.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 // Noon, so a minute ago is today whenever the tests run.
 const NOON = new Date(2026, 10, 16, 12, 0);
@@ -265,6 +268,34 @@ describe('CNotificationCenter', () => {
     await nextTick();
     await nextTick();
     expect(document.activeElement?.getAttribute('role')).toBe('tab');
+    wrapper.unmount();
+  });
+});
+
+describe('CNotificationCenter locale', () => {
+  it('writes the bell and the panel in the provided locale’s words', async () => {
+    const words = extendLocale(en, {
+      notificationCenter: {
+        title: 'Inbox',
+        newCount: (shown: string) => `${shown} fresh`,
+        bellUnread: (shown: string) => `Inbox, ${shown} waiting`,
+      },
+    });
+    const wrapper = mount(
+      () =>
+        h(CConfigProvider, { locale: words }, () =>
+          h(CNotificationCenter, { items: ITEMS, show: true }),
+        ),
+      { attachTo: document.body },
+    );
+
+    await nextTick();
+
+    expect(wrapper.get('button').attributes('aria-label')).toBe(
+      'Inbox, 2 waiting',
+    );
+    expect(panel().querySelector('.c-notif__title')?.textContent).toBe('Inbox');
+    expect(panel().textContent).toContain('2 fresh');
     wrapper.unmount();
   });
 });

@@ -8,47 +8,48 @@
   import LoadingVeil from './LoadingVeil.vue';
   import { useDelayedShow, useHeldFocus } from './useLoadingOverlay';
 
-  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  // Native attributes (`HTMLAttributes`) go to the root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * The content is busy: being refreshed, saved, recomputed. It stays in
-     * place, dimmed and out of reach (no clicks, no focus; a menu opened
-     * from it closes), with a spinner over its middle; `aria-busy` is set
-     * at once. For content that is not there yet, draw a `CSkeleton`
-     * instead. Inside a `CLoading` that is busy, this one draws no spinner
-     * of its own.
+     * Marks the content as busy: being refreshed, saved or recomputed. It stays
+     * in place but is dimmed and out of reach (no clicks, no focus, and a menu
+     * opened from it closes), with a spinner over its middle. `aria-busy` is
+     * set at once. For content that is not there yet, draw a `CSkeleton`
+     * instead. A `CLoading` inside another `CLoading` that is busy draws no
+     * spinner of its own.
      */
     loading?: boolean;
 
     /**
-     * What is happening, in a word or two ("Refreshing", "Saving"): read
-     * out politely when the spinner appears, and shown under it in a block
-     * at least 90 px tall (a shorter one shows the spinner alone). Left
-     * out, nothing is written and a screen reader hears "Loading".
+     * What is happening, in a word or two ("Refreshing", "Saving"). Screen
+     * readers announce it politely when the spinner appears. It shows under the
+     * spinner in a block at least 90 px tall; a shorter block shows the spinner
+     * alone. When left out, no text is shown and a screen reader hears
+     * "Loading".
      */
     label?: string;
 
     /**
-     * Milliseconds before the overlay appears: an answer faster than this
-     * shows nothing. Once shown, it stays at least 300 ms. `0` shows it at
-     * once.
+     * How many milliseconds to wait before the overlay appears, so an answer
+     * faster than this shows nothing. Once shown, the overlay stays for at
+     * least 300 ms. `0` shows it at once.
      */
     showDelay?: number;
 
     /**
-     * The spinner and its label: `sm` for a small card or a row of
-     * fields, `md` (the default), `lg` for a whole page or panel. A short
-     * block makes them smaller still.
+     * The size of the spinner and its label: `sm` for a small card or a row of
+     * fields, `md` (the default), and `lg` for a whole page or panel. In a
+     * short block they become smaller still.
      */
     size?: 'sm' | 'md' | 'lg';
 
     /**
-     * The whole app is busy and nothing can be done meanwhile (a restore,
-     * signing in, switching the cluster): the spinner covers the whole
-     * window, over everything, modals included. The page under it dims,
-     * stops scrolling and takes no clicks or focus; Esc does not close it.
-     * Content in the default slot stays in place under it. Same delay and
-     * minimum as over a block.
+     * Covers the whole window, for when the whole app is busy and nothing else
+     * can be done (a restore, signing in, switching the cluster). The spinner
+     * covers everything, modals included. The page under it dims, stops
+     * scrolling and takes no clicks or focus, and Esc does not close it.
+     * Content in the default slot stays in place under it. The delay and the
+     * minimum time are the same as over a block.
      */
     fullscreen?: boolean;
   }
@@ -63,21 +64,20 @@
 
   defineSlots<{
     /**
-     * The block that gets busy: a card, a chart, a form. `CLoading` is a
-     * block itself, as wide as its container: it wraps a block, never a
-     * word or a button inside a line of text (a button has its own
-     * `loading`).
+     * The block that gets busy: a card, a chart or a form. `CLoading` is itself
+     * a block as wide as its container. It wraps a block, never a word or a
+     * button inside a line of text (a button has its own `loading`).
      *
-     * `spinning` is true while this block's own spinner is drawn over it
-     * (past the delay, held for its minimum): what the spinner would cover,
-     * such as a number in the block's middle, can step aside.
+     * `spinning` is `true` while this block's own spinner is drawn over it
+     * (after the delay and for the minimum time). Use it to move aside what the
+     * spinner would cover, such as a number in the middle of the block.
      */
     default?: (props: { spinning: boolean }) => unknown;
     /**
-     * In place of the spinner, an indicator of the app's own: a `CProgress`
-     * with its percentage when the wait can be measured. Give it a width;
-     * `label` still shows under it. It is read by a screen reader as it is,
-     * where the spinner is hidden.
+     * Your own indicator in place of the spinner, such as a `CProgress` with
+     * its percentage when the wait can be measured. Give it a width; `label`
+     * still shows under it. A screen reader reads it normally, while the
+     * spinner is hidden from it.
      */
     indicator?: () => unknown;
   }>();

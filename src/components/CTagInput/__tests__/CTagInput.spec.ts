@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { h, nextTick, ref } from 'vue';
 import CField from '../../CField/CField.vue';
 import CTagInput from '../CTagInput.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 let wrapper: VueWrapper | undefined;
 
@@ -289,5 +292,29 @@ describe('CTagInput attributes', () => {
 
     await key('Delete');
     expect(await said()).toBe('Removed staging');
+  });
+});
+
+describe('CTagInput in a locale', () => {
+  it('takes its words from the locale it stands in', () => {
+    const locale = extendLocale(en, {
+      common: { clear: 'Empty the field' },
+      tagInput: { remove: (tag: string) => `Take out ${tag}` },
+    });
+    const root = mount(
+      () =>
+        h(CConfigProvider, { locale }, () =>
+          h(CTagInput, {
+            ariaLabel: 'Cities',
+            modelValue: ['staging'],
+            clearable: true,
+          }),
+        ),
+      { attachTo: document.body },
+    );
+    const names = root.findAll('button').map((b) => b.attributes('aria-label'));
+
+    expect(names).toEqual(['Take out staging', 'Empty the field']);
+    root.unmount();
   });
 });

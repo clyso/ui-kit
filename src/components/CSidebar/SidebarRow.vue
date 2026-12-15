@@ -2,12 +2,16 @@
   import { computed, resolveComponent, warn } from 'vue';
   import type { FunctionalComponent } from 'vue';
   import { useRouteMatch } from '../../composables/useRouteMatch';
+  import { useLocaleCode } from '../../i18n/useLocale';
   import type { SidebarItem } from '../../types/sidebar';
   import CIcon from '../CIcon/CIcon.vue';
 
   const props = defineProps<{
     item: SidebarItem;
-    /** The menu is folded to its rail: the label shows as a tooltip. */
+    /**
+     * `true` while the menu is narrowed to icons: the label then shows as a
+     * tooltip.
+     */
     folded: boolean;
   }>();
 
@@ -59,6 +63,10 @@
   );
 
   const matches = useRouteMatch();
+
+  // Counts are written in the app's language, or the browser's while it
+  // set none.
+  const localeCode = useLocaleCode();
 
   function isActive(targetPath: string): boolean {
     return props.item.active ?? matches(targetPath, props.item.match);
@@ -126,7 +134,7 @@
           v-if="showsCount"
           class="c-sidebar-row__count"
           :class="{ 'c-sidebar-row__count--chip': item.countStyle === 'chip' }"
-          >{{ item.count?.toLocaleString() }}</span
+          >{{ item.count?.toLocaleString(localeCode) }}</span
         >
       </slot>
     </a>
@@ -166,7 +174,7 @@
         v-if="showsCount"
         class="c-sidebar-row__count"
         :class="{ 'c-sidebar-row__count--chip': item.countStyle === 'chip' }"
-        >{{ item.count?.toLocaleString() }}</span
+        >{{ item.count?.toLocaleString(localeCode) }}</span
       >
     </slot>
   </component>

@@ -1,7 +1,10 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import CGauge from '../CGauge.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 // Each gauge goes with its test: its tooltip's callbacks never outlive the
 // page the test ran in.
@@ -178,5 +181,18 @@ describe('CGauge, a third look', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('takes its words from the locale', () => {
+    const words = extendLocale(en, { gauge: { noData: 'nothing measured' } });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words, target: 'self' }, () =>
+        h(CGauge, { value: null, label: 'Storage' }),
+      ),
+    );
+
+    expect(wrapper.get('[role="img"]').attributes('aria-label')).toBe(
+      'Storage: nothing measured',
+    );
   });
 });

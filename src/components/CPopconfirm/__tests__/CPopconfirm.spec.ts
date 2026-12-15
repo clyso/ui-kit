@@ -2,6 +2,9 @@ import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick } from 'vue';
 import CPopconfirm from '../CPopconfirm.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 enableAutoUnmount(afterEach);
 
@@ -237,5 +240,31 @@ describe('CPopconfirm', () => {
 
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(wrapper.get('button').element);
+  });
+});
+
+describe('CPopconfirm locale', () => {
+  it('writes its buttons in the provided locale’s words', async () => {
+    const words = extendLocale(en, {
+      common: { cancel: 'Back' },
+      popconfirm: { confirm: 'Go ahead' },
+    });
+    const wrapper = mount(
+      () =>
+        h(CConfigProvider, { locale: words }, () =>
+          h(
+            CPopconfirm,
+            { title: 'Delete ca.pem?' },
+            { default: () => h('button', 'Delete') },
+          ),
+        ),
+      { attachTo: document.body },
+    );
+
+    await wrapper.get('button').trigger('click');
+    await settle();
+
+    expect(button('Back')).toBeDefined();
+    expect(button('Go ahead')).toBeDefined();
   });
 });

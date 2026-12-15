@@ -5,6 +5,7 @@
   import { keepFocusPast } from '../../helpers/focus';
   import { hasContent } from '../../helpers/slots';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
+  import { useLocale } from '../../i18n/useLocale';
   import type { IconName } from '../../icons/registry';
   import type { Color } from '../../types/color';
   import CButton from '../CButton/CButton.vue';
@@ -17,46 +18,53 @@
   // a style go to the block that folds, so a margin folds with it.
   defineOptions({ inheritAttrs: false });
 
-  // Native attributes (`HTMLAttributes`) go to the alert's `<div>`, `class` and
-  // `style` to the block around it that folds it away.
+  // Native attributes (`HTMLAttributes`) go to the alert's `<div>`. `class` and
+  // `style` go to the wrapper that folds the alert away.
   interface Props extends /* @vue-ignore */ Omit<
     HTMLAttributes,
     'color' | 'title'
   > {
     /**
-     * `neutral` states a fact that is no problem: something paused on
-     * purpose. `info` is context the user may ignore, `success` a result
-     * they waited for, `warning` something degraded or that can't run here,
-     * `error` something that failed. `primary` is news in the product's
-     * own colour that is none of these: a new version, a feature to try.
-     * Plain information is grey text, not an alert: when every hint is a
-     * box, the boxes stop being read.
+     * The type of message. `neutral` states a fact that is not a problem, such
+     * as something paused on purpose. `info` gives context the user may ignore.
+     * `success` reports a result the user was waiting for. `warning` reports
+     * something that works worse than usual or cannot run here. `error` reports
+     * something that failed. `primary` is news in the product's own colour that
+     * fits none of these, such as a new version or a feature to try. For plain
+     * information, use ordinary text instead of an alert.
      */
     color?: Color;
 
-    /** What happened, in one line. Often the whole alert. */
+    /**
+     * The main line: what happened, in one sentence. Often it is the whole
+     * alert.
+     */
     title?: string;
 
     /**
-     * The icon before the text, by name. Left out, the colour's own (a bell
-     * for `primary`); `false` shows none, where the alert is a frame for
-     * content of its own.
+     * The icon before the text, by name. When left out, each `color` has its
+     * own icon (a bell for `primary`). `false` shows no icon, for an alert that
+     * frames content of its own.
      */
     icon?: IconName | false;
 
     /**
-     * A close button: the alert folds away and `close` is emitted. Bind
-     * `v-model:show` to bring it back when there is news.
+     * Shows a close button. When it is pressed, the alert folds away and emits
+     * `close`. Bind `v-model:show` to show the alert again when there is news.
      */
     closable?: boolean;
 
-    /** Accessible name of the close button. */
+    /**
+     * The accessible name of the close button, read by screen readers. When
+     * left out, the locale's text is used ("Dismiss" in English).
+     */
     closeLabel?: string;
 
     /**
-     * A strip across the whole window, at the very top of the app, for news
-     * about the whole system ("Maintenance tonight at 22:00"): square, with
-     * no stripe. Put it in `CLayout`'s `#header` slot, above the `CHeader`.
+     * Turns the alert into a strip across the whole window, with square corners
+     * and no stripe, for news about the whole system ("Maintenance tonight at
+     * 22:00"). Put it at the very top of the app, in the `#header` slot of
+     * `CLayout`, above the `CHeader`.
      */
     banner?: boolean;
   }
@@ -66,27 +74,42 @@
     title: undefined,
     icon: undefined,
     closable: false,
-    closeLabel: 'Dismiss',
+    closeLabel: undefined,
     banner: false,
   });
 
   const emit = defineEmits<{
-    /** The close button was pressed; the alert has started to fold away. */
+    /**
+     * Emitted when the close button is pressed, as the alert starts to fold
+     * away.
+     */
     close: [];
   }>();
 
   defineSlots<{
-    /** Why, and what happens next: a sentence or two, or a list. */
+    /**
+     * The details: why it happened and what happens next, in a sentence or two
+     * or a list.
+     */
     default?: () => unknown;
-    /** The title with markup of its own: a name in bold, a link. */
+    /**
+     * The title with markup, such as a name in bold or a link. Use it instead
+     * of `title`.
+     */
     title?: () => unknown;
     /**
-     * Small buttons under the text: what to do about it (`sm`, `soft` and
-     * `ghost`). They take the alert's colour unless they set a `color`;
-     * in a `neutral` or `primary` alert they stay neutral.
+     * Small buttons under the text for what the user can do about it (use
+     * `size="sm"` with `soft` and `ghost`). They take the alert's colour unless
+     * they set their own `color`. In a `neutral` or `primary` alert they stay
+     * neutral.
      */
     actions?: () => unknown;
   }>();
+
+  const locale = useLocale();
+  const closeText = computed(
+    () => props.closeLabel ?? locale.value.alert.dismiss,
+  );
 
   const ICONS: Record<Color, IconName> = {
     neutral: 'info',
@@ -104,7 +127,7 @@
   const has = (name: 'default' | 'title' | 'actions') =>
     hasContent(slots[name]?.());
 
-  /** Shown or folded away. The close button sets it to `false`. */
+  /** Whether the alert is shown. The close button sets it to `false`. */
   const shown = defineModel<boolean>('show', { default: true });
 
   const attrs = useAttrs();
@@ -178,7 +201,7 @@
         variant="ghost"
         size="sm"
         icon="x"
-        :label="closeLabel"
+        :label="closeText"
         @click="close"
       />
     </div>

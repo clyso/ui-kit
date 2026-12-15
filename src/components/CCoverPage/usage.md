@@ -1,6 +1,7 @@
-**In place of the app's layout.** `CCoverPage` brings its own `CLayout`:
-render it instead of the app's `CLayout` on its route, not inside it. Give
-it the `breakpoint` the app's `CLayout` has, if that one moved it.
+**Use it instead of the app's layout.** `CCoverPage` brings its own
+`CLayout`, so render it instead of the app's `CLayout` on its route, not
+inside it. If your app's `CLayout` has a different `breakpoint` from the
+default, give the cover page the same value.
 
 ```vue
 <script setup lang="ts">
@@ -23,12 +24,14 @@ it the `breakpoint` the app's `CLayout` has, if that one moved it.
 </template>
 ```
 
-**The content places itself.** The default slot is one block that fills the
-room between the header and the footer. A start page stands its words in the
-middle of the left half, clear of the waves, as wide as the words; on a phone,
-in one column. The page's title is its `h1`. Words in the middle of the page
-go on a `CCard`: in high contrast the waves are lines across the right of the
-window, and only a card's ground keeps them from behind words.
+**You place the content.** The default slot is one block that fills the
+space between the header and the footer, and your content decides where its
+parts go. On a start page, put the text in the middle of the left half, away
+from the waves, and make the block only as wide as its text; on a phone, it
+fills one column. The page's title is its `h1`. Text in the middle of the
+page goes on a `CCard`: in the high-contrast theme the waves are lines across
+the right of the window, and only the background of a card keeps them out
+from behind the text.
 
 ```vue
 <template>
@@ -90,14 +93,15 @@ window, and only a card's ground keeps them from behind words.
 </style>
 ```
 
-**The waves need nothing.** They fill the window behind the content and the
-footer, drift, and catch a light that follows the pointer; above the footer
-they sink into the page's ground, so its small words stay readable. Under
-reduced motion they stand still; in high contrast and forced colours they
-are outlines that keep clear of the header and the footer. On a phone they
-are a band across the top, and the content starts where they have faded; for
-content that fills the top, such as a form, `mobileWaves="bottom"` puts the
-band behind the footer instead.
+**The waves need no setup.** They fill the window behind the content and the
+footer, drift slowly, and catch a light that follows the pointer. Above the
+footer they fade into the page's background, so the footer's small text stays
+readable. When the user has turned motion off (reduced motion), they stand
+still. In the high-contrast theme and in forced-colours mode, they are
+outlines that stay clear of the header and the footer. On a phone they are a
+band across the top, and the content starts where they fade out. For content
+that fills the top, such as a form, `mobileWaves="bottom"` moves the band
+behind the footer instead.
 
-**A sign-in page** is `CSignInPage`, a cover page with its card in the
-middle: use it rather than a form in a `CCoverPage`.
+**For a sign-in page,** use `CSignInPage`, a cover page with a card in the
+middle, rather than putting a form in a `CCoverPage` yourself.

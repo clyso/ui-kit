@@ -11,6 +11,7 @@
   import CResult from '../CResult/CResult.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
   import CText from '../CText/CText.vue';
+  import { useLocale } from '../../i18n/useLocale';
   import { isGroup } from './entries';
   import MatchText from './MatchText.vue';
 
@@ -69,6 +70,8 @@
   defineSlots<{
     /** A row's content in place of its label and description. */
     option?: (props: { option: SelectOption; selected: boolean }) => unknown;
+    /** In place of a row's icon. */
+    icon?: (props: { option: SelectOption }) => unknown;
     /** Nothing to show; `search` is the typed text. */
     empty?: (props: { search: string }) => unknown;
     /** Beside the spinner while `loading`. */
@@ -77,6 +80,8 @@
 
   // Seven rows and a half: the cut row says the list goes on.
   const LIST_MAX_HEIGHT = 264;
+
+  const locale = useLocale();
 
   const root = ref<HTMLElement | null>(null);
   const listbox = ref<HTMLElement | null>(null);
@@ -311,7 +316,7 @@
         class="c-select__note"
       >
         <CSpinner size="sm" />
-        <slot name="loading">Loading…</slot>
+        <slot name="loading">{{ locale.common.loading }}…</slot>
       </div>
 
       <!-- A group's options in the group, the others in runs between
@@ -383,8 +388,16 @@
                 :option="row.option"
                 :selected="isSelected(row.option)"
               >
+                <span
+                  v-if="$slots.icon"
+                  class="c-select__icon"
+                  ><slot
+                    name="icon"
+                    :option="row.option"
+                  ></slot
+                ></span>
                 <CIcon
-                  v-if="row.option.icon"
+                  v-else-if="row.option.icon"
                   class="c-select__icon"
                   :name="row.option.icon"
                 />
@@ -432,7 +445,9 @@
           size="xs"
           icon="search"
           :title="
-            search.trim() ? `Nothing matches “${search.trim()}”` : 'No options'
+            search.trim()
+              ? locale.select.noMatch(search.trim())
+              : locale.select.noOptions
           "
         />
       </slot>

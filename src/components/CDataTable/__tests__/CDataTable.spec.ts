@@ -2,7 +2,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, type Component } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 import type { TableColumn } from '../../../types/table';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 import Table from '../CDataTable.vue';
 
 // Generic over the row, which mount cannot infer from loose props.
@@ -1718,5 +1721,32 @@ describe('CDataTable', () => {
       expect(wrapper.text()).toContain('Nothing here yet');
       wrapper.unmount();
     });
+  });
+
+  it('takes its words from the locale', () => {
+    const locale = extendLocale(en, {
+      dataTable: {
+        selectAll: 'Pick every row',
+        selectRow: (name: string) => `Pick ${name}`,
+        empty: 'No buckets yet',
+      },
+    });
+    const table = (data: Bucket[]) =>
+      mount(() =>
+        h(CConfigProvider, { locale }, () =>
+          h(CDataTable, {
+            columns: COLUMNS,
+            data,
+            rowKey: 'name',
+            checkable: true,
+          }),
+        ),
+      );
+    const wrapper = table(ROWS);
+    const boxes = wrapper.findAll('input[type="checkbox"]');
+
+    expect(boxes[0]!.attributes('aria-label')).toBe('Pick every row');
+    expect(boxes[1]!.attributes('aria-label')).toBe(`Pick ${ROWS[0]!.name}`);
+    expect(table([]).text()).toContain('No buckets yet');
   });
 });

@@ -1,6 +1,6 @@
 <!--
-  One fact in a `CDescriptionList`: `label` says what it is, the default
-  slot holds the value.
+  One fact in a `CDescriptionList`: `label` names the fact, and the default
+  slot holds its value.
 -->
 <script setup lang="ts">
   import { computed, inject, useSlots, warn } from 'vue';
@@ -12,15 +12,19 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** What the value is: "Owner". Markup goes in `#label`. */
+    /** The label that names the value, such as "Owner". For a label with markup, use the `#label` slot. */
     label?: string;
 
-    /** How many of the list's columns it takes: a long description takes them all. */
+    /**
+     * How many of the list's columns the pair takes, or `all` for the full
+     * row. Use it for a long value, such as a description.
+     */
     span?: number | 'all';
 
     /**
-     * `id`: an identifier, in the code font and broken anywhere. Prose
-     * stays in the text font: a pane set all in mono reads as a dump.
+     * Set to `id` for an identifier: the value is shown in the code font and
+     * can break onto a new line at any character. Leave it unset for normal
+     * text.
      */
     type?: 'id';
   }
@@ -32,9 +36,9 @@
   });
 
   defineSlots<{
-    /** The value. Left empty, a dash: a blank reads as a rendering bug. */
+    /** The value. When it is empty, a dash is shown. */
     default?: () => unknown;
-    /** The label with markup of its own. */
+    /** The label, when it needs its own markup. Replaces `label`. */
     label?: () => unknown;
   }>();
 

@@ -17,36 +17,40 @@
   // Native attributes (`HTMLAttributes`) go to its root `<section>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
-     * How many pairs stand in a row. Fewer when the list is narrow, so
-     * the same list fits a drawer and a wide page: a pair with its label
-     * to the left needs about 260 px, one with its label on top 170 px.
+     * How many pairs stand in one row. When the list is narrow, it shows
+     * fewer, so the same list fits both a drawer and a wide page. A pair
+     * with its label on the left needs about 260 px; a pair with its label
+     * on top needs about 170 px.
      */
     column?: number;
 
     /**
-     * `left`: each label in a column of its own, the values sharing one
-     * left edge beside them. `top`: the label over its value. A list too
-     * narrow for labels on the left (under 400 px) puts them on top.
+     * Where the labels stand. `left`: the labels form their own column, and
+     * the values line up next to them. `top`: each label stands above its
+     * value. A list narrower than 400 px always puts the labels on top.
      */
     labelPlacement?: 'left' | 'top';
 
-    /** The space between pairs: `sm` in a side panel, `lg` on a page with room. */
+    /** The space between the pairs: `sm` for a side panel, `md` by default, `lg` for a page with a lot of room. */
     size?: 'sm' | 'md' | 'lg';
 
-    /** A heading over the list: the section it is ("Details"). */
+    /** A heading above the list that names the section, such as "Details". */
     title?: string;
 
     /**
-     * The values are on their way. On a first load (the list not yet
-     * shown without `loading` since it mounted), each value is a skeleton,
-     * the labels shown. On a refresh, the pairs stay in place, dimmed and
-     * out of reach under a spinner (as `CLoading`: after 200 ms, held at
-     * least 300 ms), so the list keeps its height; the title and `#extra`
-     * stay live.
+     * Shows that the values are loading. On the first load (the list has
+     * not yet been shown without `loading`), the labels are shown and each
+     * value is a skeleton placeholder. On a later refresh, the pairs stay
+     * in place, dimmed and not clickable, under a spinner, so the list
+     * keeps its height. As in `CLoading`, the spinner appears after 200 ms
+     * and stays at least 300 ms. The title and `#extra` stay usable.
      */
     loading?: boolean;
 
-    /** What a screen reader says for a value left empty, shown as a dash. */
+    /**
+     * What screen readers say for an empty value, which is shown as a dash.
+     * When not set, the locale's text is used ("No value" in English).
+     */
     noValueLabel?: string;
   }
 
@@ -56,15 +60,15 @@
     size: 'md',
     title: undefined,
     loading: false,
-    noValueLabel: 'No value',
+    noValueLabel: undefined,
   });
 
   defineSlots<{
-    /** The pairs: `CDescriptionItem`s. */
+    /** The pairs: one `CDescriptionItem` for each fact. */
     default?: () => unknown;
-    /** The heading with markup of its own. */
+    /** The heading, when it needs its own markup. Replaces `title`. */
     title?: () => unknown;
-    /** At the heading's end: an action on the section ("Edit"). */
+    /** Content at the end of the heading, such as an Edit button for the section. */
     extra?: () => unknown;
   }>();
 

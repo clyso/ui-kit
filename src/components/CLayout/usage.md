@@ -1,10 +1,11 @@
-**A sticky bar at the foot of a page.** On a phone the `#bottombar` floats
-over the bottom of the screen, and the page keeps `--layout-bottombar-room`
-free under it (plus the phone's safe area), so its end is not hidden. A bar
-the page sticks to the bottom itself, Save and Discard under a long form,
-would sit behind the bottom bar: on a phone, lift it by the same room.
-`useViewport().isMobile` says when; an app with no `#bottombar` keeps
-`bottom: 0`.
+**A sticky bar at the bottom of a page.** On a phone the `#bottombar` floats
+over the bottom of the screen. The page keeps a space of
+`--layout-bottombar-room` free under it (plus the phone's safe area), so the
+end of the page is not hidden. A bar that the page itself sticks to the
+bottom, such as Save and Discard under a long form, would sit behind the
+bottom bar. On a phone, lift such a bar by the same space.
+`useViewport().isMobile` tells you when the app is on a phone. An app without
+a `#bottombar` keeps `bottom: 0`.
 
 ```vue
 <script setup lang="ts">

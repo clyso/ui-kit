@@ -6,7 +6,7 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** One section open at a time: opening one closes the other. */
+    /** Only one section can be open at a time: opening a section closes the one that was open. */
     single?: boolean;
   }
 
@@ -14,11 +14,11 @@
     single: false,
   });
 
-  /** The `name`s of the open sections. */
+  /** The `name`s of the sections that are open. */
   const open = defineModel<Key[]>({ default: () => [] });
 
   defineSlots<{
-    /** The sections: `CAccordionItem`s. */
+    /** The sections: one `CAccordionItem` for each. */
     default?: () => unknown;
   }>();
 

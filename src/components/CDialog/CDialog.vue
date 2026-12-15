@@ -12,13 +12,14 @@
   import type { DialogHTMLAttributes } from 'vue';
   import { runConfirm } from '../../helpers/confirm';
   import { hasContent } from '../../helpers/slots';
+  import { useLocale } from '../../i18n/useLocale';
   import CButton from '../CButton/CButton.vue';
   import CField from '../CField/CField.vue';
   import CInput from '../CInput/CInput.vue';
   import CModal from '../CModal/CModal.vue';
 
   // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the
-  // `<dialog>` of the `CModal` it is drawn in, while it is open.
+  // `<dialog>` of the `CModal` the dialog is drawn in, while it is open.
   interface Props extends /* @vue-ignore */ Omit<
     DialogHTMLAttributes,
     'title' | 'open' | 'onCancel'
@@ -26,65 +27,80 @@
     /** The question, or what the user is told: "Pause replication?". */
     title: string;
 
-    /** The consequence, in a sentence: read out with the title. Markup goes in the default slot. */
+    /**
+     * The consequence, in one sentence. Screen readers read it together with
+     * the title. For markup, use the default slot.
+     */
     description?: string;
 
     /**
-     * `confirm` asks, with Cancel and the confirm button; `alert` tells,
-     * with one button.
+     * The kind of dialog: `confirm` asks a question and has Cancel and a
+     * confirm button; `alert` tells something and has one button.
      */
     type?: 'confirm' | 'alert';
 
-    /** The confirm button: a verb ("Pause replication"). Left out: "Confirm", or "OK" in an alert. */
+    /**
+     * The text of the confirm button: a verb ("Pause replication"). When left
+     * out, the locale's text is used: "Confirm", or "OK" in an alert, in
+     * English.
+     */
     confirmText?: string;
 
-    /** The way out of a `confirm`. */
+    /**
+     * The text of the cancel button in a `confirm` dialog. When left out, the
+     * locale's text is used ("Cancel" in English).
+     */
     cancelText?: string;
 
     /**
-     * An action that cannot be undone: a warning sign before the title, the
-     * dialog announced as an alert, the confirm button red, and Cancel holds
-     * the focus unless `focus` says otherwise.
+     * Marks an action that cannot be undone: a warning sign appears before the
+     * title, screen readers announce the dialog as an alert, the confirm button
+     * turns red, and Cancel gets the focus unless `focus` says otherwise.
      */
     danger?: boolean;
 
     /**
-     * Which button holds the focus as it opens, so Enter presses it. Left
-     * out: the confirm button, Cancel in a `danger` dialog.
+     * Which button has the focus when the dialog opens, so Enter presses it.
+     * When left out, it is the confirm button, or Cancel in a `danger` dialog.
      */
     focus?: 'confirm' | 'cancel';
 
     /**
-     * The action runs elsewhere (a store, a job): the confirm button spins,
-     * Cancel, Esc and a click outside do nothing. A promise from `@confirm`
-     * does this by itself.
+     * Shows that the action is running elsewhere (in a store or a job): the
+     * confirm button shows a spinner, and Cancel, Esc and a click outside do
+     * nothing. A Promise returned from `@confirm` does this on its own.
      */
     loading?: boolean;
 
-    /** The panel's width. */
+    /** The width of the panel, in pixels or any CSS length. */
     width?: number | string;
 
     /**
-     * The resource's name, typed to confirm: for an action that cannot be
-     * undone (deleting a bucket). A field asks for it under the message,
-     * holds the focus, and the confirm button stays disabled until the
-     * name matches; spaces around it do not count.
+     * The name of the resource, which the user must type to confirm an action
+     * that cannot be undone (deleting a bucket). A field under the message asks
+     * for it and has the focus, and the confirm button stays disabled until the
+     * name matches. Spaces before and after the name are ignored.
      */
     confirmName?: string;
 
-    /** Above the name field. */
+    /**
+     * The text above the name field. When left out, the locale's text is used
+     * ("Type the name to confirm" in English).
+     */
     confirmNameText?: string;
 
     /**
-     * The confirm handler, bound as `@confirm`: the confirm button, or
-     * Enter outside a button. While a Promise it returns runs, the button
-     * spins and the dialog waits; it closes when the promise resolves and
-     * stays open when it rejects, so the action can be tried again, the
-     * error reported as Vue reports a handler's. Returning `false`, or a
-     * promise of `false`, keeps it open with nothing reported: the app
-     * declined on purpose. As `CPopconfirm` and `useDialog` do. An inline
-     * handler returns what it assigns: `@confirm="open = false"` keeps it
-     * open; use a block, `@confirm="() => { open = false }"`.
+     * The confirm handler, bound as `@confirm`. It runs when the user presses
+     * the confirm button, or Enter outside a button. While a Promise it returns
+     * is running, the button shows a spinner and the dialog waits. The dialog
+     * closes when the Promise resolves and stays open when it rejects, so the
+     * action can be tried again; the error is reported the way Vue reports
+     * errors in handlers. Returning `false`, or a Promise of `false`, keeps the
+     * dialog open with nothing reported: the app declined on purpose.
+     * `CPopconfirm` and `useDialog` work the same way. Note that an inline
+     * handler returns the value it assigns, so `@confirm="open = false"` keeps
+     * the dialog open; use a block instead: `@confirm="() => { open = false
+     * }"`.
      */
     onConfirm?: () => unknown;
   }
@@ -93,30 +109,36 @@
     description: undefined,
     type: 'confirm',
     confirmText: undefined,
-    cancelText: 'Cancel',
+    cancelText: undefined,
     danger: false,
     focus: undefined,
     loading: false,
     width: 420,
     confirmName: undefined,
-    confirmNameText: 'Type the name to confirm',
+    confirmNameText: undefined,
     onConfirm: undefined,
   });
 
   const emit = defineEmits<{
-    /** Closed without confirming: Cancel, Esc, a click outside, the close button. */
+    /**
+     * Emitted when the dialog closes without confirming: with Cancel, Esc, a
+     * click outside or the close button.
+     */
     cancel: [];
   }>();
 
   defineSlots<{
-    /** The message with markup of its own, under the title. */
+    /**
+     * The message with markup, under the title. Use it instead of
+     * `description`.
+     */
     default?: () => unknown;
   }>();
 
   /**
-   * Open or closed: `v-model:show`. Confirming closes it, at once or when
-   * the promise `@confirm` returns resolves; never when `@confirm` returns
-   * `false`.
+   * Whether the dialog is open (`v-model:show`). Confirming closes it, either
+   * at once or when the Promise returned by `@confirm` resolves. It never
+   * closes when `@confirm` returns `false`.
    */
   const show = defineModel<boolean>('show', { default: false });
 
@@ -127,8 +149,19 @@
 
   const slots = useSlots();
 
+  const locale = useLocale();
   const confirmLabel = computed(
-    () => props.confirmText ?? (props.type === 'alert' ? 'OK' : 'Confirm'),
+    () =>
+      props.confirmText ??
+      (props.type === 'alert'
+        ? locale.value.dialog.ok
+        : locale.value.dialog.confirm),
+  );
+  const cancelLabel = computed(
+    () => props.cancelText ?? locale.value.common.cancel,
+  );
+  const confirmNameLabel = computed(
+    () => props.confirmNameText ?? locale.value.dialog.confirmName,
   );
 
   const focusCancel = computed(
@@ -307,7 +340,7 @@
       class="c-dialog__name"
       @submit.prevent="confirm"
     >
-      <CField :label="confirmNameText">
+      <CField :label="confirmNameLabel">
         <template #label-end>
           <code class="c-dialog__name-code">{{ confirmName }}</code>
         </template>
@@ -331,7 +364,7 @@
           :autofocus="(!asksName && focusCancel) || undefined"
           :disabled="isBusy"
           @click="onShow(false)"
-          >{{ cancelText }}</CButton
+          >{{ cancelLabel }}</CButton
         >
         <CButton
           variant="solid"

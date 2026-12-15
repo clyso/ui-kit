@@ -30,6 +30,11 @@
   --btn-disclosure-stroke: 2;
   --btn-disclosure-gap: var(--space-1);
   --btn-pad-md: 14px;
+  /* The language picker's button, an icon and a code: its ends as far from
+     the icon as an icon-only button's beside it (the theme, the density). */
+  --language-picker-pad: calc(
+    (var(--d-input-h) - var(--btn-icon-md)) / 2 - var(--btn-border-width)
+  );
   --btn-icon-md: var(--ico-md);
   /* Inside a table row only. */
   --btn-h-xs: 26px;
@@ -101,6 +106,9 @@
      24 px side margin. */
   --layout-gap: var(--space-2);
   --layout-gutter: 12px;
+  /* Beside a menu with `collapsedWidth` 0, the content stands 16 px off
+     its tab. */
+  --layout-float-tab-room: calc(var(--sidebar-trigger-w) + var(--space-4));
   --layout-main-pad-x: var(--space-6);
   --layout-main-pad-x-mobile: var(--space-4);
   /* Room kept under the page for the phone's floating bottom bar. */
@@ -117,6 +125,14 @@
   /* 8 + 14 + 20 + 14 + 8 + 2 borders: the icon sits in the middle of the
      rail and keeps its place when the menu folds. */
   --sidebar-width-collapsed: 66px;
+  /* `collapsedWidth` 0: the open menu stands a layout gutter off the
+     screen's edge; its tab, as Ant's zero-width trigger, hangs at its edge. */
+  --sidebar-float-inset: var(--layout-gutter);
+  --sidebar-trigger-w: 28px;
+  --sidebar-trigger-h: 32px;
+  /* How far the tab reaches under the menu's edge. */
+  --sidebar-trigger-tuck: var(--space-2);
+  --sidebar-trigger-top: var(--space-4);
   --sidebar-pad: 24px var(--space-2) var(--space-2);
   --sidebar-radius: var(--radius-md);
   --sidebar-gap: var(--space-4);
@@ -414,6 +430,13 @@
   /* A link card rises this much on hover. */
   --card-lift: -1px;
 
+  /* ── Dashboard ── a grid of rows this tall, blocks this far apart. */
+  --dsh-row-h: 48px;
+  --dsh-gap: var(--space-4);
+  /* The angle drawn in a block's resize corner, and how far in it sits. */
+  --dsh-corner-size: var(--space-2);
+  --dsh-corner-inset: var(--space-1);
+
   /* ── Tag ── a pill of small capitals; colours come from the palette in
      the component, so they follow every theme scope. */
   --tag-px: 8px;
@@ -509,6 +532,8 @@
 
   /* ── Slider ── */
   --slider-thumb: 14px;
+  /* A thumb that shows only on hover sets it to 0 (a video timeline). */
+  --slider-thumb-scale: 1;
   --slider-thumb-touch: 20px;
   --slider-band-touch: 44px;
   --slider-tick-w: 1px;
@@ -544,10 +569,25 @@
   --avatar-fs-sm: var(--fs-tiny);
   --avatar-fs-md: var(--fs-xs);
   --avatar-fs-lg: var(--fs-sm);
+  /* Splitter: the grip over the bar between two panels, as wide as a
+     drawer's edge (a finger's width on a touch screen). */
+  --splitter-grip: 8px;
+  /* A fold button beside the bar: thin across the line, long along it. */
+  --splitter-fold-thin: 12px;
+  --splitter-fold-long: var(--target-min);
   /* Yes/no indicator. */
   --bool-gap: var(--space-1);
   --bool-icon-sm: var(--ico-sm);
   --bool-icon-md: var(--ico-md);
+  /* Player: the row of controls under a recording. */
+  --player-gap: var(--space-3);
+  --player-pad: var(--space-2) var(--space-3);
+  --player-gap-touch: var(--space-2);
+  --player-pad-touch: var(--space-2);
+  /* The timeline: a thin line that thickens under the pointer, its thumb
+     showing only then, as a video site's. */
+  --player-rail-h: 2px;
+  --player-rail-h-hover: 5px;
 }
 
 /*
@@ -735,6 +775,13 @@
   --btn-error-overlay-active: color-mix(in srgb, var(--error) 8%, transparent);
 
   --sidebar-bg: var(--card-bg);
+  /* The floating menu's tab lies under the menu, the menu's edge casting a
+     shadow on it. On light it is filled as the primary button; on dark, a
+     shade darker than the menu. */
+  --sidebar-trigger-bg: var(--btn-primary-bg);
+  --sidebar-trigger-fg: var(--btn-primary-fg);
+  --sidebar-trigger-fg-hover: var(--btn-primary-fg);
+  --sidebar-trigger-shadow: inset 10px 0 10px -6px rgb(0 0 0 / 55%);
   --sidebar-border: var(--bw-hair) solid var(--card-border);
   --sidebar-title-fg: var(--fg-3);
   --sidebar-item-fg: var(--fg-2);
@@ -1045,6 +1092,8 @@
   --stat-pad: 18px var(--space-5) var(--space-4);
   --stat-pad-sm: var(--space-3) 14px 11px;
   --stat-pad-lg: var(--space-6) 26px 22px;
+  /* In a dashboard being edited: the room the label leaves for the grip. */
+  --stat-grip-room: var(--btn-h-xs);
   /* The number's floor and ceiling, scaling with the card between. */
   --stat-value-size: clamp(16px, 17cqw, 40px);
   --stat-value-size-sm: clamp(15px, 13cqw, 24px);
@@ -1142,6 +1191,16 @@
   --term-match: var(--code-find-match-bg);
   --term-match-active: var(--code-selection-bg);
   --term-match-border: transparent;
+  /* The player: a raised bar, the time muted with the current one in full
+     ink. */
+  --player-radius: var(--radius-sm);
+  --player-bar-bg: var(--bg-elev);
+  --player-bar-border: var(--bw-hair) solid var(--border);
+  --player-time-fg: var(--fg-3);
+  --player-time-current-fg: var(--fg-1);
+  --player-time-current-weight: 600;
+  /* From the start to the time under the pointer, over the rail. */
+  --player-hover-band: color-mix(in srgb, var(--fg-1) 22%, transparent);
   /* The code editor: the code tokens inside a field's frame (`--inp-*`),
      its syntax in the code block's colours (`--hl-*`). The selection is a
      tint the drawn code shows through, its text left to the drawing. */
@@ -1385,6 +1444,9 @@
   --slider-rail-ring: none;
   /* The accent, as the DS draws it: lime on dark, the slate on light. */
   --slider-fill: var(--accent);
+  /* The band from the start to the value under the pointer; none by
+     default. */
+  --slider-hover-band: transparent;
   --slider-thumb-bg: var(--accent);
   --slider-thumb-radius: 50%;
   --slider-thumb-ring: 0 0 0 0 transparent;
@@ -2035,6 +2097,25 @@
      focused or dragged. */
   --table-resize-line: var(--border-strong);
   --table-resize-active: var(--primary);
+  /* The bar between a splitter's panels: the line at rest, and lit while
+     hovered, focused or dragged, as a table column's edge is. */
+  --splitter-line: var(--border);
+  --splitter-active: var(--table-resize-active);
+  /* Column picker, columns put in order: a row's grip, the row while it
+     is dragged, and the line where it lands. */
+  --colpick-grip-fg: var(--fg-3);
+  --colpick-drag-bg: var(--hover-overlay);
+  --colpick-drop: var(--primary);
+  /* Dashboard: where a dragged block lands, the columns it snaps to, the
+     lifted block itself, and its resize corner. */
+  --dsh-radius: var(--card-radius);
+  --dsh-placeholder-bg: color-mix(in oklab, var(--primary) 8%, transparent);
+  --dsh-placeholder-frame: var(--bw-thin) dashed
+    color-mix(in oklab, var(--primary) 55%, transparent);
+  --dsh-guide: color-mix(in oklab, var(--fg-1) 3%, transparent);
+  --dsh-dragged-shadow: var(--shadow-lg);
+  --dsh-corner-fg: var(--fg-3);
+  --dsh-corner-fg-active: var(--primary);
 
   /* Card, config provider, dialog, layout and search list colours. */
   --card-fg: var(--fg-1);
@@ -2065,6 +2146,9 @@ body.color-scheme-dark,
 .surface-dark,
 .pin-dark {
   --focus-ring-color: var(--clyso-lime);
+  --sidebar-trigger-bg: color-mix(in srgb, var(--sidebar-bg) 88%, #000000);
+  --sidebar-trigger-fg: var(--sidebar-item-fg);
+  --sidebar-trigger-fg-hover: var(--sidebar-item-fg-hover);
   --notif-title-fg: #ffffff;
   /* The DS's comment grey, white 45%, is 4.49 : 1 on the console ground,
      short of the 4.5 : 1 it claims; 48% is 4.9 : 1. */
@@ -2451,6 +2535,10 @@ body.color-scheme-hc,
   /* HC: no fills to tell states apart, so hover is an outline and the
      current page a solid yellow row. */
   --sidebar-bg: var(--bg);
+  --sidebar-trigger-bg: var(--bg);
+  --sidebar-trigger-fg: var(--sidebar-item-fg);
+  --sidebar-trigger-fg-hover: var(--sidebar-item-fg-hover);
+  --sidebar-trigger-shadow: none;
   --sidebar-border: var(--bw-base) solid #ffffff;
   --sidebar-title-fg: #ffffff;
   --sidebar-item-fg: #ffffff;
@@ -2792,6 +2880,12 @@ body.color-scheme-hc,
   --term-match: transparent;
   --term-match-active: transparent;
   --term-match-border: var(--accent);
+  /* The player: square, framed in white, the bar on the page's ground. */
+  --player-radius: 0;
+  --player-bar-bg: transparent;
+  --player-bar-border: var(--bw-base) solid #ffffff;
+  --player-time-fg: #ffffff;
+  --player-time-current-fg: #ffffff;
   /* One accent: every icon a yellow outline, the event told by its shape. */
   --notif-title-fg: var(--accent);
   --notif-row-fg: #ffffff;

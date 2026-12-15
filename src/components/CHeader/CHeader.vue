@@ -4,6 +4,7 @@
   import { useLayout } from '../../composables/useLayout';
   import { useViewport } from '../../composables/useViewport';
   import { isOnToast } from '../../helpers/overlay';
+  import { useLocale } from '../../i18n/useLocale';
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import OverlayLayer from '../CPopover/OverlayLayer';
@@ -11,37 +12,50 @@
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * For signed-out pages (sign-in, first run): taller, with only the
-     * brand and what the `end` slot gives it.
+     * A plainer bar for pages where the user is not signed in (sign-in,
+     * first start): it is taller and has no menu button. Put only the brand
+     * and what the page needs, such as a language switch, in it.
      */
     minimal?: boolean;
 
-    /** Accessible name of the phone's menu button. */
+    /**
+     * The name a screen reader announces for the menu button, which opens
+     * the menu drawer on a phone. If you leave it out, the locale's text is
+     * used ("Open menu" in English).
+     */
     menuLabel?: string;
 
-    /** Accessible name of the phone's ⋮ button that opens the `sheet`. */
+    /**
+     * The name a screen reader announces for the ⋮ button that opens the
+     * `sheet` on a phone. If you leave it out, the locale's text is used
+     * ("More" in English).
+     */
     moreLabel?: string;
   }
 
-  withDefaults(defineProps<Props>(), {
+  const props = withDefaults(defineProps<Props>(), {
     minimal: false,
-    menuLabel: 'Open menu',
-    moreLabel: 'More',
+    menuLabel: undefined,
+    moreLabel: undefined,
   });
 
+  const locale = useLocale();
+
   defineSlots<{
-    /** The brand, at the start: usually a `CLogo`. */
+    /** The brand at the start of the bar, usually a `CLogo`. */
     brand?: () => unknown;
-    /** After the brand. */
+    /** Content right after the brand. `mobile` is `true` on a phone. */
     start?: (props: { mobile: boolean }) => unknown;
     /**
-     * Pushed to the end: switches, buttons, the account menu. `mobile` says
-     * the bar is on a phone, so the app shows there only what fits.
+     * Content at the end of the bar: switches, buttons, the account menu.
+     * `mobile` is `true` on a phone, so the app can show there only what
+     * fits.
      */
     end?: (props: { mobile: boolean }) => unknown;
     /**
-     * Phone only: what did not fit in the bar. When given, a ⋮ button at
-     * the end opens it as a panel under the bar; `close` shuts it.
+     * Phone only: what does not fit in the bar. When this slot is given, a
+     * ⋮ button at the end of the bar opens it as a panel under the bar.
+     * Call `close` to close the panel.
      */
     sheet?: (props: { close: () => void }) => unknown;
   }>();
@@ -56,6 +70,16 @@
   const showsMenuButton = computed(
     () => isMobile.value && (layout?.hasSidebar.value ?? false),
   );
+  const isMenuShown = computed(() => layout?.isSidebarOpen.value ?? false);
+
+  const words = computed(() => ({
+    menu: props.menuLabel ?? locale.value.header.menu,
+    more: props.moreLabel ?? locale.value.header.more,
+  }));
+
+  function toggleMenu(): void {
+    layout?.toggleSidebar();
+  }
 
   const sheetOpen = ref(false);
   const root = ref<HTMLElement | null>(null);
@@ -128,9 +152,9 @@
         class="c-header__menu"
         variant="ghost"
         icon="menu"
-        :label="menuLabel"
-        :aria-expanded="layout?.isSidebarOpen.value"
-        @click="layout?.toggleSidebar()"
+        :label="words.menu"
+        :aria-expanded="isMenuShown"
+        @click="toggleMenu"
       />
 
       <div
@@ -157,7 +181,7 @@
           v-if="isMobile && $slots.sheet"
           variant="ghost"
           icon="more-vertical"
-          :label="moreLabel"
+          :label="words.more"
           :aria-expanded="sheetOpen"
           :aria-controls="sheetId"
           @click="sheetOpen = !sheetOpen"

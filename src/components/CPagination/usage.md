@@ -1,3 +1,3 @@
-Under a `CDataTable`, follow that table's **Pages**: `total` counts the rows
-that match the search, a new search or sort goes back to page 1, and the app
-sorts every row before it cuts the page.
+Under a `CDataTable`, follow the **Pages** example of that table: `total` is
+the number of rows that match the search, a new search or sort returns to
+page 1, and the app sorts all rows before it takes the rows of the page.

@@ -1,75 +1,119 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, watch } from 'vue';
   import type { HTMLAttributes } from 'vue';
+  import { useLocale, useLocaleCode } from '../../i18n/useLocale';
   import CIcon from '../CIcon/CIcon.vue';
   import CPopover from '../CPopover/CPopover.vue';
   import CSelect from '../CSelect/CSelect.vue';
 
   // Native attributes (`HTMLAttributes`) go to its root `<nav>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** How many rows there are in all, across the pages. */
+    /** The total number of rows on all pages. */
     total: number;
 
     /**
-     * The page sizes to choose from ("10 / page"), in a select at the end.
-     * Left out, there is no select and `v-model:page-size` stays as set.
+     * The page sizes the user can choose from ("10 / page"), shown in a
+     * select at the end. When left out, there is no select, and
+     * `v-model:page-size` keeps the value you set.
      */
     pageSizes?: number[];
 
-    /** Accessible name of the navigation: what is paged. */
+    /**
+     * The accessible name of the navigation, read by screen readers. Say
+     * what is paged. When left out, the locale's text is used ("Pages" in
+     * English).
+     */
     ariaLabel?: string;
 
-    /** Accessible name of the previous-page arrow. */
+    /**
+     * The accessible name of the previous-page arrow, read by screen readers. When left
+     * out, the locale's text is used ("Previous page" in English).
+     */
     previousLabel?: string;
 
-    /** Accessible name of the next-page arrow. */
+    /**
+     * The accessible name of the next-page arrow, read by screen readers. When left
+     * out, the locale's text is used ("Next page" in English).
+     */
     nextLabel?: string;
 
     /**
-     * Accessible name of the gap before the pages shown, which opens the
-     * list of the pages it hides.
+     * The accessible name of the gap (…) before the visible page numbers.
+     * The gap opens a list of the pages it hides. When left out, the
+     * locale's text is used ("Earlier pages" in English).
      */
     earlierPagesLabel?: string;
 
     /**
-     * Accessible name of the gap after the pages shown, which opens the
-     * list of the pages it hides.
+     * The accessible name of the gap (…) after the visible page numbers.
+     * The gap opens a list of the pages it hides. When left out, the
+     * locale's text is used ("Later pages" in English).
      */
     laterPagesLabel?: string;
 
-    /** Accessible name of the list of the pages a gap hides. */
+    /**
+     * The accessible name of the list of pages that a gap hides, read by screen readers. When left
+     * out, the locale's text is used ("Go to page" in English).
+     */
     hiddenPagesLabel?: string;
 
-    /** A page size as the select shows it. */
+    /**
+     * Formats a page size for the select. When left out, the locale's
+     * format is used ("10 / page" in English).
+     */
     pageSizeText?: (size: number) => string;
 
-    /** Accessible name of the page size select. */
+    /**
+     * The accessible name of the page size select, read by screen readers. When left
+     * out, the locale's text is used ("Rows per page" in English).
+     */
     pageSizeSelectLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     pageSizes: undefined,
-    ariaLabel: 'Pages',
-    previousLabel: 'Previous page',
-    nextLabel: 'Next page',
-    earlierPagesLabel: 'Earlier pages',
-    laterPagesLabel: 'Later pages',
-    hiddenPagesLabel: 'Go to page',
-    pageSizeText: (size: number) => `${size} / page`,
-    pageSizeSelectLabel: 'Rows per page',
+    ariaLabel: undefined,
+    previousLabel: undefined,
+    nextLabel: undefined,
+    earlierPagesLabel: undefined,
+    laterPagesLabel: undefined,
+    hiddenPagesLabel: undefined,
+    pageSizeText: undefined,
+    pageSizeSelectLabel: undefined,
   });
 
   /**
-   * The page shown, from 1. When rows go and it is past the last page, it
-   * moves to the last one.
+   * The current page, counted from 1. If rows are removed and the page is
+   * now past the last one, it moves to the last page.
    */
   const page = defineModel<number>('page', { default: 1 });
 
   /**
-   * How many rows a page holds. A new size keeps the first row of the page
-   * in view, on whichever page it now falls.
+   * The number of rows on each page. When the size changes, the page
+   * changes too, so that the first row the user saw stays in view.
    */
   const pageSize = defineModel<number>('pageSize', { default: 10 });
+
+  const locale = useLocale();
+  const localeCode = useLocaleCode();
+
+  const words = computed(() => {
+    const own = locale.value.pagination;
+
+    return {
+      label: props.ariaLabel ?? own.label,
+      previous: props.previousLabel ?? own.previous,
+      next: props.nextLabel ?? own.next,
+      earlierPages: props.earlierPagesLabel ?? own.earlierPages,
+      laterPages: props.laterPagesLabel ?? own.laterPages,
+      hiddenPages: props.hiddenPagesLabel ?? own.hiddenPages,
+      pageSizeSelect: props.pageSizeSelectLabel ?? own.pageSizeSelect,
+    };
+  });
+
+  // Page numbers in the app's language; in English while it set none, as
+  // before.
+  const num = (value: number) => value.toLocaleString(localeCode.value ?? 'en');
 
   const pageCount = computed(() =>
     Math.max(1, Math.ceil(props.total / Math.max(1, pageSize.value))),
@@ -216,7 +260,9 @@
   const sizeOptions = computed(() =>
     (props.pageSizes ?? []).map((size) => ({
       value: size,
-      label: props.pageSizeText(size),
+      label: props.pageSizeText
+        ? props.pageSizeText(size)
+        : locale.value.pagination.pageSize(String(size)),
     })),
   );
 
@@ -233,7 +279,7 @@
   <nav
     ref="root"
     class="c-pagination"
-    :aria-label="ariaLabel"
+    :aria-label="words.label"
   >
     <!-- Gives the pagination the width its widest layout needs where
          nothing else gives it one: the frame, a container, is not sized by
@@ -252,7 +298,7 @@
           <button
             type="button"
             class="c-pagination__page"
-            :aria-label="previousLabel"
+            :aria-label="words.previous"
             :disabled="page <= 1"
             @click="go(page - 1)"
           >
@@ -274,7 +320,7 @@
               :aria-current="slot.page === page ? 'page' : undefined"
               @click="pick(slot.page)"
             >
-              {{ slot.page.toLocaleString('en') }}
+              {{ num(slot.page) }}
             </button>
             <CPopover
               v-else
@@ -286,14 +332,14 @@
               :hide-delay="200"
               :show-arrow="false"
               flush
-              :aria-label="hiddenPagesLabel"
+              :aria-label="words.hiddenPages"
               @update:show="(open: boolean) => setGapOpen(slot.gap, open)"
             >
               <button
                 type="button"
                 class="c-pagination__page c-pagination__gap"
                 :aria-label="
-                  slot.gap === 'start' ? earlierPagesLabel : laterPagesLabel
+                  slot.gap === 'start' ? words.earlierPages : words.laterPages
                 "
                 aria-keyshortcuts="ArrowDown"
                 @keydown="onGapKeydown(slot.gap, $event)"
@@ -316,7 +362,7 @@
                       class="c-pagination__hidden-page"
                       @click="pick(hidden)"
                     >
-                      {{ hidden.toLocaleString('en') }}
+                      {{ num(hidden) }}
                     </button>
                   </li>
                 </ul>
@@ -328,22 +374,20 @@
           <span
             class="c-pagination__of"
             aria-hidden="true"
-            >{{ page.toLocaleString('en') }} /
-            {{ pageCount.toLocaleString('en') }}</span
+            >{{ num(page) }} / {{ num(pageCount) }}</span
           >
           <!-- Read out at every change, by the arrows too; there at any
                width, unlike the narrow "7 / 24". -->
           <span
             class="c-visually-hidden"
             role="status"
-            >Page {{ page.toLocaleString('en') }} of
-            {{ pageCount.toLocaleString('en') }}</span
+            >{{ locale.pagination.pageOf(num(page), num(pageCount)) }}</span
           >
 
           <button
             type="button"
             class="c-pagination__page"
-            :aria-label="nextLabel"
+            :aria-label="words.next"
             :disabled="page >= pageCount"
             @click="go(page + 1)"
           >
@@ -357,7 +401,7 @@
           size="sm"
           :model-value="pageSize"
           :options="sizeOptions"
-          :aria-label="pageSizeSelectLabel"
+          :aria-label="words.pageSizeSelect"
           @update:model-value="setPageSize"
         />
       </div>

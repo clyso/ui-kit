@@ -38,6 +38,7 @@
   import { createFormat, localePattern } from './format';
   import { useFormState } from '../../composables/useFormState';
   import { useViewport } from '../../composables/useViewport';
+  import { useLocale, useLocaleCode } from '../../i18n/useLocale';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places; the panel is teleported to the body.
@@ -58,98 +59,141 @@
         | 'readonly'
       > & {
         /**
-         * A day (`2026-09-24`), a time of day (`14:00`), both
-         * (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or
+         * What the user picks: a day (`2026-09-24`), a time of day (`14:00`),
+         * both (`2026-09-24T14:00Z`, see `utc`), or a range of days, with or
          * without times.
          */
         type?: DateTimeType;
 
         /**
-         * How the field shows and reads the value; the `v-model` stays ISO.
-         * `iso` (`2026-09-24 14:00`), `locale` (the locale's numbers:
-         * `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of Day.js tokens,
-         * as Ant and Element take: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY
-         * HH:mm`, `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name
-         * and `A` the AM or PM of the `locale`; text in brackets is kept:
-         * `[at]`. ISO can always be typed too.
+         * How the field shows and reads the value; `v-model` stays in ISO.
+         * Use `iso` (`2026-09-24 14:00`), `locale` (the usual form in the
+         * `locale`: `24.09.2026`, `09/24/2026 2:00 PM`), or a pattern of
+         * Day.js tokens: `D MMM YYYY` (24 Sep 2026), `DD.MM.YYYY HH:mm`,
+         * `MMM D, YYYY h:mm A`. `MMMM` and `MMM` are the month's name, and `A`
+         * is AM or PM, in the `locale`; text in brackets is shown as it is:
+         * `[at]`. The user can always type ISO too.
          */
         format?: 'iso' | 'locale' | (string & {});
 
         /**
-         * Typing fits the format as a mask, as Ant's `format.type: 'mask'`:
-         * the whole pattern stays in the field and digits take its letters'
-         * places (`2025` → `2025-MM-DD`), separators are never typed. Only for a format of fixed-width numbers
-         * (`YYYY`, `MM`, `DD`, `HH`, `mm`): `iso`, `locale` in a 24-hour
-         * locale, `DD.MM.YYYY HH:mm`.
+         * Shows the format as a mask while the user types: the whole pattern
+         * stays in the field, and each digit replaces the next letter
+         * (`2025` → `2025-MM-DD`). The separators are never typed. It works
+         * only with a format of fixed-width numbers (`YYYY`, `MM`, `DD`, `HH`,
+         * `mm`), such as `iso`, `locale` in a 24-hour locale, or
+         * `DD.MM.YYYY HH:mm`.
          */
         mask?: boolean;
 
         /**
-         * The field cannot be typed in: a value is picked in the panel only,
-         * and a phone shows no keyboard (Ant's `inputReadOnly`). A press or
-         * Enter opens the panel.
+         * Stops typing in the field: the value is picked only in the panel, and
+         * a phone shows no keyboard. A press or Enter opens the panel.
          */
         inputReadOnly?: boolean;
 
-        /** Shown while empty. Left out, the format's pattern: `YYYY-MM-DD`. */
+        /**
+         * Grey text shown while the field is empty. When it is left out, the
+         * field shows the format's pattern, such as `YYYY-MM-DD`.
+         */
         placeholder?: string;
 
-        /** The earliest value that can be picked, in the `v-model`'s format. */
+        /**
+         * The earliest value that can be picked, written in the format of
+         * `v-model`.
+         */
         min?: string;
 
-        /** The latest value that can be picked, in the `v-model`'s format. */
+        /**
+         * The latest value that can be picked, written in the format of
+         * `v-model`.
+         */
         max?: string;
 
-        /** Days that cannot be picked besides those outside `min` and `max`: weekends, holidays. */
+        /**
+         * A function that returns `true` for days that cannot be picked, such
+         * as weekends or holidays, in addition to the days outside `min` and
+         * `max`.
+         */
         disabledDate?: (day: string) => boolean;
 
-        /** Minutes between the times in the list. Any minute can still be typed. */
+        /**
+         * The number of minutes between the times in the list. The user can
+         * still type any minute.
+         */
         timeStep?: number;
 
-        /** The day a week starts on: 0 Sunday, 1 Monday. */
+        /** The day the week starts on: 0 for Sunday, 1 for Monday. */
         firstDayOfWeek?: number;
 
         /**
-         * Times are UTC: Today and Now are taken in UTC, and a date with a
-         * time is written with `Z` (`2026-09-24T14:00Z`), as `new Date()` and
-         * `CTime` take it. One given without `Z` is read as UTC too. Off, all
-         * is in the browser's zone and the value has no zone.
+         * Treats all times as UTC. Today and Now are taken in UTC, and a date
+         * with a time is written with `Z` (`2026-09-24T14:00Z`), the form that
+         * `new Date()` and `CTime` read. A value given without `Z` is read as
+         * UTC too. When it is off, everything uses the browser's time zone and
+         * the value has no zone.
          */
         utc?: boolean;
 
-        /** The language of the month and day names and of `format="locale"`; left out, the browser's. */
+        /**
+         * The language of the month and day names, and of `format="locale"`.
+         * When it is left out, the app's language is used, or the browser's
+         * if the app sets none.
+         */
         locale?: string;
 
-        /** A × at the end of the field, while it has a value, that empties it without opening the panel. */
+        /**
+         * Adds a × button at the end of the field. It is shown while the field
+         * has a value, and it empties the field without opening the panel.
+         */
         clearable?: boolean;
 
-        /** `md` follows the density; `touch` also takes the panel's cells to 40 px. */
+        /**
+         * The height of the field. `md` follows the density; `touch` also makes
+         * the panel's cells 40 px.
+         */
         size?: 'sm' | 'md' | 'lg' | 'touch';
 
-        /** Cannot be opened or typed in; the value stays readable. */
+        /**
+         * Turns the picker off: it cannot be opened or typed in. The value
+         * stays readable.
+         */
         disabled?: boolean;
 
-        /** Shown at full strength and focusable, but cannot be opened or typed in. */
+        /**
+         * The picker looks normal and can take focus, but it cannot be opened
+         * or typed in.
+         */
         readonly?: boolean;
 
         /**
-         * A red frame and `aria-invalid`, for a picker outside a `CField`.
-         * Inside one, the field's `error` does this.
+         * Marks the value as wrong: the field gets a red frame, and screen
+         * readers hear that the value is invalid (`aria-invalid`). Use it for
+         * a picker outside a `CField`; inside a field, the field's `error`
+         * does this.
          */
         invalid?: boolean;
 
         /**
-         * Inside a `CField`: the message for typed text the picker does not
-         * take (not a date, outside `min` and `max`, a `disabledDate`). It
-         * stands in place of the field's other message until the text is put
-         * right, and a `CForm` is not sent while it shows.
+         * Inside a `CField`, the message for typed text that the picker does
+         * not accept: text that is not a date, a date outside `min` and `max`,
+         * or a day that `disabledDate` turns off. It replaces the field's other
+         * message until the text is fixed, and a `CForm` is not sent while it
+         * shows. When it is left out, the text comes from the current language
+         * ("Not a date this field takes." in English).
          */
         invalidText?: string;
 
-        /** Accessible name for a picker with no visible label. */
+        /**
+         * The name that screen readers announce for a picker with no visible
+         * label. Inside a `CField`, the field's label names it.
+         */
         ariaLabel?: string;
 
-        /** The words in the panel, for translation. */
+        /**
+         * Your own texts for the words in the panel and in the range field.
+         * Each entry you give replaces the text from the current language.
+         */
         labels?: Partial<DateTimeLabels>;
       }
     >(),
@@ -171,7 +215,7 @@
       disabled: false,
       readonly: false,
       invalid: false,
-      invalidText: 'Not a date this field takes.',
+      invalidText: undefined,
       label: undefined,
       labels: () => ({}),
     },
@@ -184,46 +228,33 @@
   }));
 
   /**
-   * The value as ISO text, or `null`: `2026-09-24`, `14:00` or
-   * `2026-09-24T14:00Z`; for a range, `[start, end]` in the same forms. In
-   * UTC unless `utc` is off: a date with a time then ends in `Z`, and is
-   * taken with or without it. With `utc` off it is the browser's time,
-   * with no zone: `2026-09-24T14:00`.
+   * The value as ISO text, or `null` while it is empty: `2026-09-24`,
+   * `14:00` or `2026-09-24T14:00Z`; for a range, `[start, end]` in the same
+   * forms. Times are in UTC unless `utc` is off: a date with a time then
+   * ends in `Z`, and is accepted with or without it. With `utc` off, the
+   * value is in the browser's time and has no zone: `2026-09-24T14:00`.
    */
   const model = defineModel<string | DateTimeRange | null>({ default: null });
 
-  const LABELS: DateTimeLabels = {
-    previousMonth: 'Previous month',
-    nextMonth: 'Next month',
-    previousYear: 'Previous year',
-    nextYear: 'Next year',
-    previousYears: 'Previous 12 years',
-    nextYears: 'Next 12 years',
-    chooseMonth: 'Choose month',
-    chooseYear: 'Choose year',
-    backToDays: 'Back to days',
-    now: 'Now',
-    clear: 'Clear',
-    confirm: 'Confirm',
-    dialog: 'Choose a date',
-    timeDialog: 'Choose a time',
-    time: 'UTC',
-    startDate: 'Start date',
-    endDate: 'End date',
-    pickStart: 'Pick a start date',
-    pickEnd: 'Pick an end date',
-    from: 'From',
-    to: 'To',
-    startTime: 'Start time',
-    endTime: 'End time',
-    days: (count) => (count === 1 ? '1 day' : `${count} days`),
-  };
+  const locale = useLocale();
+  const localeCode = useLocaleCode();
+  // The language of the dates: the prop's, the app's, else the browser's.
+  const code = computed(() => props.locale ?? localeCode.value);
 
-  const text = computed<DateTimeLabels>(() => ({
-    ...LABELS,
-    ...(props.utc ? {} : { time: 'Time' }),
-    ...props.labels,
-  }));
+  const text = computed<DateTimeLabels>(() => {
+    const { timeLocal, invalid, ...words } = locale.value.dateTimePicker;
+
+    return {
+      ...words,
+      clear: locale.value.common.clear,
+      time: props.utc ? words.time : timeLocal,
+      ...props.labels,
+    };
+  });
+
+  const invalidMessage = computed(
+    () => props.invalidText ?? locale.value.dateTimePicker.invalid,
+  );
 
   const overlayTarget = useOverlayTarget();
   const panelId = useId();
@@ -365,21 +396,21 @@
       props.format === 'iso'
         ? ISO[base.value]
         : props.format === 'locale'
-          ? localePattern(props.locale, base.value)
+          ? localePattern(code.value, base.value)
           : props.format,
-      props.locale,
+      code.value,
     ),
   );
   // The format's day alone, for a range half typed without its time.
   const dayFmt = computed(
     () =>
       (base.value === 'date' ? fmt.value : fmt.value.day) ??
-      createFormat(ISO.date, props.locale),
+      createFormat(ISO.date, code.value),
   );
   const timeFmt = computed(
     () =>
       (base.value === 'time' ? fmt.value : fmt.value.time) ??
-      createFormat('HH:mm', props.locale),
+      createFormat('HH:mm', code.value),
   );
 
   // Typed text as a day and a time: in the format, or in ISO.
@@ -1164,7 +1195,7 @@
   // Text the picker refuses tells the field why, in place of its other
   // message ("required" would be wrong: something is typed).
   watchEffect(() => {
-    reportError(typedWrong.value ? props.invalidText : undefined);
+    reportError(typedWrong.value ? invalidMessage.value : undefined);
   });
 
   // ── The calendars ──
@@ -1264,7 +1295,7 @@
   }
 
   const weekNames = computed(() => {
-    const format = new Intl.DateTimeFormat(props.locale, {
+    const format = new Intl.DateTimeFormat(code.value, {
       weekday: 'short',
       timeZone: 'UTC',
     });
@@ -1281,7 +1312,7 @@
 
   const monthNames = computed(() =>
     ['long', 'short'].map((width) => {
-      const format = new Intl.DateTimeFormat(props.locale, {
+      const format = new Intl.DateTimeFormat(code.value, {
         month: width as 'long' | 'short',
         timeZone: 'UTC',
       });
@@ -1294,7 +1325,7 @@
 
   const dayLabel = computed(
     () =>
-      new Intl.DateTimeFormat(props.locale, {
+      new Intl.DateTimeFormat(code.value, {
         dateStyle: 'full',
         timeZone: 'UTC',
       }),
@@ -1856,7 +1887,7 @@
   }
 
   defineExpose({
-    /** Puts the caret in the field. */
+    /** Moves the focus into the field, with the text cursor in it. */
     focus: focusField,
   });
 </script>

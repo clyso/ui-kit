@@ -1,7 +1,7 @@
 <!--
-  One section of a `CAccordion`: `name` is what the accordion's `v-model`
-  holds while it is open, `title` its heading, the default slot what it
-  holds.
+  One section of a `CAccordion`. While the section is open, its `name` is in
+  the accordion's `v-model`. `title` is the heading of the section, and the
+  default slot is its content.
 -->
 <script setup lang="ts">
   import { computed, inject, useId, useSlots, warn } from 'vue';
@@ -14,16 +14,16 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
-    /** Unique in the accordion; `v-model` carries it. */
+    /** Identifies the section. It must be unique within the accordion. The accordion's `v-model` holds the names of the open sections. */
     name: Key;
 
-    /** The section's heading. Markup goes in `#title`. */
+    /** The heading of the section. For a heading with markup, use the `#title` slot. */
     title?: string;
 
-    /** At the header's end: a count or a state ("3 fields", "on"). Markup goes in `#extra`. */
+    /** Short text at the end of the heading row, such as a count or a state ("3 fields", "on"). For markup, use the `#extra` slot. */
     extra?: string;
 
-    /** Shown but not opened or closed. */
+    /** The section is shown, but the user cannot open or close it. */
     disabled?: boolean;
   }
 
@@ -34,11 +34,11 @@
   });
 
   defineSlots<{
-    /** What the section holds. */
+    /** The content of the section, shown while it is open. */
     default?: () => unknown;
-    /** The heading with markup of its own. */
+    /** The heading, when it needs markup. Replaces `title`. */
     title?: () => unknown;
-    /** The header's end with markup: a tag, a count. */
+    /** The end of the heading row, when it needs markup such as a tag. Replaces `extra`. */
     extra?: () => unknown;
   }>();
 

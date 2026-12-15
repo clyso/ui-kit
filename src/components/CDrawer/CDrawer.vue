@@ -10,43 +10,58 @@
   import type { DialogHTMLAttributes } from 'vue';
   import { useModalDialog } from '../../composables/useModalDialog';
   import { hasContent } from '../../helpers/slots';
+  import { useLocale } from '../../i18n/useLocale';
   import CButton from '../CButton/CButton.vue';
   import CText from '../CText/CText.vue';
   import CTitle from '../CTitle/CTitle.vue';
+  import ResizeHandle from '../resize/ResizeHandle.vue';
 
   // Attributes (an id, a test id, aria-*, a class) go to the `<dialog>`: it
   // is drawn in the overlay layer, so there is no root for them to fall to.
   defineOptions({ inheritAttrs: false });
 
-  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its
-  // `<dialog>`, the layer over the whole window that holds the panel, drawn
-  // while it is open.
+  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the
+  // `<dialog>`: the layer over the whole window that holds the panel. It exists
+  // only while the drawer is open.
   interface Props extends /* @vue-ignore */ Omit<
     DialogHTMLAttributes,
     'title' | 'open'
   > {
-    /** The resource it shows: "ceph-prod-1". */
+    /** The title: the item the drawer shows, such as "ceph-prod-1". */
     title?: string;
 
     /**
-     * A small line in capitals above the title: what kind of thing it is
-     * ("Cluster"), when the same drawer opens for clusters and servers.
+     * A small line in capitals above the title that says what kind of thing it
+     * is ("Cluster"), useful when the same drawer opens for clusters and
+     * servers.
      */
     eyebrow?: string;
 
-    /** One line of context under the title: "Cluster · Frankfurt". Markup goes in `#description`. */
+    /**
+     * One line of context under the title: "Cluster · Frankfurt". For markup,
+     * use the `#description` slot.
+     */
     description?: string;
 
-    /** Esc, a click outside and the close button do nothing: while its action runs. */
+    /**
+     * Makes Esc, a click outside and the close button do nothing. Set it while
+     * the drawer's action runs.
+     */
     persistent?: boolean;
 
-    /** The close button in the corner. */
+    /** Shows the close button in the corner. */
     closable?: boolean;
 
-    /** Accessible name of the close button. */
+    /**
+     * The accessible name of the close button, read by screen readers. When
+     * left out, the locale's text is used ("Close" in English).
+     */
     closeLabel?: string;
 
-    /** Accessible name of the edge that resizes it. */
+    /**
+     * The accessible name of the edge that resizes the drawer. When left out,
+     * the locale's text is used ("Resize" in English).
+     */
     resizeLabel?: string;
   }
 
@@ -56,37 +71,59 @@
     description: undefined,
     persistent: false,
     closable: true,
-    closeLabel: 'Close',
-    resizeLabel: 'Resize',
+    closeLabel: undefined,
+    resizeLabel: undefined,
   });
 
-  /** Open or closed. Esc, a click outside and the close button set it to `false`. */
+  const locale = useLocale();
+  const closeText = computed(
+    () => props.closeLabel ?? locale.value.common.close,
+  );
+  const resizeText = computed(
+    () => props.resizeLabel ?? locale.value.drawer.resize,
+  );
+
+  /**
+   * Whether the drawer is open. Esc, a click outside and the close button set
+   * it to `false`.
+   */
   const show = defineModel<boolean>('show', { default: false });
 
   /**
-   * Its width in pixels; dragging the left edge changes it, from 400 to
-   * 800 and never past 60% of the window. Bind it to keep a user's width
-   * between visits.
+   * The width of the drawer, in pixels. Dragging the left edge changes it, from
+   * 400 to 800 px and never wider than 60% of the window. Bind it to keep the
+   * user's width between visits.
    */
   const width = defineModel<number>('width', { default: 480 });
 
   defineSlots<{
-    /** The body: sections with a title each, 28 px apart. It scrolls; the head and the foot stay. */
+    /**
+     * The body: sections, each with a title, 28 px apart. The body scrolls,
+     * while the header and the footer stay.
+     */
     default?: () => unknown;
-    /** The title with markup of its own: the name and a status tag beside it. */
+    /**
+     * The title with markup, such as the name with a status tag next to it. Use
+     * it instead of `title`.
+     */
     title?: () => unknown;
-    /** The line under the title, with markup. */
+    /**
+     * The line under the title, with markup. Use it instead of `description`.
+     */
     description?: () => unknown;
-    /** Tabs under the head, over the body. */
+    /** Tabs under the header, above the body. */
     tabs?: () => unknown;
     /**
-     * The actions at the foot, each as wide as the drawer, one under the
-     * other: the main one first. A read-only drawer has none. They are
-     * outside a `CForm` in the body: its Submit is a `type="submit"` button
-     * with `form` set to the form's `id`.
+     * The actions at the bottom, each as wide as the drawer, one under the
+     * other, with the main action first. A read-only drawer has none. They are
+     * outside a `CForm` in the body, so the form's submit button is a
+     * `type="submit"` button with `form` set to the form's `id`.
      */
     footer?: () => unknown;
-    /** Under the actions: what the main one will do ("Restarts every manager once"). */
+    /**
+     * Text under the actions that says what the main action will do ("Restarts
+     * every manager once").
+     */
     note?: () => unknown;
   }>();
 
@@ -123,7 +160,6 @@
   const MIN_WIDTH = 400;
   const MAX_WIDTH = 800;
   const DEFAULT_WIDTH = 480;
-  const KEY_STEP = 16;
 
   const windowWidth = ref(
     typeof window === 'undefined' ? Infinity : window.innerWidth,
@@ -160,43 +196,35 @@
 
   const shownWidth = computed(() => clamp(width.value));
 
-  let dragFrom: { x: number; width: number } | undefined;
-  const dragging = ref(false);
+  // The edge is on the left: a drag or a key to the left widens it.
+  let dragFrom: number | undefined;
 
-  function onEdgeDown(event: PointerEvent): void {
-    if (event.button !== 0) {
-      return;
-    }
-
-    event.preventDefault();
-    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
-    dragFrom = { x: event.clientX, width: shownWidth.value };
-    dragging.value = true;
+  function onEdgeDragStart(): void {
+    dragFrom = shownWidth.value;
   }
 
-  function onEdgeMove(event: PointerEvent): void {
-    if (dragFrom) {
-      width.value = clamp(dragFrom.width + dragFrom.x - event.clientX);
+  function onEdgeDrag(delta: number): void {
+    if (dragFrom !== undefined) {
+      width.value = clamp(dragFrom - delta);
     }
   }
 
-  function onEdgeUp(): void {
+  function onEdgeDragEnd(): void {
     dragFrom = undefined;
-    dragging.value = false;
   }
 
-  function onEdgeKeydown(event: KeyboardEvent): void {
-    const step =
-      event.key === 'ArrowLeft'
-        ? KEY_STEP
-        : event.key === 'ArrowRight'
-          ? -KEY_STEP
-          : 0;
+  function onEdgeStep(delta: number): void {
+    width.value = clamp(shownWidth.value - delta);
+  }
 
-    if (step) {
-      event.preventDefault();
-      width.value = clamp(shownWidth.value + step);
-    }
+  // Home and End go to the narrowest and the widest width, as on a table's
+  // column edge and a splitter's bar.
+  function onEdgeHome(): void {
+    width.value = MIN_WIDTH;
+  }
+
+  function onEdgeEnd(): void {
+    width.value = Math.round(maxWidth.value);
   }
 
   function resetWidth(): void {
@@ -264,7 +292,7 @@
             variant="ghost"
             size="sm"
             icon="x"
-            :label="closeLabel"
+            :label="closeText"
             :disabled="persistent"
             @click="dismiss"
           />
@@ -299,23 +327,23 @@
 
         <!-- Lit while hovered or dragged. Last in the Tab order, so opening
              focuses the close button, not this. -->
-        <div
+        <ResizeHandle
           class="c-drawer__edge"
-          :class="{ 'c-drawer__edge--dragging': dragging }"
           role="separator"
           aria-orientation="vertical"
-          :aria-label="resizeLabel"
+          :aria-label="resizeText"
           :aria-valuemin="MIN_WIDTH"
           :aria-valuemax="Math.round(maxWidth)"
           :aria-valuenow="shownWidth"
           tabindex="0"
-          @pointerdown="onEdgeDown"
-          @pointermove="onEdgeMove"
-          @pointerup="onEdgeUp"
-          @pointercancel="onEdgeUp"
-          @keydown="onEdgeKeydown"
+          @drag-start="onEdgeDragStart"
+          @drag="onEdgeDrag"
+          @drag-end="onEdgeDragEnd"
+          @step="onEdgeStep"
+          @home="onEdgeHome"
+          @end="onEdgeEnd"
           @dblclick="resetWidth"
-        ></div>
+        />
       </div>
     </dialog>
   </Teleport>
@@ -370,8 +398,13 @@
       cubic-bezier(0.4, 0, 1, 1);
   }
 
-  /* An 8 px grip over the left edge; the 3 px line in it lights up. */
+  /* An 8 px grip over the left edge: the kit's resize edge, its line
+     unseen at rest (the panel's own frame is there) and lit while
+     hovered, focused or dragged. */
   .c-drawer__edge {
+    --_resize-line: transparent;
+    --_resize-active: var(--drawer-edge-hover);
+
     position: absolute;
     top: 0;
     bottom: 0;
@@ -379,25 +412,6 @@
     z-index: 1;
     width: var(--drawer-grip-w);
     cursor: ew-resize;
-    outline: none;
-    touch-action: none;
-  }
-
-  .c-drawer__edge::before {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc((var(--drawer-grip-w) - var(--bw-accent)) / 2);
-    width: var(--bw-accent);
-    content: '';
-    background: transparent;
-    transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .c-drawer__edge:hover::before,
-  .c-drawer__edge:focus-visible::before,
-  .c-drawer__edge--dragging::before {
-    background: var(--drawer-edge-hover);
   }
 
   /* Nothing to drag on a phone, where it fills the width. */

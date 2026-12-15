@@ -1,12 +1,12 @@
 import type { Key } from './key';
-/** One way to write an action down: as a chorusctl call, a curl, a manifest. */
+/** One way to write down an operation, such as a chorusctl command, a curl call or a manifest. */
 export interface CopyFormat {
-  /** Unique among the formats. */
+  /** Identifies the format. It must be unique among the formats. */
   key: Key;
-  /** Its name in the menu: "chorusctl", "curl". */
+  /** The name of the format in the menu, such as "chorusctl" or "curl". */
   label: string;
-  /** What is put on the clipboard: the action, filled in with the form's values. */
+  /** The text copied to the clipboard: the operation, filled in with the form's values. */
   code: string;
-  /** A second line in the menu: what it is for ("for a runbook"). */
+  /** A second line in the menu that says what the format is for ("for a runbook"). */
   description?: string;
 }

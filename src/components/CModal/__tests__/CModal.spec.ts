@@ -5,6 +5,9 @@ import { useOverlayTarget } from '../../../composables/useOverlayLayer';
 import CAlert from '../../CAlert/CAlert.vue';
 import CButton from '../../CButton/CButton.vue';
 import CModal from '../CModal.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 enableAutoUnmount(afterEach);
 
@@ -269,5 +272,25 @@ describe('CModal', () => {
     expect(
       buttons.filter((button) => /c-button--color-/.test(button.className)),
     ).toEqual([]);
+  });
+});
+
+describe('CModal locale', () => {
+  it('names its close button with the provided locale’s word', async () => {
+    const words = extendLocale(en, { common: { close: 'Shut' } });
+
+    mount(
+      () =>
+        h(CConfigProvider, { locale: words }, () =>
+          h(CModal, { show: true, title: 'Pause replication?' }),
+        ),
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+
+    expect(dialog()?.querySelector('button')?.getAttribute('aria-label')).toBe(
+      'Shut',
+    );
   });
 });

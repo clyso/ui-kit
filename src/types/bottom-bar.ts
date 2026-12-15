@@ -4,41 +4,43 @@ import type { RouteTo } from './route';
 
 /** One place in the phone's bottom bar. */
 export interface BottomBarItem {
-  /** Unique within the bar; `select` carries it. */
+  /** Identifies the item. It must be unique within the bar. */
   key: Key;
-  /** The place's name under the icon, short: one word fits. */
+  /** The name shown under the icon. Keep it short: there is room for one word. */
   label: string;
-  /** The place's icon. */
+  /** The icon of the item. */
   icon: IconName;
   /**
-   * The page it leads to, a path or a named route: the item is a
-   * `RouterLink`. Left out, the item is a button that emits `select`, for
-   * a place that is not a page (a pane, a picker).
+   * The page the item leads to: a path or a named route. The item is then a
+   * `RouterLink`. When left out, the item is a button that emits `select`,
+   * for something that is not a page, such as a pane or a picker.
    */
   to?: RouteTo;
   /**
-   * The reader is at this place: the item is lit. Left out for a `to`
-   * item, the current path decides, by `match`.
+   * Highlights the item as the place where the user is. When left out on an
+   * item with `to`, the current path decides, according to `match`.
    */
   active?: boolean;
   /**
-   * How a `to` item matches the current path: `prefix` (the default) also
-   * lights it on every page below it (`/clusters` on `/clusters/7`),
-   * `exact` only on its own. Give a home item (`/`) `exact`.
+   * How an item with `to` is compared with the current path. `prefix` (the
+   * default): the item is highlighted on its own page and on every page
+   * below it (`/clusters` on `/clusters/7`). `exact`: only on its own page.
+   * Use `exact` for a home item (`/`).
    */
   match?: 'prefix' | 'exact';
-  /** A number on the icon's corner: what waits there. Hidden at 0. */
+  /** A number on the corner of the icon, such as how many items wait there. It is hidden at 0. */
   count?: number;
   /**
-   * The count's colour: `primary` for news (new replies), `warning` for
-   * what waits on the reader (approvals). `primary` by default.
+   * The colour of the count: `primary` for news (new replies), `warning`
+   * for something that waits for the user (approvals). `primary` by
+   * default.
    */
   countColor?: 'primary' | 'warning';
   /**
-   * What the count means, read out after the label ("2 new replies"). Left
-   * out, the number alone is read.
+   * What the count means, read by screen readers after the label ("2 new
+   * replies"). When left out, only the number is read.
    */
   countLabel?: string;
-  /** Left out of the bar. */
+  /** Hides the item from the bar. */
   hidden?: boolean;
 }

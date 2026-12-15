@@ -1,7 +1,10 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import CHeatmap from '../CHeatmap.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 enableAutoUnmount(afterEach);
 
@@ -141,5 +144,18 @@ describe('CHeatmap', () => {
     expect(
       (grid.element as HTMLElement).style.getPropertyValue('--c-heat-rows'),
     ).toBe('1');
+  });
+
+  it('takes its words from the locale', () => {
+    const words = extendLocale(en, {
+      heatmap: { less: 'Quiet', more: 'Busy' },
+    });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words, target: 'self' }, () =>
+        h(CHeatmap, { data: DATA }),
+      ),
+    );
+
+    expect(wrapper.get('.c-heatmap__key').text()).toBe('QuietBusy');
   });
 });

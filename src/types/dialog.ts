@@ -1,74 +1,87 @@
 import type { VNodeChild } from 'vue';
 
-/** What `useDialog().alert()` shows: a message with one button. */
+/** The options of `useDialog().alert()`: a message with one button. */
 export interface DialogAlertOptions {
   /** What the user is told or asked, in a few words: "Replication paused". */
   title: string;
 
   /**
-   * The consequence, in a sentence or two. A string is the dialog's
-   * description (read out with the title); a render function puts markup
-   * in its body, drawn with the app's router, components and plugins.
+   * The consequence, in a sentence or two. A string becomes the dialog's
+   * description, which screen readers read together with the title. A render
+   * function puts markup in the body; it is drawn with the app's router,
+   * components and plugins.
    */
   description?: string | (() => VNodeChild);
 
-  /** The button that answers: a verb, not "OK", when there is one. */
+  /** The text of the button: a verb rather than "OK", when there is one. */
   confirmText?: string;
 
   /**
-   * An action that cannot be undone: a warning sign before the title, the
-   * dialog announced as an alert, the confirm button red.
+   * Marks an action that cannot be undone: a warning sign appears before the
+   * title, screen readers announce the dialog as an alert, and the confirm
+   * button turns red.
    */
   danger?: boolean;
 
-  /** The panel's width; 420 when left out. */
+  /** The width of the panel; 420 px when left out. */
   width?: number | string;
 }
 
-/** What `useDialog().confirm()` asks. */
+/** The options of `useDialog().confirm()`. */
 export interface DialogConfirmOptions extends DialogAlertOptions {
-  /** The way out. */
+  /** The text of the cancel button. */
   cancelText?: string;
 
   /**
-   * Which button holds the focus as the dialog opens, so Enter presses it.
-   * Left out: the confirm button, and Cancel in a `danger` dialog, so a
-   * stray Enter destroys nothing.
+   * Which button has the focus when the dialog opens, so Enter presses it. When
+   * left out, it is the confirm button, or Cancel in a `danger` dialog, so
+   * pressing Enter by mistake destroys nothing.
    */
   focus?: 'confirm' | 'cancel';
 
   /**
-   * Runs on confirm, before the dialog closes. While a Promise it returns
-   * runs, the button spins and the dialog stays; it closes when the Promise
-   * resolves and stays open when it rejects, so the user can try again,
-   * the error reported as Vue reports a handler's. Returning `false`, or a
-   * Promise of `false`, keeps it open with nothing reported: the app
-   * declined on purpose (a second question was refused).
+   * Runs when the user confirms, before the dialog closes. While a Promise it
+   * returns is running, the button shows a spinner and the dialog stays open.
+   * The dialog closes when the Promise resolves and stays open when it rejects,
+   * so the user can try again; the error is reported the way Vue reports errors
+   * in handlers. Returning `false`, or a Promise of `false`, keeps the dialog
+   * open with nothing reported: the app declined on purpose (for example, the
+   * user refused a second question).
    */
   onConfirm?: () => unknown;
 
   /**
-   * The resource's name, typed to confirm: the confirm button waits until
-   * it matches. For an action that cannot be undone.
+   * The name of the resource, which the user must type to confirm; the confirm
+   * button stays disabled until it matches. Use it for an action that cannot be
+   * undone.
    */
   confirmName?: string;
 
-  /** Above the name field: "Type the name to confirm" when left out. */
+  /**
+   * The text above the name field; "Type the name to confirm" when left out.
+   */
   confirmNameText?: string;
 }
 
 /**
- * Asks or tells from code, one dialog at a time: a second call waits until
- * the first is answered.
+ * Asks questions or tells something from code, one dialog at a time: a second
+ * call waits until the first dialog is answered.
  */
 export interface DialogApi {
   /**
-   * Asks a question: resolves `true` on confirm, `false` on Cancel, Esc, a
-   * click outside or the close button. A string is the title.
+   * Asks a question. Resolves to `true` when the user confirms, and to `false`
+   * on Cancel, Esc, a click outside or the close button. A string is used as
+   * the title.
    */
   confirm: (options: DialogConfirmOptions | string) => Promise<boolean>;
-  /** Tells something and waits until it is read: resolves on any close. */
+  /**
+   * Tells the user something and waits until it is read: resolves when the
+   * dialog closes in any way.
+   */
   alert: (options: DialogAlertOptions | string) => Promise<void>;
-  /** Closes the dialog on screen and every one waiting, as cancelled. */
+  /**
+   * Closes the dialog on screen and all dialogs waiting in line, as if they
+   * were cancelled.
+   */
   closeAll: () => void;
 }

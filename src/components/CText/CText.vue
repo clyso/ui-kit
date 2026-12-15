@@ -3,36 +3,38 @@
   // Native attributes (`HTMLAttributes`) go to its `tag` element.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * Sizes in cozy; each follows the density. `md` 13 px, the interface's
-     * text (the default); `lg` 15 px, a paragraph to read; `sm` 12 px,
-     * secondary text beside something; `xs` 11 px, meta (a time, a hint);
-     * `2xs` 10 px, inside a tag or on a chart.
+     * The text size. The pixel sizes are for cozy density; each size changes
+     * with the density. `md` 13 px (the default): normal interface text.
+     * `lg` 15 px: a paragraph meant for reading. `sm` 12 px: secondary text
+     * beside something. `xs` 11 px: small details, such as a time or a hint.
+     * `2xs` 10 px: only inside a tag or on a chart.
      */
     size?: '2xs' | 'xs' | 'sm' | 'md' | 'lg';
 
     /**
-     * The colour: `default` takes the colour of where it stands, `strong`
-     * the brightest for what must stand out (a name, a number), `muted`
-     * grey for what is secondary. Smaller text is usually
-     * `muted`: the colour, not the pixel, tells the two apart.
+     * The text colour. `default` uses the colour of the surrounding content.
+     * `strong` is the brightest colour, for text that must stand out, such
+     * as a name or a number. `muted` is grey, for secondary text. Smaller
+     * text is usually `muted`: the colour, more than the size, shows that
+     * it matters less.
      */
     tone?: 'default' | 'strong' | 'muted';
 
-    /** Bold, 600: a word that stands out within the same size. */
+    /** Makes the text bold (weight 600), so it stands out without changing size. */
     strong?: boolean;
 
     /**
-     * A label over a block: 10 px capitals, spaced, muted. It takes no
-     * `size`.
+     * Shows the text as a small label above a block: 10 px capital letters
+     * with extra letter spacing, in a muted colour. `size` is ignored.
      */
     eyebrow?: boolean;
 
-    /** The monospaced font, with even digits: an id, a version, a number. */
+    /** Uses the monospaced font, where all digits have the same width. Use it for an id, a version or a number. */
     mono?: boolean;
 
     /**
-     * The element: `span` within a line (the default), `p` for a paragraph,
-     * `div` for a block.
+     * The HTML element to render: `span` (the default) inside a line of text,
+     * `p` for a paragraph, `div` for a block.
      */
     tag?: 'span' | 'p' | 'div';
   }

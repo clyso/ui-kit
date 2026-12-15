@@ -1,6 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { h } from 'vue';
 import CUploadItem from '../CUploadItem.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 function buttons(wrapper: ReturnType<typeof mount>): (string | undefined)[] {
   return wrapper.findAll('button').map((b) => b.attributes('aria-label'));
@@ -103,5 +107,21 @@ describe('CUploadItem', () => {
 
     await wrapper.find('button').trigger('click');
     expect(wrapper.emitted('remove')).toBeUndefined();
+  });
+});
+
+describe('CUploadItem in a locale', () => {
+  it('takes its words from the locale it stands in', () => {
+    const locale = extendLocale(en, {
+      uploadItem: { remove: (name: string) => `Take off ${name}` },
+    });
+    const root = mount(
+      () =>
+        h(CConfigProvider, { locale }, () => h(CUploadItem, { name: 'a.crt' })),
+      { attachTo: document.body },
+    );
+
+    expect(root.get('button').attributes('aria-label')).toBe('Take off a.crt');
+    root.unmount();
   });
 });

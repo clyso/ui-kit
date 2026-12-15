@@ -1,25 +1,27 @@
 import type { Key } from './key';
 /** One tab of `CTabs`. */
 export interface TabItem<K extends Key = Key> {
-  /** Unique among the tabs; `v-model` carries it. */
+  /** Identifies the tab. It must be unique among the tabs. `v-model` holds the key of the open tab. */
   key: K;
 
-  /** The tab's name, as shown and read out. */
+  /** The tab's name, shown on the tab and read by screen readers. */
   label: string;
 
   /**
-   * A number beside the label: how many rows the tab holds. `null` keeps
-   * its room with no number, so the label does not move while it loads.
+   * A number beside the label, such as how many rows the tab holds. `null`
+   * shows a placeholder while the number is loading, so the label does not
+   * move when it arrives.
    */
   count?: number | null;
 
   /**
-   * The count is something waiting on the reader: a badge in this colour
-   * instead of a grey number, shown only above zero. `warning` for alerts
-   * to look at, `error` for unread (as the notification center's).
+   * Shows the count as a badge in this colour instead of a grey number,
+   * meaning something in the tab waits for the user. The badge appears only
+   * when the count is above zero. Use `warning` for alerts to look at, and
+   * `error` for unread items (as in the notification center).
    */
   countColor?: 'warning' | 'error';
 
-  /** Shown but not chosen; the arrow keys pass over it. */
+  /** The tab is shown but cannot be opened; the arrow keys skip it. */
   disabled?: boolean;
 }

@@ -20,44 +20,61 @@
     DENSITY_INJECTION_KEY,
     useGlobalDensityRef,
   } from '../../composables/useDensity';
+  import type { Locale } from '../../i18n/types';
+  import { LOCALE_INJECTION_KEY, usePageLocaleRef } from '../../i18n/useLocale';
 
   // Native attributes (`HTMLAttributes`) go to its `tag` element, drawn with
   // `target="self"`; with `target="root"` it draws no element and they reach
   // none.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * Colour theme. Leave unset to follow the page-wide value, which starts
-     * from the stored choice or, absent one, from the system preference;
-     * a scoped provider left unset keeps the theme it sits in. Set, it is
-     * applied but not stored as the user's choice.
+     * The colour theme: `light`, `dark` or `hc` (high contrast). Leave it
+     * unset to follow the theme of the page, which starts from the user's
+     * stored choice or, when there is none, from the system setting. A
+     * scoped provider (`target="self"`) left unset keeps the theme of the
+     * area around it. When set, the theme is applied but not stored as the
+     * user's choice.
      */
     theme?: Theme;
 
     /**
-     * Data density. Leave unset to follow the page-wide value, or for a
-     * scoped provider the density it sits in.
+     * The density, which sets the size of controls, rows and spacing:
+     * `compact`, `cozy` or `comfortable`. Leave it unset to follow the
+     * density of the page, or, for a scoped provider, the density of the
+     * area around it.
      */
     density?: Density;
+    /**
+     * The language of the kit's own words: its button texts, empty states
+     * and what a screen reader hears. Pass a locale, such as `de` from
+     * `@clyso/ui-kit/i18n/de`, or one of your app's own (made with
+     * `extendLocale`). Dates and numbers are written in the language of its
+     * `code`. When left unset, the provider uses the language of the area
+     * around it; at the root, English, with dates and numbers in the
+     * browser's language.
+     */
+    locale?: Locale;
 
     /**
-     * Where the `data-theme` / `data-density` attributes go.
+     * Where the theme and the density are applied (as the `data-theme` and
+     * `data-density` attributes).
      *
-     * `root` — on `<html>`. The normal case: one provider wrapping the app,
-     * and teleported content (modals, tooltips, dropdowns) inherits too,
-     * because it still lives inside `<html>`. It draws no element of its
-     * own, so attributes given to it (`id`, `class`, `aria-*`) reach
-     * nothing.
+     * `root` puts them on `<html>`. This is the normal case: one provider
+     * around the whole app. Content teleported out of the app, such as
+     * modals, tooltips and dropdowns, follows too, because it is still
+     * inside `<html>`. In this mode the provider renders no element of its
+     * own, so attributes given to it (`id`, `class`, `aria-*`) go nowhere.
      *
-     * `self` — on this component's own element, and provided to descendants.
-     * For a subtree that must differ from the page — a dark panel on a light
-     * page — or for a widget embedded in someone else's page where touching
-     * `<html>` is not allowed.
+     * `self` puts them on the provider's own element and passes them down
+     * to the components inside. Use it for an area that must look different
+     * from the page, such as a dark panel on a light page, or for a widget
+     * embedded in someone else's page, where you may not change `<html>`.
      */
     target?: 'root' | 'self';
 
     /**
-     * Element to render when `target="self"`. Ignored for `target="root"`,
-     * which renders no wrapper at all.
+     * The element the provider renders when `target="self"`. It is ignored
+     * when `target="root"`, which renders no element at all.
      */
     tag?: string;
   }
@@ -65,12 +82,16 @@
   const props = withDefaults(defineProps<Props>(), {
     theme: undefined,
     density: undefined,
+    locale: undefined,
     target: 'root',
     tag: 'div',
   });
 
   defineSlots<{
-    /** The app, or the part of it that takes this theme and density. */
+    /**
+     * The app, or the part of it that takes this theme, density and
+     * language.
+     */
     default?: () => unknown;
   }>();
 
@@ -166,6 +187,31 @@
       restoreClasses();
     });
   }
+
+  // The locale: a provider without one keeps what it sits in. A root
+  // provider's is the page's too, for what renders outside it (a toast
+  // shown from a store), and the page gets its own back when it goes.
+  const pageLocale = usePageLocaleRef();
+  const parentLocale = inject(LOCALE_INJECTION_KEY, pageLocale);
+  const effectiveLocale = computed(() => props.locale ?? parentLocale.value);
+
+  if (typeof document !== 'undefined') {
+    const pageBefore = pageLocale.value;
+
+    watchEffect(() => {
+      if (!isScoped.value && props.locale) {
+        pageLocale.value = props.locale;
+      }
+    });
+
+    onBeforeUnmount(() => {
+      if (!isScoped.value && props.locale) {
+        pageLocale.value = pageBefore;
+      }
+    });
+  }
+
+  provide(LOCALE_INJECTION_KEY, effectiveLocale);
 
   // Descendants read these instead of the global refs. Provided in both modes
   // so `useTheme()` inside a root provider is consistent with one inside a

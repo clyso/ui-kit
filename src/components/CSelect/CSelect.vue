@@ -27,6 +27,7 @@
   import CSpinner from '../CSpinner/CSpinner.vue';
   import CTooltip from '../CTooltip/CTooltip.vue';
   import { useFormState } from '../../composables/useFormState';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places and a test clicks; the list is teleported to the body.
@@ -38,106 +39,143 @@
   const props = withDefaults(
     defineProps<
       /* @vue-ignore */ Omit<HTMLAttributes, 'placeholder'> & {
-        /** The values to pick from: options, and groups of them under a heading. */
+        /**
+         * The values to pick from: single options, and groups of options under
+         * a heading.
+         */
         options: SelectEntry[];
 
-        /** Shown while nothing is picked: what picking means, such as "All clusters". */
+        /**
+         * Grey text shown while nothing is picked. It says what picking means,
+         * such as "All clusters".
+         */
         placeholder?: string;
 
         /**
-         * Typing in the field narrows the list to the options whose label or
-         * description holds the text. For a list longer than a screen.
+         * Lets the user type in the field to narrow the list to the options
+         * whose label or description contains the text. Use it for a list
+         * longer than one screen.
          */
         filterable?: boolean;
 
         /**
-         * The options come from a server, found for what is typed: the field
-         * takes typing and emits `search` with the text, and the app passes
-         * the options that fit as `options`, with `loading` while it waits.
-         * The select does not narrow them itself, and a picked value keeps
-         * its label when the next answer no longer holds it.
+         * Loads the options from a server, based on what the user types. The
+         * field takes typing and emits `search` with the text. The app passes
+         * the matching options in `options` and sets `loading` while it waits.
+         * The select does not filter the options itself, and a picked value
+         * keeps its label even when the next answer no longer contains it.
          */
         remote?: boolean;
 
         /**
-         * A value not in the list can be typed and picked: the typed text heads
-         * the list as a row of its own. For a name the options may not know yet,
-         * such as an alert rule that has not fired.
+         * Lets the user type and pick a value that is not in the list: the
+         * typed text appears as a row of its own at the top of the list. Use
+         * it for a name that the options may not know yet, such as an alert
+         * rule that has not fired.
          */
         allowCreate?: boolean;
 
         /**
-         * Several values: `v-model` is an array, the picked ones are tokens in
-         * the field, and the list stays open while you pick. The field takes
-         * typing to narrow the list, as `filterable` does.
+         * Lets the user pick several values. `v-model` is then an array, each
+         * picked value shows as a token (a small chip) in the field, and the
+         * list stays open while the user picks. Typing in the field narrows
+         * the list, as with `filterable`.
          */
         multiple?: boolean;
 
         /**
-         * With `multiple`, the most tokens shown; the rest is a count whose
-         * tooltip names them, and the field keeps to one line. For a filter in
-         * a toolbar.
+         * With `multiple`, the largest number of tokens to show. The others are
+         * replaced by a count, and its tooltip lists them; the field stays one
+         * line tall. Use it for a filter in a toolbar.
          */
         maxTagCount?: number;
 
         /**
-         * A button that empties the select to `null` (`[]` with `multiple`). It takes the chevron's
-         * place while the pointer is over the field or the focus is in it, and
-         * stays on a touch screen.
+         * Adds a button that empties the select and sets the value to `null`
+         * (`[]` with `multiple`). The button replaces the chevron while the
+         * pointer is over the field or the focus is in it, and it is always
+         * shown on a touch screen.
          */
         clearable?: boolean;
 
-        /** The options are on their way: a spinner in the field, a note in the list. */
+        /**
+         * Shows that the options are loading: a spinner appears in the field,
+         * and the open list says that it is loading.
+         */
         loading?: boolean;
 
         /**
-         * Draws only the rows in sight of the open list, for thousands of
-         * options; a group's heading is a row too. Each option is taken to
-         * be as tall as the first ones drawn, which follows the density, so
-         * keep an option to one line, the `option` slot's too. The keys,
-         * typing, the filter and `multiple` work over every option, drawn or
-         * not, and a screen reader hears which one of how many is lit.
+         * Draws only the rows that are in view in the open list. Use it for
+         * thousands of options; a group's heading counts as a row too. The
+         * select assumes that every option is as tall as the first ones drawn
+         * (this height follows the density), so keep each option to one line,
+         * also in the `option` slot. The keys, typing, the filter and
+         * `multiple` work over all the options, drawn or not, and screen
+         * readers announce the place of the highlighted option ("403 of
+         * 1,000").
          */
         virtualScroll?: boolean;
 
         /**
-         * `md` follows the density. `sm` (30) for a filter in a toolbar,
-         * `lg` (44) for a prominent single field, `touch` (44) where a finger
-         * is the input.
+         * The height of the field. `md` follows the density. Use `sm` (30 px)
+         * for a filter in a toolbar, `lg` (44 px) for a single prominent field,
+         * and `touch` (44 px) where the user taps with a finger.
          */
         size?: 'sm' | 'md' | 'lg' | 'touch';
 
-        /** Cannot be opened or changed; the value stays readable. */
+        /**
+         * Turns the select off: it cannot be opened or changed. The value stays
+         * readable.
+         */
         disabled?: boolean;
 
         /**
-         * Shown and focusable, but cannot be opened or changed: a value the
-         * user may read and copy but not edit.
+         * The select looks normal and can take focus, but it cannot be opened
+         * or changed. Use it for a value that the user may read and copy but
+         * not edit.
          */
         readonly?: boolean;
 
         /**
-         * A red frame and `aria-invalid`, for a select outside a `CField`.
-         * Inside one, the field's `error` does this.
+         * Marks the value as wrong: the field gets a red frame, and screen
+         * readers hear that the value is invalid (`aria-invalid`). Use it for
+         * a select outside a `CField`; inside a field, the field's `error`
+         * does this.
          */
         invalid?: boolean;
 
         /**
-         * Accessible name for a select with no visible label: a filter in a
-         * toolbar. Inside a `CField`, its label names the select.
+         * The name that screen readers announce for a select with no visible
+         * label, such as a filter in a toolbar. Inside a `CField`, the field's
+         * label names the select.
          */
         ariaLabel?: string;
 
-        /** Accessible name of the clear button. */
+        /**
+         * The name that screen readers announce for the clear button. When it
+         * is left out, the text comes from the current language ("Clear" in
+         * English).
+         */
         clearLabel?: string;
 
-        /** Accessible name of a token's remove button, before the token's label. */
+        /**
+         * The word that screen readers announce for a token's remove button,
+         * before the token's label. When it is left out, the text comes from
+         * the current language ("Remove Lisbon" in English).
+         */
         removeLabel?: string;
 
-        /** What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". */
+        /**
+         * The word that screen readers announce when a token is removed,
+         * before the token's label. When it is left out, the text comes from
+         * the current language ("Removed Lisbon" in English).
+         */
         removedLabel?: string;
 
-        /** The picked value or `null`; with `multiple`, an array of them. */
+        /**
+         * The picked value, or `null` while nothing is picked. With `multiple`,
+         * an array of the picked values.
+         */
         modelValue?: T;
       }
     >(),
@@ -156,11 +194,24 @@
       readonly: false,
       invalid: false,
       ariaLabel: undefined,
-      clearLabel: 'Clear',
-      removeLabel: 'Remove',
-      removedLabel: 'Removed',
+      clearLabel: undefined,
+      removeLabel: undefined,
+      removedLabel: undefined,
     },
   );
+
+  const locale = useLocale();
+  const clearName = computed(
+    () => props.clearLabel ?? locale.value.common.clear,
+  );
+  const removeName = (label: string) =>
+    props.removeLabel === undefined
+      ? locale.value.select.remove(label)
+      : `${props.removeLabel} ${label}`;
+  const removedName = (label: string) =>
+    props.removedLabel === undefined
+      ? locale.value.select.removed(label)
+      : `${props.removedLabel} ${label}`;
 
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
@@ -173,15 +224,16 @@
 
   const emit = defineEmits<{
     /**
-     * `v-model`: the new value. Clearing sets `null` (`[]` with
-     * `multiple`), never `undefined`.
+     * Emitted with the new value for `v-model`. Clearing sets `null` (`[]`
+     * with `multiple`), never `undefined`.
      */
     'update:modelValue': [value: T];
-    /** The clear button emptied the select. */
+    /** Emitted when the user empties the select with the clear button. */
     clear: [];
     /**
-     * The typed text changed: what to search for with `remote`. It is `''`
-     * again when a pick or the list closing empties the field.
+     * Emitted when the typed text changes, with the text to search for (used
+     * with `remote`). It is emitted with `''` when picking a value or closing
+     * the list empties the field.
      */
     search: [text: string];
   }>();
@@ -194,17 +246,30 @@
   const model = useModel(props as { modelValue?: T }, 'modelValue');
 
   defineSlots<{
-    /** Content of a row in place of its label and description: a status dot, an icon. */
+    /**
+     * Your own content for each row, in place of its label and description,
+     * for example with a status dot or an icon.
+     */
     option?: (props: { option: SelectOption; selected: boolean }) => unknown;
     /**
-     * The list has nothing to show; `search` is the typed text. It stands
-     * outside the list's options, in a polite status a screen reader reads
-     * as the typing changes it.
+     * Your own picture in place of each option's icon, such as a `CAvatar`.
+     * The select still draws the label and the description beside it.
+     */
+    icon?: (props: { option: SelectOption }) => unknown;
+    /**
+     * What the list shows when it has no options to show; `search` is the
+     * typed text. Screen readers read it out each time it changes as the
+     * user types.
      */
     empty?: (props: { search: string }) => unknown;
-    /** Beside the spinner while `loading`. */
+    /**
+     * The text beside the spinner while `loading`, such as "Loading cities…".
+     */
     loading?: () => unknown;
-    /** The count of tokens `maxTagCount` hides. */
+    /**
+     * Your own text for the count of the tokens that `maxTagCount` hides;
+     * `count` is their number.
+     */
     more?: (props: { count: number }) => unknown;
   }>();
 
@@ -506,7 +571,7 @@
 
   function remove(value: SelectValue): void {
     setModel(values.value.filter((item) => item !== value));
-    announce(`${props.removedLabel} ${optionOf(value).label}`);
+    announce(removedName(optionOf(value).label));
     control.value?.focus();
   }
 
@@ -834,7 +899,7 @@
   }
 
   defineExpose({
-    /** Puts the focus in the select. */
+    /** Moves the focus into the select. */
     focus: () => control.value?.focus(),
   });
 </script>
@@ -868,7 +933,7 @@
         :key="token.value"
         :cursor="index === tokenCursor"
         :removable="!isLocked"
-        :remove-label="`${removeLabel} ${token.label}`"
+        :remove-label="removeName(token.label)"
         :disabled="isDisabled"
         :shrink="maxTagCount !== undefined"
         @remove="remove(token.value)"
@@ -889,7 +954,7 @@
           <slot
             name="more"
             :count="hiddenCount"
-            >+{{ hiddenCount }} more</slot
+            >{{ locale.select.more(hiddenCount) }}</slot
           >
         </span>
       </CTooltip>
@@ -1011,7 +1076,7 @@
         v-if="showsClear"
         type="button"
         class="c-select__slot c-select__clear"
-        :aria-label="clearLabel"
+        :aria-label="clearName"
         @click="clear"
       >
         <CIcon name="x" />
@@ -1047,6 +1112,15 @@
       >
         <slot
           name="option"
+          v-bind="scope"
+        ></slot>
+      </template>
+      <template
+        v-if="$slots.icon"
+        #icon="scope"
+      >
+        <slot
+          name="icon"
           v-bind="scope"
         ></slot>
       </template>

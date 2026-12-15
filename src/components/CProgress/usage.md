@@ -1,11 +1,13 @@
-**A reading: a quota, a disk.** The same bar shows how much of something is
-used, in a table cell or a card. It is a value, not a job: never
-`processing`. The bar has no thresholds: the app sets `color` from its own,
-`warning` when nearly full, `error` when full, and leaves it `neutral` below.
-`label` gives the numbers and is the bar's accessible name; the default `md`
-fits a table row. A screen reader hears the label, the percentage and the
-colour's word, by default a job's ("Done", "Warning", "Failed"); a quota
-gives its own in `colorLabels`: "412 GB of 500 GB, 82%, Nearly full".
+**A reading: a quota, a disk.** The same bar can show how much of something
+is used, in a table cell or a card. This is a value, not a job, so never set
+`processing`. The bar has no thresholds of its own: the app sets `color` from
+its own thresholds, `warning` when nearly full and `error` when full, and
+leaves it `neutral` below that. `label` gives the numbers and is the bar's
+accessible name; the default size `md` fits a table row. A screen reader
+hears the label, the percentage and a word for the colour. By default these
+are a job's words from the locale ("Done", "Warning", "Failed" in English);
+for a quota, give your own words in `colorLabels`: "412 GB of 500 GB, 82%,
+Nearly full".
 
 ```vue
 <script setup lang="ts">
@@ -60,5 +62,5 @@ gives its own in `colorLabels`: "412 GB of 500 GB, 82%, Nearly full".
 </template>
 ```
 
-A `CGauge` is one reading on its own, as a ring; in a table row or a list,
-use this bar.
+To show one reading on its own, as a ring, use a `CGauge`. In a table row or
+a list, use this bar.

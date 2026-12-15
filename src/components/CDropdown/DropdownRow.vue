@@ -24,7 +24,11 @@
     point: [element: HTMLElement];
   }>();
 
-  defineSlots<{ default?: () => unknown }>();
+  defineSlots<{
+    default?: () => unknown;
+    /** In place of the item's icon: a picture of its own, an avatar. */
+    icon?: () => unknown;
+  }>();
 
   // Takes RouterLink's place when no router is installed: the same slot,
   // with the address as it is given and the browser to follow it.
@@ -127,8 +131,13 @@
       @auxclick="onLinkAuxClick"
       @pointermove="onPointerMove"
     >
+      <span
+        v-if="$slots.icon"
+        class="c-dropdown-row__icon"
+        ><slot name="icon"></slot
+      ></span>
       <CIcon
-        v-if="item.icon"
+        v-else-if="item.icon"
         class="c-dropdown-row__icon"
         :name="item.icon"
       />
@@ -166,8 +175,13 @@
     @click="emit('activate', item, $event)"
     @pointermove="onPointerMove"
   >
+    <span
+      v-if="$slots.icon"
+      class="c-dropdown-row__icon"
+      ><slot name="icon"></slot
+    ></span>
     <CIcon
-      v-if="item.icon"
+      v-else-if="item.icon"
       class="c-dropdown-row__icon"
       :name="item.icon"
     />

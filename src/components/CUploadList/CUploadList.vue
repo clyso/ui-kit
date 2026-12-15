@@ -9,7 +9,7 @@
   defineProps</* @vue-ignore */ HTMLAttributes>();
 
   defineSlots<{
-    /** The `CUploadItem`s, one per file. */
+    /** The files, one `CUploadItem` for each. */
     default?: () => unknown;
   }>();
 </script>

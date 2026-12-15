@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { BreadcrumbItem } from '../../../types/breadcrumbs';
 import CLayout from '../../CLayout/CLayout.vue';
 import CBreadcrumbs from '../CBreadcrumbs.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const Empty = { render: () => null };
 
@@ -210,5 +213,18 @@ describe('CBreadcrumbs on a phone', () => {
     expect(wrapper.find('.c-breadcrumbs').classes()).toContain(
       'c-breadcrumbs--mobile',
     );
+  });
+
+  it('takes its words from a provided locale', async () => {
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, { breadcrumbs: { label: 'Trail' } }),
+      },
+      slots: { default: () => h(CBreadcrumbs, { items: trail }) },
+      global: { plugins: [await makeRouter()] },
+    });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Trail');
   });
 });

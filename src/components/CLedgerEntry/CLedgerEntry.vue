@@ -2,6 +2,7 @@
   import { computed, onBeforeUnmount, ref, useId } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import { relativeTime, toDate, utcStamp } from '../../helpers/time';
+  import { useLocale, useLocaleCode } from '../../i18n/useLocale';
   import type { LedgerImpact, LedgerRecord } from '../../types/ledger';
   import CAvatar from '../CAvatar/CAvatar.vue';
   import CText from '../CText/CText.vue';
@@ -9,38 +10,48 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<article>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> {
-    /** The record: when, what, why, who. */
+    /** The record to show: when, what, why and who. */
     record: LedgerRecord;
 
     /**
-     * The time "ago" is counted from. Left out, the moment the entry was
-     * drawn; `CLedger` passes its own, which moves on each minute.
+     * The moment that "ago" is counted from. When not set, the time the
+     * entry was first shown is used. `CLedger` passes its own time, which
+     * updates every minute.
      */
     now?: Date | number;
 
-    /** The language of "4 minutes ago"; left out, the browser's. */
+    /**
+     * The language of relative times such as "4 minutes ago". When not set,
+     * the app's language is used (its locale's `code`), or else the
+     * browser's.
+     */
     locale?: string;
 
     /**
-     * The entry opens a detail pane: it can be clicked and reached with
-     * Tab, and says so when it is the one open.
+     * Lets the user open the entry's details. The entry can then be clicked
+     * and reached with the Tab key, and screen readers say when it is the one
+     * that is open.
      */
     selectable?: boolean;
 
-    /** The entry whose detail pane is open. */
+    /** Marks the entry whose details are open. Works only with `selectable`. */
     selected?: boolean;
 
-    /** After a bot's name, so it is never taken for a person. */
+    /**
+     * The word screen readers read after a bot's name, so that it is not
+     * taken for a person. When not set, the locale's word is used ("bot" in
+     * English).
+     */
     botText?: string;
 
-    /** The level of the target's heading, as the page's outline needs it. */
+    /** The heading level (`h2` to `h5`) of the entry's title. Choose it to fit the page's heading structure. */
     level?: 2 | 3 | 4 | 5;
 
     /**
-     * The entry's class as a screen reader hears it, which the colour
-     * alone does not say, for translation: `destructive` ("Destructive"),
-     * `high` ("High impact"), `routine` ("Routine"). A class left out keeps
-     * its English word.
+     * What screen readers read for each kind of impact (`destructive`,
+     * `high`, `routine`), because the colour alone does not tell them. A
+     * word you leave out comes from the locale ("Destructive", "High
+     * impact", "Routine" in English).
      */
     impactLabels?: Partial<Record<LedgerImpact, string>>;
   }
@@ -50,27 +61,28 @@
     locale: undefined,
     selectable: false,
     selected: false,
-    botText: 'bot',
+    botText: undefined,
     level: 3,
     impactLabels: () => ({}),
   });
 
-  const IMPACT_LABELS: Record<LedgerImpact, string> = {
-    destructive: 'Destructive',
-    high: 'High impact',
-    routine: 'Routine',
-  };
+  const locale = useLocale();
+  const localeCode = useLocaleCode();
+  const code = computed(() => props.locale ?? localeCode.value);
 
   const impactText = computed(
     () =>
       props.impactLabels[props.record.impact] ??
-      IMPACT_LABELS[props.record.impact],
+      locale.value.ledger[props.record.impact],
   );
+  const botWord = computed(() => props.botText ?? locale.value.ledger.bot);
 
   const emit = defineEmits<{
     /**
-     * Open its detail: the title pressed (at once), or the entry clicked
-     * (250 ms later; a double click or a text selection opens nothing).
+     * Emitted when the user opens the entry; show its details in response.
+     * A click on the title opens it at once, and a click elsewhere on the
+     * entry opens it after 250 ms. A double click or selecting text does not
+     * open it.
      */
     select: [record: LedgerRecord];
   }>();
@@ -88,7 +100,7 @@
       : String(props.record.at),
   );
   const relative = computed(() =>
-    date.value ? relativeTime(date.value, reference.value, props.locale) : '',
+    date.value ? relativeTime(date.value, reference.value, code.value) : '',
   );
 
   function select(): void {
@@ -166,7 +178,7 @@
         <span
           v-if="relative"
           class="c-ledger-entry__rel"
-          :lang="locale"
+          :lang="code"
           >{{ relative }}</span
         >
       </p>
@@ -235,7 +247,7 @@
           <span
             v-if="record.actor.bot"
             class="c-ledger-entry__bot"
-            >{{ botText }}</span
+            >{{ botWord }}</span
           >
           <span
             v-if="record.actor.role"

@@ -6,23 +6,23 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<span>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'color'> {
-    /** The count. Left out, or 0 without `showZero`, no badge shows. */
+    /** The number to show. When it is not set, or is 0 without `showZero`, the badge is hidden. */
     value?: number;
 
-    /** Past it the badge reads `99+`: a bigger number is noise. */
+    /** The largest number shown in full. A bigger count shows as this number with a plus, such as `99+`. */
     max?: number;
 
-    /** A dot with no number: something changed here. */
+    /** Shows a dot instead of a number, to say that something has changed. */
     dot?: boolean;
 
     /**
-     * `error` by default: the usual reason to badge something is that it
-     * needs attention. `neutral` for a count with no urgency, such as
-     * items selected.
+     * The colour, chosen by meaning. The default, `error`, is for something
+     * that needs attention. Use `neutral` for a count that is not urgent,
+     * such as the number of selected items.
      */
     color?: Color;
 
-    /** Shows the badge at 0, for a count whose zero is news. */
+    /** Shows the badge when the count is 0, for a count where zero is worth showing. */
     showZero?: boolean;
   }
 
@@ -38,9 +38,9 @@
   // so the anchor's own label must say the same thing ("Alerts, 3 new").
   defineSlots<{
     /**
-     * What the badge is pinned to: a button, an icon button, a menu item. It
-     * needs a visible border or fill. Left empty, the badge stands in the
-     * line as it is: a count beside a name, a dot beside a host.
+     * The element the badge sits on: a button, an icon button or a menu
+     * item. It needs a visible border or fill. When the slot is empty, the
+     * badge stands in the line of text, for example next to a name.
      */
     default?: () => unknown;
   }>();

@@ -11,28 +11,38 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** Side by side, wrapping, instead of one under another. */
+    /**
+     * Places the boxes side by side and wraps them onto the next line when
+     * they do not fit. By default they stand one under another.
+     */
     row?: boolean;
 
-    /** Every choice in the group is off. */
+    /** Turns off every box in the group. */
     disabled?: boolean;
 
-    /** Every choice in the group is shown as it is and focusable, but none can change. */
+    /**
+     * The boxes look normal and can take focus, but the user cannot tick or
+     * untick any of them.
+     */
     readonly?: boolean;
 
     /**
-     * Every choice in red and `aria-invalid`, for a group outside a
-     * `CField`. Inside one, the field's `error` does this.
+     * Marks the group as wrong: every box turns red, and screen readers hear
+     * that each one is invalid (`aria-invalid`). Use it for a group outside
+     * a `CField`; inside a field, the field's `error` does this.
      */
     invalid?: boolean;
 
     /**
-     * Accessible name of a group with no field label above it. Inside a
-     * `CField`, the field's label names the group.
+     * The name that screen readers announce for a group with no field label
+     * above it. Inside a `CField`, the field's label names the group.
      */
     ariaLabel?: string;
 
-    /** The `name` the inputs share; one is made up when left out. */
+    /**
+     * The `name` attribute that all the checkbox inputs share. When it is
+     * left out, the group makes up a unique one.
+     */
     name?: string;
   }
 
@@ -51,11 +61,11 @@
     readonly: props.readonly,
   }));
 
-  /** The values of the ticked boxes. */
+  /** The list of the `value`s of the ticked boxes. */
   const model = defineModel<ChoiceValue[]>({ default: () => [] });
 
   defineSlots<{
-    /** The choices: `CCheckbox` each. */
+    /** The options, one `CCheckbox` with a `value` for each. */
     default?: () => unknown;
   }>();
 

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-  import { computed, useSlots, type VNode } from 'vue';
+  import { computed, inject, provide, useSlots, type VNode } from 'vue';
   import type { AnchorHTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
   import type { RouteTo } from '../../types/route';
   import CLoading from '../CLoading/CLoading.vue';
   import { useFirstLoad } from '../CLoading/useLoadingOverlay';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
+  import { DASHBOARD_BLOCK_KEY } from '../CDashboard/context';
+  import DashboardHandle from '../CDashboard/DashboardHandle.vue';
   import CText from '../CText/CText.vue';
   import CTitle from '../CTitle/CTitle.vue';
   import ItemLink from '../link/ItemLink.vue';
@@ -17,46 +19,53 @@
     'title' | 'href'
   > {
     /**
-     * `strip`, the console's card: a 44 px strip on top with the name in
-     * small capitals, a fact beside it and tools at its end, so a page of
-     * a dozen cards has no shouting heads and neighbours line up.
-     * `plain`, for docs and marketing: padded, the title in the display
-     * font, a tag or a button at its end.
+     * The look of the card. `strip` is made for the console: a 44 px strip
+     * at the top holds the title in small capital letters, a fact beside
+     * it and tools at its end, so a page with many cards stays calm and
+     * the cards line up. `plain` is made for docs and marketing pages: the
+     * card has padding all round, the title is a heading in the display
+     * font, and a tag or a button can sit at its end.
      */
     variant?: 'strip' | 'plain';
 
-    /** The card's name: what it holds ("Recent", "Inventory") or the thing it is. */
+    /**
+     * The card's name: what it holds ("Recent", "Inventory") or the thing
+     * it shows. In a block of a `CDashboard`, it also names the block for
+     * screen readers.
+     */
     title?: string;
 
-    /** A quiet fact beside the title, in normal letters: a count, "last 24 h". */
+    /** A short fact shown quietly beside the title, such as a count or "last 24 h". */
     meta?: string;
 
-    /** One or two lines saying what the card is about. The payload goes in the content. */
+    /** One or two lines under the title that say what the card is about. The main content goes in the default slot. */
     description?: string;
 
-    /** The content runs to the card's edges, with no padding: a table. */
+    /** Removes the padding around the content, so it runs to the edges of the card. Use it for a table. */
     flush?: boolean;
 
-    /** `md`; `sm` a lower strip and less padding, for a dense dashboard. */
+    /** The size of the card. `sm` makes the strip lower and the padding smaller, for a dense dashboard. */
     size?: 'md' | 'sm';
 
     /**
-     * The whole card leads to a page of the app (vue-router): its frame
-     * firms and it lifts on hover, and it takes the focus. Nothing inside it
-     * may be a control then.
+     * Makes the whole card a link to a page of the app (a vue-router
+     * route). On hover, its border gets stronger and the card lifts; it
+     * can also take the keyboard focus. Do not put buttons or other
+     * controls inside such a card.
      */
     to?: RouteTo;
 
-    /** The whole card is a link to an address, as `to` outside the app. */
+    /** Makes the whole card a link to an address, like `to` but for pages outside the app. */
     href?: string;
 
     /**
-     * The content is on its way. On a first load (the content not yet
-     * shown without `loading` since the card mounted), skeleton lines stand
-     * in its place. On a refresh, the content stays in place, dimmed and
-     * out of reach under a spinner (as `CLoading`: after 200 ms, held at
-     * least 300 ms), so the card keeps its height; the head and the footer
-     * stay live.
+     * Shows that the content is loading. On the first load (the content
+     * has not yet been shown without `loading` since the card was
+     * mounted), skeleton lines stand in its place. On a later refresh, the
+     * content stays in place, dimmed and not clickable, under a spinner,
+     * so the card keeps its height. As in `CLoading`, the spinner appears
+     * after 200 ms and stays at least 300 ms. The head and the footer stay
+     * usable.
      */
     loading?: boolean;
   }
@@ -78,15 +87,19 @@
   );
 
   defineSlots<{
-    /** The payload: a table, a list, a chart, a row of facts. */
+    /** The main content: a table, a list, a chart or a row of facts. */
     default?: () => unknown;
-    /** The title with markup of its own, in place of `title`: an `<h2>` where the card is a section of the page. */
+    /** The title with its own markup, in place of `title`. For example, an `<h2>` when the card is a section of the page. */
     title?: () => unknown;
-    /** At the end of the head: buttons in a strip, one tag or button in a plain card. */
+    /**
+     * Content at the end of the head: buttons in a `strip` card, or one tag
+     * or button in a `plain` card. In a block of a `CDashboard` that is
+     * being edited, the grip that moves the block follows it.
+     */
     extra?: () => unknown;
-    /** The description with markup of its own: a name in code, a link. */
+    /** The description with its own markup, such as a name in code or a link. Replaces `description`. */
     description?: () => unknown;
-    /** Under the content, behind a rule: actions, a "View all", a last-checked note. */
+    /** Content under the main content, behind a dividing line: actions, a "View all" link, or a note on when the data was last checked. */
     footer?: () => unknown;
   }>();
 
@@ -102,6 +115,14 @@
   // CLoading's veil.
   const firstLoad = useFirstLoad(() => props.loading);
   const skeleton = () => firstLoad.value || (props.loading && !has('default'));
+
+  // In a block of a `CDashboard` being edited, a grip at the end of the
+  // head drags the block and takes the keys.
+  const block = inject(DASHBOARD_BLOCK_KEY, null);
+  const arranging = computed(() => block?.editable.value ?? false);
+
+  // A card inside this one is not the block's handle.
+  provide(DASHBOARD_BLOCK_KEY, null);
 </script>
 
 <template>
@@ -112,12 +133,12 @@
     :class="[
       `c-card--${variant}`,
       `c-card--${size}`,
-      { 'c-card--link': isLink },
+      { 'c-card--link': isLink, 'c-card--block': block !== null },
     ]"
     :aria-busy="skeleton() || undefined"
   >
     <div
-      v-if="title || meta || has('title') || has('extra')"
+      v-if="title || meta || has('title') || has('extra') || arranging"
       class="c-card__head"
     >
       <!-- A strip card's title is a capital label, a plain card's a heading
@@ -146,10 +167,16 @@
       >
 
       <div
-        v-if="has('extra')"
+        v-if="has('extra') || arranging"
         class="c-card__extra"
       >
         <slot name="extra"></slot>
+        <DashboardHandle
+          v-if="block && arranging"
+          class="c-card__grip"
+          :block="block"
+          :name="title"
+        />
       </div>
     </div>
 
@@ -283,6 +310,30 @@
     margin-left: auto;
   }
 
+  /* A dashboard's block: the content takes the height the head and the
+     footer leave, so a chart with `fill` can grow into it. */
+  .c-card--block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .c-card--block > .c-card__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .c-card--block > .c-card__content > .c-loading {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* The grip's icon, not its button, lines up with the head's padding. */
+  .c-card__grip {
+    margin-right: calc((var(--btn-icon-xs) - var(--btn-h-xs)) / 2);
+  }
+
   .c-card__meta {
     min-width: 0;
     overflow: hidden;
@@ -338,6 +389,11 @@
 
   .c-card--strip > .c-card__description {
     padding: var(--card-strip-text-gap) var(--_px) 0;
+  }
+
+  /* Nothing under the text: the card's padding closes it. */
+  .c-card--strip > .c-card__description:last-child {
+    padding-bottom: var(--_px);
   }
 
   .c-card--strip > .c-card__content {

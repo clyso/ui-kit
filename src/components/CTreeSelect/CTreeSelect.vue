@@ -32,6 +32,7 @@
   import { useTokenCursor } from '../CSelect/tokenCursor';
   import MatchText from '../CSelect/MatchText.vue';
   import { useFormState } from '../../composables/useFormState';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places and a test clicks; the tree is teleported to the overlay layer.
@@ -41,129 +42,169 @@
   const props = withDefaults(
     defineProps<
       /* @vue-ignore */ Omit<HTMLAttributes, 'placeholder' | 'onLoad'> & {
-        /** The nodes to pick from, as a `CTree` takes them. */
+        /** The nodes to pick from, in the same shape as for a `CTree`. */
         data: TreeNode<K, D>[];
 
-        /** Shown while nothing is picked: what picking means, such as "Any bucket". */
+        /**
+         * Grey text shown while nothing is picked. It says what picking means,
+         * such as "Any bucket".
+         */
         placeholder?: string;
 
         /**
-         * Typing in the field narrows the tree to the nodes whose label holds
-         * the text, with the folders on the way to them opened. It searches
-         * what is loaded.
+         * Lets the user type in the field to narrow the tree to the nodes whose
+         * label contains the text; the folders that lead to them open. It
+         * searches only the nodes that are loaded.
          */
         filterable?: boolean;
 
         /**
-         * Several values: `v-model` is an array of keys, the tree gets
-         * checkboxes, the picked ones are tokens in the field, and the tree
-         * stays open while you pick. The field takes typing, as `filterable`
-         * does.
+         * Lets the user pick several nodes. `v-model` is then an array of keys,
+         * the tree gets checkboxes, each picked node shows as a token (a small
+         * chip) in the field, and the tree stays open while the user picks.
+         * Typing in the field narrows the tree, as with `filterable`.
          */
         multiple?: boolean;
 
         /**
-         * With `multiple`, which checked nodes go into `v-model`: `parent`
-         * keeps a full folder instead of all it holds, `child` only what
-         * holds nothing, `all` every one. Not used with `checkStrictly`.
+         * With `multiple`, decides which checked nodes go into `v-model`.
+         * `parent` puts a fully checked folder in place of everything inside
+         * it, `child` puts only the nodes without children, and `all` puts
+         * every checked node. It has no effect with `checkStrictly`.
          */
         checkStrategy?: TreeCheckStrategy;
 
         /**
-         * With `multiple`, each box is its node's own: checking a folder
-         * leaves what it holds as it is, and a folder is never checked or
-         * mixed by its contents. `v-model` lists exactly the checked nodes.
+         * With `multiple`, makes each checkbox belong to its own node only.
+         * Checking a folder leaves the nodes inside it as they are, and a
+         * folder is never checked or half-checked because of its contents.
+         * `v-model` lists exactly the checked nodes.
          */
         checkStrictly?: boolean;
 
         /**
-         * Only nodes that hold nothing can be picked: a click or Enter on a
-         * folder opens or closes it. For a pick that must be an object, an
-         * OSD, not a bucket or a host.
+         * Allows only nodes without children to be picked; a click or Enter on
+         * a folder opens or closes it. Use it when the pick must be an end
+         * item, such as an OSD, and not a bucket or a host.
          */
         leafOnly?: boolean;
 
         /**
-         * The field shows the picked node's path, its folders first
-         * (`default / rack-2 / osd.14`), not its label alone.
+         * Shows the whole path of the picked node in the field, starting with
+         * its folders (`default / rack-2 / osd.14`), instead of its label
+         * alone.
          */
         showPath?: boolean;
 
-        /** Every folder in `data` starts open. */
+        /** Opens every folder in `data` from the start. */
         defaultExpandAll?: boolean;
 
         /**
-         * Fetches a folder's children when it first opens, as a `CTree`'s
-         * `onLoad`: for a node with `isLeaf: false` and no `children`. They
-         * are kept while the select lives, so reopening asks no more.
+         * A function that fetches a folder's children the first time it opens,
+         * like the `onLoad` of a `CTree`. It is called for a node with
+         * `isLeaf: false` and no `children`. The children are kept while the
+         * select exists, so opening the folder again does not fetch them
+         * again.
          */
         onLoad?: (node: TreeNode<K, D>) => Promise<TreeNode<K, D>[] | void>;
 
         /**
-         * With `multiple`, the most tokens shown; the rest is a count whose
-         * tooltip names them, and the field keeps to one line.
+         * With `multiple`, the largest number of tokens to show. The others are
+         * replaced by a count, and its tooltip lists them; the field stays one
+         * line tall.
          */
         maxTagCount?: number;
 
         /**
-         * A button that empties the select to `null` (`[]` with `multiple`).
-         * It takes the chevron's place while the pointer is over the field or
-         * the focus is in it, and stays on a touch screen.
+         * Adds a button that empties the select and sets the value to `null`
+         * (`[]` with `multiple`). The button replaces the chevron while the
+         * pointer is over the field or the focus is in it, and it is always
+         * shown on a touch screen.
          */
         clearable?: boolean;
 
-        /** The nodes are on their way: a spinner in the field, a note in the panel. */
+        /**
+         * Shows that the nodes are loading: a spinner appears in the field, and
+         * the open panel says that it is loading.
+         */
         loading?: boolean;
 
         /**
-         * Draws only the rows in sight of the open tree, for thousands of
-         * nodes, as a `CTree`'s `virtualScroll`. Each row is taken to be as
-         * tall as the first ones drawn, which follows the density. The keys,
-         * the filter and the checks work over every node, drawn or not.
+         * Draws only the rows that are in view in the open tree, like the
+         * `virtualScroll` of a `CTree`. Use it for thousands of nodes. The
+         * select assumes that every row is as tall as the first ones drawn
+         * (this height follows the density). The keys, the filter and the
+         * checkboxes work over all the nodes, drawn or not.
          */
         virtualScroll?: boolean;
 
         /**
-         * `md` follows the density. `sm` (30) for a filter in a toolbar,
-         * `lg` (44) for a prominent single field, `touch` (44) where a finger
-         * is the input.
+         * The height of the field. `md` follows the density. Use `sm` (30 px)
+         * for a filter in a toolbar, `lg` (44 px) for a single prominent field,
+         * and `touch` (44 px) where the user taps with a finger.
          */
         size?: 'sm' | 'md' | 'lg' | 'touch';
 
-        /** Cannot be opened or changed; the value stays readable. */
+        /**
+         * Turns the select off: it cannot be opened or changed. The value stays
+         * readable.
+         */
         disabled?: boolean;
 
         /**
-         * Shown and focusable, but cannot be opened or changed: a value the
-         * user may read and copy but not edit.
+         * The select looks normal and can take focus, but it cannot be opened
+         * or changed. Use it for a value that the user may read and copy but
+         * not edit.
          */
         readonly?: boolean;
 
         /**
-         * A red frame and `aria-invalid`, for a select outside a `CField`.
-         * Inside one, the field's `error` does this.
+         * Marks the value as wrong: the field gets a red frame, and screen
+         * readers hear that the value is invalid (`aria-invalid`). Use it for
+         * a select outside a `CField`; inside a field, the field's `error`
+         * does this.
          */
         invalid?: boolean;
 
         /**
-         * Accessible name for a select with no visible label: a filter in a
-         * toolbar. Inside a `CField`, its label names the select and the tree.
+         * The name that screen readers announce for a select with no visible
+         * label, such as a filter in a toolbar. Inside a `CField`, the field's
+         * label names both the select and the tree.
          */
         ariaLabel?: string;
 
-        /** Accessible name of the clear button. */
+        /**
+         * The name that screen readers announce for the clear button. When it
+         * is left out, the text comes from the current language ("Clear" in
+         * English).
+         */
         clearLabel?: string;
 
-        /** Accessible name of a token's remove button, before the token's label. */
+        /**
+         * The word that screen readers announce for a token's remove button,
+         * before the token's label. When it is left out, the text comes from
+         * the current language ("Remove Lisbon" in English).
+         */
         removeLabel?: string;
 
-        /** What a screen reader hears when a token is taken out, before its label: "Removed Lisbon". */
+        /**
+         * The word that screen readers announce when a token is removed,
+         * before the token's label. When it is left out, the text comes from
+         * the current language ("Removed Lisbon" in English).
+         */
         removedLabel?: string;
 
-        /** Shown beside the spinner while the tree or a folder's children load; read out too. */
+        /**
+         * The text beside the spinner while the tree or a folder's children
+         * load; screen readers read it out too. When it is left out, the text
+         * comes from the current language ("Loading" in English).
+         */
         loadingText?: string;
 
-        /** The picked node's key or `null`; with `multiple`, an array of keys. */
+        /**
+         * The key of the picked node, or `null` while nothing is picked. With
+         * `multiple`, an array of keys.
+         */
         modelValue?: T;
       }
     >(),
@@ -186,12 +227,28 @@
       readonly: false,
       invalid: false,
       ariaLabel: undefined,
-      clearLabel: 'Clear',
-      removeLabel: 'Remove',
-      removedLabel: 'Removed',
-      loadingText: 'Loading',
+      clearLabel: undefined,
+      removeLabel: undefined,
+      removedLabel: undefined,
+      loadingText: undefined,
     },
   );
+
+  const locale = useLocale();
+  const clearName = computed(
+    () => props.clearLabel ?? locale.value.common.clear,
+  );
+  const loadingWord = computed(
+    () => props.loadingText ?? locale.value.common.loading,
+  );
+  const removeName = (label: string) =>
+    props.removeLabel === undefined
+      ? locale.value.select.remove(label)
+      : `${props.removeLabel} ${label}`;
+  const removedName = (label: string) =>
+    props.removedLabel === undefined
+      ? locale.value.select.removed(label)
+      : `${props.removedLabel} ${label}`;
 
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
@@ -204,11 +261,11 @@
 
   const emit = defineEmits<{
     /**
-     * `v-model`: the new value. Clearing sets `null` (`[]` with
-     * `multiple`), never `undefined`.
+     * Emitted with the new value for `v-model`. Clearing sets `null` (`[]`
+     * with `multiple`), never `undefined`.
      */
     'update:modelValue': [value: T];
-    /** The clear button emptied the select. */
+    /** Emitted when the user empties the select with the clear button. */
     clear: [];
   }>();
 
@@ -221,16 +278,22 @@
 
   defineSlots<{
     /**
-     * The tree has nothing to show; `search` is the typed text. It stands
-     * outside the tree, in a polite status a screen reader reads as the
-     * typing changes it.
+     * What the panel shows when the tree has no nodes to show; `search` is
+     * the typed text. Screen readers read it out each time it changes as
+     * the user types.
      */
     empty?: (props: { search: string }) => unknown;
-    /** Beside the spinner while `loading`. */
+    /** The text beside the spinner while `loading`. */
     loading?: () => unknown;
-    /** The count of tokens `maxTagCount` hides. */
+    /**
+     * Your own text for the count of the tokens that `maxTagCount` hides;
+     * `count` is their number.
+     */
     more?: (props: { count: number }) => unknown;
-    /** The row's end with markup: a count, a status. */
+    /**
+     * Your own content at the end of each row, such as a count or a status.
+     * `node` is the row's node.
+     */
     suffix?: (props: { node: TreeNode<K, D> }) => unknown;
   }>();
 
@@ -996,7 +1059,7 @@
   function remove(key: Key): void {
     const node = index.value.get(key)?.node;
 
-    announce(`${props.removedLabel} ${labelOf(key)}`);
+    announce(removedName(labelOf(key)));
 
     // Under `all` a folder's token takes what it holds with it; a key the
     // tree does not know, or a disabled one, just goes, as every one does
@@ -1368,7 +1431,7 @@
   }
 
   defineExpose({
-    /** Puts the focus in the select. */
+    /** Moves the focus into the select. */
     focus: () => control.value?.focus(),
   });
 </script>
@@ -1401,7 +1464,7 @@
         :key="token.key"
         :cursor="at === tokenCursor"
         :removable="!isLocked"
-        :remove-label="`${removeLabel} ${token.label}`"
+        :remove-label="removeName(token.label)"
         :disabled="isDisabled"
         :shrink="maxTagCount !== undefined"
         @remove="remove(token.key)"
@@ -1422,7 +1485,7 @@
           <slot
             name="more"
             :count="hiddenCount"
-            >+{{ hiddenCount }} more</slot
+            >{{ locale.select.more(hiddenCount) }}</slot
           >
         </span>
       </CTooltip>
@@ -1531,7 +1594,7 @@
         v-if="showsClear"
         type="button"
         class="c-tree-select__slot c-tree-select__clear"
-        :aria-label="clearLabel"
+        :aria-label="clearName"
         @click="clear"
       >
         <CIcon name="x" />
@@ -1558,7 +1621,7 @@
         class="c-tree-select__note"
       >
         <CSpinner size="sm" />
-        <slot name="loading">{{ loadingText }}…</slot>
+        <slot name="loading">{{ loadingWord }}…</slot>
       </div>
 
       <CTree
@@ -1574,7 +1637,7 @@
         :checked-keys="treeChecked"
         :check-state-of="multiple ? checkStateOf : undefined"
         :on-load="onLoad ? load : undefined"
-        :loading-label="loadingText"
+        :loading-label="loadingWord"
         :virtual-scroll="virtualScroll"
         @select="onSelect"
         @update:checked-keys="onTreeChecked"
@@ -1612,7 +1675,9 @@
             size="xs"
             icon="search"
             :title="
-              query.trim() ? `Nothing matches “${query.trim()}”` : 'No options'
+              query.trim()
+                ? locale.select.noMatch(query.trim())
+                : locale.select.noOptions
             "
           />
         </slot>

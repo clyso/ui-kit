@@ -4,19 +4,27 @@
   // reader, which would read the dash as a sign or not at all. One for the
   // kit: a description item's value, an empty read-only key-value field, a
   // table's empty cell.
-  withDefaults(
+  import { computed } from 'vue';
+  import { useLocale } from '../../i18n/useLocale';
+
+  const props = withDefaults(
     defineProps<{
-      /** What a screen reader says in place of the dash. */
+      /** What screen readers say instead of the dash. When not set, the locale's text is used ("No value" in English). */
       label?: string;
     }>(),
-    { label: 'No value' },
+    { label: undefined },
+  );
+
+  const locale = useLocale();
+  const text = computed(
+    () => props.label ?? locale.value.descriptionList.noValue,
   );
 </script>
 
 <template>
   <span class="c-no-value"
     ><span aria-hidden="true">—</span
-    ><span class="c-visually-hidden">{{ label }}</span></span
+    ><span class="c-visually-hidden">{{ text }}</span></span
   >
 </template>
 

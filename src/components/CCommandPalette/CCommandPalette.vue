@@ -26,101 +26,136 @@
     SelectValue,
   } from '../../types/select';
   import { useBound } from '../../helpers/model';
+  import { useLocale } from '../../i18n/useLocale';
   import SearchList from './SearchList.vue';
 
   // Attributes (an id, a test id, aria-*, a class) go to the `<dialog>`: it
   // is drawn in the overlay layer, so there is no root for them to fall to.
   defineOptions({ inheritAttrs: false });
 
-  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its
-  // `<dialog>`, the layer over the whole window that holds the panel, drawn
-  // while it is open.
+  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the
+  // `<dialog>`: the layer over the whole window that holds the panel. It exists
+  // only while the palette is open.
   interface Props extends /* @vue-ignore */ Omit<
     DialogHTMLAttributes,
     'placeholder' | 'open' | 'onSelect'
   > {
-    /** What can be found: a select's options, groups and all ("Recent", "All clusters"). */
+    /**
+     * What can be found, in the same format as a select's options, groups
+     * included ("Recent", "All clusters").
+     */
     options: SelectEntry[];
 
-    /** The search field's placeholder; it also names the field and the dialog. */
+    /**
+     * The placeholder of the search field; it is also the accessible name of
+     * the field and the dialog. When left out, the locale's text is used
+     * ("Search" in English).
+     */
     placeholder?: string;
 
-    /** Whether a row matches what was typed. Left out, the label and the description are searched. */
+    /**
+     * Decides whether a row matches what was typed. When left out, the label
+     * and the description are searched.
+     */
     filterMethod?: (option: SelectOption, search: string) => boolean;
 
     /**
-     * ⌘K or Ctrl+K opens and closes it from anywhere on the page. Off
-     * where the app binds its own key.
+     * Lets ⌘K (Ctrl+K outside a Mac) open and close the palette from anywhere
+     * on the page. Turn it off when the app binds its own key.
      */
     hotkey?: boolean;
 
-    /** How many rows match, of all, at the field's end. On by default: the palette is for long lists. */
+    /**
+     * Shows at the end of the field how many rows match, out of all rows. On by
+     * default, because the palette is meant for long lists.
+     */
     showCount?: boolean;
 
     /**
-     * `md` rows for pages and commands, with their icons; `sm` for a long
-     * list of things (clusters, buckets). Every row takes it, the recent
-     * ones too.
+     * The row size: `md` for pages and commands, with their icons; `sm` for a
+     * long list of things (clusters, buckets). All rows use it, the recent ones
+     * too.
      */
     size?: 'md' | 'sm';
 
     /**
-     * Shown while nothing is typed, as their own group over the options:
-     * the pages or items opened lately, newest first. The app keeps them,
-     * and drops one on `remove-recent`: its button, or Delete on the lit
-     * row.
+     * The pages or items opened lately, newest first. They show as a group of
+     * their own above the options while nothing is typed. The app keeps this
+     * list and removes an item on `remove-recent`, which the row's remove
+     * button or Delete on the highlighted row emits.
      */
     recent?: SelectOption[];
 
-    /** The recent group's heading. */
+    /**
+     * The heading of the recent group. When left out, the locale's text is used
+     * ("Recent" in English).
+     */
     recentText?: string;
 
-    /** In the recent group when it is empty. Left out, the group is not shown. */
+    /**
+     * The text shown in the recent group when it is empty. When left out, an
+     * empty group is not shown.
+     */
     recentEmptyText?: string;
 
-    /** Accessible name of a recent row's remove button. */
+    /**
+     * The accessible name of the remove button on a recent row. When left out,
+     * the locale's text is used ("Remove from recent" in English).
+     */
     removeRecentLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    placeholder: 'Search',
+    placeholder: undefined,
     filterMethod: undefined,
     hotkey: true,
     showCount: true,
     size: 'md',
     recent: undefined,
-    recentText: 'Recent',
+    recentText: undefined,
     recentEmptyText: undefined,
-    removeRecentLabel: 'Remove from recent',
+    removeRecentLabel: undefined,
   });
 
-  /** Open or closed. */
+  /** Whether the palette is open (`v-model:show`). */
   const show = defineModel<boolean>('show', { default: false });
 
-  /** The value that carries a tick: where the user is now. */
+  /** The value whose row is ticked: where the user is now (`v-model`). */
   const model = defineModel<SelectValue | null>({ default: null });
   const bound = useBound();
 
-  /** What is typed; it starts empty each time the palette opens. */
+  /**
+   * The text typed in the search field (`v-model:search`). It is empty each
+   * time the palette opens.
+   */
   const search = defineModel<string>('search', { default: '' });
 
   const emit = defineEmits<{
-    /** A row was chosen; the palette has closed. */
+    /** Emitted when the user chooses a row, after the palette has closed. */
     select: [value: SelectValue, option: SelectOption];
-    /** A recent row's remove button was pressed: drop it from `recent`. */
+    /**
+     * Emitted when the remove button of a recent row is pressed (or Delete on
+     * it). Remove the item from `recent`.
+     */
     'remove-recent': [value: SelectValue, option: SelectOption];
   }>();
 
   defineSlots<{
-    /** A row's content in place of its label and description. */
+    /** Your own content for a row, in place of its label and description. */
     option?: (props: {
       option: SelectOption;
       selected: boolean;
       active: boolean;
     }) => unknown;
-    /** Shown when nothing matches. */
+    /** Content shown when nothing matches what was typed. */
     empty?: (props: { search: string }) => unknown;
   }>();
+
+  const locale = useLocale();
+
+  const searchName = computed(
+    () => props.placeholder ?? locale.value.commandPalette.placeholder,
+  );
 
   const dialog = ref<HTMLDialogElement | null>(null);
   const attrs = useAttrs();
@@ -233,7 +268,7 @@
       :id="dialogId"
       ref="dialog"
       class="c-command-palette"
-      :aria-label="placeholder"
+      :aria-label="searchName"
       v-bind="$attrs"
       v-on="events"
     >
@@ -252,7 +287,7 @@
           "
           v-model:search="search"
           :options="options"
-          :placeholder="placeholder"
+          :placeholder="searchName"
           :filter-method="filterMethod"
           :show-count="showCount"
           :size="size"
@@ -292,9 +327,13 @@
           class="c-command-palette__foot"
           aria-hidden="true"
         >
-          <span><CKbd keys="up" /><CKbd keys="down" />move</span>
-          <span><CKbd keys="enter" />open</span>
-          <span><CKbd keys="esc" />close</span>
+          <span
+            ><CKbd keys="up" /><CKbd keys="down" />{{
+              locale.commandPalette.hintMove
+            }}</span
+          >
+          <span><CKbd keys="enter" />{{ locale.commandPalette.hintOpen }}</span>
+          <span><CKbd keys="esc" />{{ locale.commandPalette.hintClose }}</span>
         </div>
       </div>
     </dialog>

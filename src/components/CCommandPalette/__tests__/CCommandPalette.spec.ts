@@ -4,6 +4,8 @@ import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue';
 import type { SelectEntry } from '../../../types/select';
 import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 import CCommandPalette from '../CCommandPalette.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 enableAutoUnmount(afterEach);
 
@@ -230,5 +232,38 @@ describe('CCommandPalette', () => {
     expect(
       wrapper.find('.c-config-provider__layer').find('dialog').exists(),
     ).toBe(true);
+  });
+
+  it('takes its words from a provided locale', async () => {
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, {
+          commandPalette: {
+            placeholder: 'Find',
+            hintOpen: 'go',
+            noMatch: (search: string) => `No row has “${search}”`,
+          },
+        }),
+      },
+      slots: {
+        default: () =>
+          h(CCommandPalette, {
+            options: CLUSTERS,
+            show: true,
+            hotkey: false,
+          }),
+      },
+      attachTo: document.body,
+    });
+
+    await flushPromises();
+    const element = wrapper.get('dialog');
+
+    expect(element.attributes('aria-label')).toBe('Find');
+    expect(element.get('input').attributes('placeholder')).toBe('Find');
+    await element.get('input').setValue('tokyo');
+    expect(element.text()).toContain('No row has “tokyo”');
+    expect(element.get('.c-command-palette__foot').text()).toContain('go');
   });
 });

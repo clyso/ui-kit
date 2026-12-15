@@ -13,10 +13,10 @@
   defineProps<{
     node: TreeNode;
     level: number;
-    /** Its place among its siblings, from 1, and how many they are. */
+    /** The row's position among its siblings, counted from 1. `siblings` is how many there are. */
     position: number;
     siblings: number;
-    /** The row alone, its children drawn as rows of their own after it. */
+    /** Renders the row alone; its children are rendered as separate rows after it. */
     flat?: boolean;
   }>();
 

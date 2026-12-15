@@ -11,28 +11,38 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** Side by side, wrapping, instead of one under another. */
+    /**
+     * Places the radios side by side and wraps them onto the next line when
+     * they do not fit. By default they stand one under another.
+     */
     row?: boolean;
 
-    /** Every choice in the group is off. */
+    /** Turns off every radio in the group. */
     disabled?: boolean;
 
-    /** Every choice in the group is shown as it is and focusable, but none can change. */
+    /**
+     * The radios look normal and can take focus, but the user cannot change
+     * the choice.
+     */
     readonly?: boolean;
 
     /**
-     * Every choice in red and `aria-invalid`, for a group outside a
-     * `CField`. Inside one, the field's `error` does this.
+     * Marks the group as wrong: every radio turns red, and screen readers
+     * hear that the value is invalid (`aria-invalid`). Use it for a group
+     * outside a `CField`; inside a field, the field's `error` does this.
      */
     invalid?: boolean;
 
     /**
-     * Accessible name of a group with no field label above it. Inside a
-     * `CField`, the field's label names the group.
+     * The name that screen readers announce for a group with no field label
+     * above it. Inside a `CField`, the field's label names the group.
      */
     ariaLabel?: string;
 
-    /** The `name` the inputs share; one is made up when left out. */
+    /**
+     * The `name` attribute that all the radio inputs share. When it is left
+     * out, the group makes up a unique one.
+     */
     name?: string;
   }
 
@@ -51,11 +61,11 @@
     readonly: props.readonly,
   }));
 
-  /** The value of the chosen radio, or `null` before one is chosen. */
+  /** The `value` of the chosen radio, or `null` while no radio is chosen. */
   const model = defineModel<ChoiceValue | null>({ default: null });
 
   defineSlots<{
-    /** The choices: `CRadio` each. */
+    /** The options, one `CRadio` for each. */
     default?: () => unknown;
   }>();
 

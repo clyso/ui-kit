@@ -14,6 +14,7 @@
   import type { UploadRejection } from '../../types/upload';
   import CIcon from '../CIcon/CIcon.vue';
   import { useFormState } from '../../composables/useFormState';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Attributes go to the file input: `name`, `capture`, a test id. A class
   // and a style go to the zone, which is what a layout places.
@@ -26,66 +27,84 @@
     'accept' | 'multiple' | 'disabled' | 'readonly' | 'onSelect'
   > {
     /**
-     * The file types taken, as the input's `accept`: extensions and MIME
-     * types, comma-separated (`.pem,.crt`, `image/*`). A dropped file is
-     * checked against it too, which the browser does not do.
+     * The file types that are accepted, as in the `accept` attribute of a
+     * file input: extensions and MIME types separated by commas (`.pem,.crt`,
+     * `image/*`). Dropped files are checked against it too, which the
+     * browser does not do on its own.
      */
     accept?: string;
 
     /**
-     * Several files at once, and whole folders dropped on the zone (every
-     * file in them, at any depth). Off, the first file is taken.
+     * Accepts several files at once, and whole folders dropped on the zone
+     * (every file inside, at any depth). When it is off, only one file is
+     * taken.
      */
     multiple?: boolean;
 
     /**
-     * A click opens the system's folder chooser, not its file chooser: every
-     * file in the folder picked is taken, each with its path. As Ant's and
-     * naive's `directory`. A drop still takes files and folders alike.
+     * Makes a click open the system's folder chooser instead of the file
+     * chooser. Every file in the chosen folder is taken, each with its path.
+     * A drop still takes both files and folders.
      */
     directory?: boolean;
 
-    /** The largest file taken, in bytes. */
+    /** The largest file size that is accepted, in bytes. */
     maxSize?: number;
 
     /**
-     * How many more files may be added: the list's room left, not the
-     * total. Files past it are turned down with `count`.
+     * How many more files may be added: the room left in the list, not the
+     * total. Files beyond it are refused with the reason `count`.
      */
     maxCount?: number;
 
-    /** The line in the zone. */
+    /**
+     * The main line of text in the zone. When it is left out, the text comes
+     * from the current language ("Drag and drop your file here" in English).
+     */
     text?: string;
 
-    /** The line while a file is dragged over the zone. */
+    /**
+     * The main line while a file is dragged over the zone. When it is left
+     * out, the text comes from the current language ("Drop your file here"
+     * in English).
+     */
     dropText?: string;
 
     /**
-     * The small line under it. Left out, it is made from `accept` and
-     * `maxSize`: `.pem · .crt · max 256 KiB`.
+     * The small line under the main one. When it is left out, it is built
+     * from `accept` and `maxSize` in the current language:
+     * `.pem · .crt · max 256 KiB`.
      */
     meta?: string;
 
-    /** Dimmed; takes neither a click nor a drop. */
+    /**
+     * Turns the zone off: it looks dimmed and takes neither a click nor a drop.
+     */
     disabled?: boolean;
 
-    /** Shown at full strength, but takes neither a click nor a drop. */
+    /** The zone looks normal, but it takes neither a click nor a drop. */
     readonly?: boolean;
 
     /**
-     * A red border and `aria-invalid`, for a zone outside a `CField`.
-     * Inside one, the field's `error` does this.
+     * Marks the zone as wrong: it gets a red border, and screen readers hear
+     * that it is invalid (`aria-invalid`). Use it for a zone outside a
+     * `CField`; inside a field, the field's `error` does this.
      */
     invalid?: boolean;
 
-    /** Accessible name for a zone with no field label. */
+    /**
+     * The name that screen readers announce for a zone with no field label.
+     * Inside a `CField`, the field's label names it.
+     */
     ariaLabel?: string;
 
     /**
-     * The message for a file turned down, set on `v-model:error`. Left
-     * out, the zone says it in English: "“bundle.zip” is not an accepted
-     * type." Several files turned down give one line each; past three,
-     * a count comes first and the rest are counted ("and 4 more.").
+     * A function that returns the message for a refused file; the message
+     * goes to `v-model:error`. When it is left out, the message comes from
+     * the current language ("“bundle.zip” is not an accepted type." in
+     * English). Each refused file gets its own line. With more than three
+     * lines, the message starts with the number of refused files, shows
+     * three lines, and counts the rest ("and 4 more.").
      */
     rejectMessage?: (rejection: UploadRejection) => string;
   }
@@ -106,6 +125,9 @@
     rejectMessage: undefined,
   });
 
+  const locale = useLocale();
+  const words = computed(() => locale.value.uploadDrop);
+
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
     disabled: props.disabled,
@@ -122,26 +144,28 @@
   }
 
   /**
-   * Why the last files were turned down, a line per file; cleared by the
-   * next pick that is taken whole. Bind it to the `CField`'s `error`,
-   * which keeps the lines apart. Left unbound, the
-   * zone does not turn red: say it from `reject`.
+   * Why the last files were refused, one line per file. It is cleared by
+   * the next pick in which every file is accepted. Bind it to the `error`
+   * of the `CField`, which shows each line separately. When it is not
+   * bound, the zone does not turn red; show the problem yourself from the
+   * `reject` event.
    */
   const error = defineModel<string | undefined>('error');
 
   const emit = defineEmits<{
     /**
-     * The files taken, in the order picked: start their upload. `paths`
-     * keeps where each sat in a dropped folder (`certs/eu/ca.pem`), for an
-     * object key; a file dropped or picked alone has its name.
+     * Emitted with the accepted files, in the order they were picked; start
+     * their upload here. `paths` holds the place of each file inside a
+     * dropped folder (`certs/eu/ca.pem`), which can serve as an object key;
+     * for a file dropped or picked on its own, it is just the file name.
      */
     select: [files: File[], paths: string[]];
-    /** The files turned down, and why. */
+    /** Emitted with the refused files and the reason for each. */
     reject: [rejections: UploadRejection[]];
   }>();
 
   defineSlots<{
-    /** In place of the icon and the two lines. */
+    /** Your own content in place of the icon and the two lines of text. */
     default?: () => unknown;
   }>();
 
@@ -184,7 +208,7 @@
     const parts = accepted.value.filter((part) => part.startsWith('.'));
 
     if (props.maxSize !== undefined) {
-      parts.push(`max ${formatBytes(props.maxSize)}`);
+      parts.push(words.value.maxSize(formatBytes(props.maxSize)));
     }
 
     return parts.join(' · ');
@@ -197,18 +221,16 @@
     () =>
       props.text ??
       (props.directory
-        ? 'Drag and drop a folder here, or click to choose one'
+        ? words.value.textFolder
         : takesMany.value
-          ? 'Drag and drop your files or folders here'
-          : 'Drag and drop your file here'),
+          ? words.value.textMany
+          : words.value.text),
   );
 
   const dropLine = computed(
     () =>
       props.dropText ??
-      (takesMany.value
-        ? 'Drop your files or folders here'
-        : 'Drop your file here'),
+      (takesMany.value ? words.value.dropMany : words.value.drop),
   );
 
   function typeOk(file: File): boolean {
@@ -233,21 +255,21 @@
   }
 
   function defaultMessage({ path, reason }: UploadRejection): string {
+    const said = words.value;
+
     if (reason === 'type') {
-      return `“${path}” is not an accepted type.`;
+      return said.rejectType(path);
     }
 
     if (reason === 'size') {
-      return `“${path}” is larger than ${formatBytes(props.maxSize ?? 0)}.`;
+      return said.rejectSize(path, formatBytes(props.maxSize ?? 0));
     }
 
     if (props.maxCount === 0) {
-      return 'No more files can be added.';
+      return said.rejectFull;
     }
 
-    return takesMany.value
-      ? `“${path}” is one file too many.`
-      : 'Only one file can be added.';
+    return takesMany.value ? said.rejectTooMany(path) : said.rejectOnlyOne;
   }
 
   /** Past this many lines the message counts the rest instead. */
@@ -265,9 +287,9 @@
     }
 
     return [
-      `${rejected.length} files were not added:`,
+      words.value.rejectedCount(rejected.length),
       ...lines.slice(0, MAX_LINES),
-      `and ${lines.length - MAX_LINES} more.`,
+      words.value.rejectedMore(lines.length - MAX_LINES),
     ].join('\n');
   }
 
@@ -457,7 +479,10 @@
     take(Array.from(transfer?.files ?? []));
   }
 
-  /** Opens the file chooser, for a button elsewhere that adds files. */
+  /**
+   * Opens the file chooser. Use it for a button elsewhere on the page that
+   * adds files.
+   */
   function open(): void {
     inputRef.value?.click();
   }
