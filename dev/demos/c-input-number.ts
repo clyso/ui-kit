@@ -6,7 +6,7 @@ const BOX = 'display: block; width: 200px';
 export const cInputNumberDemo: ComponentDemo = {
   name: 'CInputNumber',
   summary:
-    'A number, typed or stepped with the minus and plus at its end. While you type, only a whole, allowed value goes out; leaving the field settles the rest: clamped to `min` and `max`, rounded to `precision`, or put back if it is no number. The arrow keys step, [[pageup]] and [[pagedown]] take ten steps, [[home]] and [[end]] go to the bounds; a held button repeats. The wheel never changes it.',
+    'A number input lets the user enter a number by typing it or by pressing the minus and plus buttons at its end. Use it for counts, sizes and limits; set `min`, `max` and `step` to fit the value. `v-model` holds the number, or `null` while the field is empty. While the user types, `v-model` changes only when the text is already a complete, allowed number. When the user leaves the field, the rest is fixed: the value is clamped to `min` and `max`, rounded to `precision`, or put back if the text is not a number. The arrow keys change the value by one step, [[pageup]] and [[pagedown]] by ten steps, and [[home]] and [[end]] jump to the bounds. Holding a button down repeats it. The mouse wheel never changes the value.',
   component: CInputNumber,
   playgroundStyle: 'width: 220px',
   playgroundProps: { modelValue: 8, min: 1, max: 64, ariaLabel: 'Workers' },
@@ -14,7 +14,7 @@ export const cInputNumberDemo: ComponentDemo = {
     {
       title: 'From the keyboard',
       description:
-        '[[tab]] goes to the field, not to its buttons: the keys do from inside the field what the buttons do. Click in the field and press [[up]] or [[down]] for one step, [[pageup]] or [[pagedown]] for ten, [[home]] or [[end]] for the bounds, [[enter]] to settle what you typed. Pointing at a button shows its key.',
+        '[[tab]] moves the focus to the field, not to its buttons, because the keys do the same work from inside the field. Click in the field and press [[up]] or [[down]] for one step, [[pageup]] or [[pagedown]] for ten steps, [[home]] or [[end]] to jump to the bounds, and [[enter]] to fix what you typed. Pointing at a button shows its key.',
       items: [
         {
           props: { modelValue: 8, min: 1, max: 64, ariaLabel: 'Workers' },
@@ -26,7 +26,7 @@ export const cInputNumberDemo: ComponentDemo = {
     {
       title: 'Bounds',
       description:
-        '`min` and `max` turn a button off at its bound: three replicas is the floor here, so minus is off. Type 1 and leave the field: it comes back as 3.',
+        '`min` and `max` set the bounds, and a button turns off when the value reaches its bound. Here the minimum is three replicas, so the minus button is off. Type 1 and leave the field: the value comes back as 3.',
       items: [
         {
           props: { modelValue: 8, min: 1, max: 64, ariaLabel: 'Workers' },
@@ -43,7 +43,7 @@ export const cInputNumberDemo: ComponentDemo = {
     {
       title: 'A unit, and an empty value',
       description:
-        'The unit goes in the `suffix` slot, right after the number and before the buttons. `clearable` empties the field to `null`, which means "no limit" for a quota; plus on an empty field starts at the allowed value nearest zero.',
+        'Put the unit in the `suffix` slot; it appears right after the number and before the buttons. `clearable` adds a button that empties the field and sets the value to `null`, which here means “no limit” for a quota. Pressing plus on an empty field starts at the allowed value nearest to zero.',
       items: [
         {
           props: {
@@ -73,7 +73,7 @@ export const cInputNumberDemo: ComponentDemo = {
     {
       title: 'Fractions',
       description:
-        '`step` can be a fraction; the sums stay exact. `precision` fixes the places shown and rounds what is typed when the field is left.',
+        '`step` can be a fraction, and the sums stay exact (0.1 + 0.2 gives 0.3). `precision` sets how many decimal places are shown, and rounds the typed value when the user leaves the field.',
       items: [
         {
           props: {
@@ -92,7 +92,7 @@ export const cInputNumberDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        '`invalid` marks a number outside a field; inside one, the field’s `error` does it. `readonly` can be focused and copied, not stepped. `disabled` takes no focus.',
+        '`invalid` marks the value as wrong for an input outside a `CField`; inside a field, the field’s `error` does this. A `readonly` input can be focused and copied, but not changed. A `disabled` input cannot take focus.',
       items: [
         {
           props: { modelValue: 70000, invalid: true, ariaLabel: 'Port' },
@@ -114,7 +114,7 @@ export const cInputNumberDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        'The sizes of `CInput`. `touch` widens the buttons for a finger.',
+        'The sizes are the same as those of `CInput`. `touch` makes the buttons wider for a finger.',
       items: [
         {
           props: { modelValue: 8, size: 'sm', ariaLabel: 'sm' },

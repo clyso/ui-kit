@@ -9,9 +9,10 @@
     type SelectValue,
   } from '../../../src';
 
-  // One search over everything: the recent items while nothing is typed,
-  // then pages, clusters and buckets in their own groups, each with its
-  // count. `sm` rows, as the groups run long.
+  // One search across everything. While nothing is typed, it lists the recent
+  // items. When the user types, it shows pages, clusters and buckets, each in
+  // its own group with a count. The rows are small (`sm`) because the groups
+  // are long.
   const show = ref(false);
   const opened = ref('');
 

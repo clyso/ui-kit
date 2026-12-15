@@ -36,10 +36,10 @@
     <CAlert
       v-if="onRoot"
       color="info"
-      title="target root sets the whole page"
-      >The provider has no element of its own and its theme and density go on
-      &lt;html&gt;, so the whole playground takes them. Back to self to return
-      it.</CAlert
+      title="With target root, the settings apply to the whole page"
+      >The provider renders no element of its own. Its theme and density are set
+      on &lt;html&gt;, so the whole playground takes them. Set target back to
+      self to undo this.</CAlert
     >
 
     <!-- The layout is the scene's, around the provider: with `root` the

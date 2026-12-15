@@ -13,7 +13,7 @@ import { BROKEN, PHOTOS } from './photos';
 export const cAvatarDemo: ComponentDemo = {
   name: 'CAvatar',
   summary:
-    'Initials, or a picture, in a circle or a rounded square. A picture that does not load gives its place back to the letters. Named by `name`, or hidden with `decorative` when the name is written beside it.',
+    'An avatar is a small picture or the initials of a person, a bot or a team, shown in a circle or a rounded square. Use it next to a name in lists, comments and headers, so the user can recognise who is who at a glance. Set `name`: the initials are taken from it, and screen readers read it. Add `src` for a photo; while it loads, or if it fails to load, the initials show instead. When the name is already written next to the avatar, add `decorative` so that screen readers do not read the name twice. To show several people in one row, use `CAvatarGroup`.',
   component: CAvatar,
   parts: ['CAvatarGroup'],
   playgroundProps: { name: 'Camila Ortega' },
@@ -21,7 +21,7 @@ export const cAvatarDemo: ComponentDemo = {
     {
       title: 'Shapes',
       description:
-        '`circle` (the default) or `square` with rounded corners. Two shapes can tell two kinds apart: people and bots, people and teams.',
+        '`shape` is `circle` (the default) or `square` with rounded corners. You can use the two shapes to tell two kinds apart, such as people and bots, or people and teams.',
       items: [
         { props: { name: 'Camila Ortega' }, label: 'circle' },
         { props: { name: 'Camila Ortega', shape: 'square' }, label: 'square' },
@@ -30,7 +30,7 @@ export const cAvatarDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        '`xs` 16 inside a chip in prose, `sm` 24 in a dense row, `md` 32 (the default), `lg` 40 on a profile.',
+        '`size` sets the size in pixels: `xs` is 16, for a chip inside text; `sm` is 24, for a dense row; `md` is 32 (the default); `lg` is 40, for a profile.',
       items: [
         { props: { name: 'Camila Ortega', size: 'xs' }, label: 'xs · 16' },
         { props: { name: 'Camila Ortega', size: 'sm' }, label: 'sm · 24' },
@@ -54,7 +54,7 @@ export const cAvatarDemo: ComponentDemo = {
     {
       title: 'A picture',
       description:
-        '`src` for a picture. While it loads, and if it fails, the letters show in its place.',
+        'Set `src` to show a picture. While the picture loads, or if it fails to load, the initials show in its place.',
       items: [
         {
           props: { name: 'Camila Ortega', src: PHOTOS.camila },
@@ -72,9 +72,9 @@ export const cAvatarDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Letters',
+      title: 'Initials',
       description:
-        'Taken from `name`: the first letters of its first two words. `initials` when the name gives poor ones. With neither, a person glyph: someone not known yet.',
+        'The initials are the first letters of the first two words of `name`. When they come out badly, set them yourself with `initials`. Without a name and without initials, the avatar shows a person icon, for someone who is not known yet.',
       items: [
         { props: { name: 'Camila Ortega' }, label: 'from the name' },
         { props: { name: 'flux-cd' }, label: 'one word' },
@@ -83,30 +83,30 @@ export const cAvatarDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Beside a name',
+      title: 'Next to a name',
       description:
-        'Where the name is written beside it, `decorative` hides the avatar from screen readers, so the name is not read twice. Here the app draws people round and bots square.',
+        'When the name is written next to the avatar, add `decorative`. It hides the avatar from screen readers, so the name is not read twice. In this example, people are round and bots are square.',
       items: [],
       live: { component: AvatarPeople, source: avatarPeopleSource },
     },
     {
-      title: 'Online, away',
+      title: 'Online status',
       description:
-        'For a status, wrap the avatar in a `CBadge` with `dot`. The dot is not read out, so put the status in the avatar’s `name` too: “Camila Ortega, online”.',
+        'To show a status such as online or away, wrap the avatar in a `CBadge` with `dot`. Screen readers do not read the dot, so also put the status into the avatar’s `name`, for example “Camila Ortega, online”.',
       items: [],
       live: { component: AvatarStatus, source: avatarStatusSource },
     },
     {
       title: 'A group',
       description:
-        '`CAvatarGroup` takes the people as `items` and overlaps them. `max` keeps a row short: the rest are one `+N` whose tooltip names them, reached by Tab too. A bot keeps its own `shape` among people.',
+        '`CAvatarGroup` shows the people from `items` as a row of overlapping avatars. `max` limits how many circles the row has: the people who do not fit are shown as one `+N` circle, and its tooltip lists their names. The `+N` can also be reached with [[tab]]. An item can set its own `shape`, for example a square bot among round people.',
       items: [],
       live: { component: AvatarGroups, source: avatarGroupsSource },
     },
     {
       title: 'The account menu',
       description:
-        '`clickable` makes the avatar a button, named by `name`: put it in a `CDropdown` as the trigger. `href` makes it a link to a profile instead.',
+        'With `clickable`, the avatar becomes a button whose accessible name is `name`. Use it as the trigger of a `CDropdown`, as in this account menu. With `href`, the avatar becomes a link instead, for example to a profile page.',
       items: [],
       live: { component: AvatarAccount, source: avatarAccountSource },
     },

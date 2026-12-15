@@ -4,20 +4,20 @@ import type { ComponentDemo } from '../types';
 export const cFooterDemo: ComponentDemo = {
   name: 'CFooter',
   summary:
-    "The foot of every page, never fixed: a row of links, a row of meta (copyright, address, build) and the CLYSO wordmark. In `CLayout`'s `footer` slot it sits at the bottom of the screen on a short page and after the content on a long one.",
+    'The footer is the bottom part of every page. It holds a row of links (About, Privacy, Contact), a row of small details such as the copyright, the address and the build, and the CLYSO wordmark. It is not fixed to the screen: it scrolls with the page. Put it in the `footer` slot of `CLayout`. On a short page it stays at the bottom of the screen, and on a long page it comes after the content. Pass the links as `items` and the details in the `meta` slot.',
   component: CFooter,
   frames: [
     {
-      title: 'At the foot of a short page',
+      title: 'Footer of a short page',
       description:
-        'Links (`items`: an `href` opens in a new tab, a `to` is a page of the app, neither makes a button that emits `select`), the meta row under them (`meta` slot: each child is one item), the wordmark at the end (`markHref` makes it a link).',
+        'The links come from `items`. A link with `href` opens in a new tab, a link with `to` goes to a page of the app, and a link with neither is a button that emits `select`. The row of details under the links comes from the `meta` slot, where each child element is one item. The wordmark is at the end; `markHref` makes it a link.',
       height: 460,
       query: 'short=1&breakpoint=600',
     },
     {
       title: 'Phone',
       description:
-        "One centred column, the wordmark on top. An app that has no room for a footer on a phone can leave it out there and put the same links in `CSidebar`'s `drawer-foot` slot.",
+        'On a phone, the footer is one centred column with the wordmark on top. If an app has no room for a footer on phones, it can leave the footer out there and put the same links in the `drawer-foot` slot of `CSidebar`.',
       width: 390,
       height: 760,
       query: 'short=1',
@@ -25,7 +25,7 @@ export const cFooterDemo: ComponentDemo = {
     {
       title: 'Centred',
       description:
-        '`centered`: the stacked layout on a wide screen too, for a page with no menu, such as a first run or an error page.',
+        'With `centered`, wide screens also get the centred column. Use it on a page without a menu, such as a first-run page or an error page.',
       height: 520,
       query: 'short=1&sidebar=off&bar=minimal&breakpoint=600',
     },

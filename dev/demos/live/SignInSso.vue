@@ -29,7 +29,8 @@
     toast.success({ title: 'Signed in', description: credentials.email });
   }
 
-  // The identity provider being asked; the other button waits.
+  // The identity provider that is being asked. While it answers, the other
+  // button is disabled.
   const pending = ref<string | null>(null);
   let timer = 0;
 

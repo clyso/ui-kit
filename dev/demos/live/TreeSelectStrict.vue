@@ -3,8 +3,8 @@
   import { CField, CText, CTreeSelect, type Key } from '../../../src';
   import { CRUSH } from '../tree-select-data';
 
-  // Maintenance: `noout` goes on a host or a rack as a group flag, or on
-  // single OSDs. A host flagged is not each of its OSDs flagged.
+  // Maintenance. The `noout` flag can be set on a whole host or rack as a
+  // group, or on single OSDs. Flagging a host does not flag each of its OSDs.
   const flagged = ref<Key[]>(['ceph-fra-02', 'osd.7']);
 </script>
 
@@ -12,7 +12,7 @@
   <div class="tree-select-strict">
     <CField
       label="Set noout on"
-      hint="A host or a rack is flagged as a group, not each OSD in it."
+      hint="A host or a rack is flagged as a group. The OSDs inside it are not flagged one by one."
     >
       <CTreeSelect
         v-model="flagged"

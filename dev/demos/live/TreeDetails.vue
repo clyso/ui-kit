@@ -16,7 +16,7 @@
     'photos-frankfurt/2026/05/',
   ]);
 
-  // The node picked last: `@select` hands it over whole.
+  // The node picked last. `@select` passes the whole node, not only its key.
   const find = (nodes: TreeNode[], key: Key | null): TreeNode | null => {
     for (const node of nodes) {
       if (node.key === key) {

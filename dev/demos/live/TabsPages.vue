@@ -2,9 +2,10 @@
   import { computed, ref } from 'vue';
   import { CStack, CTabs, CText } from '../../../src';
 
-  // The tabs only: the app keeps the open tab in its address and draws the
-  // page under the row itself (a RouterView in an app). The arrow keys only
-  // move the focus; Enter or Space opens the page.
+  // Only the tabs come from the kit. The app keeps the open tab in the
+  // address and renders the page under the tabs itself (in a real app, with a
+  // RouterView). The arrow keys only move the focus. Enter or Space opens the
+  // page.
   const tab = ref('pools');
 
   const TABS = [
@@ -18,7 +19,7 @@
     overview: 'Reef 18.2.7 on 48 servers, health OK.',
     pools: '14 pools, 2.4 PiB used of 3 PiB.',
     gateways: '3 gateways answer at s3.eu-central.clyso.cloud.',
-    settings: 'Replication, quotas and alerts of this cluster.',
+    settings: 'Replication, quotas and alerts for this cluster.',
   };
 
   const address = computed(() => `/clusters/ceph-prod-03/${tab.value}`);

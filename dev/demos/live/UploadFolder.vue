@@ -8,8 +8,8 @@
     CUploadList,
   } from '../../../src';
 
-  // `directory`: a click chooses a folder; every file in it comes with its
-  // path, ready to be an object key.
+  // With `directory`, a click chooses a folder instead of files. Every file in
+  // it comes with its path, which can be used as the object key.
   const picked = ref<{ path: string; size: number }[]>([]);
 
   function add(files: File[], paths: string[]): void {
@@ -24,7 +24,7 @@
   <div class="upload-folder">
     <CField
       label="Upload a folder"
-      hint="Each file keeps its path in the folder: photos/2026/a.jpg."
+      hint="Each file keeps its path inside the folder, for example photos/2026/a.jpg."
     >
       <CUploadDrop
         directory

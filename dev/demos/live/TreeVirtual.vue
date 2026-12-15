@@ -3,7 +3,8 @@
   import { CText, CTree, type Key, type TreeNode } from '../../../src';
   import { LARGE_CRUSH } from '../tree-select-data';
 
-  // OSDs to take out for maintenance: a host checked takes all its OSDs.
+  // OSDs to take out for maintenance. Checking a host selects all of its
+  // OSDs.
   const checked = ref<Key[]>(['ceph-fra-002']);
 
   const nodes = new Map<Key, TreeNode>();
@@ -18,7 +19,8 @@
 
   walk(LARGE_CRUSH);
 
-  // The OSDs the checked keys take, listed or not; one that is out stays.
+  // Counts the OSDs inside the checked items, whether they are on screen or
+  // not. An OSD that is already out (disabled) is not counted.
   const osds = computed(() => {
     const found = new Set<Key>();
     const take = (node: TreeNode) =>

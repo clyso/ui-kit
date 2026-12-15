@@ -37,7 +37,9 @@
       <CField
         name="quota"
         label="Quota"
-        :hint="saved ? 'Saved.' : 'Writes stop at the quota.'"
+        :hint="
+          saved ? 'Saved.' : 'Writes stop when the bucket reaches its quota.'
+        "
       >
         <CInput v-model="model.quota" />
       </CField>

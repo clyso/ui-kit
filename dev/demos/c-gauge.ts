@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cGaugeDemo: ComponentDemo = {
   name: 'CGauge',
   summary:
-    'One value against a known maximum: capacity used, memory, a quota. Set `value` and `max`, a `label` and a `sub` line; past `threshold` (80% by default) it shows as a danger. One to four in a row; in a table row use `CProgress`.',
+    'A gauge is a ring that fills up to show one value as a share of a known maximum, such as used capacity, memory or a quota. Use one to four gauges in a row for the key figures of a page; inside a table row, use `CProgress` instead. Set `value` and `max`, a `label` that says what is measured, and a `sub` line with the value in its unit. The ring marks the zone above `threshold` (80% of `max` by default), and the value turns red when it goes past it.',
   component: CGauge,
   playgroundProps: {
     label: 'Storage used',
@@ -16,9 +16,9 @@ export const cGaugeDemo: ComponentDemo = {
   },
   examples: [
     {
-      title: 'States, and exact values',
+      title: 'States and exact values',
       description:
-        'Memory is over the threshold. `:value="null"` is no reading: "no data", never 0%. `details` lists exact values in a tooltip that opens on hover or focus. `loading` while the first reading is on its way: the ring says so. Press Reload to refresh: the ring stays, dimmed, a spinner takes the number’s place, and the gauge keeps its size.',
+        'The memory gauge is over its threshold, so its value is red. `:value="null"` means there is no reading: the gauge says "no data", never 0%. `details` lists exact values in a tooltip that opens on hover or keyboard focus. While the first reading loads, set `loading`, and the ring says so. Press Reload to see a refresh: the ring stays, dimmed, a spinner takes the place of the number, and the gauge keeps its size.',
       items: [],
       live: { component: GaugeStates, source: gaugeStatesSource },
     },

@@ -4,7 +4,7 @@ import type { ComponentDemo } from '../types';
 export const cTitleDemo: ComponentDemo = {
   name: 'CTitle',
   summary:
-    'A heading on the kit’s scale. `level` 1 to 6 picks the size (26, 22, 20, 18, 16, 14 px) and the tag `h1`–`h6`; `tag` sets another tag when the outline needs it. `font="sans"` sets it in the text font for a quieter heading; `size` gives another level’s look (an `h2` that reads as a level 1), or `display` for a home page’s hero title.',
+    'Title is a heading in one of the kit\'s heading sizes. Use it for every heading on a page, in a card or in a dialog, instead of styling an `<h1>`–`<h6>` by hand. `level`, from 1 to 6, sets both the size (26, 22, 20, 18, 16 or 14 px) and the HTML tag (`h1`–`h6`). When the page structure needs a different tag, set it with `tag`. `font="sans"` uses the text font for a quieter heading. `size` gives the heading the look of another level, for example an `h2` that looks like level 1, or `display` for the large title at the top of a home page.',
   component: CTitle,
   children: 'Replication policies',
   playgroundProps: { level: 2 },
@@ -12,7 +12,7 @@ export const cTitleDemo: ComponentDemo = {
     {
       title: 'Levels',
       description:
-        'Use the level the page’s outline needs: one `1` per page, `2` for its sections, and so on down.',
+        'Choose the level from the structure of the page: one level `1` per page, level `2` for its sections, and so on down.',
       alignTop: true,
       items: [1, 2, 3, 4, 5, 6].map((level) => ({
         props: { level },
@@ -22,9 +22,9 @@ export const cTitleDemo: ComponentDemo = {
       })),
     },
     {
-      title: 'Another tag',
+      title: 'Different tag',
       description:
-        '`tag` when the page’s outline needs another tag than the level’s: a modal’s title looks like level 5 and is an `h2`; `span` for a title that is not a heading.',
+        'Use `tag` when the page structure needs a different tag than the level gives. For example, the title of a modal looks like level 5 but is an `h2`. Use `span` for a title that is not a heading.',
       alignTop: true,
       items: [
         {
@@ -42,9 +42,9 @@ export const cTitleDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Accent or text font',
+      title: 'Accent font or text font',
       description:
-        '`accent` (the default) is the display font; `sans` is the text font, for a heading that should not stand out.',
+        '`accent` (the default) uses the display font. `sans` uses the text font, for a heading that should not stand out.',
       alignTop: true,
       items: [
         {
@@ -62,9 +62,9 @@ export const cTitleDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Another level’s look, the display size',
+      title: 'Look of another level, and the display size',
       description:
-        '`size` takes the look of another level, or `display`, the design system’s display size, for a home page’s hero title. The tag still follows `level`, or `tag`.',
+        "`size` gives the heading the look of another level. `display` is the design system's largest size, for the big title at the top of a home page. The tag still comes from `level`, or from `tag` if it is set.",
       items: [
         {
           props: { level: 1, size: 'display' },

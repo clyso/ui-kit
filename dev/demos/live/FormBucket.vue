@@ -43,7 +43,7 @@
       {
         pattern: /^[a-z0-9][a-z0-9-]*[a-z0-9]$/,
         message:
-          'Lowercase letters, digits and hyphens; no hyphen at the ends.',
+          'Use lowercase letters, digits and hyphens. The name cannot start or end with a hyphen.',
       },
       { validator: nameFree },
     ],
@@ -73,7 +73,7 @@
     <CField
       name="bucket"
       label="Bucket name"
-      hint="3–63 characters: lowercase letters, digits, hyphens. Try “logs”."
+      hint="Use 3 to 63 lowercase letters, digits and hyphens. Try “logs” to see a name that is taken."
     >
       <CInput
         v-model="model.bucket"

@@ -25,7 +25,8 @@
         strong
         >Backup</CText
       >
-      until you resume. Backup falls further behind while paused.
+      until you resume. While replication is paused, Backup falls further
+      behind.
     </CText>
     <template #footer>
       <CButton @click="show = false">Cancel</CButton>

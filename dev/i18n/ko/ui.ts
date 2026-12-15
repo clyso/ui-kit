@@ -1,0 +1,78 @@
+import type { UiText } from '../ui';
+
+const text: UiText = {
+  home: 'CLYSO UI Kit, 홈',
+  overview: '개요',
+  guides: '가이드',
+  changelog: '변경 내역',
+  components: '컴포넌트',
+  search: '검색',
+  searchKit: '키트 검색',
+  theme: '테마',
+  density: '밀도',
+  language: '언어',
+  notReviewed: '아직 검토되지 않음',
+  toReview: '검토 대상',
+  noPage: (route: string) => `${route} 페이지가 없습니다`,
+  noPageDescription:
+    '이름이 바뀌었을 수 있습니다. 검색으로 찾거나 시작 페이지로 돌아가세요.',
+  startPage: '시작 페이지',
+  playground: '플레이그라운드',
+  props: 'Props',
+  code: '코드',
+  hideCode: '코드 숨기기',
+  slot: '슬롯',
+  leftOut: '지정 안 함',
+  theSet: '아이콘 세트',
+  api: {
+    prop: 'Prop',
+    type: '타입',
+    default: '기본값',
+    description: '설명',
+    event: '이벤트',
+    payload: '페이로드',
+    slot: '슬롯',
+    props: 'Props',
+    field: '필드',
+    required: '필수',
+    events: '이벤트',
+    slots: '슬롯',
+  },
+  start: {
+    main: '주 메뉴',
+    lead: 'CLYSO 스토리지 콘솔을 위한 컴포넌트입니다. 디자인 시스템에 맞춰 만들었고, 모든 테마와 밀도에서 바로 쓸 수 있습니다.',
+    getStarted: '시작하기',
+    browse: '컴포넌트 둘러보기',
+    findAnywhere: '또는 어디서든 이 단축키로 찾으세요:',
+    facts: {
+      components: () => '개 컴포넌트',
+      themes: () => '개 테마',
+      densities: () => '개 밀도',
+    },
+  },
+  find: {
+    lead: (count: number) =>
+      `키트의 컴포넌트 ${count}개를 모두 용도별로 모았습니다. 컴포넌트를 열면 플레이그라운드와 모든 상태, 예제마다 코드를 볼 수 있습니다.`,
+    label: '컴포넌트 찾기',
+    placeholder: '컴포넌트 찾기: button, CSelect, upload…',
+    planned: '예정',
+    none: (query: string) => `“${query}”에 해당하는 컴포넌트가 없습니다`,
+    noneDescription:
+      '더 짧은 단어나 코드 이름(CSelect, CUploadDrop)으로 찾아 보세요.',
+    showAll: '모두 보기',
+  },
+  groups: {
+    Config: '설정',
+    General: '일반',
+    Layout: '레이아웃',
+    Navigation: '내비게이션',
+    'Data Entry': '데이터 입력',
+    'Data Display': '데이터 표시',
+    Charts: '차트',
+    Feedback: '피드백',
+    Patterns: '패턴',
+    Other: '기타',
+  },
+};
+
+export default text;

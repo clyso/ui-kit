@@ -9,7 +9,7 @@ import type { ComponentDemo } from '../types';
 export const cSignInPageDemo: ComponentDemo = {
   name: 'CSignInPage',
   summary:
-    'The sign-in screen, rendered in place of the app\'s `CLayout` on the sign-in route. The form goes in the default slot (a `CForm` ending in `<CButton type="submit" block>`), under `title` and `description`, in one card beside its brand half (the `logo` slot); the minimal `CHeader` sits on top (its `brand` and `end` slots), the `CFooter` at the bottom (the `footer` slot). On a narrow screen the halves stack. The design system\'s waves fill the window behind the card: they drift and catch a light that follows the pointer; without motion they stand still, in high contrast they are outlines.',
+    'The sign-in page is the full-window screen where users sign in to the app. Render it instead of the app\'s `CLayout` on the sign-in route. In the middle of the page stands a card with two halves: the brand (the `logo` slot) on one side, and on the other the `title`, the `description` and your form. Put the form in the default slot: a `CForm` that ends with `<CButton type="submit" block>`. On a narrow screen the two halves stack. Around the card, the page has a small header (the `brand` and `end` slots), a footer (the `footer` slot) and the design system\'s waves in the background. The waves drift slowly and catch a light that follows the pointer; they stand still when the user has turned motion off, and are drawn as outlines in the high-contrast theme.',
   component: CSignInPage,
   playgroundProps: {
     title: 'Sign in',
@@ -63,7 +63,7 @@ function signIn(credentials: Credentials): void {
     {
       title: 'Sign in',
       description:
-        'The defaults: the CLYSO wordmark in the header and in the brand half, a plain `CFooter` at the foot. `title` and `description` stand over the form. Enter in a field or the button sends it; sent empty, the fields say what is missing. Move the pointer over the frame: a light follows it across the waves.',
+        'With the defaults, the CLYSO wordmark is shown in the header and in the brand half, and a plain `CFooter` sits at the bottom. `title` and `description` stand above the form. Press [[enter]] in a field, or the button, to send the form; if a field is empty, it says what is missing. Move the pointer over the frame to see a light follow it across the waves.',
       height: 760,
       query: 'example=basic&breakpoint=600',
       code: signInBasicSource,
@@ -71,7 +71,7 @@ function signIn(credentials: Credentials): void {
     {
       title: 'Header, logo and footer',
       description:
-        "`logo`: the product's name as a `CTitle` with `size=\"display\"` and its tagline as a `CText`; they take the brand half's colours, and the name grows with the half. `brand` replaces the header's logo, `end` fills its end (a `CThemePicker`), `footer` puts a `CFooter` with the app's links and meta in place of the plain one.",
+        'The `logo` slot fills the brand half: here with the product\'s name as a `CTitle` with `size="display"` and its tagline as a `CText`. They take the colours of the brand half, and the name grows with it. The `brand` slot replaces the logo in the header, and the `end` slot fills the right end of the header, here with a `CThemePicker`. The `footer` slot replaces the plain footer, here with a `CFooter` that has the app\'s links and details.',
       height: 820,
       query: 'example=branded&breakpoint=600',
       code: signInBrandedSource,
@@ -79,7 +79,7 @@ function signIn(credentials: Credentials): void {
     {
       title: 'Phone',
       description:
-        'On a narrow page the halves stack, the brand on top, its name smaller. Below `breakpoint` (768 by default) the header sticks, the footer stacks, and the waves are a band across the foot of the page, behind the footer. Scroll inside the frame.',
+        'On a narrow page the two halves stack, with the brand on top and its name smaller. When the window is narrower than `breakpoint` (768 px by default), the page switches to its phone layout: the header stays at the top while the page scrolls, the parts of the footer stack, and the waves become a band across the bottom of the page, behind the footer. Scroll inside the frame to see it.',
       width: 390,
       height: 760,
       query: 'example=branded',
@@ -87,7 +87,7 @@ function signIn(credentials: Credentials): void {
     {
       title: 'Single sign-on',
       description:
-        "Buttons for the organisation's identity providers go under the form, in the default slot. The one pressed spins while it is asked; the other waits.",
+        "Single sign-on lets users sign in with an account they already have, such as their company account. Put a button for each of the organisation's identity providers (SAML, OpenID Connect) under the form, in the default slot. Here the pressed button shows a spinner while the provider answers, and the other button is disabled.",
       height: 820,
       query: 'example=sso&breakpoint=600',
       code: signInSsoSource,
@@ -95,7 +95,7 @@ function signIn(credentials: Credentials): void {
     {
       title: 'Wrong password',
       description:
-        'A refused sign-in shows a `CAlert` with `color="error"` above the fields, never a modal. It goes when the next attempt starts. The password here is “demo”.',
+        'When the sign-in is refused, show a `CAlert` with `color="error"` above the fields, never a modal. Here it disappears when the next attempt starts. The password in this example is “demo”.',
       height: 820,
       query: 'example=error&breakpoint=600',
       code: signInErrorSource,
@@ -103,7 +103,7 @@ function signIn(credentials: Credentials): void {
     {
       title: 'Signing in',
       description:
-        'While the server answers, the submit button is `loading` and the form `disabled`, so nothing is sent twice. Press Sign in.',
+        'While the server checks the sign-in, set `loading` on the submit button and `disabled` on the form, so that nothing is sent twice. Press Sign in to see it.',
       height: 760,
       query: 'example=loading&breakpoint=600',
       code: signInLoadingSource,

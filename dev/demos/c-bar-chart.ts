@@ -11,30 +11,30 @@ import type { ComponentDemo } from '../types';
 export const cBarChartDemo: ComponentDemo = {
   name: 'CBarChart',
   summary:
-    'Which is biggest, and by how much: buckets, pools or tenants ranked by one value. Give it `data`, each a `label` and a `value`; the largest comes first. With `series`, each row compares two to five values side by side. For change over time, `CLineChart`; for parts of one total, `CStackedBar`.',
+    'A bar chart compares items by size. Each row is one item with a bar, and the length of the bar shows its value, so the reader sees at once which item is the largest and by how much. Use it to rank buckets, pools or tenants by one value, such as the storage they use. For values that change over time, use `CLineChart`; to show the parts of one total, use `CStackedBar`. Pass the rows in `data`, each with a `label` and a `value`. The chart sorts the rows from largest to smallest and shows the first 10. To compare two to five values in each row, name them in `series`.',
   component: CBarChart,
   playgroundProps: { title: 'Storage by bucket · TiB', data: BUCKET_SIZES },
   playgroundNames: { data: 'buckets' },
   playgroundStyle: 'width: 100%; max-width: 560px',
   examples: [
     {
-      title: 'Calling one out, against a limit',
+      title: 'One row highlighted, and a limit as the full bar',
       description:
-        '`focus` mutes every bar but one, to point at an item in context. `max` makes a full bar a quota or a limit instead of the largest value. A row with `to` (a page of the app) or `href` is a link to its item.',
+        'Set `focus` to the key or label of one row to highlight it among the others: that row keeps its colour, and the other bars are muted. By default the largest value fills the whole bar. Set `max` to a quota or a limit, and a full bar then means that limit. A row with `to` (a page of the app) or `href` (any address) is a link to its item.',
       items: [],
       live: { component: BarFocus, source: barFocusSource },
     },
     {
       title: 'Grouped bars',
       description:
-        '`series` names the values each row compares, two to five: a row’s `value` is then a list in that order, drawn as bars side by side under its name, and the header shows the names as a legend. Rows rank by the first value; `:sort="false"` keeps their order, as for the tiers here. A screen reader hears each value after its series’ name.',
+        'To compare several values in each row, list their names in `series`, two to five. Each row’s `value` is then an array with one number per series, in the same order. The chart draws these values as bars side by side under the row’s name, and the header shows the series names as a legend. The rows are sorted by their first value; `:sort="false"` keeps the order you give, as for the storage tiers here. A screen reader reads the series name before each value.',
       items: [],
       live: { component: BarGroups, source: barGroupsSource },
     },
     {
-      title: 'The largest few, a fixed order, loading, empty',
+      title: 'Top rows, a fixed order, loading and empty',
       description:
-        '`limit` keeps the largest rows (10 by default): put a link to the full list under the chart. `format` writes each value with its unit. `:sort="false"` keeps the order the items come in, for a scale with an order of its own (tiers, from hot to cold); a zero draws no bar. `loading` shows skeleton rows under the title while the first rows load. Press Reload to refresh: the rows stay, dimmed under a spinner, and the chart keeps its height. With no `data` it shows `emptyText`, or the `#empty` slot with the action that adds the first.',
+        '`limit` sets how many rows the chart shows (10 by default); it keeps the largest. Put a link to the full list under the chart. `format` turns each value into text, for example with its unit. `:sort="false"` keeps the rows in the order you give, for items that have an order of their own, such as storage tiers from the fastest to the slowest. A row whose value is zero has no bar. While the first rows load, `loading` shows grey placeholder rows (a skeleton) under the title. Press Reload to see a refresh: the rows stay on screen, dimmed under a spinner, and the chart keeps its height. When there are no rows, the chart shows `emptyText`, or the content of the `#empty` slot, such as a `CResult` with a button that adds the first item.',
       items: [],
       live: { component: BarLimit, source: barLimitSource },
     },

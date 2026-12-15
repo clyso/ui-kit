@@ -1,6 +1,9 @@
 import { marked, type Token, type Tokens, type TokensList } from 'marked';
+import { computed } from 'vue';
 import { CODE_LANGUAGES, type CodeLanguage } from '../src';
 import { href } from './base';
+import { ui } from './i18n';
+import { language } from './i18n/language';
 
 // The guides are the markdown files in docs/, so the repository and the
 // playground show the same text. Order is the reading order.
@@ -9,6 +12,7 @@ const ORDER = [
   'app-shell',
   'pages',
   'theming',
+  'languages',
   'typography',
   'icons',
   'api-conventions',
@@ -44,12 +48,15 @@ export interface Guide {
 
 // A heading's anchor: its words, lower case, joined by dashes.
 function anchorOf(text: string): string {
-  return text
-    .replace(/<[^>]+>/g, '')
-    .toLowerCase()
-    .replace(/&[a-z]+;|&#\d+;/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+  return (
+    text
+      .replace(/<[^>]+>/g, '')
+      .toLowerCase()
+      .replace(/&[a-z]+;|&#\d+;/g, '')
+      // Letters of any script, so a translated heading keeps an id.
+      .replace(/[^\p{L}\p{N}]+/gu, '-')
+      .replace(/^-|-$/g, '')
+  );
 }
 
 // Each `##` gets an id, so the list beside the guide can lead to it.
@@ -74,9 +81,10 @@ function toRoutes(html: string): string {
 }
 
 const LANGUAGES: Record<string, CodeLanguage> = {
-  ...(Object.fromEntries(
-    CODE_LANGUAGES.map((language) => [language, language]),
-  ) as Record<CodeLanguage, CodeLanguage>),
+  ...(Object.fromEntries(CODE_LANGUAGES.map((name) => [name, name])) as Record<
+    CodeLanguage,
+    CodeLanguage
+  >),
   ts: 'typescript',
   js: 'javascript',
   sh: 'shell',
@@ -161,34 +169,86 @@ function blocksOf(tokens: Token[]): GuideBlock[] {
   return blocks;
 }
 
-export const GUIDES: Guide[] = Object.entries(files)
-  .map(([path, source]) => {
-    const tokens = marked.lexer(source);
-    const heading = tokens.find(
-      (token): token is Tokens.Heading =>
-        token.type === 'heading' && (token as Tokens.Heading).depth === 1,
-    );
+function guidesOf(sources: Record<string, string>): Guide[] {
+  return Object.entries(sources)
+    .map(([path, source]) => {
+      const tokens = marked.lexer(source);
+      const heading = tokens.find(
+        (token): token is Tokens.Heading =>
+          token.type === 'heading' && (token as Tokens.Heading).depth === 1,
+      );
 
-    return {
-      slug: slugOf(path),
-      // The title goes to the page header; the rest is the body.
-      title: heading?.text ?? slugOf(path),
-      blocks: blocksOf(tokens.filter((token) => token !== heading)),
-      sections: tokens
-        .filter(
-          (token): token is Tokens.Heading =>
-            token.type === 'heading' && (token as Tokens.Heading).depth === 2,
-        )
-        .map((token) => {
-          const html = marked.parseInline(token.text, { async: false });
+      return {
+        slug: slugOf(path),
+        // The title goes to the page header; the rest is the body.
+        title: heading?.text ?? slugOf(path),
+        blocks: blocksOf(tokens.filter((token) => token !== heading)),
+        sections: tokens
+          .filter(
+            (token): token is Tokens.Heading =>
+              token.type === 'heading' && (token as Tokens.Heading).depth === 2,
+          )
+          .map((token) => {
+            const html = marked.parseInline(token.text, { async: false });
 
-          return {
-            id: anchorOf(html),
-            title: html.replace(/<[^>]+>/g, ''),
-          };
-        }),
-    };
-  })
-  .sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
+            return {
+              id: anchorOf(html),
+              title: html.replace(/<[^>]+>/g, ''),
+            };
+          }),
+      };
+    })
+    .sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
+}
+
+/** The guides in English, the ones every language has. */
+export const GUIDES: Guide[] = guidesOf(files);
+
+// A translation of a guide: `docs/i18n/<code>/<slug>.md`.
+const translatedFiles = import.meta.glob<string>('../docs/i18n/*/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const TRANSLATED: Record<string, Guide[]> = {};
+
+for (const [path, source] of Object.entries(translatedFiles)) {
+  const code = path.split('/').at(-2)!;
+
+  (TRANSLATED[code] ??= []).push(...guidesOf({ [path]: source }));
+}
+
+/** The guides in the language picked in the header, English where none. */
+export const localGuides = computed<Guide[]>(() =>
+  GUIDES.map(
+    (guide) =>
+      TRANSLATED[language.value]?.find((own) => own.slug === guide.slug) ??
+      guide,
+  ),
+);
 
 export const GUIDE_PREFIX = 'guide/';
+
+/** The changelog's route; its translation is `docs/i18n/<code>/changelog.md`. */
+export const CHANGELOG = 'changelog';
+
+// The changelog lives at the repository's root, where people look for it.
+const changelogFile = import.meta.glob<string>('../CHANGELOG.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const CHANGELOG_EN = guidesOf(changelogFile)[0]!;
+
+/**
+ * The changelog in the language picked in the header, English where none.
+ * Its title is the playground's word for it, as in the menu.
+ */
+export const localChangelog = computed<Guide>(() => ({
+  ...(TRANSLATED[language.value]?.find((own) => own.slug === CHANGELOG) ??
+    CHANGELOG_EN),
+  slug: CHANGELOG,
+  title: ui.value.changelog,
+}));

@@ -1,10 +1,12 @@
 import DropdownDemo from '../previews/DropdownDemo.vue';
+import DropdownAssign from './live/DropdownAssign.vue';
+import dropdownAssignSource from './live/DropdownAssign.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cDropdownDemo: ComponentDemo = {
   name: 'CDropdown',
   summary:
-    "A list of commands opened from a button: a row's actions, the account menu, a sort order. Put the trigger, any element, in the default slot and the items in `options`; `select` gives the one picked. [[up]] [[down]] move, [[home]] and [[end]] jump, typing a label's first letters finds it, [[enter]] or [[space]] runs it, [[esc]] and [[tab]] close and give the focus back to the trigger.",
+    'A dropdown is a menu of commands that opens from a button. Use it for the actions of a table row, an account menu or a choice such as a sort order. Put the trigger, usually a `CButton`, in the default slot and the items in `options`. The `select` event tells which item the user chose. To pick one option out of several, bind `v-model`. From the keyboard, [[up]] and [[down]] move between items, [[home]] and [[end]] jump to the first and last item, and typing the first letters of a label moves to that item. [[enter]] or [[space]] chooses the item. [[esc]] and [[tab]] close the menu and return the focus to the trigger.',
   component: DropdownDemo,
   // The playground draws its own trigger; the code shows it.
   slotCode: '<CButton>Actions</CButton>',
@@ -25,7 +27,7 @@ export const cDropdownDemo: ComponentDemo = {
     {
       title: 'Commands',
       description:
-        'Related items together, an `icon` where it helps, a `shortcut` at the end (shown only: the app binds it). A `{ type: "divider" }` before the `danger` item, which goes last. A `disabled` item is shown and passed over by the keys.',
+        'Keep related items together and add an `icon` where it helps. A `shortcut` is shown at the end of the row; the app must handle the key itself. Put a `{ type: "divider" }` before a `danger` item, which goes last. A `disabled` item is shown, but it cannot be chosen and the arrow keys skip it.',
       items: [
         {
           // The trigger, shown in the code; the example draws its own.
@@ -62,9 +64,9 @@ export const cDropdownDemo: ComponentDemo = {
       ],
     },
     {
-      title: "A row's overflow",
+      title: 'More actions for a table row',
       description:
-        'A ghost icon button, named for the row it acts on. `placement="bottom-end"` lines the menu up with the button\'s right edge, at the end of a row.',
+        'Use a ghost icon button as the trigger, with a label that names the row it acts on. `placement="bottom-end"` lines the menu up with the button\'s right edge, which suits a button at the end of a row.',
       items: [
         {
           // The trigger, shown in the code; the example draws its own.
@@ -87,9 +89,9 @@ export const cDropdownDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'One of several',
+      title: 'Picking one option',
       description:
-        'With `v-model` the items are radio items and the chosen one is ticked; picking another sets it and closes. A second line under the label (`description`) says what a choice means.',
+        'With `v-model`, the items work as radio items and the chosen one shows a tick. Choosing another item updates the value and closes the menu. The `description` of an item adds a second line under the label that explains the choice.',
       items: [
         {
           // The trigger, shown in the code; the example draws its own.
@@ -121,9 +123,16 @@ export const cDropdownDemo: ComponentDemo = {
       ],
     },
     {
+      title: 'An avatar instead of an icon',
+      description:
+        'The `icon` slot replaces the icon of every item with your own content, here a `CAvatar` of each person. The label and the description are still shown as usual.',
+      items: [],
+      live: { component: DropdownAssign, source: dropdownAssignSource },
+    },
+    {
       title: 'Groups and toggles',
       description:
-        'A `{ type: "group" }` has a heading over its `children`. An item with `checked` is a toggle: it shows a tick while on and the menu stays open, so several can be flipped. The `footer` slot puts a note under the items.',
+        'A `{ type: "group" }` shows a heading above its `children`. An item with `checked` is a toggle: it shows a tick while it is on, and the menu stays open after a click, so the user can switch several toggles at once. The `footer` slot adds a note below the items.',
       items: [
         {
           // The trigger, shown in the code; the example draws its own.

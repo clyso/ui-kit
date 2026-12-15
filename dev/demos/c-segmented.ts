@@ -19,7 +19,7 @@ const VIEWS = [
 export const cSegmentedDemo: ComponentDemo = {
   name: 'CSegmented',
   summary:
-    'One choice of two to four short ones, all in view, that takes effect at once: a chart’s time range, a list or a board. Pass `options`; `v-model` is the chosen value. For choices applied on Save, more than four, or labels of unknown length, use `CRadioGroup`; to switch what is shown below, `CTabs`.',
+    'A segmented control is a bar of two to four short options joined together. The user picks exactly one, and the choice takes effect at once, such as the time range of a chart or a list view versus a board view. Pass the options in `options`; `v-model` holds the `value` of the chosen one. For a choice applied by a Save button, for more than four options, or for labels whose length you do not know, use `CRadioGroup`. To switch between panels of content below, use `CTabs`.',
   component: CSegmented,
   playgroundProps: {
     options: RANGES,
@@ -32,7 +32,7 @@ export const cSegmentedDemo: ComponentDemo = {
     {
       title: 'A time range',
       description:
-        'Click a segment, or [[tab]] into the bar and press [[left]] or [[right]].',
+        'Click a segment to choose it. With the keyboard, press [[tab]] to move into the bar, then [[left]] or [[right]] to move the choice.',
       items: [
         {
           props: {
@@ -44,9 +44,9 @@ export const cSegmentedDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Off',
+      title: 'Disabled',
       description:
-        'One option `disabled`: shown, not chosen. The whole bar `disabled`: what is chosen still reads as chosen.',
+        'Set `disabled` on one option to show it but stop the user from choosing it. Set `disabled` on the whole bar to turn off every option; the chosen one still looks chosen.',
       items: [
         {
           props: { options: VIEWS, modelValue: 'list', ariaLabel: 'View' },
@@ -66,7 +66,7 @@ export const cSegmentedDemo: ComponentDemo = {
     {
       title: 'Icons',
       description:
-        'An `icon` before the label, or the icon alone with `iconOnly`: the label is then its tooltip and what a screen reader says.',
+        'An option can show an `icon` before its label. With `iconOnly`, it shows the icon alone; the label then becomes the tooltip and the name that a screen reader says.',
       items: [
         {
           props: {
@@ -95,7 +95,7 @@ export const cSegmentedDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        'The same `size` as the input beside it: `sm`, `md` (follows the density), `lg`, and `touch` with wider segments.',
+        'Give the bar the same `size` as the input beside it: `sm`, `md` (which follows the density), `lg`, or `touch`, which has wider segments for fingers.',
       items: [
         {
           props: {
@@ -135,9 +135,9 @@ export const cSegmentedDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'In a field',
+      title: 'In a form field',
       description:
-        'In a field it keeps its own width; `block` spans the field, the choices sharing it equally. The field’s label names the bar.',
+        'Inside a `CField`, the bar keeps the width of its options. With `block`, it fills the field’s width and the options share it equally. The field’s label names the bar.',
       items: [],
       live: { component: NotifyField, source: notifyFieldSource },
     },

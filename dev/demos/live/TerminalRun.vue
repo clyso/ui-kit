@@ -2,9 +2,9 @@
   import { onBeforeUnmount, ref } from 'vue';
   import { CButton, CTerminal, type TerminalLine } from '../../../src';
 
-  // What the job prints, as it would arrive over a WebSocket: plain text
-  // with the CLI's own ANSI colours, which the terminal draws in the
-  // design system's.
+  // What the job prints, as it would arrive over a WebSocket: plain text with
+  // the CLI's own ANSI colour codes. The terminal draws these colours with the
+  // design system's palette.
   const OUTPUT = [
     '\u001b[2m[14:01:32] connecting to frankfurt-1…\u001b[0m \u001b[32mok\u001b[0m',
     '\u001b[2m[14:01:34] discovering buckets in scope…\u001b[0m',

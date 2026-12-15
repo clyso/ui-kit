@@ -6,13 +6,13 @@ import type { ComponentDemo } from '../types';
 export const cDensityPickerDemo: ComponentDemo = {
   name: 'CDensityPicker',
   summary:
-    'The density button for a header: it opens a menu of `compact`, `cozy` and `comfortable`, and its icon shows the one in use. Left unbound it changes the page’s density and remembers it; bind `v-model` to keep the choice yourself.',
+    'The density picker is a button for the page header that lets the user choose how tightly the interface is packed: `compact`, `cozy` or `comfortable`. Density sets the size of controls, rows and spacing. Its icon shows the density in use, and a click opens a menu of the three. Without `v-model` it changes the density of the whole page and remembers the choice for the next visit. Bind `v-model` only when your app keeps the density itself.',
   component: CDensityPicker,
   examples: [
     {
       title: 'In a header',
       description:
-        'Beside `CThemePicker`. Most apps keep density in their settings; a console read all day, or a kit’s docs, may keep it in the header.',
+        'Put the picker next to `CThemePicker`. Most apps offer density in their settings page instead. A header is a good place for it in a console that people use all day, or in the docs of a UI kit.',
       items: [],
       live: { component: PickersInHeader, source: pickersInHeaderSource },
     },

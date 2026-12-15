@@ -22,7 +22,7 @@
         :size="size"
         color="error"
         title="Couldn’t load the buckets"
-        description="Production did not answer in 30 s; it is likely temporary."
+        description="Production did not answer within 30 s. This is probably temporary."
         meta="req-7b4e2f9a-3c1d"
       >
         <template #actions>

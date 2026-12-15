@@ -26,7 +26,7 @@
       </span>
       <CPopconfirm
         :title="`Revoke key ${key.id}?`"
-        description="Scripts using it stop at once."
+        description="Scripts that use it stop working at once."
         confirm-text="Revoke"
         danger
         placement="top-end"
@@ -43,7 +43,7 @@
 
     <CPopconfirm
       title="Restart gateway rgw-eu-central?"
-      description="Open uploads pause for about ten seconds."
+      description="Uploads in progress pause for about ten seconds."
       confirm-text="Restart"
       icon="info"
       @confirm="toast.info('Restarting rgw-eu-central')"

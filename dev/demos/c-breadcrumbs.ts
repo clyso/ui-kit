@@ -4,7 +4,7 @@ import type { ComponentDemo } from '../types';
 export const cBreadcrumbsDemo: ComponentDemo = {
   name: 'CBreadcrumbs',
   summary:
-    'The trail to the current page. Give it `items`, each a `label` and a `to`: a path or a named route, which makes the step a link. The last step is the current page and never a link. It sits above the title, as the first line of the page (`CPageHeader` places it).',
+    'Breadcrumbs show where the current page sits in the app: the chain of pages from the top level down to this one. Each step except the last is a link, so the user can go back up one or more levels. Use them on pages that are deeper than one level. Pass `items`, where each step has a `label` and, to make it a link, a `to` (a path or a named route). The last step is the current page and is never a link. Breadcrumbs go above the page title, as the first line of the page; `CPageHeader` puts them there for you.',
   component: CBreadcrumbs,
   playgroundProps: {
     items: [
@@ -21,9 +21,9 @@ export const cBreadcrumbsDemo: ComponentDemo = {
   },
   examples: [
     {
-      title: 'A trail',
+      title: 'Basic trail',
       description:
-        'Each step but the last has a `to`, a path or a named route; the last is the page the user is on.',
+        'Every step except the last has a `to`, which is a path or a named route. The last step is the page the user is on.',
       items: [
         {
           props: {
@@ -37,9 +37,9 @@ export const cBreadcrumbsDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'A level with no page',
+      title: 'A level without a page',
       description:
-        'A step with no `to` is plain text, for a level that only groups the pages under it.',
+        'A step without `to` is plain text. Use it for a level that only groups the pages under it and has no page of its own.',
       items: [
         {
           props: {
@@ -53,9 +53,9 @@ export const cBreadcrumbsDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'The thing the page is about',
+      title: 'Highlighting the main object',
       description:
-        '`pill` with an `icon` marks the step the page is about, such as the cluster in scope, so it is found at a glance.',
+        'Set `pill` and an `icon` on the step that names the object the page is about, such as the current cluster. It is drawn as a pill, so the user finds it at a glance.',
       items: [
         {
           props: {
@@ -75,9 +75,9 @@ export const cBreadcrumbsDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Still loading',
+      title: 'Loading step',
       description:
-        'A step with `loading` shows a placeholder while its name is not known yet (an id still resolving). Set its `label` and drop `loading` once it is.',
+        'A step with `loading` shows a placeholder while its name is not known yet, for example while an id is being resolved to a name. When the name arrives, set its `label` and remove `loading`.',
       items: [
         {
           props: {

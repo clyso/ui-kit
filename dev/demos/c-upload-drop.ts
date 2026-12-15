@@ -15,7 +15,7 @@ import type { ComponentDemo } from '../types';
 export const cUploadDropDemo: ComponentDemo = {
   name: 'CUploadDrop',
   summary:
-    'Uploads take three components: `CUploadDrop` is the zone (click, [[enter]] or drop), `CUploadList` lays out the files, `CUploadItem` is one file. The kit sends nothing: the zone hands over the files in `@select`, the app uploads them and sets each item’s `status`. A form that already has its files uses the list without the zone.',
+    'An upload zone lets the user add files by dropping them on it, or by clicking it (or pressing [[enter]]) to open the file chooser. Three components work together: `CUploadDrop` is the zone, `CUploadList` lays out the files, and `CUploadItem` shows one file with its progress and buttons. The kit does not send anything itself: the zone passes the chosen files in `@select`, your app uploads them and sets the `status` of each item. To show files that are already stored, use the list without the zone.',
   component: CUploadDrop,
   parts: ['CUploadList', 'CUploadItem'],
   // Any file, several at once, folders dragged in: what anyone can try.
@@ -54,35 +54,35 @@ function add(picked: File[], paths: string[]): void {
     {
       title: 'Uploading to a bucket',
       description:
-        'The whole flow, with any files: `multiple` takes several at once and whole folders dragged in, each file with its path (`photos/2026/a.jpg`) for an object key. Each taken file becomes an item: uploading with a live bar and Cancel, then Uploaded or failed with Retry. Deleting a stored file keeps its row, busy, until the server agrees.',
+        'The whole flow, with any files. With `multiple`, the zone takes several files at once, and also whole folders dragged in; each file comes with its path (`photos/2026/a.jpg`), which can serve as an object key. Each accepted file becomes an item. While it uploads, it shows a live progress bar and a Cancel button; then it shows Uploaded, or an error with a Retry button. When the user deletes a stored file, its row stays, marked as busy, until the server confirms.',
       items: [],
       live: { component: UploadBucket, source: uploadBucketSource },
     },
     {
       title: 'Choosing a folder',
       description:
-        '`directory`: a click opens the folder chooser instead of the file chooser, and every file in the folder comes with its path. A drop takes files and folders alike.',
+        'With `directory`, a click opens the folder chooser instead of the file chooser, and every file in the chosen folder comes with its path. A drop still takes both files and folders.',
       items: [],
       live: { component: UploadFolder, source: uploadFolderSource },
     },
     {
-      title: 'Only some files',
+      title: 'Limiting the file type and size',
       description:
-        '`accept` and `maxSize` are checked on a drop as on a pick, and the reason a file was turned down goes to `v-model:error`, bound to the field.',
+        '`accept` and `maxSize` are checked both for dropped files and for files chosen in the dialog. The reason why a file was refused goes to `v-model:error`, which is bound to the field’s error.',
       items: [],
       live: { component: UploadImages, source: uploadImagesSource },
     },
     {
       title: 'One item per status',
       description:
-        'An item’s `status` is one of six, and its buttons follow: remove while not uploaded, cancel while uploading, retry and delete on error, delete when stored. `href` makes the name a link to the stored file.',
+        'An item’s `status` has one of six values, and it decides the buttons: Remove before the file is uploaded, Cancel while it uploads, Retry and Delete after an error, and Delete when the file is stored. `href` turns the file name into a link to the stored file.',
       items: [],
       live: { component: UploadStatuses, source: uploadStatusesSource },
     },
     {
       title: 'Zone states',
       description:
-        'In a `CField` with an `error` the zone is marked invalid (`invalid` outside a field); `disabled` takes neither a click nor a drop.',
+        'In a `CField` with an `error`, the zone is marked as invalid; outside a field, use `invalid`. A `disabled` zone takes neither a click nor a drop.',
       items: [],
       live: { component: UploadZones, source: uploadZonesSource },
     },

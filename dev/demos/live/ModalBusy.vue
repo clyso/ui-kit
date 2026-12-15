@@ -21,12 +21,12 @@
     v-model:show="show"
     eyebrow="Production · server"
     title="Restart oslo-3?"
-    description="It is back in about two minutes."
+    description="It will be back in about two minutes."
     :persistent="restarting"
   >
     <CText tag="p">
-      The server restarts so its new settings take effect. Its copies are served
-      by the other two servers meanwhile; nothing is lost.
+      The server restarts so that its new settings take effect. While it
+      restarts, the other two servers serve its copies, so nothing is lost.
     </CText>
     <template #footer>
       <CButton

@@ -6,7 +6,7 @@
     { key: 'hint', label: 'Hint', hint: true, error: undefined },
     {
       key: 'same',
-      label: 'Error, as tall as the hint',
+      label: 'Error as tall as the hint',
       hint: true,
       error: 'Name is already taken in this region.',
     },
@@ -17,10 +17,10 @@
       error:
         'Retention cannot be shorter than the 14-day compliance floor set on this tenant, and the floor is inherited from the parent organization.',
     },
-    { key: 'none', label: 'Nothing', hint: false, error: undefined },
+    { key: 'none', label: 'No message', hint: false, error: undefined },
     {
       key: 'bare',
-      label: 'Error, no hint',
+      label: 'Error without a hint',
       hint: false,
       error: 'Name is already taken in this region.',
     },
@@ -52,7 +52,11 @@
     <div class="field-states__form">
       <CField
         label="Cluster name"
-        :hint="state.hint ? 'Lowercase, hyphens, max 63 chars.' : undefined"
+        :hint="
+          state.hint
+            ? 'Use lowercase letters, digits and hyphens, up to 63 characters.'
+            : undefined
+        "
         :error="state.error"
       >
         <CInput v-model="name" />

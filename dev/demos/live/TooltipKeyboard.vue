@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { CText, CTooltip } from '../../../src';
 
-  // The same names are listed in full right below, so the keyboard does not
-  // need a stop on each short one.
+  // The full names are listed right below, so keyboard users do not need to
+  // stop on each set of initials.
   const PEOPLE = ['Camila Ortega', 'Tobias Weber', 'Lena Ho'];
 </script>
 

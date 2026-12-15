@@ -5,7 +5,7 @@ import type { ComponentDemo } from '../types';
 export const cRadioDemo: ComponentDemo = {
   name: 'CRadio',
   summary:
-    'One option of a `CRadioGroup`: `value` is what the group’s `v-model` gets when it is chosen, the default slot its text. It only works inside a group. The props below set the middle one, Sync.',
+    'A radio button is one option of a `CRadioGroup`, the control that lets the user pick exactly one option out of a small set. Use `CRadio` only inside a `CRadioGroup`: on its own it cannot be chosen. Set `value` to what the group’s `v-model` receives when the user chooses this option. Put the option’s text in the default slot, or pass plain text in `label`.',
   component: CRadio,
   scene: OneRadioScene,
   children: 'Sync replication',

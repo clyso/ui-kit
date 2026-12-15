@@ -12,14 +12,14 @@ const NEXT_WEEK = new Date(Date.now() + 8 * 86_400_000).toISOString();
 export const cTimeDemo: ComponentDemo = {
   name: 'CTime',
   summary:
-    'A moment in time: how long ago ("5 minutes ago", in the reader’s language, moving on by itself), or the date and the clock, or UTC. Pass `value` and pick the `format`. The exact time, in the reader’s zone with its name, shows in a tooltip on hover and keyboard focus.',
+    'A time component shows a date or a time in a readable form. By default it says how long ago something happened, such as “5 minutes ago”, in the reader’s language, and it updates by itself as time passes. It can also show the date, the clock time, both, or a time in UTC. Use it everywhere you show when something happened or will happen. Pass the moment in `value` and choose `format`. On hover and on keyboard focus, a tooltip shows the exact time in the reader’s time zone, with the zone’s name.',
   component: CTime,
   playgroundProps: { value: AT },
   examples: [
     {
       title: 'Formats',
       description:
-        '`relative` by default. `date`, `time` and `datetime` in the reader’s zone and language; `utc` the same for every reader, the day added when it is not today. Hover or Tab to one for the exact time.',
+        'The default format is `relative`. `date`, `time` and `datetime` use the reader’s time zone and language. `utc` looks the same for every reader; it adds the date when the moment is not today. Hover a time, or move to it with [[tab]], to see the exact time.',
       items: [
         { props: { value: AT }, label: 'relative' },
         { props: { value: AT, format: 'date' }, label: 'date' },
@@ -29,9 +29,9 @@ export const cTimeDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Ahead',
+      title: 'In the future',
       description:
-        'A moment still to come reads forward: a scrub scheduled, a certificate that expires. It moves on too, towards now.',
+        'A moment that has not come yet is shown as “in 3 hours”, for example a scheduled scrub or a certificate that will expire. It also updates as the moment gets closer.',
       items: [
         { props: { value: SOON }, label: 'in hours' },
         { props: { value: NEXT_WEEK }, label: 'next week' },
@@ -41,20 +41,20 @@ export const cTimeDemo: ComponentDemo = {
     {
       title: 'Without the tooltip',
       description:
-        '`tooltip` off where the exact time is written beside it already, so it is not said twice.',
+        'Set `tooltip` to `false` when the exact time is already written next to it, so it is not shown twice.',
       items: [{ props: { value: AT, tooltip: false }, label: 'tooltip off' }],
     },
     {
-      title: 'Moving on',
+      title: 'Updating by itself',
       description:
-        'A relative time moves on by itself. A long list can pass one `now` to every row instead.',
+        'A relative time updates by itself. In a long list, you can instead pass the same `now` to every row, so all rows count from one clock.',
       items: [],
       live: { component: TimeActivity, source: timeActivitySource },
     },
     {
       title: 'Not a date',
       description:
-        'A `value` that is no date is shown as it is, with no tooltip.',
+        'When `value` is not a valid date, it is shown as it is, without a tooltip.',
       items: [{ props: { value: 'pending' } }],
     },
   ],

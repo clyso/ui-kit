@@ -14,7 +14,7 @@ import type { ComponentDemo } from '../types';
 export const cCommandPaletteDemo: ComponentDemo = {
   name: 'CCommandPalette',
   summary:
-    'Search over everything of one kind, from anywhere: [[mod+k]] opens it (`hotkey`). `options` are pages to go to, things to switch to, commands to run, or all of them at once; `select` gives the one picked. Picking a row closes it; [[esc]] and a click outside close it too, and the focus goes back where it was.',
+    'A command palette is a search window that opens over the page and lets the user find and open anything of one kind from anywhere: a page, a cluster, a command. [[mod+k]] opens it (see `hotkey`). Pass what can be found as `options`: pages to go to, things to switch to, commands to run, or all of them at once. The `select` event gives the chosen option. Choosing a row closes the palette; [[esc]] and a click outside close it too, and the focus then goes back to where it was.',
   component: CCommandPalette,
   scene: PaletteScene,
   playgroundProps: {
@@ -29,28 +29,28 @@ export const cCommandPaletteDemo: ComponentDemo = {
     {
       title: 'Go to a page',
       description:
-        'Pages with their `icon`. While nothing is typed, `recent` shows the pages opened lately, newest first, each with a button to drop it, or [[delete]] on the lit one (`remove-recent`); the app keeps the list. `recent-empty-text` says so when there is none yet. `v-model` is the page the user is on: its row is ticked.',
+        'Pages with their `icon`. While nothing is typed, `recent` shows the pages opened lately, newest first. Each has a button that removes it, and [[delete]] removes the highlighted one (the `remove-recent` event); the app keeps the list. `recent-empty-text` shows a message when there is nothing recent yet. `v-model` is the page the user is on, and its row is ticked.',
       items: [],
       live: { component: PaletteNavigate, source: paletteNavigateSource },
     },
     {
       title: 'Switch cluster',
       description:
-        '`size="sm"` rows for a long list; `v-model` ticks where the user is and the cursor starts there. For a list on a server, bind `v-model:search`, fetch, and pass `:filter-method="() => true"`.',
+        '`size="sm"` gives smaller rows for a long list. `v-model` ticks the cluster the user is on, and the highlight starts there. To search a list on a server, bind `v-model:search`, fetch the results, and pass `:filter-method="() => true"`.',
       items: [],
       live: { component: PaletteClusters, source: paletteClustersSource },
     },
     {
       title: 'Commands',
       description:
-        'An option’s `shortcut` shows the keys that run it without the palette, as `CKbd` takes them: `mod+r`, `g o`. Shown only: the app binds them.',
+        'An option’s `shortcut` shows the keys that run the command without the palette, written as `CKbd` takes them: `mod+r`, `g o`. The keys are only shown; the app binds them itself.',
       items: [],
       live: { component: PaletteCommands, source: paletteCommandsSource },
     },
     {
       title: 'Everything at once',
       description:
-        'Options with `type: "group"` put pages, clusters and buckets under their own headings; the `recent` items show while nothing is typed. `size="sm"` rows, as the groups run long.',
+        'Options with `type: "group"` put pages, clusters and buckets under their own headings, and the `recent` items show while nothing is typed. The rows use `size="sm"`, because the groups are long.',
       items: [],
       live: { component: PaletteEverything, source: paletteEverythingSource },
     },

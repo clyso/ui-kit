@@ -11,12 +11,12 @@
   <CField
     class="help-tip-field"
     label="Placement groups"
-    hint="A power of two: 64, 128, 256."
+    hint="Use a power of two, such as 64, 128 or 256."
   >
     <template #label-after>
       <CHelpTip
         aria-label="Help: placement groups"
-        content="How the pool's data is split across the disks. More groups spread it more evenly; the count can grow, never shrink."
+        content="Placement groups decide how the pool's data is split across the disks. More groups spread the data more evenly. You can raise the number later, but you cannot lower it."
       />
     </template>
     <CInputNumber v-model="pgs" />

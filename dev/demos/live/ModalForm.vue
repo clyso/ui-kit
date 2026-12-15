@@ -14,7 +14,8 @@
   const show = ref(false);
   const saving = ref(false);
   const current = ref('invoices-2026');
-  // The footer is outside the form: its Submit names the form by this id.
+  // The footer is outside the form, so its submit button points to the form
+  // by this id.
   const formId = useId();
 
   const model = reactive({ name: '' });
@@ -24,18 +25,19 @@
       { required: true, message: 'Give the bucket a name.' },
       {
         pattern: /^[a-z0-9-]+$/,
-        message: 'Lowercase letters, digits and hyphens.',
+        message: 'Use only lowercase letters, digits and hyphens.',
       },
     ],
   };
 
-  // The form is drawn anew each time the modal opens, with the name now.
+  // Each time the modal opens, the form starts again with the current name.
   function rename(): void {
     model.name = current.value;
     show.value = true;
   }
 
-  // Comes only when every check passes, from the footer's button or Enter.
+  // Runs only when every check passes. The footer's button and the Enter key
+  // both submit the form.
   async function save(): Promise<void> {
     saving.value = true;
     await new Promise((done) => setTimeout(done, 800));

@@ -8,8 +8,8 @@
     type SelectValue,
   } from '../../../src';
 
-  // Commands, each with the keys that run it without the palette. The keys
-  // are shown only: the app binds them.
+  // Each command shows the keys that run it without opening the palette. The
+  // palette only displays these keys. The app must bind them itself.
   const show = ref(false);
   const ran = ref('');
 

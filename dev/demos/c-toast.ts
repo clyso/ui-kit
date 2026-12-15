@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 export const cToastDemo: ComponentDemo = {
   name: 'CToast',
   summary:
-    'Confirms what the user just did, top right under the header or where the app puts the stack. Show it from code with `useToast()` — from a page or a store, with nothing to place in the app: `toast.success(…)`, `error`, `warning`, `info`, `primary`, `loading`. `CToast` is the toast itself, for a page that draws one in place.',
+    'A toast is a short message that pops up in a corner of the window to confirm what the user has just done ("Bucket deleted") and then disappears by itself. Use it for feedback on an action; for a message about the state of the page that must stay, use a `CAlert`. You show a toast from code with `useToast()`, from a page or from a store, and there is nothing to place in the app: call `toast.success(…)`, `error`, `warning`, `info`, `primary` or `loading`. `CToast` is the toast box itself, for a page that draws one in place.',
   component: CToast,
   playgroundProps: {
     color: 'success',
@@ -22,21 +22,21 @@ export const cToastDemo: ComponentDemo = {
     {
       title: 'From code',
       description:
-        '`toast.success`, `error`, `warning`, `info`, `primary` take a title, or the options: `description` (a render function for markup, with the app’s router, components and plugins), `meta`, `actions`, `duration`, `icon`, `closable`, `onClose`. A `key` makes the same message one toast: calling it again replaces it, shown afresh. A toast stays 8 s (`duration`; `0` keeps it); pointing at it or focusing it pauses the time. An error and a toast with actions stay until closed. `toast.loading` shows a spinner and no timer; the handle it returns turns it into the result with `update`. With `percentage` (0–100) a bar runs along its foot — the same `CProgress` as everywhere — and `update` moves it. At most five show at once, three on a phone (`configureToasts({ max, maxOnPhone })` changes it), newest on top: in the default place it slides in from the right, from the top on a phone, and the others move down. They work over an open modal, drawer or command palette too, and keep clear of it: beside it where the window has room, else below it, else under its head. An error or a warning is read out at once, the rest in turn.',
+        'Call `toast.success`, `error`, `warning`, `info` or `primary` with a title, or with an options object: `description`, `meta`, `actions`, `duration`, `icon`, `closable` and `onClose`. A `description` can be a render function for markup; it has access to the app’s router, components and plugins. Toasts with the same `key` are one toast: calling it again replaces the old one and shows it afresh. A toast stays for 8 seconds (`duration`; `0` keeps it until it is closed), and the time pauses while the pointer is over it or it has focus. An error and a toast with actions stay until the user closes them. `toast.loading` shows a spinner and no timer; call `update` on the handle it returns to turn it into the result. With `percentage` (0–100), a progress bar (the same `CProgress` as everywhere) runs along the bottom of the toast, and `update` moves it. At most five toasts show at once, three on a phone; change this with `configureToasts({ max, maxOnPhone })`. The newest is on top: in the default place it slides in from the right (from the top on a phone), and the others move down. Toasts also work over an open modal, drawer or command palette and do not cover it: they stand beside it if the window has room, otherwise below it, otherwise under its header. Screen readers announce an error or a warning at once and the other types in turn.',
       items: [],
       live: { component: ToastCalls, source: toastCallsSource },
     },
     {
       title: 'Where they appear',
       description:
-        '`configureToasts({ placement })`, once in `main.ts`, puts the stack in another corner or in the middle of the top or bottom edge: `top-right` (the default), `top`, `top-left`, `bottom-right`, `bottom`, `bottom-left`. A toast slides in from the nearest edge of the window — the right or left one for a corner, the top or bottom one for the middle — and the newest is the one nearest the edge: at the bottom it comes in at the foot of the stack and the others move up. On a phone the stack spans the width, at the top under the header or at the bottom above the `CBottomBar`. Over an open modal, drawer or command palette it keeps clear in every place: beside the panel where the window has room, else past it, else clear of its head (at the top) or its footer (at the bottom). Tab reaches the newest first wherever the stack stands.',
+        'Call `configureToasts({ placement })` once in `main.ts` to move the stack to another corner or to the middle of the top or bottom edge: `top-right` (the default), `top`, `top-left`, `bottom-right`, `bottom` or `bottom-left`. A toast slides in from the nearest edge of the window: from the right or left edge in a corner, from the top or bottom edge in the middle. The newest toast is always the one nearest the edge, so at the bottom it appears at the foot of the stack and the others move up. On a phone the stack takes the full width, at the top under the header or at the bottom above the `CBottomBar`. Over an open modal, drawer or command palette the stack does not cover the panel in any placement: it stands beside the panel if the window has room, otherwise past it, otherwise clear of its header (at the top) or its footer (at the bottom). [[tab]] reaches the newest toast first, wherever the stack is.',
       items: [],
       live: { component: ToastPlacement, source: toastPlacementSource },
     },
     {
-      title: 'The types',
+      title: 'Types',
       description:
-        '`success`, `error`, `warning` and `info` for what happened to an action; `primary` for news in the product’s colour that is none of them, with a bell. `icon` puts another icon, `false` none. At most two actions, right-aligned: the last is the main one (secondary), the other plain.',
+        'Use `success`, `error`, `warning` and `info` to say what happened to an action. Use `primary`, with a bell icon, for news in the product’s colour that is none of these. `icon` sets a different icon, and `false` removes it. A toast can have at most two actions, aligned to the right: the last one is the main action (a secondary button), the other one is plain.',
       items: [
         {
           props: {
@@ -59,7 +59,8 @@ export const cToastDemo: ComponentDemo = {
           props: {
             color: 'warning',
             title: 'Quota at 90%',
-            description: 'Videos will stop taking writes at 100%.',
+            description:
+              'At 100%, the bucket Videos will stop accepting new data.',
             duration: 0,
           },
         },
@@ -91,7 +92,7 @@ export const cToastDemo: ComponentDemo = {
     },
     {
       title: 'One line',
-      description: 'A `title` alone is enough for a short confirmation.',
+      description: 'For a short confirmation, a `title` alone is enough.',
       items: [
         {
           props: { color: 'success', title: 'Settings saved', duration: 0 },

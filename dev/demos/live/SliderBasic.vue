@@ -8,8 +8,8 @@
 
 <template>
   <div class="slider-basic">
-    <!-- The value reads in the label: a slider without its number is a
-         gesture with no result. -->
+    <!-- The label shows the value. Without the number, the user cannot see
+         what the slider has set. -->
     <CField :label="`Worker concurrency · ${workers}`">
       <CSlider
         v-model="workers"
@@ -20,7 +20,7 @@
 
     <CField
       :label="`Object size band · ${band[0]}–${band[1]} MB`"
-      hint="Two thumbs pick a band. They stop at each other and never swap."
+      hint="Two thumbs select a range. A thumb stops when it reaches the other one, so they never swap places."
     >
       <CSlider
         v-model="band"

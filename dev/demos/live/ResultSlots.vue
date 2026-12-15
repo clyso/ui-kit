@@ -17,18 +17,18 @@
       >
       is read-only
     </template>
-    The bucket passed its quota of
+    The bucket has gone over its quota of
     <CText
       tone="strong"
       strong
       >1,000 GB</CText
-    >; writes start again when
+    >. Writes start again when
     <CText
       tone="strong"
       strong
       >Anna Berg</CText
     >
-    raises it or old versions expire.
+    raises the quota or old versions expire.
     <template #actions>
       <CButton variant="solid">Raise the quota</CButton>
       <CButton variant="link">See the lifecycle rules</CButton>

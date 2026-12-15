@@ -6,12 +6,15 @@
     CKbd,
     CLogo,
     CText,
+    CLanguagePicker,
     CThemePicker,
     DENSITIES,
     THEMES,
     VERSION,
   } from '../../src';
   import { href } from '../base';
+  import { ui } from '../i18n';
+  import { LANGUAGES, language } from '../i18n/language';
   import { GUIDE_PREFIX } from '../guides';
   import { PROGRESS } from '../registry';
 
@@ -22,9 +25,9 @@
   const emit = defineEmits<{ search: [] }>();
 
   const FACTS = [
-    { value: PROGRESS.done, label: 'components' },
-    { value: THEMES.length, label: 'themes' },
-    { value: DENSITIES.length, label: 'densities' },
+    { value: PROGRESS.done, key: 'components' as const },
+    { value: THEMES.length, key: 'themes' as const },
+    { value: DENSITIES.length, key: 'densities' as const },
   ];
 
   // The numbers count up once, as the page opens; at once without motion.
@@ -55,37 +58,41 @@
     <template #brand>
       <CLogo
         :href="href('')"
-        aria-label="CLYSO UI Kit, home"
+        :aria-label="ui.home"
       />
     </template>
 
     <template #end="{ mobile }">
       <nav
         class="home__nav"
-        aria-label="Main"
+        :aria-label="ui.start.main"
       >
         <template v-if="!mobile">
           <CButton
             variant="ghost"
             size="sm"
             :href="href('overview')"
-            >Components</CButton
+            >{{ ui.components }}</CButton
           >
           <CButton
             variant="ghost"
             size="sm"
             :href="href(`${GUIDE_PREFIX}getting-started`)"
-            >Guides</CButton
+            >{{ ui.guides }}</CButton
           >
         </template>
         <CButton
           variant="ghost"
           size="sm"
           icon="search"
-          label="Search"
+          :label="ui.search"
           @click="emit('search')"
         />
         <CThemePicker />
+        <CLanguagePicker
+          v-model="language"
+          :languages="LANGUAGES"
+        />
       </nav>
     </template>
 
@@ -95,25 +102,24 @@
         <span class="home__product">UI Kit</span>
       </h1>
 
-      <p class="home__lead">
-        The components of CLYSO’s storage consoles: built to the design system,
-        ready in every theme and density.
-      </p>
+      <p class="home__lead">{{ ui.start.lead }}</p>
       <div class="home__actions">
         <CButton
           variant="solid"
           size="lg"
           :href="href(`${GUIDE_PREFIX}getting-started`)"
-          >Get started</CButton
+          >{{ ui.start.getStarted }}</CButton
         >
         <CButton
           size="lg"
           icon="grid"
           :href="href('overview')"
-          >Browse components</CButton
+          >{{ ui.start.browse }}</CButton
         >
       </div>
-      <p class="home__hint">Or find one anywhere with <CKbd keys="mod+k" /></p>
+      <p class="home__hint">
+        {{ ui.start.findAnywhere }} <CKbd keys="mod+k" />
+      </p>
     </div>
 
     <template #footer>
@@ -121,7 +127,7 @@
         <footer class="home__facts">
           <span
             v-for="(fact, index) in FACTS"
-            :key="fact.label"
+            :key="fact.key"
             class="home__fact"
           >
             <CText
@@ -130,7 +136,7 @@
               strong
               >{{ shown[index] }}</CText
             >
-            {{ fact.label }}
+            {{ ui.start.facts[fact.key](shown[index] ?? 0) }}
           </span>
           <span class="home__fact home__version">v{{ VERSION }}</span>
         </footer>

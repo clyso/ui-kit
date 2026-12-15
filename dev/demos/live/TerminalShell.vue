@@ -2,8 +2,8 @@
   import { CTerminal } from '../../../src';
   import { completeCeph, runCeph } from '../terminal-data';
 
-  // `runCeph` answers each command; in an app it calls the API, or the
-  // CLI on the server, and returns what that printed.
+  // `runCeph` answers each command. In an app, it would call the API or the
+  // CLI on the server and return what it printed.
 </script>
 
 <template>

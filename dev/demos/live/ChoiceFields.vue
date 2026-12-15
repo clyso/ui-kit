@@ -63,7 +63,7 @@
       </CCheckbox>
     </CField>
 
-    <CField hint="Takes effect immediately — no Save.">
+    <CField hint="This takes effect at once, without Save.">
       <CSwitch v-model="model.versioning"
         >Keep previous object versions</CSwitch
       >

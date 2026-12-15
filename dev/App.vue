@@ -8,6 +8,7 @@
     CDensityPicker,
     CKbd,
     CHeader,
+    CLanguagePicker,
     CLayout,
     CLogo,
     CResult,
@@ -18,7 +19,15 @@
     type SelectEntry,
     type SidebarGroup,
   } from '../src';
-  import { GUIDES, GUIDE_PREFIX } from './guides';
+  import {
+    CHANGELOG,
+    GUIDES,
+    GUIDE_PREFIX,
+    localChangelog,
+    localGuides,
+  } from './guides';
+  import { LANGUAGES, language, locale } from './i18n/language';
+  import { ui } from './i18n';
   import { displayName } from './names';
   import { DEMOS, MENU } from './registry';
   import { href, navigate, route } from './router';
@@ -32,6 +41,10 @@
 
   const current = computed(() => (route.value in DEMOS ? route.value : ''));
   const guide = computed(() => {
+    if (route.value === CHANGELOG) {
+      return CHANGELOG;
+    }
+
     const slug = route.value.startsWith(GUIDE_PREFIX)
       ? route.value.slice(GUIDE_PREFIX.length)
       : '';
@@ -62,16 +75,22 @@
       children: [
         {
           key: OVERVIEW,
-          label: 'Overview',
+          label: ui.value.overview,
           href: href(OVERVIEW),
           active: overview.value,
+        },
+        {
+          key: CHANGELOG,
+          label: localChangelog.value.title,
+          href: href(CHANGELOG),
+          active: route.value === CHANGELOG,
         },
       ],
     },
     {
       key: 'guides',
-      label: 'Guides',
-      children: GUIDES.map((item) => ({
+      label: ui.value.guides,
+      children: localGuides.value.map((item) => ({
         key: GUIDE_PREFIX + item.slug,
         label: item.title,
         href: href(`${GUIDE_PREFIX}${item.slug}`),
@@ -82,7 +101,7 @@
     // menu shows how far the kit has come.
     ...MENU.map((group) => ({
       key: group.title,
-      label: group.title,
+      label: ui.value.groups[group.title] ?? group.title,
       children: group.items.map((item) => ({
         key: item.name,
         label: displayName(item.name),
@@ -99,14 +118,19 @@
     {
       type: 'group',
       key: 'guides',
-      label: 'Guides',
+      label: ui.value.guides,
       children: [
         {
           value: OVERVIEW,
-          label: 'Overview',
+          label: ui.value.overview,
           description: 'overview',
         },
-        ...GUIDES.map((item) => ({
+        {
+          value: CHANGELOG,
+          label: localChangelog.value.title,
+          description: 'changelog',
+        },
+        ...localGuides.value.map((item) => ({
           value: GUIDE_PREFIX + item.slug,
           label: item.title,
           description: item.slug,
@@ -116,7 +140,7 @@
     ...built.value.map((group) => ({
       type: 'group' as const,
       key: group.title,
-      label: group.title,
+      label: ui.value.groups[group.title] ?? group.title,
       children: group.items.map((item) => ({
         value: item.name,
         label: displayName(item.name),
@@ -145,7 +169,7 @@
 </script>
 
 <template>
-  <CConfigProvider>
+  <CConfigProvider :locale="locale">
     <!-- The start page is a landing of its own: no menu, the whole window. -->
     <HomePage
       v-if="home"
@@ -160,7 +184,7 @@
               <CLogo
                 product="UI Kit"
                 :href="href('')"
-                aria-label="CLYSO UI Kit, home"
+                :aria-label="ui.home"
               />
               <CText
                 class="shell__version"
@@ -178,11 +202,11 @@
               :variant="mobile ? 'ghost' : 'outline'"
               size="sm"
               icon="search"
-              :label="mobile ? 'Search' : undefined"
+              :label="mobile ? ui.search : undefined"
               @click="search = true"
             >
               <template v-if="!mobile"
-                >Search
+                >{{ ui.search }}
                 <CKbd
                   class="shell__kbd"
                   keys="mod+k"
@@ -191,15 +215,24 @@
             <template v-if="!mobile">
               <CThemePicker />
               <CDensityPicker />
+              <CLanguagePicker
+                v-model="language"
+                :languages="LANGUAGES"
+              />
             </template>
           </template>
 
           <template #sheet>
             <div class="shell__sheet">
-              <span>Theme</span>
+              <span>{{ ui.theme }}</span>
               <CThemePicker />
-              <span>Density</span>
+              <span>{{ ui.density }}</span>
               <CDensityPicker />
+              <span>{{ ui.language }}</span>
+              <CLanguagePicker
+                v-model="language"
+                :languages="LANGUAGES"
+              />
             </div>
           </template>
         </CHeader>
@@ -209,13 +242,13 @@
         <CSidebar
           :groups="groups"
           :collapsible="false"
-          aria-label="Components"
+          :aria-label="ui.components"
         >
           <template #brand>
             <CLogo
               product="UI Kit"
               :href="href('')"
-              aria-label="CLYSO UI Kit, home"
+              :aria-label="ui.home"
             />
           </template>
 
@@ -225,7 +258,7 @@
               class="shell__review"
               :color="review.get(String(item.key))"
               dot
-              title="Not reviewed yet"
+              :title="ui.notReviewed"
             />
           </template>
         </CSidebar>
@@ -249,16 +282,16 @@
         <CResult
           v-else
           size="lg"
-          :title="`No page called ${route}`"
-          description="It may have been renamed. Find it with the search, or go back to the start."
+          :title="ui.noPage(route)"
+          :description="ui.noPageDescription"
         >
           <template #actions>
             <CButton
               variant="solid"
               :href="href('')"
-              >Start page</CButton
+              >{{ ui.startPage }}</CButton
             >
-            <CButton @click="search = true">Search</CButton>
+            <CButton @click="search = true">{{ ui.search }}</CButton>
           </template>
         </CResult>
       </main>
@@ -267,7 +300,7 @@
     <CCommandPalette
       v-model:show="search"
       :options="searchOptions"
-      placeholder="Search the kit"
+      :placeholder="ui.searchKit"
       @select="go"
     />
   </CConfigProvider>

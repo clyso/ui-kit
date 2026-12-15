@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 export const cSparklineDemo: ComponentDemo = {
   name: 'CSparkline',
   summary:
-    'A small line with no axes, labels or grid: the shape of a recent trend — rising, falling, steady, spiking — beside the number it belongs to. It answers “which way is this going?”, not “what was it at 13:00?”: for that, `CLineChart`. Never on its own: put the current value next to it. Pass the readings as `data`.',
+    'A sparkline is a small line chart without axes, labels or grid. It shows the shape of a recent trend (rising, falling, steady or spiking) next to the number it belongs to. Use it to show which way a value is going; to read exact values at a given time, use `CLineChart`. Always show the current value next to it: the sparkline itself gives no numbers, and screen readers skip it. Pass the readings in `data`, and set `color` by what the trend means.',
   component: CSparkline,
   playgroundProps: {
     data: [3, 4, 3.5, 5, 6, 5.5, 7, 6.5, 8],
@@ -19,14 +19,14 @@ export const cSparklineDemo: ComponentDemo = {
     {
       title: 'In a stat card',
       description:
-        'Put it in a `CStatCard`’s `#chart`, which sizes it (a `sm` card shows none) and colours it by the card’s `color`: set that by what the trend means, not its direction. `area` fills under the line; keep it for the one headline number. `min` and `max` fix the scale (0 to 12 workers); a `null` reading breaks the line. Screen readers skip the line, so the card’s `delta` says what it means.',
+        'Put the sparkline in the `#chart` slot of a `CStatCard`. The card sets its size (a card with `size="sm"` does not show it) and gives it the card’s `color`. Choose that colour by what the trend means, not by its direction. `area` fills the space under the line; use it only for the one headline number. `min` and `max` fix the scale, here from 0 to 12 workers. A `null` reading leaves a gap in the line. Screen readers skip the line, so let the card’s `delta` say what the trend means.',
       items: [],
       live: { component: SparkCards, source: sparkCardsSource },
     },
     {
       title: 'In a table column',
       description:
-        'Beside each row’s value, to compare trends down the rows. Without `min` the scale runs from the lowest reading to the highest, so a steady 1.1–1.3 looks as wild as a spike; `:min="0"` keeps a steady row steady.',
+        'Put a sparkline next to the value in each row, so that readers can compare the trends down the column. Without `min`, each scale runs from the lowest reading to the highest, so a steady row between 1.1 and 1.3 looks as jumpy as a real spike. `:min="0"` starts every scale at zero and keeps a steady row flat.',
       items: [],
       live: { component: SparkTable, source: sparkTableSource },
     },

@@ -15,7 +15,7 @@ import type { ComponentDemo } from '../types';
 export const cSliderDemo: ComponentDemo = {
   name: 'CSlider',
   summary:
-    'A value picked roughly, in one gesture: a level, a share, a band. One thumb, or two with `range`. Each thumb is its own tab stop: arrows step, [[shift]] or [[pageup]] / [[pagedown]] by ten, [[home]] and [[end]] to the ends; a press on the track moves the nearer thumb. Anything known exactly (a port, a byte count) is a `CInputNumber`.',
+    'A slider lets the user pick a value from a range by dragging a thumb along a track. Use it when an approximate value is enough, such as a level, a share or a time window. When the user knows the exact number, such as a port or a byte count, use a `CInputNumber` instead. Bind the value with `v-model` and set the limits with `min`, `max` and `step`. Add `range` to show two thumbs and pick a range of values. From the keyboard, each thumb is a separate tab stop: the arrow keys move it by one step, [[shift]] + arrow, [[pageup]] and [[pagedown]] by ten steps, and [[home]] and [[end]] move it to the ends. A click on the track moves the nearest thumb there.',
   component: CSlider,
   scene: SliderScene,
   playgroundModelShape: ({ range, modelValue, min }) => {
@@ -29,37 +29,37 @@ export const cSliderDemo: ComponentDemo = {
   playgroundStyle: 'width: min(420px, 100%)',
   examples: [
     {
-      title: 'One value and a band',
+      title: 'One value and a range',
       description:
-        'Put the value in the field’s label, so the user sees the result of the drag. With `range`, `v-model` is a pair and the label reads "from–to".',
+        'Show the current value in the field’s label, so the user sees the result while dragging. With `range`, `v-model` is a pair of values, and the label shows them as "from–to".',
       live: { component: SliderBasic, source: sliderBasicSource },
       items: [],
     },
     {
       title: 'Ticks and marks',
       description:
-        '`ticks` draws a tick at every step, for a slider of a few steps. `marks` puts labels at the values that matter in place of the two ends; `format` reads the values the same way to a screen reader.',
+        '`ticks` draws a tick at every step; use it for a slider with few steps. `marks` shows labels at the important values instead of the min and max. `format` turns a value into text, so a screen reader reads the value the same way as the labels show it. `show-tooltip` shows a tooltip above the track with the value under the mouse pointer, or the value of the thumb being dragged; hover over the second slider to see it. `format-tooltip` sets a different text for the tooltip.',
       live: { component: SliderSteps, source: sliderStepsSource },
       items: [],
     },
     {
       title: 'With an exact field',
       description:
-        "Where both roughly and exactly matter, the `#end` slot puts a `CInputNumber` on the track's line, bound to the same value.",
+        'When the user may want both to drag and to type an exact value, put a `CInputNumber` in the `#end` slot and bind it to the same value. It appears on the same line, after the track.',
       live: { component: SliderExact, source: sliderExactSource },
       items: [],
     },
     {
-      title: 'Save when let go',
+      title: 'Save when the user lets go',
       description:
-        '`v-model` follows the thumb on every move of a drag, so the label keeps up. `change` comes once, when the thumb is let go or a key has moved it: save there, not on every move. It is typed as `v-model` is: a number, or a pair with `range`.',
+        '`v-model` updates on every move while the thumb is dragged, so the label stays current. The `change` event fires once, when the user lets go of the thumb or after a key press moves it. Save the value in `change`, not on every move. Its value has the same type as `v-model`: a number, or a pair with `range`.',
       live: { component: SliderChange, source: sliderChangeSource },
       items: [],
     },
     {
       title: 'States',
       description:
-        'A `CField` error marks the slider (`invalid` outside a field): drag below 13 to clear it. `disabled` keeps its value readable. `size="touch"` gives a bigger thumb, and any touch screen gets it on its own.',
+        'An `error` on the `CField` marks the slider as invalid; outside a field, use the `invalid` prop. Drag the first slider below 13 to clear the error. A `disabled` slider cannot be changed, but its value stays visible. `size="touch"` makes the thumb bigger; on a touch screen the slider uses this size automatically.',
       live: { component: SliderStates, source: sliderStatesSource },
       items: [],
     },

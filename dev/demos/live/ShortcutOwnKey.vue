@@ -2,7 +2,8 @@
   import { ref } from 'vue';
   import { CButton, CShortcutOverlay, type ShortcutGroup } from '../../../src';
 
-  // The app binds the keys itself, so the overlay does not take `?`.
+  // The overlay does not listen for the `?` key here (`hotkey` is off). The
+  // app opens it from the button and binds its own keys itself.
   const show = ref(false);
 
   const groups: ShortcutGroup[] = [

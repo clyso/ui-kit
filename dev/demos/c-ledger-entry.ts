@@ -7,16 +7,16 @@ import type { ComponentDemo } from '../types';
 export const cLedgerEntryDemo: ComponentDemo = {
   name: 'CLedgerEntry',
   summary:
-    'One record of the trust ledger, passed as `record`: when, what and why, and who (a person or a bot). `CLedger` lists many; use `CLedgerEntry` alone on the page of whatever the record touched.',
+    'A ledger entry shows one record of the audit log: when an action happened, what was done and why, and who did it, a person or a bot. `CLedger` shows a list of such entries. Use `CLedgerEntry` on its own to show one record on the page of the thing it changed, for example who deleted a bucket and why. Pass the record in `record`.',
   component: CLedgerEntry,
   playgroundStyle: 'width: 100%',
   playgroundProps: { record: LEDGER[1], level: 4 },
   playgroundNames: { record: 'record' },
   examples: [
     {
-      title: 'Three classes',
+      title: 'Three kinds of impact',
       description:
-        'Set the record’s `impact`: `destructive` for a delete, `high` for a high-impact config change, `routine` for the rest.',
+        'Set the `impact` of the record: `destructive` for a deletion, `high` for a high-impact config change, and `routine` for everything else.',
       items: [
         { props: { record: LEDGER[0], level: 4 }, block: true },
         { props: { record: LEDGER[1], level: 4 }, block: true },
@@ -26,7 +26,7 @@ export const cLedgerEntryDemo: ComponentDemo = {
     {
       title: 'Selectable',
       description:
-        '`selectable` makes the entry open a detail pane: it takes a tab stop and fires `select`. `selected` marks the one whose pane is open.',
+        'With `selectable`, the user can click the entry to open its details. The entry can be reached with [[tab]] and emits `select`. `selected` marks the entry whose details are open.',
       items: [
         {
           props: { record: LEDGER[2], level: 4, selectable: true },
@@ -46,9 +46,9 @@ export const cLedgerEntryDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'The record sits with the resource',
+      title: 'On the resource’s page',
       description:
-        'Put the entry on the resource’s own page: here a deleted bucket’s tombstone page shows who deleted it and why.',
+        'Put the entry on the page of the resource it is about. Here, the page of a deleted bucket shows who deleted it and why.',
       items: [],
       live: {
         component: LedgerTombstone,

@@ -14,15 +14,15 @@ const COPY = {
 export const cGreetingBannerDemo: ComponentDemo = {
   name: 'CGreetingBanner',
   summary:
-    'The greeting at the top of a dashboard, in place of its page header: one per dashboard, never stacked. `title` greets and is the page’s one `h1`, `eyebrow` above it gives the date, `description` one useful status line; `color` picks the art.',
+    'A greeting banner is a wide banner with a greeting and wave art that opens a dashboard ("Good morning, Anna"). Put it at the top of the dashboard instead of a `CPageHeader`. Use only one per dashboard, and never stack several. `title` is the greeting and the page’s only `h1`. `eyebrow` is a small line above it, such as the date, and `description` is one useful status line under it. `color` chooses the colour of the art.',
   component: CGreetingBanner,
   playgroundStyle: 'width: 100%',
   playgroundProps: { ...COPY, color: 'green' },
   examples: [
     {
-      title: 'Three colourways',
+      title: 'Three colours',
       description:
-        '`color`: `blue`, `green` or `grey`. Pick one per product and keep it, so the consoles tell themselves apart.',
+        '`color` can be `blue`, `green` or `grey`. Pick one colour per product and keep it, so that users can tell the products’ consoles apart.',
       alignTop: true,
       items: [
         {
@@ -42,7 +42,7 @@ export const cGreetingBannerDemo: ComponentDemo = {
     {
       title: 'Drifting waves',
       description:
-        '`animated`: each wave drifts slowly at its own pace, as behind a `CCoverPage`. Keep it to one banner that opens a page, never in a list. Under reduced motion the waves stand still.',
+        'With `animated`, each wave drifts slowly at its own pace, as on a `CCoverPage`. Use it only for one banner that opens a page, never for banners in a list. When the user has turned motion off (reduced motion), the waves stand still.',
       alignTop: true,
       items: [
         {
@@ -58,14 +58,14 @@ export const cGreetingBannerDemo: ComponentDemo = {
     {
       title: 'Tall, with an action',
       description:
-        '`tall` for a hero dashboard; `#actions` holds one or two buttons, the next thing to do.',
+        '`tall` makes the banner taller, for a dashboard where the banner is the main element. The `#actions` slot holds one or two buttons for the next thing to do.',
       items: [],
       live: { component: GreetingActions, source: greetingActionsSource },
     },
     {
-      title: 'A status line with markup, the page’s heading',
+      title: 'A status line with markup, and the heading level',
       description:
-        'The default slot takes the status line with markup of its own, in place of `description`: a count in bold, a link to the cluster. The greeting is the page’s `h1` (`level` 1, the default): the dashboard has no `CPageHeader`, and its controls, a time range or Refresh, go in a row under the banner. `level` 2 or 3 only where the banner stands under another heading.',
+        'To format the status line, for example with a count in bold or a link to the cluster, put it in the default slot instead of `description`. The greeting is the page’s `h1` (`level` 1, the default), because the dashboard has no `CPageHeader`. Put the dashboard’s controls, such as a time range or Refresh, in a row under the banner. Use `level` 2 or 3 only when the banner stands under another heading.',
       items: [],
       live: { component: GreetingStatus, source: greetingStatusSource },
     },

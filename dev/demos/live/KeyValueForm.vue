@@ -61,7 +61,7 @@
     <CField
       name="labels"
       label="Labels"
-      hint="One value per key."
+      hint="Each key can have only one value."
     >
       <CKeyValueInput
         ref="labels"

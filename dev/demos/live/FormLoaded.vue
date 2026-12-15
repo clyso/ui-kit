@@ -21,7 +21,10 @@
   const rules: FormRules<Bucket> = {
     bucket: [
       { required: true },
-      { pattern: /^[a-z0-9-]+$/, message: 'Lowercase, digits and hyphens.' },
+      {
+        pattern: /^[a-z0-9-]+$/,
+        message: 'Use only lowercase letters, digits and hyphens.',
+      },
     ],
     quota: { required: true, min: 1, max: 10000 },
   };

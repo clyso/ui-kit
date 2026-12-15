@@ -7,7 +7,7 @@
 </script>
 
 <template>
-  <!-- Only this panel is dark: the tree opens inside it and takes its theme. -->
+  <!-- Only this panel is dark. The dropdown opens inside the panel and uses its theme. -->
   <CConfigProvider
     class="tree-select-scoped"
     theme="dark"

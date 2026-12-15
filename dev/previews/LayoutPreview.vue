@@ -30,6 +30,10 @@
   const frameBreakpoint = Number(params.get('breakpoint')) || undefined;
   const withSidebar = params.get('sidebar') !== 'off';
   const collapsed = ref(params.get('collapsed') === '1');
+  // `collapsedWidth=0`: the menu hides whole, the header's menu button
+  // brings it back.
+  const collapsedWidth =
+    params.get('collapsedWidth') === '0' ? (0 as const) : undefined;
   // `groups=collapsible`: the groups fold. `expanded=more` stores only More
   // open, `expanded=` none; left out, every group is open.
   const menu =
@@ -166,6 +170,7 @@
         v-model:collapsed="collapsed"
         v-model:expanded-keys="expandedKeys"
         :groups="menu"
+        :collapsed-width="collapsedWidth"
         v-bind="propsFor('CSidebar')"
       >
         <template #brand>

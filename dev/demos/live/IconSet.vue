@@ -55,7 +55,7 @@
       v-else
       size="sm"
       icon="search"
-      :title="`No icon is named like “${query}”`"
+      :title="`No icon name contains “${query}”`"
     />
   </div>
 </template>

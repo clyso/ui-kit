@@ -26,7 +26,7 @@
 
   function validateKey(key: string): string | undefined {
     if (key.toLowerCase().startsWith('x-amz-')) {
-      return 'Leave out the x-amz-meta- prefix: it is added for you.';
+      return 'Leave out the x-amz-meta- prefix. It is added for you.';
     }
 
     return undefined;
@@ -35,7 +35,7 @@
   function validateValue(value: string): string | undefined {
     return /^[\x20-\x7e]*$/.test(value)
       ? undefined
-      : 'Only plain ASCII: S3 sends metadata as headers.';
+      : 'Use only plain ASCII characters, because S3 sends metadata as HTTP headers.';
   }
 
   function save(): void {
@@ -55,7 +55,7 @@
     <CField
       name="metadata"
       label="Object metadata"
-      hint="Lower-case letters, digits and dashes in a key."
+      hint="A key can contain lowercase letters, digits and dashes."
     >
       <CKeyValueInput
         ref="editor"

@@ -9,7 +9,7 @@
   <CField
     class="slider-exact"
     label="Cache TTL, seconds"
-    hint="Drag for roughly, type for exactly: one value, two controls."
+    hint="Drag the slider for a rough value, or type an exact one. Both controls change the same value."
   >
     <CSlider
       v-model="ttl"

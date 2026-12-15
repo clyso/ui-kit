@@ -1,0 +1,2211 @@
+{
+  "CLayout": {
+    "summary": "布局是整个应用的框架：它把顶栏、侧边菜单、页面和页脚各自放到位，并在窄屏上切换为手机布局。在应用的根部使用一次，把各部分放进对应的插槽：`header` 放 `CHeader`，`sidebar` 放 `CSidebar`，默认插槽放页面，`footer` 放 `CFooter`，`bottombar` 放 `CBottomBar`（仅在手机上显示）。`breakpoint` prop 设置窗口宽度的临界值，窗口比它窄时切换为手机布局。",
+    "examples": {
+      "Desktop": {
+        "title": "桌面端",
+        "description": "在宽屏上，顶栏随页面一起滚走，菜单则始终可见。页面较短时，页脚停留在屏幕底部。在框架内滚动即可查看效果。"
+      },
+      "A menu that slides over the page": {
+        "title": "覆盖在页面上的菜单",
+        "description": "给 `CSidebar` 设置 `:collapsed-width=\"0\"` 后，页面占满整个宽度：菜单从左侧边缘的标签处滑出，覆盖在页面之上，选中一行、点击外部或按 [[esc]] 时关闭。绑定 `v-model:collapsed` 并把值保存下来，就能记住用户的选择。点击标签试试。"
+      },
+      "Phone": {
+        "title": "手机端",
+        "description": "窗口窄于断点（默认 768 px，可用 `breakpoint` prop 设置）时，布局会随之改变：顶栏留在顶部，菜单变为抽屉，由顶栏中的菜单按钮打开，同时出现底部栏。页面会为底部栏预留空间，内容不会被它遮住。轻触菜单按钮试试。"
+      },
+      "Without a menu": {
+        "title": "无菜单",
+        "description": "没有可供导航的页面时，例如在登录页或应用首次启动时，省略 `sidebar` 插槽。这时页面占满整个宽度。"
+      }
+    }
+  },
+  "CBottomBar": {
+    "summary": "底部栏是应用在手机上的主导航：屏幕底部的一排图标，共两到五个，每个都带标签。每一项通向用户最常访问的一个位置，应用的其余部分留在菜单抽屉中。把它放进 `CLayout` 的 `bottombar` 插槽。它只在手机上显示，页面会在它下方留出空间，内容不会被遮住。通过 `items` 传入这些位置；每一项要么用 `to` 链接到某个页面，要么在被轻触时触发 `select` 事件。",
+    "examples": {
+      "Phone": {
+        "title": "手机端",
+        "description": "带 `to` 的项是链接，在它自己的页面以及其下的所有页面上都会高亮；这里 Cluster 在 `/clusters/7` 上高亮。没有 `to` 的项是按钮，会触发 `select` 事件；这里 AI 会打开一个侧边面板。项的 `count` 显示在图标的角上，为 0 时隐藏。新消息用 `countColor` 的 `primary`，等待用户处理的事项用 `warning`。`countLabel` 告诉屏幕阅读器这个数字的含义。"
+      }
+    }
+  },
+  "CLogo": {
+    "summary": "Logo 在应用顶栏的起始处展示品牌：CLYSO 文字标志、一条细竖线和产品简称。把它放在顶栏中，或放在应用需要显示自身名称的任何地方。用 `product` 设置产品名称；把 `wordmark` 设为 `false` 可以隐藏 CLYSO 文字标志。设置 `to` 或 `href` 后，Logo 会变成链接，通常指向应用首页。",
+    "examples": {
+      "CLYSO with a product name": {
+        "title": "CLYSO 加产品名称",
+        "description": "`product` 设置产品简称，显示在文字标志之后。在 `mark` 插槽中放入一个 24 px 的产品图标，它会显示在名称前面。在窄于 360 px 的屏幕上，文字标志会隐藏，只显示产品名称。"
+      },
+      "Product name only": {
+        "title": "仅产品名称",
+        "description": "设置 `:wordmark=\"false\"` 后，只显示产品名称，不显示 CLYSO 文字标志。"
+      },
+      "CLYSO only": {
+        "title": "仅 CLYSO",
+        "description": "不设置 `product` 时，只显示 CLYSO 文字标志。"
+      }
+    }
+  },
+  "CBreadcrumbs": {
+    "summary": "面包屑显示当前页面在应用中的位置：从顶层一直到当前页的一串页面。除最后一级外，每一级都是链接，用户可以借此返回上一级或更高的层级。在层级深于一级的页面上使用。传入 `items`，每一级都有 `label`；要让它成为链接，再加上 `to`（路径或命名路由）。最后一级是当前页面，永远不是链接。面包屑位于页面标题上方，是页面的第一行；`CPageHeader` 会替你把它放到那里。",
+    "examples": {
+      "Basic trail": {
+        "title": "基础用法",
+        "description": "除最后一级外，每一级都有 `to`，值为路径或命名路由。最后一级是用户当前所在的页面。"
+      },
+      "A level without a page": {
+        "title": "没有页面的层级",
+        "description": "没有 `to` 的一级显示为纯文本。它适用于只对下级页面分组、自身没有页面的层级。"
+      },
+      "Highlighting the main object": {
+        "title": "突出主要对象",
+        "description": "在指明页面主体对象的那一级（例如当前集群）上设置 `pill` 和 `icon`。它会显示为胶囊样式，用户一眼就能找到。"
+      },
+      "Loading step": {
+        "title": "加载中的层级",
+        "description": "名称尚未确定时，设置了 `loading` 的一级会显示占位符，例如正在把 ID 解析为名称时。名称到达后，设置它的 `label` 并去掉 `loading`。"
+      }
+    }
+  },
+  "CButton": {
+    "summary": "按钮用于触发操作，例如保存表单或打开对话框。按钮文字用动词，并采用句首大写（“Add cluster”），不要用名词短语。大多数按钮使用默认的 `outline` 样式；每个可见区域只有主要操作使用 `solid` 样式。标签前可以加一个 `icon`。设置 `to` 或 `href` 后，按钮会变成跳转到其他页面的链接。",
+    "examples": {
+      "Variants and colours": {
+        "title": "变体与颜色",
+        "description": "`variant` 决定按钮的外观，`color` 决定它的含义。区域的主要操作用 `solid`，默认是 `outline`。`soft` 比 `outline` 更低调，但看上去仍是按钮，例如值旁边的 Copy。在密集的行和工具栏中用 `ghost`。`link` 是放在其他内容旁边的低调灰色操作，例如 Show details 或 View all；加上 `color=\"primary\"` 后，它会变成句子中的链接，显示为链接颜色。`color=\"error\"` 表示破坏性操作：`solid` 用于最后一步“永久删除”，同一视图中最多只能有一个；较低调的破坏性操作用 `outline`。"
+      },
+      "A link in a sentence": {
+        "title": "句中链接",
+        "description": "设置了 `variant=\"link\" color=\"primary\"` 的按钮嵌在一行文字中，字号与这行文字相同。设置了 `href` 或 `to` 时，它渲染为 `<a>`；否则渲染为 `<button>`。"
+      },
+      "In a status colour": {
+        "title": "状态色",
+        "description": "`soft` 和 `ghost` 按钮还提供 `info`、`success`、`warning` 和 `error` 几种颜色，用于与处于该状态的事物相关的操作。在 `CAlert` 的 `#actions` 插槽中，它们会自动采用 `CAlert` 的颜色；只有想让其中某个按钮与众不同时才设置 `color`（`neutral` 让它保持灰色）。对 `soft` 和 `ghost` 来说，`error` 是表示失败的颜色，而不是表示破坏性操作的颜色：它适用于 Retry，而不是 Delete。`solid`、`outline` 和 `link` 按钮保持各自的颜色。"
+      },
+      "Every variant in every state": {
+        "title": "各变体的所有状态",
+        "description": "每一行展示一组变体与颜色的组合，依次为常态、`loading` 和 `disabled`。操作执行期间设置 `loading`：标签保留，加载图标取代原有图标，点击会被忽略。加载中的按钮不会变暗，即使它自身的 `disabled` 或被禁用的 `CForm` 同时禁用了它。操作暂时无法执行时设置 `disabled`。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`md` 跟随顶栏中选择的密度，其他尺寸固定不变。`xs`（26 px）只用于表格行中。`sm`（30 px）和 `md` 适合鼠标操作，`lg`（44 px）适合醒目的操作。在用手指轻触的地方使用 `touch`，它至少高 44 px。"
+      },
+      "Icon-only": {
+        "title": "仅图标",
+        "description": "通过名称传入 `icon`，或在 `icon` 插槽中放入自己的图形，并让默认插槽留空，按钮就会变成正方形。此时 `label` 为必填项：它为按钮提供屏幕阅读器读出的名称，并作为 tooltip 显示。"
+      },
+      "Text from the label prop": {
+        "title": "用 label prop 设置文字",
+        "description": "按钮没有图标且默认插槽为空时，`label` 就成为按钮的文字，效果与写在插槽中的文字相同。加上 `icon` 后，按钮又变回仅图标：此时 `label` 为它命名，并作为 tooltip 显示。"
+      },
+      "Show and hide content": {
+        "title": "显示与隐藏内容",
+        "description": "按钮用于显示和隐藏下方的内容（例如高级设置）时，给它设置 `disclosure`。标签后的箭头在内容隐藏时朝下（`down`），在内容显示时朝上（`up`），`aria-expanded` 也会把同样的状态告诉屏幕阅读器。用户点击时切换这个值，并把 `aria-controls` 设为内容的 id。"
+      },
+      "Navigation": {
+        "title": "导航",
+        "description": "按钮用于把用户带到别处时，设置 `to`（应用内的页面）或 `href`（应用外的地址）。按钮随即成为真正的链接，因此 cmd+点击会在新的浏览器标签页中打开它，链接地址也可以复制。`disabled` 的链接按钮会变成普通的禁用按钮。"
+      },
+      "Full width": {
+        "title": "占满宽度",
+        "description": "设置 `block` 后，按钮会占满容器的宽度。适用于表单底部、抽屉和窄列中。"
+      }
+    }
+  },
+  "CCheckbox": {
+    "summary": "复选框让用户开启或关闭一个选项。它适用于用户按下保存按钮后才生效的选择，或可以同时开启的多个选项之一。立即生效的设置请用 `CSwitch`。用 `v-model` 绑定勾选状态；要把多个复选框收集成一个列表，把它们放进 `CCheckboxGroup`。复选框自带文字，因此外面包一层 `CField` 只会增加提示和错误信息。[[space]] 勾选或取消勾选；[[enter]] 不会勾选复选框，留给提交表单使用。",
+    "examples": {
+      "States": {
+        "title": "状态",
+        "description": "复选框可以处于未勾选、已勾选或半选状态。半选表示“下面的项中有一部分已勾选”，显示为一条短横线。`disabled` 的复选框仍会显示是否已勾选。在 `CField` 之外，用 `invalid` 把复选框标记为有误；在表单项内，则由表单项的 `error` 完成这件事。"
+      },
+      "Select all": {
+        "title": "全选",
+        "description": "列表上方的复选框可以勾选或取消勾选整个列表。只勾选了列表中的一部分时，它处于半选状态。列表本身是一个 `CCheckboxGroup`。"
+      },
+      "In a form": {
+        "title": "在表单中",
+        "description": "一个复选框、一个单选框组和一个开关，各自放在自己的 `CField` 中。在复选框未勾选时点击 Start migration，每个有问题的表单项都会在控件下方显示错误信息。"
+      },
+      "Selecting rows": {
+        "title": "选择行",
+        "description": "每行的复选框没有自己的文字：行的名称在它旁边，位于复选框之外。给这样的复选框设置 `aria-label`，例如“Select mcb-dr”，让屏幕阅读器读出它勾选的是哪一行。"
+      }
+    }
+  },
+  "CCheckboxGroup": {
+    "summary": "复选框组把多个复选框收集成一个列表，用户可以勾选任意数量的选项。在默认插槽中为每个选项放一个带 `value` 的 `CCheckbox`；组的 `v-model` 保存已勾选值的列表。放在 `CField` 中时，表单项的标签为这个组命名，提示文字描述这个组，错误信息会标记组内每个复选框。复选框默认上下排列，设置 `row` 后横向并排。",
+    "examples": {}
+  },
+  "CRadio": {
+    "summary": "单选框是 `CRadioGroup` 中的一个选项；`CRadioGroup` 让用户从一小组选项中恰好选择一个。`CRadio` 只能在 `CRadioGroup` 中使用，单独使用时无法被选中。把 `value` 设为用户选择此选项时组的 `v-model` 得到的值。选项文字放在默认插槽中，或者通过 `label` 传入纯文本。",
+    "examples": {}
+  },
+  "CRadioGroup": {
+    "summary": "单选框组让用户从一小组选项中恰好选择一个，所有选项同时可见。它适用于两个到六个左右、需要用户比较后再做选择的选项。选项更多或无需比较时，使用 `CSelect`。在默认插槽中为每个选项放一个 `CRadio`；`v-model` 保存所选单选框的 `value`。整个组只占一个 [[tab]] 焦点位置，用方向键切换选择。放在 `CField` 中时，表单项的标签为这个组命名。",
+    "examples": {
+      "Options in a row, inside a form field": {
+        "title": "在表单项中横向排列",
+        "description": "设置 `row` 后，选项横向并排，适合少量较短的选项。选择 Sync 后点击 Start migration：表单项会显示错误，组、标签和错误信息全部变红。"
+      }
+    }
+  },
+  "CSegmented": {
+    "summary": "分段控件是由两到四个短选项连成的一条控件栏。用户恰好选择一个，选择立即生效，例如图表的时间范围，或者在列表视图和看板视图之间切换。通过 `options` 传入选项；`v-model` 保存所选项的 `value`。如果选择要按保存按钮才生效、选项超过四个，或者标签长度无法预知，请使用 `CRadioGroup`。要切换下方的内容面板，请使用 `CTabs`。",
+    "examples": {
+      "A time range": {
+        "title": "时间范围",
+        "description": "点击某一段即可选中它。使用键盘时，按 [[tab]] 进入控件栏，再按 [[left]] 或 [[right]] 移动选择。"
+      },
+      "Disabled": {
+        "title": "禁用",
+        "description": "在某个选项上设置 `disabled`，它仍会显示，但用户无法选择它。在整个控件栏上设置 `disabled` 会禁用所有选项，已选中的选项仍保持选中的样子。"
+      },
+      "Icons": {
+        "title": "图标",
+        "description": "选项可以在标签前显示一个 `icon`。设置 `iconOnly` 后只显示图标，标签则用作 tooltip 和屏幕阅读器读出的名称。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "让控件栏的 `size` 与旁边的输入框保持一致：`sm`、`md`（跟随密度）、`lg`，或者分段更宽、便于手指操作的 `touch`。"
+      },
+      "In a form field": {
+        "title": "在表单项中",
+        "description": "在 `CField` 中，控件栏保持选项本身的宽度。设置 `block` 后，它会占满表单项的宽度，各选项平分这一宽度。表单项的标签为控件栏命名。"
+      }
+    }
+  },
+  "CKbd": {
+    "summary": "Kbd 以按键的形式显示键盘快捷键，例如 ⌘ K。用它告诉用户该按哪些键：在帮助文字、tooltip、菜单中，或输入框旁边。在 `keys` 中写快捷键：同时按下的键用 `+` 连接，依次按下的键用空格分隔（`g c`）。`mod` 在 Mac 上表示 ⌘，在 Windows 和 Linux 上表示 Ctrl，因此 `keys=\"mod+k\"` 在每台电脑上都会显示正确的按键。屏幕阅读器读出的是按键名称，例如“Command K”，而不是符号。按键的大小与周围的文字一致。",
+    "examples": {
+      "In text": {
+        "title": "在文字中",
+        "description": "把按键放在说明其作用的文字旁边。依次按下的键之间会显示“然后”。"
+      },
+      "Mac and other computers": {
+        "title": "Mac 与其他电脑",
+        "description": "`mod` 在 Mac 上是 ⌘，在其他电脑上是 Ctrl。在 Mac 上，无论按什么顺序书写，修饰键始终按 Apple 的顺序显示（⌃ ⌥ ⇧ ⌘）。`platform` 指定显示哪种键盘，例如在同时展示两种键盘的文档中。"
+      },
+      "In a field, a tooltip, a row of hints": {
+        "title": "在输入框、tooltip 和提示行中",
+        "description": "在 `CInput` 中，把按键放进 `#suffix` 插槽，作为点击无反应的提示。在 tooltip 中，把按键放在操作名称之后。`plain` 把按键显示为不带边框的纯文本，用于一行提示或菜单中。`keys` 无法描述的按键，例如 `↑ ↓`，请写在默认插槽中。"
+      }
+    }
+  },
+  "CLanguagePicker": {
+    "summary": "语言选择器是放在页面顶栏中的按钮，让用户选择应用的语言。按钮显示一个地球图标和当前语言的代码（“EN”）。点击后打开一个菜单，每种语言都以圆形徽标中的代码和该语言自己的名称列出。在 `languages` 中列出语言标签，并把 `v-model` 绑定到应用当前显示的语言。选择器只报告用户的选择：切换应用的文字和组件库的语言包由应用自己完成。",
+    "examples": {
+      "In a header": {
+        "title": "在顶栏中",
+        "description": "把选择器放在顶栏末端，与其他按钮放在一起。菜单中每种语言以它自己的名称列出（Deutsch、Français、简体中文），下面再显示它在当前语言中的名称。这样，即使有人用一种看不懂的语言打开了应用，也能找到自己的语言。"
+      },
+      "Variants of one language": {
+        "title": "同一语言的变体",
+        "description": "语言标签在语言代码后加上地区或书写系统时（`en-US`、`en-GB`），按钮和徽标仍只显示两个字母“EN”。菜单中的名称用来区分各个变体：American English、British English。"
+      }
+    }
+  },
+  "CTitle": {
+    "summary": "Title 用组件库的某一级标题字号显示标题。页面、卡片或对话框中的所有标题都用它，不要手动给 `<h1>`–`<h6>` 设置样式。`level` 取 1 到 6，同时决定字号（26、22、20、18、16 或 14 px）和 HTML 标签（`h1`–`h6`）。页面结构需要其他标签时，用 `tag` 设置。`font=\"sans\"` 使用正文字体，让标题更低调。`size` 让标题呈现另一级的外观，例如看起来像 1 级的 `h2`，或者用 `display` 作为首页顶部的大标题。",
+    "examples": {
+      "Levels": {
+        "title": "标题级别",
+        "description": "根据页面结构选择级别：每个页面一个 `1` 级标题，各部分用 `2` 级，依此类推。"
+      },
+      "Different tag": {
+        "title": "使用其他标签",
+        "description": "页面结构需要的标签与级别对应的标签不同时，使用 `tag`。例如，模态框的标题看起来像 5 级，但实际上是 `h2`。标题文字在页面结构中不算标题时，用 `span`。"
+      },
+      "Accent font or text font": {
+        "title": "强调字体或正文字体",
+        "description": "`accent`（默认值）使用展示字体。`sans` 使用正文字体，用于不需要突出的标题。"
+      },
+      "Look of another level, and the display size": {
+        "title": "其他级别的外观与 display 字号",
+        "description": "`size` 让标题呈现另一级的外观。`display` 是设计系统中最大的字号，用于首页顶部的大标题。标签仍由 `level` 决定；如果设置了 `tag`，则由 `tag` 决定。"
+      }
+    }
+  },
+  "CText": {
+    "summary": "Text 用组件库的某种文字字号和颜色显示一段文字。所有正文都用它，不要手动设置字号和颜色。用 `size` 选择字号：`md`（13 px，默认值）是常规界面文字，`sm` 用于次要文字，`xs` 用于时间、提示等细节，`2xs` 只用于标签和图表，`lg`（15 px）用于供人阅读的段落。字号跟随密度变化。`tone=\"muted\"` 把次要文字变为灰色，`tone=\"strong\"` 让重要文字更亮，`strong` 则将文字加粗。`eyebrow` 生成区块上方的大写小标签，`mono` 为 ID 和数字使用等宽字体。默认渲染为 `span`；段落请用 `tag=\"p\"`。",
+    "examples": {
+      "Sizes": {
+        "title": "字号",
+        "description": "在适中密度下，各字号分别为：`2xs` 10 px、`xs` 11 px、`sm` 12 px、`md` 13 px（默认值）和 `lg` 15 px。在紧凑密度下每个字号小 1 px，在宽松密度下大 1 px，但最小不低于 10 px。"
+      },
+      "Tone and weight": {
+        "title": "色调与字重",
+        "description": "用颜色而不是略小的字号来表示哪些文字没那么重要。例如，名称用 `strong`，名称下方的细节用 `muted`。"
+      },
+      "Eyebrow": {
+        "title": "眉题",
+        "description": "`eyebrow` 生成区块上方的小标签：10 px 的大写字母，字间距加宽，颜色较淡。它会忽略 `size`。"
+      },
+      "Mono": {
+        "title": "等宽字体",
+        "description": "`mono` 使用等宽字体，所有数字宽度相同。用于 ID、版本号和列中的数字。"
+      },
+      "Paragraph": {
+        "title": "段落",
+        "description": "段落用 `tag=\"p\"`，块级内容用 `tag=\"div\"`。默认的 `span` 留在一行文字之中。供人阅读的段落使用 `lg` 字号。"
+      }
+    }
+  },
+  "CLogViewer": {
+    "summary": "日志查看器实时显示写入的日志行，每行的时间、级别、来源和消息分列显示。它适用于来自服务或任务的结构化日志，用户可以按级别筛选并搜索。带 ANSI 颜色的原始命令输出请用 `CTerminal`。通过 `lines` 传入日志行，并用 `aria-label` 为日志命名。级别筛选用 `v-model:filter` 绑定，搜索用 `v-model:search` 绑定。有新行到达时，视图会跟随最新一行，直到用户滚动离开。",
+    "examples": {
+      "Following new lines": {
+        "title": "跟随新行",
+        "description": "新行从底部出现，视图停留在最新一行（“实时跟踪”）。用户向上滚动阅读时，视图停止跟随。点击“回到最新”或滚回底部后，视图会重新跟随。绑定 `v-model:follow` 可以获知或设置是否跟随。日志自己的按钮放进 `#actions` 插槽。"
+      },
+      "Loading older lines on scroll": {
+        "title": "滚动时加载更早的行",
+        "description": "长日志可以在用户向上回看时分页加载。已加载的最早一行进入视野时，触发 `load-older` 事件。把更早的一页加到 `lines` 的开头，视图会保持在原来的位置。获取这一页期间设置 `loading`，头部会显示加载图标，代替行数。把 `total` 设为整个日志的行数。"
+      },
+      "Newest line on top, long lines wrapped": {
+        "title": "最新行置顶，长行换行",
+        "description": "对于从最新一行往下读的信息流，设置 `newest=\"top\"`。`wrap` 把长消息分成多行完整显示；只在短日志中使用。这个信息流没有搜索框（`:filterable=\"false\"`）。以字符串给出的时间按原样显示。"
+      },
+      "Loading and empty": {
+        "title": "加载与空状态",
+        "description": "首批日志行加载时，`loading` 显示骨架屏行（灰色占位条）。没有任何行时，日志显示“暂无日志。”。没有行匹配筛选或搜索条件时，显示“没有匹配的行。”。要显示自定义空状态，请使用 `#empty` 插槽。"
+      },
+      "Dates in UTC, no level filter": {
+        "title": "UTC 日期，无级别筛选",
+        "description": "以 `Date` 或纪元毫秒数给出的 `time` 会按本地时间显示为 `HH:mm:ss.SSS`。传入 `format` 函数可以换一种显示方式；这里显示的是 UTC 日期和时间。时间列宽 13 个字符，更长的文本会被截断。`:show-filter=\"false\"` 隐藏级别筛选，适用于各行都没有级别的日志。"
+      },
+      "Your own empty state": {
+        "title": "自定义空状态",
+        "description": "`#empty` 插槽会取代内置的“暂无日志。”和“没有匹配的行。”。这里放了一个小号的 `CResult`，带有一个通过 `v-model:search` 清空搜索的按钮。"
+      }
+    }
+  },
+  "CTree": {
+    "summary": "树以可展开、可收起的行显示嵌套的项，就像文件管理器中的文件夹。它适用于层层包含的数据，例如存储桶及其前缀、IAM 组或配置文件。要让用户在表单中从树里选一个值，请使用 `CTreeSelect`。通过 `data` 传入节点，每个节点的 `children` 是它的下一级。用 `v-model:expandedKeys` 绑定展开的文件夹，用 `v-model:selectedKey` 绑定选中的行。`checkable` 添加复选框，`onLoad` 在文件夹首次展开时加载其内容。",
+    "examples": {
+      "Custom row content": {
+        "title": "自定义行内容",
+        "description": "`#label` 插槽替换行的文字，`#suffix` 插槽替换行末尾的内容。两个插槽都会收到 `{ node }`。把插槽需要的值放在节点的 `data` 中。这里存储桶显示一个状态 `CTag` 和对象数量，前缀则显示它自己的 `suffix`。"
+      },
+      "Loading and empty": {
+        "title": "加载与空状态",
+        "description": "顶层加载期间设置 `loading`。还没有行时，树显示骨架屏行；已经显示了行时，这些行会变暗，上面显示加载图标，直到新行到达（点击 Reload 查看效果）。`data` 为空时，树显示一个以 `emptyText` 为标题的空状态。要在那里提供操作，在 `#empty` 插槽中放一个 `size=\"sm\"` 的 `CResult`，并加上按钮。"
+      },
+      "Icons": {
+        "title": "图标",
+        "description": "把节点的 `icon` 设为组件库中任意图标的名称，即可替换它的文件夹或文件图标，例如用于存储桶、前缀、归档文件或数据库转储。`:show-icon=\"false\"` 隐藏所有行的图标。"
+      },
+      "Details of the selected node": {
+        "title": "选中节点的详情",
+        "description": "绑定 `v-model:selected-key` 来保存选中的行，处理 `@select` 来获取整个节点。这里用节点数据填充树旁边的 `CDescriptionList`。Enter 会像点击一样选中获得焦点的行。在窄屏上，详情会移到树的下方。"
+      },
+      "Loading a folder when it opens": {
+        "title": "展开时加载文件夹",
+        "description": "带有 `isLeaf: false` 但没有 `children` 的节点是一个文件夹，`onLoad` 会在它首次展开时加载其内容。如果 promise 被拒绝，文件夹保持收起，用户可以重试；这里 `quarantine/` 会失败一次。没有内容的文件夹展开后什么也不显示。"
+      },
+      "Checkboxes": {
+        "title": "复选框",
+        "description": "`checkable` 为每一行添加复选框。勾选文件夹会勾选其中的所有内容，内容全部勾选的文件夹本身也会列在 `v-model:checkedKeys` 中。[[space]] 勾选获得焦点的行。设置 `:selectable=\"false\"` 后，点击行只会展开或收起它。"
+      },
+      "Thousands of nodes": {
+        "title": "数以千计的节点",
+        "description": "`virtual-scroll` 只渲染视野内的行，以及上下边缘之外的少量行。这里一张包含 10,006 个节点的 CRUSH map（五个机架，每个机架四十台主机，每台主机 49 个 OSD，全部展开）也能流畅滚动。此时树在自身内部滚动，因此要给它设置高度；这里是在 `style` 中设置的 `max-height`。所有行都被视为与最先渲染的几行一样高，而行高取决于密度，因此每行的内容请保持在一行以内。文件夹会立即展开和收起，没有滑动动画。其余功能都和普通的树一样，作用于所有行，无论是否已渲染：方向键、[[home]] 和 [[end]]、输入名称查找、用 [[space]] 勾选一台主机及其所有 OSD，以及 `onLoad`。无论树滚动到哪里，获得焦点的行都会保持渲染，因此 [[tab]] 总能到达它，屏幕阅读器也会读出每行的层级和位置。"
+      }
+    }
+  },
+  "CGreetingBanner": {
+    "summary": "问候横幅是位于仪表盘开头、带问候语和波浪图案的宽横幅（“Good morning, Anna”）。把它放在仪表盘顶部，代替 `CPageHeader`。每个仪表盘只用一个，不要叠放多个。`title` 是问候语，也是页面唯一的 `h1`。`eyebrow` 是它上方的一行小字，例如日期；`description` 是它下方一行有用的状态信息。`color` 选择图案的颜色。",
+    "examples": {
+      "Three colours": {
+        "title": "三种颜色",
+        "description": "`color` 可以是 `blue`、`green` 或 `grey`。每个产品选定一种颜色并坚持使用，用户就能区分不同产品的控制台。"
+      },
+      "Drifting waves": {
+        "title": "飘动的波浪",
+        "description": "设置 `animated` 后，每道波浪都按自己的节奏缓缓飘动，与 `CCoverPage` 上的一样。只在作为页面开头的那一个横幅上使用，列表中的横幅不要使用。用户关闭了动画（减少动态效果）时，波浪保持静止。"
+      },
+      "Tall, with an action": {
+        "title": "加高并带操作",
+        "description": "`tall` 让横幅更高，适用于以横幅为主要元素的仪表盘。`#actions` 插槽放一两个按钮，引导用户进行下一步操作。"
+      },
+      "A status line with markup, and the heading level": {
+        "title": "带格式的状态行与标题级别",
+        "description": "要给状态行设置格式，例如加粗数字或链接到集群，把它放进默认插槽，而不是 `description`。问候语是页面的 `h1`（`level` 1，默认值），因为仪表盘没有 `CPageHeader`。仪表盘的控件，例如时间范围或 Refresh，放在横幅下方的一行中。只有当横幅位于另一个标题之下时，才使用 `level` 2 或 3。"
+      }
+    }
+  },
+  "CCopyAs": {
+    "summary": "“复制为”是一个按钮，用来复制表单即将执行的操作，写成供其他工具使用的命令或代码：chorusctl、curl、kubectl 或 Terraform。命令中已填入表单的值，运维人员可以直接把它粘贴到运维手册或脚本中。在每个执行真实操作的按钮旁边都放一个。通过 `formats` 传入各种格式，每种格式的现成文本放在 `code` 中。点击会打开格式菜单，选择其中一项即可复制：图标变为对勾，tooltip 显示“已复制”。",
+    "examples": {
+      "Next to the main button": {
+        "title": "放在主按钮旁",
+        "description": "把它放在表单主按钮的旁边。在 `CDrawer` 的 `#footer` 中，按钮上下排列，它也与这些按钮同宽。`copy` 事件会告知复制了哪种格式。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "把 `size` 设置得与旁边的按钮一致：`md`（默认值）或 `sm`。"
+      },
+      "Disabled": {
+        "title": "禁用",
+        "description": "表单尚未通过校验时设置 `disabled`。`formats` 为空时，按钮也会被禁用。"
+      }
+    }
+  },
+  "CLedger": {
+    "summary": "操作台账是重要操作的审计日志：每项操作都会显示是谁做的、做了什么、在何时以及为什么。最新的条目位于顶部。用它展示集群或资源的变更历史。机器人执行的操作也会列出，并标记为自动化操作。通过 `data` 传入记录；每条记录的 `impact` 把它标记为破坏性、高影响或常规操作。列表上方的筛选器让用户只显示某一类条目（`v-model:filter`）；`show-filter` 控制是否显示筛选器。设置 `selectable` 后，用户可以点击条目查看完整详情（`v-model:selected-key` 和 `select` 事件）。要单独展示一条记录，请使用 `CLedgerEntry`。",
+    "examples": {
+      "Without the filter": {
+        "title": "不显示筛选器",
+        "description": "列表较短时设置 `:show-filter=\"false\"`，例如在只显示某个资源相关条目的资源页面上。"
+      },
+      "A preselected filter": {
+        "title": "预设筛选",
+        "description": "通过 `v-model:filter` 可以在代码中设置筛选。这里只显示机器人的条目，就像从机器人页面点链接过来时那样。"
+      },
+      "Loading": {
+        "title": "加载中",
+        "description": "首批记录加载时，`loading` 在条目的位置显示骨架屏占位。点击 Reload 刷新：条目保留在原位，变暗并显示加载图标，台账的高度保持不变。"
+      },
+      "Empty": {
+        "title": "空状态",
+        "description": "没有条目，或者筛选后条目全部被隐藏时，台账会显示一条简短的提示。"
+      }
+    }
+  },
+  "CLedgerEntry": {
+    "summary": "台账条目显示审计日志中的一条记录：操作发生的时间、做了什么、为什么，以及执行者是人还是机器人。`CLedger` 显示这类条目的列表。单独使用 `CLedgerEntry`，可以在被修改对象的页面上展示一条记录，例如谁删除了某个存储桶以及原因。通过 `record` 传入记录。",
+    "examples": {
+      "Three kinds of impact": {
+        "title": "三种影响级别",
+        "description": "设置记录的 `impact`：删除操作用 `destructive`，高影响的配置变更用 `high`，其他操作一律用 `routine`。"
+      },
+      "Selectable": {
+        "title": "可选择",
+        "description": "设置 `selectable` 后，用户可以点击条目打开其详情。条目可以用 [[tab]] 键访问，并会触发 `select` 事件。`selected` 标记详情已打开的条目。"
+      },
+      "On the resource’s page": {
+        "title": "在资源页面上",
+        "description": "把条目放在相关资源的页面上。这里，已删除存储桶的页面显示了是谁删除了它以及原因。"
+      }
+    }
+  },
+  "CPersona": {
+    "summary": "Persona 在一行中显示一个人或机器人：小头像后面跟着名称。凡是提到谁做了某事的地方都可以用它：句子中、表格单元格中或列表中。设置 `name`，头像中的首字母取自名称。加上 `href` 可以让它成为链接，例如指向此人的个人资料；对象是自动化程序而不是人时，加上 `bot`。",
+    "examples": {
+      "Person and bot": {
+        "title": "人与机器人",
+        "description": "设置 `bot` 后，头像使用机器人的颜色，屏幕阅读器会在名称后读出“机器人”。"
+      },
+      "A picture": {
+        "title": "图片",
+        "description": "设置 `src` 可以在头像中显示图片。图片加载期间或加载失败时，显示首字母代替。"
+      },
+      "Link or plain": {
+        "title": "链接或纯文本",
+        "description": "设置了 `href` 时，persona 是链接，悬停时会高亮。不设置时，它是纯文本。"
+      },
+      "Own initials and text": {
+        "title": "自定义首字母和文字",
+        "description": "`initials` 设置头像中的字母。默认插槽中的文字会代替名称显示，而头像仍然使用 `name`。"
+      },
+      "A long name": {
+        "title": "长名称",
+        "description": "空间不足时，名称会被截断并显示省略号。悬停即可在 tooltip 中查看完整名称。"
+      },
+      "Inside a sentence": {
+        "title": "在句子中",
+        "description": "在句子中，persona 保持在行内，与周围的文字对齐。"
+      }
+    }
+  },
+  "CDiffView": {
+    "summary": "差异视图比较一段文本的两个版本，逐行显示删除了什么、添加了什么。它用于让用户在变更生效前审阅变更，例如配置、策略或清单的变更。通过 `before` 传入旧文本，通过 `after` 传入新文本。删除的行标记为 −，添加的行标记为 +，大段未更改的行会被折叠。`language` 为代码着色。",
+    "examples": {
+      "Folded unchanged lines": {
+        "title": "折叠未更改的行",
+        "description": "默认情况下，每处更改的上下各保留三行未更改的行。更长的一段未更改的行会折叠成一行，点击即可展开。`context` 设置保留多少行未更改的行，`Infinity` 显示所有行。"
+      },
+      "Long lines": {
+        "title": "长行",
+        "description": "长行可以横向滚动，行号始终可见。设置 `wrap` 后，长行会折到下一行显示。"
+      },
+      "Nothing changed": {
+        "title": "无更改",
+        "description": "`before` 与 `after` 相同时，视图会显示 `emptyText` 消息，而不是各行内容。"
+      },
+      "Only the changes, or the whole file": {
+        "title": "仅显示更改或显示整个文件",
+        "description": "`context` 设置每处更改周围保留多少行未更改的行。`0` 只显示更改的行，`Infinity` 显示整个文件，不折叠任何内容。没有 `title` 时，各行上方的横条只显示语言和更改数量。"
+      },
+      "Only the line breaks differ": {
+        "title": "仅换行符不同",
+        "description": "两段文本只在换行符（CRLF 或 LF）或末尾的换行上有差异时，视图会显示 `breaksText` 消息，而不是各行内容。用这条消息说明变化了什么。"
+      }
+    }
+  },
+  "CPlayer": {
+    "summary": "播放器是一排用于回放录像的控件，例如会话录像或终端录像。把它放在录像的正下方。播放器本身不播放任何内容，播放由你的应用完成。绑定 `v-model:current-time` 和 `v-model:playing`，设置 `duration`，并在 `playing` 为 `true` 期间用自己的时钟推进时间。用户点击“播放”或跳转到其他位置时，播放器会修改这些值，并在播放到末尾时停止。“播放”按钮、进度条和时间始终显示；悬停在进度条上会显示该位置的时间。播放速度菜单，以及跳到开头、后退、前进和跳到结尾的按钮，各由一个 prop 开启。焦点在播放器内时，[[space]] 或 [[k]] 播放和暂停，[[j]] 和 [[l]] 按 `skip-step` 后退和前进，[[left]] 和 [[right]] 后退和前进 5 秒，[[home]] 和 [[end]] 跳到开头和结尾，[[0]]–[[9]] 跳到录像的 0–90% 处。不要自动开始播放，让用户自己点击“播放”。",
+    "examples": {
+      "A terminal recording": {
+        "title": "终端录像",
+        "description": "应用负责维护时间，并按这个时间绘制录像。这里播放器上方的 `CTerminal` 显示截至 `current-time` 已输出的行。`playing` 为 `true` 期间，时钟按经过的时间乘以 `playback-rate` 推进 `current-time`。播放到末尾时，播放器把 `playing` 设为 `false`；“播放”随即变为“重播”，从 0 重新开始。用 `aria-label` 为播放器提供录像的名称。"
+      },
+      "States": {
+        "title": "状态",
+        "description": "`playing` 为 `true` 时，“播放”变为“暂停”，播放到末尾时变为“重播”。屏幕阅读器用文字读出进度条的位置，例如“12 秒，共 30 秒”。录像长达一小时或以上时，时间还会显示小时。"
+      },
+      "Optional controls": {
+        "title": "可选控件",
+        "description": "每个可选控件都由各自的 prop 开启，未开启的控件不占空间。按钮的顺序始终相同：跳到开头、后退、播放、前进、跳到结尾。不到一分钟的短录像只需要“播放”。长录像适合加上 `show-skip` 和 `show-speed`。`show-start` 和 `show-end` 便于比较开始和结束时的状态。播放器宽度不超过 480 px，并且显示了后退和前进按钮，或者同时显示了跳到开头和跳到结尾按钮时，进度条和时间会移到按钮上方单独的一行。"
+      },
+      "Skip step and speeds": {
+        "title": "跳转步长与播放速度",
+        "description": "`skip-step` 设置后退和前进按钮以及 [[j]] 和 [[l]] 键每次跳转的秒数，默认为 10。`playback-rates` 列出播放速度菜单中提供的各档速度，该菜单在按钮上方打开。`v-model:playback-rate` 保存所选的速度。"
+      },
+      "Touch": {
+        "title": "触屏",
+        "description": "`size=\"touch\"` 让每个按钮和进度条的滑块都成为 44 px 的触控目标，适用于用手指操作的屏幕。"
+      }
+    }
+  },
+  "CTerminal": {
+    "summary": "终端在页面上显示命令行输出，也可以让用户输入命令。它有三种用法。要显示输出，把命令及其输出通过 `lines` 传入；ANSI 颜色和进度条的效果与真实终端一致，追加到末尾的行会随到随显。要让用户输入命令，设置 `interactive` 并传入 `run` 处理函数，由它返回每条命令的输出（或输出的 promise）；常用的 shell 按键都能使用，例如用 ↑ 和 ↓ 浏览历史、Ctrl+C、Ctrl+L，以及通过 `complete` 实现的 Tab 补全。要打开服务器上的真实 shell，传入 `connection`：一个用 `send` 和 `subscribe` 封装的 WebSocket。终端随输出增高，最多 `maxRows` 行，或者保持 `rows` 行的固定高度。工具栏上的工具逐个开启：`searchable`、`copyable`、`downloadable` 和 `clearable`。需要复制的代码片段请用 `CCodeBlock`；结构化日志请用 `CLogViewer`。",
+    "examples": {
+      "A console to type in": {
+        "title": "可输入的控制台",
+        "description": "设置 `interactive` 并传入 `run` 处理函数。处理函数返回的内容会打印出来，随后提示符重新出现。输入 `help` 查看可用命令。长时间运行的命令可以通过 `context.write` 边运行边输出，Ctrl+C 会中止 `context.signal`（试试 `ceph -w`）。Tab 键通过 `complete` 补全命令，因此用户要先按 [[esc]] 再按 [[tab]] 才能离开终端；终端获得键盘焦点时，角落里会显示这条提示。↑ 和 ↓ 浏览历史，Ctrl+R 反向搜索历史，Ctrl+L 或 `clear` 命令清屏。命令运行期间按下的键会等到下一个提示符出现后再处理。`lines` 显示在第一个提示符之前。这里的工具栏有三个工具：`searchable`（也可以用 Ctrl+F 打开）、`copyable` 和 `clearable`。"
+      },
+      "A job’s output, as it arrives": {
+        "title": "实时显示任务输出",
+        "description": "输出到达时，把新行追加到 `lines` 中。除非用户向上滚动，终端会一直停留在最新一行。它随输出增高，最多 `maxRows` 行，之后开始滚动。用户向上滚动后，点击“回到最新”按钮即可回到最新一行。`downloadable` 添加一个按钮，把输出保存为指定名称的文件。"
+      },
+      "A shell on a server": {
+        "title": "服务器上的 shell",
+        "description": "设置 `connection` 后，每次按键都会发送到服务器，终端会打印服务器返回的所有内容，包括提示符和按键回显。因此全屏程序也能正常工作。用 `send` 和 `subscribe` 封装 WebSocket，并用 `resize` 告诉服务器屏幕的尺寸。`rows` 让高度保持固定。Tab 键交给 shell 处理，因此用户要先按 [[esc]] 再按 [[tab]] 才能离开终端。"
+      },
+      "Output only": {
+        "title": "仅显示输出",
+        "description": "不设置 `interactive` 时，终端只显示 `lines`。ANSI 颜色会以组件库的颜色显示，行的 `tone` 为整行着色。没有 `title` 也没有工具时，不显示工具栏。"
+      }
+    }
+  },
+  "CNotificationCenter": {
+    "summary": "通知中心是系统事件的收件箱：一个显示未读事件数的铃铛，点击后打开按天列出事件的面板。它适用于用户可能想回头查看的事件，这类事件比 `CToast` 保留得更久。把它放进 `CHeader` 的 `#end` 插槽，并通过 `items` 传入事件。面板有“全部”“未读”“提及”和“告警”几个标签页。用户选择某一行时，组件会触发 `select`（跳转到事件涉及的内容）和 `read` 事件，随后由应用为这些项设置 `read`。",
+    "examples": {
+      "Loading and empty": {
+        "title": "加载与空状态",
+        "description": "首次获取数据时，`loading` 显示占位行（骨架屏）。完全没有事件时，面板会显示相应提示；“未读”标签页中没有剩余内容时，显示“全部已读”。先选择一种状态，再打开铃铛。"
+      }
+    }
+  },
+  "CShortcutOverlay": {
+    "summary": "快捷键面板是一个分组列出当前页面所有键盘快捷键的窗口。除了在文本输入框中，在任何地方按 `?` 都能打开它；如果应用自己绑定了这个键，请设置 `:hotkey=\"false\"`。它只列出按键，并不会让按键生效：请用绑定按键的同一张表来生成 `groups`，这样列表就始终与按键的实际作用一致。按键在 Mac 上显示为 ⌘，在其他系统上显示为 Ctrl。",
+    "examples": {
+      "One group, opened by the app": {
+        "title": "单个分组，由应用打开",
+        "description": "只有一个分组时显示为一列。`:hotkey=\"false\"` 把 `?` 键留给应用，由应用通过 `v-model:show` 打开面板。`title` 说明这些按键的用途。"
+      }
+    }
+  },
+  "CLineChart": {
+    "summary": "折线图展示数值随时间的变化，在同一坐标轴上绘制一到五条线，例如吞吐量、延迟、已用容量。读者能看出趋势，读出任意时刻的精确值（“14:00 时是多少？”），还能比较各条线。如果只需在数字旁显示一个不带坐标轴的小趋势图，请使用 `CSparkline`。通过 `series` 传入各条线，每条线有一个 `name`，读数放在 `data` 中。通过 `xLabels` 传入 x 轴标签，或者通过 `timestamps` 传入每个读数的时间，得到可以缩放的真实时间轴。要读取某一点上所有线的值，把鼠标悬停在图表上，或者让图表获得焦点后按 [[left]] [[right]]。",
+    "examples": {
+      "Narrow and wide": {
+        "title": "窄与宽",
+        "description": "图表会占满给定的宽度。在窄卡片中，它会减少 x 轴标签的数量，以便放得下。`title` 说明图表的名称及其单位。有两个或更多系列时，头部会加上图例：点击图例项可以隐藏或显示对应的线（`v-model:hidden` 保存隐藏的线的名称）。要在图表旁显示一个醒目的数字，在它上方放一个 `CStatCard`。"
+      },
+      "A time axis with zoom": {
+        "title": "可缩放的时间轴",
+        "description": "传入 `timestamps` 代替 `xLabels`，即每个读数的时间，单位为毫秒。每个读数都放在对应的时间上，坐标轴会自行选择刻度，从秒到天不等，并使用图表的语言和浏览器的时区。在绘图区上拖动可以放大某个时间段，点击“重置缩放”可重新查看整个范围。使用键盘时，+ 和 − 以选中的点为中心放大和缩小；[[esc]] 先清除选中的点，再重置缩放。`v-model:zoom` 把屏幕上显示的时间段提供给应用，本示例把它打印在图表下方。这里每条线包含一周内每 10 秒采集一次的读数，共 60,480 个。图表在每个像素上只绘制其中少数几个，但读数提示和方向键仍会给出每一个真实读数。"
+      },
+      "Up to five series": {
+        "title": "最多五个系列",
+        "description": "一张图表最多显示五条线。每条线按固定顺序分配颜色；在高对比度主题中，每条线还有各自的虚线样式。点击图例可以隐藏或显示线条。如果系列更多，就把最小的几个合并为一个“其他”系列，或者拆分到多张图表中：第五个之后的系列不会被绘制。"
+      },
+      "One cursor for several charts": {
+        "title": "多张图表共用光标",
+        "description": "`group` 相同的图表共用一个光标。在一张图表上指向 15:00，其他图表也会显示各自在 15:00 的读数。带 `timestamps` 的图表在时间上最接近的读数处对齐；带 `xLabels` 的图表在相同的标签处对齐。"
+      },
+      "Loading, gaps and no data": {
+        "title": "加载、断点与无数据",
+        "description": "首批读数加载时，`loading` 在图表的位置显示灰色占位（骨架屏）。点击 Next reading 再加载一个读数：线条保留在屏幕上，变暗并显示加载图标，图表的高度保持不变。值为 `null` 的读数会让线条断开，而不是画成零。完全没有读数时，图表改为显示 `emptyText`。"
+      },
+      "Units, height and a threshold": {
+        "title": "单位、高度与阈值",
+        "description": "`format` 把数值转换为带单位的文字，用于坐标轴和读数提示（`${value} ms`）。`height` 以像素为单位设置绘图区的高度，适用于放在较矮卡片中的图表。`threshold` 在绘图区画一条横贯的虚线来标示上限，单位与系列相同，`thresholdText` 为它命名。这里它标示的是 50 ms 的延迟目标（SLO）。"
+      },
+      "Filling its container": {
+        "title": "占满容器",
+        "description": "设置 `fill` 后，绘图区占满容器在标题和图例下方留出的高度，无论图例换成几行。可用于 `CDashboard` 区块中的图表（随区块一起变大或变小），或任何高度由外部设定的容器。拖动这里容器的右下角可以改变它的高度。"
+      }
+    }
+  },
+  "CBarChart": {
+    "summary": "条形图按大小比较各项。每一行代表一项，带有一个条形，条形的长度表示数值，读者一眼就能看出哪一项最大、大多少。用它按某个值给存储桶、存储池或租户排名，例如按使用的存储量。随时间变化的数值请用 `CLineChart`；要展示一个总量的各个组成部分，请用 `CStackedBar`。通过 `data` 传入各行，每行有 `label` 和 `value`。图表把各行从大到小排序，显示前 10 行。要在每行中比较两到五个值，在 `series` 中为它们命名。",
+    "examples": {
+      "One row highlighted, and a limit as the full bar": {
+        "title": "突出显示一行，以上限作为满条",
+        "description": "把 `focus` 设为某一行的键或标签，即可在其他行中突出这一行：它保留颜色，其他条形变淡。默认情况下，最大值填满整个条形。把 `max` 设为配额或上限后，满条就表示这个上限。带 `to`（应用内的页面）或 `href`（任意地址）的行是指向该项的链接。"
+      },
+      "Grouped bars": {
+        "title": "分组条形",
+        "description": "要在每行中比较多个值，在 `series` 中列出它们的名称，两到五个。这时每行的 `value` 是一个数组，每个系列对应一个数字，顺序相同。图表把这些值画成行名称下方并排的条形，头部把系列名称显示为图例。各行按第一个值排序；`:sort=\"false\"` 保持你给出的顺序，就像这里的存储层级。屏幕阅读器会在每个值之前读出系列名称。"
+      },
+      "Top rows, a fixed order, loading and empty": {
+        "title": "前几行、固定顺序、加载与空状态",
+        "description": "`limit` 设置图表显示的行数（默认 10），保留最大的那些行。在图表下方放一个指向完整列表的链接。`format` 把每个值转换为文字，例如加上单位。`:sort=\"false\"` 保持你给出的行顺序，适用于本身有顺序的项，例如从最快到最慢的存储层级。值为零的行没有条形。首批行加载时，`loading` 在标题下方显示灰色占位行（骨架屏）。点击 Reload 查看刷新效果：各行保留在屏幕上，变暗并显示加载图标，图表的高度保持不变。没有任何行时，图表显示 `emptyText` 或 `#empty` 插槽的内容，例如一个带有“添加第一项”按钮的 `CResult`。"
+      }
+    }
+  },
+  "CStackedBar": {
+    "summary": "堆积条形图是一根分成若干彩色部分的条形，各部分合起来构成一个总量，例如按存储池划分的已用容量，或按大小划分的对象。它展示总量由什么组成，以及每部分有多大。适用于两到五个部分。条形下方的图例给出每部分所占的百分比，悬停在某部分上会显示其精确值。要比较各项的排名，请使用 `CBarChart`。通过 `data` 传入各部分，每部分有 `label` 和 `value`。默认情况下，各部分从大到小排序；超过四个部分时，最小的几个会合并为一个“其他”部分。",
+    "examples": {
+      "Ordered ranges": {
+        "title": "有序区间",
+        "description": "对于有自然顺序的部分，例如大小区间或时长区间，使用 `type=\"sequence\"`。各部分保持你给出的顺序，并用同一种颜色从深到浅着色。默认类型 `category` 会把各部分从大到小排序，并把最小的几个合并为一个“其他”部分（名称由 `otherText` 设置），它总是排在最后。"
+      },
+      "Many parts, loading and empty": {
+        "title": "部分较多、加载与空状态",
+        "description": "超过四个部分时，最大的三个保留各自的颜色，其余合并为末尾的一个灰色部分，名称由 `otherText` 设置。首批数据加载时，`loading` 显示一根灰色占位条（骨架屏）。点击 Reload 查看刷新效果：各部分保留在屏幕上，变暗并显示加载图标，图表的高度保持不变。没有任何部分时，图表显示 `emptyText` 或 `#empty` 插槽的内容，例如一个带有“添加第一项”按钮的 `CResult`。"
+      }
+    }
+  },
+  "CGauge": {
+    "summary": "环形仪表是一个逐渐填满的圆环，把一个值显示为已知最大值的占比，例如已用容量、内存或配额。在一行中放一到四个，展示页面的关键指标；在表格行中则改用 `CProgress`。设置 `value` 和 `max`，用 `label` 说明测量的是什么，用 `sub` 这一行给出带单位的值。圆环会标出超过 `threshold`（默认为 `max` 的 80%）的区域，数值超过阈值时会变红。",
+    "examples": {
+      "States and exact values": {
+        "title": "状态与精确值",
+        "description": "内存仪表超过了阈值，因此数值显示为红色。`:value=\"null\"` 表示没有读数：仪表显示“无数据”，而不是 0%。`details` 在 tooltip 中列出精确值，悬停或通过键盘获得焦点时打开。首次读数加载期间设置 `loading`，圆环会显示加载状态。点击 Reload 查看刷新效果：圆环保留并变暗，加载图标取代数字，仪表的大小保持不变。"
+      }
+    }
+  },
+  "CHeatmap": {
+    "summary": "热力图是由彩色单元格组成的网格，展示两个时间尺度上的活动情况，例如星期 × 小时或周 × 天。颜色越深，活动越多，读者一眼就能看出繁忙和空闲的时段。它不适合读取精确值：要比较精确值，请使用 `CBarChart`。通过 `data` 传入数值，每行一个数组，并用 `rowLabels` 和 `columnLabels` 为行和列命名（默认为一周的七天和一天中的各个小时）。要查看某个单元格的值，把鼠标悬停在它上面，或者让热力图获得焦点后使用方向键。",
+    "examples": {
+      "Weeks by day": {
+        "title": "按天查看各周",
+        "description": "两个尺度可以是任意的：这里 `rowLabels` 为行（各周）命名，`columnLabels` 为列（各天）命名。`format` 把单元格的值转换为其 tooltip 中带单位的文字。`lessText` 和 `moreText` 为颜色图例的两端命名。在窄卡片中，单元格会变小。"
+      },
+      "Loading and empty": {
+        "title": "加载与空状态",
+        "description": "首批数据加载时，`loading` 在标题下方显示灰色占位网格（骨架屏）。点击 Reload 查看刷新效果：单元格保留在屏幕上，变暗并显示加载图标，图表的高度保持不变。没有任何行时，图表显示 `emptyText`（这里是为 Vienna 定制的文字）或 `#empty` 插槽的内容：这里是一个 `CResult`，带有一个用于开启活动记录的按钮。"
+      }
+    }
+  },
+  "CPopconfirm": {
+    "summary": "气泡确认框是在按钮旁弹出的小面板，用于在执行影响不大但难以撤销的操作前请用户确认，例如吊销密钥、删除已存储的文件、移除标签。用 `CPopconfirm` 包住按钮，在 `title` 中写下问题，在 `@confirm` 中执行操作；只有用户确认后才会执行。损失更大的操作请使用 `CDialog`。",
+    "examples": {
+      "A question at the button": {
+        "title": "按钮旁的确认问题",
+        "description": "`title` 写明操作对象（“Revoke key AKIA4F2KX7Q?”），`description` 说明接下来会发生什么，`confirmText` 是按钮上的动词。会造成损失的操作请设置 `danger`：按钮变为红色，焦点初始落在“取消”上，误按 [[enter]] 不会有任何效果。按 [[esc]] 或点击别处即可取消。`icon` 在问题前显示一个图标，按名称指定，与 `CIcon` 相同；图标为琥珀色，设置 `danger` 时为红色。`#icon` 插槽可放入自定义图形。"
+      },
+      "Waiting for the server": {
+        "title": "等待服务器响应",
+        "description": "让 `@confirm` 返回一个 Promise，面板会保持打开，按钮上显示加载图标。Promise 兑现后面板关闭；Promise 被拒绝时面板保持打开，用户可以重试。如果 `@confirm` 返回 `false` 或结果为 `false` 的 Promise，面板保持打开，也不会报告错误。此示例第一次会失败。"
+      },
+      "Button text, markup, placement and turning it off": {
+        "title": "按钮文字、自定义描述、位置与停用",
+        "description": "`cancelText` 设置取消按钮的文字（“Keep it”）。`#description` 插槽可以放入自定义内容。`placement` 可让面板出现在任意一侧，`:show-arrow=\"false\"` 去掉面板的箭头。设置 `disabled` 后不再询问，直接由按钮自身的点击执行操作；适用于只在某些情况下才需要确认的场景（此处关闭 Ask before deleting 即可看到）。"
+      },
+      "Popconfirm or dialog": {
+        "title": "气泡确认框还是对话框",
+        "description": "气泡确认框适用于单个小对象：一个密钥、一个标签、一个文件、一个会话。以下情况请使用 `CDialog`：会永久丢失大量内容，后果需要用户仔细阅读，用户必须输入名称（`confirmName`，如此处所示），有可选项，或者操作涉及多个选中的行。可以撤销的操作无需询问：直接执行，并在 toast 中提供“撤销”。"
+      }
+    }
+  },
+  "CSlider": {
+    "summary": "滑块让用户沿滑轨拖动手柄，从一个范围中选取值。只需要近似值时使用它，例如级别、比例或时间窗口。用户知道确切数字时（如端口号或字节数），请改用 `CInputNumber`。用 `v-model` 绑定值，用 `min`、`max` 和 `step` 设置取值范围和步长。添加 `range` 会显示两个手柄，用来选取一个取值区间。使用键盘时，每个手柄都能单独用 Tab 键聚焦：方向键每次移动一步，[[shift]] + 方向键、[[pageup]] 和 [[pagedown]] 每次移动十步，[[home]] 和 [[end]] 移到两端。点击滑轨会把最近的手柄移到点击处。",
+    "examples": {
+      "One value and a range": {
+        "title": "单个值与范围",
+        "description": "在表单项的标签中显示当前值，用户拖动时就能看到结果。设置 `range` 后，`v-model` 是一对值，标签以“起始值–结束值”的形式显示。"
+      },
+      "Ticks and marks": {
+        "title": "刻度与标记",
+        "description": "`ticks` 在每一步画一个刻度，适合步数较少的滑块。`marks` 在重要的数值处显示标签，取代最小值和最大值。`format` 把数值转换为文字，使屏幕阅读器读出的值与标签显示的一致。`show-tooltip` 在滑轨上方显示一个 tooltip，内容是鼠标指针所指处的值，或正在拖动的手柄的值；把鼠标悬停在第二个滑块上即可看到。`format-tooltip` 为 tooltip 设置另外的文字。"
+      },
+      "With an exact field": {
+        "title": "搭配精确输入框",
+        "description": "如果用户既想拖动、又想输入精确值，在 `#end` 插槽中放一个 `CInputNumber`，并绑定到同一个值。它显示在同一行、滑轨之后。"
+      },
+      "Save when the user lets go": {
+        "title": "松开后再保存",
+        "description": "拖动手柄时，`v-model` 随每次移动更新，标签始终显示当前值。`change` 事件只触发一次：在用户松开手柄时，或在按键移动手柄之后。请在 `change` 中保存值，不要每次移动都保存。它的值与 `v-model` 类型相同：一个数字，设置 `range` 时为一对值。"
+      },
+      "States": {
+        "title": "状态",
+        "description": "`CField` 上的 `error` 会把滑块标记为无效；不在表单项中时，使用 `invalid` prop。把第一个滑块拖到 13 以下即可清除错误。`disabled` 的滑块无法更改，但仍显示其值。`size=\"touch\"` 让手柄更大；在触摸屏上，滑块会自动使用这个尺寸。"
+      }
+    }
+  },
+  "CUploadDrop": {
+    "summary": "上传区域让用户把文件拖放到上面，或点击它（或按 [[enter]]）打开文件选择框来添加文件。三个组件配合使用：`CUploadDrop` 是上传区域，`CUploadList` 负责排列文件，`CUploadItem` 显示单个文件及其进度和按钮。组件库本身不发送任何内容：上传区域通过 `@select` 传出所选文件，由应用负责上传，并设置每一项的 `status`。要显示已存储的文件，只使用列表、不用上传区域即可。",
+    "examples": {
+      "Uploading to a bucket": {
+        "title": "上传到存储桶",
+        "description": "完整的上传流程，任意文件均可。设置 `multiple` 后，上传区域一次可以接收多个文件，也可以接收拖入的整个文件夹；每个文件都带有路径（`photos/2026/a.jpg`），可直接用作对象键。每个被接受的文件成为列表中的一项。上传过程中，它显示实时进度条和“取消”按钮；之后显示“已上传”，或显示错误和“重试”按钮。用户删除已存储的文件时，该行会保留并标记为处理中，直到服务器确认。"
+      },
+      "Choosing a folder": {
+        "title": "选择文件夹",
+        "description": "设置 `directory` 后，点击会打开文件夹选择框而不是文件选择框，所选文件夹中的每个文件都带有路径。拖放时仍可同时接收文件和文件夹。"
+      },
+      "Limiting the file type and size": {
+        "title": "限制文件类型和大小",
+        "description": "无论是拖入的文件还是在对话框中选择的文件，都会检查 `accept` 和 `maxSize`。文件被拒绝的原因写入 `v-model:error`，它绑定到表单项的错误上。"
+      },
+      "One item per status": {
+        "title": "各种状态的文件项",
+        "description": "文件项的 `status` 有六种取值，它决定显示哪些按钮：上传前显示“移除”，上传中显示“取消”，出错后显示“重试”和“删除”，文件已存储时显示“删除”。`href` 把文件名变成指向已存储文件的链接。"
+      },
+      "Zone states": {
+        "title": "上传区域的状态",
+        "description": "在设置了 `error` 的 `CField` 中，上传区域会标记为无效；不在表单项中时，使用 `invalid`。`disabled` 的上传区域既不响应点击，也不接收拖放。"
+      }
+    }
+  },
+  "CSelect": {
+    "summary": "选择器让用户从选择框下方展开的列表中选取一个或多个值。选项太多、无法同时展示，或者选项之间无需比较时使用它；选项不多、需要用户比较时，请使用 `CRadioGroup`。在 `options` 中传入选项，`v-model` 保存选中的值。列表支持输入筛选、从服务器加载，并能容纳成千上万个选项。焦点在选择框中时，[[down]] 或 [[up]] 打开列表，方向键在列表中移动，[[enter]] 选中高亮的选项，[[esc]] 关闭列表。输入标签的开头几个字母会跳到对应的选项。",
+    "examples": {
+      "States": {
+        "title": "状态",
+        "description": "选择器可以为空、已选中值、处于 `invalid` 状态（用于 `CField` 之外的选择器），或处于 `disabled` 状态。列表中的 São Paulo 是 `disabled` 选项：它会显示，但用户无法选中。"
+      },
+      "Clearing and filtering": {
+        "title": "清除与筛选",
+        "description": "设置 `clearable` 后，鼠标指向选择框或焦点移入时会出现清除按钮。设置 `filterable` 后，在框中输入文字可以缩小列表范围。输入 `sto` 可找到 Stockholm；按 [[esc]] 恢复已选的值。没有匹配项时，列表会给出提示，屏幕阅读器也会读出。"
+      },
+      "Several values": {
+        "title": "多选",
+        "description": "设置 `multiple` 后，`v-model` 是一个数组，每个选中的值在框中显示为一个小标签。选择期间列表保持打开。按 [[enter]]，或在开始输入前按 [[space]]，可以选中或取消选中高亮的行。输入文字可以缩小列表范围。在空的输入框中按 [[backspace]] 会删除最后一个小标签。按 [[left]] 可以回到各个小标签之间，屏幕阅读器会逐个读出它们的名称；此时按 [[backspace]] 或 [[delete]] 会删除光标所在的小标签。清除按钮会删除全部小标签。`maxTagCount` 让工具栏中的筛选器保持在一行；指向 `+N 项` 计数会列出隐藏的值。"
+      },
+      "A value not in the list": {
+        "title": "列表之外的值",
+        "description": "设置 `allowCreate` 后，输入的文字会作为新的一行出现在列表顶部，用户就能选取列表中没有的值，例如团队外部人员的地址。有选项匹配时，高亮仍停留在该选项上，因此输入 `an` 后按 [[enter]] 会选中 Anna；按 [[up]] 可以移到输入的那一行。设置 `multiple` 时，输入的值会变成一个小标签。"
+      },
+      "Icons": {
+        "title": "图标",
+        "description": "为选项设置 `icon`，图标会显示在标签前面。"
+      },
+      "A picture in place of the icon": {
+        "title": "用自定义图形代替图标",
+        "description": "`icon` 插槽把自定义图形（这里是人员的 `CAvatar`）放在选项图标的位置。标签和描述仍由选择器绘制。"
+      },
+      "Text at the end of a row": {
+        "title": "行尾文字",
+        "description": "选项的 `description` 显示在该行末尾，用来区分相似的行，例如城市所在的国家或人员所属的团队。选择框中只显示标签。`filterable` 选择器也会搜索描述：输入 `swe` 可找到 Stockholm。"
+      },
+      "Loading": {
+        "title": "加载中",
+        "description": "选项还在加载时设置 `loading`：选择框中显示加载图标，展开的列表会提示正在加载。用 `loading` 插槽说明正在加载的内容。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "尺寸与 `CInput` 相同：`sm` 用于工具栏中的筛选器，`md` 跟随密度，`lg` 用于醒目的字段，`touch` 用于需要手指点按的场景。"
+      },
+      "In a form field": {
+        "title": "在表单项中",
+        "description": "`CField` 的标签就是选择器的名称，提示文字是它的说明。不选城市直接点击 Create bucket：错误信息会取代提示文字。"
+      },
+      "A row of your own": {
+        "title": "自定义行",
+        "description": "`option` 插槽让你自行绘制每一行；这里在集群名称前加上了健康状态。选择框中仍只显示标签。"
+      },
+      "Search on a server": {
+        "title": "服务端搜索",
+        "description": "设置 `remote` 后，用户在框中输入时，选择器会触发 `search` 事件并带上输入的文字。应用向服务器查询，把结果作为 `options` 传入，等待期间设置 `loading`。请等用户停止输入片刻后再发请求，并且只采用最后一次搜索的结果。选择器本身不筛选选项；即使下一次结果中已经没有某个已选的主机，它仍保留原来的标签。这同样适用于 `multiple`。选中一个值或关闭列表会清空输入框，并触发一次空搜索；这里的空搜索会恢复最初的那些主机。"
+      },
+      "Thousands of options": {
+        "title": "成千上万个选项",
+        "description": "设置 `virtual-scroll` 后，展开的列表只绘制可见的行，外加边缘以外的少量行。这里一次展开分布在五个集群上的 5,000 个存储桶和 5,000 个 OSD，滚动依然流畅。分组标题也算作一行。选择器假定每个选项都与最先绘制的几个一样高（这个高度跟随密度），因此每个选项都要保持在一行之内，在 `option` 插槽中也是如此。其他功能都作用于全部选项，无论是否已绘制：方向键、[[pageup]] 和 [[pagedown]]、筛选、`multiple` 及其小标签，以及不可输入的选择器上的 [[home]]、[[end]] 和按首字母跳转。无论列表滚动到哪里，高亮的行始终保持绘制，屏幕阅读器会读出它在分组中的位置，例如“第 403 项，共 1,000 项”。"
+      }
+    }
+  },
+  "CTagInput": {
+    "summary": "标签输入框让用户输入一组简短的值。每个值在框中显示为一个小标签，没有可供选择的列表。值不属于某个已知集合时使用它，例如存储桶标签或地址白名单；属于已知集合时，请使用带 `multiple` 的 `CSelect`。`v-model` 保存标签列表。只有 [[enter]] 会把输入的文字变成标签：逗号、[[tab]] 或粘贴都不会。点击别处时，输入到一半的文字仍留在框中。按 [[left]] 可以回到各个标签之间，屏幕阅读器会逐个读出它们的名称；此时按 [[backspace]] 或 [[delete]] 会删除光标所在的标签。",
+    "examples": {
+      "States": {
+        "title": "状态",
+        "description": "标签输入框可以为空，也可以包含标签。`invalid` 用于 `CField` 之外的标签输入框。`readonly` 时，标签可以获得焦点和复制，但不能修改。`disabled` 时无法获得焦点。"
+      },
+      "Checking a tag before it is added": {
+        "title": "添加前校验标签",
+        "description": "用户按 [[enter]] 时，`validate` 会检查输入的文字。被拒绝的标签以文字形式留在框中，方便用户修改，提示信息写入 `v-model:error`，由 `CField` 显示。文字改正后，提示信息立即消失。已在列表中的标签也会以同样的方式被拒绝，提示信息来自 `duplicateMessage`。试试先输入 `owner platform`，再输入 `team:billing`。"
+      },
+      "Limits and sizes": {
+        "title": "数量限制与尺寸",
+        "description": "设置 `max` 后，标签达到该数量时，框中不再接受输入；[[backspace]] 仍可删除最后一个标签。`clearable` 添加一个删除全部标签的按钮。`size` 的用法与其他输入框相同；在工具栏中使用 `sm`。"
+      }
+    }
+  },
+  "CKeyValueInput": {
+    "summary": "键值对输入框让用户输入一组键值对，例如存储桶标签、tag 或对象的 S3 元数据。每个键值对占一行，包含两个输入框；用户可以添加和删除行。只有单个词、没有值时，请使用 `CTagInput`。`v-model` 保存一个 `{ key, value }` 对象数组，顺序与输入顺序一致。重复输入的键会被标记为错误，直到改正为止。在键中按 [[enter]] 跳到对应的值，在值中按 [[enter]] 在下方新增一行，在空行中按 [[backspace]] 删除该行。焦点离开某一行后，该行才显示错误信息；`validate()` 会一次显示所有错误信息，例如在提交时调用。组件宽度小于 440 px 时，每个键显示在其值的上方。",
+    "examples": {
+      "States": {
+        "title": "状态",
+        "description": "输入框可以为空，也可以包含若干行。焦点离开该行后，重复的键和没有键的值会被标记为错误：点进某一行再点出来即可看到。`readonly` 时不显示任何按钮，`disabled` 时整个组件不可用。"
+      },
+      "S3 object metadata": {
+        "title": "S3 对象元数据",
+        "description": "`keyPrefix` 显示每个键发送时都会带上的 `x-amz-meta-`；前缀位于输入框之前，不属于键的一部分。`keyPattern` 和 `validateKey` 校验键：试试输入 `X-Amz-Meta-Owner`。`validateValue` 校验值：试试输入 `✓ approved`。`max` 限制最多十行。放在 `CField` 中时，表单项的标签就是这组输入的名称，Save 按钮会调用 `validate()`。"
+      },
+      "In a form": {
+        "title": "在表单中",
+        "description": "在 `CForm` 中，为 `CField` 设置一条规则，让它的 `validator` 通过模板 ref 调用 `validate()`，有问题时返回一条提示信息。这样提交时，每个有误的行都会被标记出来，表单项会提示该怎么做，表单也不会提交。此后每次修改都会重新检查各行。点击 Save labels：重复的 `env` 键会被标记出来。"
+      },
+      "Narrow and small": {
+        "title": "窄屏与小尺寸",
+        "description": "在侧边面板或手机上，每个键显示在其值的上方。在紧凑的面板中使用 `size=\"sm\"`。"
+      }
+    }
+  },
+  "CTreeSelect": {
+    "summary": "树选择器是列表呈树形的选择器：条目嵌套在其他条目之中，例如存储桶及其前缀，或 CRUSH map 中的主机和 OSD。用户需要从这样的层级结构中选取一项或多项时使用它；扁平列表请使用 `CSelect`。在 `data` 中传入节点，格式与 `CTree` 相同；`v-model` 保存选中节点的键。[[down]] 或 [[enter]] 展开树，并把焦点移入其中。在树中，方向键在行间移动，[[right]] 展开文件夹（包含其他节点的节点），[[enter]] 选中该行，[[esc]] 收起树并让焦点回到选择框；在第一行按 [[up]] 也会回到选择框。设置 `filterable` 后，输入文字可以缩小树的范围。设置 `multiple` 后，各行带有复选框，选中的节点显示为小标签。",
+    "examples": {
+      "States": {
+        "title": "状态",
+        "description": "选择器可以为空，也可以已选中一个节点。设置 `showPath` 后，选择框中会显示 CRUSH map 中已选 OSD 的完整路径。`invalid` 用于 `CField` 之外的选择器。`readonly` 的选择器可以获得焦点，但不会展开。`disabled` 的选择器不可用；节点加载期间，`loading` 会显示加载图标。树中的 `legacy-archive` 是 `disabled` 节点：它会显示，但用户无法选中。"
+      },
+      "Many picked values on one line": {
+        "title": "多个已选值显示在一行",
+        "description": "`maxTagCount` 让 `multiple` 选择框保持在一行，适合工具栏中的筛选器。超出该数量的值会显示为一个 `+N` 计数；指向计数会列出这些值。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "尺寸与 `CSelect` 相同：`sm` 用于工具栏中的筛选器，`md` 跟随密度，`lg` 用于醒目的字段，`touch` 用于需要手指点按的场景。树中的行保持各自的高度。"
+      },
+      "Several values, with checkboxes": {
+        "title": "带复选框的多选",
+        "description": "设置 `multiple` 后，`v-model` 是键的数组，树带有复选框，选择期间保持展开。[[space]] 或 [[enter]] 勾选获得焦点的行。点击没有子节点的节点会勾选它，点击文件夹则会展开它。勾选文件夹会勾选其中的所有内容。`checkStrategy` 决定写入 `v-model` 的内容：`parent`（默认）用完全勾选的文件夹代替其中的内容，`child` 只写入没有子节点的节点，`all` 写入每个勾选的节点。在选择框中，[[backspace]] 删除最后一个小标签，[[left]] 回到各个小标签之间，屏幕阅读器会逐个读出它们的名称。"
+      },
+      "Independent checkboxes": {
+        "title": "相互独立的复选框",
+        "description": "同时设置 `multiple` 和 `checkStrictly` 后，每个复选框只属于自己的节点。勾选主机不会改变其下的 OSD，勾选主机下的全部 OSD 也不会勾选主机，文件夹也不会显示表示部分选中的短横线。`v-model` 按选取顺序准确列出已勾选的节点，因此 `checkStrategy` 不再生效。删除一个小标签或按 [[backspace]]，只会移除对应的那个节点。这里可以为整台主机或单个 OSD 设置 `noout` 标志。"
+      },
+      "The CRUSH map": {
+        "title": "CRUSH map",
+        "description": "设置 `leafOnly` 后，只能选取没有子节点的节点，在主机上按 [[enter]] 会展开它。`showPath` 在选择框中的 OSD 前显示机架和主机。设置 `filterable` 后，输入 `osd.1`：树会保留匹配的节点，并展开通往这些节点的文件夹。放在 `CField` 中时，表单项的标签同时是选择框和树的名称，表单项的错误会标记选择框。"
+      },
+      "Loading children when a folder opens": {
+        "title": "展开文件夹时加载子节点",
+        "description": "`onLoad` 的用法与 `CTree` 相同：对于 `isLeaf: false` 且没有 `children` 的节点，首次展开时才获取其子节点。获取的结果会被保留，下次展开时不再请求，筛选也会搜索已加载的节点。"
+      },
+      "In a panel with another theme": {
+        "title": "在另一主题的面板中",
+        "description": "在设置了 `target=\"self\"` 的 `CConfigProvider` 中，展开的树使用该 provider 的主题，而不是页面的主题。"
+      },
+      "Thousands of nodes": {
+        "title": "成千上万个节点",
+        "description": "设置 `virtual-scroll` 后，展开的树只绘制可见的行，外加边缘以外的少量行。这里一个有 10,006 个节点的 CRUSH map 全部展开：五个机架，每个机架四十台主机，每台主机 49 个 OSD。选择器假定每一行都与最先绘制的几行一样高（这个高度跟随密度），因此每一行的内容都要保持在一行之内。按键、筛选和复选框都作用于全部节点，无论是否已绘制：[[end]] 跳到最后一个 OSD，输入 `osd.42` 后按 [[enter]] 会跳到第一个匹配项。设置 `checkStrategy: \"child\"` 后，`v-model` 列出已勾选主机下的 OSD，而不是主机本身，`maxTagCount` 让它们保持在一行。"
+      }
+    }
+  },
+  "CDateTimePicker": {
+    "summary": "日期时间选择器让用户输入某一天、某个时间、日期加时间，或一个日期范围。用户始终可以直接输入值；在输入框下方展开的日历面板只是让选择更快。`type` 设置要选择的内容。`v-model` 以 ISO 文本保存值：`2026-09-24`、`14:00`、`2026-09-24T14:00Z`，范围则为 `[start, end]`。在面板头部点击月份或年份，会打开一个列出十二个月份或十二个年份的页面。方向键每次移动一天，[[pageup]] 和 [[pagedown]] 每次移动一个月（按住 [[shift]] 时为一年），[[home]] 和 [[end]] 移到一周的开始和结束。[[esc]] 关闭面板并恢复原来的值。在输入框中按 [[down]] 会打开面板，并把键盘焦点移入其中。",
+    "examples": {
+      "Three modes": {
+        "title": "三种模式",
+        "description": "`type=\"date\"` 时，点一下某天即可设置值；`time` 时，点一下某个时间即可。`datetime` 需要同时选择日期和时间，并等待用户点击“确定”。`clearable` 添加一个 × 按钮，有值时可以清空输入框。时间采用 UTC，带时间的日期以 `Z` 结尾（`2026-09-24T14:00Z`），这是 `new Date()` 和 `CTime` 都能读取的格式。不带 `Z` 的值也按 UTC 读取。关闭 `utc` 后，“今天”和“此刻”使用浏览器的时区，值也不带时区。"
+      },
+      "Formats": {
+        "title": "格式",
+        "description": "`format` 改变输入框显示和读取值的方式；`v-model` 仍为 ISO 格式，用户也始终可以输入 ISO。默认值为 `iso`。`locale` 按 `locale` 的习惯书写日期。格式模板可以使用以下标记：`YYYY`、`MMMM` 和 `MMM`（`locale` 中的月份名称）、`MM`、`M`、`DD`、`D`、`HH`、`H`、`hh`、`h`、`mm` 和 `A`；方括号中的文字 `[text]` 原样显示。用户可以按月份名称或其开头几个字母输入月份：`24 sep 2026`。面板会跟随输入的文字，一旦文字构成完整的日期，就把那一天显示为选中状态。"
+      },
+      "Mask": {
+        "title": "输入掩码",
+        "description": "设置 `mask` 后，输入时输入框会显示完整的格式模板，每输入一个数字就填入下一个位置。分隔符会自动出现，无需输入。在分隔符上按 [[backspace]] 会删除它前面的数字。可以修改中间的某个数字，粘贴的 ISO 文本会被改写为当前格式。掩码只适用于固定位数的数字（`YYYY`、`MM`、`DD`、`HH`、`mm`）；格式中有月份名称或 AM/PM 时，掩码不起作用。"
+      },
+      "Picked, not typed": {
+        "title": "只能选择，不能输入",
+        "description": "设置 `inputReadOnly` 后，输入框不接受键盘输入：值只能来自面板，手机上也不会弹出键盘。点按、[[enter]] 或 [[space]] 会打开面板。`clearable` 按钮仍然有效。"
+      },
+      "A range": {
+        "title": "日期范围",
+        "description": "`type=\"daterange\"` 时，输入框分为两半，用户可以分别在其中输入。面板并排显示两个月。第一次点按设置开始日期，第二次点按设置结束日期并关闭面板；如果点按的日期早于开始日期，则改为移动开始日期。面板底部显示天数。`datetimerange` 在面板底部添加“从”和“至”两个时间，并等待用户点击“确定”。开始时间为空表示 00:00，结束时间为空表示 23:59。"
+      },
+      "In a form": {
+        "title": "在表单中",
+        "description": "`min`、`max` 和 `disabledDate` 决定哪些日期可选；这里过去的日期和周末都不可选。输入的文字不是日期，或者是不可选的日期时，输入框会显示错误，且不采用该值。"
+      },
+      "Steps, weeks and touch": {
+        "title": "时间间隔、周起始日与触摸",
+        "description": "`timeStep` 设置时间列表中相邻时间的分钟间隔；用户仍可输入任意分钟。把 `firstDayOfWeek` 设为 0，一周就从星期日开始。`size=\"touch\"` 让日历单元格大到足以用手指点按；在触摸屏上，单元格无论如何都会变大。"
+      }
+    }
+  },
+  "CSwitch": {
+    "summary": "开关用于打开或关闭某项设置，更改立即生效，无需“保存”按钮。需要用户点击“保存”后才应用的选择，请使用 `CCheckbox`。用 `v-model` 绑定状态（`true` 表示打开），并把设置的名称放在默认插槽中。[[space]] 切换开关。",
+    "examples": {
+      "States": {
+        "title": "状态",
+        "description": "开关可以打开或关闭。`disabled` 的开关仍会显示是否打开。不在 `CField` 中时，用 `invalid` 把开关标记为有误；在表单项中时，由表单项的 `error` 来标记。"
+      },
+      "In a form field": {
+        "title": "在表单项中",
+        "description": "开关自带文字，因此外层的 `CField` 只需在下方添加提示。"
+      }
+    }
+  },
+  "CTag": {
+    "summary": "标签是一种带颜色的小标识，用一两个词表示某个对象的状态或类别，例如集群名称旁的“Healthy”。把它放在所描述的对象旁边：表格行中、标题后、列表里。标签永远不可点击。用于筛选或导航的元素请使用 `CButton`；用户可以移除的值请使用 `CSelect` 的小标签。把文字放在默认插槽中，用 `color` 选择含义，标签表示状态时添加 `dot`。",
+    "examples": {
+      "States": {
+        "title": "状态",
+        "description": "状态标签的文字前有一个圆点（`dot`）。按含义选择 `color`：`success`、`info`、`warning` 和 `error`；无需关注的状态（如“Paused”）使用 `neutral`。"
+      },
+      "Without a dot": {
+        "title": "不带圆点",
+        "description": "标签表示某类事物而不是状态时（例如角色或区域），去掉 `dot`。每一行都带圆点会显得太杂时，也可以去掉。表示状态的标签应保留圆点。"
+      },
+      "With an icon": {
+        "title": "带图标",
+        "description": "设置 `icon` 可在文字前显示图标。图标会取代圆点，因此标签不会同时带有两者。图标总在开头，绝不放在末尾。"
+      },
+      "Live, and Clyso’s own": {
+        "title": "实时状态与 Clyso 专属",
+        "description": "设置 `live` 后，圆点会缓慢地脉动。用于当前正处于连接状态的对象。`color=\"primary\"` 标记属于 Clyso 的内容，例如内置的配置文件。切勿把 `primary` 用于状态。"
+      },
+      "Next to what it describes": {
+        "title": "放在所描述的对象旁",
+        "description": "把标签放在所描述对象之后的同一行：集群名称后、表格行中，或页面标题后。标签从不单独出现，也从不取代名称。"
+      }
+    }
+  },
+  "CCard": {
+    "summary": "卡片是带边框的容器，承载页面中的一个区块，例如集群详情、存储池列表或最近的任务。用卡片把控制台页面或概览页分成清晰的几部分；如果要让用户移动卡片和调整其大小，把它们放进 `CDashboard`。用 `title` 为卡片命名，内容放在默认插槽中，按钮或标签放在头部末端的 `#extra` 插槽中，操作放在 `#footer` 插槽中。每个部分都是可选的。默认的 `variant` 是 `strip`，专为控制台设计；文档和营销页面请使用 `plain`。设置 `to` 或 `href` 后，整张卡片会变成一个链接。",
+    "examples": {
+      "A card in the console": {
+        "title": "控制台中的卡片",
+        "description": "默认的 `strip` 变体专为控制台设计。`title` 位于卡片顶部的标题条中，旁边是来自 `meta` 的简短信息，末端是 `#extra` 插槽中的工具。设置 `flush` 后，内容（这里是一个表格）会延伸到卡片边缘，没有内边距。"
+      },
+      "Cards side by side": {
+        "title": "并排的卡片",
+        "description": "网格中的卡片组成概览页。这里每张卡片都有名称和一条简短信息，头部末端还有一个标签或工具。`#footer` 插槽位于内容下方，用一条分隔线隔开；用来放置操作、“View all”链接，或者说明数据最后一次检查的时间。在内容到达之前设置 `loading`，骨架屏线条会占据内容的位置（见 Health checks）。内容已经显示后，`loading` 会让内容留在原处，变暗并显示加载图标，卡片高度保持不变：点击 Pools 上的刷新按钮即可看到。需要用户移动卡片和调整大小时，请使用 `CDashboard`。"
+      },
+      "A card as a link": {
+        "title": "作为链接的卡片",
+        "description": "设置 `to`（应用内的页面）或 `href`（任意地址）后，整张卡片会变成一个链接。不要在这样的卡片中放按钮或其他控件。`size=\"sm\"` 让头部更矮、内边距更小，适合紧凑的网格。"
+      },
+      "Plain cards for docs and marketing": {
+        "title": "用于文档和营销页面的 plain 卡片",
+        "description": "`variant=\"plain\"` 专为文档和营销页面设计：卡片四周都有内边距，标题采用标题样式。`#extra` 中最多放一个标签或按钮。`description` 在标题下添加一两行文字；文字需要格式（例如加粗或链接）时，请改用 `#description` 插槽。"
+      },
+      "A snapshot of a cluster": {
+        "title": "集群快照",
+        "description": "这张卡片展示集群在某一时刻的状态，可以粘贴到事后复盘文档或聊天中。集群名称作为 `title`，版本放在 `meta` 中，状态是 `#extra` 中的 `CTag`。各项数字放在 `CDescriptionList` 中。`#footer` 显示生成此视图的命令和截取时间（UTC）。"
+      }
+    }
+  },
+  "CAlert": {
+    "summary": "警告提示是嵌在页面中的消息框，告诉用户整个页面或其中某一部分的状态。它会一直显示，直到状态改变或用户将其关闭。用于需要用户注意的事情：问题、风险或重要消息。普通信息请直接写成文字；要确认用户刚完成的操作，请使用 `CToast`。用 `color` 设置类型，用 `title` 设置主要文字，详细内容放在默认插槽中。设置 `banner` 后，警告提示会变成横跨窗口顶部的横幅，用于发布关于整个系统的消息。",
+    "examples": {
+      "Types": {
+        "title": "类型",
+        "description": "`color` prop 设置类型。从最不紧急到最紧急依次为：`neutral` 用于有意关闭的功能，`primary` 用于以产品主色呈现的消息，`info` 用于背景信息，`success` 用于用户一直在等待的结果，`warning` 用于运行状况不如平常或在此处无法运行的功能，`error` 用于失败的操作。在符合实际的类型中，选择最不紧急的那一种。`warning` 或 `error` 类型的警告提示一出现，屏幕阅读器就会读出。"
+      },
+      "Actions and a close button": {
+        "title": "操作与关闭按钮",
+        "description": "把小号的 `CButton` 放在 `#actions` 插槽中，它们显示在文字下方。使用 `size=\"sm\"`，主要操作用 `soft`，其他操作用 `ghost`。按钮会自动采用警告提示的颜色，因此产品的强调色永远不会出现在警告或错误中。`closable` 添加关闭按钮：点击后，警告提示收起并触发 `close` 事件。如果需要在有新消息时再次显示，请绑定 `v-model:show`。要让多个警告提示之间留出间距，请为每个警告提示设置外边距（通过其 `class`），不要在列表上设置 `gap`，因为外边距会随警告提示一起收起。"
+      },
+      "Actions in the alert’s colour": {
+        "title": "跟随警告提示颜色的操作按钮",
+        "description": "`#actions` 中的 `soft` 或 `ghost` 按钮会采用警告提示的颜色，除非设置了自己的 `color`。用 `color=\"neutral\"` 让某个按钮保持灰色，例如修复故障的按钮旁边的 Copy report。在 `neutral` 或 `primary` 警告提示中，所有按钮都保持中性色；关闭按钮则始终是中性色。在错误提示中，Retry 或 Repair 是红色的，原因是故障本身用红色表示，而不是操作有危险。"
+      },
+      "An error inside a card": {
+        "title": "卡片中的错误",
+        "description": "把错误提示放在内容加载失败的那张卡片里，页面的其余部分就能照常工作。通常只需一个 `title`。在 `#actions` 中放一个 Retry 按钮。"
+      },
+      "A message about the whole system": {
+        "title": "关于整个系统的消息",
+        "description": "`banner` 把警告提示变成横跨整个窗口的横幅，直角，也没有彩色竖条。用于与每个页面都相关的消息：维护、服务中断，或即将到期的许可证。把它放在应用的最顶部，即 `CLayout` 的 `#header` 插槽中、`CHeader` 之前。布局会把横幅和顶栏一起计算尺寸，因此下方的侧边菜单保持原位。在手机上，header 插槽固定在屏幕顶部，横幅也随之固定，因此请把横幅设为 `closable`。"
+      },
+      "A custom icon and title": {
+        "title": "自定义图标和标题",
+        "description": "`icon` 按名称设置另一个图标。`:icon=\"false\"` 去掉图标，适合承载自定义内容的警告提示。`#title` 插槽可以放入自定义内容而非纯文本，例如做成链接的名称。"
+      },
+      "Details behind a button": {
+        "title": "收在按钮后的详情",
+        "description": "原因太长、无法一次显示时，把详情放进 `CCollapseTransition`，并在其下方添加一个带 `disclosure` 的 `link` 按钮。详情展开时，按钮的箭头图标会旋转。按钮始终位于详情下方，用户可以再把详情收起。"
+      }
+    }
+  },
+  "CTooltip": {
+    "summary": "Tooltip 是用户指向某个元素或把键盘焦点移到该元素上时出现的简短文字标签。用于显示四舍五入的数值背后的精确值、完整日期、图标按钮的名称，或按钮被禁用的原因。用它包住触发元素，并在 `content` 中给出文字。文字控制在一两行以内，切勿把用户必须知道的信息只放在 tooltip 中。可点击的内容请使用 `CPopover`。",
+    "examples": {
+      "The exact value behind a rounded one": {
+        "title": "四舍五入值背后的精确值",
+        "description": "本身不能获得焦点的文字会被加入 Tab 键顺序，这样键盘用户也能看到 tooltip。使用鼠标指针时，tooltip 会等待 `showDelay`（400 ms）后出现；键盘聚焦时则立即显示，按 [[esc]] 隐藏。"
+      },
+      "Icon buttons and a disabled button": {
+        "title": "图标按钮与禁用的按钮",
+        "description": "指针沿一排图标按钮移动时，每个标签都会立即显示，不再重新等待。禁用的按钮不响应指针，因此要用 `<span>` 包住它。`<span>` 也会被加入 Tab 键顺序，这样键盘用户同样能读到禁用的原因。"
+      },
+      "Placement": {
+        "title": "位置",
+        "description": "`placement` 有十二个位置：选择一侧，再选择沿这一侧的起点、中间或终点。默认在上方居中。空间不够时，tooltip 会翻转到另一侧。"
+      },
+      "Content with markup": {
+        "title": "自定义内容",
+        "description": "需要自定义内容时（例如用 `CKbd` 绘制的快捷键或加粗的数值），用 `#content` 插槽代替 `content`。内容控制在一两行以内；可点击的内容应放在 `CPopover` 中。"
+      },
+      "Long text": {
+        "title": "长文本",
+        "description": "长文本会自动换行。如果 tooltip 需要两行以上，这段文字很可能更适合直接放在页面上。"
+      },
+      "Delay": {
+        "title": "延迟",
+        "description": "`showDelay` 是指针需要在触发元素上停留多久 tooltip 才会出现，默认为 400 ms。无论延迟设为多少，键盘聚焦时都会立即显示。"
+      },
+      "Turned off": {
+        "title": "禁用",
+        "description": "`disabled` 阻止 tooltip 显示，触发元素保持原样。标签已经直接写在界面上时使用它，例如旁边带文字的图标按钮。"
+      },
+      "No tab stop": {
+        "title": "不加入 Tab 键顺序",
+        "description": "为了显示 tooltip，本身不能获得焦点的文字会被加入 Tab 键顺序。如果键盘有其他途径获取同样的文字，关闭 `keyboard` 即可取消；这里的各个名称已在下方完整列出。"
+      }
+    }
+  },
+  "CHelpTip": {
+    "summary": "帮助提示是标签旁一个不显眼的小“?”按钮，在用户需要时解释这个标签。指向它、点击它或在它上面按 Enter，会打开一到三句帮助文字；按 Esc 关闭。在 `content` 中给出文字，需要链接时使用 `#content` 插槽。页面上有多个帮助提示时，按各自解释的内容为它们命名（`aria-label=\"Help: quota\"`）。切勿把用户填写表单所需的信息放在这里：那属于表单项的 `hint`，它始终可见。",
+    "examples": {
+      "Next to a field’s label": {
+        "title": "表单项标签旁",
+        "description": "把它放在 `CField` 的 `#label-after` 插槽中，紧跟在标签之后、标签之外。如果放在 `#label` 中，“帮助”一词会成为表单项名称的一部分。下方表单项的 `hint` 仍用于用户必须了解的内容；帮助提示只作解释。"
+      },
+      "Next to a card’s title or a stat’s label": {
+        "title": "卡片标题或统计项标签旁",
+        "description": "把它紧跟在文字之后，切勿放在卡片的角落，那里是放卡片操作的位置。用 `placement` 让它在有空间的一侧打开。"
+      },
+      "With a link": {
+        "title": "带链接",
+        "description": "`#content` 插槽可以放入带格式的帮助内容，例如指向文档的链接或按键。`width` 为较长的文字留出更多空间。"
+      },
+      "Placement": {
+        "title": "位置",
+        "description": "`placement` 设置面板相对于按钮的打开位置：默认为 `top`，也可以是四条边上十二个位置中的任意一个。"
+      }
+    }
+  },
+  "CModal": {
+    "summary": "模态框是在页面上方打开的窗口，要求用户先作出回应才能继续：一条简短的消息，最多两个操作。用 `v-model:show` 打开和关闭它。[[esc]]、点击外部和关闭按钮都会关闭它，之后焦点回到原来的位置。把消息放在主体中，按钮放在 `#footer` 插槽中。模态框中的表单只用来填写一个值，例如新名称。如果创建对象时需要填写几个字段，请在列表旁使用 `CDrawer`；更长的表单应放在单独的页面上。要从代码中询问一个“是或否”的问题，请使用 `useDialog()`。",
+    "examples": {
+      "A decision": {
+        "title": "做出决定",
+        "description": "标题写成一个问题，主体写明后果，操作放在 `#footer` 中：次要操作在前，主要操作放在最后，并以它的作用命名。"
+      },
+      "An action that cannot be undone": {
+        "title": "无法撤销的操作",
+        "description": "`danger` 在标题前加一个警告标志，屏幕阅读器会把模态框当作警告读出。红色按钮只用于删除。如果用户必须先输入名称，请使用带 `confirmName` 的 `CDialog`：名称匹配之前，它的按钮一直处于禁用状态。"
+      },
+      "One value to fill in": {
+        "title": "填写一个值",
+        "description": "以重命名为例：表单位于主体中，它的按钮位于 `#footer` 中、表单之外。为 `CForm` 设置 `id`，为主要的 `CButton` 设置 `type=\"submit\"`，并把 `form` 设为该 id。这样无论是点击按钮，还是在输入框中按 [[enter]]，都会校验表单并触发 `submit` 事件。保存期间，为表单设置 `disabled`，为按钮设置 `loading`，为模态框设置 `persistent`。"
+      },
+      "While the action runs": {
+        "title": "操作执行期间",
+        "description": "操作执行期间设置 `persistent`：此时 [[esc]]、点击外部和关闭按钮都不起作用，结果就不会丢失。`eyebrow` 写明模态框所涉及的对象，`description` 在标题下添加一行文字。"
+      },
+      "Width, a custom title and no close button": {
+        "title": "宽度、自定义标题与无关闭按钮",
+        "description": "主体需要更多空间时（例如两栏信息），设置 `width`（单位为 px，或任意 CSS 长度）。`#title` 插槽可以放入自定义内容，例如文字后的标签。对于用户不能跳过的步骤（例如重新登录），同时使用 `:closable=\"false\"` 和 `persistent`：只有底部的按钮能关闭它。"
+      },
+      "Long content": {
+        "title": "长内容",
+        "description": "内容高于窗口时，主体会滚动，标题和操作始终可见。"
+      }
+    }
+  },
+  "CDialog": {
+    "summary": "对话框在页面上方以小窗口的形式请用户确认某个操作，或告知用户某件事。通常的做法是从代码中调用：`await dialog.confirm({ … })` 返回 `true` 或 `false`，无需在应用中放置任何组件，也无需维护 `show`。它有一个“取消”按钮和一个确认按钮：Enter 确认，[[esc]] 取消，之后焦点回到原来的位置。同一时间只显示一个对话框；第二次调用会排队等候。`CDialog` 是对话框组件本身，供在模板中放置对话框的页面使用。需要自定义内容的模态框请使用 `CModal`。",
+    "examples": {
+      "From code": {
+        "title": "从代码调用",
+        "description": "通过 `const dialog = useDialog()` 获取 API。`dialog.confirm` 接受一个标题，或一个选项对象：`description`、`confirmText`、`cancelText`、`danger`、`focus`、`width` 和 `onConfirm`。`description` 可以是渲染函数，用于输出自定义内容；它可以访问应用的路由、组件和插件。用户确认时，调用返回 `true`；点击“取消”、按 [[esc]]、点击外部或点击关闭按钮时返回 `false`。`danger` 会把焦点交给“取消”，误按 Enter 也不会造成破坏。`onConfirm` 返回 Promise 时，按钮显示加载图标，对话框保持打开，直到 Promise 兑现。如果 Promise 被拒绝，对话框保持打开以便重试，并报告错误。如果 `onConfirm` 返回 `false` 或结果为 `false` 的 Promise，对话框保持打开，也不报告任何错误：这是应用有意拒绝。`dialog.alert` 只有一个按钮，在对话框关闭时兑现。对话框打开期间发起的调用会排队等候。在正在运行的 `onConfirm` 中发起的调用，会在其对话框前方打开，原对话框则等待回答。在 Ask while busy 中，拒绝第二个问题会让第一个对话框的 `onConfirm` 返回 `false`，第一个对话框保持打开。"
+      },
+      "In the template": {
+        "title": "在模板中使用",
+        "description": "如果页面在模板中放置对话框，请使用 `v-model:show`、`@confirm` 和 `@cancel`。`@confirm` 返回 Promise 时，按钮显示加载图标，对话框保持打开，直到 Promise 兑现后再关闭。如果 Promise 被拒绝，对话框保持打开以便重试。如果 `@confirm` 返回 `false`，对话框保持打开，也不报告任何错误，这与 `CPopconfirm` 和 `useDialog` 相同。操作在别处执行时，使用 `loading`。"
+      },
+      "Typing the name to confirm": {
+        "title": "输入名称以确认",
+        "description": "对于无法撤销的操作，`confirmName` 要求用户输入资源名称，名称匹配之前危险按钮一直处于禁用状态；输入框会自动获得焦点。主体用数字展示影响范围、操作员在页面上填写的原因，以及等效的 CLI 命令。`dialog.confirm({ danger: true, confirmName })` 可在代码中实现同样的效果。"
+      }
+    }
+  },
+  "CPopover": {
+    "summary": "Popover 是在按钮旁打开的浮动面板，容纳少量控件：视图设置、搜索框、简短的列表。把触发元素放在默认插槽中，面板内容放在 `#content` 插槽中。`trigger` 设置打开方式（点击、悬停或获得焦点），`placement` 设置面板在哪一侧打开。点击外部、按 [[esc]]，或用 [[tab]] 越过最后一个控件，都会关闭面板，焦点回到触发元素。命令菜单请使用 `CDropdown`；悬停时显示的文字标签请使用 `CTooltip`。",
+    "examples": {
+      "Placement": {
+        "title": "位置",
+        "description": "`placement` 有十二个位置：选择一侧，再选择沿这一侧对齐触发元素的起点、中间或终点。默认在上方居中。`showArrow`（默认开启）显示一个指向触发元素的箭头。空间不够时，面板会转到另一侧（`flip`）。`offset` 设置触发元素与面板之间的间距。"
+      },
+      "Title and footer": {
+        "title": "标题与底部",
+        "description": "`title`（或 `#header` 插槽）在面板顶部添加标题，同时作为面板的名称。`#footer` 插槽放置面板的操作；插槽提供的 `close` 函数用于关闭面板。"
+      },
+      "On focus": {
+        "title": "获得焦点时打开",
+        "description": "`trigger=\"focus\"` 在触发元素拥有焦点时显示面板，例如在用户往输入框里输入时显示该字段的规则。焦点移入面板时，面板保持打开。"
+      },
+      "Opened by the app": {
+        "title": "由应用控制打开",
+        "description": "`trigger=\"manual\"` 时，只有 `v-model:show` 能打开和关闭面板；触发元素只用来标记面板出现的位置。"
+      },
+      "Settings for a view": {
+        "title": "视图设置",
+        "description": "在工具栏按钮下方使用 `placement=\"bottom-start\"`。点击可以打开或关闭面板。通过键盘打开时，焦点会移入面板，用 [[tab]] 越过最后一个控件后，焦点回到触发元素。`width` 为面板设置固定宽度。"
+      },
+      "On hover": {
+        "title": "悬停时打开",
+        "description": "对于用户只需查看的信息，使用 `trigger=\"hover\"`。指针停留在触发元素或面板上时，面板保持打开。为方便键盘用户，点击也能打开面板。"
+      }
+    }
+  },
+  "CCommandPalette": {
+    "summary": "命令面板是在页面上方打开的搜索窗口，让用户在任何地方查找并打开某一类对象：页面、集群、命令。按 [[mod+k]] 打开它（见 `hotkey`）。把可查找的内容作为 `options` 传入：要跳转的页面、要切换的对象、要执行的命令，或者全部一起。`select` 事件给出所选的选项。选中一行会关闭命令面板；按 [[esc]] 或点击外部也会关闭，之后焦点回到原来的位置。",
+    "examples": {
+      "Go to a page": {
+        "title": "跳转到页面",
+        "description": "带 `icon` 的页面。尚未输入时，`recent` 显示最近打开的页面，最新的在前。每一项都有一个移除按钮，按 [[delete]] 会移除高亮的那一项（`remove-recent` 事件）；列表由应用保存。还没有最近记录时，`recent-empty-text` 会显示一条提示。`v-model` 是用户当前所在的页面，对应的行会打勾。"
+      },
+      "Switch cluster": {
+        "title": "切换集群",
+        "description": "`size=\"sm\"` 让长列表的行更小。`v-model` 在用户当前所在的集群上打勾，高亮也从那里开始。如果要在服务器上搜索列表，请绑定 `v-model:search`，获取结果，并传入 `:filter-method=\"() => true\"`。"
+      },
+      "Commands": {
+        "title": "命令",
+        "description": "选项的 `shortcut` 显示不打开命令面板也能执行该命令的按键，写法与 `CKbd` 相同：`mod+r`、`g o`。这些按键只作显示，需要由应用自行绑定。"
+      },
+      "Everything at once": {
+        "title": "全部内容",
+        "description": "`type: \"group\"` 的选项把页面、集群和存储桶分别归到各自的标题下，尚未输入时显示 `recent` 中的条目。由于分组较长，各行使用 `size=\"sm\"`。"
+      }
+    }
+  },
+  "CCodeBlock": {
+    "summary": "代码块用于展示供用户阅读或复制的代码，例如要运行的命令、配置文件或访问密钥。它适用于只展示、不编辑的代码；用户需要输入或修改的代码请使用 `CCodeEditor`。在 `code` 中传入文本，并设置 `language` 为代码着色（默认值 `text` 不着色）。`title` 在代码上方添加标题，默认带有复制按钮。",
+    "examples": {
+      "A command to run": {
+        "title": "要运行的命令",
+        "description": "`title` 在代码上方添加一条标题栏，复制按钮位于其末端。`language=\"shell\"` 为命令中的字符串和参数着色。"
+      },
+      "Configuration files": {
+        "title": "配置文件",
+        "description": "配置文件使用 `json`、`yaml` 或 `ini`。没有标题时，复制按钮浮在代码的右上角。代码块的宽度可以设为最长一行加上按钮的宽度，也可以占满整行。"
+      },
+      "Long lines on a narrow block": {
+        "title": "窄代码块中的长行",
+        "description": "没有标题时，各行使用代码块的全部宽度，只有第一行会延伸到复制按钮下方。较长的第一行可以横向滚动，直到最后几个字符从按钮下露出来。设置 `wrap` 后，文字会换行，并绕开按钮排列。在手机上把两种方式都试一试。"
+      },
+      "Code to read, not to run": {
+        "title": "只供阅读的代码",
+        "description": "`:copyable=\"false\"` 隐藏复制按钮。用于用户只需阅读的代码，例如 API 响应或一段日志。"
+      },
+      "TypeScript and HTML": {
+        "title": "TypeScript 和 HTML",
+        "description": "脚本使用 `language=\"typescript\"`，要粘贴到页面中的标记使用 `language=\"html\"`。这里的 `title` 显示文件名。"
+      },
+      "Other languages": {
+        "title": "其他语言",
+        "description": "`language` 还支持 SDK 示例（`python`、`go`、`java`、`csharp`、`rust` 等）、查询（`sql`）、API 响应（`xml`）以及构建或服务器配置文件（`dockerfile`、`nginx`）。演练场中的 `language` 控件列出了所有支持的语言。"
+      },
+      "Doing something after a copy": {
+        "title": "复制后执行操作",
+        "description": "代码复制到剪贴板后会触发 `copy` 事件，并传入这段代码。可以用它通过 `useToast` 显示一条 toast，或记录这次操作。"
+      },
+      "Vue markup, and a long key that wraps": {
+        "title": "Vue 模板与自动换行的长密钥",
+        "description": "`language=\"vue\"` 为 Vue 模板着色，其中的绑定（`:prop`、`@event`）按 TypeScript 着色。`wrap` 让长行换行，而不是横向滚动。`plain` 隐藏左侧的彩色竖条，适用于卡片或警告提示中的代码块。"
+      }
+    }
+  },
+  "CCodeEditor": {
+    "summary": "代码编辑器是用来编辑代码的文本框，例如 YAML 配置或 JSON 策略。它显示行号并为代码着色。用户需要编写或修改代码时使用它；只展示代码请使用 `CCodeBlock`。用 `v-model` 绑定文本，并设置 `language` 为代码着色（默认为 `yaml`）。Tab 和 Shift+Tab 增加和减少行的缩进，Enter 保持上一行的缩进，先按 Esc 再按 Tab 可以把焦点移出编辑器。把它放进 `CField` 可以获得标签、提示和错误信息，放进 `CForm` 则可以用表单的规则来校验。",
+    "examples": {
+      "Editing a configuration": {
+        "title": "编辑配置",
+        "description": "Tab 把选中的行缩进 `tabSize` 个空格（YAML 为 2 个），Shift+Tab 减少缩进。没有选中内容时，Tab 会补上空格，直到下一个缩进位置。Enter 新起一行，缩进与上一行相同。缩进的更改也可以像输入一样撤销。由于 Tab 用于缩进，它不会把焦点移出编辑器：请先按 Esc，再按 Tab。编辑器拥有焦点时，其角落（代码下方）会显示包含这两个按键的提示，屏幕阅读器也会读出。"
+      },
+      "In a form with validation": {
+        "title": "在带校验的表单中",
+        "description": "放在 `CField` 中时，表单项的标签就是编辑器的名称，屏幕阅读器会连同表单项的提示和错误一起读出。放在 `CForm` 中时，针对该表单项 `name` 的规则会校验代码。组件库不包含 YAML 解析器，因此由应用提供一个 `validator`，检查文本并指出出错的那一行。要查看效果，把 `Allow` 改成 `Permit`，或粘贴一行用制表符缩进的内容，然后离开该字段。"
+      },
+      "JSON and other languages": {
+        "title": "JSON 及其他语言",
+        "description": "策略或生命周期规则使用 `language=\"json\"`；如果你的 JSON 使用四个空格缩进，把 `tabSize` 设为 4。`ceph.conf` 的配置段使用 `language=\"ini\"`。只有几行时，可以用 `:show-line-numbers=\"false\"` 隐藏行号。"
+      },
+      "Tab characters": {
+        "title": "制表符",
+        "description": "`language=\"makefile\"` 时，编辑器用制表符缩进，因为 make 要求如此。Tab 添加一个制表符，Shift+Tab 删除一个，Enter 用制表符保持缩进。`indentWithTabs` 可为任何语言开启这一行为，`:indent-with-tabs=\"false\"` 则让 makefile 使用空格。一个制表符显示为 `tabSize` 列宽（此示例中为 4）。"
+      },
+      "Long lines": {
+        "title": "长行",
+        "description": "超出编辑器宽度的行会横向滚动，行号始终可见。设置 `wrap` 后，长行会在边缘处换行，行号显示在它的第一行旁边。在手机上把两种方式都试一试。"
+      },
+      "Height": {
+        "title": "高度",
+        "description": "编辑器至少有 `rows` 行高。它随代码增高，最多到 `maxRows` 行，之后在内部滚动。为空时显示 `placeholder`：一段示例，说明这里应填写什么样的代码。"
+      },
+      "States": {
+        "title": "状态",
+        "description": "`invalid` 为 `CField` 之外的编辑器显示错误边框；在表单项中时，由表单项的 `error` 来显示。`readonly` 的编辑器可以获得焦点、滚动、选中和复制，但不能修改，Tab 会把焦点移到下一个元素。`disabled` 的编辑器无法获得焦点，代码也不着色。"
+      }
+    }
+  },
+  "CResult": {
+    "summary": "结果是一个由图标、标题和简短说明组成的区块，在没有内容可显示时占据内容的位置：列表为空、搜索没有结果、加载失败，或者任务已成功完成。组件库中的所有空状态都使用 `CResult`。`title` 说明发生了什么，`description` 给出用户可以据此采取行动的原因，`#actions` 插槽提供下一步操作。`size` 要与所在区块的高度相匹配。内容加载期间请改用 `CSkeleton`。",
+    "examples": {
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`size` 要与结果所在区块的高度相匹配：`xs` 用于下拉菜单或小组件，`sm` 用于表格、卡片或面板，`md` 用于页面中的一个区域，`lg` 用于整个页面。各部分都会随之缩放：图标或 `illustration`、标题、说明文字、`meta` 以及按钮。按钮会自动采用结果的尺寸（`xs` 结果中是 `xs` 按钮，`lg` 结果中是 `md` 按钮）；在按钮上单独设置的 `size` 仍然优先。在 `xs` 和 `sm` 中按钮并排显示，在 `md` 和 `lg` 中上下排列。"
+      },
+      "In a dropdown and a small widget": {
+        "title": "在下拉菜单和小组件中",
+        "description": "空间有限时使用 `size=\"xs\"`。选择器在没有匹配项时会自动显示一个这样的结果（输入“oslo”试试）。这里的小组件没有内容可显示，用了一个带 `illustration` 的结果。通常只有标题就够了。"
+      },
+      "Inside a table, a card or a panel": {
+        "title": "在表格、卡片或面板中",
+        "description": "在表格、卡片或面板中使用 `size=\"sm\"`。筛选条件把所有内容都过滤掉时，在默认插槽中复述当前的筛选条件，并在 `#actions` 中提供清除筛选的操作。"
+      },
+      "A section that failed or succeeded": {
+        "title": "区域内的失败与成功",
+        "description": "这是默认尺寸。`color=\"error\"` 说明什么失败了、为什么失败，请求 ID 放在 `meta` 中。用户一直在等待的结果使用 `success`。图标会随颜色变化。"
+      },
+      "An empty page": {
+        "title": "空页面",
+        "description": "新用户看到的第一个页面使用 `size=\"lg\"`。`illustration` 用插图代替图标。"
+      },
+      "Markup in the title and the text": {
+        "title": "标题和说明中的富文本",
+        "description": "`#title` 插槽中可以放链接，默认插槽中可以包含加粗的名称。`level` 设置标题的层级（这里是 `2`，表示一个独立的区域）。操作按钮上下排列：先是主按钮，然后是 `link` 按钮。"
+      }
+    }
+  },
+  "CDataTable": {
+    "summary": "数据表格以行和列显示一组记录，例如存储桶、用户或任务，用户可以对记录排序、选择和打开。凡是每一项都有相同字段的列表都可以使用它；如果要显示单个对象的各个字段，请使用 `CDescriptionList`。列通过 `columns` 传入，行通过 `data` 传入。要自己绘制单元格，使用以该列命名的插槽（`#cell-status`）；要在列标题文字旁边添加内容，使用 `#head-<key>`（`#head-size`）。排序、选中的行、展开的行以及 `resizable` 列的宽度都是 `v-model`，应用可以读取也可以设置。设置 `clickable` 后，点击行即可打开对应记录；`row-context-menu` 为行提供右键菜单。表格自带加载中、出错和空列表三种状态视图。示例从表格最基本的用法讲起，逐步加入应用中常见的功能。",
+    "examples": {
+      "The least a table needs": {
+        "title": "基础用法",
+        "description": "表格需要 `columns`、`data`、`row-key` 和 `aria-label`。列的 `key` 是它所显示的行字段，`label` 是列标题。没有值的单元格（`null`、`undefined` 或 `''`）显示一条灰色短横线，与 `CDescriptionItem` 相同；这里 Reports 没有所有者。其余功能全部关闭：没有排序、没有复选框、没有展开箭头，点击行也不会有反应。"
+      },
+      "Numbers, ids and formatted values": {
+        "title": "数字、ID 和格式化的值",
+        "description": "`format` 把值转换为单元格中显示的文字（1204331 显示为 1,204,331，true 显示为 On）。`type: \"number\"` 用代码字体显示数字，使各位对齐；需要比较大小的列再加上 `align: \"right\"`。`type: \"id\"` 用代码字体和较浅的颜色显示 ID。`width` 为列设置固定宽度（包含内边距），其余列平分剩余空间。`minWidth` 是列能缩到的最小宽度。数字和 ID 永远不会换行。"
+      },
+      "Custom cells and headings": {
+        "title": "自定义单元格和列标题",
+        "description": "以列命名的插槽用来绘制该列的单元格：这里 `#cell-name` 将名称加粗，`#cell-status` 显示一个标签，`#cell-cluster` 在一个单元格中显示两个值。插槽会收到 `row`，其类型根据你的行数据推断。`#head-<key>` 在列的 `label` 旁边添加内容，`label` 本身保留：`#head-cluster` 添加了“· city”，`#head-objects` 在可排序的列标题中添加了一个 `CHelpTip`。这个帮助提示单独响应点击，排序按钮的名称仍然只取自 `label`。"
+      },
+      "Sorting": {
+        "title": "排序",
+        "description": "`sortable: true` 按列的值排序；传入函数则按自定义顺序排序（这里 Status 把最差的状态排在前面）。每次点击列标题，排序依次切换：不排序、升序、降序，然后回到不排序。`v-model:sort` 保存排序的列和顺序；这里表格初始按大小排序，最大的在前。如果由服务器对行排序，请设置 `manual-sort`：这时表格只报告排序变化，不改动 `data` 的顺序。"
+      },
+      "Clickable rows and row actions": {
+        "title": "可点击的行和行操作",
+        "description": "`clickable` 让行响应点击并触发 `row-click` 事件，例如用来打开抽屉。`row-to` 则把每一行变成指向某个页面的链接，见第二个表格。行的按钮或链接位于第一个有标题的列中，键盘用 [[tab]] 即可到达；链接也可以通过浏览器菜单在新标签页中打开。不要在该列的 `#cell-<key>` 插槽中放任何可点击的内容。`type: \"actions\"` 的列用来放按钮，按钮写在 `#cell-actions` 中。点击按钮只执行按钮自己的操作，点击该单元格中的其他位置则没有任何反应。"
+      },
+      "Expandable rows with chevrons": {
+        "title": "带展开箭头的可展开行",
+        "description": "提供 `#expanded` 插槽后，每行左侧会出现一个展开箭头，点击后在行下方展开更多内容。`v-model:expanded-row-keys` 保存已展开行的键；这里 Photos 初始为展开状态。`row-expandable` 去掉没有内容可显示的行的展开箭头（Videos，处于离线状态）。`row-label` 为每个展开箭头提供无障碍名称，例如“展开 Photos”。"
+      },
+      "Rows opened by a button, without chevrons": {
+        "title": "用按钮展开行，不显示展开箭头",
+        "description": "`:expand-column=\"false\"` 去掉展开箭头所在的列，改由行中的控件来展开行。单元格插槽会收到 `expanded` 和 `toggleExpanded`：这里的 Edit 按钮用它们展开和收起所在行。`#expanded` 插槽会收到 `collapse`，供 Done 按钮使用。`single` 让同一时间只能展开一行。"
+      },
+      "Selecting rows": {
+        "title": "选择行",
+        "description": "`checkable` 在每一行和表头各添加一个复选框。`v-model:checked-row-keys` 保存选中行的键，显示在表格下方。表头复选框只选择当前显示的行。`row-checkable` 可以禁用个别行的复选框（Videos，处于离线状态）。`row-label` 为每个复选框提供供屏幕阅读器使用的无障碍名称，例如“选择 Photos”。"
+      },
+      "Actions on the selected rows": {
+        "title": "批量操作选中的行",
+        "description": "把操作按钮放在表格上方的一行中：针对选中行的操作放在左侧，针对整个列表的操作（Add）放在右侧。没有选中任何行时，应禁用这些操作，而不是隐藏它们。每个操作在角上用一个中性色的 `CBadge` 显示它会影响多少行，这个数量根据 `v-model:checked-row-keys` 计算（Pause 会跳过离线的行），同时也写进该操作的 `aria-label`。"
+      },
+      "A context menu on a row": {
+        "title": "行的右键菜单",
+        "description": "`row-context-menu` 返回一行可用的命令，格式与 `CDropdown` 的 `options` 相同。在行上点击右键，菜单在指针所在位置打开。在行内的控件（这里是复选框）上按 [[shift+f10]] 或菜单键，菜单在该控件下方打开；按 [[esc]] 关闭菜单，焦点回到原处。`context-menu-select` 提供所选命令的键和对应的行。无论该行是否被勾选，菜单都只作用于打开它的那一行：这里 Photos 和 Backups 仍保持勾选。菜单打开期间，所在行保持高亮。手机上没有右键（Android 长按可以打开菜单，iPhone 不行），没有可聚焦元素的行也无法用键盘打开菜单，因此请把同样的命令也放到行操作里，就像这里的 ⋮ 按钮。行内的文本输入框保留浏览器自带的菜单。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "表格的尺寸就是行高，通过 `density` 设置。`compact` 适合日志、审计记录这类很长的列表，`cozy`（默认）适合大多数列表，`comfortable` 适合需要慢慢阅读的短列表。不设置时，表格跟随页面的密度。表格没有单独的尺寸 prop：文字和控件同样跟随密度变化。"
+      },
+      "Loading, empty, no matches and errors": {
+        "title": "加载中、空列表、无匹配和出错",
+        "description": "每种状态都显示在同一个框内，表头保持不变。还没有任何行时设置 `loading`，会显示骨架屏行；已经有行时，行会保留在加载图标下方（见下一个示例）。没有行时，`#empty` 说明缺少什么，以及如何添加第一项。设置 `filtered` 后，它改为说明没有匹配的结果，因此这两种情况永远不会显示同一条消息。`error` 说明什么失败了，并提供“重试”按钮，点击后触发 `retry` 事件。每种状态都有默认视图和对应的插槽；插槽会收到表格本来会使用的 `size`，方便放入你自己的 `CResult`。这里的结果是 `md`。在默认的 `result-size=\"auto\"` 下，只有宽度小于 480 px 的表格（例如卡片或抽屉中的表格）才会改用 `sm`。"
+      },
+      "Refreshing": {
+        "title": "刷新",
+        "description": "已经显示了行时再设置 `loading`，行会留在原位，变暗且不可点击，上方显示加载图标；表头仍然可以操作。如果响应很快，加载图标根本不会出现。`loading-label` 是屏幕阅读器播报的内容。"
+      },
+      "A table that fills the page": {
+        "title": "占满整个页面的表格",
+        "description": "当页面上只有这一个表格时，`result-size=\"lg\"` 会让空状态和出错视图以页面级尺寸显示，并带有插图。这里 `#empty` 中放了一个自定义的 `CResult`：一行文字说明什么是存储桶，再加一个用于添加第一个存储桶的按钮。"
+      },
+      "A narrow table that scrolls sideways": {
+        "title": "横向滚动的窄表格",
+        "description": "列的 `minWidth` 是它能缩到的最小宽度，包含内边距。列放不下时，表格在自己的框内横向滚动，而不是让整个页面滚动。`sticky: \"start\"` 让名称列始终可见，`sticky: \"end\"` 让操作列始终可见。`max-height` 让表格自身纵向滚动，表头固定不动。"
+      },
+      "Resizable columns": {
+        "title": "可调整宽度的列",
+        "description": "`resizable: true` 在列标题的右边缘添加一个拖动手柄。拖动手柄，或者用 [[tab]] 聚焦到手柄后用 [[left]] 和 [[right]] 移动；[[home]] 和 [[end]] 把列调到最窄或最宽。列宽不会小于 `minWidth`，也不会大于 `maxWidth`（这里 Bucket 的范围是 120 到 320 px）。未设置时，下限为 48 px，上限为表格框的宽度。`v-model:column-widths` 按列的键保存宽度，显示在表格下方；把它和用户设置一起保存，下次再传回来即可恢复列宽。其中的宽度会覆盖列的 `width`，传入 `{}` 则恢复应用设置的宽度（Reset widths）。没有宽度的列（这里是 Size）占用其余列剩下的空间；各列总宽超过表格框时，表格横向滚动，固定列保持不动。用列选择器隐藏的列会保留宽度，重新显示时继续使用；移动到新位置的列（这里列选择器设置了 `draggable`）在新位置上也保留原来的宽度。"
+      },
+      "Pages": {
+        "title": "分页",
+        "description": "把长列表分成多页：在表格下方放一行，右侧是 `CPagination`，左侧显示数量。表格每次只拿到一页的行，因此由应用自己完成筛选、排序和截取，或者向服务器请求这一页。`total` 是匹配的行数。新的搜索或排序会回到第 1 页。`manual-sort` 把排序交给应用：应用先对所有匹配的行排序，再从中取出当前页。如果列表需要随滚动不断加载，请看下一个示例。"
+      },
+      "Loading more rows on scroll": {
+        "title": "滚动加载更多行",
+        "description": "`has-more` 告诉表格最后一行之后还有更多行。用户滚动到接近末尾时，表格触发 `load-more` 事件；加载下一页期间，`loading-more` 在最后一行下方显示骨架屏行。如果一页内容太短、无法滚动，表格会自动请求更多。这里表格在 `max-height` 内滚动；不设置时则使用页面的滚动。剩余的行在服务器上时，排序也应放在服务器上（`manual-sort`）。"
+      },
+      "Thousands of rows": {
+        "title": "数千行数据",
+        "description": "在设置了 `max-height` 的表格中，`virtual-scroll` 只绘制可见区域内的行，以及上下边缘之外的少量行：这里 10,000 个对象也能流畅滚动。表格假定每一行都和最先绘制的几行一样高，而行高取决于密度，所以每行请只显示一行文字。其他功能与普通表格完全一样：排序、固定的表头和列、复选框（表头复选框会勾选全部 10,000 行，无论是否已绘制）、`loading` 和空状态。屏幕阅读器会播报总行数以及当前所在的行。这种表格中的行不能展开（`#expanded`）。[[tab]] 只能到达已绘制行中的控件；要继续往下，请聚焦表格框，然后用方向键和 [[pagedown]] 滚动。表格滚走时，持有焦点的那一行会一直保持绘制。"
+      }
+    }
+  },
+  "CDashboard": {
+    "summary": "仪表盘是把多个区块排列在多列网格上的页面，例如集群概览或团队看板。由卡片组成的概览页，尤其是允许用户自行排列的页面，都可以使用它。用 `v-model:layout` 绑定布局（由 `{ key, x, y, w, h }` 组成的列表），每次布局返回时都保存下来。每个区块的内容（`CCard` 或 `CStatCard`）放在以区块键命名的插槽中，例如 `#item-throughput`。设置 `editable` 后，用户拖动卡片右上角的手柄来移动区块，拖动右下角来调整大小，其他区块会自动让出位置。使用键盘时，在区块的拖动手柄上按方向键移动区块，按住 [[shift]] 再按方向键调整大小。仪表盘宽度小于 640 px 时，区块排成一列。",
+    "examples": {
+      "A cluster’s overview": {
+        "title": "集群概览",
+        "description": "点击 Edit layout，然后拖动卡片右上角的手柄，把区块移到新位置。其他区块会让出位置，放到另一个区块上的区块会与它交换位置，虚线框标出区块将要落下的地方；拖动过程中按 [[esc]] 可以放回原处。拖动区块的右下角可以调整大小。带 `fill` 的 `CLineChart` 会随区块一起变大或变小。使用键盘时，按 [[tab]] 到达区块的拖动手柄：方向键移动区块，按住 [[shift]] 再按方向键调整大小，屏幕阅读器会播报新的位置。区块放下后，新布局通过 `v-model:layout` 返回。这个演示把布局保存在浏览器中，刷新页面后依然保留。Reset layout 会恢复原始布局。"
+      },
+      "Widgets the user picks": {
+        "title": "由用户挑选的小组件",
+        "description": "用户从一份小组件列表中搭建仪表盘。Add widget 列出尚未放上仪表盘的小组件；打开 Edit layout 时，卡片头部的 × 可以移除区块。仪表盘本身不保存小组件列表：添加一个小组件就是往布局里加一项，并设 `y: Infinity` 让它排到最下面；移除就是把这一项删掉。同一个 `v-model:layout` 告诉应用哪些小组件在仪表盘上、各在什么位置，所以只需保存它。这个演示把布局保存在浏览器中：重新排列小组件后刷新页面，它们仍在原处。一个 `#item` 插槽绘制所有区块，按 `item.key` 找到对应的小组件。"
+      },
+      "A fixed layout": {
+        "title": "固定布局",
+        "description": "不设置 `editable` 时，区块固定在布局指定的位置；适合只需排好一次的页面。外观相似的区块可以共用 `#item` 插槽：它会收到每个区块的 `item`，并通过 `item.key` 找到区块的内容。有专属插槽（`#item-<key>`）的区块则使用专属插槽。"
+      },
+      "Editing and the returned layout": {
+        "title": "编辑与返回的布局",
+        "description": "打开或关闭 Edit layout。打开时，每张卡片的右上角显示一个拖动手柄，每个区块显示一个调整大小用的角。只有手柄能拖动区块，卡片的其他部分（包括按钮）照常工作。仪表盘下方的代码显示 `v-model:layout` 返回的内容。它只在区块放下、或者用按键移动或调整大小之后才会变化，拖动过程中不会变。区块总是尽量向上靠，并且永远不会重叠。如果传入的布局不符合这些规则，仪表盘会整理后再绘制，并在用户下一次修改后返回整理过的列表。"
+      },
+      "Size limits": {
+        "title": "尺寸限制",
+        "description": "在布局项上设置 `minW`、`maxW`、`minH` 和 `maxH` 来限制区块的大小，单位是列和行。无论用哪种方式调整大小（拖动右下角，或按住 [[shift]] 再按方向键），这些限制都有效。`min` 和 `max` 相等的区块只能移动、不能调整大小，也不会显示调整大小用的角。不设置限制时，区块的宽度可以从 1 列到整个网格宽度，高度从 1 行起不限。"
+      },
+      "Pinned blocks": {
+        "title": "固定的区块",
+        "description": "`static: true` 固定一个区块，例如必须始终位于顶部的集群健康状态行。固定的区块停留在 `x` 和 `y` 指定的位置，即使上方有空行也不上移，并且没有拖动手柄和调整大小的角。其他区块绕开它：拖到它上面的区块会落在它下方，两者永远不会交换位置。"
+      },
+      "Columns": {
+        "title": "列数",
+        "description": "`column` 设置网格的列数：默认为 12，如果仪表盘只有几个大区块，可以设得更少。比网格还宽的区块按网格宽度绘制，超出右边缘的区块会被移回网格内。"
+      },
+      "In one column": {
+        "title": "单列显示",
+        "description": "仪表盘宽度小于 640 px 时，区块按阅读顺序（先从上到下，再从左到右）上下排列，每个区块的高度与其内容一致。这时即使设置了 `editable`，也无法排列区块。仪表盘重新变宽后，拖动手柄和调整大小用的角会重新出现。"
+      },
+      "Empty": {
+        "title": "空仪表盘",
+        "description": "没有区块时，仪表盘显示一个小号的 `CResult`。它的标题是 `empty-text`，未设置时使用语言包中的文字。如果用户可以添加区块，请在 `#empty` 插槽中放入你自己的结果，并附上一个添加区块的按钮。`y: Infinity` 的新区块会先放到最底部，然后向上移动，直到碰到另一个区块。"
+      }
+    }
+  },
+  "CColumnPicker": {
+    "summary": "列选择器让用户决定表格显示哪些列。它是一个“列”按钮，点击后打开表格的列清单，在清单中每点击一次就显示或隐藏一列。把它放在 `CDataTable` 上方、筛选栏这一行的最右端。用 `v-model:columns` 绑定表格的列，并把同一个数组传给表格：列选择器会设置每一列的 `hidden`。第一列用来标识各行，不能隐藏；“重置”会把列恢复为应用最初设置的样子。设置 `draggable` 后，用户还可以调整列的顺序。",
+    "examples": {
+      "Over a table": {
+        "title": "在表格上方",
+        "description": "把列选择器放在表格上方那一行的最右端、页面主按钮之前。第一列是各行的名称，因此不能隐藏。没有 `label` 的列（例如操作列）不会出现在清单中。最后一项“重置”会把列恢复为应用最初设置的样子，包括一开始就隐藏的列；在用户做出更改之前，它处于禁用状态。要保留用户的选择，请保存被隐藏列的键，并在列选择器挂载之前据此设置 `hidden`。"
+      },
+      "Changing the order of columns": {
+        "title": "调整列的顺序",
+        "description": "设置 `draggable` 后，列选择器会打开一个面板，每一列对应一个复选框。要移动某一列，用鼠标、手指或触控笔按住该行左侧的拖动手柄拖动即可。一条横线标出该行将要放置的位置，拖动过程中按 [[esc]] 可以取消。行末的箭头按钮把该行上移或下移一位，适合键盘和手机使用；在行上按 [[alt+up]] 和 [[alt+down]] 效果相同，屏幕阅读器会播报新的位置。新的顺序通过 `v-model:columns` 返回，表格随即按这个顺序显示各列。第一列用来标识各行，不能移动；操作列不在清单中，位置保持不变。“重置”也会恢复最初的顺序。要保留顺序，请按新顺序保存所有列的键（包括隐藏的列），也就是表格下方那一行显示的内容，然后在列选择器挂载之前按这些键对列排序。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`size` 的取值与筛选控件相同，因此请让列选择器与旁边的筛选控件保持同样的尺寸。默认值 `sm` 与工具栏中 `sm` 尺寸的筛选控件相配。如果旁边的筛选控件使用默认的 `md` 尺寸（会随密度变化），请设置 `size=\"md\"`，让这一行对齐。`lg` 和 `touch` 也同样处理，见最后两行。"
+      }
+    }
+  },
+  "CPagination": {
+    "summary": "分页把长列表分成多页，并让用户在各页之间切换。它显示上一页和下一页箭头、页码，设置 `page-sizes` 后还会显示一个选择每页行数的选择器。表格或列表太长、无法一次显示完时，把它放在下方。行数通过 `total` 传入，并绑定 `v-model:page` 和 `v-model:page-size`。组件本身不会截取行：由应用显示当前页的行，或向服务器请求这一页。",
+    "examples": {
+      "Under a table": {
+        "title": "在表格下方",
+        "description": "把分页放在表格下方的一行中：左侧用应用自己的措辞显示数量（“1,284 users”），右侧放分页。`total` 是与搜索匹配的行数。`v-model:page` 和 `v-model:page-size` 告诉应用要显示哪些行。新的搜索或排序会回到第 1 页。应用先对所有匹配的行排序，再取出当前页的行，因此表格设置了 `manual-sort`。这个示例与 `CDataTable` 中的“分页”示例相同。在手机上只显示箭头、当前页和每页行数选择器。"
+      },
+      "Without a page size select": {
+        "title": "不带每页行数选择器",
+        "description": "不设置 `page-sizes` 时，不显示每页行数选择器。所有内容一页就能显示完时，分页仍然显示，两个箭头均为禁用状态。"
+      },
+      "Hundreds of pages": {
+        "title": "数百页",
+        "description": "页数很多时，放不下的页码用省略号（…）代替。把指针悬停在省略号上、点击它，或者聚焦后按 [[enter]] 或 [[down]]，即可打开被隐藏的页码列表。选择其中一页即可跳转过去。"
+      },
+      "Pages from the server": {
+        "title": "从服务器分页加载",
+        "description": "行数据在服务器上时，监听页码和每页行数，并向服务器请求对应的页。请求进行期间，在表格上设置 `loading`。"
+      }
+    }
+  },
+  "CTabs": {
+    "summary": "标签页是一排标签，用来在下方内容区切换同一事物的不同视图，例如资产清单中的 Servers 和 Drives。同一时间只能打开一个标签页。如果是选择一个会改变设置的值，请改用 `CSegmented`。标签页通过 `items` 传入；`v-model` 是当前打开的标签页的 `key`。标签页可以用 `count` 显示其中包含的项目数；当标签页中有内容需要用户处理时，`countColor` 会把数量变成彩色徽标。",
+    "examples": {
+      "Tabs with content": {
+        "title": "带内容的标签页",
+        "description": "把当前标签页的内容放在默认插槽中。方向键在标签页之间移动并打开它们，[[home]] 和 [[end]] 跳到第一个和最后一个标签页。[[tab]] 把焦点从标签栏移到内容区。方向键会跳过被禁用的标签页。"
+      },
+      "Counts": {
+        "title": "数量",
+        "description": "数量还在加载时设置 `count: null`，会有一个占位元素保留它的位置。设置 `countColor` 后，数量变成彩色徽标，表示标签页中有内容在等待用户处理。徽标只在数量大于零时显示。标签栏比容器宽时，可以横向滚动。"
+      },
+      "Tabs that open pages": {
+        "title": "用标签页切换页面",
+        "description": "不提供默认插槽时，组件只显示一排标签页。应用把当前标签页保存在 URL 中，并自行在标签页下方渲染页面，通常使用 `RouterView`。把 `v-model` 绑定到路由，并设置 `activation-mode=\"manual\"`。这样方向键只移动焦点，按 [[enter]] 或 [[space]] 才打开页面，在标签页之间移动时就不会逐个加载页面。"
+      },
+      "Disabled tab": {
+        "title": "禁用的标签页",
+        "description": "标签页已经存在但暂时没有内容可显示时（例如还没有运行过的基准测试），使用 `disabled`。这个标签页可见，但无法打开，方向键也会跳过它。如果用户永远都不能打开某个标签页，请直接隐藏它。"
+      }
+    }
+  },
+  "CDrawer": {
+    "summary": "抽屉是从窗口右边缘滑入、覆盖在页面上方的面板。用它在不离开列表的情况下查看某一项（表格中的一行、一个集群），或者在原地填写一个简短的表单（新建存储桶）；较长的表单应该放在单独的页面上。用 `v-model:show` 打开和关闭抽屉。`title`、`eyebrow` 和 `description` 填充头部，内容放在主体中，操作按钮放在 `#footer` 插槽中。",
+    "examples": {
+      "Details of a table row": {
+        "title": "表格行的详情",
+        "description": "点击一行即可打开抽屉。`#title` 插槽在名称旁边放一个状态标签，`#description` 插槽添加一行背景说明，`eyebrow` 说明这是哪一类对象。主体可以滚动，头部和底部固定不动。按 [[esc]]、点击关闭按钮或点击抽屉外部都会关闭抽屉。拖动左边缘可以调整宽度，范围是 400 到 800 px，且不超过窗口宽度的 60%。双击边缘恢复为 480 px。使用键盘时，聚焦到边缘后按 [[left]] [[right]] 调整，按 [[home]] 和 [[end]] 调到最窄或最宽。`v-model:width` 在多次打开之间保留宽度。`#footer` 插槽放操作按钮，主操作在前；只读的抽屉没有操作按钮。"
+      },
+      "Tabs and one main action": {
+        "title": "标签页和一个主操作",
+        "description": "`#tabs` 插槽位于头部下方。操作按钮下方的 `#note` 插槽在用户点击之前说明主操作会做什么。操作执行期间设置 `persistent`：在操作完成之前，按 [[esc]] 和点击外部都不会有任何反应。"
+      },
+      "A short form without a close button": {
+        "title": "不带关闭按钮的简短表单",
+        "description": "只需填写几个字段就能新建对象，而且不必离开列表。表单位于主体中，表单按钮位于表单之外的 `#footer` 中。给 `CForm` 设置一个 `id`，再给主 `CButton` 设置 `type=\"submit\"`，并把 `form` 设为这个 id。这样点击按钮或在输入框中按 [[enter]] 都会校验表单并触发 `submit` 事件。底部的 `CCopyAs` 与按钮等宽。抽屉以自己的 Create 或 Cancel 按钮结束时，`:closable=\"false\"` 去掉右上角的 ×。按 [[esc]] 和点击外部仍然会关闭抽屉；保存期间设置 `persistent`，可以把这两种方式也禁用。"
+      }
+    }
+  },
+  "CDescriptionList": {
+    "summary": "描述列表以“标签：值”的形式展示某个对象的各项信息，例如“所有者：Anna Berg”。它适合展示只读的详细信息：详情页、卡片中，或抽屉中的某个区域。每一项信息放一个 `CDescriptionItem`，标签写在它的 `label` prop 中，值放在默认插槽中。`column` 设置每行显示几项；列表较窄时会自动减少每行的项数。`label-placement` 把标签放在值的左侧或上方。`title` 添加标题，`#extra` 插槽在标题旁边放一个操作，例如 Edit 按钮。",
+    "examples": {
+      "Labels on the left": {
+        "title": "标签在左侧",
+        "description": "默认情况下，每个标签位于值的左侧。可以把 `column` 在 1、2、3 之间切换。每一项大约需要 260 px，所以较窄的列表会显示较少的列。最后一项 Description 设置了 `span=\"all\"`，横跨所有列；切换为 `span 1` 后，它会像其他项一样只占一列。`type=\"id\"` 用代码字体显示标识符。空值显示为短横线。首次加载时设置 `loading`，每个值都会显示骨架屏占位（再点一次 Open 可以查看）。刷新时，各项留在原位，变暗并显示在加载图标下方，列表高度保持不变（点击 Refresh 查看）。`title` 添加标题，`#extra` 放置作用于整个列表的操作。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`size` 设置各项之间的间距：`sm` 用于侧边面板，`md` 是默认值，`lg` 用于空间充裕的页面。"
+      },
+      "In a narrow panel": {
+        "title": "在窄面板中",
+        "description": "列表宽度小于 400 px 时，无论 `label-placement` 如何设置，标签都会自动移到值的上方。这样同一个列表既能放进抽屉，也能在手机上正常显示。拖动框的右下角即可看到切换效果。"
+      },
+      "Labels on top": {
+        "title": "标签在上方",
+        "description": "`label-placement=\"top\"` 把每个标签放在值的上方，各项排成网格，每项大约占 170 px。适合放在页面标题下方作为简短摘要，例如集群的主要信息。这里 `size=\"lg\"` 为空间充裕的页面增加了间距。"
+      }
+    }
+  },
+  "CToast": {
+    "summary": "toast 是一条简短的消息，在窗口的某个角落弹出，确认用户刚刚完成的操作（“存储桶已删除”），随后自动消失。它用于对操作给出反馈；如果是关于页面状态、需要一直显示的消息，请使用 `CAlert`。toast 通过代码调用 `useToast()` 显示，可以在页面中调用，也可以在 store 中调用，应用中不需要放置任何组件：调用 `toast.success(…)`、`error`、`warning`、`info`、`primary` 或 `loading` 即可。`CToast` 是 toast 框本身，供需要在页面中直接绘制 toast 的场景使用。",
+    "examples": {
+      "From code": {
+        "title": "通过代码调用",
+        "description": "调用 `toast.success`、`error`、`warning`、`info` 或 `primary`，传入标题，或传入选项对象：`description`、`meta`、`actions`、`duration`、`icon`、`closable` 和 `onClose`。`description` 可以是渲染函数，用来输出富文本；它可以访问应用的路由、组件和插件。`key` 相同的 toast 视为同一个：再次调用会替换旧的 toast 并重新显示。toast 默认显示 8 秒（`duration`；设为 `0` 则一直显示到被关闭），指针悬停在上面或它获得焦点时计时会暂停。错误类型的 toast 和带操作的 toast 会一直显示，直到用户关闭。`toast.loading` 显示加载图标，不计时；对它返回的句柄调用 `update`，即可把它变成最终结果。设置 `percentage`（0–100）后，toast 底部会出现一条进度条（与其他地方相同的 `CProgress`），用 `update` 更新进度。同一时间最多显示五个 toast，手机上最多三个；可以通过 `configureToasts({ max, maxOnPhone })` 修改。最新的 toast 在最上方：在默认位置，它从右侧滑入（手机上从顶部滑入），其他 toast 向下移动。打开模态框、抽屉或命令面板时，toast 依然有效，而且不会遮挡它们：窗口空间足够时显示在旁边，否则显示在下方，再不行就显示在其头部下方。屏幕阅读器会立即播报错误和警告，其他类型则依次播报。"
+      },
+      "Where they appear": {
+        "title": "显示位置",
+        "description": "在 `main.ts` 中调用一次 `configureToasts({ placement })`，即可把 toast 堆栈移到其他角落，或者顶部、底部边缘的中间：`top-right`（默认）、`top`、`top-left`、`bottom-right`、`bottom` 或 `bottom-left`。toast 从离它最近的窗口边缘滑入：位于角落时从左侧或右侧边缘滑入，位于中间时从顶部或底部边缘滑入。最新的 toast 总是离边缘最近，所以在底部时，新 toast 出现在堆栈最下方，其他 toast 向上移动。在手机上，堆栈占满整个宽度，位于顶部时在顶栏下方，位于底部时在 `CBottomBar` 上方。打开模态框、抽屉或命令面板时，无论位置如何设置，堆栈都不会遮挡面板：窗口空间足够时显示在面板旁边，否则移到面板之外，再不行就避开面板的头部（位于顶部时）或底部（位于底部时）。无论堆栈在哪里，[[tab]] 都会先到达最新的 toast。"
+      },
+      "Types": {
+        "title": "类型",
+        "description": "用 `success`、`error`、`warning` 和 `info` 说明操作的结果。不属于以上几类的新消息使用 `primary`：它以产品主色显示，带一个铃铛图标。`icon` 可以换成其他图标，设为 `false` 则去掉图标。一个 toast 最多有两个操作，靠右对齐：最后一个是主操作（次要按钮），另一个是普通按钮。"
+      },
+      "One line": {
+        "title": "单行",
+        "description": "简短的确认消息只需一个 `title` 就够了。"
+      }
+    }
+  },
+  "CStatCard": {
+    "summary": "统计卡片在卡片中显示一个重要数字，例如复制延迟或对象数量。适合放在仪表盘或概览页的顶部展示关键指标。每张卡片只显示一个数字；第二个数字请再加一张卡片。`label` 说明这个数字是什么，`value` 是数字本身，`unit` 是单位，例如“s”或“TB”。要显示数字的变化，添加 `delta`，配合 `trend`（箭头方向）和 `sentiment`（变化是好是坏），再用 `note` 说明与什么相比。`color` 标出需要关注的数字，`to` 把卡片变成链接，`loading` 表示数字正在加载。在可编辑的 `CDashboard` 中，用户拖动卡片右上角的手柄即可移动区块。",
+    "examples": {
+      "A row of numbers": {
+        "title": "一排指标",
+        "description": "把卡片放进网格中，网格的列宽至少为 `--page-stat-min-w`，并占满整行。这样宽屏上一行能放下更多卡片，手机上则每行显示一张全宽卡片。设置了 `precision` 时，`value` 中的数字会四舍五入到指定位数，并按应用的语言（应用未设置时按浏览器的语言）添加千位分隔符；`locale` 可以指定其他语言。`trend` 设置箭头方向，`sentiment` 说明变化是否是好事。例如，延迟下降是 `down` 和 `good`，失败次数上升则是 `up` 和 `bad`。只有当数字反映的状态需要关注时才设置 `color`。设置 `to` 后，卡片就是一个链接。"
+      },
+      "With a trend line": {
+        "title": "带趋势线",
+        "description": "在 `#chart` 插槽中放一个 `CSparkline`，数字下方就会显示一个小图表，读者一眼就能看出数字的变化过程。线条采用卡片的 `color`；直接在 sparkline 上设置的 `color` 优先（见 Error rate）。`area` 填充线条下方的区域，`data` 中的 `null` 会让线条断开。`size=\"sm\"` 的卡片不显示图表。"
+      },
+      "Loading, no value, an old value, sizes": {
+        "title": "加载中、无值、过期值和尺寸",
+        "description": "首次加载时设置 `loading`，数字的位置会显示骨架屏占位（见 Objects）。卡片显示过一次之后，`loading` 会让数字（或短横线）和说明留在原位，变暗并显示在加载图标下方，卡片高度保持不变；点击 Refresh 查看效果。没有 `value` 时，卡片显示短横线；请在 `note` 中说明原因，因为缺失的值并不等于零。`stale` 保留最后已知的数字并将其变暗，并显示这是多久之前的数据。紧凑的网格使用 `size=\"sm\"`，页面上唯一的关键数字使用 `lg`。"
+      }
+    }
+  },
+  "CProgress": {
+    "summary": "进度条显示一项任务的完成程度（迁移、复制、老化测试），或者配额、磁盘的使用量。`percentage`（0–100）决定进度条的填充程度，数字显示在进度条右侧上方；总量还未知时不要设置它。`label` 说明任务名称或给出读数，`#info` 插槽可以用实际数值代替百分比。任务运行期间设置 `processing`；任务结束，或读数越过应用自己设定的阈值时，设置 `color`。`steps` 把进度条按步骤分成若干段，`size` 可以是 `xs`、`md` 或 `lg`。",
+    "examples": {
+      "Basic": {
+        "title": "基础用法",
+        "description": "百分比显示在进度条右侧上方。任务运行期间设置 `processing`：已填充的部分上会有波纹移动，这样运行中的任务就不会看起来像卡住了。任务结束时设置 `color`：完成时用 `success`，完成但有需要查看的问题时用 `warning`，中途停止时用 `error`。如果数字已经在别处显示，请关闭 `show-percentage`。"
+      },
+      "Live progress": {
+        "title": "实时进度",
+        "description": "进度条跟随 `percentage` 变化，平滑地移动到每个新值。到达 100 时任务完成：设置 `color=\"success\"` 并去掉 `processing`。"
+      },
+      "In steps": {
+        "title": "分步进度",
+        "description": "`steps` 把进度条按步骤分成若干段，适用于阶段数已知的流程，例如添加集群或升级。`percentage` 会填充到最接近的整数段，所以 5 步中的第 3 步是 `60`。屏幕阅读器播报的是步骤（“第 3 步，共 5 步”）而不是百分比；`step-label` 可以换一种说法。`#info` 插槽可以把当前步骤写在进度条上方，流程结束时，`color` 为已填充的段着色。"
+      },
+      "Unknown total": {
+        "title": "总量未知",
+        "description": "只有在总量未知时才不设置 `percentage`：这时会有一小段色块从进度条的一端滑向另一端，也不显示数字。一旦知道总量，就立即设置 `percentage`。"
+      },
+      "Real numbers and time left": {
+        "title": "实际数值和剩余时间",
+        "description": "`#info` 插槽显示实际数值而不是百分比（“412 / 847 GiB”），进度条下方的 `#note` 插槽说明还剩多少。配额是一个数值，而不是一项任务：永远不要给它设置 `processing`，快满时设置 `warning`。"
+      },
+      "Capacity in a table": {
+        "title": "表格中的容量",
+        "description": "这里的进度条显示的是读数而不是任务：每个存储桶的配额已使用了多少。进度条本身没有阈值。由应用根据自己的阈值设置 `color`：这里从 80% 起为 `warning`，满了为 `error`，低于 80% 时保持 `neutral`。`label` 给出具体数值并为进度条命名，默认尺寸 `md` 正好适合表格行。屏幕阅读器会播报标签、百分比以及表示颜色的词。默认使用任务的措辞，即“警告”和“失败”；`color-labels` 可以改成配额的措辞：“快满了”“已满”。这里永远不要设置 `processing`，因为没有任何任务在运行。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`size=\"xs\"`（2 px）用于行、卡片或 toast 的边缘，`md`（默认）用于任务列表或表格单元格，`lg`（8 px）用于页面上的主要操作。"
+      },
+      "On the edge of a card": {
+        "title": "卡片边缘的进度条",
+        "description": "`size=\"xs\"` 加上 `flush`，会在卡片、行或 toast 的底部显示一条细细的进度条。具体数值写在卡片自己的文字中，并用 `aria-label` 为进度条命名。这里进度条以 `processing` 运行，任务结束后变为 `success`。"
+      }
+    }
+  },
+  "CSparkline": {
+    "summary": "sparkline 是一种没有坐标轴、标签和网格线的迷你折线图。它显示在所属数字的旁边，展示近期趋势的形态（上升、下降、平稳或突增）。用它来表现某个值的变化方向；如果要读取某个时间点的精确数值，请使用 `CLineChart`。旁边一定要显示当前值：sparkline 本身不提供任何数字，屏幕阅读器也会跳过它。读数通过 `data` 传入，`color` 根据趋势所代表的含义来设置。",
+    "examples": {
+      "In a stat card": {
+        "title": "在统计卡片中",
+        "description": "把 sparkline 放进 `CStatCard` 的 `#chart` 插槽。卡片决定它的尺寸（`size=\"sm\"` 的卡片不显示 sparkline），并把卡片的 `color` 传给它。这个颜色要根据趋势的含义来选，而不是根据趋势的方向。`area` 填充线条下方的区域；只在唯一的核心指标上使用。`min` 和 `max` 固定刻度范围，这里是 0 到 12 个 worker。值为 `null` 的读数会让线条断开。屏幕阅读器会跳过线条，所以要由卡片的 `delta` 说明趋势的含义。"
+      },
+      "In a table column": {
+        "title": "在表格列中",
+        "description": "在每一行的值旁边放一个 sparkline，读者就可以沿着这一列比较各行的趋势。不设置 `min` 时，每条线的刻度都从最低读数到最高读数，因此一行在 1.1 到 1.3 之间平稳波动的数据，看上去会和真正的突增一样剧烈。`:min=\"0\"` 让所有刻度都从零开始，平稳的行就会保持平坦。"
+      }
+    }
+  },
+  "CAccordion": {
+    "summary": "折叠面板是一组可以在原地展开和收起的区域。每个区域都有一行标题，点击这一行即可显示或隐藏下方的内容。适用于分组设置、检查结果列表或问答，在一次全部展开会让页面过长时使用。在 `CAccordion` 中放入若干 `CAccordionItem`，并为每一项设置唯一的 `name`。折叠面板的 `v-model` 是已展开区域的 `name` 数组。",
+    "examples": {
+      "Settings in sections": {
+        "title": "分组设置",
+        "description": "默认情况下，每个区域各自独立展开和收起。设置 `single` 后，同一时间只能展开一个区域：展开一个会收起其他区域。点击标题行的任意位置都可以切换该区域。`extra` prop 在行末显示一段简短的文字，例如数量或状态；如果需要富文本（例如标签），请使用 `#extra` 插槽。`disabled` 的区域可见，但无法展开。"
+      }
+    }
+  },
+  "CSteps": {
+    "summary": "步骤条向用户展示他们在一个多阶段流程中所处的位置：哪些步骤已经完成，哪一步是当前步骤，哪些还在后面。适用于向导（拆分成多个页面的表单），或者用来跟踪一项耗时较长的操作。通过 `items` 传入步骤，每一步包含 `title` 和可选的 `description`。`v-model` 是当前步骤的索引，从 0 开始计数；它之前的步骤都视为已完成。当前步骤失败时设置 `status=\"error\"`，设置 `vertical` 则让步骤纵向排列。",
+    "examples": {
+      "Wizard": {
+        "title": "向导",
+        "description": "步骤条位于顶部，当前步骤的内容显示在下方，底部是 Back 和 Next 按钮。设置 `clickable` 后，各个步骤变成按钮，用户可以回到已完成的步骤；尚未到达的步骤标记为 `disabled`。`#description` 插槽在已完成的步骤下方显示用户在那一步做出的选择。三到六个步骤时使用横向布局。一行放不下所有步骤时，它们会改为纵向排列。"
+      },
+      "Vertical steps beside the content": {
+        "title": "内容旁的纵向步骤条",
+        "description": "流程较长或较复杂时使用 `vertical`。步骤沿侧边从上往下排列，当前步骤的内容显示在旁边，按钮位于内容下方。在窄屏上，内容会移到步骤条下方。"
+      },
+      "Failed step": {
+        "title": "失败的步骤",
+        "description": "`status=\"error\"` 把当前步骤标记为失败，在视觉上和屏幕阅读器中都能体现。请在该步骤的描述中说明原因，并给用户提供继续的途径，例如一个 Retry 按钮。"
+      },
+      "Progress of a long operation": {
+        "title": "耗时操作的进度",
+        "description": "不设置 `clickable` 时，步骤条只用来显示一项正在运行的操作（这里是升级）进行到了哪一步。每完成一步，就把 `v-model` 移到下一步。"
+      }
+    }
+  },
+  "CThemePicker": {
+    "summary": "主题选择器是放在顶栏中的一个按钮，让用户切换颜色主题：浅色、深色或高对比度。它的图标显示当前使用的主题，点击后打开包含这三种主题的菜单。不绑定 `v-model` 时，它会切换整个页面的主题，并记住用户的选择供下次访问使用，因此通常不需要设置任何 prop。只有当应用自己管理主题时，才需要绑定 `v-model`。",
+    "examples": {
+      "In a header": {
+        "title": "在顶栏中",
+        "description": "把主题选择器放在顶栏的末尾，与其他图标按钮放在一起。如果应用也允许用户修改密度，就在旁边再放一个 `CDensityPicker`。在这里做出的选择会作用于整个页面。"
+      }
+    }
+  },
+  "CDensityPicker": {
+    "summary": "密度选择器是放在顶栏中的一个按钮，让用户选择界面的紧凑程度：`compact`、`cozy` 或 `comfortable`。密度决定控件、行和间距的大小。它的图标显示当前使用的密度，点击后打开包含这三种密度的菜单。不绑定 `v-model` 时，它会修改整个页面的密度，并记住用户的选择供下次访问使用。只有当应用自己管理密度时，才需要绑定 `v-model`。",
+    "examples": {
+      "In a header": {
+        "title": "在顶栏中",
+        "description": "把密度选择器放在 `CThemePicker` 旁边。大多数应用会把密度放在设置页中。对于用户整天都在使用的控制台，或者 UI 组件库的文档，顶栏是放置它的好位置。"
+      }
+    }
+  },
+  "CAnchor": {
+    "summary": "锚点是长页面中各个章节的目录，显示在页面旁边。它会高亮用户正在阅读的章节，点击其中一项，页面就会滚动到对应的章节。适用于设置页、报告这类长页面。把它放在右侧一个窄栏中，并让它在页面滚动时始终可见，就像本页一样；手机上不显示（`useViewport().isMobile`）。`items` 中的每一项包含章节的 `id` 和 `title`；`children` 增加一级子章节。如果有吸顶的顶栏遮住页面顶部，请设置 `offset`；如果章节在自己的容器中滚动，而不是在窗口中滚动，请设置 `container`。",
+    "examples": {
+      "Beside a report": {
+        "title": "报告旁的锚点",
+        "description": "这里的报告在自己的容器中滚动，该容器作为 `container` 传入。Health 的 `children` 把 Placement groups 和 Drives 放在下一级。高亮的条目是标题已经滚过顶部的最后一个章节。点击后，该章节滚动到顶部，键盘焦点也随之移到该章节，因此请为标题设置 `tabindex=\"-1\"`。绑定 `v-model` 可以读取当前可见章节的 `id`。在窄屏上请隐藏锚点。"
+      },
+      "Under a sticky header": {
+        "title": "吸顶顶栏下的锚点",
+        "description": "如果有顶栏或工具栏吸附在顶部、覆盖在内容上方，请把 `offset` 设为它的高度再加一点间距。这样点击的章节会停在顶栏下方，而不是被它挡住。"
+      },
+      "Section in the URL": {
+        "title": "在 URL 中记录章节",
+        "description": "开启 `hash`（默认开启）后，点击时还会把章节写入页面 URL，例如 `#lifecycle`，这样链接可以分享出去，打开时直接定位到该章节。只有当应用的路由在 hash 中保存自己的状态时，才需要关闭它。"
+      }
+    }
+  },
+  "CBadge": {
+    "summary": "徽标是显示在按钮或菜单项右上角的一个小数字或小圆点，提示用户那里有新内容，例如三条未读告警。用 `CBadge` 包裹按钮，把 `value` 设为数量；没有数字可显示时，设置 `dot`。每个元素只用一个徽标，并且只用在有可见边框或背景的元素上，因此不要用在幽灵按钮上。在标签页上，请把数量写进标签页的文字中。屏幕阅读器不会播报徽标，所以元素自己的标签必须表达同样的信息，例如“告警，3 条新消息”。内部没有内容时，徽标作为行内元素显示在文字中，例如放在标题旁边。",
+    "examples": {
+      "Counts and dots": {
+        "title": "数字和圆点",
+        "description": "超过 `max`（默认为 99）的数量显示为 `99+`。数量为 0 时徽标会隐藏，除非设置了 `showZero`。设置 `dot` 后，徽标显示为不带数字的圆点，表示有内容发生了变化。"
+      },
+      "Colours": {
+        "title": "颜色",
+        "description": "`color` 的取值与 `CTag` 相同。默认值 `error` 用于需要关注的内容。不紧急的数量（例如已选中的项目数）使用 `neutral`。"
+      },
+      "In a line of text": {
+        "title": "在文字行中",
+        "description": "默认插槽为空时，徽标就显示在它所在的位置，例如主机名旁边的一个圆点，或标题旁边的一个数量。请同时在旁边用文字写明状态。"
+      }
+    }
+  },
+  "CDropdown": {
+    "summary": "下拉菜单是从按钮展开的命令菜单。适用于表格行的操作、账户菜单，或者排序方式这类选项。触发元素（通常是 `CButton`）放在默认插槽中，菜单项通过 `options` 传入。`select` 事件告诉你用户选择了哪一项。如果要从多个选项中选出一个，请绑定 `v-model`。使用键盘时，[[up]] 和 [[down]] 在菜单项之间移动，[[home]] 和 [[end]] 跳到第一项和最后一项，输入菜单项文字的开头几个字母即可跳到该项。[[enter]] 或 [[space]] 选择当前项。[[esc]] 和 [[tab]] 关闭菜单，焦点回到触发元素。",
+    "examples": {
+      "Commands": {
+        "title": "命令",
+        "description": "把相关的菜单项放在一起，需要时添加 `icon`。`shortcut` 显示在行末；按键需要由应用自己处理。在 `danger` 项之前放一个 `{ type: \"divider\" }`，`danger` 项放在最后。`disabled` 的菜单项会显示，但无法选择，方向键也会跳过它。"
+      },
+      "More actions for a table row": {
+        "title": "表格行的更多操作",
+        "description": "用一个幽灵图标按钮作为触发元素，并给它一个能指明所操作行的标签。`placement=\"bottom-end\"` 让菜单与按钮的右边缘对齐，适合放在行末的按钮。"
+      },
+      "Picking one option": {
+        "title": "单选",
+        "description": "绑定 `v-model` 后，菜单项变成单选项，选中的一项显示对勾。选择另一项会更新值并关闭菜单。菜单项的 `description` 在标签下方添加第二行，用来解释这个选项。"
+      },
+      "An avatar instead of an icon": {
+        "title": "用头像代替图标",
+        "description": "`icon` 插槽用你自己的内容替换每个菜单项的图标，这里是每个人的 `CAvatar`。标签和描述仍然照常显示。"
+      },
+      "Groups and toggles": {
+        "title": "分组和开关项",
+        "description": "`{ type: \"group\" }` 在它的 `children` 上方显示一个分组标题。带有 `checked` 的菜单项是开关项：开启时显示对勾，点击后菜单保持打开，用户可以一次切换多个开关项。`footer` 插槽在菜单项下方添加一段说明。"
+      }
+    }
+  },
+  "CCollapseTransition": {
+    "summary": "折叠过渡为页面中某个区块的展开和收起添加动画：区块的高度平滑变化，下方的内容随之平滑移动，而不是突然跳动。凡是在原地出现的内容都可以使用它，例如“显示详情”区块、开关下方的面板，或输入框下方的提示信息。用它包裹区块，并切换 `show`。它本身没有按钮、标签或边框，需要你自己添加。收起状态下，内容不会被渲染。`disabled` 关闭动画，用于不是由用户触发的变化。",
+    "examples": {
+      "Show details": {
+        "title": "显示详情",
+        "description": "简短的摘要始终可见，其余内容在切换按钮上方展开。切换按钮是一个带 `disclosure` 的 `link` 按钮，`disclosure` 会设置 `aria-expanded` 并旋转按钮的箭头；按钮的 `aria-controls` 设为过渡组件的 `id`。把区块的外边距设在过渡组件上，这样区块收起时外边距也会一起收起。"
+      },
+      "Rows that open one at a time": {
+        "title": "一次只展开一行",
+        "description": "一个检查结果列表，每一行都可以在原地展开，说明需要怎么处理。只保存当前展开行的键，这样展开一行时，之前展开的那一行就会收起。"
+      },
+      "Open state set when the page loads": {
+        "title": "页面加载时设置展开状态",
+        "description": "有时展开状态在首次渲染之后才确定，例如来自应用保存的选择，或者路由的首次导航。针对这一次变化设置 `disabled`：区块会立即出现，页面加载时不会有任何滑动动画。之后用户点击时，区块仍然会平滑展开。`CSidebar` 就用这种方式展开包含当前页面的分组。"
+      }
+    }
+  },
+  "CConfigProvider": {
+    "summary": "Config Provider 为其内部的所有内容设置组件库的配色主题、密度和语言。每个应用都需要且只需要一个，放在根组件 `App.vue` 中，通常不用传任何 prop（见指南“应用框架”）。它会应用访客上次选择的主题和密度；没有保存的选择时，主题跟随系统设置。模态框、抽屉、tooltip 和 toast 同样遵循它的设置。要在代码中切换主题或密度，可在任意组件中调用 `useTheme()` 或 `useDensity()`；`CThemePicker` 和 `CDensityPicker` 是现成的顶栏按钮，做的正是这件事。`locale` 设置组件库自带文字的语言，例如按钮文字和空状态。要让页面的某一部分使用自己的主题或密度，用第二个 provider 包住它，并设置 `target=\"self\"`。在根 provider 上设置 `theme` 或 `density` 会把整个应用固定为该值，这通常不是你想要的。",
+    "examples": {
+      "Changing the theme and density from code": {
+        "title": "在代码中切换主题和密度",
+        "description": "`useTheme()` 和 `useDensity()` 可以在任意组件（例如设置页）或 store 中读取和设置页面的主题与密度。用 `setTheme` 或 `setDensity` 设置的值会保留到下次访问；`resetTheme` 清除这一选择，主题重新跟随系统。这里的按钮会改变整个演练场。在局部 provider 内部，`theme` 和 `density` 返回的是该 provider 的值。"
+      },
+      "A part of the page in another theme": {
+        "title": "页面局部使用另一种主题",
+        "description": "设置 `target=\"self\"` 后，只有 provider 内部的内容使用它的 `theme`。适用于浅色页面中的深色预览，或嵌入到无法控制其 `<html>` 元素的页面中的小部件。`tag` 设置 provider 渲染的元素，默认为 `div`。切换这里面板的主题，周围的页面仍保持原来的主题。从面板内部打开的所有内容，例如选择器的列表、tooltip、模态框或抽屉，也都使用面板的主题。"
+      },
+      "A part of the page in another density": {
+        "title": "页面局部使用另一种密度",
+        "description": "`density` 的用法相同：这里的输入框和按钮分别以 `compact`、`cozy` 和 `comfortable` 显示，而页面保持自己的密度。可用于 `cozy` 应用中的 `compact` 表格，或 `comfortable` 的登录表单。"
+      }
+    }
+  },
+  "CField": {
+    "summary": "Field 包裹一个表单控件（例如输入框或选择器），在控件上方添加标签，在下方添加提示或错误信息。表单中的每个控件都应包在 Field 中，这样所有控件的标签和错误信息都以相同的方式显示。把控件放进默认插槽，再设置 `label`、`hint` 和 `error`。标签同时也是控件供屏幕阅读器使用的名称，`required` 将该项标为必填。设置了 `error` 时，它会取代提示，标签和控件也会标记为有误。在 `CForm` 内部，改为设置 `name`，表单会根据规则自动填入错误信息。",
+    "examples": {
+      "How the message changes": {
+        "title": "信息如何切换",
+        "description": "逐一切换各个状态。信息出现或消失时，控件下方的空间会平滑地展开或收起。与提示等高的错误信息直接取代提示，不会引起任何位移。"
+      },
+      "Checked when you leave the field": {
+        "title": "离开时校验",
+        "description": "输入一个包含大写字母或空格的名称，然后按 [[tab]]。焦点第一次离开该项时，应用设置 `error`；值一旦改正，错误随即清除。输入第一个字符时绝不显示错误。"
+      },
+      "Hint and error": {
+        "title": "提示与错误",
+        "description": "`error` 紧贴在控件下方取代提示，标签也会变红。每条信息都留在它所属的表单项下，不要汇总成表单底部的列表。"
+      },
+      "Your own markup in the label and the hint": {
+        "title": "在标签和提示中使用自定义内容",
+        "description": "Field 的每段文字也都是插槽：`label`、`hint` 和 `error`；另有 `label-after`，用于紧跟在标签后面的帮助提示，以及 `label-end`，用于标签所在行末尾的操作。可以在其中放入任何由应用自行设置样式的内容，例如标签后弱化显示的单位，或提示中的代码和链接。`label` 插槽仍在 `<label>` 元素内部，因此屏幕阅读器会把其中的内容读作控件的名称。"
+      },
+      "An error with a link, and an action next to the label": {
+        "title": "带链接的错误信息与标签旁的操作",
+        "description": "信息中需要链接或按钮时，把 `error` 设为 `true`，并将信息放进 `error` 插槽。`label-end` 插槽放置该项的操作，位于标签所在行的末尾、标签本身之外。"
+      },
+      "Required": {
+        "title": "必填",
+        "description": "`required` 在标签后加一个星号。屏幕阅读器会跳过星号，转而读出控件本身是必填的。"
+      },
+      "Message of any length": {
+        "title": "任意长度的信息",
+        "description": "没有提示的 Field 在出现错误之前，控件下方不占空间。较长的错误信息会折成多行，Field 随之增高。"
+      }
+    }
+  },
+  "CForm": {
+    "summary": "Form 将一组表单项组合在一起，按规则校验它们的值，并统一提交或重置。在 `model` 中传入值对象，在 `rules` 中传入按字段名组织的校验规则。表单只校验值，不负责绑定：每个控件保留自己的 `v-model`，外层的 `CField` 指明该值的名称（`name=\"bucket\"` 对应 `model.bucket`）并显示它的信息。在表单项中按 [[enter]] 会提交表单。只有全部校验通过时才会触发 `submit` 事件；否则焦点会移到第一个有误的表单项。",
+    "examples": {
+      "A storage form": {
+        "title": "存储表单",
+        "description": "规则可以是 `required`、`min` 和 `max`（文本的长度、列表的项数或数字的大小）、`pattern`，也可以是自定义的 `validator`（同步或异步均可），由它返回错误信息。这里还有一个模拟的服务器会检查名称：试试输入“logs”；检查期间，该项会显示加载图标。Reset 恢复最初的值并清除所有信息。保存存储桶期间，表单处于 `disabled` 状态。第一次提交之前不会有任何地方变红；提交之后，每次修改都会重新校验对应的表单项。"
+      },
+      "Editing a loaded record": {
+        "title": "编辑加载的记录",
+        "description": "记录在表单显示出来之后才从服务器返回。`reset(record)` 把它写入 model，并使其成为 Reset 要恢复到的状态。如果直接赋值给 model，Reset 就会回到空表单。保存后，`reset(saved)` 让保存的值成为新的起点。`FormRules<Bucket>` 为规则提供类型，因此拼错字段名会报错，`submit` 传出的也是 `Bucket`。表单 `ref` 的类型是 `FormExpose<Bucket>`。"
+      },
+      "When the checks start": {
+        "title": "何时开始校验",
+        "description": "`validateOn` 决定校验何时开始。设为 `submit`（默认值）时，第一次提交之前不做任何校验。设为 `blur` 时，表单项从焦点第一次离开时开始校验，这也是 `CField` 推荐的时机。设为 `change` 时，表单项从第一次修改时开始校验。提交之后，无论 `validateOn` 如何设置，每个表单项都会在每次修改和失去焦点时校验。`clearValidate()` 清除信息；表单还提供 `validate()`、`validateField(name)` 和 `reset()`。"
+      },
+      "Read-only and disabled": {
+        "title": "只读与禁用",
+        "description": "`readonly` 表单显示值但不允许修改，就像用户按下 Edit 之前的设置页。`disabled` 表单会禁用所有控件和按钮，包括 Submit；可在表单保存期间使用，或用于无权修改的用户。这两种表单都无法提交。"
+      }
+    }
+  },
+  "CFooter": {
+    "summary": "页脚是每个页面的底部区域。它包含一行链接（About、Privacy、Contact）、一行版权、地址、构建版本之类的小字信息，以及 CLYSO 文字标志。它不固定在屏幕上，而是随页面滚动。把它放进 `CLayout` 的 `footer` 插槽：页面较短时，页脚停在屏幕底部；页面较长时，页脚跟在内容之后。链接通过 `items` 传入，小字信息放在 `meta` 插槽中。",
+    "examples": {
+      "Footer of a short page": {
+        "title": "短页面的页脚",
+        "description": "链接来自 `items`。带 `href` 的链接在新标签页中打开，带 `to` 的链接跳转到应用内的页面，两者都没有的链接是一个按钮，点击时触发 `select`。链接下方那一行小字来自 `meta` 插槽，其中每个子元素是一项。文字标志位于末尾；设置 `markHref` 可让它成为链接。"
+      },
+      "Phone": {
+        "title": "手机",
+        "description": "在手机上，页脚变为居中的单列，文字标志在最上方。如果应用在手机上没有放页脚的空间，可以在手机上省略页脚，把同样的链接放进 `CSidebar` 的 `drawer-foot` 插槽。"
+      },
+      "Centred": {
+        "title": "居中",
+        "description": "设置 `centered` 后，宽屏上也使用居中的单列。适用于没有菜单的页面，例如首次使用页或错误页。"
+      }
+    }
+  },
+  "CIcon": {
+    "summary": "Icon 绘制组件库中的一个图标。凡是一个小图形能帮助用户认出某样东西的地方都可以使用它：按钮、列表、表格行中，或状态旁边。用 `name` 选择图标，用 `size` 设置大小。图标使用周围文字的颜色。图标与文字搭配时，图标放在文字前面，绝不放在后面。",
+    "examples": {
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`sm`（14 px）用于按钮和紧凑的行，`md`（16 px）用于文字中的图标，`lg`（20 px）用于表格行和列表，`xl`（24 px）用于单独使用的图标。`2xl`、`3xl` 和 `4xl`（32、40 和 48 px）用于卡片、区块或整个页面中结果信息的大图标。"
+      },
+      "Icon inside text": {
+        "title": "文字中的图标",
+        "description": "设置 `size=\"inherit\"` 时，图标大小为 1em，与周围的文字一样大。和所有图标一样，它也使用这段文字的颜色。"
+      },
+      "Icon without text": {
+        "title": "没有文字的图标",
+        "description": "如果图标旁边没有文字说明它的含义，就为图标设置 `aria-label`，屏幕阅读器会把它读作带有该名称的图片。图标旁边有文字时，它只起装饰作用，屏幕阅读器会跳过它。"
+      },
+      "The set · 112 icons": {
+        "title": "图标集 · 112 个图标",
+        "description": "组件库中的全部图标，以及每个图标要传入的 `name`。在搜索框中输入即可查找。应用可以用 `registerIcons` 添加自己的图标（见 COMPONENTS.md）。"
+      }
+    }
+  },
+  "CInput": {
+    "summary": "输入框供用户输入单行文本，例如名称、地址或搜索词。用 `v-model` 绑定文本。输入框还可以显示占位文字、两端的 `icon` 或短文本，以及清空值或显示密码的按钮。用 `CField` 包住输入框，即可在上方加标签、在下方加提示或错误信息。搜索框和密码框都是这个输入框的不同 `type`；输入数字请用 `CInputNumber`，输入多行文本请用 `CTextarea`。没有对应 prop 的属性（`autocomplete`、`name`、`maxlength`）会传给原生 `<input>`，而 `class` 和 `style` 作用于外层的框。",
+    "examples": {
+      "States": {
+        "title": "状态",
+        "description": "占位文字用于示例值，而不是操作说明。对于不在 `CField` 中的输入框，`invalid` 会绘制红色边框；在表单项中，由该项的 `error` 来实现。`readonly` 输入框不能编辑，但用户仍可聚焦并复制它的值。"
+      },
+      "Icons, prefix, suffix and a clear button": {
+        "title": "图标、前缀、后缀和清空按钮",
+        "description": "设置 `icon` 可在开头显示图标。把短文本放进 `prefix` 或 `suffix` 插槽，这段文字不可点击。`clearable` 会在输入框有值时添加一个清空按钮。输入框为空时也会为按钮保留空间，因此开始输入时文字不会跳动。"
+      },
+      "Search": {
+        "title": "搜索",
+        "description": "设置 `type=\"search\"` 后，输入框会自己绘制放大镜图标。边输入边筛选的搜索框应加上 `clearable`；按 [[enter]] 才执行的搜索通常不需要它。末尾的快捷键提示只是普通文本，不可点击。"
+      },
+      "Password, and a check in progress": {
+        "title": "密码与校验中",
+        "description": "`type=\"password\"` 会添加一个显示和隐藏值的按钮。`loading` 在校验值期间（例如用户离开输入框之后）在末尾显示加载图标，用户在此期间仍可继续输入。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`md` 跟随密度。`sm` 用于工具栏中的筛选框或表格行中的输入框，`lg` 用于单个醒目的输入框，`touch` 用于需要手指轻触的场景。"
+      }
+    }
+  },
+  "CInputNumber": {
+    "summary": "数字输入框让用户输入数字：可以直接键入，也可以按末尾的减号和加号按钮。适用于数量、大小和限额；根据值的需要设置 `min`、`max` 和 `step`。`v-model` 保存数字，输入框为空时为 `null`。用户输入期间，只有当文本已经是一个完整且允许的数字时，`v-model` 才会更新。用户离开输入框时，其余情况会被修正：值会被限制在 `min` 和 `max` 之间，按 `precision` 四舍五入，文本不是数字时则恢复原值。方向键每次改变一个步长，[[pageup]] 和 [[pagedown]] 每次改变十个步长，[[home]] 和 [[end]] 直接跳到边界值。按住按钮会连续触发。鼠标滚轮从不改变值。",
+    "examples": {
+      "From the keyboard": {
+        "title": "键盘操作",
+        "description": "[[tab]] 把焦点移到输入框上，而不是它的按钮上，因为在输入框内用按键就能完成同样的操作。点击输入框，按 [[up]] 或 [[down]] 改变一个步长，按 [[pageup]] 或 [[pagedown]] 改变十个步长，按 [[home]] 或 [[end]] 跳到边界值，按 [[enter]] 确认输入的内容。指针悬停在按钮上时会显示对应的按键。"
+      },
+      "Bounds": {
+        "title": "边界值",
+        "description": "`min` 和 `max` 设置边界，值到达边界时对应的按钮会被禁用。这里最小值是三个副本，因此减号按钮已禁用。输入 1 然后离开输入框，值会变回 3。"
+      },
+      "A unit, and an empty value": {
+        "title": "单位与空值",
+        "description": "把单位放进 `suffix` 插槽，它会紧跟在数字后面、按钮前面。`clearable` 添加一个清空按钮，把值设为 `null`，对配额来说这里表示“不限”。在空输入框上按加号时，从最接近零的允许值开始。"
+      },
+      "Fractions": {
+        "title": "小数",
+        "description": "`step` 可以是小数，累加结果保持精确（0.1 + 0.2 得到 0.3）。`precision` 设置显示的小数位数，并在用户离开输入框时对输入的值四舍五入。"
+      },
+      "States": {
+        "title": "状态",
+        "description": "对于不在 `CField` 中的输入框，`invalid` 将值标记为有误；在表单项中，由该项的 `error` 来实现。`readonly` 输入框可以聚焦和复制，但不能修改。`disabled` 输入框无法获得焦点。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "尺寸与 `CInput` 相同。`touch` 会加宽按钮，便于手指操作。"
+      }
+    }
+  },
+  "CPageHeader": {
+    "summary": "页头是页面的顶部区域：它给出页面名称，并放置页面的主要按钮。应用的每个页面顶部都应使用它。它显示面包屑（`breadcrumbs`）、`title`（页面中唯一的 `<h1>`），以及一行说明页面用途的 `description`。页面的按钮放在 `#actions` 插槽中，它们会单独占据标题下方的一行。",
+    "examples": {
+      "Title only": {
+        "title": "仅标题",
+        "description": "只有 `title`，用于上面没有其他层级的顶层页面。"
+      },
+      "With breadcrumbs and a description": {
+        "title": "带面包屑和说明",
+        "description": "加上 `breadcrumbs` 显示页面在应用中的位置，加上 `description` 说明页面的用途。"
+      },
+      "Detail page in the app": {
+        "title": "应用中的详情页",
+        "description": "一个关于某个集群的页面。面包屑以胶囊样式显示该集群。标题前是头像（`media` 插槽），标题后是状态标签（`status` 插槽）。它们下方是说明和一行按钮（`actions` 插槽）。"
+      }
+    }
+  },
+  "CSidebar": {
+    "summary": "侧边栏是应用的主导航：沿左边缘排列的一列页面链接，按标题分成若干组。当应用的页面多到顶栏放不下时，把它放进 `CLayout` 的 `sidebar` 插槽。菜单以数据形式在 `groups` 中描述：每组包含若干行，每行有标签、图标、链接（`to` 用于路由，`href` 用于地址），需要时还可以有计数。当前页面所在的行会自动高亮。用户可以把菜单收窄为一列图标（`v-model:collapsed`）；设置 `:collapsed-width=\"0\"` 时，菜单则会滑出并覆盖在页面之上。在手机上，菜单以抽屉形式覆盖在页面之上。",
+    "examples": {
+      "The full menu": {
+        "title": "完整菜单",
+        "description": "当前页面所在的行会高亮。这里是 Clusters，在 `/clusters` 下的所有页面中它都保持高亮。行的 `count` 显示总数。设置 `countStyle: 'chip'` 时计数带底色，表示等待用户处理的事项，为 0 时隐藏。设置了 `pinned` 的组会移到菜单底部，如这里的 Console。Docs 设置了 `href` 和 `external`，因此会在新标签页中打开。"
+      },
+      "Groups that fold": {
+        "title": "可折叠的分组",
+        "description": "为分组设置 `collapsible`，它的标题末尾会出现一个箭头。点击标题，或在标题上按 [[enter]] 或 [[space]]，即可隐藏该组的行；再操作一次则重新显示。`v-model:expandedKeys` 保存展开分组的键。如果希望用户下次访问时分组保持原样，就把它保存下来；否则每个分组初始都是展开的。包含当前页面的分组会自动展开。这里没有保存任何展开的分组，More 之所以展开，是因为当前页面是 Alerts。Console 没有设置 `collapsible`，因此始终展开。菜单收窄为图标时，所有行都会显示。"
+      },
+      "Narrowed to icons": {
+        "title": "收窄为图标",
+        "description": "菜单底部的按钮会把菜单收窄为一列图标，为页面腾出更多空间。用户把指针移到图标上，或用 [[tab]] 把焦点移入其中时，完整菜单会覆盖在页面上展开。绑定 `v-model:collapsed` 并保存它，即可记住用户的选择。"
+      },
+      "A menu that slides over the page": {
+        "title": "覆盖在页面上的菜单",
+        "description": "设置 `:collapsed-width=\"0\"` 后，菜单不会收窄为图标，也从不占用页面的空间：页面始终占满整个宽度。左侧边缘的窄标签可以把菜单打开到页面之上，也可以关闭它。按 [[mod+b]] 也可以打开和关闭菜单，标签的提示会显示这个快捷键。用户选中一行、点击菜单外部或按 [[esc]] 时，菜单也会关闭。关闭的菜单无法用 [[tab]] 访问，屏幕阅读器也会跳过它。点击标签即可打开菜单。"
+      },
+      "Phone": {
+        "title": "手机",
+        "description": "在手机上，菜单是一个滑出并覆盖在页面和顶栏之上的抽屉，由顶栏中的菜单按钮打开。抽屉会获取焦点；按 [[esc]]、轻触后面变暗的页面或选择一行时，抽屉关闭。轻触菜单按钮试试。"
+      }
+    }
+  },
+  "CCoverPage": {
+    "summary": "Cover Page 是不带应用侧边栏的全窗口页面，用于产品首页或首次使用的欢迎页。它顶部有一个小顶栏，底部有页脚，背景是设计系统的波浪。在对应的路由上渲染它，代替应用的 `CLayout`。页面内容放进默认插槽：它填满顶栏和页脚之间的空间，内容可以放在左侧（波浪在这里给文字留出了空间），也可以放在中间。`brand` 和 `end` 插槽填充顶栏，`footer` 插槽替换页脚。波浪缓缓飘动，并映出一道跟随指针的光；用户关闭了动画时，波浪保持静止；在高对比度主题中，波浪以轮廓线绘制。登录页请使用 `CSignInPage`，它是中间带一张卡片的 Cover Page。",
+    "examples": {
+      "Start page": {
+        "title": "首页",
+        "description": "使用默认设置时，顶栏显示 CLYSO 文字标志，底部是一个普通的 `CFooter`。内容分为左右两半，文字块位于左半部分的中央，远离波浪。文字块包含上方的一行小字、作为页面 `h1` 的产品名称（折成窄窄的一列）、下方的一行文字以及后续操作。文字块的宽度只与文字相同，因此无论窗口多宽，它都在所在的一半中居中；在手机上则占满整列。在高对比度主题中，波浪是横贯窗口右侧的线条，文字不会与它们重叠。把指针移到框内，可以看到一道光跟随指针掠过波浪。"
+      },
+      "Header and footer": {
+        "title": "顶栏与页脚",
+        "description": "`brand` 插槽替换顶栏中的 logo。`end` 插槽填充顶栏的右端：这里放了链接（在手机上隐藏，插槽的 `mobile` 值会告诉你何时是手机）和一个 `CThemePicker`。`footer` 插槽替换普通页脚，这里换成了带有应用链接和信息的 `CFooter`。波浪在页脚上方逐渐淡出，因此页脚的小字依然清晰可读。"
+      },
+      "Phone": {
+        "title": "手机",
+        "description": "窗口比 `breakpoint`（默认为 768 px）窄时，页面切换为手机布局：页面滚动时顶栏固定在顶部，页脚的各部分上下堆叠，波浪变成横贯页面顶部的一条带，内容从波浪淡出处开始。在框内滚动即可查看。"
+      },
+      "Content in the middle": {
+        "title": "内容居中",
+        "description": "内容也可以放在页面中间，比如这个首次使用的欢迎页：`CStack` 让 `CCard` 在水平和垂直方向都居中。居中的文字必须放在卡片上，因为卡片的背景能挡住后面的波浪。这在高对比度主题中尤为重要，因为那里的波浪是线条。"
+      },
+      "Waves at the foot on a phone": {
+        "title": "手机上波浪位于底部",
+        "description": "设置 `mobileWaves=\"bottom\"` 后，手机上的波浪带会移到页脚后面，把顶部留给需要占满空间的内容，例如表单或居中的内容块。`CSignInPage` 就是这样做的。"
+      }
+    }
+  },
+  "CSignInPage": {
+    "summary": "登录页是用户登录应用时看到的全窗口页面。在登录路由上渲染它，代替应用的 `CLayout`。页面中间是一张分成两半的卡片：一半是品牌（`logo` 插槽），另一半是 `title`、`description` 和你的表单。表单放进默认插槽：一个以 `<CButton type=\"submit\" block>` 结尾的 `CForm`。在窄屏上，两半会上下堆叠。卡片周围有一个小顶栏（`brand` 和 `end` 插槽）、页脚（`footer` 插槽），背景是设计系统的波浪。波浪缓缓飘动，并映出一道跟随指针的光；用户关闭了动画时，波浪保持静止；在高对比度主题中，波浪以轮廓线绘制。",
+    "examples": {
+      "Sign in": {
+        "title": "登录",
+        "description": "使用默认设置时，顶栏和品牌一侧都显示 CLYSO 文字标志，底部是一个普通的 `CFooter`。`title` 和 `description` 位于表单上方。在输入框中按 [[enter]] 或点击按钮即可提交表单；如果有输入框为空，它会提示缺少什么。把指针移到框内，可以看到一道光跟随指针掠过波浪。"
+      },
+      "Header, logo and footer": {
+        "title": "顶栏、logo 与页脚",
+        "description": "`logo` 插槽填充品牌一侧：这里放的是以 `CTitle`（`size=\"display\"`）显示的产品名称和以 `CText` 显示的标语。它们使用品牌一侧的颜色，名称会随这一侧一起放大。`brand` 插槽替换顶栏中的 logo，`end` 插槽填充顶栏的右端，这里放的是 `CThemePicker`。`footer` 插槽替换普通页脚，这里换成了带有应用链接和信息的 `CFooter`。"
+      },
+      "Phone": {
+        "title": "手机",
+        "description": "在窄页面上，两半上下堆叠，品牌在上，名称变小。窗口比 `breakpoint`（默认为 768 px）窄时，页面切换为手机布局：页面滚动时顶栏固定在顶部，页脚的各部分上下堆叠，波浪变成横贯页面底部、位于页脚后面的一条带。在框内滚动即可查看。"
+      },
+      "Single sign-on": {
+        "title": "单点登录",
+        "description": "单点登录让用户使用已有的账号登录，例如公司账号。在表单下方的默认插槽中，为组织的每个身份提供商（SAML、OpenID Connect）各放一个按钮。这里按下的按钮会在提供商响应期间显示加载图标，另一个按钮则被禁用。"
+      },
+      "Wrong password": {
+        "title": "密码错误",
+        "description": "登录被拒绝时，在输入框上方显示一个 `color=\"error\"` 的 `CAlert`，不要用模态框。这里它会在下一次尝试开始时消失。本示例的密码是“demo”。"
+      },
+      "Signing in": {
+        "title": "登录中",
+        "description": "服务器校验登录信息期间，为提交按钮设置 `loading`，为表单设置 `disabled`，以免重复提交。按 Sign in 即可查看。"
+      }
+    }
+  },
+  "CSkeleton": {
+    "summary": "骨架屏在内容加载完成之前，于内容将出现的位置显示灰色的占位形状。适用于布局已知的页面或区块的首次加载。让形状与内容大小相同，内容到达时就不会有任何位移。对于用户刚刚执行的操作，请使用 `CSpinner`，或在已有区块上使用 `CLoading`。用 `type`（`text`、`block` 或 `round`）选择形状，用 `repeat` 设置形状的数量。等待时间短于 300 ms 时不显示任何内容，但会保留空间。",
+    "examples": {
+      "Lines of text": {
+        "title": "文本行",
+        "description": "`type=\"text\"` 沿用所在位置的字号和行高。把它放在文字将出现的地方，四行骨架屏就和四行文字一样高。左边是正文，右边是标题，旁边各附真实的文字作对照。"
+      },
+      "Lines of different lengths": {
+        "title": "长短不一的行",
+        "description": "给 `width` 传入一个列表，每行一个值，让段落像真实段落一样参差结尾。之后多出的行沿用最后一个宽度。"
+      },
+      "Rows of a list": {
+        "title": "列表行",
+        "description": "使用与行等高（`height`）、间距相同（`gap`）的 `block` 条，每条对应一行即将到来的数据（`repeat`）。"
+      },
+      "A value, a tag, an avatar": {
+        "title": "数值、标签与头像",
+        "description": "数值用与其大小相同的 `block`；胶囊形标签用带 `radius` 的 `block`；头像用 `round`，以 `height` 作为尺寸。"
+      }
+    }
+  },
+  "CSpinner": {
+    "summary": "加载图标是一个旋转的小圆圈，告诉用户内容正在加载、等待时间未知。它使用所在元素的文字颜色。总量已知的任务请使用 `CProgress`；要在页面上已有的区块忙碌时将其覆盖，请使用 `CLoading`。设置 `size`；如果加载图标旁没有文字说明正在加载什么，请设置 `aria-label`。",
+    "examples": {
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`sm` 用于按钮内，`md` 用于标签旁或表格单元格中，`lg` 单独用于面板、页面或空状态中。"
+      },
+      "In place of an icon": {
+        "title": "代替图标",
+        "description": "`size=\"inherit\"` 让加载图标与它所替换的图标或文字一样大，周围的内容不会移动。"
+      },
+      "Next to a label": {
+        "title": "在标签旁",
+        "description": "加载图标旁有文字说明正在发生什么时，省略 `aria-label`。加载图标使用所在行的文字颜色。"
+      },
+      "On its own": {
+        "title": "单独使用",
+        "description": "旁边没有文字时，为加载图标设置 `aria-label`。这样它会成为一个状态，屏幕阅读器会读出正在加载什么。"
+      }
+    }
+  },
+  "CLoading": {
+    "summary": "加载遮罩在页面上已有的区块忙碌时将其覆盖：正在刷新的卡片、正在重新计算的图表、正在保存的表单。用 `CLoading` 包住区块并设置 `loading`：内容保持原位，上面覆盖加载图标，但无法操作。`fullscreen` 在整个应用等待时覆盖整个窗口，`#indicator` 插槽可以用带百分比的进度条代替加载图标。对于尚未到达的内容，请改用 `CSkeleton`。",
+    "examples": {
+      "A card refreshing": {
+        "title": "刷新中的卡片",
+        "description": "包住会进入忙碌状态的部分，并在忙碌期间设置 `loading`。`label` 说明正在发生什么，显示在加载图标下方，也会读给屏幕阅读器。"
+      },
+      "A form while saving": {
+        "title": "保存中的表单",
+        "description": "覆盖在表单上时，保存期间输入框无法点击，也无法获得焦点。如果焦点原本在表单内（例如通过 [[enter]] 按下了 Save），保存完成后焦点会回到原处。"
+      },
+      "Fast answers show no overlay": {
+        "title": "响应快时不显示遮罩",
+        "description": "`showDelay`（默认为 200 ms）是遮罩出现前必须等待的时长，因此 120 ms 的响应根本不会显示遮罩。遮罩一旦出现，至少保持 300 ms，因此 260 ms 的响应不会一闪而过。没有 `label` 时不显示文字，屏幕阅读器会读出“加载中”。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`size=\"sm\"` 用于小卡片或一行输入框，`md`（默认值）用于大多数区块，`lg` 用于整个页面或面板。只有设置了标签时才会显示标签。"
+      },
+      "Your own indicator": {
+        "title": "自定义指示器",
+        "description": "等待时长可以计量时，在 `#indicator` 插槽中放一个带百分比的 `CProgress` 来代替加载图标，并为它设置宽度。`label` 仍显示在下方。屏幕阅读器会正常读出进度条，而加载图标对它隐藏。"
+      },
+      "Content under the spinner": {
+        "title": "加载图标下的内容",
+        "description": "当该区块自己的加载图标绘制在其上方时（在 `showDelay` 之后，并持续最短时长），默认插槽的 `spinning` prop 为 `true`。这里区块中央有一个数字，正是加载图标出现的位置，它会在此期间移到一旁，加载图标消失后再回来。"
+      },
+      "The whole screen": {
+        "title": "全屏",
+        "description": "`fullscreen` 用于整个应用都必须等待的情况，例如切换集群，或执行会替换所有页面内容的恢复操作。加载图标覆盖整个窗口，位于所有内容之上，包括模态框。下面的页面变暗、停止滚动，不接受点击，也无法获得焦点，按 [[esc]] 也无法关闭。等待结束后，焦点回到原来的位置。`showDelay` 和最短时长的效果与覆盖区块时相同，`#indicator` 在这里同样可用。"
+      },
+      "A tall block": {
+        "title": "很高的区块",
+        "description": "覆盖在比窗口还高的区块上时，加载图标始终保持在可见范围内。开始加载后滚动页面试试。"
+      }
+    }
+  },
+  "CTextarea": {
+    "summary": "多行文本框供用户输入多行文本，例如描述、评论或粘贴的配置。单行文本请使用 `CInput`。用 `v-model` 绑定文本。用户可以把文本框拖高；设置 `maxRows` 时，文本框会随文字增高，最多到该行数。`mono` 切换为代码字体，适合粘贴的 YAML 和命令。与输入框一样，用 `CField` 包住它，即可添加标签、提示和错误信息。",
+    "examples": {
+      "Prose and pasted config": {
+        "title": "普通文字与粘贴的配置",
+        "description": "输入普通文字时，保持多行文本框的默认样式即可。粘贴 YAML 和命令时，设置 `mono`：它使用代码字体并关闭拼写检查。"
+      },
+      "Growing with the text": {
+        "title": "随文字增高",
+        "description": "设置 `maxRows` 后，文本框初始为 `rows` 行，随着行数增加而增高；超过 `maxRows` 后出现滚动条。用户无法手动调整它的大小。输入几行试试，看它如何增高。"
+      },
+      "States": {
+        "title": "状态",
+        "description": "对于不在 `CField` 中的多行文本框，`invalid` 将文字标记为有误；在表单项中，由该项的 `error` 来实现。`readonly` 多行文本框可以聚焦、滚动和复制，但不能编辑。`disabled` 的则无法获得焦点。"
+      }
+    }
+  },
+  "CHeader": {
+    "summary": "顶栏横贯应用顶部，放置 logo 以及在每个页面都可用的按钮，例如账户菜单或主题切换。把它放进 `CLayout` 的 `header` 插槽。顶栏通过插槽填充：`brand` 用于开头的 logo，`start` 用于 logo 之后的内容，`end` 用于末尾的切换项和按钮，`sheet` 用于手机上顶栏放不下的内容。顶栏自己只添加两个按钮。菜单按钮在手机上打开侧边栏。在手机上，⋮ 按钮会打开 `sheet`。",
+    "examples": {
+      "Desktop": {
+        "title": "桌面端",
+        "description": "`brand` 插槽位于顶栏开头，`end` 插槽位于末尾。在宽屏上，顶栏会随页面滚走。"
+      },
+      "Phone": {
+        "title": "手机",
+        "description": "在手机上，顶栏固定在屏幕顶部。如果布局中有菜单，顶栏开头是菜单按钮，用于打开菜单抽屉。`end` 插槽会收到 `mobile: true`，应用可以据此只显示放得下的内容。其余内容放进 `sheet` 插槽：⋮ 按钮会把它作为顶栏下方的面板打开。轻触 ⋮ 试试。"
+      },
+      "For signed-out pages": {
+        "title": "未登录页面",
+        "description": "在用户尚未登录的页面上设置 `minimal`。顶栏会更高，并且没有菜单按钮。这里它只包含 logo，以及 `end` 插槽中的语言切换。"
+      }
+    }
+  },
+  "CTime": {
+    "summary": "Time 以易读的形式显示日期或时间。默认情况下，它用读者的语言显示某件事发生在多久以前，例如“5分钟前”，并随着时间推移自动更新。它也可以显示日期、时间、日期加时间，或 UTC 时间。凡是要显示某件事何时发生或将要发生的地方，都可以使用它。在 `value` 中传入时间点，并选择 `format`。悬停或通过键盘聚焦时，tooltip 会以读者所在的时区显示精确时间，并附上时区名称。",
+    "examples": {
+      "Formats": {
+        "title": "格式",
+        "description": "默认格式是 `relative`。`date`、`time` 和 `datetime` 使用读者的时区和语言。`utc` 对每位读者都显示相同的内容；时间点不在今天时会加上日期。悬停在某个时间上，或用 [[tab]] 移到它上面，即可查看精确时间。"
+      },
+      "In the future": {
+        "title": "将来的时间",
+        "description": "尚未到来的时间点会显示为“3小时后”这样的形式，例如计划中的数据校验（scrub）或即将过期的证书。随着时间点临近，它同样会更新。"
+      },
+      "Without the tooltip": {
+        "title": "不显示 tooltip",
+        "description": "如果旁边已经写出了精确时间，就把 `tooltip` 设为 `false`，以免重复显示。"
+      },
+      "Updating by itself": {
+        "title": "自动更新",
+        "description": "相对时间会自动更新。在很长的列表中，也可以给每一行传入同一个 `now`，让所有行都按同一个时钟计时。"
+      },
+      "Not a date": {
+        "title": "无效日期",
+        "description": "`value` 不是有效日期时，会按原样显示，不带 tooltip。"
+      }
+    }
+  },
+  "CEllipsis": {
+    "summary": "Ellipsis 截断放不下的文字，并在末尾加上“…”。适用于表格单元格、卡片和菜单等狭窄位置中的长名称、路径和描述。文字确实被截断时，悬停会在 tooltip 中显示完整文字，并且文字可以通过键盘访问，键盘用户也能读到全文。文字放得下时，它就是普通文字，没有 tooltip。把文字放进默认插槽。`lineClamp` 设置文字最多占几行，`tail` 改为从中间截断，而不是从末尾截断。",
+    "examples": {
+      "Cut or not": {
+        "title": "截断与未截断",
+        "description": "放得下的文字是普通文字，既没有 tooltip，也不会成为键盘的停留点。被截断的文字两者都有。逐个悬停，或用 [[tab]] 移到上面试试。"
+      },
+      "Lines": {
+        "title": "行数",
+        "description": "`lineClamp` 设置文字在被截断前最多占几行，默认为一行。"
+      },
+      "Cut in the middle": {
+        "title": "从中间截断",
+        "description": "`tail` 让末尾这么多个字符保持可见，从它们前面截断文字。这样，只在结尾不同的名称（例如日期、编号或文件扩展名不同）仍然可以区分开。它只适用于单行纯文本。"
+      },
+      "Markup, and where the tooltip shows": {
+        "title": "内联标记与 tooltip 位置",
+        "description": "文字中可以包含加粗、代码等内联标记。tooltip 以纯文本显示完整内容。`placement` 设置 tooltip 出现的位置，取值与 `CTooltip` 相同；这里显示在文字下方。"
+      },
+      "When the width changes": {
+        "title": "宽度变化时",
+        "description": "文字占用分配给它的宽度，从不撑宽所在的行。宽度变化时，文字会重新截断。拖动框的右下角试试。第二段文字设置了 `lineClamp` 为 2。"
+      },
+      "In a table": {
+        "title": "在表格中",
+        "description": "表格会让每一列与其中最长的文字一样宽，因此只有为单元格中的文字设置 `max-width` 时，它才会被截断。在链接或按钮内部，文字不会单独成为键盘的停留点，因为链接或按钮已经把完整文字提供给了屏幕阅读器。"
+      }
+    }
+  },
+  "CCopyButton": {
+    "summary": "复制按钮点击一下即可把一段文字复制到剪贴板。适合放在用户需要粘贴到别处的命令、密钥或 ID 旁边。把要复制的文字作为 `value` 传入。按钮显示文字标签，设置 `iconOnly` 时只显示图标。点击后会短暂出现一个对勾和“已复制”tooltip，屏幕阅读器也会读出结果。它在没有 HTTPS 的页面和模态框中同样可用。",
+    "examples": {
+      "With a label or icon only": {
+        "title": "带文字或仅图标",
+        "description": "带文字的按钮悬停时不显示 tooltip，因为文字已经可见。设置 `iconOnly` 时，按钮悬停时以 tooltip 显示其 `label`，点击后显示“已复制”。逐个点击按钮试试。"
+      },
+      "Variants": {
+        "title": "变体",
+        "description": "`variant` 设置外观：`soft`（默认值）带浅色底色；`outline` 带边框，用于纯色背景上；`ghost` 在悬停前既无底色也无边框，用于工具栏或行内。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "按钮沿用 `CButton` 的尺寸：表格行中用 `xs`，值旁边用 `sm`（默认值），`md` 则跟随密度。"
+      },
+      "Next to a value": {
+        "title": "在值旁边",
+        "description": "值紧挨着按钮显示时，使用 `iconOnly`。此时 `label` 成为按钮的无障碍名称和 tooltip，点击后 tooltip 显示“已复制”。在输入框内部使用时，把按钮放进 `CInput` 的 `#actions` 插槽。"
+      }
+    }
+  },
+  "CBooleanIndicator": {
+    "summary": "Boolean Indicator 以带图标的文字显示是或否的值：“是”、“否”，值未知时显示“未知”。用它来显示用户在此处只需查看、无需更改的设置状态或事实。用户可以更改的设置请使用 `CSwitch`。把 `value` 设为 `true`、`false` 或 `null`，并用 `labels` 替换文字，例如换成“On”和“Off”。",
+    "examples": {
+      "Three states": {
+        "title": "三种状态",
+        "description": "`value` 可以是 `true`、`false`，或者在值未知时为 `null`，例如尚未加载完成或不适用。"
+      },
+      "Own words and a small size": {
+        "title": "自定义文字与小尺寸",
+        "description": "用 `labels` 选择能说明值含义的文字，例如“On”和“Off”。在表格行中使用 `size=\"sm\"`。"
+      },
+      "In a table": {
+        "title": "在表格中",
+        "description": "展示设置的表格使用 `size=\"sm\"`。其中一个值为 `null`，因此显示为未知。"
+      }
+    }
+  },
+  "CAvatar": {
+    "summary": "头像是一个人、机器人或团队的小图片或姓名首字母，显示在圆形或圆角方形中。在列表、评论和顶栏中把它放在名字旁边，让用户一眼认出谁是谁。设置 `name`：首字母取自它，屏幕阅读器也会读出它。加上 `src` 可显示照片；照片加载期间或加载失败时，改为显示首字母。如果名字已经写在头像旁边，就加上 `decorative`，以免屏幕阅读器把名字读两遍。要在一行中显示多个人，请使用 `CAvatarGroup`。",
+    "examples": {
+      "Shapes": {
+        "title": "形状",
+        "description": "`shape` 可以是 `circle`（默认值）或带圆角的 `square`。可以用这两种形状区分两类对象，例如人和机器人，或人和团队。"
+      },
+      "Sizes": {
+        "title": "尺寸",
+        "description": "`size` 以像素为单位设置大小：`xs` 为 16，用于文字中的小标记；`sm` 为 24，用于紧凑的行；`md` 为 32（默认值）；`lg` 为 40，用于个人资料。"
+      },
+      "A picture": {
+        "title": "图片",
+        "description": "设置 `src` 即可显示图片。图片加载期间或加载失败时，会在原位显示首字母。"
+      },
+      "Initials": {
+        "title": "首字母",
+        "description": "首字母取自 `name` 前两个单词的首字母。效果不理想时，用 `initials` 自行设置。既没有名字也没有首字母时，头像显示一个人形图标，表示尚不知道是谁。"
+      },
+      "Next to a name": {
+        "title": "在名字旁边",
+        "description": "名字写在头像旁边时，加上 `decorative`。它会对屏幕阅读器隐藏头像，这样名字就不会被读两遍。在本示例中，人是圆形的，机器人是方形的。"
+      },
+      "Online status": {
+        "title": "在线状态",
+        "description": "要显示在线、离开等状态，用带 `dot` 的 `CBadge` 包住头像。屏幕阅读器不会读出这个圆点，因此还要把状态写进头像的 `name`，例如“Camila Ortega, online”。"
+      },
+      "A group": {
+        "title": "头像组",
+        "description": "`CAvatarGroup` 把 `items` 中的人显示为一排相互重叠的头像。`max` 限制这一排的圆圈数量：放不下的人合并显示为一个 `+N` 圆圈，它的 tooltip 会列出这些人的名字。`+N` 也可以用 [[tab]] 访问。每一项可以设置自己的 `shape`，例如在一排圆形的人中放一个方形的机器人。"
+      },
+      "The account menu": {
+        "title": "账户菜单",
+        "description": "设置 `clickable` 后，头像变成一个按钮，其无障碍名称为 `name`。可以把它用作 `CDropdown` 的触发器，就像这个账户菜单。设置 `href` 时，头像则变成一个链接，例如指向个人资料页。"
+      }
+    }
+  },
+  "CStack": {
+    "summary": "Stack 是一个布局容器，把区块上下排列，并在它们之间留出均匀的间距。用它来排布面板的内容（警告提示、信息列表、卡片）、页面的各个部分或列表，而不必手写外边距。一排按钮或标签请改用 `CSpace`。`gap` 以间距刻度中的级别名设置区块之间的间距：`gap=\"4\"` 即 `--space-4`，16 px。默认值 `stack` 跟随密度，与表单中各输入框之间的间距相同。默认情况下，每个区块都占满宽度；`align=\"start\"` 让每个区块保持自身的宽度。`direction=\"horizontal\"` 让区块并排排列，`wrap` 允许它们换到下一行。`tag=\"ul\"` 把 Stack 变成列表。",
+    "examples": {
+      "Blocks one under another": {
+        "title": "上下排列的区块",
+        "description": "默认情况下，Stack 是一列。每个区块与 Stack 同宽，区块之间的间距为 `stack`：适中密度下为 16 px，紧凑密度下为 10 px，宽松密度下为 24 px（可在页面顶部切换密度）。它省去了手写 `display: flex; flex-direction: column; gap: var(--d-stack)`，区块也不需要外边距或额外的包裹元素。"
+      },
+      "Stacks inside stacks": {
+        "title": "嵌套的 Stack",
+        "description": "每个 Stack 有自己的 `gap`。这里各部分之间相隔 `7`（32 px），标题与其下方的一行文字相隔 `1`（4 px），标题块与它的开关相隔 `3`（12 px）。`gap` 接受刻度中从 `0` 到 `12` 的任一级别名，或 `stack`。"
+      },
+      "Each block at its own width": {
+        "title": "区块保持自身宽度",
+        "description": "`align=\"start\"` 让每个区块保持自身的宽度，靠左排列。这里按钮保持正常宽度，而不像默认的 `stretch` 那样占满整列。`center` 和 `end` 分别让区块居中和靠右。"
+      },
+      "Spreading blocks down a column": {
+        "title": "在列中分散排列区块",
+        "description": "列设置了固定高度时，可能会有多余的空间。`justify=\"space-between\"` 让状态留在顶部，把按钮移到底部，这样即使两个面板的文字长短不一，它们的按钮也能对齐。`center` 和 `end` 把区块集中到中间或底部。`space-around` 和 `space-evenly` 则会把多余的空间也分配到区块周围。"
+      },
+      "List": {
+        "title": "列表",
+        "description": "`tag=\"ul\"` 把 Stack 变成列表。它显示时不带项目符号，但屏幕阅读器仍会把它读作列表并报出项数。每一行是一个 `tag=\"li\"` 的 `CSpace`，`justify=\"space-between\"` 把键放在左边，把它的标签和复制按钮放在右边。行太窄时，右侧部分会换到键的下方。"
+      },
+      "Side by side": {
+        "title": "并排排列",
+        "description": "`direction=\"horizontal\"` 让区块排成一行。这里图标位于文字旁边，`align=\"start\"` 让它保持在顶部，与第一行对齐。与 `CSpace` 不同，除非设置了 `wrap`，这一行不会换行。要在宽屏上并排、在手机上上下排列，就把 `direction` 与视口绑定：`:direction=\"isMobile ? 'vertical' : 'horizontal'\"`，其中 `isMobile` 来自 `useViewport()`。"
+      },
+      "Row that wraps": {
+        "title": "可换行的行",
+        "description": "同时设置 `direction=\"horizontal\"` 和 `wrap` 后，区块在宽屏上并排排列，一行放不下时移到下一行。行与行之间同样相隔 `gap`。这里每张卡片都有一个基础宽度（`flex: 1 1 200px`），并与同一行的其他卡片分享剩余空间。列只有在设置了固定高度时才会换行。"
+      }
+    }
+  },
+  "CSpace": {
+    "summary": "Space 是一个布局容器，把小元素排成一行，并在它们之间留出均匀的间距。一行放不下时，元素会换到下一行。适用于按钮、标签或工具栏中的筛选项。要把区块上下排列，请改用 `CStack`。默认情况下，元素之间相隔 `gap=\"2\"`（8 px），与组件库自身的按钮行相同，并在垂直方向居中。`justify=\"space-between\"` 把第一个元素放在左边，最后一个放在右边。`align=\"end\"` 让按钮与上方带标签的输入框底部对齐。",
+    "examples": {
+      "Row of buttons": {
+        "title": "按钮行",
+        "description": "默认情况下，元素之间相隔 8 px，并在垂直方向居中。在窄屏上，它们会换到下一行，而不是横向滚动。它省去了手写 `display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center`。组件库的页头、卡片和模态框也用同样的行来放置自己的按钮。"
+      },
+      "Tags": {
+        "title": "标签",
+        "description": "标签使用 `gap=\"1\"`（4 px）。在窄卡片中，标签需要几行就换几行，行与行之间同样相隔 `gap`。"
+      },
+      "Toolbar": {
+        "title": "工具栏",
+        "description": "这是表格上方的那一行。搜索框和筛选项放在左边单独的 `CSpace` 中，针对整个列表的按钮在右边；`justify=\"space-between\"` 把它们推向两端。在手机上，按钮会换到筛选项下方。指南“构建页面”中的工具栏就使用这一行。"
+      },
+      "Alignment": {
+        "title": "对齐",
+        "description": "`align=\"baseline\"` 让标题和它的注释位于同一文字基线上，即使它们的字号不同。`align=\"end\"` 让按钮与上方带标签的输入框底部对齐，例如日志或报表的筛选行。这里的各行放在一个 `gap=\"6\"` 的 `CStack` 中。"
+      },
+      "Single line without wrapping": {
+        "title": "不换行的单行",
+        "description": "`:wrap=\"false\"` 让这一行始终保持在一行内，无论容器多窄。元素会尽可能收缩。这里的对象键是一个 `CEllipsis`，它会收缩并从中间截断，而旁边的标签和复制按钮保持原有大小。"
+      }
+    }
+  },
+  "CSplitter": {
+    "summary": "Splitter 把一块区域分成左右或上下排列的多个面板，每两个面板之间有一个分隔条，用户拖动它即可调整面板大小。当需要由用户决定各部分占多大空间时使用它：带文件树的编辑器、画布与代码，或列表与所选项的详情。应用的侧边栏请使用 `CSidebar`，只需打开和关闭的面板请使用 `CDrawer`。在 `CSplitter` 中放入 `CSplitterPanel` 组件。Splitter 会填满它所在的容器，因此要给容器设置高度。用 `v-model:size` 设置每个面板的大小，单位为像素或百分比；`min` 和 `max` 限制大小，`collapsible` 允许面板收起。分隔条也可以用键盘移动。",
+    "examples": {
+      "An editor": {
+        "title": "编辑器",
+        "description": "一个包含三个面板的完整编辑器布局。左侧面板列出资源，中间是画布，右侧放一个垂直方向的 Splitter，上面是大纲，下面是 JSON。两侧面板设置了 `collapsible`，并受 `min` 和 `max` 限制。中间面板没有设置 `size`，因此占用剩余的空间。拖动分隔条，或用 [[tab]] 聚焦后用方向键、[[home]] 和 [[end]] 移动它。[[enter]] 收起侧面板，再按一次则重新展开。"
+      },
+      "Side by side": {
+        "title": "左右排列",
+        "description": "两个面板左右排列，这是默认的 `direction`。绑定 `v-model:size` 即可保留用户拖动后的大小；返回的值使用你传入的单位，这里是百分比。用户松开分隔条时，`resize-end` 会以像素给出每个面板的大小，在这里保存即可。双击分隔条可让两个面板恢复初始大小。"
+      },
+      "One above the other": {
+        "title": "上下排列",
+        "description": "设置 `direction=\"vertical\"` 让面板上下排列，这里是上方的查询和下方的结果。分隔条用 [[up]] 和 [[down]] 移动。"
+      },
+      "Nested": {
+        "title": "嵌套",
+        "description": "在面板中放一个 Splitter，可以再次分割该面板，内层的 Splitter 会填满它。这里一个垂直方向的 Splitter 位于水平 Splitter 的右侧面板中。每个分隔条只调整与它相邻的两个面板的大小。"
+      },
+      "Smallest and largest sizes": {
+        "title": "最小和最大尺寸",
+        "description": "`min` 和 `max` 以像素或百分比限制面板的大小。相邻的任一面板到达限制时，分隔条就会停住。[[home]] 和 [[end]] 把分隔条前面的面板调到其 `min` 和 `max`。"
+      },
+      "Panels that fold": {
+        "title": "可收起的面板",
+        "description": "`collapsible` 面板可以完全收起。这里每个面板都设置了 `collapsible`，中间的也一样，所以分隔条的线两侧各有一个箭头：左边的折叠左侧面板，右边的折叠右侧面板。收起的方式有：点击旁边分隔条上的箭头按钮（指针移到分隔条上时显示），在聚焦的分隔条上按 [[enter]]，或把分隔条拖过该面板 `min` 的一半。用同一个按钮或 [[enter]] 可以按之前的大小重新展开它。面板收起期间，按钮保持可见，面板的 `size` 为 0。`collapse` 事件会告知是哪个分隔条、朝哪个方向移动。"
+      },
+      "Pixels and percent": {
+        "title": "像素与百分比",
+        "description": "以像素设置大小的面板，在 Splitter 变大或变小时保持自身大小。以百分比设置大小的面板，保持它在 Splitter 中所占的比例。没有设置大小的面板占用剩余的空间。改变框的宽度即可看出区别。"
+      },
+      "A panel that keeps its size": {
+        "title": "固定大小的面板",
+        "description": "在面板上设置 `:resizable=\"false\"` 可固定它的大小，这里是一列窄窄的按钮。它旁边的分隔条不能移动，而另外两个面板之间的分隔条仍然可以。"
+      }
+    }
+  }
+}

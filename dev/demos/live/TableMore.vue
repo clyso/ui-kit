@@ -100,7 +100,7 @@
       size="sm"
       tone="muted"
     >
-      {{ rows.length }} of {{ TOTAL }} read
+      {{ rows.length }} of {{ TOTAL }} loaded
     </CText>
   </div>
 </template>

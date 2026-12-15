@@ -17,7 +17,7 @@ import type { ComponentDemo } from '../types';
 export const cPopoverDemo: ComponentDemo = {
   name: 'CPopover',
   summary:
-    'A panel that opens from a button and holds a few controls: settings for a view, a search, a short list. Put the trigger in the default slot and the panel in `#content`; `trigger` opens it on click, hover or focus, `placement` puts it on a side. A click outside, [[esc]] or [[tab]] past the end closes it, and the focus goes back to the trigger. For a menu of commands use a `CDropdown`; for a label on hover, a `CTooltip`.',
+    'A popover is a floating panel that opens next to a button and holds a few controls: settings for a view, a search, a short list. Put the trigger in the default slot and the panel’s content in the `#content` slot. `trigger` sets what opens it (a click, hover or focus), and `placement` sets the side it opens on. A click outside, [[esc]], or [[tab]] past the last control closes it, and the focus goes back to the trigger. For a menu of commands, use a `CDropdown`; for a text label on hover, use a `CTooltip`.',
   component: CPopover,
   propOptions: {
     placement: POPOVER_PLACEMENTS,
@@ -31,42 +31,42 @@ export const cPopoverDemo: ComponentDemo = {
     {
       title: 'Placement',
       description:
-        '`placement` takes twelve places: a side, and along it the trigger’s start, middle or end. Above the middle by default. `showArrow` (on by default) points the arrow at the trigger; with no room the panel turns to the other side (`flip`). `offset` sets the gap.',
+        '`placement` has twelve positions: a side and, along it, the start, the middle or the end of the trigger. The default is above the middle. `showArrow` (on by default) points an arrow at the trigger. If there is no room, the panel turns to the other side (`flip`). `offset` sets the gap between the trigger and the panel.',
       items: [],
       live: { component: PopoverPlacements, source: popoverPlacementsSource },
     },
     {
       title: 'Title and footer',
       description:
-        '`title` (or `#header`) puts a heading over the panel and names it; `#footer` holds the panel’s actions, and its `close` closes it.',
+        '`title` (or the `#header` slot) puts a heading at the top of the panel and gives the panel its name. The `#footer` slot holds the panel’s actions; its `close` function closes the panel.',
       items: [],
       live: { component: PopoverTitle, source: popoverTitleSource },
     },
     {
       title: 'On focus',
       description:
-        '`trigger="focus"` shows it while the trigger has the focus: the rules of a field while it is typed in. Focus moving into the panel keeps it open.',
+        '`trigger="focus"` shows the panel while the trigger has the focus, for example the rules of a field while the user types in it. When the focus moves into the panel, the panel stays open.',
       items: [],
       live: { component: PopoverFocus, source: popoverFocusSource },
     },
     {
       title: 'Opened by the app',
       description:
-        '`trigger="manual"` leaves it to `v-model:show`: the trigger only anchors it.',
+        'With `trigger="manual"`, only `v-model:show` opens and closes the panel; the trigger only marks where it appears.',
       items: [],
       live: { component: PopoverManual, source: popoverManualSource },
     },
     {
       title: 'Settings for a view',
       description:
-        '`placement="bottom-start"` under a toolbar button. Click toggles it. Opened from the keyboard, the focus goes into the panel; [[tab]] past its last control comes back to the trigger. `width` fixes the panel’s width.',
+        'Use `placement="bottom-start"` under a toolbar button. A click opens and closes it. When it is opened from the keyboard, the focus moves into the panel, and [[tab]] past its last control returns to the trigger. `width` sets a fixed width for the panel.',
       items: [],
       live: { component: PopoverDisplay, source: popoverDisplaySource },
     },
     {
       title: 'On hover',
       description:
-        '`trigger="hover"` for a look that asks nothing. It stays open while the pointer is on the trigger or the panel, and opens on a click too, for the keyboard.',
+        'Use `trigger="hover"` for information the user only looks at. The panel stays open while the pointer is on the trigger or on the panel. It also opens on a click, for keyboard users.',
       items: [],
       live: { component: PopoverPeople, source: popoverPeopleSource },
     },

@@ -2,7 +2,8 @@
   import { ref } from 'vue';
   import { CButton, CSwitch, CTooltip } from '../../../src';
 
-  // With the labels written out, the tooltip would only repeat them.
+  // When the buttons show their labels, the tooltip would only repeat them,
+  // so it is turned off.
   const labels = ref(false);
 </script>
 

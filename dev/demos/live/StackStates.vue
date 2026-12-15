@@ -3,7 +3,8 @@
   import { CButton, CResult, CStackedBar, type StackItem } from '../../../src';
   import { POOLS } from '../chart-data';
 
-  // Nine pools: past the first few, the rest fold into one part.
+  // Nine pools. After the first few, the remaining pools are combined into
+  // one part.
   const MANY: StackItem[] = [
     ...POOLS,
     { label: 'rbd-vienna', value: 28 },
@@ -12,8 +13,9 @@
     { label: 'tmp', value: 4 },
   ];
 
-  // The first load has no parts yet: a skeleton. Reload keeps them on
-  // screen, dimmed, until the new totals come.
+  // On the first load there are no parts yet, so the bar shows a skeleton.
+  // On a reload, the old parts stay on screen, dimmed, until the new totals
+  // arrive.
   const loading = ref(true);
   const capacity = ref<StackItem[]>([]);
   const pools = ref<StackItem[]>([]);

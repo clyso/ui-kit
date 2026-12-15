@@ -3,7 +3,7 @@
   import { CButton, CPopconfirm, CSwitch, CText, useToast } from '../../../src';
 
   const toast = useToast();
-  // Off: the delete runs at once, with no question.
+  // When this is off, the delete runs at once, without asking.
   const ask = ref(true);
 
   function remove(): void {
@@ -22,8 +22,8 @@
       @confirm="toast.success('Tag removed')"
     >
       <template #description>
-        <CText strong>14 buckets</CText> carry it; their cost reports lose the
-        team.
+        <CText strong>14 buckets</CText> have this tag. Their cost reports will
+        no longer show the team.
       </template>
       <CButton
         variant="soft"

@@ -10,7 +10,7 @@
     'Review and add',
   ];
 
-  // Steps 1 to 5; the bar fills one segment a step.
+  // The step goes from 1 to 5. The bar fills one segment for each step.
   const step = ref(3);
   const stage = computed(() => STAGES[step.value - 1]);
 </script>

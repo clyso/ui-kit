@@ -10,7 +10,7 @@ const CONFIG = `replicate:
 export const cTextareaDemo: ComponentDemo = {
   name: 'CTextarea',
   summary:
-    'Text of several lines. It resizes vertically, or grows with its text up to `maxRows`. The `mono` variant is for pasted YAML and commands. Its label, hint and error come from the `CField` around it, as for an input.',
+    'A textarea is a box where the user types text of several lines, such as a description, a comment or pasted configuration. For a single line, use `CInput`. Bind the text with `v-model`. The user can drag the box taller, or, with `maxRows`, the box grows with its text up to that many lines. `mono` switches to the code font for pasted YAML and commands. As with an input, wrap it in a `CField` to give it a label, a hint and an error.',
   component: CTextarea,
   playgroundStyle: 'width: 360px',
   playgroundProps: {
@@ -21,7 +21,7 @@ export const cTextareaDemo: ComponentDemo = {
     {
       title: 'Prose and pasted config',
       description:
-        'Leave it plain for prose. `mono` for pasted YAML and commands: the code font, and no spellcheck.',
+        'Leave the textarea plain for ordinary text. For pasted YAML and commands, set `mono`: it uses the code font and turns off the spell check.',
       items: [
         {
           props: {
@@ -41,7 +41,7 @@ export const cTextareaDemo: ComponentDemo = {
     {
       title: 'Growing with the text',
       description:
-        'With `maxRows` the box starts at `rows` and grows as lines are added, then scrolls; the user cannot resize it. Type a few lines.',
+        'With `maxRows`, the box starts at `rows` lines and grows as lines are added; past `maxRows`, it scrolls. The user cannot resize it by hand. Type a few lines to see it grow.',
       items: [
         {
           props: {
@@ -58,7 +58,7 @@ export const cTextareaDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        '`invalid` marks a textarea outside a field; inside one, the field’s `error` does it. `readonly` can be focused, scrolled and copied. `disabled` takes no focus.',
+        '`invalid` marks the text as wrong for a textarea outside a `CField`; inside a field, the field’s `error` does this. A `readonly` textarea can be focused, scrolled and copied, but not edited. A `disabled` one cannot take focus.',
       items: [
         {
           props: { modelValue: 'mcb-prod', invalid: true, ariaLabel: 'Error' },

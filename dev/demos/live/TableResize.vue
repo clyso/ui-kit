@@ -46,7 +46,10 @@
       >
         Reset widths
       </CButton>
-      <CColumnPicker v-model:columns="columns" />
+      <CColumnPicker
+        v-model:columns="columns"
+        draggable
+      />
     </div>
 
     <CDataTable

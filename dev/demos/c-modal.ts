@@ -17,7 +17,7 @@ import type { ComponentDemo } from '../types';
 export const cModalDemo: ComponentDemo = {
   name: 'CModal',
   summary:
-    'A question the user answers before going on: a short message and at most two actions. Open it with `v-model:show`; [[esc]], a click outside and the close button close it, and the focus goes back where it was. A form in it asks for one value, such as a new name: a few fields to create something go in a `CDrawer`, beside the list, and a longer form is a page.',
+    'A modal is a window that opens over the page and asks the user to answer before going on: a short message and at most two actions. Open and close it with `v-model:show`. [[esc]], a click outside and the close button close it, and the focus then goes back to where it was. Put the message in the body and the buttons in the `#footer` slot. A form in a modal asks for one value, such as a new name. For a few fields that create something, use a `CDrawer` next to the list; a longer form belongs on its own page. To ask a yes-or-no question from code, use `useDialog()`.',
   component: CModal,
   children: 'New files keep arriving but are not copied until you resume.',
   scene: ModalScene,
@@ -32,42 +32,42 @@ export const cModalDemo: ComponentDemo = {
     {
       title: 'A decision',
       description:
-        'A title that asks, the consequence in the body, and the actions in `#footer`: the secondary one, then the main one last, named by what it does.',
+        'Write the title as a question, the consequence in the body, and put the actions in `#footer`: the secondary action first, then the main action last, named after what it does.',
       items: [],
       live: { component: ModalDecision, source: modalDecisionSource },
     },
     {
-      title: 'Something that cannot be undone',
+      title: 'An action that cannot be undone',
       description:
-        '`danger` puts a warning sign before the title and announces the dialog as an alert; keep the red button for deleting. When the user must type the name first, use `CDialog` with `confirmName`: its button stays off until the name matches.',
+        '`danger` puts a warning sign before the title, and screen readers announce the modal as an alert. Use the red button only for deleting. When the user must type the name first, use `CDialog` with `confirmName`: its button stays disabled until the name matches.',
       items: [],
       live: { component: ModalDelete, source: modalDeleteSource },
     },
     {
       title: 'One value to fill in',
       description:
-        'A rename: the form in the body, its buttons in `#footer`, outside the form. Give `CForm` an `id`, and the main `CButton` `type="submit"` and `form` with that id: a click on it and [[enter]] in the field check the form and send `submit`. While it saves, `disabled` on the form, `loading` on the button and `persistent` on the modal.',
+        'A rename: the form is in the body and its buttons are in `#footer`, outside the form. Give `CForm` an `id`, and give the main `CButton` `type="submit"` and `form` set to that id. Then a click on the button, or [[enter]] in the field, validates the form and emits `submit`. While it saves, set `disabled` on the form, `loading` on the button and `persistent` on the modal.',
       items: [],
       live: { component: ModalForm, source: modalFormSource },
     },
     {
       title: 'While the action runs',
       description:
-        '`persistent` while the work runs: [[esc]], a click outside and the close button do nothing, so the result is not lost. `eyebrow` names the thing the dialog is about; `description` adds one line.',
+        'Set `persistent` while the work runs: [[esc]], a click outside and the close button then do nothing, so the result is not lost. `eyebrow` names the thing the modal is about, and `description` adds one line under the title.',
       items: [],
       live: { component: ModalBusy, source: modalBusySource },
     },
     {
-      title: 'Wider, a title of its own, no close button',
+      title: 'Width, a custom title and no close button',
       description:
-        '`width` (px or any CSS length) for a body that needs room, such as two columns of facts. The `#title` slot takes markup: a tag after the words. `:closable="false"` with `persistent` for a step the user cannot skip, as signing in again: only the footer’s button closes it.',
+        'Set `width` (in px or any CSS length) for a body that needs room, such as two columns of facts. The `#title` slot takes markup, such as a tag after the words. Use `:closable="false"` with `persistent` for a step the user cannot skip, such as signing in again: only the button in the footer closes it.',
       items: [],
       live: { component: ModalCustom, source: modalCustomSource },
     },
     {
       title: 'Long content',
       description:
-        'When the content is taller than the window, the body scrolls; the title and the actions stay in view.',
+        'When the content is taller than the window, the body scrolls, while the title and the actions stay in view.',
       items: [],
       live: { component: ModalLong, source: modalLongSource },
     },

@@ -9,7 +9,7 @@
   } from '../../../src';
   import { BUCKETS } from '../tree-data';
 
-  // What to replicate to Stockholm: whole buckets, or some prefixes.
+  // What to replicate to Stockholm: whole buckets or some of their prefixes.
   const picked = ref<Key[]>(['photos-frankfurt/thumbs/']);
   const strategy = ref<TreeCheckStrategy>('parent');
 </script>
@@ -29,7 +29,7 @@
 
     <CField
       label="Replicate to Stockholm"
-      hint="A bucket or a prefix takes everything in it."
+      hint="Choosing a bucket or a prefix includes everything in it."
     >
       <CTreeSelect
         v-model="picked"

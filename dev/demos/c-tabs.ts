@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 export const cTabsDemo: ComponentDemo = {
   name: 'CTabs',
   summary:
-    'Switches the content below between views of one thing: Servers and Drives of the inventory. Pass `items`; `v-model` is the open tab’s `key`. A tab’s `count` says how much it holds; with `countColor`, that something in it waits on the reader. For a choice that changes a setting, use `CSegmented`.',
+    "Tabs are a row of labels that switch the content below them between different views of the same thing, for example the Servers and Drives of an inventory. Only one tab is open at a time. To choose a value that changes a setting, use `CSegmented` instead. Pass the tabs as `items`; `v-model` is the `key` of the open tab. A tab can show a `count` of how many items it holds, and `countColor` turns the count into a coloured badge when something in the tab needs the user's attention.",
   component: CTabs,
   playgroundProps: {
     modelValue: 'all',
@@ -20,16 +20,16 @@ export const cTabsDemo: ComponentDemo = {
   },
   examples: [
     {
-      title: 'With their content',
+      title: 'Tabs with content',
       description:
-        'Put the open tab’s content in the default slot. The arrow keys move between tabs and open them, [[home]] and [[end]] go to the ends; [[tab]] leaves the row for the content. A disabled tab is shown but skipped. Without the slot, the tabs are only the row, for an app that keeps the tab in the URL and draws the page itself.',
+        'Put the content of the open tab in the default slot. The arrow keys move between the tabs and open them, and [[home]] and [[end]] jump to the first and the last tab. [[tab]] moves the focus from the row to the content. The arrow keys skip a disabled tab.',
       items: [],
       live: { component: TabsPanels, source: tabsPanelsSource },
     },
     {
       title: 'Counts',
       description:
-        '`count: null` while the number loads. `countColor` marks a count above zero as something waiting; at zero nothing waits and nothing shows. A row wider than its box scrolls sideways.',
+        'Set `count: null` while the number is loading; a placeholder keeps its place. With `countColor`, the count becomes a coloured badge, which means something in the tab is waiting for the user. The badge appears only when the count is above zero. When the row is wider than its container, it scrolls sideways.',
       items: [
         {
           props: {
@@ -54,14 +54,14 @@ export const cTabsDemo: ComponentDemo = {
     {
       title: 'Tabs that open pages',
       description:
-        'Without the default slot the tabs are only the row: the app keeps the open tab in its address and draws the page under it itself, a `RouterView` in an app. Bind `v-model` to the route, and set `activation-mode="manual"`: the arrow keys only move the focus and [[enter]] or [[space]] opens the page, so passing over a tab loads nothing.',
+        'Without the default slot, the component shows only the row of tabs. The app keeps the open tab in the URL and draws the page below the tabs itself, usually with a `RouterView`. Bind `v-model` to the route and set `activation-mode="manual"`. The arrow keys then only move the focus, and [[enter]] or [[space]] opens the page, so moving across the tabs does not load each page.',
       items: [],
       live: { component: TabsPages, source: tabsPagesSource },
     },
     {
-      title: 'A tab that cannot open yet',
+      title: 'Disabled tab',
       description:
-        '`disabled` shows a tab that exists but has nothing to show yet — benchmarks not run — skipped by the arrow keys. Hide a tab the user may never open instead.',
+        'Use `disabled` for a tab that exists but has nothing to show yet, for example benchmarks that have not been run. The tab is visible, but it cannot be opened, and the arrow keys skip it. If the user can never open a tab, hide it instead.',
       items: [
         {
           props: {

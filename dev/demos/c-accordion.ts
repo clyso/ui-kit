@@ -7,7 +7,7 @@ import type { ComponentDemo } from '../types';
 export const cAccordionDemo: ComponentDemo = {
   name: 'CAccordion',
   summary:
-    'Sections that open in place: grouped settings, a list of findings, questions and answers. `CAccordion` holds `CAccordionItem`s; `v-model` is the `name`s of the open ones.',
+    "An accordion is a stack of sections that the user opens and closes in place. Each section has a heading row, and a click on the row shows or hides the content under it. Use it for grouped settings, a list of findings, or questions with answers, when showing everything at once would make the page too long. Put `CAccordionItem`s inside a `CAccordion` and give each item a unique `name`. The accordion's `v-model` is the array of names of the open sections.",
   component: CAccordion,
   scene: AccordionScene,
   slotCode:
@@ -18,7 +18,7 @@ export const cAccordionDemo: ComponentDemo = {
     {
       title: 'Settings in sections',
       description:
-        'Sections open on their own; `single` keeps one open at a time. A click anywhere on the row opens it. `extra` puts short text at the row’s end — a count, a state — and `#extra` a tag. A `disabled` section shows but does not open.',
+        'By default, each section opens and closes independently. With `single`, only one section is open at a time: opening one closes the others. A click anywhere on the heading row toggles the section. The `extra` prop shows short text at the end of the row, such as a count or a state; for markup, such as a tag, use the `#extra` slot. A `disabled` section is visible but cannot be opened.',
       items: [],
       live: { component: AccordionSettings, source: accordionSettingsSource },
     },

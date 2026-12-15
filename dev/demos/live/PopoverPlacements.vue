@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { CButton, CPopover, type PopoverPlacement } from '../../../src';
 
-  // Laid out round a box, as each one opens from its side.
+  // The buttons are laid out around a box, each on the side where its popover
+  // opens.
   const rows: (PopoverPlacement | null)[][] = [
     [null, 'top-start', 'top', 'top-end', null],
     ['left-start', null, null, null, 'right-start'],

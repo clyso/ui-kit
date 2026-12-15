@@ -9,9 +9,10 @@
     type SelectValue,
   } from '../../../src';
 
-  // Pages with their icons; while nothing is typed, the ones opened lately.
-  // `v-model` is the page the user is on: ticked, its icon and name in the
-  // accent, and the cursor starts there.
+  // Pages with their icons. While nothing is typed, the palette lists the
+  // pages opened recently. `v-model` is the page the user is on: it has a
+  // tick, its icon and name are in the accent colour, and the cursor starts on
+  // it.
   const show = ref(false);
   const opened = ref<SelectValue>('/clusters');
 
@@ -44,7 +45,7 @@
     entry.type === 'group' ? entry.children : [entry],
   );
 
-  // The app keeps the history: newest first, five at most.
+  // The app keeps the history itself: newest first, five pages at most.
   const recent = ref<SelectOption[]>(
     ['/clusters', '/buckets', '/settings'].flatMap(
       (url) => ALL.find((page) => page.value === url) ?? [],

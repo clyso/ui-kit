@@ -9,7 +9,8 @@
       size="sm"
       tone="muted"
     >
-      Drag the corner: the tooltip comes and goes.
+      Drag the corner of the box to resize it. The tooltip with the full text
+      appears only while the text is cut.
     </CText>
     <div class="ellipsis-resize__box">
       <CEllipsis

@@ -24,7 +24,9 @@
     <CStack gap="3">
       <CStack gap="1">
         <CTitle :level="4">Object lock</CTitle>
-        <CText tone="muted">Objects cannot be deleted or overwritten.</CText>
+        <CText tone="muted"
+          >Locked objects cannot be deleted or overwritten.</CText
+        >
       </CStack>
       <CSwitch
         v-model="objectLock"

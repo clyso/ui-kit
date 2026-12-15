@@ -4,10 +4,12 @@
 
   const refreshing = ref(false);
 
-  // A slow answer: the numbers on screen stay, dimmed, until it comes.
+  // A slow answer. The numbers on screen stay, dimmed, until the answer
+  // arrives.
   function refresh(): void {
-    // Not disabled while it runs: a disabled button drops the keyboard's
-    // focus to the page. A press meanwhile does nothing.
+    // The button is not disabled during the refresh, because a disabled
+    // button loses the keyboard focus to the page. Instead, a press during
+    // the refresh does nothing.
     if (refreshing.value) {
       return;
     }

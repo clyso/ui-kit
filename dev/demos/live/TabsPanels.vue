@@ -25,21 +25,22 @@
         class="tabs-panels__text"
         tag="p"
       >
-        48 servers in Frankfurt, Lisbon and Oslo; 6 wait for a cluster.
+        48 servers in Frankfurt, Lisbon and Oslo. 6 of them are waiting for a
+        cluster.
       </CText>
       <CText
         v-else-if="active === 'drives'"
         class="tabs-panels__text"
         tag="p"
       >
-        312 drives tracked, 4 of them past 80% of their rated writes.
+        312 drives are tracked. 4 of them are past 80% of their rated writes.
       </CText>
       <CText
         v-else
         class="tabs-panels__text"
         tag="p"
       >
-        3 alerts wait: a fan in Oslo, two drives in Lisbon.
+        3 alerts are waiting: a fan in Oslo and two drives in Lisbon.
       </CText>
     </template>
   </CTabs>

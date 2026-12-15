@@ -4,13 +4,13 @@ import type { ComponentDemo } from '../types';
 export const cBottomBarDemo: ComponentDemo = {
   name: 'CBottomBar',
   summary:
-    "On a phone, the few places a user goes most, two to five, at the foot of the screen; the rest of the app is in the menu drawer. Put it in `CLayout`'s `bottombar` slot: it shows on a phone only, and the page keeps room under it.",
+    'A bottom bar is the main navigation of an app on a phone: a row of two to five icons with labels at the bottom of the screen. Each item leads to one of the places the user visits most; the rest of the app stays in the menu drawer. Put it in the `bottombar` slot of `CLayout`. It is shown only on phones, and the page leaves room under it so nothing is hidden. Pass the places as `items`; each one either links to a page with `to` or emits `select` when tapped.',
   component: CBottomBar,
   frames: [
     {
       title: 'Phone',
       description:
-        "A `to` item is a link, lit on its page and every page below it (here Cluster, on `/clusters/7`); an item with no page is a button that emits `select` (AI opens a pane). An item's `count` sits on the icon's corner, hidden at 0: `countColor` `primary` for news, `warning` for what waits on the reader; `countLabel` says what it means to a screen reader.",
+        "An item with `to` is a link. It is highlighted on its own page and on every page below it; here Cluster is highlighted on `/clusters/7`. An item without `to` is a button that emits `select`; here AI opens a side pane. An item's `count` is shown on the corner of its icon and is hidden at 0. Use `countColor` `primary` for news and `warning` for something that waits for the user. `countLabel` tells screen readers what the number means.",
       width: 390,
       height: 720,
       query: 'path=/clusters/7',

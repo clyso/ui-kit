@@ -2,6 +2,7 @@
   import { ref } from 'vue';
   import { CButton, CCard, CCodeBlock, CCollapseTransition } from '../../src';
   import DevText from './DevText.vue';
+  import { ui } from '../i18n';
 
   const props = withDefaults(
     defineProps<{
@@ -45,7 +46,7 @@
         :aria-expanded="showCode"
         @click="showCode = !showCode"
       >
-        {{ showCode ? 'Hide code' : 'Code' }}
+        {{ showCode ? ui.hideCode : ui.code }}
       </CButton>
     </template>
 

@@ -38,7 +38,7 @@
     const confirmed = await dialog.confirm({
       title: 'Restart the gateway?',
       description:
-        'Requests in flight fail and are retried by the clients. The first try fails, to show the dialog staying.',
+        'Requests in flight fail and are retried by the clients. The first try fails on purpose, so you can see that the dialog stays open.',
       confirmText: 'Restart',
       onConfirm: () =>
         new Promise<void>((done, fail) =>

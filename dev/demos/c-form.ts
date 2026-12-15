@@ -13,7 +13,7 @@ import type { ComponentDemo } from '../types';
 export const cFormDemo: ComponentDemo = {
   name: 'CForm',
   summary:
-    'Checks, sends and resets a set of fields. [[enter]] in a field sends it. `model` holds the values, `rules` the checks by field name; the form checks values but does not bind them: each control keeps its own `v-model`, and the `CField` around it names that value (`name="bucket"` for `model.bucket`) and shows its message the field’s way. `submit` comes only when every check passes; otherwise the first wrong field takes the focus.',
+    'A form groups a set of fields, checks their values against rules, and sends or resets them together. Pass the values object in `model` and the checks in `rules`, keyed by field name. The form checks the values but does not bind them: each control keeps its own `v-model`, and the `CField` around it gives the name of that value (`name="bucket"` for `model.bucket`) and shows its message. [[enter]] in a field submits the form. The `submit` event comes only when every check passes; otherwise, the focus moves to the first wrong field.',
   component: CForm,
   scene: FormScene,
   slotCode: `<CField name="bucket" label="Bucket name">
@@ -61,7 +61,7 @@ const cities = [
   { label: 'Amsterdam', value: 'ams' },
 ];
 
-// Comes only when every check passes.
+// Called only when every check passes.
 const toast = useToast();
 
 function save(bucket: Bucket): void {
@@ -71,28 +71,28 @@ function save(bucket: Bucket): void {
     {
       title: 'A storage form',
       description:
-        'A rule is `required`, `min` and `max` (characters of a text, items of a list, the value of a number), a `pattern`, or a `validator` of the app’s own, sync or async, that returns the message. The name is checked by a fake server too: try “logs”; while it asks, the field spins. Reset puts back the first values and clears every message; while the bucket is saved the form is `disabled`. Nothing turns red until the first submit; after it, each change checks its field again.',
+        'A rule can be `required`, `min` and `max` (the length of a text, the number of items in a list, or the value of a number), a `pattern`, or your own `validator`, sync or async, that returns the message. Here a fake server also checks the name: try “logs”; while the check runs, the field shows a spinner. Reset puts back the first values and clears every message. While the bucket is being saved, the form is `disabled`. Nothing turns red until the first submit; after it, each change checks its field again.',
       items: [],
       live: { component: FormBucket, source: formBucketSource },
     },
     {
-      title: 'Edit a loaded record',
+      title: 'Editing a loaded record',
       description:
-        'The record comes from the server after the form is on screen: `reset(record)` puts it in the model and makes it what Reset goes back to. Assigning it to the model instead would leave Reset going back to the empty form. After a save, `reset(saved)` makes the saved values the new start. `FormRules<Bucket>` types the rules: a misspelt name is an error, and `submit` hands over a `Bucket`. The form’s `ref` is a `FormExpose<Bucket>`.',
+        'The record comes from the server after the form is already on screen. `reset(record)` puts it into the model and makes it the state that Reset goes back to. If you assigned it to the model directly, Reset would go back to the empty form. After a save, `reset(saved)` makes the saved values the new starting point. `FormRules<Bucket>` gives the rules a type, so a misspelt field name is an error and `submit` passes a `Bucket`. The form’s `ref` has the type `FormExpose<Bucket>`.',
       items: [],
       live: { component: FormLoaded, source: formLoadedSource },
     },
     {
       title: 'When the checks start',
       description:
-        '`validateOn`: `submit` (the default) checks nothing before the first submit; `blur` checks a field from the first time it is left, the timing `CField` recommends; `change` from the first change. After a submit every field is checked on each change and blur, whatever it says. `clearValidate()` takes the messages away; `validate()`, `validateField(name)` and `reset()` are there too.',
+        '`validateOn` sets when the checks start. With `submit` (the default), nothing is checked before the first submit. With `blur`, a field is checked from the first time the focus leaves it, which is the timing that `CField` recommends. With `change`, a field is checked from its first change. After a submit, every field is checked on each change and blur, whatever `validateOn` says. `clearValidate()` removes the messages; the form also has `validate()`, `validateField(name)` and `reset()`.',
       items: [],
       live: { component: FormTiming, source: formTimingSource },
     },
     {
       title: 'Read-only and disabled',
       description:
-        '`readonly` shows the values and takes no change: a settings page before Edit. `disabled` turns every control and button off, Submit too: while the form is saved, or for a user who may not change it. Neither can be sent.',
+        'A `readonly` form shows the values but does not let the user change them, like a settings page before the user presses Edit. A `disabled` form turns off every control and button, including Submit; use it while the form is being saved, or for a user who may not change it. Neither form can be submitted.',
       items: [],
       live: { component: FormStates, source: formStatesSource },
     },

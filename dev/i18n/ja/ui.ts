@@ -1,0 +1,78 @@
+import type { UiText } from '../ui';
+
+const text: UiText = {
+  home: 'CLYSO UI Kitのホーム',
+  overview: '概要',
+  guides: 'ガイド',
+  changelog: '変更履歴',
+  components: 'コンポーネント',
+  search: '検索',
+  searchKit: 'キット内を検索',
+  theme: 'テーマ',
+  density: '表示密度',
+  language: '言語',
+  notReviewed: '未レビュー',
+  toReview: 'レビュー待ち',
+  noPage: (route: string) => `${route}というページはありません`,
+  noPageDescription:
+    '名前が変わった可能性があります。検索で探すか、スタートページに戻ってください。',
+  startPage: 'スタートページ',
+  playground: 'プレイグラウンド',
+  props: 'プロパティ',
+  code: 'コード',
+  hideCode: 'コードを非表示',
+  slot: 'スロット',
+  leftOut: '未指定',
+  theSet: 'アイコン一覧',
+  api: {
+    prop: 'プロパティ',
+    type: '型',
+    default: 'デフォルト',
+    description: '説明',
+    event: 'イベント',
+    payload: 'ペイロード',
+    slot: 'スロット',
+    props: 'プロパティ',
+    field: 'フィールド',
+    required: '必須',
+    events: 'イベント',
+    slots: 'スロット',
+  },
+  start: {
+    main: 'メイン',
+    lead: 'CLYSOのストレージコンソール向けのコンポーネントです。デザインシステムに沿って作られ、すべてのテーマと表示密度で使えます。',
+    getStarted: 'はじめに',
+    browse: 'コンポーネントを見る',
+    findAnywhere: 'または、どのページからでも次のキーで検索できます：',
+    facts: {
+      components: () => 'コンポーネント',
+      themes: () => 'テーマ',
+      densities: () => '表示密度',
+    },
+  },
+  find: {
+    lead: (count: number) =>
+      `キットのコンポーネント全${count}種類を用途別に並べています。それぞれのページで、プレイグラウンド、すべての状態、各例のコードを確認できます。`,
+    label: 'コンポーネントを検索',
+    placeholder: 'コンポーネントを検索：button、CSelect、upload…',
+    planned: '予定',
+    none: (query: string) => `「${query}」というコンポーネントはありません`,
+    noneDescription:
+      '短い語句か、コード名（CSelect、CUploadDrop）で検索してみてください。',
+    showAll: 'すべて表示',
+  },
+  groups: {
+    Config: '設定',
+    General: '一般',
+    Layout: 'レイアウト',
+    Navigation: 'ナビゲーション',
+    'Data Entry': 'データ入力',
+    'Data Display': 'データ表示',
+    Charts: 'グラフ',
+    Feedback: 'フィードバック',
+    Patterns: 'パターン',
+    Other: 'その他',
+  },
+};
+
+export default text;

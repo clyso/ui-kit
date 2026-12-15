@@ -26,12 +26,15 @@
   const rules: FormRules<Bucket> = {
     bucket: [
       { required: true },
-      { pattern: /^[a-z0-9-]+$/, message: 'Lowercase, digits and hyphens.' },
+      {
+        pattern: /^[a-z0-9-]+$/,
+        message: 'Use only lowercase letters, digits and hyphens.',
+      },
     ],
     region: { required: true },
   };
 
-  // Comes only when every check passes.
+  // Called only when every check passes.
   const toast = useToast();
 
   function save(bucket: Bucket): void {

@@ -57,7 +57,9 @@
             <CTitle :level="4">Lifecycle</CTitle>
             <CTag dot>Idle</CTag>
           </CSpace>
-          <CText tone="muted">Moves objects older than 90 days to cold.</CText>
+          <CText tone="muted"
+            >Moves objects older than 90 days to cold storage.</CText
+          >
         </CStack>
         <CSpace>
           <CButton icon="play">Run now</CButton>

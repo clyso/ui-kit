@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { computed } from 'vue';
   import {
     CBooleanIndicator,
     CDataTable,
@@ -13,6 +14,7 @@
     SlotMeta,
     TypeFieldMeta,
   } from '../api';
+  import { ui } from '../i18n';
   import DevText from './DevText.vue';
 
   defineProps<{ api: ComponentApi }>();
@@ -22,31 +24,41 @@
   const NAME = { minWidth: '9rem', width: '18%' };
   const CODE = { minWidth: '11rem', width: '30%' };
 
-  const propColumns: TableColumn<PropMeta>[] = [
-    { key: 'name', label: 'Prop', ...NAME },
-    { key: 'type', label: 'Type', ...CODE },
-    { key: 'default', label: 'Default', minWidth: '6rem', width: '12%' },
-    { key: 'description', label: 'Description', minWidth: '14rem' },
-  ];
+  const propColumns = computed<TableColumn<PropMeta>[]>(() => [
+    { key: 'name', label: ui.value.api.prop, ...NAME },
+    { key: 'type', label: ui.value.api.type, ...CODE },
+    {
+      key: 'default',
+      label: ui.value.api.default,
+      minWidth: '6rem',
+      width: '12%',
+    },
+    { key: 'description', label: ui.value.api.description, minWidth: '14rem' },
+  ]);
 
-  const eventColumns: TableColumn<EventMeta>[] = [
-    { key: 'name', label: 'Event', ...NAME },
-    { key: 'payload', label: 'Payload', ...CODE },
-    { key: 'description', label: 'Description', minWidth: '14rem' },
-  ];
+  const eventColumns = computed<TableColumn<EventMeta>[]>(() => [
+    { key: 'name', label: ui.value.api.event, ...NAME },
+    { key: 'payload', label: ui.value.api.payload, ...CODE },
+    { key: 'description', label: ui.value.api.description, minWidth: '14rem' },
+  ]);
 
-  const slotColumns: TableColumn<SlotMeta>[] = [
-    { key: 'name', label: 'Slot', ...NAME },
-    { key: 'props', label: 'Props', ...CODE },
-    { key: 'description', label: 'Description', minWidth: '14rem' },
-  ];
+  const slotColumns = computed<TableColumn<SlotMeta>[]>(() => [
+    { key: 'name', label: ui.value.api.slot, ...NAME },
+    { key: 'props', label: ui.value.api.props, ...CODE },
+    { key: 'description', label: ui.value.api.description, minWidth: '14rem' },
+  ]);
 
-  const fieldColumns: TableColumn<TypeFieldMeta>[] = [
-    { key: 'name', label: 'Field', ...NAME },
-    { key: 'type', label: 'Type', ...CODE },
-    { key: 'required', label: 'Required', minWidth: '6rem', width: '10%' },
-    { key: 'description', label: 'Description', minWidth: '14rem' },
-  ];
+  const fieldColumns = computed<TableColumn<TypeFieldMeta>[]>(() => [
+    { key: 'name', label: ui.value.api.field, ...NAME },
+    { key: 'type', label: ui.value.api.type, ...CODE },
+    {
+      key: 'required',
+      label: ui.value.api.required,
+      minWidth: '6rem',
+      width: '10%',
+    },
+    { key: 'description', label: ui.value.api.description, minWidth: '14rem' },
+  ]);
 </script>
 
 <template>
@@ -60,7 +72,7 @@
       :columns="propColumns"
       :data="api.props"
       row-key="name"
-      aria-label="Props"
+      :aria-label="ui.api.props"
       density="compact"
     >
       <template #cell-name="{ row }">
@@ -100,7 +112,7 @@
       :columns="eventColumns"
       :data="api.events"
       row-key="name"
-      aria-label="Events"
+      :aria-label="ui.api.events"
       density="compact"
     >
       <template #cell-name="{ row }">
@@ -131,7 +143,7 @@
       :columns="slotColumns"
       :data="api.slots"
       row-key="name"
-      aria-label="Slots"
+      :aria-label="ui.api.slots"
       density="compact"
     >
       <template #cell-name="{ row }">

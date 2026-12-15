@@ -16,7 +16,7 @@ const WIDE = { style: 'width: 640px' };
 export const cDiffViewDemo: ComponentDemo = {
   name: 'CDiffView',
   summary:
-    'What an edit changes, line by line, before it is applied: a config, a policy, a manifest. Give it the text `before` and `after`: removed lines get a −, added ones a +, and long unchanged stretches fold away. `language` colours the code.',
+    'A diff view compares two versions of a text and shows, line by line, what was removed and what was added. Use it to let the user review a change before it is applied, for example to a configuration, a policy or a manifest. Pass the old text in `before` and the new text in `after`. Removed lines are marked with −, added lines with +, and long runs of unchanged lines are folded. `language` colours the code.',
   component: CDiffView,
   playgroundStyle: 'width: min(640px, 100%)',
   playgroundProps: {
@@ -28,9 +28,9 @@ export const cDiffViewDemo: ComponentDemo = {
   playgroundNames: { before: 'applied', after: 'edited' },
   examples: [
     {
-      title: 'Folded context',
+      title: 'Folded unchanged lines',
       description:
-        'Three unchanged lines stay on each side of a change; a longer stretch folds into a row that opens it. `context` sets how many, `Infinity` shows every line.',
+        'By default, three unchanged lines stay visible on each side of a change. A longer run of unchanged lines is folded into one row; click it to show the lines. `context` sets how many unchanged lines stay visible, and `Infinity` shows every line.',
       alignTop: true,
       items: [
         {
@@ -47,7 +47,7 @@ export const cDiffViewDemo: ComponentDemo = {
     {
       title: 'Long lines',
       description:
-        'A long line scrolls sideways, the line numbers staying in view; `wrap` breaks it instead.',
+        'A long line scrolls sideways, and the line numbers stay in view. With `wrap`, a long line breaks onto the next line instead.',
       alignTop: true,
       items: [
         {
@@ -76,7 +76,7 @@ export const cDiffViewDemo: ComponentDemo = {
     {
       title: 'Nothing changed',
       description:
-        'When `before` and `after` are the same, `emptyText` stands in place of the lines.',
+        'When `before` and `after` are the same, the view shows the `emptyText` message instead of the lines.',
       alignTop: true,
       items: [
         {
@@ -92,9 +92,9 @@ export const cDiffViewDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Context',
+      title: 'Only the changes, or the whole file',
       description:
-        '`context` sets how many unchanged lines stay around each change: `0` shows only the changed lines, `Infinity` the whole file with no folds. Leave out `title` and the strip shows only the language and the count of changes.',
+        '`context` sets how many unchanged lines stay visible around each change. `0` shows only the changed lines, and `Infinity` shows the whole file with nothing folded. Without a `title`, the strip above the lines shows only the language and the number of changes.',
       alignTop: true,
       items: [
         {
@@ -121,7 +121,7 @@ export const cDiffViewDemo: ComponentDemo = {
     {
       title: 'Only the line breaks differ',
       description:
-        'Texts that differ only in line endings (CRLF or LF) or a newline at the end show `breaksText` in place of the lines. Say there what changed.',
+        'When the texts differ only in their line endings (CRLF or LF) or in a newline at the end, the view shows the `breaksText` message instead of the lines. Use this message to say what changed.',
       items: [],
       live: { component: DiffLineBreaks, source: diffLineBreaksSource },
     },

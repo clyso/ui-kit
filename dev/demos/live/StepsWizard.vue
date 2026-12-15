@@ -2,8 +2,9 @@
   import { computed, ref } from 'vue';
   import { CButton, CField, CSegmented, CSteps, CText } from '../../../src';
 
-  // A wizard: the steps on top, the open step's content under them, Back
-  // and Next at its foot. What was chosen shows under each step done.
+  // A wizard. The steps are on top, the content of the open step is under
+  // them, and Back and Next are at the bottom. Each finished step shows what
+  // was chosen in it.
   const current = ref(0);
   const reached = ref(0);
   const started = ref(false);
@@ -60,7 +61,7 @@
       aria-label="Migration"
       clickable
     >
-      <!-- A step done says what was chosen there. -->
+      <!-- A finished step shows what was chosen in it. -->
       <template #description="{ step, index, state }">
         {{
           state === 'done' && chosen[index] ? chosen[index] : step.description

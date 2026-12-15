@@ -2,7 +2,8 @@
   import { computed, onBeforeUnmount, ref } from 'vue';
   import { CButton, CCard, CProgress, CText } from '../../../src';
 
-  // A rebalance that moves on every half second, then ends green.
+  // A rebalance that moves forward every half second and turns green when it
+  // is done.
   const moved = ref(0);
   const TOTAL = 640;
   let timer = 0;
@@ -37,7 +38,7 @@
         class="progress-edge__text"
         tag="p"
       >
-        Placement groups move to the three new OSDs on host fra-07.
+        Placement groups are moving to the three new OSDs on host fra-07.
       </CText>
       <CProgress
         size="xs"

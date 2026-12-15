@@ -140,7 +140,7 @@ compression:
 
         return line < 0
           ? `${path} is missing.`
-          : `Line ${line + 1}: ${path} is ${what}.`;
+          : `Line ${line + 1}: ${path} must be ${what}.`;
       }
     }
 
@@ -198,7 +198,7 @@ compression:
           !value ||
           !pool.size ||
           value <= pool.size ||
-          `At most the size, ${pool.size}.`,
+          `Must not be more than the size, ${pool.size}.`,
       },
     ],
     'pool.pg_num': [
@@ -207,7 +207,7 @@ compression:
         validator: (value) =>
           !value ||
           Number.isInteger(Math.log2(value)) ||
-          'A power of two: 64, 128, 256.',
+          'Must be a power of two, such as 64, 128 or 256.',
       },
     ],
     'pool.crush_rule': { required: true },
@@ -351,7 +351,7 @@ compression:
         <CField
           name="pool.size"
           label="Size"
-          hint="Copies of each object."
+          hint="How many copies of each object the pool keeps."
         >
           <CInputNumber
             v-model="model.pool.size"
@@ -362,7 +362,7 @@ compression:
         <CField
           name="pool.min_size"
           label="Min size"
-          hint="Fewer copies up, and writes stop."
+          hint="If fewer copies than this are available, writes stop."
         >
           <CInputNumber
             v-model="model.pool.min_size"
@@ -373,7 +373,7 @@ compression:
         <CField
           name="pool.pg_num"
           label="Placement groups"
-          hint="A power of two."
+          hint="Use a power of two."
         >
           <CInputNumber
             v-model="model.pool.pg_num"
@@ -410,7 +410,7 @@ compression:
         <CField
           name="yaml"
           label="Pool spec"
-          hint="YAML, as Git keeps it."
+          hint="The pool in YAML, as it is stored in Git."
         >
           <CCodeEditor
             v-model="model.yaml"
