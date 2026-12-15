@@ -56,6 +56,11 @@ jobs:
             exit 1
           fi
 
+      # The version's section in CHANGELOG.md carries its date, not
+      # `unreleased` (RELEASING.md, "Release notes").
+      - name: The changelog dates the version
+        run: node scripts/check-changelog.mjs "${{ steps.version.outputs.version }}"
+
   # The same checks as every pull request.
   checks:
     needs: tag
