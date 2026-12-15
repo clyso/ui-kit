@@ -3,6 +3,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, onMounted } from 'vue';
 import { useOverlayTarget } from '../../../composables/useOverlayLayer';
 import CDrawer from '../CDrawer.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 enableAutoUnmount(afterEach);
 
@@ -191,6 +194,22 @@ describe('CDrawer', () => {
     expect((await props(w)).width).toBe(480);
   });
 
+  it('goes to the narrowest width on Home and the widest on End', async () => {
+    const w = await opened({ width: 480 });
+
+    edge().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Home', bubbles: true }),
+    );
+    expect((await props(w)).width).toBe(400);
+
+    edge().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
+    );
+    expect((await props(w)).width).toBe(
+      Number(edge().getAttribute('aria-valuemax')),
+    );
+  });
+
   it('puts the note under the actions', async () => {
     await opened(
       {},
@@ -214,5 +233,27 @@ describe('CDrawer', () => {
     expect(document.body.querySelector('.c-drawer__body')?.textContent).toBe(
       'Body',
     );
+  });
+});
+
+describe('CDrawer locale', () => {
+  it('names its close button and edge with the provided locale’s words', async () => {
+    const words = extendLocale(en, {
+      common: { close: 'Shut' },
+      drawer: { resize: 'Change width' },
+    });
+
+    mount(
+      () =>
+        h(CConfigProvider, { locale: words }, () =>
+          h(CDrawer, { show: true, title: 'Frankfurt' }),
+        ),
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+
+    expect(edge().getAttribute('aria-label')).toBe('Change width');
+    expect(dialog()?.querySelector('button[aria-label="Shut"]')).not.toBeNull();
   });
 });

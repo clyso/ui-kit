@@ -4,8 +4,12 @@ import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Key } from '../../../types/key';
 import type { SidebarGroup } from '../../../types/sidebar';
+import CHeader from '../../CHeader/CHeader.vue';
 import CLayout from '../../CLayout/CLayout.vue';
 import CSidebar from '../CSidebar.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const Empty = defineComponent({ render: () => null });
 
@@ -1094,5 +1098,294 @@ describe('CSidebar without a router', () => {
     expect(overview.attributes('href')).toBe('/');
     expect(warn.mock.calls.flat().join(' ')).toContain('vue-router');
     warn.mockRestore();
+  });
+
+  it('takes its words, and its counts’ format, from a provided locale', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, {
+          code: 'en-IN',
+          sidebar: { label: 'Primary', collapse: 'Fold' },
+        }),
+      },
+      slots: {
+        default: () =>
+          h(CSidebar, {
+            groups: [
+              {
+                key: 'g',
+                children: [
+                  {
+                    key: 'c',
+                    label: 'Clusters',
+                    to: '/clusters',
+                    count: 123456,
+                  },
+                ],
+              },
+            ],
+          }),
+      },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Primary');
+    expect(wrapper.get('.c-sidebar__toggle').text()).toBe('Fold');
+    expect(wrapper.get('.c-sidebar-row__count').text()).toBe('1,23,456');
+  });
+});
+
+describe('CSidebar hidden whole (collapsedWidth 0)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    window.innerWidth = 1024;
+    document.body.innerHTML = '';
+  });
+
+  it('hides whole, inert and out of the accessibility tree, instead of folding to the rail', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapsed: true, collapsedWidth: 0 },
+      global: { plugins: [router] },
+    });
+    const nav = wrapper.find('nav');
+
+    expect(nav.classes()).toContain('c-sidebar--hidden');
+    expect(nav.classes()).not.toContain('c-sidebar--folded');
+    expect(nav.attributes('inert')).toBeDefined();
+
+    // Pointing at it does not open a rail over the page.
+    await nav.trigger('mouseenter');
+    expect(nav.classes()).not.toContain('c-sidebar--overlay');
+
+    await wrapper.setProps({ collapsed: false });
+    expect(nav.classes()).not.toContain('c-sidebar--hidden');
+    expect(nav.attributes('inert')).toBeUndefined();
+  });
+
+  it('has no fold button at its foot; its tab closes it through v-model:collapsed', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapsedWidth: 0 },
+      global: { plugins: [router] },
+    });
+
+    expect(wrapper.find('.c-sidebar__toggle').exists()).toBe(false);
+    await wrapper.find('.c-sidebar__trigger').trigger('click');
+    expect(wrapper.emitted('update:collapsed')?.[0]).toEqual([true]);
+  });
+
+  it('leaves ⌘B alone with hotkey off, or without collapsedWidth 0', async () => {
+    const router = await makeRouter();
+
+    const cases: {
+      groups: SidebarGroup[];
+      collapsed: boolean;
+      collapsedWidth?: 0;
+      hotkey?: boolean;
+    }[] = [
+      { groups, collapsed: true, collapsedWidth: 0, hotkey: false },
+      { groups, collapsed: true },
+    ];
+
+    for (const props of cases) {
+      const wrapper = mount(CSidebar, {
+        props,
+        global: { plugins: [router] },
+      });
+
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'b', metaKey: true }),
+      );
+
+      expect(wrapper.emitted('update:collapsed')).toBeUndefined();
+      wrapper.unmount();
+    }
+  });
+
+  it('still folds to the rail when collapsedWidth is left out', async () => {
+    const router = await makeRouter();
+    const wrapper = mount(CSidebar, {
+      props: { groups, collapsed: true },
+      global: { plugins: [router] },
+    });
+    const nav = wrapper.find('nav');
+
+    expect(nav.classes()).toContain('c-sidebar--folded');
+    expect(nav.classes()).not.toContain('c-sidebar--hidden');
+    expect(nav.attributes('inert')).toBeUndefined();
+  });
+
+  it('asks for no icons, as it has no rail', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const router = await makeRouter();
+
+    mount(CSidebar, {
+      props: {
+        groups: [{ key: 'g', children: [{ key: 'a', label: 'A' }] }],
+        collapsed: true,
+        collapsedWidth: 0,
+      },
+      global: { plugins: [router] },
+    });
+
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  describe('in a layout with a header', () => {
+    async function mountShell(width = 1280, collapsed = false) {
+      vi.useFakeTimers();
+      window.innerWidth = width;
+      window.dispatchEvent(new Event('resize'));
+      await vi.runAllTimersAsync();
+
+      const router = await makeRouter();
+      const Shell = defineComponent({
+        setup() {
+          const state = reactive({ collapsed });
+
+          return () =>
+            h(
+              CLayout,
+              {},
+              {
+                header: () => h(CHeader),
+                sidebar: () =>
+                  h(CSidebar, {
+                    groups,
+                    collapsedWidth: 0,
+                    collapsed: state.collapsed,
+                    'onUpdate:collapsed': (value: boolean) => {
+                      state.collapsed = value;
+                    },
+                  }),
+                default: () => 'page',
+              },
+            );
+        },
+      });
+      const wrapper = mount(Shell, {
+        attachTo: document.body,
+        global: { plugins: [router] },
+      });
+
+      await nextTick();
+
+      return wrapper;
+    }
+
+    it('opens over the page from the tab at its edge, the header showing no menu button', async () => {
+      const wrapper = await mountShell(1280, true);
+      const nav = wrapper.find('nav');
+      const tab = wrapper.find('.c-sidebar__trigger');
+
+      expect(wrapper.find('.c-header__menu').exists()).toBe(false);
+      expect(tab.attributes('aria-controls')).toBe(nav.attributes('id'));
+      expect(tab.attributes('aria-expanded')).toBe('false');
+      expect(tab.attributes('aria-label')).toBe('Open menu');
+
+      await tab.trigger('click');
+
+      expect(nav.classes()).not.toContain('c-sidebar--hidden');
+      expect(nav.classes()).toContain('c-sidebar--floating');
+      expect(nav.attributes('inert')).toBeUndefined();
+      expect(tab.attributes('aria-expanded')).toBe('true');
+      expect(tab.attributes('aria-label')).toBe('Close menu');
+      // Over the page: the page keeps its full width either way.
+      expect(wrapper.find('.c-layout__body').classes()).toContain(
+        'c-layout__body--rail-hidden',
+      );
+
+      await tab.trigger('click');
+      expect(nav.classes()).toContain('c-sidebar--hidden');
+      expect(nav.attributes('inert')).toBeDefined();
+    });
+
+    it('closes on Esc, on a click outside and on a pick', async () => {
+      const wrapper = await mountShell(1280, false);
+      const nav = wrapper.find('nav');
+
+      await nav.trigger('keydown', { key: 'Escape' });
+      expect(nav.classes()).toContain('c-sidebar--hidden');
+
+      await wrapper.find('.c-sidebar__trigger').trigger('click');
+      document.body.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true }),
+      );
+      await nextTick();
+      expect(nav.classes()).toContain('c-sidebar--hidden');
+
+      await wrapper.find('.c-sidebar__trigger').trigger('click');
+      nav.element.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true }),
+      );
+      await nextTick();
+      expect(nav.classes()).not.toContain('c-sidebar--hidden');
+
+      await wrapper.find('nav a').trigger('click');
+      await nextTick();
+      expect(nav.classes()).toContain('c-sidebar--hidden');
+    });
+
+    it('opens on ⌘B with the focus on the current row, and closes on Ctrl+B', async () => {
+      const wrapper = await mountShell(1280, true);
+      const nav = wrapper.find('nav');
+
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'b', metaKey: true }),
+      );
+      await nextTick();
+      await nextTick();
+
+      expect(nav.classes()).not.toContain('c-sidebar--hidden');
+      expect(document.activeElement?.getAttribute('aria-current')).toBe('page');
+
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'b', ctrlKey: true }),
+      );
+      await nextTick();
+
+      expect(nav.classes()).toContain('c-sidebar--hidden');
+    });
+
+    it('gives the focus to its tab when it closes with the focus in it', async () => {
+      const wrapper = await mountShell();
+      const link = wrapper.find<HTMLAnchorElement>('nav a');
+
+      link.element.focus();
+      await link.trigger('keydown', { key: 'Escape' });
+      await nextTick();
+      await nextTick();
+
+      expect(document.activeElement).toBe(
+        wrapper.find('.c-sidebar__trigger').element,
+      );
+    });
+
+    it('starts hidden, the page taking the full width', async () => {
+      const wrapper = await mountShell(1280, true);
+
+      expect(wrapper.find('nav').classes()).toContain('c-sidebar--hidden');
+      expect(wrapper.find('.c-layout__body').classes()).toContain(
+        'c-layout__body--rail-hidden',
+      );
+    });
+
+    it('is the same drawer on a phone', async () => {
+      const wrapper = await mountShell(400, true);
+      const nav = wrapper.find('nav');
+      const button = wrapper.find('.c-header__menu');
+
+      expect(nav.classes()).toContain('c-sidebar--drawer');
+      expect(nav.classes()).not.toContain('c-sidebar--hidden');
+      expect(wrapper.find('.c-sidebar__trigger').exists()).toBe(false);
+      expect(button.attributes('aria-label')).toBe('Open menu');
+
+      await button.trigger('click');
+      expect(nav.classes()).toContain('c-sidebar--open');
+    });
   });
 });

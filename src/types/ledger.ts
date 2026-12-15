@@ -1,71 +1,72 @@
-/** How much an action can hurt: the entry's colour, the filter's classes. */
+/** How much harm an action can do. It sets the entry's colour and is used by the ledger's filter. */
 export const LEDGER_IMPACTS = ['destructive', 'high', 'routine'] as const;
 
 export type LedgerImpact = (typeof LEDGER_IMPACTS)[number];
 
-/** The ledger's filter: everything, one class of action, or the bots. */
+/** The ledger's filter: all entries, one kind of action, or the bots' actions only. */
 export const LEDGER_FILTERS = ['all', 'destructive', 'config', 'bots'] as const;
 
 export type LedgerFilter = (typeof LEDGER_FILTERS)[number];
 
-/** Who did it: a person, or a bot acting for one. */
+/** Who did the action: a person, or a bot acting for a person. */
 export interface LedgerActor {
-  /** Their name, or the bot's: "Camila Ortega", "flux-cd". */
+  /** The name of the person or bot, such as "Camila Ortega" or "flux-cd". */
   name: string;
-  /** What they are: "SRE · platform", "bot · automation". */
+  /** Their role, such as "SRE · platform" or "bot · automation". */
   role?: string;
   /**
-   * How it reached the cluster: "via web · MFA · 84.16.219.4". A bot's line
-   * names the human change behind it: "on behalf of @lho".
+   * How the action reached the cluster, such as "via web · MFA ·
+   * 84.16.219.4". For a bot, name the person whose change it carried out,
+   * such as `on behalf of @lho`.
    */
   via?: string;
-  /** An automation: Ansible, a GitOps reconcile, a scheduled job. */
+  /** Marks an automation, such as Ansible, a GitOps sync or a scheduled job. */
   bot?: boolean;
-  /** The avatar's letters; left out, taken from the name ("CO"). */
+  /** The letters in the avatar. When not set, they are taken from `name` ("CO"). */
   initials?: string;
 }
 
-/** One record of the trust ledger: when, what, why, who. */
+/** One record of the ledger: when, what, why and who. */
 export interface LedgerRecord {
-  /** Unique: the selection and `v-model:selected-key` carry it. */
+  /** A unique id. `v-model:selected-key` uses it to say which entry is selected. */
   id: string;
-  /** When it happened: shown in UTC, with how long ago. */
+  /** When it happened. It is shown in UTC, together with how long ago it was. */
   at: Date | number | string;
-  /** Its class: `destructive` red, `high` (high-impact config) amber. */
+  /** How much harm the action can do: `destructive` (shown in red), `high` for a high-impact config change (amber), or `routine`. */
   impact: LedgerImpact;
-  /** The verb and the kind of thing: "Delete · bucket". */
+  /** What was done and to what kind of thing, such as "Delete · bucket". */
   action: string;
-  /** The thing itself, by its full name: "mcb-archive-2024-q3". */
+  /** The full name of the thing the action was done to, such as "mcb-archive-2024-q3". */
   target: string;
-  /** Why, as the operator wrote it: required for a destructive action. */
+  /** Why it was done, in the operator's own words. Give it for every destructive action. */
   reason?: string;
-  /** The impact in short facts: "2.4 TB freed", "incident: none". */
+  /** The result of the action as short facts, such as "2.4 TB freed" or "incident: none". */
   facts?: string[];
-  /** Who did it. */
+  /** Who did the action. */
   actor: LedgerActor;
 }
 
-/** The words of a ledger, for translation. */
+/** The words of a `CLedger`, set through its `labels` prop. Each word you set replaces the locale's word. */
 export interface LedgerLabels {
-  /** The filter's choice for every entry. */
+  /** The filter option that shows all entries. */
   all: string;
   /**
-   * The filter's choice for destructive actions, and a destructive
-   * entry's class as a screen reader hears it.
+   * The filter option for destructive actions. Screen readers also read it
+   * for a destructive entry.
    */
   destructive: string;
-  /** The filter's choice for high-impact config changes. */
+  /** The filter option for high-impact config changes. */
   config: string;
-  /** The filter's choice for automation. */
+  /** The filter option for the bots' actions. */
   bots: string;
-  /** Accessible name of the filter. */
+  /** The name of the filter that screen readers read. */
   filter: string;
-  /** In place of the entries when none match. */
+  /** The message shown when there are no entries to show. */
   empty: string;
-  /** After a bot's name, so it is never taken for a person. */
+  /** The word screen readers read after a bot's name, so that it is not taken for a person. */
   bot: string;
-  /** A high-impact entry's class as a screen reader hears it. */
+  /** What screen readers read for a high-impact entry. */
   high: string;
-  /** A routine entry's class as a screen reader hears it. */
+  /** What screen readers read for a routine entry. */
   routine: string;
 }

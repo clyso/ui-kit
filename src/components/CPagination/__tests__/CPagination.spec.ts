@@ -1,6 +1,10 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { h } from 'vue';
 import CPagination from '../CPagination.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 function mountPager(props: Record<string, unknown>): VueWrapper {
   const wrapper: VueWrapper = mount(CPagination, {
@@ -201,5 +205,27 @@ describe('CPagination', () => {
     expect(rows).toHaveLength(100);
     expect(rows[0]).toBe('2,142');
     wrapper.unmount();
+  });
+
+  it('takes its words, and its numbers’ format, from a provided locale', () => {
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, {
+          code: 'en-IN',
+          pagination: {
+            previous: 'Back',
+            pageOf: (page: string, count: string) =>
+              `Screen ${page} out of ${count}`,
+          },
+        }),
+      },
+      slots: { default: () => h(CPagination, { total: 2_000_000 }) },
+    });
+
+    expect(wrapper.find('[aria-label="Back"]').exists()).toBe(true);
+    expect(wrapper.get('[role="status"]').text()).toBe(
+      'Screen 1 out of 2,00,000',
+    );
   });
 });

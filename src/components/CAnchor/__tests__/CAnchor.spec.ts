@@ -1,7 +1,10 @@
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import CAnchor from '../CAnchor.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const ITEMS = [
   { id: 'a-summary', title: 'Summary' },
@@ -166,5 +169,18 @@ describe('CAnchor', () => {
 
     await w.findAll('a')[1]!.trigger('click');
     expect(replace.mock.calls.at(-1)?.[2]).toBe('#a-health');
+  });
+
+  it('takes its words from a provided locale', () => {
+    wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, { anchor: { label: 'Sections' } }),
+      },
+      slots: { default: () => h(CAnchor, { items: ITEMS, container: box }) },
+      attachTo: document.body,
+    });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Sections');
   });
 });

@@ -12,51 +12,56 @@
   // Native attributes (`HTMLAttributes`) go to its `tag` element.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * `vertical`, the default, puts the blocks one under another;
-     * `horizontal` side by side. Bind it to switch on a phone:
+     * `vertical` (the default) places the blocks one under another, and
+     * `horizontal` places them side by side. To switch on a phone, bind it:
      * `:direction="isMobile ? 'vertical' : 'horizontal'"`.
      */
     direction?: StackDirection;
 
     /**
-     * The space between the blocks, a step of the spacing scale by its name:
-     * `0` none, `1` 4 px, `2` 8, `3` 12, `4` 16, `5` 20, `6` 24, `7` 32, `8`
-     * 40, `9` 56, `9b` 64, `10` 72, `12` 96 (`--space-*`). `stack`, the
-     * default, follows the density (16 px in cozy, 10 in compact, 24 in
-     * comfortable), as a form's fields do. Between wrapped lines too.
+     * The space between the blocks, as a step of the spacing scale
+     * (`--space-*`) by name: `0` none, `1` 4 px, `2` 8 px, `3` 12 px, `4`
+     * 16 px, `5` 20 px, `6` 24 px, `7` 32 px, `8` 40 px, `9` 56 px, `9b`
+     * 64 px, `10` 72 px, `12` 96 px. `stack` (the default) follows the
+     * density, like the space between a form's fields: 16 px in cozy, 10 px
+     * in compact, 24 px in comfortable. The same space is used between
+     * wrapped lines.
      */
     gap?: StackGap;
 
     /**
-     * Where each block stands across the stack. In a column: `stretch`, the
-     * default, makes every block as wide as the stack; `start`, `center` and
-     * `end` keep each at its own width, at the left, the middle or the
-     * right. In a row: the blocks line up at the top, the middle, the
-     * bottom or on their first line of text (`baseline`), or `stretch` to
-     * the tallest.
+     * How the blocks are aligned across the stack. In a column, `stretch`
+     * (the default) makes every block as wide as the stack, and `start`,
+     * `center` and `end` keep each block at its own width, on the left, in
+     * the middle or on the right. In a row, the blocks line up at the top
+     * (`start`), in the middle (`center`), at the bottom (`end`) or on their
+     * first line of text (`baseline`); `stretch` makes them as tall as the
+     * tallest one.
      */
     align?: StackAlign;
 
     /**
-     * Where the blocks gather along the stack when it is longer than they
-     * are: `start` (the default), `center`, `end`, or the free space shared
-     * between them (`space-between`), also around them (`space-around`),
-     * evenly (`space-evenly`). A column is longer than its blocks only when
-     * it is given a height.
+     * Where the blocks go along the stack when it is longer than the blocks
+     * need. `start` (the default), `center` and `end` gather them at the
+     * start, in the middle or at the end. `space-between` shares the free
+     * space between the blocks, `space-around` also puts some around them,
+     * and `space-evenly` makes all the spaces equal. A column is longer than
+     * its blocks only when it has a set height.
      */
     justify?: StackJustify;
 
     /**
-     * Blocks that do not fit the row go to the next line, `gap` apart. A
-     * column wraps only when it is given a height.
+     * Blocks that do not fit in the row move to the next line, with `gap`
+     * between the lines. A column wraps only when it has a set height.
      */
     wrap?: boolean;
 
     /**
-     * The element: `div` (the default), `section`, `header`, `footer`,
-     * `nav`; `ul` or `ol` for a list, whose blocks are `li` (a `CStack` or a
-     * `CSpace` with `tag="li"`), shown without bullets and still read as a
-     * list; `li` for an item of one.
+     * The HTML element to render: `div` (the default), `section`, `header`,
+     * `footer` or `nav`. Use `ul` or `ol` for a list: it is shown without
+     * bullets but is still read as a list, and its blocks must be `li`
+     * elements (a `CStack` or a `CSpace` with `tag="li"`). Use `li` for an
+     * item of such a list.
      */
     tag?: StackTag;
   }
@@ -71,7 +76,7 @@
   });
 
   defineSlots<{
-    /** The blocks, laid out without a wrapper around each. */
+    /** The blocks. Each child is laid out as it is, without a wrapper. */
     default?: () => unknown;
   }>();
 

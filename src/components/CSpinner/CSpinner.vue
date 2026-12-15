@@ -2,20 +2,20 @@
   import type { SVGAttributes } from 'vue';
   import type { SpinnerSize } from '../../types/spinner';
 
-  // Native attributes (`SVGAttributes`) go to its `<svg>`.
+  // Native attributes (`SVGAttributes`) go to the spinner's `<svg>`.
   interface Props extends /* @vue-ignore */ SVGAttributes {
     /**
-     * `sm` (14) sits inside a button, `md` (20) beside a label or in a table
-     * cell, `lg` (40) stands alone in a panel, a page or an empty state.
-     * `inherit` is 1em: the spinner takes the place of an icon of the same
-     * font size, so nothing around it moves.
+     * The size: `sm` (14 px) inside a button, `md` (20 px) next to a label or
+     * in a table cell, and `lg` (40 px) on its own in a panel, a page or an
+     * empty state. `inherit` is 1em, so the spinner can replace an icon of the
+     * same font size without moving anything around it.
      */
     size?: SpinnerSize;
 
     /**
-     * What is loading, for assistive technology. Give it only when no visible
-     * text beside the spinner says so: the spinner then becomes a status.
-     * Without it the spinner is decorative and hidden from screen readers.
+     * What is loading, for screen readers. Give it only when no visible text
+     * next to the spinner says so; the spinner then becomes a status. Without
+     * it, the spinner is decorative and hidden from screen readers.
      */
     ariaLabel?: string;
   }

@@ -3,60 +3,71 @@
   import type { HTMLAttributes } from 'vue';
   import { useLayout } from '../../composables/useLayout';
   import { useViewport } from '../../composables/useViewport';
+  import { useLocale } from '../../i18n/useLocale';
   import type { FooterLink } from '../../types/footer';
   import ClysoWordmark from '../CLogo/ClysoWordmark.vue';
 
   // Native attributes (`HTMLAttributes`) go to its root `<footer>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> {
     /**
-     * The links row: About, Imprint, Privacy, Contact. An `href` opens in a
-     * new tab, a `to` is a page of the app, and a link with neither is a
-     * button that emits `select`.
+     * The row of links: About, Imprint, Privacy, Contact. A link with `href`
+     * opens in a new tab, a link with `to` goes to a page of the app, and a
+     * link with neither is a button that emits `select`.
      */
     items?: FooterLink[];
 
-    /** Accessible name of the links row. */
+    /**
+     * The accessible name of the row of links, read by screen readers. When
+     * left out, the locale's text is used ("Footer" in English).
+     */
     linksLabel?: string;
 
-    /** Where the CLYSO wordmark leads, such as the company's site. */
+    /** Makes the CLYSO wordmark a link to this address, such as the company's site. */
     markHref?: string;
 
-    /** Accessible name of the wordmark when it is a link. */
+    /** The accessible name of the wordmark when it is a link, read by screen readers. */
     markLabel?: string;
 
     /**
-     * Everything in one centred column, the wordmark on top: for a page with
-     * no menu, such as a first run or an error page. A phone always gets
-     * this layout.
+     * Puts everything in one centred column with the wordmark on top. Use it
+     * on a page without a menu, such as a first-run page or an error page.
+     * On a phone, the footer always uses this layout.
      */
     centered?: boolean;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     items: () => [],
-    linksLabel: 'Footer',
+    linksLabel: undefined,
     markHref: undefined,
     markLabel: 'CLYSO',
     centered: false,
   });
 
   const emit = defineEmits<{
-    /** A link with neither `href` nor `to` was chosen. */
+    /** A link without `href` or `to` was clicked. Receives the link. */
     select: [link: FooterLink];
   }>();
 
   defineSlots<{
     /**
-     * The meta row under the links: the copyright, the address, the build.
-     * Each child is one item; the footer draws the rules between them.
+     * The row of details under the links: the copyright, the address, the
+     * build. Each child element is one item, and the footer draws dividers
+     * between them.
      */
     meta?: () => unknown;
-    /** In place of the CLYSO wordmark. */
+    /** Replaces the CLYSO wordmark. */
     mark?: () => unknown;
   }>();
 
   const layout = useLayout();
   const viewport = useViewport();
+
+  const locale = useLocale();
+
+  const linksName = computed(
+    () => props.linksLabel ?? locale.value.footer.links,
+  );
 
   const isStacked = computed(
     () => props.centered || (layout?.isMobile.value ?? viewport.isMobile.value),
@@ -124,7 +135,7 @@
       <nav
         v-if="items.length"
         class="c-footer__links-nav"
-        :aria-label="linksLabel"
+        :aria-label="linksName"
       >
         <div class="c-footer__clip">
           <ul class="c-footer__row c-footer__links">

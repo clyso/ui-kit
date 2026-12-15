@@ -2,10 +2,11 @@
   import { computed, onBeforeUnmount, ref, warn, watch } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
+  import { useLocale, useLocaleCode } from '../../i18n/useLocale';
   import type { BarItem, ChartFormat, ChartLabels } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
   import CEllipsis from '../CEllipsis/CEllipsis.vue';
-  import { CHART_LABELS } from '../charts/labels';
+  import { useChartLabels } from '../charts/labels';
   import { largest, localeFormat } from '../charts/scale';
   import ItemLink from '../link/ItemLink.vue';
   import CLoading from '../CLoading/CLoading.vue';
@@ -15,59 +16,90 @@
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
-     * The rows: a name and a value each (a list of values with `series`).
-     * Drawn largest first.
+     * The rows of the chart, each with a `label` and a `value`. With
+     * `series`, each `value` is an array with one number per series. The
+     * rows are sorted from largest to smallest unless `sort` is `false`. A
+     * row without any number is not shown.
      */
     data: BarItem[];
 
     /**
-     * Grouped bars: the names of each row's values, two to five, in their
-     * colour order. Each row's `value` is then a list, one value per name,
-     * drawn as bars side by side under the row's name; the header shows the
-     * names as a legend, and the rows rank by the first value.
+     * Turns the chart into grouped bars. List the names of the values that
+     * each row compares, two to five, in the order of their colours. Each
+     * row's `value` is then an array with one number per name, drawn as
+     * bars side by side under the row's name. The header shows the names as
+     * a legend, and the rows are sorted by their first value. Names after
+     * the fifth are ignored, with a warning in development.
      */
     series?: string[];
 
-    /** The header: what is ranked, in what unit ("Storage by bucket · TiB"). */
+    /**
+     * The heading above the chart. Say what is compared and in which unit,
+     * for example "Storage by bucket · TiB".
+     */
     title?: string;
 
     /**
-     * The value of a full bar: a quota, a limit. Left out, the largest
-     * value fills its bar.
+     * The value of a full-length bar, such as a quota or a limit. Larger
+     * values are drawn as a full bar. When left out, the largest value
+     * fills its bar.
      */
     max?: number;
 
-    /** How many rows at most; link to the full table for the rest. */
+    /**
+     * The most rows to show. The chart keeps the first rows after sorting,
+     * so by default the largest. Link to the full list for the rest.
+     */
     limit?: number;
 
-    /** `false`: keep the rows in the order given. */
+    /**
+     * Sorts the rows from largest to smallest. Set to `false` to keep the
+     * order of `data`, for items with an order of their own, such as
+     * storage tiers.
+     */
     sort?: boolean;
 
     /**
-     * The one row to call out, by key (or label): the rest are muted, it
-     * keeps its colour.
+     * Highlights one row, given by its `key` (or by its `label` when no row
+     * has that key). That row keeps its colour, and the other bars are
+     * muted.
      */
     focus?: string | number;
 
-    /** How values read at the end of each row. */
+    /**
+     * Turns a value into the text shown at the end of its bar, for example
+     * with its unit. When left out, numbers are formatted for `locale`.
+     */
     format?: ChartFormat;
 
-    /** The language of the numbers; left out, the browser's. */
+    /**
+     * The language used to write numbers, as a language tag such as `de`.
+     * When left out, the app's language (the `code` of its locale) is used;
+     * when the app has set no locale, the browser's language.
+     */
     locale?: string;
 
-    /** The words the chart says, for translation. */
+    /**
+     * Replaces some of the chart's built-in words, such as what a screen
+     * reader hears, with your own. The words you leave out come from the
+     * current locale.
+     */
     labels?: Partial<ChartLabels>;
 
     /**
-     * Waiting for data. With no `data` yet: skeleton rows as tall as the
-     * rows to come (up to five), the header in place. With rows on screen
-     * (a refresh): they stay in place, dimmed and out of reach under a
-     * spinner (as `CLoading`: after 200 ms, held at least 300 ms), so the
-     * chart keeps its height.
+     * Shows that data is loading. When there are no rows yet, grey
+     * placeholder rows (up to five) stand in their place under the title.
+     * When rows are already on screen, as during a refresh, they stay in
+     * place under a spinner, dimmed and out of reach of the mouse and the
+     * keyboard, so the chart keeps its height. As in `CLoading`, the
+     * spinner appears after 200 ms and stays for at least 300 ms.
      */
     loading?: boolean;
 
-    /** Shown in the rows' place when there are none. */
+    /**
+     * The text shown in place of the rows when there are none. When left
+     * out, the locale's text ("Nothing to compare yet" in English).
+     */
     emptyText?: string;
   }
 
@@ -82,11 +114,13 @@
     locale: undefined,
     labels: () => ({}),
     loading: false,
-    emptyText: 'Nothing to compare yet',
+    emptyText: undefined,
   });
 
-  // A tag the browser does not take reads in its own language.
-  const lang = computed(() => usableLocale(props.locale));
+  // Its own `locale`, else the app's; a tag the browser does not take
+  // reads in the browser's language.
+  const localeCode = useLocaleCode();
+  const lang = computed(() => usableLocale(props.locale ?? localeCode.value));
 
   // No data yet: skeleton rows stand in, as many as will likely come.
   // Rows on screen stay through a refresh, under CLoading's veil.
@@ -202,11 +236,18 @@
   });
 
   defineSlots<{
-    /** In place of the rows when there are none: a result with an action. */
+    /**
+     * Replaces the empty message when there are no rows, for example with
+     * a `CResult` and a button that adds the first item.
+     */
     empty?: () => unknown;
   }>();
 
-  const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
+  const text = useChartLabels(() => props.labels);
+  const locale = useLocale();
+  const emptyTitle = computed(
+    () => props.emptyText ?? locale.value.barChart.empty,
+  );
   // Left out, numbers in the chart's language.
   const show = computed(() => props.format ?? localeFormat(lang.value));
 
@@ -281,7 +322,7 @@
         <CResult
           size="sm"
           icon="activity"
-          :title="emptyText"
+          :title="emptyTitle"
         />
       </slot>
 

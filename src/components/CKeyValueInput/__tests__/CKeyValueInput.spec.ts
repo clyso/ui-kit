@@ -4,6 +4,9 @@ import { h, nextTick, ref } from 'vue';
 import type { KeyValuePair } from '../../../types/key-value';
 import CField from '../../CField/CField.vue';
 import CKeyValueInput from '../CKeyValueInput.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 let wrapper: VueWrapper | undefined;
 
@@ -418,5 +421,21 @@ describe('CKeyValueInput', () => {
     expect(key.attributes('aria-label')).toBe('Key 1');
     expect(key.attributes('aria-invalid')).toBe('true');
     expect(key.attributes('aria-describedby')).toBe(error.attributes('id'));
+  });
+});
+
+describe('CKeyValueInput in a locale', () => {
+  it('takes its words from the locale it stands in', () => {
+    const locale = extendLocale(en, { keyValueInput: { add: 'New row' } });
+    const root = mount(
+      () =>
+        h(CConfigProvider, { locale }, () =>
+          h(CKeyValueInput, { ariaLabel: 'Labels', modelValue: [] }),
+        ),
+      { attachTo: document.body },
+    );
+
+    expect(root.get('.c-kv__add').text()).toBe('New row');
+    root.unmount();
   });
 });

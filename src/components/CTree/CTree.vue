@@ -17,6 +17,7 @@
     type FieldContext,
   } from '../../composables/useField';
   import { useVirtualList } from '../../composables/useVirtualList';
+  import { useLocale } from '../../i18n/useLocale';
   import type { Key } from '../../types/key';
   import type { TreeNode } from '../../types/tree';
   import LoadingVeil from '../CLoading/LoadingVeil.vue';
@@ -36,83 +37,108 @@
   const props = withDefaults(
     defineProps<
       /* @vue-ignore */ Omit<HTMLAttributes, 'onLoad' | 'onSelect'> & {
-        /** The top-level nodes; a node's `children` hold the next level. */
+        /** The nodes of the top level. Each node's `children` hold the level below it. */
         data: TreeNode<K, D>[];
 
-        /** The tree's accessible name: "Buckets", "Prefixes of photos". */
+        /** The name a screen reader announces for the tree: "Buckets", "Prefixes of photos". */
         ariaLabel?: string;
 
-        /** Open folders, by key. Leave unbound to let the tree keep them. */
+        /**
+         * The keys of the open folders (`v-model:expandedKeys`). If you do
+         * not bind it, the tree keeps track of the open folders itself.
+         */
         expandedKeys?: K[];
 
         /**
-         * With `expandedKeys` unbound: every folder starts open, those in data
-         * that arrives after the tree is shown too, until a folder is toggled.
+         * Opens every folder at the start, when `expandedKeys` is not bound.
+         * Folders in data that arrives later open too, until the user opens
+         * or closes a folder for the first time.
          */
         defaultExpandAll?: boolean;
 
-        /** The selected node's key. Leave unbound to let the tree keep it. */
+        /**
+         * The key of the selected node (`v-model:selectedKey`). If you do not
+         * bind it, the tree keeps track of the selection itself.
+         */
         selectedKey?: K | null;
 
-        /** `false`: rows open and close but are never selected. */
+        /**
+         * Whether a row can be selected. With `false`, a click on a row only
+         * opens or closes it, and no row is ever selected.
+         */
         selectable?: boolean;
 
         /**
-         * A checkbox on every row. Checking a folder checks everything in it;
-         * a folder with some of its contents checked shows a dash.
+         * Adds a checkbox to every row. Checking a folder checks everything
+         * inside it. A folder where only some of the contents are checked
+         * shows a dash in its checkbox.
          */
         checkable?: boolean;
 
         /**
-         * Checked nodes, by key. A folder listed checks all it holds, whether
-         * its contents are listed or not; once a box is clicked the value lists
-         * every checked node, a fully checked folder too.
+         * The keys of the checked nodes (`v-model:checkedKeys`). A folder in
+         * the list checks everything inside it, even if its contents are not
+         * listed. After the user clicks a checkbox, the list holds every
+         * checked node, including folders whose contents are all checked.
          */
         checkedKeys?: K[];
 
-        /** The folder and file icons before each label. */
+        /** Shows the folder and file icons before each label. */
         showIcon?: boolean;
 
         /**
-         * Fetches a folder's children when it first opens: for a node with
-         * `isLeaf: false` and no `children`. Return them; a rejected promise
-         * leaves the folder closed, to be opened again.
+         * Loads a folder's children the first time it opens. It is called for
+         * a node with `isLeaf: false` and no `children`. Return the children.
+         * If the promise is rejected, the folder stays closed, and the user
+         * can try to open it again.
          */
         onLoad?: (node: TreeNode<K, D>) => Promise<TreeNode<K, D>[] | void>;
 
-        /** Shown in place of the rows when `data` is empty. */
+        /**
+         * The title of the empty state, shown instead of the rows when `data`
+         * is empty. If you leave it out, the locale's text is used ("Nothing
+         * here" in English).
+         */
         emptyText?: string;
 
         /**
-         * How a row's checkbox reads, over the tree's own count: for a tree
-         * that shows part of a larger one (a filtered tree select), whose
-         * folders are checked or mixed by what is hidden too. `undefined`
-         * leaves a row to the tree.
+         * Sets the state of a row's checkbox instead of the tree's own count.
+         * Use it when the tree shows only part of a larger tree (for example,
+         * a filtered tree select), where a folder is checked or partly
+         * checked because of hidden nodes too. Return `undefined` to let the
+         * tree decide for that row.
          */
         checkStateOf?: (
           node: TreeNode<K, D>,
         ) => 'on' | 'off' | 'mixed' | undefined;
 
         /**
-         * Waiting for the top level. With no rows yet, skeleton rows in the
-         * tree's place; with rows, they stay, dimmed and out of reach under a
-         * spinner, as in `CDataTable`.
+         * Marks the top level as loading. With no rows yet, the tree shows
+         * skeleton rows (grey placeholder bars). With rows already shown, the
+         * rows stay but are dimmed and cannot be used, under a spinner, as in
+         * `CDataTable`.
          */
         loading?: boolean;
 
-        /** Read while a folder's children or the tree load. */
+        /**
+         * What a screen reader announces while the tree or a folder's
+         * children load. If you leave it out, the locale's word is used
+         * ("Loading" in English).
+         */
         loadingLabel?: string;
 
         /**
-         * Draws only the rows in sight, for thousands of nodes. The tree
-         * scrolls on its own then: give it a `height` or `max-height` in its
-         * `style` or `class`. Without one it draws every row; taller than
-         * the window then, it warns once, in development. Each row is
-         * taken to be as tall as the first ones drawn, which follows the
-         * density, so keep a row to one line, the slots' too. Folders open
-         * and close at once, without sliding.
-         * The keys, typing, the checkboxes and `onLoad` work as without it,
-         * and the row holding the focus stays drawn wherever the scroll is.
+         * Renders only the rows in view, for trees with thousands of nodes.
+         * The tree then scrolls inside itself, so give it a `height` or
+         * `max-height` in its `style` or `class`. Without one, it renders
+         * every row, and if it is taller than the window it shows a warning
+         * once, in development. Every row is assumed to be as tall as the
+         * first rows rendered, which depends on the density, so keep each
+         * row, slot content included, to one line. Folders open and close at
+         * once, without the sliding animation.
+         * The keyboard, typing to find a row, the checkboxes and `onLoad`
+         * work as usual, and the focused row stays rendered wherever the
+         * tree is scrolled.
          */
         virtualScroll?: boolean;
       }
@@ -127,10 +153,10 @@
       checkedKeys: undefined,
       showIcon: true,
       onLoad: undefined,
-      emptyText: 'Nothing here',
+      emptyText: undefined,
       checkStateOf: undefined,
       loading: false,
-      loadingLabel: 'Loading',
+      loadingLabel: undefined,
       virtualScroll: false,
     },
   );
@@ -140,22 +166,29 @@
     'update:selectedKey': [key: K | null];
     'update:checkedKeys': [keys: K[]];
     /**
-     * A row was chosen: a click, Enter, or Space when the tree has no
-     * checkboxes (with them Space checks). Not sent with `selectable` off.
+     * Fires when the user selects a row: by a click, by Enter, or by Space
+     * when the tree has no checkboxes (with checkboxes, Space checks the
+     * row). It does not fire when `selectable` is `false`.
      */
     select: [node: TreeNode<K, D>];
-    /** A folder opened or closed. */
+    /** Fires when a folder opens or closes; `open` is `true` when it opened. */
     expand: [node: TreeNode<K, D>, open: boolean];
   }>();
 
   defineSlots<{
-    /** The row's label with markup of its own: a tag, a highlight. */
+    /** Replaces the row's text with your own content, such as a tag or a highlight. */
     label?: (props: { node: TreeNode<K, D> }) => unknown;
-    /** The row's end with markup: a count, a status. */
+    /** Your own content at the end of the row, such as a count or a status. */
     suffix?: (props: { node: TreeNode<K, D> }) => unknown;
-    /** In place of the rows when `data` is empty: a result with an action. */
+    /** Replaces the whole empty state when `data` is empty, for example with a `CResult` that has a button. */
     empty?: () => unknown;
   }>();
+
+  const locale = useLocale();
+  const emptyTitle = computed(() => props.emptyText ?? locale.value.tree.empty);
+  const busyLabel = computed(
+    () => props.loadingLabel ?? locale.value.common.loading,
+  );
 
   const slots = useSlots();
   const root = ref<HTMLElement | null>(null);
@@ -987,7 +1020,7 @@
     isFolder,
     isOpen,
     isLoading: (key) => loading.value.has(key),
-    loadingLabel: computed(() => props.loadingLabel),
+    loadingLabel: busyLabel,
     isSelected,
     checkState,
     onRowClick,
@@ -1092,7 +1125,7 @@
     </ul>
     <LoadingVeil
       :shown="refreshDrawn"
-      :announce="loadingLabel"
+      :announce="busyLabel"
     />
   </div>
 
@@ -1103,7 +1136,7 @@
     :repeat="4"
     height="20px"
     gap="10px"
-    :aria-label="loadingLabel"
+    :aria-label="busyLabel"
   />
 
   <slot
@@ -1114,7 +1147,7 @@
       class="c-tree-empty"
       size="sm"
       icon="folder"
-      :title="emptyText"
+      :title="emptyTitle"
     />
   </slot>
 </template>

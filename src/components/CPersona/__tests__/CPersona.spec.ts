@@ -1,6 +1,11 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { h, type VNode } from 'vue';
 import CPersona from '../CPersona.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import type { LocaleOverrides } from '../../../i18n/types';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 
 describe('CPersona', () => {
   it('is a link with an href, plain text without', () => {
@@ -53,5 +58,28 @@ describe('CPersona', () => {
     expect(wrapper.get('.c-persona__avatar img').attributes('src')).toBe(
       '/camila.png',
     );
+  });
+});
+
+// Inside a provider whose locale changes the given words.
+function inLocale(overrides: LocaleOverrides, render: () => VNode | VNode[]) {
+  return mount(
+    () =>
+      h(
+        CConfigProvider,
+        { locale: extendLocale(en, overrides), target: 'self' },
+        render,
+      ),
+    { attachTo: document.body },
+  );
+}
+
+describe('CPersona in a locale', () => {
+  it('reads the locale’s word after a bot’s name', () => {
+    const wrapper = inLocale({ persona: { bot: 'automation' } }, () =>
+      h(CPersona, { name: 'flux-cd', bot: true }),
+    );
+
+    expect(wrapper.get('.c-persona__sr').text()).toBe(', automation');
   });
 });

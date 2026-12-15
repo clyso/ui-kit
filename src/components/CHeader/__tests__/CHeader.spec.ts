@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import CLayout from '../../CLayout/CLayout.vue';
 import CPopover from '../../CPopover/CPopover.vue';
 import CHeader from '../CHeader.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 async function resizeTo(width: number): Promise<void> {
   window.innerWidth = width;
@@ -201,5 +204,29 @@ describe('CHeader', () => {
     const wrapper = inLayout({}, { sheet: () => 'DE' });
 
     expect(wrapper.find('.c-header__end').exists()).toBe(false);
+  });
+
+  it('takes its words from a provided locale', async () => {
+    vi.useFakeTimers();
+    await resizeTo(400);
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, { header: { menu: 'Show navigation' } }),
+      },
+      slots: {
+        default: () =>
+          h(CLayout, null, {
+            header: () => h(CHeader),
+            sidebar: () => h('nav', 'menu'),
+            default: () => 'page',
+          }),
+      },
+      attachTo: document.body,
+    });
+
+    expect(wrapper.get('.c-header__menu').attributes('aria-label')).toBe(
+      'Show navigation',
+    );
   });
 });

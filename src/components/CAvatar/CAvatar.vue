@@ -13,43 +13,47 @@
     'name' | 'href'
   > {
     /**
-     * Whose avatar: a name ("Camila Ortega", "flux-cd").
-     * The letters come from it, and it is the avatar's accessible name
-     * unless `decorative`.
+     * The name of the person or thing, such as "Camila Ortega" or "flux-cd".
+     * The initials are taken from it. Screen readers read it as the
+     * avatar's name, unless `decorative` is set.
      */
     name?: string;
 
-    /** The letters, in place of those taken from `name` ("FX"). Two at most read well. */
+    /** Initials to show instead of those taken from `name`, such as "FX". Use two letters at most. */
     initials?: string;
 
     /**
-     * A picture. While it loads, and if it fails, the letters show in its
-     * place.
+     * The address of a picture. While it loads, or if it fails to load, the
+     * initials show in its place.
      */
     src?: string;
 
-    /** `xs` 16 inside a chip, `sm` 24 in a dense row, `md` 32, `lg` 40 on a profile. */
+    /**
+     * The size in pixels: `xs` is 16, for a chip inside text; `sm` is 24,
+     * for a dense row; `md` is 32; `lg` is 40, for a profile.
+     */
     size?: AvatarSize;
 
     /**
-     * `circle`, or `square` with rounded corners. Two shapes can tell two
-     * kinds apart: people and bots, people and teams.
+     * `circle`, or `square` with rounded corners. You can use the two shapes
+     * to tell two kinds apart, such as people and bots.
      */
     shape?: AvatarShape;
 
     /**
-     * Opens something, the account menu in a header: the avatar becomes a
-     * button. Put it in a `CDropdown` as the trigger, or listen to `click`.
-     * Its accessible name is `name`.
+     * Makes the avatar a button, for example to open the account menu in a
+     * header. Use it as the trigger of a `CDropdown`, or listen to `click`.
+     * The button's accessible name is `name`, so always give `name`.
      */
     clickable?: boolean;
 
-    /** Where it leads, a profile page: the avatar becomes a link. */
+    /** Makes the avatar a link to this address, for example a profile page. */
     href?: string;
 
     /**
-     * The name is written beside it: hidden from assistive technology, so
-     * the name is not read twice.
+     * Hides the avatar from screen readers. Use it when the name is written
+     * next to the avatar, so the name is not read twice. Has no effect on a
+     * clickable avatar or a link.
      */
     decorative?: boolean;
   }

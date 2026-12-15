@@ -1,7 +1,11 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { h, nextTick } from 'vue';
+import { h, nextTick, type VNode } from 'vue';
 import CStatCard from '../CStatCard.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import type { LocaleOverrides } from '../../../i18n/types';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 
 const NativeNumberFormat = Intl.NumberFormat;
 
@@ -241,5 +245,28 @@ describe('CStatCard', () => {
 
     expect(negative.find('.c-stat-card__value').text()).toBe('13');
     expect(huge.find('.c-stat-card__value').text()).toBe((0.5).toFixed(20));
+  });
+});
+
+// Inside a provider whose locale changes the given words.
+function inLocale(overrides: LocaleOverrides, render: () => VNode | VNode[]) {
+  return mount(
+    () =>
+      h(
+        CConfigProvider,
+        { locale: extendLocale(en, overrides), target: 'self' },
+        render,
+      ),
+    { attachTo: document.body },
+  );
+}
+
+describe('CStatCard in a locale', () => {
+  it('writes the number in the locale’s language', () => {
+    const wrapper = inLocale({ code: 'en-IN' }, () =>
+      h(CStatCard, { label: 'Objects', value: 1204331 }),
+    );
+
+    expect(wrapper.get('.c-stat-card__value').text()).toBe('12,04,331');
   });
 });

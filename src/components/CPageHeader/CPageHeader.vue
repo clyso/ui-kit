@@ -7,16 +7,16 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
-    /** The page's name: the one `<h1>` of the page. */
+    /** The name of the page. It is rendered as the page's only `<h1>`. */
     title: string;
 
-    /** One line under the title saying what the page is for. */
+    /** One line under the title that says what the page is for. */
     description?: string;
 
-    /** The trail above the title. The `breadcrumbs` slot replaces it. */
+    /** The breadcrumbs shown above the title. The `breadcrumbs` slot replaces them. */
     breadcrumbs?: BreadcrumbItem[];
 
-    /** Accessible name of the trail. */
+    /** The accessible name of the breadcrumbs, read by screen readers. */
     breadcrumbsLabel?: string;
   }
 
@@ -27,19 +27,17 @@
   });
 
   defineSlots<{
-    /** Above the title, in place of the `breadcrumbs` prop. */
+    /** Content above the title, shown instead of the `breadcrumbs` prop. */
     breadcrumbs?: () => unknown;
-    /** Before the title: an avatar or the object's icon. */
+    /** Content before the title, such as an avatar or the object's icon. */
     media?: () => unknown;
-    /** After the title, on its line: status tags. */
+    /** Content after the title, on the same line, such as status tags. */
     status?: () => unknown;
-    /** Under the description: the page's own descriptions, rich text. */
+    /** The description with markup. It replaces the `description` prop. */
     description?: () => unknown;
     /**
-     * The page's buttons, on their own row under the title and its
-     * description, on the left, never to the right of the title: on a wide
-     * screen they would end up far from it, and on a laptop they wrap in odd
-     * places.
+     * The page's buttons. They are placed on their own row under the title
+     * and the description, aligned to the left.
      */
     actions?: () => unknown;
   }>();

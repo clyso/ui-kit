@@ -1,8 +1,8 @@
 /**
  * The space between the items of a `CStack` or a `CSpace`: a step of the
- * spacing scale by its name (`'4'` is `--space-4`, 16 px), or `stack`, the
- * step that follows the density (16 px in cozy, 10 in compact, 24 in
- * comfortable), the space between a form's fields.
+ * spacing scale by name (`'4'` is `--space-4`, 16 px), or `stack`, a step
+ * that follows the density, like the space between a form's fields (16 px
+ * in cozy, 10 px in compact, 24 px in comfortable).
  */
 export const STACK_GAPS = [
   '0',

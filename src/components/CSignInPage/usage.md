@@ -1,6 +1,7 @@
-**In place of the app's layout.** `CSignInPage` brings its own `CLayout`:
-render it instead of the app's `CLayout` on the sign-in route, not inside it.
-Give it the `breakpoint` the app's `CLayout` has, if that one moved it.
+**Use it instead of the app's layout.** `CSignInPage` brings its own
+`CLayout`, so render it instead of the app's `CLayout` on the sign-in route,
+not inside it. If your app's `CLayout` has a different `breakpoint` from the
+default, give the sign-in page the same value.
 
 ```vue
 <script setup lang="ts">
@@ -27,16 +28,17 @@ Give it the `breakpoint` the app's `CLayout` has, if that one moved it.
 </template>
 ```
 
-**The waves need nothing.** The page is a `CCoverPage` with its card in the
-middle: the waves fill the window behind the card and the footer, drift, and
-catch a light that follows the pointer. Under reduced
-motion they stand still; in high contrast and forced colours they are
-outlines that keep clear of the header and the footer. On a phone they are a
-band across the foot of the page, behind the footer.
+**The waves need no setup.** The page is a `CCoverPage` with a card in the
+middle. The waves fill the window behind the card and the footer, drift
+slowly, and catch a light that follows the pointer. When the user has turned
+motion off (reduced motion), they stand still. In the high-contrast theme and
+in forced-colours mode, they are outlines that stay clear of the header and
+the footer. On a phone they are a band across the bottom of the page, behind
+the footer.
 
-**A refused sign-in** shows a `CAlert` with `color="error"` above the form,
-in the default slot, never a modal. While the request runs, give the submit
-button `loading` and the form `disabled`.
+**When the sign-in is refused,** show a `CAlert` with `color="error"` above
+the form, in the default slot, never a modal. While the request runs, set
+`loading` on the submit button and `disabled` on the form.
 
 ```vue
 <CSignInPage title="Sign in">

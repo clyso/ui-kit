@@ -1,12 +1,14 @@
-An attribute the editor has no prop for goes to its native `<textarea>`:
-`name`, `autofocus`, `maxlength`, `id`, and a listener such as `@blur`. A
-`class` and a `style` go to the frame around it, which is what a layout
-places and sizes. It is for a config, a policy or a manifest, up to a few
-thousand lines; a log goes in a `CLogViewer`.
+Attributes that the editor has no prop for go to its native `<textarea>`.
+Examples are `name`, `autofocus`, `maxlength`, `id`, and listeners such as
+`@blur`. A `class` and a `style` go to the frame around the textarea, so use
+them to place and size the editor in a layout. The editor is made for a
+configuration, a policy or a manifest of up to a few thousand lines. To show
+a log, use a `CLogViewer`.
 
-**Checking the YAML.** The kit ships no YAML parser. Use the one the app
-already has in a `CForm` rule, and name the line in the message: the field
-shows it under the editor, and the line numbers find it.
+**Checking the YAML.** The kit does not include a YAML parser. Use the
+parser that your app already has in a `CForm` rule, and put the line number
+in the error message. The field shows the message under the editor, and the
+user finds the line by its number.
 
 ```vue
 <script setup lang="ts">
@@ -69,17 +71,19 @@ shows it under the editor, and the line numbers find it.
 </template>
 ```
 
-- Tab indents, so it does not leave the field: Esc, then Tab or Shift+Tab,
-  does. The two keys show at its corner while it has the focus, in room
-  kept under the code, so they never cover a line; a screen reader hears
-  the way out with the field. `readonly` and `disabled` leave Tab to the
-  page.
-- Tab indents with `tabSize` spaces. A `makefile` indents with tab
-  characters, as make requires; `indentWithTabs` sets either way for any
-  language. Shift+Tab takes one step away, a tab or up to `tabSize`
-  spaces, and Enter starts the new line as far in, in the same kind.
-- In a `CModal` or a `CDrawer`, the first Esc in the editor stays in it, so
-  the dialog does not close on the key that starts the way out; a second
-  Esc closes it.
-- A value set by the app (a reset, a record loaded again) starts the undo
-  history over, as it does in any textarea.
+- Tab indents, so it does not move the focus out of the editor. To leave,
+  the user presses Esc, then Tab or Shift+Tab. While the editor has the
+  focus, these keys are shown in its corner, in space kept below the code,
+  so they never cover a line. Screen readers announce the same hint with
+  the field. In a `readonly` or `disabled` editor, Tab moves the focus as
+  usual.
+- Tab indents with `tabSize` spaces. A `makefile` is indented with tab
+  characters, because make requires them. `indentWithTabs` chooses tabs or
+  spaces for any language. Shift+Tab removes one indent step (one tab
+  character, or up to `tabSize` spaces), and Enter starts the new line with
+  the same indent, using the same kind of characters.
+- In a `CModal` or a `CDrawer`, the first Esc inside the editor does not
+  close the dialog, because it starts the way out of the editor. A second
+  Esc closes the dialog.
+- When the app sets the value itself (for example, a reset, or a record
+  loaded again), the undo history starts over, as in any textarea.

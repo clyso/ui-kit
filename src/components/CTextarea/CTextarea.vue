@@ -19,31 +19,51 @@
     TextareaHTMLAttributes,
     'rows' | 'placeholder' | 'readonly' | 'disabled'
   > {
-    /** How many lines it shows empty. */
+    /** How many lines of text the empty box is tall. */
     rows?: number;
 
     /**
-     * Grow with the text up to this many lines, then scroll. Left out, the
-     * height is fixed at `rows` and the user can drag it taller.
+     * Makes the box grow with its text up to this many lines; after that, it
+     * scrolls. When it is left out, the box is `rows` lines tall and the user
+     * can drag it taller.
      */
     maxRows?: number;
 
-    /** The code face, for pasted config, YAML, CSV or commands; no spell check. */
+    /**
+     * Uses the code font and turns off the spell check. Use it for pasted
+     * configuration, YAML, CSV or commands.
+     */
     mono?: boolean;
 
-    /** An example value, not an instruction, and never instead of a label. */
+    /**
+     * Grey text shown while the box is empty. Use it for an example value,
+     * not for an instruction, and never instead of a label.
+     */
     placeholder?: string;
 
-    /** Shown, focusable and copyable, but not editable. */
+    /**
+     * The text is shown and can be focused, scrolled and copied, but not
+     * edited.
+     */
     readonly?: boolean;
 
-    /** Dimmed, not focusable and left out of a submitted form. */
+    /**
+     * Turns the textarea off: it looks dimmed, cannot take focus, and its
+     * value is not sent with the form.
+     */
     disabled?: boolean;
 
-    /** A red frame and `aria-invalid`, for a control outside a `CField`. */
+    /**
+     * Marks the text as wrong: the box gets a red frame, and screen readers
+     * hear that the value is invalid (`aria-invalid`). Use it for a textarea
+     * outside a `CField`; inside a field, the field's `error` does this.
+     */
     invalid?: boolean;
 
-    /** Accessible name for a control with no visible label. */
+    /**
+     * The name that screen readers announce for a textarea with no visible
+     * label. Inside a `CField`, the field's label names it.
+     */
     ariaLabel?: string;
   }
 
@@ -64,7 +84,7 @@
     readonly: props.readonly,
   }));
 
-  /** The text in the field. */
+  /** The text in the textarea. */
   const model = defineModel<string>({ default: '' });
 
   const {
@@ -182,9 +202,9 @@
   onBeforeUnmount(() => resizeObserver?.disconnect());
 
   defineExpose({
-    /** Puts the caret in the field. */
+    /** Moves the focus into the textarea, with the text cursor in it. */
     focus: () => textarea.value?.focus(),
-    /** Selects the whole value. */
+    /** Selects the whole text. */
     select: () => textarea.value?.select(),
   });
 </script>

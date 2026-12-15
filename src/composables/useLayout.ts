@@ -1,5 +1,14 @@
 import { inject, type ComputedRef, type InjectionKey, type Ref } from 'vue';
 
+/**
+ * A side menu that floats over the page on a wide screen
+ * (`collapsedWidth: 0`), so the layout gives the page its full width.
+ */
+export interface HidingSidebar {
+  /** The menu's id. */
+  id: Readonly<Ref<string>>;
+}
+
 /** What `CLayout` shares with the bars, the menu and the page inside it. */
 export interface LayoutContext {
   /** The app is in its phone layout. */
@@ -19,6 +28,14 @@ export interface LayoutContext {
    * over the bottom bar, with what opens from the sheet.
    */
   setHeaderSheet?: (open: boolean) => void;
+  /**
+   * On a wide screen, the side menu that hides whole, or `null` when the
+   * menu folds to its rail or there is none. The header's menu button
+   * shows it and hides it.
+   */
+  hidingSidebar?: Readonly<Ref<HidingSidebar | null>>;
+  /** A menu that hides whole registers itself, and `null` when it goes. */
+  setHidingSidebar?: (sidebar: HidingSidebar | null) => void;
 }
 
 export const LAYOUT_INJECTION_KEY: InjectionKey<LayoutContext> =

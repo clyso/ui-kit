@@ -2,32 +2,38 @@
   import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import type { AnchorItem } from '../../types/anchor';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Native attributes (`HTMLAttributes`) go to its root `<nav>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onClick'> {
-    /** The sections, in the page's order; `children` one level deeper. */
+    /** The sections, in the order they appear on the page. An entry's `children` are its subsections, shown one level deeper. */
     items: AnchorItem[];
 
     /**
-     * How far below the top a section counts as reached, in pixels, and
-     * where a click scrolls it to: the height of a sticky header above
-     * the content.
+     * Distance from the top, in pixels, that counts as the top of the
+     * content. A section is highlighted when its heading passes this line,
+     * and a click scrolls the section to it. Set it to the height of a
+     * sticky header above the content.
      */
     offset?: number;
 
     /**
-     * What scrolls: an element, or a selector for one. Left out, the
-     * window.
+     * The element that scrolls the sections, or a CSS selector for it.
+     * When left out, the window scrolls.
      */
     container?: HTMLElement | string;
 
     /**
-     * A click also puts the section in the address (`#id`), so it can be
-     * shared. Off in an app whose router uses the hash itself.
+     * A click also writes the section's `id` into the page URL (`#id`), so
+     * the link can be shared. Turn it off in an app whose router uses the
+     * hash itself.
      */
     hash?: boolean;
 
-    /** Accessible name of the list. */
+    /**
+     * The accessible name of the list, read by screen readers. When left
+     * out, the locale's text is used ("On this page" in English).
+     */
     ariaLabel?: string;
   }
 
@@ -35,20 +41,24 @@
     offset: 0,
     container: undefined,
     hash: true,
-    ariaLabel: 'On this page',
+    ariaLabel: undefined,
   });
 
-  /** The `id` of the section in view, as the scroll and the clicks set it: read it to follow. */
+  /** The `id` of the section in view. It changes as the page scrolls and when an entry is clicked; bind it to know where the reader is. */
   const active = defineModel<string | undefined>({
     default: undefined,
   });
 
   const emit = defineEmits<{
-    /** An entry was clicked: the page scrolls to its section. */
+    /** An entry was clicked, and the page scrolls to its section. Receives the section's `id`. */
     click: [id: string];
   }>();
 
   // Every id, in the page's order, children after their parent.
+  const locale = useLocale();
+
+  const label = computed(() => props.ariaLabel ?? locale.value.anchor.label);
+
   const ids = computed(() =>
     props.items.flatMap((item) => [
       item.id,
@@ -231,7 +241,7 @@
 <template>
   <nav
     class="c-anchor"
-    :aria-label="ariaLabel"
+    :aria-label="label"
   >
     <ul class="c-anchor__list">
       <template

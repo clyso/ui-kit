@@ -3,78 +3,124 @@
   import type { HTMLAttributes } from 'vue';
   import { useFieldControl } from '../../composables/useField';
   import { useFormState } from '../../composables/useFormState';
+  import { useLocale } from '../../i18n/useLocale';
   import type { SliderValue } from '../../types/slider';
+  import CTooltip from '../CTooltip/CTooltip.vue';
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   const props = withDefaults(
     defineProps<
       /* @vue-ignore */ Omit<HTMLAttributes, 'onChange'> & {
-        /** The smallest value, at the track's start. */
+        /** The smallest value. It sits at the start of the track. */
         min?: number;
 
-        /** The largest value, at the track's end. */
+        /** The largest value. It sits at the end of the track. */
         max?: number;
 
         /**
-         * The values snap to it: an arrow key moves one step, Shift + arrow or
-         * Page Up / Page Down ten.
+         * The distance between two allowed values. The value always snaps to a
+         * step. An arrow key moves the thumb by one step; Shift + arrow, Page
+         * Up and Page Down move it by ten steps.
          */
         step?: number;
 
         /**
-         * Two thumbs picking a band: `v-model` is `[from, to]`. The thumbs stop
-         * at each other and never swap.
+         * Shows two thumbs, so the user picks a range of values instead of one
+         * value. `v-model` is then a pair `[from, to]`. A thumb stops when it
+         * reaches the other one; the two never swap places.
          */
         range?: boolean;
 
         /**
-         * Labels under the track at these values, in place of the min and max:
+         * Labels shown under the track at the given values, instead of the
+         * min and max. The keys are values, the strings are the labels:
          * `{ 0: '0', 512: '512 MB', 1024: '1 GB' }`.
          */
         marks?: Record<number, string>;
 
-        /** The min and max under the track. Off, the track stands alone. */
+        /**
+         * Shows the min and max values under the track. Set it to `false` to
+         * show the track without any labels.
+         */
         scale?: boolean;
 
-        /** A tick at every step, for a slider of a few steps (up to 100). */
+        /**
+         * Draws a small tick on the track at every step. Use it for a slider
+         * with few steps; it draws nothing when there are more than 100 steps.
+         */
         ticks?: boolean;
 
         /**
-         * How a value reads: in the scale, the marks and to a screen reader
-         * (`(v) => v + ' GB'`).
+         * Turns a value into the text that is shown under the track and read
+         * by a screen reader, for example `(v) => v + ' GB'`. `marks` keep
+         * their own labels; screen readers still use this function.
          */
         format?: (value: number) => string;
 
         /**
-         * `md` is a 14 px thumb for a pointer; `touch` a 20 px thumb in a
-         * 44 px band. A coarse pointer gets `touch` on its own.
+         * Shows a tooltip with a value above the track. While the mouse
+         * pointer rests on the track, the tooltip shows the value under the
+         * pointer; while a thumb is dragged, it shows that thumb's value.
+         * Useful, for example, on a player's timeline to show the time.
+         */
+        showTooltip?: boolean;
+
+        /**
+         * Turns a value into the text shown in the tooltip, for example
+         * `(v) => v + ' %'`. If it is not set, the tooltip uses `format`.
+         */
+        formatTooltip?: (value: number) => string;
+
+        /**
+         * The size of the thumb. `md` is a 14 px thumb for a mouse. `touch`
+         * is a 20 px thumb in a 44 px tall area, easy to hit with a finger.
+         * On a touch screen the slider uses the `touch` size automatically.
          */
         size?: 'md' | 'touch';
 
-        /** Dimmed and out of the tab order; it keeps its value. */
+        /**
+         * Dims the slider and removes it from the tab order. The value stays
+         * visible but cannot be changed.
+         */
         disabled?: boolean;
 
-        /** Shown at full strength and focusable, but its value cannot change. */
+        /**
+         * The slider looks normal and can be focused, but the user cannot
+         * change its value.
+         */
         readonly?: boolean;
 
         /**
-         * A red fill and `aria-invalid`, for a slider outside a `CField`.
-         * Inside one, the field's `error` does this.
+         * Marks the value as wrong: the filled part turns red and
+         * `aria-invalid` is set. Use it for a slider outside a `CField`;
+         * inside a field, the field's `error` does the same.
          */
         invalid?: boolean;
 
-        /** Accessible name for a slider with no field label. */
+        /**
+         * The name a screen reader announces. Set it when the slider has no
+         * field label.
+         */
         ariaLabel?: string;
 
-        /** Accessible name of a range's first thumb, after the slider's name. */
+        /**
+         * The name a screen reader announces for the first thumb of a range,
+         * after the slider's name. If it is not set, the locale's word is used
+         * ("minimum" in English).
+         */
         startLabel?: string;
 
-        /** Accessible name of a range's second thumb, after the slider's name. */
+        /**
+         * The name a screen reader announces for the second thumb of a range,
+         * after the slider's name. If it is not set, the locale's word is used
+         * ("maximum" in English).
+         */
         endLabel?: string;
 
         /**
-         * The value: a number, or `[from, to]` with `range`. It follows the
-         * thumb while it is dragged; `change` tells when the operator lets go.
+         * The value: a number, or a pair `[from, to]` with `range`. It updates
+         * on every move while a thumb is dragged. To act only when the user
+         * lets go of the thumb, listen to `change`.
          */
         modelValue?: T;
       }
@@ -88,15 +134,23 @@
       scale: true,
       ticks: false,
       format: undefined,
+      showTooltip: false,
+      formatTooltip: undefined,
       size: 'md',
       disabled: false,
       readonly: false,
       invalid: false,
       ariaLabel: undefined,
-      startLabel: 'minimum',
-      endLabel: 'maximum',
+      startLabel: undefined,
+      endLabel: undefined,
     },
   );
+
+  const locale = useLocale();
+  const thumbNames = computed<[string, string]>(() => [
+    props.startLabel ?? locale.value.slider.start,
+    props.endLabel ?? locale.value.slider.end,
+  ]);
 
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
@@ -105,12 +159,13 @@
   }));
 
   const emit = defineEmits<{
-    /** `v-model`: the new value, on every move of a drag. */
+    /** Updates `v-model`. Fires on every move while a thumb is dragged. */
     'update:modelValue': [value: T];
     /**
-     * The value once the operator is done: on release of the pointer, on a
-     * key press. For saving, where `update:modelValue` fires on every move.
-     * Typed as `v-model` is: a number, or `[from, to]` with `range`.
+     * Fires once the user has finished changing the value: when they let go
+     * of the thumb, or after a key press moves it. Save the value here, not
+     * in `update:modelValue`, which fires on every move. The value has the
+     * same type as `v-model`: a number, or `[from, to]` with `range`.
      */
     change: [value: T];
   }>();
@@ -124,8 +179,9 @@
 
   defineSlots<{
     /**
-     * On the track's line, after it: a `CInputNumber` bound to the same
-     * value, for a slider whose exact value also matters.
+     * Content placed on the same line, after the track. Put a `CInputNumber`
+     * bound to the same value here when the user also needs to type an exact
+     * value.
      */
     end?: () => unknown;
   }>();
@@ -138,6 +194,8 @@
   /** The thumb last pressed or moved, drawn over the other. */
   const active = ref(0);
   const dragging = ref<number | null>(null);
+  /** For the tooltip: the value under a resting pointer, and the track's width then. */
+  const hover = ref<{ value: number; width: number } | null>(null);
   /** Both thumbs on one value, pressed: the first move picks which one. */
   let undecided = false;
   /** The value when the press began, so a click with no move is quiet. */
@@ -342,6 +400,7 @@
 
     pressed = current();
     last = null;
+    hover.value = null;
     pressX = event.clientX;
     // Held where it was grabbed, so the first move does not jump the
     // thumb's centre to the pointer.
@@ -362,6 +421,15 @@
 
   function onPointerMove(event: PointerEvent): void {
     if (dragging.value === null) {
+      // A finger does not rest on the track: only a mouse or a pen shows
+      // the value under it.
+      if (props.showTooltip && event.pointerType !== 'touch') {
+        hover.value = {
+          value: snap(valueAt(event.clientX)),
+          width: trackRef.value?.getBoundingClientRect().width ?? 0,
+        };
+      }
+
       return;
     }
 
@@ -380,6 +448,40 @@
 
     last = setThumb(dragging.value, valueAt(event.clientX) - grab) ?? last;
   }
+
+  // ── The tooltip. Its anchor is a point inside the thumb nearest to the
+  //    value shown, moved off the thumb's centre to that value: the thumb
+  //    under the point then never counts as covering it. ──
+
+  const tip = computed(() => {
+    if (!props.showTooltip || isDisabled.value) {
+      return null;
+    }
+
+    if (dragging.value !== null) {
+      return {
+        index: dragging.value,
+        value: values.value[dragging.value]!,
+        dx: 0,
+      };
+    }
+
+    if (hover.value === null) {
+      return null;
+    }
+
+    const { value, width } = hover.value;
+    const index = nearest(value);
+    const dx = ((percent(value) - percent(values.value[index]!)) / 100) * width;
+
+    return { index, value, dx };
+  });
+
+  const tipText = computed(() => {
+    const value = tip.value?.value ?? 0;
+
+    return props.formatTooltip ? props.formatTooltip(value) : read(value);
+  });
 
   function focusThumb(index: number): void {
     trackRef.value
@@ -460,7 +562,7 @@
       return field.fieldLabelled.value ? {} : { 'aria-label': props.ariaLabel };
     }
 
-    const part = index === 0 ? props.startLabel : props.endLabel;
+    const part = thumbNames.value[index === 0 ? 0 : 1];
 
     if (field.fieldLabelId.value && !props.ariaLabel) {
       return {
@@ -507,7 +609,14 @@
         @pointerup="onPointerUp"
         @pointercancel="onPointerUp"
         @lostpointercapture="onPointerUp"
+        @pointerleave="hover = null"
       >
+        <div
+          v-if="hover && dragging === null"
+          class="c-slider__hover"
+          :style="{ '--_hover-to': `${percent(hover.value)}%` }"
+          aria-hidden="true"
+        ></div>
         <div
           class="c-slider__fill"
           aria-hidden="true"
@@ -535,10 +644,23 @@
           :aria-describedby="field.fieldDescribedBy.value"
           v-bind="thumbName(index)"
           @keydown="onKeydown(index, $event)"
-        ></button>
+        >
+          <CTooltip
+            v-if="tip?.index === index"
+            :show="true"
+            :content="tipText"
+            :keyboard="false"
+          >
+            <span
+              class="c-slider__tip"
+              :style="{ '--_tip-dx': `${tip.dx}px` }"
+              aria-hidden="true"
+            ></span>
+          </CTooltip>
+        </button>
         <template v-if="range && field.fieldLabelId.value && !ariaLabel">
           <span
-            v-for="(part, index) in [startLabel, endLabel]"
+            v-for="(part, index) in thumbNames"
             :id="`${uid}-${index}`"
             :key="index"
             hidden
@@ -642,6 +764,20 @@
     background: var(--slider-rail-bg);
     border-radius: var(--slider-rail-radius);
     box-shadow: var(--slider-rail-ring);
+    transition: height var(--dur-base) var(--ease-precise);
+  }
+
+  /* From the start to the value under a resting pointer, lighter than the
+     fill (a video timeline's). Seen only where a token gives it a colour. */
+  .c-slider__hover {
+    position: absolute;
+    right: calc(100% - var(--_hover-to));
+    left: 0;
+    height: var(--slider-rail-h);
+    pointer-events: none;
+    background: var(--slider-hover-band);
+    border-radius: var(--slider-rail-radius);
+    transition: height var(--dur-base) var(--ease-precise);
   }
 
   .c-slider__fill {
@@ -649,8 +785,10 @@
     right: calc(100% - var(--slider-to));
     left: var(--slider-from);
     height: var(--slider-rail-h);
+    pointer-events: none;
     background: var(--_fill);
     border-radius: var(--slider-rail-radius);
+    transition: height var(--dur-base) var(--ease-precise);
   }
 
   .c-slider__thumb {
@@ -658,26 +796,46 @@
     top: 50%;
     left: var(--slider-to);
     z-index: 1;
-    width: var(--_thumb);
-    height: var(--_thumb);
+    /* Sized, not scaled, by the thumb scale: the tooltip's anchor inside
+       keeps its place while the thumb grows. */
+    --_thumb-size: calc(var(--_thumb) * var(--slider-thumb-scale));
+
+    width: var(--_thumb-size);
+    height: var(--_thumb-size);
     padding: 0;
-    margin: calc(var(--_thumb) / -2) 0 0 calc(var(--_thumb) / -2);
+    margin: calc(var(--_thumb-size) / -2) 0 0 calc(var(--_thumb-size) / -2);
     cursor: grab;
     background: var(--_thumb-bg);
     border: 0;
     border-radius: var(--slider-thumb-radius);
     outline: none;
     box-shadow: var(--slider-thumb-ring);
-    transition: box-shadow var(--dur-base) var(--ease-precise);
+    transition:
+      box-shadow var(--dur-base) var(--ease-precise),
+      width var(--dur-base) var(--ease-precise),
+      height var(--dur-base) var(--ease-precise),
+      margin var(--dur-base) var(--ease-precise);
   }
 
   /* The press area: at least a target's size, the look unchanged. Two
      thumbs close together share some of it: the press takes the nearer. */
   .c-slider__thumb::before {
     position: absolute;
-    inset: min(0px, calc((var(--_thumb) - var(--target-min)) / 2));
+    inset: min(0px, calc((var(--_thumb-size) - var(--target-min)) / 2));
     content: '';
     border-radius: 50%;
+  }
+
+  /* The tooltip's anchor: a line as tall as the thumb, at the value shown.
+     The fill lets the pointer through, so the point under the anchor is the
+     track or the thumb, never a part that would count as covering it. */
+  .c-slider__tip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% + var(--_tip-dx));
+    width: 0;
+    pointer-events: none;
   }
 
   .c-slider__thumb--from {

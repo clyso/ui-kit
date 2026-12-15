@@ -16,6 +16,7 @@
   import { useHeldFocus } from '../CLoading/useLoadingOverlay';
   import { provideFormState } from '../../composables/useFormState';
   import { hasContent } from '../../helpers/slots';
+  import { useLocale } from '../../i18n/useLocale';
   import type {
     FormErrors,
     FormExpose,
@@ -25,7 +26,6 @@
     FormValidateOn,
   } from '../../types/form';
   import {
-    DEFAULT_FORM_LABELS,
     FORM_INJECTION_KEY,
     cloneValue,
     getPath,
@@ -42,50 +42,59 @@
         'onInvalid' | 'onSubmit' | 'onReset'
       > & {
         /**
-         * The values the fields edit, as one `reactive` object. The form does
-         * not bind them: each control keeps its own `v-model="model.bucket"`,
-         * and the `CField` around it with `name="bucket"` tells the form which
-         * value to check there. `reset()` puts back what the model held when
-         * the form was set up; after loading a record, `reset(record)`.
+         * The values that the fields edit, as one `reactive` object. The form
+         * does not bind them: each control keeps its own
+         * `v-model="model.bucket"`, and the `CField` around it with
+         * `name="bucket"` tells the form which value to check there. `reset()`
+         * puts back what the model held when the form was created; after
+         * loading a record, call `reset(record)`.
          */
         model: Model;
 
         /**
-         * The checks, by the `name` of the field: `{ bucket: [{ required: true },
-         * { pattern: /^[a-z0-9-]+$/, message: '…' }] }`. Typed as
-         * `FormRules<typeof model>`, a misspelt name is an error. A field's own
-         * `rules` run after these. Only the fields on screen are checked: a rule
-         * with no `CField` of its name checks nothing.
+         * The checks, keyed by the `name` of the field:
+         * `{ bucket: [{ required: true }, { pattern: /^[a-z0-9-]+$/, message: '…' }] }`.
+         * With the type `FormRules<typeof model>`, a misspelt name is an
+         * error. A field's own `rules` run after these. Only the fields on
+         * screen are checked: a rule without a `CField` of the same name
+         * checks nothing.
          */
         rules?: NoInfer<FormRules<Model>>;
 
         /**
-         * When a field is first checked: `submit` (nothing turns red before the
-         * first submit), `blur` (from the first time the field is left) or
-         * `change` (from the first change). After a submit, each change and
-         * blur checks the field again.
+         * When a field is checked for the first time: `submit` (nothing turns
+         * red before the first submit), `blur` (from the first time the focus
+         * leaves the field) or `change` (from the first change). After a
+         * submit, each change and blur checks the field again.
          */
         validateOn?: FormValidateOn;
 
         /**
-         * Every control and button in the form is disabled, however deep, and
-         * it cannot be sent: while it is saved, or for a user who may not change
-         * it. The form wins over a control's own `disabled="false"`. A modal, a
-         * drawer or a popover written inside is drawn apart from the form and
-         * keeps its own state, and so does a button outside it tied by `form`
-         * (a modal's Submit): give that one `loading` while it saves.
+         * Turns off every control and button in the form, however deeply
+         * nested, and the form cannot be submitted. Use it while the form is
+         * being saved, or for a user who may not change it. It wins over a
+         * control's own `disabled="false"`. A modal, a drawer or a popover
+         * written inside the form is drawn outside it and keeps its own state.
+         * The same is true for a button outside the form that is tied to it by
+         * `form` (a modal's Submit): give that button `loading` while the form
+         * saves.
          */
         disabled?: boolean;
 
         /**
-         * Every control shows its value, stays focusable but takes no change,
-         * and the form cannot be sent (its `type="submit"` buttons are off): a
-         * settings page before Edit is pressed. As with `disabled`, a modal, a
-         * drawer or a popover inside keeps its own state.
+         * Every control shows its value and can take focus, but the user
+         * cannot change it, and the form cannot be submitted (its
+         * `type="submit"` buttons are off). Use it, for example, for a
+         * settings page before the user presses Edit. As with `disabled`, a
+         * modal, a drawer or a popover inside keeps its own state.
          */
         readonly?: boolean;
 
-        /** The messages of the built-in checks, for another language. */
+        /**
+         * Your own messages for the built-in checks. Each one you give replaces
+         * the text from the current language ("This field is required." in
+         * English).
+         */
         labels?: Partial<FormLabels>;
       }
     >(),
@@ -100,27 +109,29 @@
 
   const emit = defineEmits<{
     /**
-     * Sent and every check passed (Enter in a field, or a `type="submit"`
-     * button, inside the form or tied to it by `form` with its `id`): the
-     * model, to save.
+     * Emitted with the model, ready to save, when the form is submitted and
+     * every check passes. The form is submitted by Enter in a field, or by a
+     * `type="submit"` button inside the form or tied to it by `form` with
+     * the form's `id`.
      */
     submit: [model: Model];
     /**
-     * Sent with a check failing: the messages by name. The first wrong field
-     * already has the focus.
+     * Emitted when the form is submitted but a check fails, with the messages
+     * keyed by field name. The first wrong field already has the focus.
      */
     invalid: [errors: FormErrors];
-    /** `reset()` ran, or a `type="reset"` button was pressed. */
+    /** Emitted when `reset()` runs or a `type="reset"` button is pressed. */
     reset: [];
   }>();
 
   defineSlots<{
-    /** The fields: `CField`s with a `name`, and anything around them. */
+    /** The fields: `CField`s with a `name`, and any content around them. */
     default?: () => unknown;
     /**
-     * The buttons at the end, in a row: Reset (`type="reset"`), then Submit
-     * (`type="submit"`) last. Disabled with the form. In a modal or a
-     * drawer they go in its `#footer` instead, tied to the form by `form`.
+     * The buttons at the end of the form, in a row: Reset (`type="reset"`)
+     * first, then Submit (`type="submit"`) last. They are disabled together
+     * with the form. In a modal or a drawer, put them in its `#footer`
+     * instead and tie them to the form with `form`.
      */
     actions?: () => unknown;
   }>();
@@ -155,8 +166,10 @@
     });
   }
 
+  const locale = useLocale();
+
   const labels = computed<FormLabels>(() => ({
-    ...DEFAULT_FORM_LABELS,
+    ...locale.value.form,
     ...props.labels,
   }));
 
@@ -448,25 +461,29 @@
 
   defineExpose({
     /**
-     * Checks every field on screen, or the `names` given, and shows the
-     * messages; from then on each change checks its field again. Resolves
-     * whether all passed.
+     * Checks every field on screen, or only the fields in `names`, and shows
+     * their messages. From then on, each change checks its field again. The
+     * promise resolves to `true` when all the checks pass.
      */
     validate,
-    /** Checks one field and shows its message. Resolves whether it passed. */
+    /**
+     * Checks one field and shows its message. The promise resolves to `true`
+     * when the check passes.
+     */
     validateField,
     /**
-     * Puts back the values the model held when the form was set up, and
-     * clears every message. Given `values` (the record just loaded), puts
-     * those in the model and makes them what a later reset goes back to.
+     * Puts back the values that the model held when the form was created, and
+     * clears every message. With `values` (a record just loaded), it puts
+     * those into the model instead and makes them the state that a later
+     * reset goes back to.
      */
     reset,
     /**
-     * Takes the messages away, of the `names` given or of every field,
-     * without changing a value.
+     * Removes the messages of the fields in `names`, or of every field,
+     * without changing any value.
      */
     clearValidate,
-    /** The messages on screen, by name. */
+    /** The messages on screen, keyed by field name. */
     errors: errors as Readonly<FormErrors>,
   } satisfies FormExpose<Model>);
 </script>

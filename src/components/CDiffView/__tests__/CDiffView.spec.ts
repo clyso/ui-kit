@@ -1,6 +1,11 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { h, type VNode } from 'vue';
 import CDiffView from '../CDiffView.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import type { LocaleOverrides } from '../../../i18n/types';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 
 const BEFORE = 'spec:\n  mode: async\n  workers: 8\n';
 const AFTER = 'spec:\n  mode: sync\n  workers: 8\n  buckets: 2\n';
@@ -71,10 +76,10 @@ describe('CDiffView', () => {
 
   it('reads a label before each changed line', () => {
     const wrapper = mount(CDiffView, {
-      props: { before: 'a', after: 'b', removedLabel: 'Entfernt' },
+      props: { before: 'a', after: 'b', removedLabel: 'Deleted' },
     });
 
-    expect(wrapper.get('del .c-diff-view__sr').text()).toBe('Entfernt:');
+    expect(wrapper.get('del .c-diff-view__sr').text()).toBe('Deleted:');
     expect(wrapper.get('ins .c-diff-view__sr').text()).toBe('Added:');
   });
 
@@ -159,5 +164,36 @@ describe('CDiffView', () => {
       2,
     );
     wrapper.unmount();
+  });
+});
+
+// Inside a provider whose locale changes the given words.
+function inLocale(overrides: LocaleOverrides, render: () => VNode | VNode[]) {
+  return mount(
+    () =>
+      h(
+        CConfigProvider,
+        { locale: extendLocale(en, overrides), target: 'self' },
+        render,
+      ),
+    { attachTo: document.body },
+  );
+}
+
+describe('CDiffView in a locale', () => {
+  it('takes its words from the locale', () => {
+    const wrapper = inLocale(
+      {
+        diffView: {
+          changes: (count) => `${count} edits`,
+          removed: 'Taken out',
+        },
+      },
+      () => h(CDiffView, { before: 'a\nb', after: 'x\nb' }),
+    );
+
+    expect(wrapper.get('.c-diff-view__meta').text()).toBe('1 edits');
+    expect(wrapper.get('del .c-diff-view__sr').text()).toBe('Taken out:');
+    expect(wrapper.get('ins .c-diff-view__sr').text()).toBe('Added:');
   });
 });

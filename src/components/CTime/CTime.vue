@@ -9,38 +9,48 @@
     toDate,
     utcStamp,
   } from '../../helpers/time';
+  import { useLocaleCode } from '../../i18n/useLocale';
   import type { TimeFormat } from '../../types/time';
   import CTooltip from '../CTooltip/CTooltip.vue';
 
   // Native attributes (`TimeHTMLAttributes`) go to its `<time>`.
   interface Props extends /* @vue-ignore */ TimeHTMLAttributes {
     /**
-     * The moment: a `Date`, milliseconds, or a string `Date` reads (ISO
-     * 8601). A string that is no date is shown as it is, with no tooltip.
+     * The moment to show: a `Date`, a number of milliseconds, or a string
+     * that `Date` can read (ISO 8601). A string that is not a date is shown
+     * as it is, without a tooltip.
      */
     value: Date | number | string;
 
     /**
-     * `relative` (the default) says how long ago, "5 minutes ago", and moves
-     * on by itself. `date`, `time` (the clock, "14:22") and `datetime` are
-     * the reader's own zone and language; `utc` is "14:22:18 UTC" today and
-     * "2026-05-09 14:22:18 UTC" another day, the same for every reader.
+     * How the moment is written. `relative` (the default) says how long ago,
+     * such as "5 minutes ago", and updates by itself. `date`, `time` (the
+     * clock, "14:22") and `datetime` use the reader's time zone and
+     * language. `utc` looks the same for every reader: "14:22:18 UTC" for
+     * today and "2026-05-09 14:22:18 UTC" for another day.
      */
     format?: TimeFormat;
 
     /**
-     * The time a relative one is counted from. Left out, the moment it is
-     * drawn, moving on by itself: every second under a minute, less often
-     * as it gets older. A list passes one clock to all its rows.
+     * The moment a relative time is counted from. When it is not set, the
+     * current time is used and the text updates by itself: every second
+     * during the first minute, then less often as the moment gets older.
+     * When it is set, the text does not update by itself. A list can pass
+     * the same `now` to all its rows.
      */
     now?: Date | number;
 
-    /** The language of the words and the date (BCP 47, `de-DE`); left out, the browser's. */
+    /**
+     * The language of the words and the date, as a BCP 47 code such as
+     * `de-DE`. When it is not set, the app's language is used, or else the
+     * browser's.
+     */
     locale?: string;
 
     /**
-     * The exact time, in the reader's zone with its name, in a tooltip on
-     * hover and keyboard focus. Off where the exact time is written beside.
+     * Shows the exact time, in the reader's time zone with the zone's name,
+     * in a tooltip on hover and keyboard focus. Turn it off when the exact
+     * time is already written next to it.
      */
     tooltip?: boolean;
   }
@@ -53,6 +63,10 @@
   });
 
   const date = computed(() => toDate(props.value));
+
+  // The app's language when it set one, else the browser's.
+  const localeCode = useLocaleCode();
+  const language = computed(() => props.locale ?? localeCode.value);
 
   // The clock a relative time moves on with, when the host passes none.
   const clock = ref(Date.now());
@@ -78,19 +92,19 @@
     }
 
     if (props.format === 'relative') {
-      return relativeTime(value, reference.value, props.locale);
+      return relativeTime(value, reference.value, language.value);
     }
 
     if (props.format === 'utc') {
       return utcStamp(value, reference.value);
     }
 
-    return dateFormatter(props.locale, OPTIONS[props.format]).format(value);
+    return dateFormatter(language.value, OPTIONS[props.format]).format(value);
   });
 
   const exact = computed(() =>
     date.value
-      ? dateFormatter(props.locale, {
+      ? dateFormatter(language.value, {
           dateStyle: 'full',
           timeStyle: 'long',
         }).format(date.value)
@@ -149,7 +163,7 @@
     ref="element"
     class="c-time"
     :datetime="date?.toISOString()"
-    :lang="locale"
+    :lang="language"
   >
     <CTooltip
       :content="exact"

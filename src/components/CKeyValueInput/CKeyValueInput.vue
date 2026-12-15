@@ -17,73 +17,103 @@
   import NoValue from '../CDescriptionItem/NoValue.vue';
   import CInput from '../CInput/CInput.vue';
   import { useFormState } from '../../composables/useFormState';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** An example key in an empty key input: `env`. */
+    /**
+     * Grey text shown in an empty key input, such as an example key (`env`).
+     */
     keyPlaceholder?: string;
 
-    /** An example value in an empty value input: `production`. */
+    /**
+     * Grey text shown in an empty value input, such as an example value
+     * (`production`).
+     */
     valuePlaceholder?: string;
 
     /**
-     * Shown at the start of every key input and not part of the key: the
-     * `x-amz-meta-` an S3 metadata key is sent with.
+     * Text shown at the start of every key input. It is not part of the key.
+     * Use it, for example, for the `x-amz-meta-` that is sent with every S3
+     * metadata key.
      */
     keyPrefix?: string;
 
     /**
-     * A key must match it whole, or its row says so (`labels.pattern`):
-     * `/^[a-z0-9-]+$/` for S3 metadata.
+     * A regular expression that every key must match as a whole, such as
+     * `/^[a-z0-9-]+$/` for S3 metadata. A row whose key does not match shows
+     * the message from `labels.pattern`.
      */
     keyPattern?: RegExp;
 
     /**
-     * Checks a key, before `keyPattern`: a message marks the row, nothing
-     * (or `true`) lets it be. For a reserved prefix, a length.
+     * A function that checks a key before `keyPattern` does, for example for
+     * a reserved prefix or a length. Return a message to mark the row as
+     * wrong; return nothing (or `true`) to accept the key.
      */
     validateKey?: (
       key: string,
       pairs: KeyValuePair[],
     ) => string | true | undefined;
 
-    /** Checks a value: a message marks the row, nothing (or `true`) lets it be. */
+    /**
+     * A function that checks a value. Return a message to mark the row as
+     * wrong; return nothing (or `true`) to accept the value.
+     */
     validateValue?: (
       value: string,
       pair: KeyValuePair,
     ) => string | true | undefined;
 
-    /** A key may stand in several rows; otherwise a repeat is marked. */
+    /**
+     * Allows the same key in several rows. Without it, a repeated key is
+     * marked as an error.
+     */
     allowDuplicates?: boolean;
 
-    /** The most rows: at that many, the add button gives way to a note. */
+    /**
+     * The largest number of rows. Once there are that many, the add button
+     * is replaced by a note.
+     */
     max?: number;
 
     /**
-     * `md` follows the density. `sm` (30) for a dense panel, `lg` (44) for
-     * a prominent form, `touch` (44) where a finger is the input.
+     * The height of the inputs. `md` follows the density. Use `sm` (30 px)
+     * in a dense panel, `lg` (44 px) in a prominent form, and `touch`
+     * (44 px) where the user taps with a finger.
      */
     size?: 'sm' | 'md' | 'lg' | 'touch';
 
-    /** Shown, focusable and copyable, but not editable; no add or remove. */
+    /**
+     * The rows are shown and can be focused and copied, but not edited, and
+     * no row can be added or removed.
+     */
     readonly?: boolean;
 
-    /** Dimmed and not focusable; the rows stay readable. */
+    /**
+     * Turns the input off: it looks dimmed and cannot take focus. The rows
+     * stay readable.
+     */
     disabled?: boolean;
 
     /**
-     * Red frames on every input, for a key–value input outside a `CField`.
-     * Inside one, the field's `error` does this.
+     * Marks the whole input as wrong: every key and value input gets a red
+     * frame. Use it for a key–value input outside a `CField`; inside a
+     * field, the field's `error` does this.
      */
     invalid?: boolean;
 
     /**
-     * Accessible name of the group with no visible label. Inside a `CField`,
-     * its label names the group.
+     * The name that screen readers announce for the group of rows when it
+     * has no visible label. Inside a `CField`, the field's label names the
+     * group.
      */
     ariaLabel?: string;
 
-    /** The built-in words, for translation: headings, buttons, messages. */
+    /**
+     * Your own texts for the built-in words: headings, buttons and messages.
+     * Each entry you give replaces the text from the current language.
+     */
     labels?: Partial<KeyValueLabels>;
   }
 
@@ -116,43 +146,38 @@
   }));
 
   /**
-   * The rows, in order: `{ key, value }` each. A blank row (no key, no
-   * value) is never marked; drop it when you save. The rows' checks are
-   * the component's own: in a `CForm`, give its `CField` a rule whose
-   * `validator` calls the exposed `validate()` (through a template ref)
-   * and returns a message when it finds issues, so a submit shows every
-   * row's message and is refused while one is wrong.
+   * The rows in order, each one a `{ key, value }` object. A blank row (no
+   * key and no value) is never marked as wrong; drop such rows when you
+   * save. The component checks the rows itself. In a `CForm`, give its
+   * `CField` a rule whose `validator` calls the exposed `validate()`
+   * (through a template ref) and returns a message when there are issues.
+   * Then a submit shows every row's message, and the form is not sent while
+   * a row is wrong.
    */
   const model = defineModel<KeyValuePair[]>({ default: () => [] });
 
   const emit = defineEmits<{
-    /** A row was added, by the button or Enter, at this index. */
+    /**
+     * Emitted when a row is added with the button or with Enter; `index` is
+     * the new row's place.
+     */
     add: [index: number];
-    /** A row was taken out, by its button or Backspace. */
+    /** Emitted when a row is removed with its button or with Backspace. */
     remove: [pair: KeyValuePair, index: number];
   }>();
 
   defineSlots<{
-    /** In place of the dash a read-only field shows while it has no rows. */
+    /**
+     * Your own content in place of the dash that a read-only input shows
+     * while it has no rows.
+     */
     empty?: () => unknown;
   }>();
 
-  const LABELS: KeyValueLabels = {
-    key: 'Key',
-    value: 'Value',
-    add: 'Add',
-    noValue: 'No value',
-    keyName: (index) => `Key ${index + 1}`,
-    valueName: (index) => `Value ${index + 1}`,
-    remove: (key, index) => `Remove ${key || `row ${index + 1}`}`,
-    required: 'Enter a key.',
-    duplicate: (key) => `“${key}” is in another row too.`,
-    pattern: (key) => `“${key}” is not a valid key.`,
-    limit: (count, max) => `${count} of ${max}`,
-  };
+  const locale = useLocale();
 
   const text = computed<KeyValueLabels>(() => ({
-    ...LABELS,
+    ...locale.value.keyValueInput,
     ...props.labels,
   }));
 
@@ -459,12 +484,15 @@
   }
 
   defineExpose({
-    /** Puts the caret in the first key, or on the add button with no rows. */
+    /**
+     * Moves the focus into the first key, or to the add button when there
+     * are no rows.
+     */
     focus: () => focusInput(ids.value[0], 'key'),
     /**
-     * Shows every row's message and returns the issues: an empty array
-     * means the rows are right. Call it on submit, or from a `CField`
-     * rule's `validator` inside a `CForm`.
+     * Shows the message of every wrong row and returns the list of issues;
+     * an empty array means that all the rows are right. Call it on submit, or
+     * from the `validator` of a `CField` rule inside a `CForm`.
      */
     validate: (): KeyValueIssue[] => {
       showAll.value = true;

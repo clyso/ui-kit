@@ -26,103 +26,114 @@
     TerminalRunResult,
     TerminalTone,
   } from '../../types/terminal';
+  import { useLocale } from '../../i18n/useLocale';
   import { LineEditor } from './lineEditor';
   import { loadXterm } from './xterm';
-
-  const LABELS: TerminalLabels = {
-    search: 'Search the output',
-    previous: 'Previous match',
-    next: 'Next match',
-    closeSearch: 'Close the search',
-    matches: (current, total) => `${current} of ${total}`,
-    noMatches: 'No matches',
-    copy: 'Copy the output',
-    copied: 'Copied',
-    copyFailed: 'Couldn’t copy',
-    download: 'Download the output',
-    clear: 'Clear',
-    latest: 'Latest',
-    leave: 'Esc, then Tab, leaves the terminal',
-  };
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
-     * Output to show, oldest first: a string is a line as a CLI prints it,
-     * `{ type: 'command', text }` a command typed at the prompt. Lines added
-     * at the end are printed as they come; any other change prints them
-     * again. With `interactive`, they come before the first prompt.
+     * The output to show, oldest first. A string is a line of output, as a
+     * CLI prints it. `{ type: 'command', text }` is a command shown after the
+     * prompt. Lines you add at the end are printed as they arrive; any other
+     * change to the array prints all the lines again. With `interactive`,
+     * these lines are shown before the first prompt.
      */
     lines?: (string | TerminalLine)[];
 
-    /** The title bar: the command or the place ("ceph · stockholm-1"). */
+    /**
+     * The text in the title bar, such as the command or the server
+     * ("ceph · stockholm-1"). Without a title, the terminal has no bar
+     * unless one of its tools is on.
+     */
     title?: string;
 
-    /** The prompt before a command. */
+    /** The prompt shown before each command. */
     prompt?: string;
 
     /**
-     * The user types at a prompt: Enter runs the command through `run`,
-     * ↑ and ↓ go through the commands run before, Ctrl+C stops the running
-     * one, Ctrl+L clears the screen, Tab completes through `complete`.
+     * Lets the user type commands at a prompt. Enter runs the command
+     * through `run`. ↑ and ↓ go through the commands run before. Ctrl+C
+     * stops the running command, Ctrl+L clears the screen, and Tab
+     * completes the command through `complete`.
      */
     interactive?: boolean;
 
     /**
-     * Runs a command typed at the prompt (with `interactive`). Return its
-     * output — a string or lines — or a promise of it; while the promise is
-     * pending the prompt waits. `context.write` prints output as it arrives;
-     * `context.signal` is aborted by Ctrl+C.
+     * Runs a command the user typed at the prompt (with `interactive`).
+     * Return the command's output, as a string or as lines, or a promise of
+     * it. The prompt comes back only when the promise settles. To print
+     * output while the command runs, call `context.write`. When the user
+     * presses Ctrl+C, `context.signal` is aborted.
      */
     run?: TerminalRunHandler;
 
     /**
-     * Tab at the prompt: the whole commands that could finish what is typed
-     * before the caret ("ceph osd t" → `['ceph osd tree', 'ceph osd tier']`).
-     * One fills the line; several are listed under it. Tab no longer
-     * leaves the terminal then: Esc, then Tab, does, and says so.
+     * Completes a command when the user presses Tab at the prompt. It gets
+     * the text before the caret and returns the full commands that could
+     * complete it ("ceph osd t" → `['ceph osd tree', 'ceph osd tier']`).
+     * If there is one, it fills the line; if there are several, they are
+     * listed under it. With `complete` set, Tab no longer moves the focus
+     * out of the terminal; Esc and then Tab does, and the terminal shows
+     * this hint.
      */
     complete?: (input: string) => string[];
 
     /**
-     * A live shell on a server: every key goes to it and it prints all the
-     * output, its prompt and the echo of the keys included. Takes the place
-     * of `interactive`, `run` and `lines`. Tab goes to the shell: Esc, then
-     * Tab, leaves the terminal, and says so.
+     * Connects the terminal to a live shell on a server. Every key goes to
+     * the server, and the terminal prints everything the server sends back,
+     * including its prompt and the echo of the typed keys. It replaces
+     * `interactive`, `run` and `lines`. Tab goes to the shell; to move the
+     * focus out of the terminal, the user presses Esc and then Tab, and the
+     * terminal shows this hint.
      */
     connection?: TerminalConnection;
 
     /**
-     * A fixed height in lines. Left out, the terminal grows with its output
-     * up to `maxRows`, then scrolls; with a `connection`, it is `maxRows`.
+     * A fixed height, in lines. If you leave it out, the terminal grows with
+     * its output up to `maxRows` and then scrolls. With a `connection`, it is
+     * always `maxRows` lines tall.
      */
     rows?: number;
 
-    /** The tallest it grows, in lines, before the output scrolls. */
+    /** The largest height, in lines, the terminal grows to before its output scrolls. */
     maxRows?: number;
 
-    /** Accessible name of the terminal when there is no `title`. */
+    /**
+     * The name a screen reader announces for the terminal when there is no
+     * `title`. If you leave it out, the locale's word is used ("Terminal" in
+     * English).
+     */
     ariaLabel?: string;
 
-    /** Accessible name of the field the user types in. */
+    /**
+     * The name a screen reader announces for the field the user types in.
+     * If you leave it out, the locale's words are used ("Terminal input" in
+     * English).
+     */
     inputLabel?: string;
 
-    /** A search button in the bar, and Ctrl+F: find text in the output. */
+    /** Adds a search button to the bar, also opened with Ctrl+F, to find text in the output. */
     searchable?: boolean;
 
-    /** A button in the bar that copies the whole output. */
+    /** Adds a button to the bar that copies the whole output. */
     copyable?: boolean;
 
     /**
-     * A button in the bar that saves the output as a text file; a string is
-     * the file's name (left out: the title, or "terminal", with `.txt`).
+     * Adds a button to the bar that saves the output as a text file. A
+     * string sets the file name. With `true`, the file is named after the
+     * `title`, or after the locale's word ("terminal" in English), with
+     * `.txt` at the end.
      */
     downloadable?: boolean | string;
 
-    /** A Clear button in the bar, as Ctrl+L. */
+    /** Adds a Clear button to the bar. It clears the screen, as Ctrl+L does. */
     clearable?: boolean;
 
-    /** The tools' words, for translation; each one left out stays English. */
+    /**
+     * Your own texts for the bar's tools and hints. Each text you give
+     * replaces the locale's one.
+     */
     labels?: Partial<TerminalLabels>;
   }
 
@@ -136,8 +147,8 @@
     connection: undefined,
     rows: undefined,
     maxRows: 20,
-    ariaLabel: 'Terminal',
-    inputLabel: 'Terminal input',
+    ariaLabel: undefined,
+    inputLabel: undefined,
     searchable: false,
     copyable: false,
     downloadable: false,
@@ -145,10 +156,19 @@
     labels: () => ({}),
   });
 
+  const locale = useLocale();
   const words = computed<TerminalLabels>(() => ({
-    ...LABELS,
+    ...locale.value.terminal,
+    copied: locale.value.common.copied,
+    copyFailed: locale.value.common.copyFailed,
     ...props.labels,
   }));
+  const groupName = computed(
+    () => props.ariaLabel ?? locale.value.terminal.label,
+  );
+  const inputName = computed(
+    () => props.inputLabel ?? locale.value.terminal.inputLabel,
+  );
   const hasTools = computed(
     () =>
       props.searchable ||
@@ -158,11 +178,14 @@
   );
 
   const emit = defineEmits<{
-    /** A command was entered at the prompt (with `interactive`). */
+    /** Fires when the user runs a command at the prompt (with `interactive`). */
     command: [command: string];
-    /** Ctrl+C: the running command was stopped, or the line dropped. */
+    /**
+     * Fires when the user presses Ctrl+C. It stops the running command, or
+     * drops the line being typed.
+     */
     interrupt: [];
-    /** Ctrl+L, or `clear()`: the screen was cleared. */
+    /** Fires when the screen is cleared, by Ctrl+L, the Clear button or `clear()`. */
     clear: [];
   }>();
 
@@ -590,7 +613,7 @@
     const name =
       typeof props.downloadable === 'string'
         ? props.downloadable
-        : `${props.title ?? 'terminal'}.txt`;
+        : `${props.title ?? locale.value.terminal.fileName}.txt`;
     const url = URL.createObjectURL(
       new Blob([outputText()], { type: 'text/plain' }),
     );
@@ -769,7 +792,7 @@
     viewport?.addEventListener('scroll', onScrolled, { passive: true });
     cleanups.push(() => viewport?.removeEventListener('scroll', onScrolled));
     term.attachCustomKeyEventHandler(onKey);
-    term.textarea?.setAttribute('aria-label', props.inputLabel);
+    term.textarea?.setAttribute('aria-label', inputName.value);
 
     if (keepsTab.value) {
       term.textarea?.setAttribute('aria-describedby', leaveId);
@@ -874,6 +897,9 @@
 
   watch(() => [props.rows, props.maxRows], resize);
 
+  // A language switched on the page renames the input.
+  watch(inputName, (name) => term?.textarea?.setAttribute('aria-label', name));
+
   onBeforeUnmount(() => {
     unmounted = true;
     cancelAnimationFrame(textFrame);
@@ -885,7 +911,7 @@
   });
 
   defineExpose({
-    /** Prints text (ANSI codes act as in a terminal) above the prompt. */
+    /** Prints text above the prompt. ANSI codes in it work as in a real terminal. */
     write(text: string): void {
       if (!term) {
         return;
@@ -898,9 +924,9 @@
         onFreshLine(() => editor?.show());
       }
     },
-    /** Clears the screen and its scrollback; the prompt stays. */
+    /** Clears the screen and its scrollback (the output above it). The prompt stays. */
     clear: clearScreen,
-    /** Puts the caret in the terminal. */
+    /** Moves the keyboard focus into the terminal. */
     focus: () => term?.focus(),
   });
 </script>
@@ -910,7 +936,7 @@
     ref="root"
     class="c-terminal"
     role="group"
-    :aria-label="title || ariaLabel"
+    :aria-label="title || groupName"
     :aria-busy="busy || undefined"
     @focusin="onFocusIn"
     @focusout="onFocusOut"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed } from 'vue';
   import type { HTMLAttributes } from 'vue';
+  import { useLocale } from '../../i18n/useLocale';
   import type {
     BooleanIndicatorSize,
     BooleanLabels,
@@ -9,16 +10,18 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<span>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** Yes, no, or `null` when it is not known (not loaded, does not apply). */
+    /** The value: `true` (yes), `false` (no), or `null` when it is not known, for example not loaded yet or not applicable. */
     value: boolean | null;
 
     /**
-     * The words, for what the value means: `{ yes: 'On', no: 'Off' }`. The
-     * word is always shown: the icon and the colour only reinforce it.
+     * Words to show instead of the default ones, such as
+     * `{ yes: 'On', no: 'Off' }`. The word is always shown; the icon and the
+     * colour only support it. A word you leave out comes from the locale
+     * ("Yes", "No", "Unknown" in English).
      */
     labels?: Partial<BooleanLabels>;
 
-    /** `sm` in a table row or a dense list, `md` beside body text. */
+    /** The size: `sm` for a table row or a dense list, `md` next to body text. */
     size?: BooleanIndicatorSize;
   }
 
@@ -27,11 +30,7 @@
     size: 'md',
   });
 
-  const DEFAULT_LABELS: BooleanLabels = {
-    yes: 'Yes',
-    no: 'No',
-    unknown: 'Unknown',
-  };
+  const locale = useLocale();
 
   // `undefined` from a record with the field missing reads as unknown.
   const state = computed(() =>
@@ -39,7 +38,8 @@
   );
 
   const text = computed(
-    () => props.labels[state.value] ?? DEFAULT_LABELS[state.value],
+    () =>
+      props.labels[state.value] ?? locale.value.booleanIndicator[state.value],
   );
 </script>
 

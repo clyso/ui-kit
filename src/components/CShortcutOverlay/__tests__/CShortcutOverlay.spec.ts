@@ -1,7 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import CShortcutOverlay from '../CShortcutOverlay.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const GROUPS = [
   {
@@ -198,7 +201,7 @@ describe('isPageHeld', () => {
 
 describe('CShortcutOverlay in a kept page', () => {
   it('stops answering ? while its page is away', async () => {
-    const { defineComponent, h, KeepAlive, ref } = await import('vue');
+    const { defineComponent, KeepAlive, ref } = await import('vue');
     const page = ref<'a' | 'b'>('a');
     const shown: string[] = [];
     const A = defineComponent({
@@ -224,6 +227,33 @@ describe('CShortcutOverlay in a kept page', () => {
     await nextTick();
     press('?');
     expect(shown).toEqual(['a']);
+    wrapper.unmount();
+  });
+});
+
+describe('CShortcutOverlay locale', () => {
+  it('writes its heading and count in the provided locale’s words', async () => {
+    const words = extendLocale(en, {
+      shortcutOverlay: {
+        title: 'Keys',
+        count: (shown: string) => `${shown} keys in all`,
+      },
+    });
+    const wrapper = mount(
+      () =>
+        h(CConfigProvider, { locale: words }, () =>
+          h(CShortcutOverlay, { groups: GROUPS, show: true }),
+        ),
+      { attachTo: document.body },
+    );
+
+    await nextTick();
+    await nextTick();
+
+    const dialog = document.body.querySelector('dialog');
+
+    expect(dialog?.textContent).toContain('Keys');
+    expect(dialog?.textContent).toContain('3 keys in all');
     wrapper.unmount();
   });
 });

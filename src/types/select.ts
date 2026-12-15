@@ -1,19 +1,33 @@
 import type { IconName } from '../icons/registry';
 
-/** What a `CSelect` option stands for in its `v-model`: an id, a name, a number. */
+/**
+ * The type of an option's `value`: what the option puts into the `v-model`
+ * of a `CSelect`, such as an id, a name or a number.
+ */
 export type SelectValue = string | number;
 
-/** One value to pick. */
+/** One option that the user can pick. */
 export interface SelectOption {
-  /** Left out: every entry without a `type` is an option. */
+  /** Can be left out: every entry without a `type` is an option. */
   type?: 'option';
-  /** What `v-model` carries; unique within the select. */
+  /**
+   * What `v-model` receives when this option is picked. Each option needs its
+   * own value.
+   */
   value: SelectValue;
-  /** The value's name, as shown in the list and in the field. The filter and typing match it. */
+  /**
+   * The text of the option, shown in the list and in the field. The filter
+   * and typing search it.
+   */
   label: string;
-  /** Muted text at the end of the row: where `eu-central-1` is, why an option is off. The filter matches it too. */
+  /**
+   * Muted text at the end of the row, such as where `eu-central-1` is or
+   * why an option is off. The filter searches it too.
+   */
   description?: string;
-  /** Shown but not picked; the arrow keys pass over it. */
+  /**
+   * The option is shown, but the user cannot pick it; the arrow keys skip it.
+   */
   disabled?: boolean;
   /**
    * An icon before the label, in a select, a menu and a command palette: the
@@ -27,17 +41,20 @@ export interface SelectOption {
   shortcut?: string;
 }
 
-/** Options under a heading. */
+/** A group of options under a heading. */
 export interface SelectGroup {
-  /** Marks a group. */
+  /** Marks the entry as a group. */
   type: 'group';
-  /** Unique within the select. */
+  /** A key that no other group in the same list has. */
   key: string;
-  /** The heading, also the group's accessible name. */
+  /**
+   * The heading, which is also the name that screen readers announce for the
+   * group.
+   */
   label: string;
   /** The group's options. */
   children: SelectOption[];
 }
 
-/** One entry of a select's `options`. */
+/** One entry of a select's `options`: an option or a group. */
 export type SelectEntry = SelectOption | SelectGroup;

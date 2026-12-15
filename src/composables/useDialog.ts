@@ -71,15 +71,18 @@ function ask(
 }
 
 /**
- * Asks or tells from code, as Element's `ElMessageBox.confirm` and
- * naive-ui's `useDialog`: no modal to place, no `show` to keep. One at a
- * time; a call made while one is open waits its turn, except one made from
- * a dialog's running `onConfirm`, which opens in front of it. A
- * `description` render function has the app's router (a `RouterLink`),
- * global components, plugins and `app.provide`: called in a component,
- * `useDialog()` takes that component's app; outside one, the dialogs keep
- * the app they were drawn with. A store that may ask the first one passes
- * the app's context, `useDialog(app._context)`.
+ * Asks a question or tells something in a dialog, from code, like
+ * Element's `ElMessageBox.confirm` and naive-ui's `useDialog`. There is no
+ * modal to place and no `show` to keep. Only one dialog shows at a time: a
+ * call made while a dialog is open waits its turn, except a call made from
+ * a dialog's running `onConfirm`, which opens in front of that dialog.
+ *
+ * A `description` render function has access to the app's router (a
+ * `RouterLink`), global components, plugins and `app.provide`. Called in a
+ * component, `useDialog()` uses that component's app; outside a component,
+ * the dialogs keep the app they were first drawn with. A store that may
+ * ask the first question passes the app's context,
+ * `useDialog(app._context)`.
  *
  * ```ts
  * const dialog = useDialog();

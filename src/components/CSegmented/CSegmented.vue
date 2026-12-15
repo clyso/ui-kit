@@ -10,32 +10,43 @@
   const props = withDefaults(
     defineProps<
       /* @vue-ignore */ HTMLAttributes & {
-        /** The choices: two to four, short. */
+        /** The options to choose from: two to four, each with a short label. */
         options: SegmentedOption<T>[];
 
         /**
-         * `md` follows the density. `sm` (30) beside a small field or in a
-         * toolbar, `lg` (44) beside a large one, `touch` (44 or more) where a
-         * finger is the input.
+         * The height of the bar. `md` follows the density. Use `sm` (30 px)
+         * beside a small field or in a toolbar, `lg` (44 px) beside a large
+         * field, and `touch` (44 px or more) where the user taps with a
+         * finger.
          */
         size?: 'sm' | 'md' | 'lg' | 'touch';
 
-        /** As wide as its container, the choices sharing it equally. */
+        /**
+         * Makes the bar as wide as its container, with the options sharing the
+         * width equally.
+         */
         block?: boolean;
 
-        /** Every choice is off. */
+        /** Turns off every option. The chosen one still looks chosen. */
         disabled?: boolean;
 
-        /** Every choice is shown as it is and focusable, but the choice cannot change. */
+        /**
+         * The bar looks normal and can take focus, but the user cannot change
+         * the choice.
+         */
         readonly?: boolean;
 
         /**
-         * Accessible name of a control with no field label above it: a view
-         * switch in a toolbar. Inside a `CField`, its label names the control.
+         * The name that screen readers announce for a bar with no field label
+         * above it, such as a view switch in a toolbar. Inside a `CField`, the
+         * field's label names the bar.
          */
         ariaLabel?: string;
 
-        /** The `name` the radios share; one is made up when left out. */
+        /**
+         * The `name` attribute that the options' radio inputs share. When it is
+         * left out, the bar makes up a unique one.
+         */
         name?: string;
       }
     >(),
@@ -64,10 +75,9 @@
   }
 
   /**
-   * The chosen option's `value`, of the options' own type: the component
-   * is generic over it, so with `SegmentedOption<'list' | 'board'>[]` a
-   * `ref<'list' | 'board'>` binds as is. Any union of strings or numbers
-   * works.
+   * The `value` of the chosen option. Its type follows the type of the
+   * options: with `SegmentedOption<'list' | 'board'>[]`, you can bind a
+   * `ref<'list' | 'board'>` directly. Any union of strings or numbers works.
    */
   const model = defineModel<T>({ required: true });
 

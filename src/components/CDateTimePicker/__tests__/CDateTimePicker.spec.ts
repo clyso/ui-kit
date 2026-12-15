@@ -5,6 +5,9 @@ import { toDate } from '../../../helpers/time';
 import CField from '../../CField/CField.vue';
 import CLayout from '../../CLayout/CLayout.vue';
 import CDateTimePicker from '../CDateTimePicker.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 let wrapper: VueWrapper | undefined;
 
@@ -1085,6 +1088,27 @@ describe('CDateTimePicker on a phone', () => {
 
     expect(panel()?.querySelectorAll('.c-dtp__cal')).toHaveLength(2);
     expect(panel()?.classList).not.toContain('c-dtp__panel--narrow');
+    root.unmount();
+  });
+});
+
+describe('CDateTimePicker in a locale', () => {
+  it('takes its words from the locale it stands in', () => {
+    const locale = extendLocale(en, {
+      dateTimePicker: { startDate: 'First day', endDate: 'Last day' },
+    });
+    const root = mount(
+      () =>
+        h(CConfigProvider, { locale }, () =>
+          h(CDateTimePicker, { type: 'daterange', modelValue: null }),
+        ),
+      { attachTo: document.body },
+    );
+    const halves = root
+      .findAll('input')
+      .map((i) => i.attributes('placeholder'));
+
+    expect(halves).toEqual(['First day', 'Last day']);
     root.unmount();
   });
 });

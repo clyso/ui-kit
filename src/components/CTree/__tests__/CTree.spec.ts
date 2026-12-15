@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { h, nextTick } from 'vue';
+import { h, nextTick, type VNode } from 'vue';
 import {
   drawnIndexes,
   scrollBox,
@@ -9,6 +9,10 @@ import {
 import type { TreeNode } from '../../../types/tree';
 import CField from '../../CField/CField.vue';
 import CTree from '../CTree.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import type { LocaleOverrides } from '../../../i18n/types';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 
 enableAutoUnmount(afterEach);
 
@@ -740,5 +744,33 @@ describe('CTree with virtualScroll', () => {
     expect(item(wrapper, 'p/0').attributes('aria-level')).toBe('2');
     expect(item(wrapper, 'p/0').attributes('aria-setsize')).toBe('300');
     expect(wrapper.findAll('[role="treeitem"]').length).toBeLessThan(40);
+  });
+});
+
+// Inside a provider whose locale changes the given words.
+function inLocale(overrides: LocaleOverrides, render: () => VNode | VNode[]) {
+  return mount(
+    () =>
+      h(
+        CConfigProvider,
+        { locale: extendLocale(en, overrides), target: 'self' },
+        render,
+      ),
+    { attachTo: document.body },
+  );
+}
+
+describe('CTree in a locale', () => {
+  it('takes its empty title and loading words from the locale', () => {
+    const wrapper = inLocale(
+      { tree: { empty: 'No buckets' }, common: { loading: 'Fetching' } },
+      () => [
+        h(CTree, { data: [], ariaLabel: 'Buckets' }),
+        h(CTree, { data: [], ariaLabel: 'Buckets', loading: true }),
+      ],
+    );
+
+    expect(wrapper.text()).toContain('No buckets');
+    expect(wrapper.get('.c-tree-empty.c-skeleton').text()).toBe('Fetching');
   });
 });

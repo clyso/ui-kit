@@ -1,16 +1,21 @@
 <script setup lang="ts">
+  import { computed } from 'vue';
+  import { useLocale } from '../../i18n/useLocale';
   import CIcon from '../CIcon/CIcon.vue';
 
   // One picked value in a field: the multiple select's, the tree select's
   // and the tag input's token. Not CTag: a tag labels a state and is never
   // pressed; a token is a value, removed with its ×.
-  withDefaults(
+  const props = withDefaults(
     defineProps<{
       /** The keyboard's cursor is on it: Backspace or Delete takes it. */
       cursor?: boolean;
       /** A × that takes it out; off while the field is locked. */
       removable?: boolean;
-      /** The ×'s accessible name: "Remove Lisbon". */
+      /**
+       * The ×'s accessible name: "Remove Lisbon". Left out, the locale's
+       * ("Remove" in English).
+       */
       removeLabel?: string;
       /** In a disabled field: a ground that parts from the field's grey. */
       disabled?: boolean;
@@ -20,13 +25,18 @@
     {
       cursor: false,
       removable: true,
-      removeLabel: 'Remove',
+      removeLabel: undefined,
       disabled: false,
       shrink: false,
     },
   );
 
   defineEmits<{ remove: [] }>();
+
+  const locale = useLocale();
+  const removeName = computed(
+    () => props.removeLabel ?? locale.value.common.remove,
+  );
 
   defineSlots<{
     /** The value's text. */
@@ -49,7 +59,7 @@
       type="button"
       class="c-token__remove"
       tabindex="-1"
-      :aria-label="removeLabel"
+      :aria-label="removeName"
       @click="$emit('remove')"
     >
       <CIcon name="x" />

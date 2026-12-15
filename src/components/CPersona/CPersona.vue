@@ -1,48 +1,56 @@
 <script setup lang="ts">
-  import { useSlots } from 'vue';
+  import { computed, useSlots } from 'vue';
   import type { AnchorHTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
+  import { useLocale } from '../../i18n/useLocale';
   import CAvatar from '../CAvatar/CAvatar.vue';
   import CEllipsis from '../CEllipsis/CEllipsis.vue';
 
   // Native attributes (`AnchorHTMLAttributes`) go to its root: an `<a>` with
   // `href`, else a `<span>`.
   interface Props extends /* @vue-ignore */ Omit<AnchorHTMLAttributes, 'href'> {
-    /** Who: a person's name, or a bot's ("Camila Ortega", "flux-cd"). */
+    /** The name of the person or bot, such as "Camila Ortega" or "flux-cd". */
     name: string;
 
-    /** The avatar's letters; left out, taken from the name. */
+    /** The letters in the avatar. When not set, they are taken from `name`. */
     initials?: string;
 
-    /** The avatar's picture; while it loads, and if it fails, the letters show. */
+    /** The address of the avatar's picture. While it loads, or if it fails to load, the initials show. */
     src?: string;
 
-    /** An automation, not a person: the avatar takes the bot colour. */
+    /** Marks an automation, not a person. The avatar takes the bot colour, and screen readers read `botLabel` after the name. */
     bot?: boolean;
 
-    /** Where the name leads (their profile, the record they made): the chip becomes a link. */
+    /** Makes the persona a link to this address, for example the person's profile. */
     href?: string;
 
-    /** Read after a bot's name, so it is never taken for a person. */
+    /**
+     * The word screen readers read after a bot's name, so that it is not
+     * taken for a person. When not set, the locale's word is used ("bot" in
+     * English).
+     */
     botLabel?: string;
   }
 
-  withDefaults(defineProps<Props>(), {
+  const props = withDefaults(defineProps<Props>(), {
     initials: undefined,
     src: undefined,
     bot: false,
     href: undefined,
-    botLabel: 'bot',
+    botLabel: undefined,
   });
 
   defineSlots<{
-    /** The text of the chip, in place of the name. */
+    /** Text to show instead of the name. The avatar still uses `name`. */
     default?: () => unknown;
   }>();
 
   // A slot passed but empty leaves the name in place.
   const slots = useSlots();
   const ownText = (): boolean => hasContent(slots.default?.());
+
+  const locale = useLocale();
+  const botName = computed(() => props.botLabel ?? locale.value.persona.bot);
 </script>
 
 <template>
@@ -67,7 +75,7 @@
     ><span
       v-if="bot"
       class="c-persona__sr c-visually-hidden"
-      >, {{ botLabel }}</span
+      >, {{ botName }}</span
     >
   </component>
 </template>

@@ -3,6 +3,7 @@
   import type { ButtonHTMLAttributes } from 'vue';
   import { useBound } from '../../helpers/model';
   import { useTheme } from '../../composables/useTheme';
+  import { useLocale } from '../../i18n/useLocale';
   import type { IconName } from '../../icons/registry';
   import type { DropdownOption } from '../../types/dropdown';
   import { THEMES, type Theme } from '../../types/theme';
@@ -19,27 +20,34 @@
     ButtonHTMLAttributes,
     'color' | 'disabled' | 'type'
   > {
-    /** The names of the themes, as the menu shows them. */
+    /**
+     * Your own names for the themes in the menu, for example
+     * `{ hc: 'Contrast' }`. The names you leave out come from the locale.
+     */
     labels?: Partial<Record<Theme, string>>;
 
-    /** What the button is for, read out before the theme that is on. */
+    /**
+     * The button's name for screen readers, read out before the current
+     * theme. When left out, the locale's text ("Theme" in English).
+     */
     ariaLabel?: string;
 
-    /** The button's size: `md` in a header. */
+    /** The size of the button. Use `md` in a header. */
     size?: 'sm' | 'md';
 
     /**
-     * The theme, for an app that keeps it (`v-model`). Left unbound, the
-     * picker shows the theme in effect where it stands and sets the
-     * page's (stored as the user's choice). Inside a `CConfigProvider`
-     * that fixes its own `theme`, bind this to that provider's.
+     * The current theme (`v-model`), for an app that keeps the theme
+     * itself. When unbound, the picker shows the theme in effect where it
+     * stands, and a choice changes the theme of the page and is stored as
+     * the user's choice. Inside a `CConfigProvider` that sets its own
+     * `theme`, bind this to that provider's `theme`.
      */
     modelValue?: Theme;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     labels: () => ({}),
-    ariaLabel: 'Theme',
+    ariaLabel: undefined,
     size: 'md',
     modelValue: undefined,
   });
@@ -61,13 +69,14 @@
     hc: 'eye',
   };
 
-  const NAMES: Record<Theme, string> = {
-    light: 'Light',
-    dark: 'Dark',
-    hc: 'High contrast',
-  };
+  const locale = useLocale();
 
-  const nameOf = (theme: Theme) => props.labels[theme] ?? NAMES[theme];
+  const nameOf = (theme: Theme) =>
+    props.labels[theme] ?? locale.value.themePicker[theme];
+
+  const label = computed(
+    () => props.ariaLabel ?? locale.value.themePicker.label,
+  );
 
   const options = computed<DropdownOption<Theme>[]>(() =>
     THEMES.map((theme) => ({
@@ -90,7 +99,7 @@
   <CDropdown
     :options="options"
     :model-value="current"
-    :aria-label="ariaLabel"
+    :aria-label="label"
     placement="bottom-end"
     @update:model-value="choose"
   >
@@ -100,7 +109,7 @@
       variant="ghost"
       :size="size"
       :icon="ICONS[current]"
-      :label="`${ariaLabel}: ${nameOf(current)}`"
+      :label="`${label}: ${nameOf(current)}`"
     />
   </CDropdown>
 </template>

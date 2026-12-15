@@ -1,7 +1,8 @@
 /**
- * Where a floating panel goes from its trigger: a side, and along it the
- * trigger's start, middle (no suffix) or end. It flips to the opposite side
- * when there is no room.
+ * Where a floating panel appears next to its trigger. The first word is the
+ * side. The suffix `-start` or `-end` lines the panel up with the start or the
+ * end of the trigger; with no suffix, the panel is centred on it. When there
+ * is no room, the panel flips to the opposite side.
  */
 export const POPOVER_PLACEMENTS = [
   'top',
@@ -21,8 +22,8 @@ export const POPOVER_PLACEMENTS = [
 export type PopoverPlacement = (typeof POPOVER_PLACEMENTS)[number];
 
 /**
- * What opens a popover: a `click`, the pointer resting (`hover`), the
- * keyboard's or a click's `focus`, or only the app (`manual`, through
- * `v-model:show`).
+ * What opens a popover: a `click`, the pointer resting on the trigger
+ * (`hover`), the trigger getting the focus from the keyboard or a click
+ * (`focus`), or only the app (`manual`, through `v-model:show`).
  */
 export type PopoverTrigger = 'click' | 'hover' | 'focus' | 'manual';

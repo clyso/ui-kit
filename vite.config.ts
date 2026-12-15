@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vueDevTools from 'vite-plugin-vue-devtools';
+import fs from 'node:fs';
 import path from 'node:path';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
 import { dropUnshippedFacesPlugin } from './scripts/drop-unshipped-faces.mjs';
@@ -25,7 +26,17 @@ export default defineConfig(({ command, mode }) => ({
       ? { outDir: 'dist-playground', emptyOutDir: true }
       : {
           lib: {
-            entry: path.resolve(import.meta.dirname, 'src/index.ts'),
+            // The kit, and each language a module of its own, which an app
+            // imports by itself (`@clyso/ui-kit/i18n/de`).
+            entry: [
+              path.resolve(import.meta.dirname, 'src/index.ts'),
+              ...fs
+                .readdirSync(path.resolve(import.meta.dirname, 'src/i18n/lang'))
+                .filter((file) => file.endsWith('.ts'))
+                .map((file) =>
+                  path.resolve(import.meta.dirname, 'src/i18n/lang', file),
+                ),
+            ],
             formats: ['es'],
           },
           rollupOptions: {

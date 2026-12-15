@@ -21,36 +21,47 @@
     'value' | 'indeterminate' | 'disabled' | 'readonly'
   > {
     /**
-     * Inside a `CCheckboxGroup`: what this box adds to the group's list
-     * when ticked.
+     * The value that this box adds to the group's `v-model` list when it is
+     * ticked. Use it only inside a `CCheckboxGroup`.
      */
     value?: ChoiceValue;
 
     /**
-     * "Some of the children are on": a select-all box over a list ticked
-     * part way. Drawn filled with a dash. Clicking it ticks it; clear it
-     * yourself when the children change.
+     * Shows the box as partly ticked, filled with a dash. Use it for a
+     * "select all" box when only some of the items in its list are ticked.
+     * Clicking the box changes `v-model` as usual, but the dash stays until
+     * you set this prop back to `false`.
      */
     indeterminate?: boolean;
 
-    /** Dimmed and not tickable; its value stays as it is. */
+    /**
+     * Turns the box off: it looks dimmed and cannot be ticked or unticked.
+     * It still shows whether it is ticked.
+     */
     disabled?: boolean;
 
-    /** Shown at full strength and focusable, but it cannot be ticked or unticked. */
+    /**
+     * The box looks normal and can take focus, but the user cannot tick or
+     * untick it.
+     */
     readonly?: boolean;
 
     /**
-     * A red box and `aria-invalid`, for a checkbox outside a `CField`.
-     * Inside one, the field's `error` does this.
+     * Marks the box as wrong: it turns red, and screen readers hear that the
+     * value is invalid (`aria-invalid`). Use it for a checkbox outside a
+     * `CField`; inside a field, the field's `error` does this.
      */
     invalid?: boolean;
 
-    /** The text beside the box: "Keep previous versions". The default slot takes markup in its place. */
+    /**
+     * The text beside the box, such as "Keep previous versions". For text
+     * with markup, use the default slot instead.
+     */
     label?: string;
 
     /**
-     * Accessible name for a box with no text beside it: a row's checkbox
-     * in a table.
+     * The name that screen readers announce for a box with no text beside
+     * it, such as the checkbox of a table row.
      */
     ariaLabel?: string;
   }
@@ -70,11 +81,14 @@
     () => ({ disabled: props.disabled, readonly: props.readonly }),
   );
 
-  /** Ticked or not, outside a group. Inside one, the group holds the list. */
+  /**
+   * Whether the box is ticked, for a box outside a group. Inside a
+   * `CCheckboxGroup`, the group's `v-model` holds the ticked values instead.
+   */
   const model = defineModel<boolean>({ default: false });
 
   defineSlots<{
-    /** The text beside the box. Clicking it ticks the box too. */
+    /** The text beside the box. Clicking the text also ticks the box. */
     default?: () => unknown;
   }>();
 

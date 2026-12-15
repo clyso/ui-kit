@@ -35,6 +35,39 @@ describe('CTooltip', () => {
     expect(tip()).toBeNull();
   });
 
+  it('places itself again when its text changes, following a moved trigger', async () => {
+    let left = 100;
+    const wrapper = mount(CTooltip, {
+      props: { content: '0:19', show: true },
+      slots: { default: '<span>timeline</span>' },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get('span').element as HTMLElement;
+
+    trigger.getBoundingClientRect = () =>
+      ({
+        left,
+        right: left,
+        x: left,
+        width: 0,
+        top: 300,
+        bottom: 314,
+        y: 300,
+        height: 14,
+      }) as DOMRect;
+    await wrapper.setProps({ content: '0:20' });
+    await vi.runAllTimersAsync();
+
+    const before = tip()?.style.left;
+
+    left = 400;
+    await wrapper.setProps({ content: '1:16' });
+    await vi.runAllTimersAsync();
+
+    expect(tip()?.textContent).toContain('1:16');
+    expect(tip()?.style.left).not.toBe(before);
+  });
+
   it('describes a focusable trigger while open', async () => {
     const wrapper = mount(CTooltip, {
       props: { content: 'Copy access key', showDelay: 0 },

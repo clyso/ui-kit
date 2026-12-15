@@ -26,84 +26,103 @@
   // app's own element in the default slot.
   defineOptions({ inheritAttrs: false });
 
-  // Native attributes (`HTMLAttributes`) go to the panel's `<div>`, drawn while
-  // it is open. The trigger is the default slot's own element.
+  // Native attributes (`HTMLAttributes`) go to the panel's `<div>`, which
+  // exists only while the panel is open. The trigger is the element in the
+  // default slot.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
     /**
-     * Open or closed, for an app that holds that state itself. Bind with
-     * `v-model:show`; left out, the popover keeps it.
+     * Whether the panel is open, for an app that keeps this state itself. Bind
+     * it with `v-model:show`. When left out, the popover keeps its own state.
      */
     show?: boolean;
 
     /**
-     * Where it opens: a side of the trigger, and along it the start, the
-     * middle or the end (`top`, `top-start`, `top-end`, `bottom…`,
-     * `left…`, `right…`). Above the middle by default, as naive and Ant
-     * open it; a panel of settings under a toolbar button is
-     * `bottom-start`. With `flip` it turns to the other side when there is
-     * no room, and it always shifts along to stay in the window.
+     * Where the panel opens: a side of the trigger and, along it, the start,
+     * the middle or the end (`top`, `top-start`, `top-end`, `bottom…`, `left…`,
+     * `right…`). The default is above the middle; a settings panel under a
+     * toolbar button is usually `bottom-start`. With `flip`, the panel turns to
+     * the other side when there is no room, and it always shifts along the side
+     * to stay inside the window.
      */
     placement?: PopoverPlacement;
 
     /**
-     * What opens it. `click` toggles it; `hover` opens it while the pointer
-     * rests on the trigger or the panel, for a look that asks nothing (a
-     * click opens it too, for the keyboard); `focus` while the trigger has
-     * the focus; `manual` only through `show`.
+     * What opens the panel. `click` opens and closes it. `hover` opens it while
+     * the pointer rests on the trigger or the panel, for information the user
+     * only looks at (a click opens it too, for keyboard users). `focus` opens
+     * it while the trigger has the focus. `manual` opens it only through
+     * `show`.
      */
     trigger?: PopoverTrigger;
 
-    /** A small arrow on the panel's edge, pointing at the trigger. */
+    /**
+     * Shows a small arrow on the edge of the panel, pointing at the trigger.
+     */
     showArrow?: boolean;
 
     /**
-     * Space between the trigger and the panel, in px. Left out, 10 with the
-     * arrow and 4 without.
+     * The space between the trigger and the panel, in pixels. When left out, it
+     * is 10 with the arrow and 4 without.
      */
     offset?: number;
 
     /**
-     * Find room on its own: at a window's edge it first lines up with the
-     * trigger's other edge (`top` becomes `top-end` at the right edge),
-     * then turns to the other side. Off, it keeps `placement` and only
-     * shifts along to stay in the window.
+     * Lets the panel find room by itself. At the edge of the window it first
+     * aligns with the other edge of the trigger (`top` becomes `top-end` at the
+     * right edge), and then turns to the other side. When off, the panel keeps
+     * `placement` and only shifts along the side to stay inside the window.
      */
     flip?: boolean;
 
-    /** Milliseconds the pointer rests before a `hover` popover opens. */
+    /**
+     * How many milliseconds the pointer must rest before a `hover` popover
+     * opens.
+     */
     showDelay?: number;
 
     /**
-     * Milliseconds before a `hover` popover closes once the pointer leaves:
-     * the grace to cross the gap to the panel.
+     * How many milliseconds a `hover` popover waits before it closes after the
+     * pointer leaves. This gives the user time to move the pointer across the
+     * gap to the panel.
      */
     hideDelay?: number;
 
-    /** A heading on top, over a line. Also the panel's accessible name. */
+    /**
+     * A heading at the top of the panel, above a dividing line. It is also the
+     * panel's accessible name.
+     */
     title?: string;
 
-    /** The content runs to the panel's edges, with no padding: a list, a search. */
+    /**
+     * Removes the padding, so the content reaches the edges of the panel, such
+     * as a list or a search.
+     */
     flush?: boolean;
 
     /**
-     * The body scrolls when the content is taller than the panel. Off, the
-     * body is a column that does not scroll: the content fills it and
-     * scrolls its own part, a list under a head and tabs that stay.
+     * Makes the body scroll when the content is taller than the panel. When
+     * off, the body is a column that does not scroll: the content fills it and
+     * scrolls a part of its own, such as a list under a header and tabs that
+     * stay in place.
      */
     scrollable?: boolean;
 
     /**
-     * The panel's width: pixels, a CSS length, or `trigger` for as wide as
-     * the trigger. Left out, it fits the content.
+     * The width of the panel: a number of pixels, a CSS length, or `trigger` to
+     * make it as wide as the trigger. When left out, it fits the content.
      */
     width?: number | string;
 
-    /** Accessible name of the panel. Left out, the title or the trigger names it. */
+    /**
+     * The accessible name of the panel. When left out, the title or the trigger
+     * names it.
+     */
     ariaLabel?: string;
 
     /**
-     * Does not open: the trigger is left as it is, its own click working.
-     * For a popover needed only sometimes, without re-creating the trigger.
+     * Stops the panel from opening. The trigger stays as it is, and its own
+     * click still works. Use it for a popover that is needed only sometimes,
+     * without re-creating the trigger.
      */
     disabled?: boolean;
   }
@@ -130,13 +149,23 @@
   }>();
 
   defineSlots<{
-    /** The trigger: one element, a button usually. It gets the ARIA. */
+    /**
+     * The trigger: one element, usually a button. It gets the ARIA attributes.
+     */
     default?: () => VNode[];
-    /** What opens: anything, built from the kit's components. */
+    /**
+     * The content of the panel: anything, built from the kit's components.
+     * `close` closes the panel.
+     */
     content?: (props: { close: () => void }) => unknown;
-    /** In place of `title`, over a line: a heading with markup. */
+    /**
+     * A heading with markup, above a dividing line. Use it instead of `title`.
+     */
     header?: () => unknown;
-    /** Under a line at the bottom: the panel's own actions. */
+    /**
+     * The panel's actions, at the bottom under a dividing line. `close` closes
+     * the panel.
+     */
     footer?: (props: { close: () => void }) => unknown;
   }>();
 

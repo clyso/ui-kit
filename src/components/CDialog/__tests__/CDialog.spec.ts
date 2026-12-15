@@ -4,6 +4,9 @@ import { h, nextTick } from 'vue';
 import { dialogs } from '../../../composables/dialogStore';
 import { useDialog } from '../../../composables/useDialog';
 import CDialog from '../CDialog.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 enableAutoUnmount(afterEach);
 
@@ -587,5 +590,31 @@ describe('CDialog confirmName', () => {
     button('Delete')!.click();
 
     await expect(answer).resolves.toBe(true);
+  });
+});
+
+describe('CDialog locale', () => {
+  it('writes its buttons and name field in the provided locale’s words', async () => {
+    const words = extendLocale(en, {
+      common: { cancel: 'Back' },
+      dialog: { confirm: 'Go ahead', confirmName: 'Enter the name' },
+    });
+
+    mount(
+      () =>
+        h(CConfigProvider, { locale: words }, () =>
+          h(CDialog, {
+            show: true,
+            title: 'Delete bucket?',
+            confirmName: 'logs',
+          }),
+        ),
+      { attachTo: document.body },
+    );
+    await settle();
+
+    expect(button('Back')).toBeDefined();
+    expect(button('Go ahead')).toBeDefined();
+    expect(dialogElements().at(-1)?.textContent).toContain('Enter the name');
   });
 });

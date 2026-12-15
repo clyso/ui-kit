@@ -1,7 +1,7 @@
-**Pages.** A long table takes a `CPagination` in the row under it, the
-count on the left. The table holds one page: the app filters the rows,
-sorts them and cuts the page, in that order, so the count and the sort
-cover every row that matches, not only the page shown.
+**Pages.** For a long list, put a `CPagination` in a row under the table,
+with the count on the left. The table holds only one page. The app filters
+the rows, sorts them and then takes out the page, in that order, so that
+the count and the sort cover every matching row, not only the page shown.
 
 ```vue
 <script setup lang="ts">
@@ -114,19 +114,21 @@ cover every row that matches, not only the page shown.
 </template>
 ```
 
-- `total` is the number of rows that match, so the pages and the count
+- `total` is the number of matching rows, so the pages and the count
   follow the search.
-- `manual-sort`: the table would sort only the page it holds, so the app
-  sorts every matching row before the page is cut.
-- A new search or sort goes back to page 1. When rows go and the page is
-  past the last one, `CPagination` moves to the last page itself.
-- With the rows on the server, watch the page, the size, the search and
-  the sort, ask the server for that page, and set the table's `loading`
-  meanwhile; `total` is the server's count.
+- Set `manual-sort`. Otherwise the table would sort only the page it
+  holds; with it, the app sorts every matching row before it takes out
+  the page.
+- A new search or a new sort goes back to page 1. When rows are removed
+  and the current page is past the last one, `CPagination` moves to the
+  last page by itself.
+- When the rows are on the server, watch the page, the page size, the
+  search and the sort, ask the server for that page, and set the table's
+  `loading` while you wait. `total` is then the count the server returns.
 
-**Column widths set by hand.** A column with `resizable: true` has a
-handle on the right edge of its heading that sets its width. Bind
-`v-model:column-widths` to keep what the user chose.
+**Resizable columns.** A column with `resizable: true` has a handle on
+the right edge of its heading that sets its width. Bind
+`v-model:column-widths` to keep the widths the user chose.
 
 ```vue
 <script setup lang="ts">
@@ -169,27 +171,28 @@ handle on the right edge of its heading that sets its width. Bind
 </template>
 ```
 
-- The handle, at least 24 px wide and centred on the column's edge,
-  takes a drag from a mouse, a pen or a finger. Once Tab reaches it, the
-  arrow keys move the edge 16 px a press, and Home and End take it to
-  the column's narrowest and widest. A screen reader hears "Resize User"
-  (`resize-column-label`) and the width in pixels.
-- `minWidth` and `maxWidth` bound it; left out, 48 px and the width of
-  the table's frame. A column also stops at its heading or its longest word: the
-  text holds it.
-- `v-model:column-widths` holds pixels by column key and changes as the
-  edge moves: debounce a save to a server. A width in it takes the place
-  of the column's `width`; `{}` brings back the app's own.
-- Leave one column without a width (Buckets here): it takes the room the
-  others leave. When every column has one, the spare room is shared
-  among them all, and the edge no longer follows the pointer.
-- Wider than the room, the table scrolls sideways, its sticky columns in
-  place. A column the column picker hides keeps its width for when it
-  comes back.
+- The handle is at least 24 px wide and centred on the column's edge. It
+  can be dragged with a mouse, a pen or a finger. After Tab reaches it,
+  each press of an arrow key moves the edge 16 px, and Home and End make
+  the column as narrow or as wide as it can be. A screen reader announces
+  "Resize User" (the locale's text, or `resize-column-label`) and the
+  width in pixels.
+- `minWidth` and `maxWidth` limit the width; without them, the limits are
+  48 px and the width of the table's frame. A column also stops shrinking
+  at the width of its heading or its longest word.
+- `v-model:column-widths` holds pixels by column key and changes while
+  the edge moves, so debounce a save to a server. A width in it replaces
+  the column's `width`; `{}` restores the widths set by the app.
+- Leave one column without a width (Buckets here), so it takes the room
+  the others leave. When every column has a width, the spare room is
+  shared among all of them, and the edge no longer follows the pointer.
+- When the columns are wider than the room, the table scrolls sideways
+  and its sticky columns stay in place. A column hidden with the column
+  picker keeps its width for when it comes back.
 
-**A context menu on a row.** `row-context-menu` gives a row's commands,
-as a `CDropdown`'s `options`; `context-menu-select` says which command
-was chosen for which row.
+**A context menu on a row.** `row-context-menu` returns a row's commands,
+in the same form as a `CDropdown`'s `options`. `context-menu-select` says
+which command was chosen and for which row.
 
 ```vue
 <script setup lang="ts">
@@ -246,26 +249,27 @@ was chosen for which row.
 </template>
 ```
 
-- A right-click on the row opens the menu where it was pressed. The
-  menu key or Shift + F10 on a control in the row (its link, its
-  checkbox, a button) opens it under that control; Esc closes it and
-  the focus goes back where it was. The row stays lit while its menu
-  is open, and the menu is named after the row (`row-label`).
-- The menu acts on the row pressed alone: checked rows stay checked,
-  and the right-click does not check it. To act on every checked row,
-  read `v-model:checked-row-keys` in your handler.
-- An empty list leaves that row the browser's own menu. A field in a
-  row keeps it too, for cut, copy and paste.
-- A phone has no right-click: Android opens the menu on a long press,
-  an iPhone does not. A row with nothing to focus has no key for it
-  either. Put the same commands in the row's actions column (a
-  `CDropdown` on a ⋮ button), which every device reaches.
-- The menu follows its row as the table scrolls, and closes when the row
-  goes out of sight, refreshes or leaves the data.
+- A right-click on the row opens the menu where the pointer is. The menu
+  key or Shift + F10, pressed on a control in the row (its link, its
+  checkbox or a button), opens it under that control. Esc closes it and
+  returns the focus to where it was. The row stays highlighted while its
+  menu is open, and the menu is named after the row (`row-label`).
+- The menu acts only on the row it was opened on. Checked rows stay
+  checked, and the right-click does not check the row. To act on every
+  checked row, read `v-model:checked-row-keys` in your handler.
+- When the function returns an empty list, that row gets the browser's
+  own menu. A text field in a row keeps the browser's menu too, for cut,
+  copy and paste.
+- Phones have no right-click: Android opens the menu on a long press, an
+  iPhone does not. A row with nothing to focus cannot open it from the
+  keyboard either. So put the same commands in the row's actions column
+  too (a `CDropdown` on a ⋮ button), which every device can reach.
+- The menu moves with its row as the table scrolls. It closes when the row
+  scrolls out of view, refreshes or is removed from the data.
 
-**Thousands of rows.** `virtual-scroll` draws only the rows in sight of
-a table with `max-height`, and a few past each edge: 10,000 rows show at
-once and scroll smoothly.
+**Thousands of rows.** In a table with `max-height`, `virtual-scroll`
+draws only the rows in view and a few beyond each edge, so 10,000 rows
+scroll smoothly.
 
 ```vue
 <script setup lang="ts">
@@ -311,20 +315,20 @@ once and scroll smoothly.
 </template>
 ```
 
-- It needs `max-height`: without it the table warns and draws every row.
-- Every row is taken to be as tall as the first ones drawn. That height
-  follows the density, so keep a row to one line: text, a tag, a
-  checkbox, small buttons. A row that wraps to two lines throws the
-  scroll off.
-- Sorting, sticky columns, `loading`, the empty state and the context
-  menu work as in any table. The header box checks every row in `data`,
-  drawn or not. A screen reader hears the number of rows
-  (`aria-rowcount`) and which one it is on (`aria-rowindex`).
-- Rows do not open: `#expanded` is left out, with a warning.
-- Tab reaches the controls of the rows drawn. To go further, scroll the
-  table from its frame (it takes the focus) with the arrows, Page Down
-  and End. The row holding the focus stays drawn while the table
-  scrolls away from it, and so does the row whose menu is open: the
-  focus is never dropped.
-- For a list that grows from the server as it scrolls, `has-more` and
-  `load-more` work with it too.
+- It needs `max-height`. Without it, the table logs a warning and draws
+  every row.
+- Every row is assumed to be as tall as the first ones drawn. That height
+  depends on the density, so keep each row to one line: text, a tag, a
+  checkbox, small buttons. A row that wraps to two lines makes the
+  scrolling jump.
+- Sorting, sticky columns, `loading`, the empty view and the context menu
+  work as in any table. The header checkbox checks every row in `data`,
+  drawn or not. A screen reader announces the number of rows
+  (`aria-rowcount`) and which row it is on (`aria-rowindex`).
+- Rows cannot expand: the `#expanded` slot is ignored, with a warning.
+- Tab reaches the controls of the drawn rows. To go further, focus the
+  table's frame and scroll with the arrow keys, Page Down and End. The row
+  that holds the focus stays drawn while the table scrolls away from it,
+  and so does the row whose menu is open, so the focus is never lost.
+- `has-more` and `load-more` also work in such a table, for a list that
+  loads more rows from the server as it scrolls.

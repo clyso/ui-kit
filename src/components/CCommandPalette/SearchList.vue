@@ -10,12 +10,16 @@
   import CKbd from '../CKbd/CKbd.vue';
   import MatchText from '../CSelect/MatchText.vue';
   import { useBound } from '../../helpers/model';
+  import { useLocale } from '../../i18n/useLocale';
 
   interface Props {
     /** The rows, as a select's options: `value`, `label`, `description`, `disabled`; groups with a heading. */
     options: SelectEntry[];
 
-    /** The search field's placeholder; it also names the field. */
+    /**
+     * The search field's placeholder; it also names the field. Left out,
+     * the locale's ("Search" in English).
+     */
     placeholder?: string;
 
     /**
@@ -47,27 +51,33 @@
      */
     recent?: SelectOption[];
 
-    /** The recent group's heading. */
+    /**
+     * The recent group's heading. Left out, the locale's ("Recent" in
+     * English).
+     */
     recentText?: string;
 
     /** In the recent group when it is empty. Left out, the group is not shown. */
     recentEmptyText?: string;
 
-    /** Accessible name of a recent row's remove button. */
+    /**
+     * Accessible name of a recent row's remove button. Left out, the
+     * locale's ("Remove from recent" in English).
+     */
     removeRecentLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    placeholder: 'Search',
+    placeholder: undefined,
     filterMethod: undefined,
     maxHeight: 320,
     autofocus: false,
     showCount: false,
     size: 'md',
     recent: undefined,
-    recentText: 'Recent',
+    recentText: undefined,
     recentEmptyText: undefined,
-    removeRecentLabel: 'Remove from recent',
+    removeRecentLabel: undefined,
   });
 
   /**
@@ -77,6 +87,18 @@
    */
   const model = defineModel<SelectValue | null>({ default: null });
   const ticks = useBound();
+
+  const locale = useLocale();
+
+  const words = computed(() => {
+    const own = locale.value.commandPalette;
+
+    return {
+      placeholder: props.placeholder ?? own.placeholder,
+      recent: props.recentText ?? own.recent,
+      removeRecent: props.removeRecentLabel ?? own.removeRecent,
+    };
+  });
 
   /** What is typed. Bind it to search on the server. */
   const search = defineModel<string>('search', { default: '' });
@@ -183,7 +205,7 @@
     if (!typing.value && props.recent) {
       out.push({
         key: 'recent',
-        label: props.recentText,
+        label: words.value.recent,
         recent: true,
         rows: props.recent.map((option) => ({
           option,
@@ -395,8 +417,8 @@
         aria-expanded="true"
         :aria-controls="listId"
         :aria-activedescendant="activeRow ? idOf(activeRow) : undefined"
-        :aria-label="placeholder"
-        :placeholder="placeholder"
+        :aria-label="words.placeholder"
+        :placeholder="words.placeholder"
         :autofocus="autofocus"
         autocomplete="off"
         spellcheck="false"
@@ -415,7 +437,7 @@
       ref="list"
       class="c-search-list__list"
       role="listbox"
-      :aria-label="placeholder"
+      :aria-label="words.placeholder"
       :style="{ maxHeight: `${maxHeight}px` }"
     >
       <div
@@ -495,7 +517,7 @@
             type="button"
             class="c-search-list__remove"
             tabindex="-1"
-            :aria-label="`${removeRecentLabel}: ${row.option.label}`"
+            :aria-label="`${words.removeRecent}: ${row.option.label}`"
             @mousedown.prevent
             @click.stop="removeRecent(row.option)"
           >
@@ -518,8 +540,8 @@
             icon="search"
             :title="
               search.trim() === ''
-                ? 'Nothing here yet'
-                : `Nothing matches “${search.trim()}”`
+                ? locale.commandPalette.empty
+                : locale.commandPalette.noMatch(search.trim())
             "
           />
         </slot>

@@ -4,6 +4,7 @@
     nextTick,
     onBeforeUnmount,
     ref,
+    useAttrs,
     useId,
     useSlots,
     warn,
@@ -11,18 +12,23 @@
   } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import { tabbables } from '../../helpers/focus';
+  import { isPageHeld } from '../../helpers/overlay';
   import { useLayout } from '../../composables/useLayout';
+  import { usePageKeydown } from '../../composables/usePageKeydown';
   import {
     useRouteMatch,
     useRouteReady,
   } from '../../composables/useRouteMatch';
   import { useScrollLock } from '../../composables/useScrollLock';
+  import { useLocale } from '../../i18n/useLocale';
   import type { Key } from '../../types/key';
   import type { SidebarGroup, SidebarItem } from '../../types/sidebar';
   import CButton from '../CButton/CButton.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CIcon from '../CIcon/CIcon.vue';
+  import CKbd from '../CKbd/CKbd.vue';
   import CText from '../CText/CText.vue';
+  import CTooltip from '../CTooltip/CTooltip.vue';
   import SidebarRow from './SidebarRow.vue';
 
   // Two roots on a phone (the scrim and the menu): attributes go to the menu.
@@ -31,103 +37,180 @@
   // Native attributes (`HTMLAttributes`) go to its `<nav>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> {
     /**
-     * The menu, as data: groups of rows, each with a label, an icon, a `to`
-     * or `href`, and an optional count. Hidden rows are left out, and so is
-     * a group with nothing left to show.
+     * The menu, as data: a list of groups, each with its rows. A row has a
+     * label, an icon, a `to` or `href`, and an optional count. Rows with
+     * `hidden` are not shown, and a group with no rows left to show is not
+     * shown either.
      */
     groups: SidebarGroup[];
 
     /**
-     * Folded to a rail of icons. Pointing at the rail, or tabbing into it,
-     * opens it over the page. Bind it with `v-model:collapsed` and store it
-     * yourself if it should survive a reload.
+     * Narrows the menu to a column of icons (a rail). When the user points
+     * at the rail, or moves the focus into it with Tab, the full menu opens
+     * over the page. With `collapsedWidth` 0 it hides the menu completely
+     * instead. Bind it with `v-model:collapsed`, and save the value yourself
+     * if it should stay after a reload.
      */
     collapsed?: boolean;
 
     /**
-     * Show the fold control at the foot. Turn it off for a menu that never
-     * folds, or when the app folds it from elsewhere (a button in the top
-     * bar bound to the same `collapsed`).
+     * The width of the menu when `collapsed` is set. The only value is `0`:
+     * the menu never narrows to a rail of icons and never takes the page's
+     * room. Collapsed, it is off the screen; opened, it slides in over the
+     * page. A tab at the menu's edge opens and closes it; a pick, a click
+     * outside or [Esc] closes it. If you leave it out, `collapsed` narrows the
+     * menu to the rail. On a phone the menu is a drawer either way.
+     */
+    collapsedWidth?: 0;
+
+    /**
+     * Shows the button at the bottom of the menu that narrows it to icons
+     * and widens it again. Turn it off for a menu that never narrows, or
+     * when the app does it from somewhere else (for example, a button in the
+     * top bar bound to the same `collapsed`). With `collapsedWidth` 0 the
+     * menu has no such button: its tab opens and closes it.
      */
     collapsible?: boolean;
 
     /**
-     * The keys of the open groups among those with `collapsible`. Bind it
-     * with `v-model:expandedKeys` and store it yourself if it should survive
-     * a reload. Left out, every group starts open. A group that comes to
-     * hold the current page opens itself.
+     * With `collapsedWidth` 0, lets ⌘B (Ctrl+B outside a Mac) open and close
+     * the menu from anywhere on the page; opened so, the menu takes the
+     * focus. The tab's tooltip shows the key. Turn it off when the app binds
+     * its own key. List the key in the app's `CShortcutOverlay` yourself.
+     */
+    hotkey?: boolean;
+
+    /**
+     * The keys of the open groups (only groups with `collapsible` can be
+     * closed). Bind it with `v-model:expandedKeys`, and save the value
+     * yourself if it should stay after a reload. If you leave it out, every
+     * group starts open. When the current page moves to a row of a closed
+     * group, that group opens by itself.
      */
     expandedKeys?: Key[];
 
-    /** Accessible name of the menu. */
+    /**
+     * The name a screen reader announces for the menu. If you leave it out,
+     * the locale's text is used ("Main" in English).
+     */
     ariaLabel?: string;
 
-    /** The fold control's text while the menu is open. */
+    /**
+     * The text of the button at the bottom while the menu is wide. If you
+     * leave it out, the locale's text is used ("Collapse" in English).
+     */
     collapseText?: string;
 
-    /** The fold control's text while the menu is folded. */
+    /**
+     * The text of the button at the bottom while the menu is narrowed (or
+     * hidden). If you leave it out, the locale's text is used ("Expand" in
+     * English).
+     */
     expandText?: string;
 
-    /** Accessible name of the drawer's close button on a phone. */
+    /**
+     * The name a screen reader announces for the drawer's close button on a
+     * phone, and for the tab of an open menu with `collapsedWidth` 0. If you
+     * leave it out, the locale's text is used ("Close menu" in English).
+     */
     closeLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     collapsed: false,
+    collapsedWidth: undefined,
     collapsible: true,
+    hotkey: true,
     expandedKeys: undefined,
-    ariaLabel: 'Main',
-    collapseText: 'Collapse',
-    expandText: 'Expand',
-    closeLabel: 'Close menu',
+    ariaLabel: undefined,
+    collapseText: undefined,
+    expandText: undefined,
+    closeLabel: undefined,
   });
 
   const emit = defineEmits<{
     'update:collapsed': [collapsed: boolean];
     /**
-     * `v-model:expandedKeys`: a heading was clicked, or the group holding
-     * the current page opened itself.
+     * Fires with the new list of open groups (`v-model:expandedKeys`): when
+     * the user clicks a group's heading, or when a group opens by itself
+     * because it holds the current page.
      */
     'update:expandedKeys': [keys: Key[]];
-    /** A row was chosen. Rows with neither `to` nor `href` only emit this. */
+    /**
+     * Fires when the user chooses a row. A row with neither `to` nor `href`
+     * does nothing else, so handle it here.
+     */
     select: [item: SidebarItem];
   }>();
 
   defineSlots<{
     /**
-     * Above the groups: a scope or workspace switch, or on a phone a status
-     * row under the drawer's brand. `folded` says the menu is a rail (show
-     * only a tile), `drawer` that it is the phone drawer.
+     * Content above the groups, such as a switch between workspaces, or on a
+     * phone a status row under the drawer's brand. `folded` is `true` while
+     * the menu is narrowed to icons (show only a small tile then), and
+     * `drawer` is `true` when it is the phone drawer.
      */
     header?: (props: {
       folded: boolean;
       drawer: boolean;
       /**
-       * Keeps the folded menu open over the page while `true`: call it with
-       * `true` when a menu inside the head opens, and `false` when it closes.
+       * Keeps the narrowed menu open over the page. Call it with `true` when
+       * a dropdown inside this slot opens, and with `false` when it closes,
+       * so the menu does not narrow while the dropdown is in use.
        */
       hold: (held: boolean) => void;
     }) => unknown;
-    /** Under the groups, above the fold control: a version, a user card. */
+    /**
+     * Content under the groups, above the button at the bottom: for example,
+     * the app's version or a card of the signed-in user. Not shown on a
+     * phone.
+     */
     footer?: (props: { folded: boolean }) => unknown;
-    /** Phone only: the drawer's top row, beside the close button. */
+    /**
+     * Phone only: the top row of the drawer, beside its close button (for
+     * example, the app's name).
+     */
     brand?: () => unknown;
-    /** Phone only: the drawer's foot, where a desktop has the footer. */
+    /** Phone only: the bottom of the drawer, in place of the `footer` slot. */
     'drawer-footer'?: () => unknown;
     /**
-     * A row's start, in place of its icon. A menu that folds needs
-     * something here: the rail shows nothing else.
+     * Replaces the icon at the start of each row. A menu that narrows to
+     * icons needs something here, because the narrow menu shows nothing
+     * else.
      */
     'item-prefix'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
-    /** A row's name with markup of its own. */
+    /** Replaces the text of each row with your own markup. */
     'item-label'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
-    /** A row's end, in place of its count: a dot, a tag. Hidden on the rail. */
+    /**
+     * Replaces the count at the end of each row, for example with a dot or a
+     * tag. Hidden while the menu is narrowed to icons.
+     */
     'item-suffix'?: (props: { item: SidebarItem; folded: boolean }) => unknown;
   }>();
 
   const layout = useLayout();
+
+  const locale = useLocale();
+
+  const words = computed(() => ({
+    label: props.ariaLabel ?? locale.value.sidebar.label,
+    collapse: props.collapseText ?? locale.value.sidebar.collapse,
+    expand: props.expandText ?? locale.value.sidebar.expand,
+    close: props.closeLabel ?? locale.value.sidebar.close,
+    // The floating menu's tab, while the menu is closed.
+    open: locale.value.header.menu,
+  }));
   const idPrefix = useId();
   const slots = useSlots();
+  const attrs = useAttrs();
+
+  // The menu's id, which a button that shows it names in `aria-controls`.
+  const menuId = computed(() =>
+    typeof attrs.id === 'string' && attrs.id ? attrs.id : `${idPrefix}-menu`,
+  );
+
+  // `collapsedWidth` 0: folded, the menu is hidden whole, not a rail.
+  const hidesWhole = computed(() => props.collapsedWidth === 0);
 
   // Folded to its rail, the menu shows only the rows' icons: a row without
   // one there is a blank.
@@ -140,9 +223,10 @@
         layout?.isMobile.value,
       ] as const,
     ([groups, collapsible, collapsed]) => {
-      // The phone's drawer never folds.
+      // The phone's drawer never folds, a menu hidden whole has no rail.
       if (
         (!collapsible && !collapsed) ||
+        hidesWhole.value ||
         slots['item-prefix'] ||
         layout?.isMobile.value
       ) {
@@ -165,7 +249,14 @@
 
   const isDrawer = computed(() => layout?.isMobile.value ?? false);
   const isOpen = computed(() => layout?.isSidebarOpen.value ?? false);
-  const isCollapsed = computed(() => props.collapsed && !isDrawer.value);
+  const isCollapsed = computed(
+    () => props.collapsed && !hidesWhole.value && !isDrawer.value,
+  );
+  // `collapsedWidth` 0 on a wide screen: the menu floats over the page,
+  // off the screen while collapsed, opened and closed by its tab.
+  const isFloating = computed(() => hidesWhole.value && !isDrawer.value);
+  const isHidden = computed(() => isFloating.value && props.collapsed);
+  const isFloatingOpen = computed(() => isFloating.value && !props.collapsed);
 
   // Folded, the menu opens over the page while the pointer or the focus is
   // in it, or while something in its head holds it open. State, not CSS
@@ -332,6 +423,10 @@
   function onSelect(item: SidebarItem): void {
     emit('select', item);
 
+    if (isFloatingOpen.value) {
+      emit('update:collapsed', true);
+    }
+
     if (isDrawer.value) {
       layout?.closeSidebar();
     } else if (isCollapsed.value) {
@@ -342,6 +437,124 @@
       focusInside.value = false;
     }
   }
+
+  // A floating menu registers with the layout, which then gives the page
+  // the full width.
+  const hiding = { id: menuId };
+
+  watch(
+    hidesWhole,
+    (hides) => layout?.setHidingSidebar?.(hides ? hiding : null),
+    { immediate: true },
+  );
+
+  onBeforeUnmount(() => {
+    if (hidesWhole.value) {
+      layout?.setHidingSidebar?.(null);
+    }
+  });
+
+  // Hidden with the focus in it (its fold control, a key the app binds),
+  // the focus goes to the button that shows it again: the one whose
+  // `aria-controls` names the menu. A hidden menu is inert, out of the tab
+  // order and the accessibility tree.
+  function focusController(): void {
+    const controller = [
+      ...document.querySelectorAll<HTMLElement>('[aria-controls]'),
+    ].find(
+      (element) =>
+        element.getAttribute('aria-controls') === menuId.value &&
+        !menu.value?.contains(element) &&
+        isShown(element),
+    );
+
+    controller?.focus();
+  }
+
+  // Open over the page, the menu closes on a click outside it and its tab,
+  // and on Esc, which gives the focus to the tab.
+  const trigger = ref<HTMLElement | null>(null);
+
+  function onOutsidePointer(event: PointerEvent): void {
+    const target = event.target as Node | null;
+
+    if (!menu.value?.contains(target) && !trigger.value?.contains(target)) {
+      emit('update:collapsed', true);
+    }
+  }
+
+  function onFloatingKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && !event.defaultPrevented) {
+      event.preventDefault();
+      emit('update:collapsed', true);
+    }
+  }
+
+  watch(
+    isFloatingOpen,
+    (open) => {
+      if (typeof document === 'undefined') {
+        return;
+      }
+
+      if (open) {
+        document.addEventListener('pointerdown', onOutsidePointer);
+      } else {
+        document.removeEventListener('pointerdown', onOutsidePointer);
+      }
+    },
+    { immediate: true },
+  );
+
+  onBeforeUnmount(() =>
+    document.removeEventListener('pointerdown', onOutsidePointer),
+  );
+
+  // ⌘B / Ctrl+B opens and closes the floating menu. Opened from the
+  // keyboard, the focus goes to the current page's row, or the first row.
+  // Over another open dialog or panel it does not open; inside an editable
+  // area the key is the editor's (bold).
+  function onHotkey(event: KeyboardEvent): void {
+    if (
+      !props.hotkey ||
+      !isFloating.value ||
+      !(event.metaKey || event.ctrlKey) ||
+      event.altKey ||
+      event.shiftKey ||
+      event.key.toLowerCase() !== 'b' ||
+      (event.target as HTMLElement | null)?.isContentEditable
+    ) {
+      return;
+    }
+
+    if (props.collapsed && isPageHeld()) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const opening = props.collapsed;
+
+    emit('update:collapsed', !props.collapsed);
+
+    if (opening) {
+      void nextTick(() => {
+        const row =
+          menu.value?.querySelector<HTMLElement>('[aria-current="page"]') ??
+          menu.value?.querySelector<HTMLElement>('a[href], button');
+
+        row?.focus();
+      });
+    }
+  }
+
+  usePageKeydown(onHotkey);
+
+  watch(isHidden, (hidden) => {
+    if (hidden && menu.value?.contains(document.activeElement)) {
+      void nextTick(focusController);
+    }
+  });
 
   // The drawer is a modal dialog while open: it takes focus, keeps Tab
   // inside, holds the page still under it, and gives focus back when it
@@ -439,11 +652,41 @@
     @click="layout?.closeSidebar()"
   ></div>
 
+  <CTooltip
+    v-if="isFloating"
+    placement="right"
+    :show-delay="2000"
+    :disabled="!hotkey"
+  >
+    <button
+      ref="trigger"
+      type="button"
+      class="c-sidebar__trigger"
+      :class="{ 'c-sidebar__trigger--open': isFloatingOpen }"
+      :aria-label="collapsed ? words.open : words.close"
+      :aria-expanded="!collapsed"
+      :aria-controls="menuId"
+      :aria-keyshortcuts="hotkey ? 'Meta+B Control+B' : undefined"
+      @click="emit('update:collapsed', !collapsed)"
+      @keydown="onFloatingKeydown"
+    >
+      <CIcon :name="collapsed ? 'panel-left-open' : 'panel-left-close'" />
+    </button>
+
+    <template #content>
+      {{ collapsed ? words.open : words.close }}
+      <CKbd keys="mod+b" />
+    </template>
+  </CTooltip>
+
   <nav
     v-bind="$attrs"
+    :id="menuId"
     ref="menu"
     class="c-sidebar"
     :class="{
+      'c-sidebar--floating': isFloating,
+      'c-sidebar--hidden': isHidden,
       'c-sidebar--folded': isFolded,
       'c-sidebar--overlay': isOverlay,
       'c-sidebar--drawer': isDrawer,
@@ -451,12 +694,13 @@
     }"
     :role="isDrawerOpen ? 'dialog' : undefined"
     :aria-modal="isDrawerOpen ? 'true' : undefined"
-    :aria-label="ariaLabel"
-    :inert="isDrawer && !isOpen ? true : undefined"
+    :aria-label="words.label"
+    :inert="(isDrawer && !isOpen) || isHidden ? true : undefined"
     @mouseenter="pointerInside = true"
     @mouseleave="pointerInside = false"
     @focusin="focusInside = true"
     @focusout="onFocusout"
+    @keydown="isFloatingOpen && onFloatingKeydown($event)"
   >
     <div
       v-if="isDrawer"
@@ -472,7 +716,7 @@
         variant="ghost"
         size="sm"
         icon="x"
-        :label="closeLabel"
+        :label="words.close"
         @click="layout?.closeSidebar()"
       />
     </div>
@@ -601,14 +845,14 @@
     </div>
 
     <div
-      v-if="!isDrawer && collapsible"
+      v-if="!isDrawer && !hidesWhole && collapsible"
       class="c-sidebar__foot"
     >
       <button
         type="button"
         class="c-sidebar__toggle"
         :aria-expanded="!collapsed"
-        :title="collapsed ? expandText : collapseText"
+        :title="collapsed ? words.expand : words.collapse"
         @click="toggleCollapsed"
       >
         <CIcon
@@ -616,7 +860,7 @@
           :name="collapsed ? 'chevrons-right' : 'chevrons-left'"
         />
         <span class="c-sidebar__toggle-label">{{
-          collapsed ? expandText : collapseText
+          collapsed ? words.expand : words.collapse
         }}</span>
       </button>
     </div>
@@ -856,6 +1100,77 @@
     z-index: 1;
     margin-right: calc(var(--sidebar-width-collapsed) - var(--sidebar-width));
     box-shadow: var(--sidebar-shadow-peek);
+  }
+
+  /* ── `collapsedWidth` 0: the menu floats over the page and takes none
+        of its room; collapsed, it slides off the screen to the left, out of
+        sight once there. Its tab hangs at its right edge, or at the
+        screen's edge while the menu is away. ── */
+
+  .c-sidebar--floating {
+    z-index: 1;
+    margin-right: calc(
+      -1 * (var(--sidebar-width) + var(--sidebar-float-inset))
+    );
+    margin-left: var(--sidebar-float-inset);
+    box-shadow: var(--sidebar-shadow-peek);
+    transition:
+      transform var(--sidebar-motion),
+      box-shadow var(--sidebar-motion);
+  }
+
+  .c-sidebar--floating.c-sidebar--hidden {
+    visibility: hidden;
+    box-shadow: none;
+    transform: translateX(calc(-100% - var(--sidebar-float-inset)));
+    transition:
+      transform var(--sidebar-motion),
+      box-shadow var(--sidebar-motion),
+      visibility 0s 200ms;
+  }
+
+  /* The tab comes out from under the menu: its left part tucked below the
+     menu's edge, the edge's shadow on it. Out of the flow, so it never moves the menu. Closed, it comes
+     out from the screen's edge the same way. */
+  .c-sidebar__trigger {
+    --icon-size: var(--ico-md);
+
+    position: absolute;
+    top: var(--sidebar-trigger-top);
+    left: calc(-1 * var(--sidebar-trigger-tuck));
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: calc(var(--sidebar-trigger-w) + var(--sidebar-trigger-tuck));
+    height: var(--sidebar-trigger-h);
+    padding: 0 0 0 var(--sidebar-trigger-tuck);
+    color: var(--sidebar-trigger-fg);
+    cursor: pointer;
+    background: var(--sidebar-trigger-bg);
+    border: var(--sidebar-border);
+    border-left: 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    box-shadow: var(--sidebar-trigger-shadow);
+    transition:
+      transform var(--sidebar-motion),
+      color 120ms var(--ease-out-soft);
+  }
+
+  .c-sidebar__trigger:hover {
+    color: var(--sidebar-trigger-fg-hover);
+  }
+
+  .c-sidebar__trigger:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-in);
+  }
+
+  .c-sidebar__trigger--open {
+    transform: translateX(
+      calc(var(--sidebar-width) + var(--sidebar-float-inset))
+    );
   }
 
   /* ── Phone: a drawer over the page and the header ── */

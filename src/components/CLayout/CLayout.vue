@@ -8,61 +8,84 @@
     provide,
     readonly,
     ref,
+    shallowRef,
     useId,
     useSlots,
     watch,
   } from 'vue';
   import type { HTMLAttributes } from 'vue';
-  import { LAYOUT_INJECTION_KEY } from '../../composables/useLayout';
+  import {
+    LAYOUT_INJECTION_KEY,
+    type HidingSidebar,
+  } from '../../composables/useLayout';
   import {
     DEFAULT_MOBILE_BREAKPOINT,
     claimMobileBreakpoint,
     useViewport,
   } from '../../composables/useViewport';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * Below this window width (768 by default, the design system's) the app
-     * takes its phone layout: the header
-     * sticks, the menu becomes a drawer and the bottom bar shows. Applies to
-     * `useViewport()` across the app too.
+     * The window width, in pixels, below which the app takes its phone
+     * layout: the header stays at the top, the menu becomes a drawer and the
+     * bottom bar appears. `useViewport()` uses the same width everywhere in
+     * the app.
      */
     breakpoint?: number;
 
     /**
-     * Text of the link a keyboard user meets first, which jumps over the top
-     * bar and the menu to the page. Translate it with the rest of the app.
+     * The text of the skip link: a hidden link that appears when a keyboard
+     * user presses Tab for the first time, and jumps over the top bar and
+     * the menu to the page. If you leave it out, the locale's text is used
+     * ("Skip to content" in English).
      */
     skipLinkText?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
     breakpoint: DEFAULT_MOBILE_BREAKPOINT,
-    skipLinkText: 'Skip to content',
+    skipLinkText: undefined,
   });
 
   defineSlots<{
-    /** The header, full width above everything. */
+    /**
+     * The top bar, usually a `CHeader`. It spans the full width above
+     * everything else.
+     */
     header?: () => unknown;
-    /** The side menu. Leave it out for an app or a page with no menu. */
+    /**
+     * The side menu, usually a `CSidebar`. Leave it out for an app or a page
+     * without a menu.
+     */
     sidebar?: () => unknown;
-    /** The page. */
+    /** The page content. */
     default?: () => unknown;
-    /** Under the page, pushed to the bottom of the screen on a short page. */
+    /**
+     * The footer under the page, usually a `CFooter`. On a short page it
+     * stays at the bottom of the screen.
+     */
     footer?: () => unknown;
     /**
-     * Phone only: a bar floating over the bottom of the page, usually a
-     * `CBottomBar`. The slot lets no taps through by itself: what goes in it
-     * sets `pointer-events: auto` on what should take them. While it shows,
-     * the page keeps `--layout-bottombar-room` free under it; a bar the
-     * page sticks to the bottom itself (a save bar) sits that high.
+     * Phone only: a bar that floats over the bottom of the page, usually a
+     * `CBottomBar`. The slot itself does not take taps, so the content you
+     * put in it must set `pointer-events: auto` on the parts that should.
+     * While the bar shows, the page keeps a space of
+     * `--layout-bottombar-room` free under it. A bar that the page itself
+     * sticks to the bottom (such as a save bar) should sit that high.
      */
     bottombar?: () => unknown;
   }>();
 
   const slots = useSlots();
   const mainId = useId();
+
+  const locale = useLocale();
+
+  const skipLink = computed(
+    () => props.skipLinkText ?? locale.value.layout.skipLink,
+  );
 
   const releaseBreakpoint = claimMobileBreakpoint(
     computed(() => props.breakpoint),
@@ -72,6 +95,13 @@
 
   const isSidebarOpen = ref(false);
   const isHeaderSheetOpen = ref(false);
+  const hidingSidebar = shallowRef<HidingSidebar | null>(null);
+
+  // A menu with `collapsedWidth` 0 floats over the page and takes none of
+  // its room, so the page has the width a layout without a menu gives it.
+  const isRailHidden = computed(
+    () => !isMobile.value && hidingSidebar.value !== null,
+  );
 
   // Slots are not reactive; re-read on every update of the layout.
   const hasSidebar = ref(slots.sidebar !== undefined);
@@ -101,6 +131,10 @@
     },
     setHeaderSheet: (open: boolean) => {
       isHeaderSheetOpen.value = open;
+    },
+    hidingSidebar: computed(() => hidingSidebar.value),
+    setHidingSidebar: (sidebar: HidingSidebar | null) => {
+      hidingSidebar.value = sidebar;
     },
   });
 
@@ -211,7 +245,7 @@
       class="c-layout__skip"
       :href="`#${mainId}`"
       @click.prevent="skipToMain"
-      >{{ skipLinkText }}</a
+      >{{ skipLink }}</a
     >
 
     <div
@@ -225,7 +259,10 @@
 
     <div
       class="c-layout__body"
-      :class="{ 'c-layout__body--no-rail': !$slots.sidebar }"
+      :class="{
+        'c-layout__body--no-rail': !$slots.sidebar,
+        'c-layout__body--rail-hidden': isRailHidden,
+      }"
     >
       <div
         v-if="$slots.sidebar"
@@ -309,8 +346,15 @@
   }
 
   /* No menu, no gutter for it: the page stands in the middle of the window. */
-  .c-layout__body--no-rail {
+  .c-layout__body--no-rail,
+  .c-layout__body--rail-hidden {
     padding-left: 0;
+  }
+
+  /* Beside a menu that floats over the page, the content clears its tab;
+     the footer stays aligned with the header. */
+  .c-layout__body--rail-hidden .c-layout__main {
+    padding-left: var(--layout-float-tab-room);
   }
 
   .c-layout__rail {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
+  import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+  import { useLocale } from '../../i18n/useLocale';
   import CSpinner from '../CSpinner/CSpinner.vue';
 
   // The spinner and its label over busy content, shared by CLoading,
@@ -14,7 +15,7 @@
       /** Under the spinner, and read out. */
       label?: string;
 
-      /** Read out when there is no `label`. */
+      /** Read out when there is no `label`. Left out, the locale's ("Loading" in English). */
       announce?: string;
 
       /** The spinner's and the label's size. */
@@ -30,7 +31,7 @@
     }>(),
     {
       label: undefined,
-      announce: 'Loading',
+      announce: undefined,
       size: 'md',
       statusId: undefined,
     },
@@ -40,6 +41,11 @@
     /** In place of the spinner. */
     indicator?: () => unknown;
   }>();
+
+  const locale = useLocale();
+  const announced = computed(
+    () => props.label ?? props.announce ?? locale.value.common.loading,
+  );
 
   const emit = defineEmits<{
     /** The veil has faded out. */
@@ -136,7 +142,7 @@
     :id="statusId"
     class="c-visually-hidden"
     :role="statusId ? undefined : 'status'"
-    >{{ shown ? (label ?? announce) : '' }}</span
+    >{{ shown ? announced : '' }}</span
   >
   <Transition
     name="c-loading-veil"

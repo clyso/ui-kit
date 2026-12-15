@@ -1,15 +1,24 @@
 import type { IconName } from '../icons/registry';
 
-/** One choice of a segmented control. */
+/** One option of a `CSegmented`. */
 export interface SegmentedOption<T extends string | number = string | number> {
-  /** What `v-model` carries; unique within the control. */
+  /**
+   * What `v-model` receives when this option is chosen. Each option needs its
+   * own value.
+   */
   value: T;
-  /** The choice's name, shown, and read out when only the icon is. */
+  /**
+   * The text of the option. When only the icon is shown, screen readers
+   * still read this text.
+   */
   label: string;
-  /** Before the label. */
+  /** An icon shown before the label. */
   icon?: IconName;
-  /** Only the icon is shown; the label is its tooltip and accessible name. */
+  /**
+   * Shows only the icon. The label becomes the tooltip and the name that
+   * screen readers announce.
+   */
   iconOnly?: boolean;
-  /** Shown but not chosen. */
+  /** The option is shown, but the user cannot choose it. */
   disabled?: boolean;
 }

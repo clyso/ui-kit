@@ -23,8 +23,8 @@ import { useViewport, type Viewport } from './useViewport';
 const limits = { max: 5, maxOnPhone: 3 };
 
 /**
- * How many toasts show at once and where, set once for the app (in
- * `main.ts`): `configureToasts({ placement: 'bottom-right' })`.
+ * Sets how many toasts show at once and where they appear. Call it once for the
+ * app, in `main.ts`: `configureToasts({ placement: 'bottom-right' })`.
  */
 export function configureToasts(options: ToastConfig): void {
   const { placement, ...counts } = options;
@@ -179,15 +179,17 @@ function show(
 }
 
 /**
- * Short confirmations of what the user just did, top right under the
- * header (`configureToasts({ placement })` puts them in another corner or
- * the middle of the top or bottom edge), gone after 8 s. Call it anywhere
- * — a page, a store. A
- * `description` render function has the app's router (a `RouterLink`),
- * global components, plugins and `app.provide`: called in a component,
- * `useToast()` takes that component's app; outside one, the stack keeps
- * the app it was drawn with. A store that may show the first toast passes
- * the app's context, `useToast(app._context)`:
+ * Shows toasts: short messages that confirm what the user has just done.
+ * They appear at the top right under the header and disappear after 8
+ * seconds; `configureToasts({ placement })` moves them to another corner or
+ * to the middle of the top or bottom edge. You can call it anywhere, in a
+ * page or in a store.
+ *
+ * A `description` render function has access to the app's router (a
+ * `RouterLink`), global components, plugins and `app.provide`. Called in a
+ * component, `useToast()` uses that component's app; outside a component,
+ * the stack keeps the app it was first drawn with. A store that may show
+ * the first toast passes the app's context, `useToast(app._context)`:
  *
  * ```ts
  * const toast = useToast();
@@ -208,10 +210,10 @@ export function useToast(appContext?: AppContext) {
     warning: (options: ToastOptions | string) =>
       show(context, 'warning', options),
     error: (options: ToastOptions | string) => show(context, 'error', options),
-    /** News in the product's own colour, none of the four statuses. */
+    /** News in the product's own colour that is none of the four statuses. */
     primary: (options: ToastOptions | string) =>
       show(context, 'primary', options),
-    /** Work under way: a spinner and no timer until `update` gives the result. */
+    /** Work in progress: a spinner and no timer until `update` gives the result. */
     loading: (options: ToastOptions | string) =>
       show(context, 'info', options, true),
     /** Closes every toast. */

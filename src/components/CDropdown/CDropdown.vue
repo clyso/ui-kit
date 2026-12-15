@@ -36,43 +36,53 @@
   const props = withDefaults(
     defineProps<
       /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> & {
-        /** The commands: items, groups with a heading, dividers. */
+        /**
+         * The entries of the menu: items, groups of items under a heading,
+         * and dividers.
+         */
         options: DropdownOption<K>[];
 
         /**
-         * The chosen key, for a dropdown that picks one of several (a sort
-         * order, a preset): its items become radio items with a tick on the
-         * chosen one. Bind with `v-model`; `null` is nothing chosen.
-         * Leave it out for a dropdown of plain commands.
+         * The key of the chosen item, for a dropdown that picks one option out
+         * of several, such as a sort order or a preset. When it is set, the
+         * items work as radio items and the chosen one shows a tick. Bind it
+         * with `v-model`; `null` means that nothing is chosen. Leave it out for
+         * a dropdown of plain commands.
          */
         modelValue?: K | null;
 
         /**
-         * Open or closed, for an app that holds that state itself (in a store,
-         * or to keep the menu open while something else is open). Bind with
-         * `v-model:show`; left out, the dropdown keeps it.
+         * Whether the menu is open. Bind it with `v-model:show` when the app
+         * needs to open or close the menu itself, for example from a store or
+         * to keep it open while something else is open. If it is not bound,
+         * the dropdown opens and closes on its own.
          */
         show?: boolean;
 
         /**
-         * Under the trigger, against its left (`bottom-start`) or right
-         * (`bottom-end`) edge. It flips above, and shifts along, when there is
-         * no room.
+         * Where the menu opens. `bottom-start` and `bottom-end` open it below
+         * the trigger, lined up with the trigger's left or right edge.
+         * `top-start` and `top-end` open it above the trigger, which suits a
+         * trigger near the bottom of the screen, such as a player's speed
+         * button. If there is not enough room, the menu moves to the other
+         * side or shifts sideways.
          */
         placement?: DropdownPlacement;
 
         /**
-         * `'trigger'`: as wide as the trigger. A number of pixels or a CSS
-         * length: that width. Left out: at least 200 px, wider for long labels.
+         * The width of the menu. `'trigger'` makes it as wide as the trigger.
+         * A number sets the width in pixels; a string sets any CSS length. If
+         * it is not set, the menu is at least 200 px wide and grows for long
+         * labels.
          */
         width?: 'trigger' | number | string;
 
-        /** The tallest the menu gets before it scrolls, in pixels. */
+        /** The maximum height of the menu in pixels. Longer menus scroll. */
         maxHeight?: number;
 
         /**
-         * Accessible name of the menu. Left out, the trigger's own text or
-         * label names it.
+         * The name a screen reader announces for the menu. If it is not set,
+         * the trigger's text or label is used.
          */
         ariaLabel?: string;
       }
@@ -88,20 +98,39 @@
   );
 
   const emit = defineEmits<{
-    /** An item was chosen. Not emitted for a disabled one. */
+    /**
+     * Fires when the user chooses an item, with its key and the item itself.
+     * It does not fire for a disabled item.
+     */
     select: [key: K, item: DropdownItem<K>];
+    /** Updates `v-model` with the key of the chosen item. */
     'update:modelValue': [key: K];
+    /** Updates `v-model:show` when the menu opens or closes. */
     'update:show': [show: boolean];
   }>();
 
   defineSlots<{
-    /** The trigger: one element, a button usually. It gets the ARIA and the keys. */
+    /**
+     * The trigger that opens the menu: one element, usually a button. The
+     * dropdown adds the ARIA attributes and the keyboard handling to it.
+     */
     default?: () => VNode[];
-    /** Content of an item in place of its label and description. */
+    /**
+     * Custom content for each item, shown instead of its label and
+     * description.
+     */
     item?: (props: { option: DropdownItem<K>; checked: boolean }) => unknown;
-    /** Above the items: a heading with an action, a filter field. */
+    /**
+     * Custom content shown in the icon's place for every item, such as a
+     * `CAvatar` of a person.
+     */
+    icon?: (props: { option: DropdownItem<K> }) => unknown;
+    /**
+     * Content above the items, such as a heading with an action or a filter
+     * field.
+     */
     header?: (props: { close: () => void }) => unknown;
-    /** Under the items: a note. */
+    /** Content below the items, such as a short note. */
     footer?: (props: { close: () => void }) => unknown;
   }>();
 
@@ -591,6 +620,15 @@
                 @activate="activate"
                 @point="onPoint"
               >
+                <template
+                  v-if="$slots.icon"
+                  #icon
+                >
+                  <slot
+                    name="icon"
+                    :option="child"
+                  ></slot>
+                </template>
                 <slot
                   name="item"
                   :option="child"
@@ -615,6 +653,15 @@
               @activate="activate"
               @point="onPoint"
             >
+              <template
+                v-if="$slots.icon"
+                #icon
+              >
+                <slot
+                  name="icon"
+                  :option="option"
+                ></slot>
+              </template>
               <slot
                 name="item"
                 :option="option"

@@ -1,10 +1,14 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick, type VNode } from 'vue';
 import type { CodeLanguage } from '../../../types/code';
 import CCopyButton from '../../CCopyButton/CCopyButton.vue';
 import CCodeBlock from '../CCodeBlock.vue';
 import highlightSource from '../highlight.ts?raw';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import type { LocaleOverrides } from '../../../i18n/types';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 
 describe('CCodeBlock', () => {
   it('shows plain text as it is, escaped', () => {
@@ -271,5 +275,32 @@ describe('highlight, ini', () => {
     expect(block.attributes('style')).toContain('--_copy-w: 72px');
     expect(block.attributes('style')).toContain('--_copy-h: 24px');
     vi.restoreAllMocks();
+  });
+});
+
+// Inside a provider whose locale changes the given words.
+function inLocale(overrides: LocaleOverrides, render: () => VNode | VNode[]) {
+  return mount(
+    () =>
+      h(
+        CConfigProvider,
+        { locale: extendLocale(en, overrides), target: 'self' },
+        render,
+      ),
+    { attachTo: document.body },
+  );
+}
+
+describe('CCodeBlock in a locale', () => {
+  it('labels its copy button with the locale’s words', () => {
+    const wrapper = inLocale(
+      { codeBlock: { copy: 'Copy code' }, common: { copied: 'Done' } },
+      () => h(CCodeBlock, { code: 'ls' }),
+    );
+    const button = wrapper.getComponent(CCopyButton);
+
+    expect(button.props('label')).toBe('Copy code');
+    expect(button.props('copiedText')).toBe('Done');
+    expect(button.props('failedText')).toBe('Couldn’t copy');
   });
 });

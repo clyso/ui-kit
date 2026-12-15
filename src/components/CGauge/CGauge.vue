@@ -2,9 +2,10 @@
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
+  import { useLocaleCode } from '../../i18n/useLocale';
   import type { ChartLabels, GaugeDetail } from '../../types/chart';
   import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
-  import { CHART_LABELS } from '../charts/labels';
+  import { useChartLabels } from '../charts/labels';
   import { percentText } from '../charts/scale';
   import CLoading from '../CLoading/CLoading.vue';
   import CText from '../CText/CText.vue';
@@ -12,40 +13,57 @@
 
   // Native attributes (`HTMLAttributes`) go to its `<figure>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** The reading, in the unit of `max`. `null`: no reading, never 0%. */
+    /**
+     * The current value, in the same unit as `max`. `null` means there is
+     * no reading: the gauge says "no data", never 0%.
+     */
     value: number | null;
 
-    /** The full ring: a quota, a disk, 100 for a percent. */
+    /** The value of a full ring: a quota, the size of a disk, or 100 for a percentage. */
     max?: number;
 
-    /** Where danger starts, in percent of `max`: the pink zone, and red above it. */
+    /**
+     * Where danger starts, in percent of `max`. The part of the ring above
+     * it is marked in pink, and the value turns red when it goes past it.
+     */
     threshold?: number;
 
-    /** Under the ring, in small caps: what is measured ("Storage used"). */
+    /** What is measured, shown in small capitals under the ring ("Storage used"). */
     label: string;
 
-    /** Under the percent: the reading in its unit ("847 / 1322 TiB"). */
+    /** A line under the percentage with the value in its unit ("847 / 1322 TiB"). */
     sub?: string;
 
     /**
-     * Exact values for the tooltip on hover and focus: used, free, the
-     * limit. With them the gauge is focusable.
+     * Exact values for a tooltip that opens on hover and on focus, such as
+     * used, free and the limit. When they are given, the gauge can be
+     * focused with the keyboard.
      */
     details?: GaugeDetail[];
 
     /**
-     * Waiting for the reading. With none yet: the ring empty, "Loading" in
-     * its place. With a reading on screen (a refresh): the ring stays in
-     * place, dimmed and out of reach, and a spinner takes the number's place
-     * in its middle (as `CLoading`: after 200 ms, held at least 300 ms), so
-     * the gauge keeps its size.
+     * Shows that the value is loading. When there is no value yet, the ring
+     * is empty and says "Loading". When a value is already on screen, as
+     * during a refresh, the ring stays in place, dimmed and out of reach of
+     * the mouse and the keyboard, and a spinner takes the place of the
+     * number in its middle, so the gauge keeps its size. As in `CLoading`,
+     * the spinner appears after 200 ms and stays for at least 300 ms.
      */
     loading?: boolean;
 
-    /** The language of the percent ("79,6 %" in German); left out, the browser's. */
+    /**
+     * The language used to write the percentage ("79,6 %" in German), as a
+     * language tag such as `de`. When left out, the app's language (the
+     * `code` of its locale) is used; when the app has set no locale, the
+     * browser's language.
+     */
     locale?: string;
 
-    /** The words the gauge says, for translation. */
+    /**
+     * Replaces some of the gauge's built-in words, such as what a screen
+     * reader hears, with your own. The words you leave out come from the
+     * current locale.
+     */
     labels?: Partial<ChartLabels>;
   }
 
@@ -59,10 +77,12 @@
     labels: () => ({}),
   });
 
-  // A tag the browser does not take reads in its own language.
-  const lang = computed(() => usableLocale(props.locale));
+  // Its own `locale`, else the app's; a tag the browser does not take
+  // reads in the browser's language.
+  const localeCode = useLocaleCode();
+  const lang = computed(() => usableLocale(props.locale ?? localeCode.value));
 
-  const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
+  const text = useChartLabels(() => props.labels);
 
   // No reading to show. While one loads, the empty ring says so; a
   // reading on screen stays through a refresh, under CLoading's veil.

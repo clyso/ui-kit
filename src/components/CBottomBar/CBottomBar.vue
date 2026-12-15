@@ -2,31 +2,40 @@
   import { computed, resolveComponent, warn } from 'vue';
   import type { FunctionalComponent, HTMLAttributes } from 'vue';
   import { useRouteMatch } from '../../composables/useRouteMatch';
+  import { useLocale } from '../../i18n/useLocale';
   import type { BottomBarItem } from '../../types/bottom-bar';
   import CIcon from '../CIcon/CIcon.vue';
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onSelect'> {
     /**
-     * The few places a phone user goes most, two to five: the rest of the
-     * app is in the menu drawer. Each is a page (`to`) or an action.
+     * The places a phone user visits most, two to five of them; the rest of
+     * the app stays in the menu drawer. Each item is either a page (`to`)
+     * or an action that emits `select`.
      */
     items: BottomBarItem[];
 
-    /** Accessible name of the bar. */
+    /**
+     * The accessible name of the bar, read by screen readers. When left
+     * out, the locale's text is used ("Main places" in English).
+     */
     ariaLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    ariaLabel: 'Main places',
+    ariaLabel: undefined,
   });
 
   const emit = defineEmits<{
-    /** An item was chosen. A `to` item also navigates. */
+    /** An item was tapped. Receives the item. An item with `to` also goes to its page. */
     select: [item: BottomBarItem];
   }>();
 
   const matches = useRouteMatch();
+
+  const locale = useLocale();
+
+  const label = computed(() => props.ariaLabel ?? locale.value.bottomBar.label);
 
   const visible = computed(() => props.items.filter((item) => !item.hidden));
 
@@ -80,7 +89,7 @@
 
     <nav
       class="c-bottom-bar__bar"
-      :aria-label="ariaLabel"
+      :aria-label="label"
       :style="{ '--_count': visible.length }"
     >
       <template

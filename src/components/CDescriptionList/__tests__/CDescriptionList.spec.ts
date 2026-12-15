@@ -1,8 +1,12 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { h, nextTick } from 'vue';
+import { h, nextTick, type VNode } from 'vue';
 import CDescriptionItem from '../../CDescriptionItem/CDescriptionItem.vue';
 import CDescriptionList from '../CDescriptionList.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import type { LocaleOverrides } from '../../../i18n/types';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 
 // A ResizeObserver that reports the width each test sets.
 let width = 1200;
@@ -185,5 +189,28 @@ describe('CDescriptionList', () => {
     expect(wrapper.find('dd').classes()).toContain(
       'c-description-item__value--id',
     );
+  });
+});
+
+// Inside a provider whose locale changes the given words.
+function inLocale(overrides: LocaleOverrides, render: () => VNode | VNode[]) {
+  return mount(
+    () =>
+      h(
+        CConfigProvider,
+        { locale: extendLocale(en, overrides), target: 'self' },
+        render,
+      ),
+    { attachTo: document.body },
+  );
+}
+
+describe('CDescriptionList in a locale', () => {
+  it('reads the locale’s words for an empty value', () => {
+    const wrapper = inLocale({ descriptionList: { noValue: 'Not set' } }, () =>
+      h(CDescriptionList, () => h(CDescriptionItem, { label: 'Owner' })),
+    );
+
+    expect(wrapper.get('dd .c-visually-hidden').text()).toBe('Not set');
   });
 });

@@ -13,6 +13,7 @@
   import { joinIds, useFieldControl } from '../../composables/useField';
   import { useFormState } from '../../composables/useFormState';
   import { controlAttrs } from '../../helpers/attrs';
+  import { useLocale } from '../../i18n/useLocale';
   import type { CodeLanguage } from '../../types/code';
   import { highlightLines } from '../CCodeBlock/highlight';
   import LeaveHint from '../keys/LeaveHint.vue';
@@ -37,51 +38,80 @@
     'wrap' | 'rows' | 'placeholder' | 'readonly' | 'disabled'
   > {
     /**
-     * How the code is coloured: `yaml`, the default, or any language of
-     * the code block (`json`, `toml`, `python`, `sql`…); `text` leaves it
-     * plain.
+     * The language used to colour the code (syntax highlighting). The
+     * default is `yaml`. Any language that `CCodeBlock` supports works, such
+     * as `json`, `toml`, `python` or `sql`. `text` leaves the code plain.
      */
     language?: CodeLanguage;
 
     /**
-     * Columns one step of indent takes: the spaces Tab inserts, or the
-     * width a tab character is drawn at. Two for YAML; JSON often takes
-     * four.
+     * The width of one indent step, in columns. It is the number of spaces
+     * that Tab inserts, and the width at which a tab character is drawn.
+     * YAML usually uses 2; JSON often uses 4.
      */
     tabSize?: number;
 
     /**
-     * Tab indents with a tab character instead of spaces, and Enter keeps
-     * the indent in tabs. Left out, a `makefile` indents with tabs, as make
-     * requires, and every other language with spaces.
+     * Makes Tab insert a tab character instead of spaces, and makes Enter
+     * keep the indent in tab characters. When left out, a `makefile` is
+     * indented with tab characters (make requires them) and every other
+     * language with spaces. Set it to `false` to indent a makefile with
+     * spaces.
      */
     indentWithTabs?: boolean;
 
-    /** Numbers in a column at the left; a parse error names its line by them. */
+    /**
+     * Shows line numbers in a column on the left. They help the user find
+     * the line that an error message names.
+     */
     showLineNumbers?: boolean;
 
-    /** Long lines break at the edge instead of scrolling sideways. */
+    /**
+     * Breaks long lines at the right edge instead of scrolling them
+     * sideways.
+     */
     wrap?: boolean;
 
-    /** How many lines it shows at the least, empty or short. */
+    /**
+     * The minimum height, in lines. The editor is at least this tall, even
+     * when it is empty or its code is short.
+     */
     rows?: number;
 
-    /** The most lines it grows to with its code before it scrolls. */
+    /**
+     * The maximum height, in lines. The editor grows with its code up to
+     * this height, then scrolls inside.
+     */
     maxRows?: number;
 
-    /** An example value, not an instruction, and never instead of a label. */
+    /**
+     * Text shown while the editor is empty. Use an example of the expected
+     * code, not an instruction, and never use it instead of a label.
+     */
     placeholder?: string;
 
-    /** Shown, focusable, selectable and copyable, but not editable. */
+    /**
+     * The code cannot be changed. The user can still focus, scroll, select
+     * and copy it, and Tab moves the focus on instead of indenting.
+     */
     readonly?: boolean;
 
-    /** Dimmed, not focusable and left out of a submitted form. */
+    /**
+     * The editor is dimmed and cannot be focused, and its value is not sent
+     * when a native form is submitted.
+     */
     disabled?: boolean;
 
-    /** A red frame and `aria-invalid`, for an editor outside a `CField`. */
+    /**
+     * Shows a red frame and sets `aria-invalid`. Use it for an editor
+     * outside a `CField`; inside one, the field's `error` does this.
+     */
     invalid?: boolean;
 
-    /** Accessible name for an editor with no visible label. */
+    /**
+     * The name that screen readers announce. Use it when the editor has no
+     * visible label, for example when it is not inside a `CField`.
+     */
     ariaLabel?: string;
   }
 
@@ -100,13 +130,13 @@
     ariaLabel: undefined,
   });
 
-  /** The code. */
+  /** The code in the editor, bound with `v-model`. */
   const model = defineModel<string>({ default: '' });
 
   // Tab indents here, so the way out is said (WCAG 2.1.2): read out with
-  // the field, and its keys shown at the corner while it has the focus.
-  const KEYS_HINT =
-    'Tab and Shift+Tab indent and outdent. Esc, then Tab, leaves the editor.';
+  // the field (`codeEditor.keysHint`), and its keys shown at the corner
+  // while it has the focus.
+  const locale = useLocale();
 
   const { isDisabled, isReadonly } = useFormState(() => ({
     disabled: props.disabled,
@@ -686,9 +716,9 @@
   }
 
   defineExpose({
-    /** Puts the caret in the editor. */
+    /** Moves the focus into the editor. */
     focus: () => textarea.value?.focus(),
-    /** Selects the whole code. */
+    /** Selects all of the code. */
     select: () => textarea.value?.select(),
   });
 </script>
@@ -794,7 +824,7 @@
     <LeaveHint
       v-if="editable"
       :id="hintId"
-      :text="KEYS_HINT"
+      :text="locale.codeEditor.keysHint"
       :shown="focused"
     />
   </div>

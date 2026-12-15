@@ -2,6 +2,7 @@
   import { computed, ref, watch } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
+  import { useLocale, useLocaleCode } from '../../i18n/useLocale';
   import type { IconName } from '../../icons/registry';
   import type {
     NotificationFilter,
@@ -30,19 +31,34 @@
     HTMLAttributes,
     'onSelect' | 'color'
   > {
-    /** The events, in any order: shown newest first, grouped by day. */
+    /**
+     * The events, in any order. The panel shows them newest first, grouped by
+     * day.
+     */
     items: NotificationItem[];
 
-    /** Waiting for the events: skeleton rows in the panel. */
+    /**
+     * Shows placeholder (skeleton) rows in the panel while the events are
+     * loading.
+     */
     loading?: boolean;
 
-    /** A line in the panel's foot: how long events are kept ("Kept for 30 days"). */
+    /**
+     * A line at the bottom of the panel, such as how long events are kept
+     * ("Kept for 30 days").
+     */
     note?: string;
 
-    /** The language of the times and the day headings; left out, the browser's. */
+    /**
+     * The language of the times and the day headings. When left out, the app's
+     * language is used (its locale's `code`), or else the browser's.
+     */
     locale?: string;
 
-    /** The words in the bell and the panel, for translation. */
+    /**
+     * Your own wording for the texts of the bell and the panel. Each entry you
+     * set replaces the locale's text.
+     */
     labels?: Partial<NotificationLabels>;
   }
 
@@ -55,63 +71,55 @@
 
   const emit = defineEmits<{
     /**
-     * A row was chosen: open what it is about. The panel closes; a row with
-     * an `href` follows it too.
+     * Emitted when the user chooses a row; open what the event is about. The
+     * panel closes. A row with an `href` also follows its link.
      */
     select: [item: NotificationItem];
     /**
-     * These events are seen: a row chosen, or Mark all read. Set their
-     * `read` in `items`.
+     * Emitted when events have been seen: the user chose a row or pressed Mark
+     * all read. Set `read` on these events in `items`.
      */
     read: [keys: (string | number)[]];
   }>();
 
   defineSlots<{
-    /** Beside Mark all read in the panel's head: a settings menu. */
+    /**
+     * Extra controls next to Mark all read at the top of the panel, such as a
+     * settings menu.
+     */
     actions?: () => unknown;
-    /** The panel's foot, beside `note`: a link to the full history. */
+    /**
+     * Content at the bottom of the panel, next to `note`, such as a link to the
+     * full history. `close` closes the panel.
+     */
     footer?: (props: { close: () => void }) => unknown;
   }>();
 
-  /** Open or closed: `v-model:show`. */
+  /** Whether the panel is open (`v-model:show`). */
   const show = defineModel<boolean>('show', { default: false });
 
-  /** The tab: `v-model:filter`. */
+  /** The selected tab (`v-model:filter`). */
   const filter = defineModel<NotificationFilter>('filter', {
     default: 'all',
   });
 
-  const DEFAULT_LABELS: NotificationLabels = {
-    title: 'Notifications',
-    bellUnread: 'Notifications, {count} unread',
-    all: 'All',
-    unread: 'Unread',
-    mentions: 'Mentions',
-    alerts: 'Alerts',
-    newCount: '{count} new',
-    markAllRead: 'Mark all read',
-    unreadDot: 'Unread',
-    today: 'Today',
-    yesterday: 'Yesterday',
-    caughtUp: 'You’re all caught up',
-    caughtUpDescription: 'Nothing has happened since you last checked.',
-    empty: 'Nothing here yet',
-    loading: 'Loading notifications',
-    types: {
-      success: 'Success',
-      info: 'Information',
-      warning: 'Warning',
-      error: 'Error',
-      mention: 'Mention',
-    },
-    undated: 'No date',
-  };
+  const locale = useLocale();
+  const localeCode = useLocaleCode();
 
-  const text = computed(() => ({
-    ...DEFAULT_LABELS,
-    ...props.labels,
-    types: { ...DEFAULT_LABELS.types, ...props.labels.types },
-  }));
+  // The language the times, the day headings and the counts are written in.
+  const code = computed(() => props.locale ?? localeCode.value);
+
+  // The words: the app's `labels` over the locale's. The counted ones are
+  // written by `counted`.
+  const text = computed(() => {
+    const words = locale.value.notificationCenter;
+
+    return {
+      ...words,
+      ...props.labels,
+      types: { ...words.types, ...props.labels.types },
+    };
+  });
 
   const ICONS: Record<NotificationType, IconName> = {
     ...STATUS_ICONS,
@@ -237,7 +245,7 @@
       return text.value.yesterday;
     }
 
-    return new Intl.DateTimeFormat(props.locale, {
+    return new Intl.DateTimeFormat(code.value, {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -272,24 +280,27 @@
     return list;
   });
 
-  // A template with `{count}`, or a function of the count (plurals); the
-  // number written as the panel's language writes it.
-  const fill = (
-    template: string | ((count: number) => string),
-    count: number,
-  ) =>
-    typeof template === 'function'
-      ? template(count)
-      : template.replace(
-          '{count}',
-          new Intl.NumberFormat(props.locale).format(count),
-        );
+  // A word with a count: the app's template with `{count}` or function of
+  // the count (plurals), else the locale's; the number written as the
+  // panel's language writes it.
+  function counted(key: 'bellUnread' | 'newCount', count: number): string {
+    const own = props.labels[key];
+    const written = new Intl.NumberFormat(code.value).format(count);
+
+    if (typeof own === 'function') {
+      return own(count);
+    }
+
+    return own === undefined
+      ? locale.value.notificationCenter[key](written, count)
+      : own.replace('{count}', written);
+  }
 
   const typeName = (type: NotificationType) => text.value.types[type] ?? type;
 
   const bellLabel = computed(() =>
     unread.value.length
-      ? fill(text.value.bellUnread, unread.value.length)
+      ? counted('bellUnread', unread.value.length)
       : text.value.title,
   );
 
@@ -397,7 +408,7 @@
             <CTag
               v-if="unread.length"
               color="error"
-              >{{ fill(text.newCount, unread.length) }}</CTag
+              >{{ counted('newCount', unread.length) }}</CTag
             >
             <div class="c-notif__actions">
               <CButton
@@ -500,7 +511,7 @@
                           class="c-notif__time"
                           :value="timeText(item)!"
                           format="time"
-                          :locale="locale"
+                          :locale="code"
                         />
                         <CBadge
                           v-if="!item.read"

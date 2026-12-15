@@ -11,11 +11,12 @@
   } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
+  import { useLocale, useLocaleCode } from '../../i18n/useLocale';
   import type { ChartFormat, ChartLabels, LineSeries } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
   import ChartReadout from '../charts/ChartReadout.vue';
   import ChartReadoutHead from '../charts/ChartReadoutHead.vue';
-  import { CHART_LABELS } from '../charts/labels';
+  import { useChartLabels } from '../charts/labels';
   import { niceRange, stepFormat } from '../charts/scale';
   import { useChartCursor } from '../charts/sync';
   import {
@@ -26,6 +27,7 @@
     upperBound,
   } from '../charts/thin';
   import { readingTime, timeTicks } from '../charts/time';
+  import { useFillHeight } from '../charts/useFillHeight';
   import { useWidth } from '../charts/useWidth';
   import CButton from '../CButton/CButton.vue';
   import CLoading from '../CLoading/CLoading.vue';
@@ -38,85 +40,122 @@
     'title' | 'hidden'
   > {
     /**
-     * One to five lines, in a fixed colour order. More: fold the smallest
-     * into one "Other" series, or split them across charts — past the
-     * fifth, series are not drawn and a dev warning says so.
+     * The lines to draw, one to five, each with a `name` and its readings in
+     * `data`. The lines get their colours in a fixed order. If you have more
+     * series, combine the smallest into one "Other" series or split them
+     * across several charts: series after the fifth are not drawn, and a
+     * warning in development says so.
      */
     series: LineSeries[];
 
     /**
-     * The x axis: one label per reading, as the reader knows the time
-     * ("14:00"). Left out when `timestamps` gives the times.
+     * The labels along the x axis, one per reading, written the way the
+     * reader knows the time ("14:00"). Leave it out when you pass
+     * `timestamps`.
      */
     xLabels?: string[];
 
     /**
-     * A time axis in place of `xLabels`: one time per reading, in ms
-     * (`Date.getTime()`), oldest first. Readings are placed by their time,
-     * the ticks (seconds to years) are picked to fit and read in `locale`
-     * and the browser's time zone, and the plot zooms (`v-model:zoom`).
+     * Turns the x axis into a time axis, in place of `xLabels`. Give one
+     * time per reading, in milliseconds (`Date.getTime()`), oldest first.
+     * Each reading is placed at its time, and the axis picks ticks that fit
+     * (from seconds to years), written in `locale` and the browser's time
+     * zone. The user can then zoom into a period (`v-model:zoom`).
      */
     timestamps?: number[];
 
-    /** The header: what, over what span, in what unit ("Throughput · 24 h · MiB/s"). */
+    /**
+     * The heading above the chart. Say what is shown, over what period and
+     * in which unit, for example "Throughput · 24 h · MiB/s".
+     */
     title?: string;
 
     /**
-     * One sentence for screen readers: what the lines do. Left out, one is
-     * written from the first and last readings of each series.
+     * One sentence that tells screen-reader users what the lines show. When
+     * left out, the chart writes one from the first and the last reading of
+     * each line.
      */
     summary?: string;
 
-    /** The plot's height in px. Left out: 200, or 240 from 600px wide. */
+    /**
+     * The height of the plot in pixels, at least 80. When left out, 200, or
+     * 240 when the chart is 600 px wide or more.
+     */
     height?: number;
 
     /**
-     * The top of the y axis: a quota, a link's capacity. Never below the
-     * highest reading; left out, a round number over it.
+     * The plot takes the height its container leaves it, such as a card in
+     * a `CDashboard` block: it grows and shrinks with the block, under the
+     * title and the legend however many lines they take. `height` is then
+     * ignored. The container's height must not depend on the chart.
+     */
+    fill?: boolean;
+
+    /**
+     * The top of the y axis, such as a quota or the capacity of a link. It
+     * is used only when it is above the highest reading. When left out, the
+     * axis ends at a round number above the highest reading.
      */
     max?: number;
 
     /**
-     * How values read on the axis and in the readout. Left out, numbers in
-     * `locale` with as many decimals as the axis's steps need, large ones
-     * short on the axis ("4 Mrd."); given, it is used as it is everywhere.
+     * Turns a value into the text shown on the axis and in the readout.
+     * When left out, numbers are written for `locale` with as many decimals
+     * as the steps of the axis need, and very large numbers are shortened
+     * on the axis ("4 Mrd." in German). When given, it is used everywhere as
+     * it is.
      */
     format?: ChartFormat;
 
-    /** The language of the numbers and the times; left out, the browser's. */
+    /**
+     * The language used to write numbers and times, as a language tag such
+     * as `de`. When left out, the app's language (the `code` of its locale)
+     * is used; when the app has set no locale, the browser's language.
+     */
     locale?: string;
 
-    /** The words the chart says, for translation. */
+    /**
+     * Replaces some of the chart's built-in words, such as what a screen
+     * reader hears, with your own. The words you leave out come from the
+     * current locale.
+     */
     labels?: Partial<ChartLabels>;
 
     /**
-     * Waiting for data. With no readings yet: a skeleton at the chart's
-     * height, the header in place. With lines on screen (a refresh): they
-     * stay in place, dimmed and out of reach under a spinner (as
-     * `CLoading`: after 200 ms, held at least 300 ms), so the chart keeps
-     * its height.
+     * Shows that data is loading. When there are no readings yet, a grey
+     * placeholder as tall as the chart stands in its place under the title.
+     * When lines are already on screen, as during a refresh, they stay in
+     * place under a spinner, dimmed and out of reach of the mouse and the
+     * keyboard, so the chart keeps its height. As in `CLoading`, the
+     * spinner appears after 200 ms and stays for at least 300 ms.
      */
     loading?: boolean;
 
     /**
-     * Shown in the chart's place when no series has a reading (in the
-     * period zoomed into, on a time axis).
+     * The text shown in the chart's place when no series has a reading (on
+     * a time axis: none in the zoomed period). When left out, the locale's
+     * text ("No data for this range" in English).
      */
     emptyText?: string;
 
     /**
-     * A limit drawn across the plot as a dashed line: a quota, a link's
-     * capacity, an alert level. In the series' unit.
+     * Draws a dashed line across the plot at this value to mark a limit,
+     * such as a quota, the capacity of a link or an alert level. Give it in
+     * the same unit as the series. The y axis always stretches to show it.
      */
     threshold?: number;
 
-    /** Names the threshold beside its value at the line's end ("Quota"). */
+    /**
+     * A name for the threshold, shown next to its value at the end of the
+     * line ("Quota").
+     */
     thresholdText?: string;
 
     /**
-     * Charts given the same `group` share one cursor, as on a dashboard:
-     * pointing at 14:00 on one shows 14:00 on the others. Charts on a time
-     * axis meet at the nearest reading, charts on labels at the same label.
+     * Charts with the same `group` share one cursor, as on a dashboard:
+     * pointing at 14:00 on one chart shows 14:00 on the others. Charts on a
+     * time axis meet at the nearest reading; charts on `xLabels` meet at the
+     * same label.
      */
     group?: string;
   }
@@ -127,29 +166,31 @@
     title: undefined,
     summary: undefined,
     height: undefined,
+    fill: false,
     max: undefined,
     format: undefined,
     locale: undefined,
     labels: () => ({}),
     loading: false,
-    emptyText: 'No data for this range',
+    emptyText: undefined,
     threshold: undefined,
     thresholdText: undefined,
     group: undefined,
   });
 
   /**
-   * The names of the series hidden from the legend. With two series or
-   * more, a click on a legend entry hides or shows its series; the last
-   * one shown stays.
+   * The names of the hidden series (`v-model:hidden`). With two or more
+   * series, a click on an entry in the legend hides or shows its line. The
+   * last visible line cannot be hidden.
    */
   const hidden = defineModel<string[]>('hidden', { default: () => [] });
 
   /**
-   * The period shown on a time axis, `[from, to]` in ms; `null`, every
-   * reading. Set by dragging across the plot with the mouse, by + and −
-   * on the keyboard, and back to `null` by Reset zoom or Esc; set it to
-   * open the chart on a period.
+   * The period shown on a time axis, as `[from, to]` in milliseconds, or
+   * `null` for all readings (`v-model:zoom`). The user changes it by
+   * dragging across the plot or with + and − on the keyboard, and resets
+   * it to `null` with Reset zoom or Esc. Set it yourself to open the chart
+   * on a period.
    */
   const zoom = defineModel<[number, number] | null>('zoom', { default: null });
 
@@ -158,8 +199,10 @@
   // A drag shorter than this, in px, is a click, not a period.
   const DRAG_MIN = 6;
 
-  // A tag the browser does not take reads in its own language.
-  const lang = computed(() => usableLocale(props.locale));
+  // Its own `locale`, else the app's; a tag the browser does not take
+  // reads in the browser's language.
+  const localeCode = useLocaleCode();
+  const lang = computed(() => usableLocale(props.locale ?? localeCode.value));
 
   // The chart's own box, there while loading too: the plot is drawn at
   // its width.
@@ -303,10 +346,17 @@
     () => props.loading && shown.value.every((s) => s.data.length === 0),
   );
 
-  // Never so low the plot has no room between its padding.
+  // With `fill`, what the container leaves; never so low the plot has no
+  // room between its padding.
+  const filled = ref<number | null>(null);
   const plotHeight = computed(() =>
-    Math.max(80, props.height ?? (width.value >= 600 ? 240 : 200)),
+    Math.max(
+      80,
+      filled.value ?? props.height ?? (width.value >= 600 ? 240 : 200),
+    ),
   );
+
+  useFillHeight(box, () => props.fill, plotHeight, filled);
 
   // From 0, or below it for negative readings, to a round number over the
   // highest (or `max`), over the readings in view.
@@ -342,7 +392,11 @@
   const high = computed(() => ticks.value[ticks.value.length - 1]);
 
   // Without a `format` of the caller's, as many decimals as the steps need.
-  const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
+  const text = useChartLabels(() => props.labels);
+  const locale = useLocale();
+  const emptyTitle = computed(
+    () => props.emptyText ?? locale.value.lineChart.empty,
+  );
   // Very large numbers read short on the axis ("4B"), as the axis has
   // little room; the readout keeps them whole.
   // Three significant digits: a 1.25M gridline reads 1.25M, not 1.3M.
@@ -1174,7 +1228,7 @@
         :style="{ minHeight: `${plotHeight}px` }"
         size="sm"
         icon="activity"
-        :title="emptyText"
+        :title="emptyTitle"
       />
 
       <div

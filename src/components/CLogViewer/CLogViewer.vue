@@ -20,56 +20,82 @@
   import CSegmented from '../CSegmented/CSegmented.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import CSpinner from '../CSpinner/CSpinner.vue';
-  import { LOG_VIEWER_LABELS } from './labels';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** The lines, oldest first, as a log is written. */
+    /** The log lines to show. Pass them oldest first, in the order they were written. */
     lines: LogLine[];
 
     /**
-     * Where the newest line is drawn. `bottom` as a terminal tails;
-     * `top` for a feed read from the latest down.
+     * Where the newest line appears. `bottom` puts it at the end, as in a
+     * terminal. `top` puts it first, for a feed that is read from the latest
+     * line down.
      */
     newest?: 'bottom' | 'top';
 
-    /** The level filter over the lines. Off, every line shows. */
+    /**
+     * Shows the level filter in the head. The user picks one level and
+     * only lines of that level stay visible. Turn it off for a log whose
+     * lines have no level; then every line is shown.
+     */
     showFilter?: boolean;
 
-    /** A search field over the messages and sources: matching lines only, the match marked. */
+    /**
+     * Shows a search field in the head. It searches the message and the
+     * source of each line, shows only the lines that match and highlights
+     * the matching text.
+     */
     filterable?: boolean;
 
     /**
-     * How many lines the log holds in all, when `lines` is only the part
-     * loaded (`12,448 lines`). Left out, the lines given are counted.
+     * The number of lines in the whole log, for when `lines` holds only the
+     * part loaded so far. The head shows it as the count ("12,448 lines").
+     * If you leave it out, the head counts the lines in `lines`.
      */
     total?: number;
 
-    /** The box's height: pixels or a CSS length. The rows scroll inside it. */
+    /**
+     * The height of the log area, as a number of pixels or a CSS length.
+     * The lines scroll inside it. `auto` makes the area as tall as all its
+     * lines.
+     */
     height?: number | string;
 
     /**
-     * Long lines wrap, and every line is drawn. Off (the default), a line
-     * is cut with an ellipsis, its whole text on hover, and only the lines
-     * in view are drawn, so a log of a hundred thousand lines scrolls as
-     * one of ten.
+     * Wraps long lines onto several rows, so every message is shown in full.
+     * Then every line is rendered at once, so use it for short logs. When it
+     * is off (the default), a long line is cut with an ellipsis and its full
+     * text appears on hover. Only the lines in view are rendered, so even a
+     * log of a hundred thousand lines scrolls smoothly.
      */
     wrap?: boolean;
 
     /**
-     * Loading: skeleton rows while the first lines load; with lines shown,
-     * a spinner and "Loading…" in place of the count while more are
-     * fetched (older lines on `load-older`).
+     * Marks the log as loading. With no lines yet, the log shows skeleton
+     * rows (grey placeholder bars). With lines already shown, the head shows
+     * a spinner and "Loading…" instead of the count, for example while older
+     * lines are fetched after `load-older`.
      */
     loading?: boolean;
 
-    /** How a `Date` or epoch-milliseconds time reads. Left out, `14:08:22.184` in local time. */
+    /**
+     * Formats a line's time when it is a `Date` or a number of epoch
+     * milliseconds. If you leave it out, the time is shown in local time as
+     * `14:08:22.184`. A time given as a string is always shown as it is.
+     */
     format?: (time: Date) => string;
 
-    /** Accessible name of the log. */
+    /**
+     * The name a screen reader announces for the log. If you leave it out,
+     * the locale's word is used ("Log" in English).
+     */
     ariaLabel?: string;
 
-    /** The words the viewer says, for translation. */
+    /**
+     * Your own texts for the log's words (the count, the filter, the empty
+     * results). Each text you give replaces the locale's one.
+     */
     labels?: Partial<LogViewerLabels>;
   }
 
@@ -82,36 +108,50 @@
     wrap: false,
     loading: false,
     format: undefined,
-    ariaLabel: 'Log',
+    ariaLabel: undefined,
     labels: () => ({}),
   });
 
-  const text = computed(() => ({ ...LOG_VIEWER_LABELS, ...props.labels }));
+  const locale = useLocale();
+  const text = computed<LogViewerLabels>(() => ({
+    ...locale.value.logViewer,
+    ...props.labels,
+  }));
+  const logName = computed(
+    () => props.ariaLabel ?? locale.value.logViewer.label,
+  );
 
   /**
-   * Following the newest line: the view stays on it as lines arrive.
-   * Scrolling away turns it off; scrolling back, or the button, on again.
+   * Whether the log follows the newest line. While it is `true`, the view
+   * stays on the newest line as new lines arrive. When the user scrolls
+   * toward older lines it becomes `false`. Scrolling back to the newest
+   * line, or pressing Latest, sets it to `true` again.
    */
   const follow = defineModel<boolean>('follow', { default: true });
 
-  /** The level shown: one level, or `all`. */
+  /** The level picked in the level filter: one level, or `all` for every line. */
   const level = defineModel<LogLevelFilter>('filter', { default: 'all' });
 
-  /** The search text. */
+  /** The text in the search field. */
   const search = defineModel<string>('search', { default: '' });
 
   const emit = defineEmits<{
     /**
-     * The oldest loaded line came into view: load the ones before it and
-     * prepend them to `lines`; the view keeps its place.
+     * Fires when the oldest loaded line comes into view. Load the lines that
+     * came before it and add them to the start of `lines`; the view stays
+     * where the user is reading.
      */
     'load-older': [];
   }>();
 
   defineSlots<{
-    /** In the head, after the count: actions such as Download. */
+    /** Buttons for the log, such as Download. They appear at the end of the head. */
     actions?: () => unknown;
-    /** In place of the line "No lines" when nothing is logged or matches. */
+    /**
+     * Your own empty state. It replaces the built-in one ("No lines yet." or
+     * "No lines match.") when there are no lines, or when no line matches
+     * the filter and the search.
+     */
     empty?: () => unknown;
   }>();
 
@@ -520,7 +560,7 @@
   onBeforeUnmount(() => observer?.disconnect());
 
   defineExpose({
-    /** Scrolls to the newest line and follows again. */
+    /** Scrolls to the newest line and turns following back on. */
     scrollToNewest: resume,
   });
 </script>
@@ -594,7 +634,7 @@
       class="c-log__body"
       role="log"
       aria-live="off"
-      :aria-label="ariaLabel"
+      :aria-label="logName"
       :aria-busy="loading || undefined"
       tabindex="0"
       :style="{ height: heightStyle }"
@@ -659,7 +699,9 @@
           <span
             class="c-log__level"
             :class="row.line.level && `c-log__level--${row.line.level}`"
-            >{{ row.line.level ?? '' }}</span
+            >{{
+              row.line.level ? (text[row.line.level] ?? row.line.level) : ''
+            }}</span
           >
           <span class="c-log__source"
             ><MatchText

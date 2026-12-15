@@ -8,23 +8,26 @@
   // Native attributes (`SVGAttributes`) go to its `<svg>`.
   interface Props extends /* @vue-ignore */ Omit<SVGAttributes, 'name'> {
     /**
-     * An icon of the design-system set, or one the application added with
-     * `registerIcons`. A misspelled name is a type error.
+     * The name of the icon: one from the design system's set, or one that
+     * the application added with `registerIcons`. A misspelled name is a
+     * type error.
      */
     name: IconName;
 
     /**
-     * `sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows
-     * and lists, `xl` 24 standalone, `2xl`–`4xl` (32, 40, 48) for the result
-     * icon of a card, a section or a page. `inherit` is 1em: as big as the
-     * text it sits in. Inside a button the button sizes it.
+     * The size of the icon. `sm` (14 px): in buttons and dense rows. `md`
+     * (16 px): inside text. `lg` (20 px): in table rows and lists. `xl`
+     * (24 px): an icon on its own. `2xl`–`4xl` (32, 40 and 48 px): the large
+     * icon of a result message in a card, a section or a page. `inherit`
+     * (1em): as big as the text around it. Inside a button, the button sets
+     * the size.
      */
     size?: IconSize;
 
     /**
-     * What the icon means, for assistive technology. Give it only when no
-     * text beside the icon says it; without it the icon is decorative and
-     * hidden from screen readers.
+     * What the icon means, read by screen readers. Set it only when no text
+     * next to the icon says the same. Without it, the icon is decorative and
+     * screen readers skip it.
      */
     ariaLabel?: string;
   }

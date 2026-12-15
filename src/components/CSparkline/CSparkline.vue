@@ -9,25 +9,35 @@
     'color' | 'min' | 'max'
   > {
     /**
-     * The readings, oldest first, evenly spaced. A `null` is a missing
-     * reading: the line breaks there instead of inventing a value.
+     * The readings, oldest first, evenly spaced. `null` marks a missing
+     * reading: the line has a gap there instead of an invented value.
      */
     data: (number | null)[];
 
     /**
-     * What the trend means — not which way it goes: rising lag is `error`.
-     * Left out, a sparkline in a `CStatCard` follows the card's colour, and
-     * one elsewhere is `neutral`.
+     * The colour of the line. Choose it by what the trend means, not by
+     * which way it goes: rising lag is `error`. When left out, a sparkline
+     * inside a `CStatCard` takes the card's colour, and one elsewhere is
+     * `neutral`.
      */
     color?: 'neutral' | 'info' | 'success' | 'warning' | 'error';
 
-    /** A faint fill under the line: only for the one headline number of a card. */
+    /**
+     * Fills the space under the line with a faint colour. Use it only for
+     * the one headline number of a card.
+     */
     area?: boolean;
 
-    /** The bottom of the scale. Left out, the lowest reading. */
+    /**
+     * The bottom of the scale. When left out, the lowest reading. Readings
+     * below it are drawn at the bottom.
+     */
     min?: number;
 
-    /** The top of the scale (1 for a fraction). Left out, the highest reading. */
+    /**
+     * The top of the scale, for example 1 for a fraction. When left out, the
+     * highest reading. Readings above it are drawn at the top.
+     */
     max?: number;
   }
 

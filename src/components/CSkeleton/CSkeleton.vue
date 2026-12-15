@@ -12,53 +12,60 @@
   } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import { hasContent } from '../../helpers/slots';
+  import { useLocale } from '../../i18n/useLocale';
   import type { SkeletonLength, SkeletonType } from '../../types/skeleton';
 
-  // Native attributes (`HTMLAttributes`) go to its `tag` element.
+  // Native attributes (`HTMLAttributes`) go to the skeleton's `tag` element.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * `text`: lines of text. Each line takes the font size and line height
-     * of where the skeleton stands, so put it where the text will be and N
-     * lines are exactly as tall as N lines of that text: nothing moves when
-     * the text arrives. `block`: bars of a set size, for list rows, values,
-     * buttons, cards. `round`: an avatar.
+     * The kind of shapes. `text` draws lines of text. Each line takes the font
+     * size and line height of the place where the skeleton stands, so N lines
+     * are exactly as tall as N lines of that text and nothing moves when the
+     * text arrives. `block` draws bars of a set size, for list rows, values,
+     * buttons and cards. `round` draws a circle, for an avatar.
      */
     type?: SkeletonType;
 
-    /** How many lines, bars or circles: as many as will arrive. */
+    /** How many lines, bars or circles to draw: as many as will arrive. */
     repeat?: number;
 
     /**
-     * Width, a number of pixels or any CSS length. One value for every line
-     * or bar, or a list, one per line, for the ragged edge of a real
-     * paragraph (`[ '100%', '92%', '60%' ]`). Fills its place by default;
-     * `text` shortens its last line to 60 %. `round` ignores it: `height` is
-     * its size.
+     * The width: a number of pixels or any CSS length. Give one value for every
+     * line or bar, or a list with one value per line for the uneven edge of a
+     * real paragraph (`[ '100%', '92%', '60%' ]`). By default the shapes fill
+     * their place, and `text` makes its last line 60 % wide. `round` ignores it
+     * and uses `height` as its size.
      */
     width?: SkeletonLength | SkeletonLength[];
 
     /**
-     * `block`: the height of each bar, the height of the row it stands for.
-     * `round`: the diameter. `text` ignores it: the line height decides.
+     * For `block`, the height of each bar: the height of the row it stands for.
+     * For `round`, the diameter. `text` ignores it, because the line height
+     * decides.
      */
     height?: SkeletonLength;
 
     /**
-     * `block` and `round`: the space between bars, the same as between the
-     * rows that will arrive. `text` ignores it: the line height decides.
+     * For `block` and `round`, the space between the shapes: the same as
+     * between the rows that will arrive. `text` ignores it, because the line
+     * height decides.
      */
     gap?: SkeletonLength;
 
-    /** `block`: the corner radius, such as a pill's for a tag. */
+    /** For `block`, the corner radius, such as a pill shape for a tag. */
     radius?: SkeletonLength;
 
-    /** Read out instead of the shapes, which screen readers skip. */
+    /**
+     * What screen readers announce instead of the shapes, which they skip. When
+     * left out, the locale's text is used ("Loading" in English).
+     */
     ariaLabel?: string;
 
     /**
-     * `span` stands in a line of text or inside a button, where a block
-     * is not allowed: a count still loading beside a tab's label. The
-     * skeleton is then as wide as its shapes, not its row.
+     * The element to render. Use `span` inside a line of text or inside a
+     * button, where a block element is not allowed, such as a count still
+     * loading next to a tab's label. The skeleton is then as wide as its
+     * shapes, not as wide as its row.
      */
     tag?: 'div' | 'span';
   }
@@ -70,15 +77,15 @@
     height: undefined,
     gap: undefined,
     radius: undefined,
-    ariaLabel: 'Loading',
+    ariaLabel: undefined,
     tag: 'div',
   });
 
   defineSlots<{
     /**
-     * A shape of your own, when the content is more than lines or bars: lay
-     * out `CSkeleton`s inside as the content will be. Only the outer one is
-     * read out.
+     * A layout of your own, for content that is more than lines or bars: place
+     * `CSkeleton`s inside in the same layout as the content. Only the outer
+     * skeleton is announced to screen readers.
      */
     default?: () => unknown;
   }>();
@@ -93,6 +100,11 @@
   provide(NESTED, true);
 
   const slots = useSlots();
+
+  const locale = useLocale();
+  const announced = computed(
+    () => props.ariaLabel ?? locale.value.common.loading,
+  );
 
   // An empty or whitespace-only slot is no shape of its own. Read on every
   // render, since slots are not reactive.
@@ -184,7 +196,7 @@
     <span
       v-if="!nested"
       class="c-skeleton__sr c-visually-hidden"
-      >{{ ariaLabel }}</span
+      >{{ announced }}</span
     >
   </component>
 </template>

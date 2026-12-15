@@ -1,39 +1,51 @@
 <script setup lang="ts">
+  import { computed } from 'vue';
   import type { HTMLAttributes } from 'vue';
+  import { useLocale } from '../../i18n/useLocale';
   import type { PopoverPlacement } from '../../types/popover';
   import CButton from '../CButton/CButton.vue';
   import CPopover from '../CPopover/CPopover.vue';
   import CText from '../CText/CText.vue';
 
-  // Native attributes (`HTMLAttributes`) go to its root `<span>`.
+  // Native attributes (`HTMLAttributes`) go to the root `<span>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
-    /** The help: a sentence or three. The default slot takes its place for text with a link. */
+    /**
+     * The help text: one to three sentences. For text with a link, use the
+     * `#content` slot instead.
+     */
     content?: string;
 
     /**
-     * The button's and the panel's accessible name. Name what it helps with
-     * where there are several: "Help: quota".
+     * The accessible name of the button and the panel. Where there are several
+     * help tips, name what each one explains: "Help: quota". When left out, the
+     * locale's text is used ("Help" in English).
      */
     ariaLabel?: string;
 
-    /** Where the panel opens, from the button. */
+    /** Where the panel opens next to the button. */
     placement?: PopoverPlacement;
 
-    /** The panel's width, so the text does not run on one long line. */
+    /** The width of the panel, so the text does not run on one long line. */
     width?: number | string;
   }
 
-  withDefaults(defineProps<Props>(), {
+  const props = withDefaults(defineProps<Props>(), {
     content: undefined,
-    ariaLabel: 'Help',
+    ariaLabel: undefined,
     placement: 'top',
     width: 280,
   });
 
   defineSlots<{
-    /** The help with markup, in place of `content`: a link, a key. */
+    /**
+     * The help with markup, such as a link or a key. Use it instead of
+     * `content`.
+     */
     content?: () => unknown;
   }>();
+
+  const locale = useLocale();
+  const label = computed(() => props.ariaLabel ?? locale.value.helpTip.label);
 </script>
 
 <template>
@@ -48,7 +60,7 @@
       :show-delay="400"
       :placement="placement"
       :width="width"
-      :aria-label="ariaLabel"
+      :aria-label="label"
     >
       <!-- Named by `aria-label`, not `label`: an icon-only button's
            `label` is also its `title`, a second, browser tooltip. -->
@@ -57,7 +69,7 @@
         variant="ghost"
         size="xs"
         icon="help-circle"
-        :aria-label="ariaLabel"
+        :aria-label="label"
       />
       <template #content>
         <CText

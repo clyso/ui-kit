@@ -1,8 +1,9 @@
 <script setup lang="ts">
-  import { useAttrs, useSlots } from 'vue';
+  import { computed, useAttrs, useSlots } from 'vue';
   import type { DialogHTMLAttributes } from 'vue';
   import { useModalDialog } from '../../composables/useModalDialog';
   import { hasContent } from '../../helpers/slots';
+  import { useLocale } from '../../i18n/useLocale';
   import CButton from '../CButton/CButton.vue';
   import CIcon from '../CIcon/CIcon.vue';
   import CText from '../CText/CText.vue';
@@ -12,42 +13,54 @@
   // is drawn in the overlay layer, so there is no root for them to fall to.
   defineOptions({ inheritAttrs: false });
 
-  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to its
-  // `<dialog>`, the layer over the whole window that holds the panel, drawn
-  // while it is open.
+  // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the
+  // `<dialog>`: the layer over the whole window that holds the panel. It exists
+  // only while the modal is open.
   interface Props extends /* @vue-ignore */ Omit<
     DialogHTMLAttributes,
     'title' | 'open'
   > {
-    /** What the user is asked, as a question or a command: "Pause replication?". */
+    /**
+     * The title: what the user is asked, as a question or a command ("Pause
+     * replication?").
+     */
     title?: string;
 
-    /** A small line in capitals above the title: the thing the dialog is about ("Production · new server"). */
+    /**
+     * A small line in capitals above the title that names the thing the modal
+     * is about ("Production · new server").
+     */
     eyebrow?: string;
 
-    /** One line under the title. The rest goes in the body. */
+    /** One line under the title. Everything else goes in the body. */
     description?: string;
 
     /**
-     * An action that cannot be undone, such as a delete: a warning sign
-     * before the title, and the dialog is announced as an alert. The button
-     * that does it is the `danger` one.
+     * Marks an action that cannot be undone, such as a delete: a warning sign
+     * appears before the title, and screen readers announce the modal as an
+     * alert. Make the button that does it a `danger` button.
      */
     danger?: boolean;
 
     /**
-     * Esc, a click outside and the close button do nothing: while the
-     * dialog's action runs, so the result is not lost.
+     * Makes Esc, a click outside and the close button do nothing. Set it while
+     * the modal's action runs, so the result is not lost.
      */
     persistent?: boolean;
 
-    /** The close button in the corner. */
+    /** Shows the close button in the corner. */
     closable?: boolean;
 
-    /** Accessible name of the close button. */
+    /**
+     * The accessible name of the close button, read by screen readers. When
+     * left out, the locale's text is used ("Close" in English).
+     */
     closeLabel?: string;
 
-    /** The panel's width; it never gets wider than the window less 16 px a side. */
+    /**
+     * The width of the panel, in pixels or any CSS length. It never gets wider
+     * than the window minus 16 px on each side.
+     */
     width?: number | string;
   }
 
@@ -58,28 +71,39 @@
     danger: false,
     persistent: false,
     closable: true,
-    closeLabel: 'Close',
+    closeLabel: undefined,
     width: 480,
   });
 
-  /** Open or closed. Esc, a click outside and the close button set it to `false`. */
+  /**
+   * Whether the modal is open. Esc, a click outside and the close button set it
+   * to `false`.
+   */
   const show = defineModel<boolean>('show', { default: false });
 
   defineSlots<{
-    /** The message: a sentence or two, the values a form chose, or a `CForm` asking for one value. Markup of its own. */
+    /**
+     * The body: a message of a sentence or two, the values chosen in a form, or
+     * a `CForm` that asks for one value. It takes any markup.
+     */
     default?: () => unknown;
-    /** The title with markup of its own. */
+    /** The title with markup. Use it instead of `title`. */
     title?: () => unknown;
     /**
-     * The actions, at the end: the secondary one, then the main one last.
-     * They are outside a `CForm` in the body: its Submit is a
-     * `type="submit"` button with `form` set to the form's `id`.
+     * The actions at the bottom: the secondary action first, then the main
+     * action last. They are outside a `CForm` in the body, so the form's submit
+     * button is a `type="submit"` button with `form` set to the form's `id`.
      */
     footer?: () => unknown;
   }>();
 
   const slots = useSlots();
   const attrs = useAttrs();
+
+  const locale = useLocale();
+  const closeText = computed(
+    () => props.closeLabel ?? locale.value.common.close,
+  );
 
   // Slots are not reactive: asked on every render.
   const has = (name: 'default' | 'title' | 'footer') =>
@@ -171,7 +195,7 @@
             variant="ghost"
             size="sm"
             icon="x"
-            :label="closeLabel"
+            :label="closeText"
             :disabled="persistent"
             @click="dismiss"
           />

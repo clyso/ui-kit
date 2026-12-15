@@ -11,6 +11,7 @@
   import { keepFocusPast } from '../../helpers/focus';
   import { modalLayer } from '../../helpers/overlay';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
+  import { useLocale } from '../../i18n/useLocale';
   import type { IconName } from '../../icons/registry';
   import type { ToastAction, ToastColor } from '../../types/toast';
   import CButton from '../CButton/CButton.vue';
@@ -20,48 +21,71 @@
   import CText from '../CText/CText.vue';
   import { toastLifetime } from '../../composables/toastStore';
 
-  // Native attributes (`HTMLAttributes`) go to its root `<div>`.
+  // Native attributes (`HTMLAttributes`) go to the toast's root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<
     HTMLAttributes,
     'color' | 'title'
   > {
-    /** What happened to the action. */
+    /**
+     * What happened to the action: `success`, `error`, `warning`, `info`, or
+     * `primary` for news in the product's colour. It sets the colour and the
+     * icon.
+     */
     color?: ToastColor;
 
-    /** What happened, in a few words. */
+    /** The main line: what happened, in a few words. */
     title: string;
 
-    /** The detail. A render function for markup. */
+    /** The details under the title. Pass a render function to show markup. */
     description?: string | (() => VNodeChild);
 
-    /** A small line under it: "just now", a request ID. */
+    /**
+     * A small line of extra information under the text, such as "just now" or a
+     * request ID.
+     */
     meta?: string;
 
-    /** At most two; the last is the main one. A toast with actions stays. */
+    /**
+     * The buttons on the toast, at most two. The last one is the main action. A
+     * toast with actions stays until it is closed.
+     */
     actions?: ToastAction[];
 
     /**
-     * How long it stays, in ms; `0` stays until closed. Left out: 8 s, and
-     * an error, a toast with actions and a working one stay.
+     * How long the toast stays on screen, in milliseconds. `0` keeps it until
+     * it is closed. When left out, the toast stays for 8 seconds, but an error,
+     * a toast with actions and a toast with work in progress stay until closed.
      */
     duration?: number;
 
-    /** Work under way: a spinner in place of the icon, no timer. */
+    /**
+     * Shows that work is in progress: a spinner replaces the icon, and the
+     * toast has no timer.
+     */
     loading?: boolean;
 
-    /** How far the work has got, 0 to 100: a bar along the foot, no timer. */
+    /**
+     * How far the work has got, from 0 to 100. A progress bar runs along the
+     * bottom of the toast, and the toast has no timer.
+     */
     percentage?: number;
 
     /**
-     * The icon before the title, by name. Left out, the colour's own (a bell
-     * for `primary`); `false` shows none.
+     * The icon before the title, by name. When left out, each `color` has its
+     * own icon (a bell for `primary`). `false` shows no icon.
      */
     icon?: IconName | false;
 
-    /** Shows a × that closes the toast; off for one that closes itself when the work ends. */
+    /**
+     * Shows a × button that closes the toast. Turn it off for a toast that
+     * closes by itself when the work ends.
+     */
     closable?: boolean;
 
-    /** Accessible name of the close button. */
+    /**
+     * The accessible name of the close button, read by screen readers. When
+     * left out, the locale's text is used ("Dismiss" in English).
+     */
     closeLabel?: string;
   }
 
@@ -75,15 +99,23 @@
     percentage: undefined,
     icon: undefined,
     closable: true,
-    closeLabel: 'Dismiss',
+    closeLabel: undefined,
   });
 
   const emit = defineEmits<{
-    /** Its time ran out, or it was dismissed, or an action was pressed. */
+    /**
+     * Emitted when the toast closes: its time ran out, the user closed it, or
+     * the user pressed an action.
+     */
     close: [];
   }>();
 
   const lifetime = computed(() => toastLifetime(props));
+
+  const locale = useLocale();
+  const closeText = computed(
+    () => props.closeLabel ?? locale.value.toast.dismiss,
+  );
 
   const COLOR_ICONS: Record<ToastColor, IconName> = {
     ...STATUS_ICONS,
@@ -234,7 +266,7 @@
       variant="ghost"
       size="sm"
       icon="x"
-      :label="closeLabel"
+      :label="closeText"
       @click="close"
     />
 

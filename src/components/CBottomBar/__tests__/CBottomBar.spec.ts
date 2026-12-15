@@ -1,8 +1,12 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { describe, expect, it, vi } from 'vitest';
+import { h } from 'vue';
 import type { BottomBarItem } from '../../../types/bottom-bar';
 import CBottomBar from '../CBottomBar.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const Empty = { render: () => null };
 
@@ -247,5 +251,18 @@ describe('CBottomBar without a router', () => {
       key: 'support',
     });
     warn.mockRestore();
+  });
+
+  it('takes its words from a provided locale', async () => {
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, { bottomBar: { label: 'Places' } }),
+      },
+      slots: { default: () => h(CBottomBar, { items }) },
+      global: { plugins: [await makeRouter()] },
+    });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Places');
   });
 });

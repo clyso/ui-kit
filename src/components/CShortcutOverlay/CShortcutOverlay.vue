@@ -7,61 +7,90 @@
   import CModal from '../CModal/CModal.vue';
   import CText from '../CText/CText.vue';
   import { isPageHeld } from '../../helpers/overlay';
-  import { shortcutsInEnglish } from './labels';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Native attributes (`DialogHTMLAttributes`), `class` and `style` go to the
-  // `<dialog>` of the `CModal` it is drawn in, while it is open.
+  // `<dialog>` of the `CModal` the overlay is drawn in, while it is open.
   interface Props extends /* @vue-ignore */ Omit<
     DialogHTMLAttributes,
     'title' | 'open'
   > {
     /**
-     * The shortcuts, a column per group. Build them from the same table that
-     * binds the keys (the routes, the page's actions), so the list cannot
-     * drift from what the keys do.
+     * The shortcuts, shown as one column per group. Build them from the same
+     * table that binds the keys (the routes, the page's actions), so the list
+     * cannot differ from what the keys do.
      */
     groups: ShortcutGroup[];
 
-    /** The heading. */
+    /**
+     * The heading. When left out, the locale's text is used ("Keyboard
+     * shortcuts" in English).
+     */
     title?: string;
 
-    /** One line under it: the scope the list is for ("Cluster detail"). */
+    /**
+     * One line under the heading that says what the list is for ("Cluster
+     * detail").
+     */
     description?: string;
 
-    /** A line in the foot: a hint about the keys ("Sequences time out after 1.2 s"). */
+    /**
+     * A line at the bottom with a hint about the keys ("Sequences time out
+     * after 1.2 s").
+     */
     note?: string;
 
-    /** How the count in the foot reads ("17 shortcuts"). */
+    /**
+     * The text of the shortcut count at the bottom. When left out, the locale's
+     * text is used ("17 shortcuts" in English).
+     */
     countText?: (count: number) => string;
 
     /**
-     * `?` opens it from anywhere but a text field, as on GitHub, Gmail and
-     * Linear. Off when the app binds the key itself.
+     * Lets the `?` key open the overlay from anywhere except a text field, as
+     * on GitHub, Gmail and Linear. Turn it off when the app binds the key
+     * itself.
      */
     hotkey?: boolean;
 
-    /** The word between the steps of a sequence ("g then c"). */
+    /**
+     * The word between the steps of a key sequence ("g then c"). When left out,
+     * the word of `CKbd` from the locale is used.
+     */
     thenText?: string;
 
-    /** Accessible name of the close button. */
+    /**
+     * The accessible name of the close button. When left out, the text of
+     * `CModal` from the locale is used ("Close" in English).
+     */
     closeLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    title: 'Keyboard shortcuts',
+    title: undefined,
     description: undefined,
     note: undefined,
-    countText: shortcutsInEnglish,
+    countText: undefined,
     hotkey: true,
-    thenText: 'then',
-    closeLabel: 'Close',
+    thenText: undefined,
+    closeLabel: undefined,
   });
 
-  /** Open or closed: `v-model:show`. */
+  /** Whether the overlay is open (`v-model:show`). */
   const show = defineModel<boolean>('show', { default: false });
 
   const count = computed(() =>
     props.groups.reduce((sum, group) => sum + group.children.length, 0),
+  );
+
+  const locale = useLocale();
+  const heading = computed(
+    () => props.title ?? locale.value.shortcutOverlay.title,
+  );
+  const countLine = computed(() =>
+    props.countText
+      ? props.countText(count.value)
+      : locale.value.shortcutOverlay.count(String(count.value), count.value),
   );
 
   // Typing a question mark in a field is typing, not asking for help; a
@@ -106,7 +135,7 @@
 <template>
   <CModal
     v-model:show="show"
-    :title="title"
+    :title="heading"
     :description="description"
     :close-label="closeLabel"
     width="var(--shortcuts-w)"
@@ -142,7 +171,7 @@
     <template #footer>
       <div class="c-shortcuts__foot">
         <span>{{ note }}</span>
-        <span>{{ countText(count) }}</span>
+        <span>{{ countLine }}</span>
       </div>
     </template>
   </CModal>

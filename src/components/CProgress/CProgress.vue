@@ -4,6 +4,7 @@
   import { controlAttrs } from '../../helpers/attrs';
   import { hasContent } from '../../helpers/slots';
   import { STATUS_ICONS } from '../../helpers/statusIcons';
+  import { useLocale } from '../../i18n/useLocale';
   import CIcon from '../CIcon/CIcon.vue';
 
   // A class and a style go to the block a layout places; the rest — an
@@ -12,70 +13,78 @@
   defineOptions({ inheritAttrs: false });
 
   // Native attributes (`HTMLAttributes`) go to the bar, the `<div>` with
-  // `role="progressbar"`, `class` and `style` to the block around it.
+  // `role="progressbar"`. `class` and `style` go to the block around it.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'color'> {
     /**
-     * How far along, 0 to 100. Left out, the total is not known: a sliver
-     * runs along the track, and a screen reader hears "busy", not zero.
+     * How far the work has got, from 0 to 100. When left out, the total is not
+     * known: a short sliver runs along the track, and a screen reader hears
+     * "busy" instead of zero.
      */
     percentage?: number;
 
     /**
-     * The outcome once the work ends, or for a reading such as a quota how
-     * full it is (`warning` nearly, `error` full): the bar takes its
-     * colour, its icon stands before the percentage (as in Ant and
-     * Element), and a screen reader hears its word (`colorLabels`). The bar
-     * never picks it: it has no thresholds, the app sets it from its own. A
-     * bar with no head (`flush`, no label) has no room for the icon: the
-     * text around it says how it ended.
+     * The result when the work ends, or the state of a reading such as a quota
+     * (`warning` when nearly full, `error` when full). The bar takes its
+     * colour, its icon appears before the percentage, and a screen reader hears
+     * its word (see `colorLabels`). The bar never sets it by itself, because it
+     * has no thresholds; the app sets it from its own. A bar without a header
+     * line (`flush` and no label) has no room for the icon, so the text around
+     * it must say how the work ended.
      */
     color?: 'neutral' | 'success' | 'warning' | 'error';
 
     /**
-     * `xs` (2 px) on the edge of a row, a card or a toast; `md` (4 px) in a
-     * list or a table cell; `lg` (8 px) for a page's main operation.
+     * The thickness of the bar: `xs` (2 px) on the edge of a row, a card or a
+     * toast; `md` (4 px) in a list or a table cell; `lg` (8 px) for the main
+     * operation of a page.
      */
     size?: 'xs' | 'md' | 'lg';
 
-    /** Still moving at this value: a sheen runs over the filled part, so a stalled bar looks stalled. */
+    /**
+     * Shows that the work is still running: a moving shine runs over the filled
+     * part. Turn it off when the work stops, so that a stalled job looks
+     * stalled.
+     */
     processing?: boolean;
 
-    /** Square ends, for a bar laid on an edge. */
+    /** Gives the bar square ends, for a bar placed along an edge. */
     flush?: boolean;
 
     /**
-     * What is in progress, or the reading ("412 GB of 500 GB"), over the
-     * bar on the left; also the bar's accessible name.
+     * What is in progress, or the reading ("412 GB of 500 GB"). It shows over
+     * the bar on the left and is also the bar's accessible name.
      */
     label?: string;
 
     /**
-     * The percentage over the bar on the right ("48%"). Off for a bar on an
-     * edge (`flush`), which has no room for it; `#info` takes its place.
+     * Shows the percentage over the bar on the right ("48%"). Turn it off for a
+     * bar on an edge (`flush`), which has no room for it. The `#info` slot can
+     * show other text in its place.
      */
     showPercentage?: boolean;
 
     /**
-     * What a screen reader hears for each `color`, after the percentage:
-     * a job's "Done", "Warning" and "Failed" when left out. A quota gives
-     * its own: `{ warning: 'Nearly full', error: 'Full' }`.
+     * What a screen reader hears for each `color`, after the percentage. When
+     * left out, the locale's words for a job are used ("Done", "Warning" and
+     * "Failed" in English). For a quota, pass your own words: `{ warning:
+     * 'Nearly full', error: 'Full' }`.
      */
     colorLabels?: Partial<Record<'success' | 'warning' | 'error', string>>;
 
     /**
-     * Cuts the bar into this many segments, one a step ("step 3 of 5"):
-     * `percentage` fills the nearest whole number of them, so step 3 of 5
-     * is `60`. A screen reader hears the step (`stepLabel`), not the
-     * percentage. The percentage still shows over the bar; `#info` can
-     * write the step there instead. Needs a `percentage`: without one the
-     * sliver runs along a whole bar.
+     * Splits the bar into this many segments, one per step ("step 3 of 5").
+     * `percentage` fills the nearest whole number of segments, so step 3 of 5
+     * is `60`. A screen reader hears the step (see `stepLabel`) instead of the
+     * percentage. The percentage still shows over the bar; the `#info` slot can
+     * show the step there instead. It needs a `percentage`: without one, the
+     * sliver runs along the whole bar.
      */
     steps?: number;
 
     /**
-     * What a screen reader hears as the bar's value when it is in `steps`:
-     * the steps filled and their number, "Step 3 of 5" when left out. The
-     * colour's word follows it.
+     * What a screen reader hears as the value of a bar with `steps`, from the
+     * number of filled steps and the total. When left out, the locale's text is
+     * used ("Step 3 of 5" in English). The word for the colour follows it.
      */
     stepLabel?: (step: number, steps: number) => string;
   }
@@ -90,13 +99,16 @@
     showPercentage: true,
     colorLabels: () => ({}),
     steps: undefined,
-    stepLabel: (step: number, steps: number) => `Step ${step} of ${steps}`,
+    stepLabel: undefined,
   });
 
   defineSlots<{
-    /** Over the bar on the right, in place of the percentage: the raw numbers ("412 / 847 GiB · 48%"). */
+    /**
+     * Content over the bar on the right, in place of the percentage, such as
+     * the real numbers ("412 / 847 GiB · 48%").
+     */
     info?: () => unknown;
-    /** Under the bar: what is left ("~ 8 min remaining"). */
+    /** Content under the bar, such as what is left ("~ 8 min remaining"). */
     note?: () => unknown;
   }>();
 
@@ -124,7 +136,7 @@
   // What a screen reader hears: a whole percent.
   const value = computed(() => Math.round(fill.value));
 
-  const OUTCOMES = { success: 'Done', warning: 'Warning', error: 'Failed' };
+  const locale = useLocale();
 
   // The outcome, seen as an icon and heard as a word: not by colour alone.
   const outcome = computed(() =>
@@ -132,7 +144,9 @@
       ? undefined
       : {
           icon: STATUS_ICONS[props.color],
-          word: props.colorLabels[props.color] ?? OUTCOMES[props.color],
+          word:
+            props.colorLabels[props.color] ??
+            locale.value.progress[props.color],
         },
   );
 
@@ -156,7 +170,14 @@
     const words: string[] = [];
 
     if (stepCount.value) {
-      words.push(props.stepLabel(filledSteps.value, stepCount.value));
+      words.push(
+        props.stepLabel
+          ? props.stepLabel(filledSteps.value, stepCount.value)
+          : locale.value.progress.step(
+              String(filledSteps.value),
+              String(stepCount.value),
+            ),
+      );
     } else if (outcome.value && known.value) {
       words.push(`${value.value}%`);
     }

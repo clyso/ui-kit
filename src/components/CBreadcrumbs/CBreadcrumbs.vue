@@ -3,6 +3,7 @@
   import type { FunctionalComponent, HTMLAttributes } from 'vue';
   import { useLayout } from '../../composables/useLayout';
   import { useViewport } from '../../composables/useViewport';
+  import { useLocale } from '../../i18n/useLocale';
   import type { BreadcrumbItem } from '../../types/breadcrumbs';
   import CIcon from '../CIcon/CIcon.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
@@ -10,27 +11,41 @@
   // Native attributes (`HTMLAttributes`) go to its root `<nav>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * The trail, from the top down, each step a `RouterLink` to its page
-     * (`to`: a path or a named route). The last step is the current page: it
-     * is not a link, whatever it carries. A step with no `to` is plain text,
-     * for a level with no page of its own ("S3 Management").
+     * The steps of the trail, from the top level down. A step with `to` (a
+     * path or a named route) is a `RouterLink` to its page. The last step is
+     * the current page and is never a link, even if it has `to`. A step
+     * without `to` is plain text, for a level that has no page of its own
+     * ("S3 Management").
      */
     items: BreadcrumbItem[];
 
-    /** Accessible name of the trail. */
+    /**
+     * The accessible name of the trail, read by screen readers. When left
+     * out, the locale's text is used ("Breadcrumb" in English).
+     */
     ariaLabel?: string;
 
-    /** Read out for a step that is still loading. */
+    /**
+     * What screen readers say for a step that is still loading. When left
+     * out, the locale's text is used ("Loading" in English).
+     */
     loadingLabel?: string;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    ariaLabel: 'Breadcrumb',
-    loadingLabel: 'Loading',
+    ariaLabel: undefined,
+    loadingLabel: undefined,
   });
 
   const layout = useLayout();
   const viewport = useViewport();
+
+  const locale = useLocale();
+
+  const words = computed(() => ({
+    label: props.ariaLabel ?? locale.value.breadcrumbs.label,
+    loading: props.loadingLabel ?? locale.value.common.loading,
+  }));
 
   const isMobile = computed(
     () => layout?.isMobile.value ?? viewport.isMobile.value,
@@ -82,7 +97,7 @@
   <nav
     class="c-breadcrumbs"
     :class="{ 'c-breadcrumbs--mobile': isMobile }"
-    :aria-label="ariaLabel"
+    :aria-label="words.label"
     :aria-busy="items.some((item) => item.loading) || undefined"
   >
     <ol class="c-breadcrumbs__list">
@@ -128,7 +143,7 @@
             v-if="item.loading"
             width="72px"
             height="12px"
-            :aria-label="loadingLabel"
+            :aria-label="words.loading"
           />
 
           <template v-else>

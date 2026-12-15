@@ -1,10 +1,15 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { h } from 'vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 import CBarChart from '../../CBarChart/CBarChart.vue';
 import CGauge from '../../CGauge/CGauge.vue';
 import CStackedBar from '../../CStackedBar/CStackedBar.vue';
 
-// The `locale` reaches the numbers; `labels` replaces the words.
+// The `locale` (else the app's) reaches the numbers; `labels` replaces the
+// words.
 describe('charts in a locale', () => {
   it('write numbers in the locale', () => {
     const bars = mount(CBarChart, {
@@ -41,6 +46,17 @@ describe('charts in a locale', () => {
     expect(empty.get('[role="img"]').attributes('aria-label')).toBe(
       'Storage: no reading yet',
     );
+  });
+
+  it('write numbers in the app’s language without a locale of their own', () => {
+    const indian = extendLocale(en, { code: 'en-IN' });
+    const bars = mount(() =>
+      h(CConfigProvider, { locale: indian, target: 'self' }, () =>
+        h(CBarChart, { data: [{ label: 'a', value: 1234567 }] }),
+      ),
+    );
+
+    expect(bars.get('.c-bar-chart__value').text()).toBe('12,34,567');
   });
 
   it('read a tag the browser does not take in its own language', () => {

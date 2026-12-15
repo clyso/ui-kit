@@ -1,11 +1,11 @@
 /**
- * Which checked nodes a multiple `CTreeSelect` puts in its `v-model`, as
- * naive's `checkStrategy` and Ant's `showCheckedStrategy`:
+ * Which checked nodes a `CTreeSelect` with `multiple` puts into its
+ * `v-model`:
  *
  * - `parent`: a folder whose contents are all checked stands for them, and
- *   what it holds is left out. `["photos/"]`, not every prefix inside.
- * - `child`: only what holds nothing: the leaves, and a folder whose
- *   contents are not loaded yet.
- * - `all`: every checked node, folders and what they hold.
+ *   the nodes inside it are left out: `["photos/"]`, not every prefix inside.
+ * - `child`: only the nodes without children, and folders whose contents
+ *   are not loaded yet.
+ * - `all`: every checked node, both the folders and the nodes inside them.
  */
 export type TreeCheckStrategy = 'parent' | 'child' | 'all';

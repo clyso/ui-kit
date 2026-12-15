@@ -10,14 +10,15 @@
   // is on.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * Whether the content is there. It slides open from the top and closes
-     * the same way; while closed it is not rendered.
+     * Whether the content is shown. It slides open from the top and closes
+     * the same way. While closed, it is not rendered.
      */
     show?: boolean;
 
     /**
-     * No motion: the content appears and goes at once. For a change the
-     * reader did not make, such as a block opened as the page first loads.
+     * Turns off the animation: the content appears and disappears at once.
+     * Use it for a change the user did not make, such as a block that opens
+     * when the page first loads.
      */
     disabled?: boolean;
   }
@@ -28,7 +29,7 @@
   });
 
   defineSlots<{
-    /** What opens and closes. */
+    /** The content that opens and closes. */
     default?: () => unknown;
   }>();
 

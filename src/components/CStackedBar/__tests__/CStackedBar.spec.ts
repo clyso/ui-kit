@@ -1,7 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import CStackedBar from '../CStackedBar.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 describe('CStackedBar', () => {
   it('folds the rest of the categories into Other, last', () => {
@@ -214,5 +217,28 @@ describe('CStackedBar loading', () => {
       wrapper.get('.c-stacked-bar__spoken').element.closest('.c-loading'),
     ).toBeNull();
     wrapper.unmount();
+  });
+
+  it('takes its words from the locale', () => {
+    const words = extendLocale(en, {
+      stackedBar: { other: 'The rest', name: 'Share' },
+    });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words, target: 'self' }, () =>
+        h(CStackedBar, {
+          data: [
+            { label: 'a', value: 58 },
+            { label: 'b', value: 24 },
+            { label: 'c', value: 12 },
+            { label: 'd', value: 4 },
+            { label: 'e', value: 2 },
+          ],
+        }),
+      ),
+    );
+
+    expect(wrapper.get('[role="application"]').attributes('aria-label')).toBe(
+      'Share: a 58%, 58; b 24%, 24; c 12%, 12; The rest 6%, 6. Use the arrow keys to read the values.',
+    );
   });
 });

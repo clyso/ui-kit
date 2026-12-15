@@ -2,6 +2,9 @@ import { mount } from '@vue/test-utils';
 import { h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CSkeleton from '../CSkeleton.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 function shapes(wrapper: ReturnType<typeof mount>) {
   return wrapper.findAll('.c-skeleton__shape');
@@ -158,5 +161,17 @@ describe('CSkeleton', () => {
 
     expect(wrapper.element.tagName).toBe('SPAN');
     expect(wrapper.classes()).toContain('c-skeleton--inline');
+  });
+});
+
+describe('CSkeleton locale', () => {
+  it('reads out the provided locale’s word', () => {
+    const words = extendLocale(en, { common: { loading: 'Fetching' } });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words }, () => h(CSkeleton)),
+    );
+
+    expect(wrapper.get('.c-skeleton__sr').text()).toBe('Fetching');
+    wrapper.unmount();
   });
 });

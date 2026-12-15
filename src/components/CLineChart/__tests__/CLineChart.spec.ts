@@ -1,7 +1,10 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import CLineChart from '../CLineChart.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 enableAutoUnmount(afterEach);
 
@@ -589,5 +592,110 @@ describe('CLineChart leaving its group', () => {
     first.unmount();
     await nextTick();
     expect(second.find('[role="tooltip"]').exists()).toBe(false);
+  });
+
+  it('takes its words from the locale', () => {
+    const words = extendLocale(en, {
+      chart: { keysHint: 'Arrows read the values.' },
+      lineChart: {
+        role: 'trend chart',
+        range: (name, first, last) => `${name}: ${first} → ${last}`,
+      },
+    });
+    const wrapper = mount(
+      () =>
+        h(CConfigProvider, { locale: words, target: 'self' }, () =>
+          h(CLineChart, {
+            xLabels: LABELS,
+            series: [{ name: 'Frankfurt', data: [100, 200, 680, 400, 160] }],
+          }),
+        ),
+      { attachTo: document.body },
+    );
+    const plot = wrapper.get('.c-line-chart__plot');
+
+    expect(plot.attributes('aria-roledescription')).toBe('trend chart');
+    expect(plot.attributes('aria-label')).toBe(
+      'Line chart: Frankfurt: 100 → 160. Arrows read the values.',
+    );
+  });
+});
+
+describe('CLineChart filling its container', () => {
+  // jsdom lays nothing out: the container is 400 px tall inside, the
+  // chart's title and legend 40 px over its plot.
+  function stubLayout() {
+    const observed: (() => void)[] = [];
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          observed.push(callback);
+        }
+
+        observe() {}
+
+        disconnect() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        return this.classList.contains('frame') ? 400 : 0;
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        const svg = this.querySelector('.c-line-chart__plot svg');
+
+        return this.classList.contains('c-line-chart') && svg
+          ? 40 + Number(svg.getAttribute('height'))
+          : 0;
+      },
+    );
+
+    return observed;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  function mountIn(props: Record<string, unknown>) {
+    return mount(
+      {
+        render: () =>
+          h('div', { class: 'frame' }, [
+            h(CLineChart, {
+              xLabels: LABELS,
+              series: [{ name: 'Frankfurt', data: [100, 200, 680, 400, 160] }],
+              ...props,
+            }),
+          ]),
+      },
+      { attachTo: document.body },
+    );
+  }
+
+  const plotHeight = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.find('.c-line-chart__plot svg').attributes('height');
+
+  it('gives the plot the height its container leaves under the legend', async () => {
+    stubLayout();
+    const wrapper = mountIn({ fill: true, height: 120 });
+
+    await nextTick();
+
+    expect(plotHeight(wrapper)).toBe('360');
+  });
+
+  it('keeps its own height without fill', async () => {
+    stubLayout();
+    const wrapper = mountIn({ height: 120 });
+
+    await nextTick();
+
+    expect(plotHeight(wrapper)).toBe('120');
   });
 });

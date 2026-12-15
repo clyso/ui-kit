@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="K extends Key">
   import { computed, nextTick, ref, useId, watch } from 'vue';
   import type { HTMLAttributes } from 'vue';
+  import { useLocaleCode } from '../../i18n/useLocale';
   import type { Key } from '../../types/key';
   import type { TabItem } from '../../types/tabs';
   import CBadge from '../CBadge/CBadge.vue';
@@ -10,17 +11,18 @@
   const props = withDefaults(
     defineProps<
       /* @vue-ignore */ HTMLAttributes & {
-        /** The tabs, in order. */
+        /** The tabs, in the order they are shown. */
         items: TabItem<K>[];
 
-        /** Accessible name of the row of tabs: what they switch. */
+        /** The accessible name of the row of tabs, read by screen readers. Say what the tabs switch between. */
         ariaLabel?: string;
 
         /**
-         * What the arrow keys do. `automatic`: they open the tab they move
-         * to, for content shown at once. `manual`: they only move the focus,
-         * and Enter or Space opens the focused tab, for tabs that open pages
-         * (a route each): passing over a tab loads nothing.
+         * What the arrow keys do. `automatic`: they open each tab they move
+         * to; use it when the content is shown at once. `manual`: they only
+         * move the focus, and Enter or Space opens the focused tab; use it
+         * for tabs that open pages (one route each), so moving across the
+         * tabs does not load each page.
          */
         activationMode?: 'automatic' | 'manual';
       }
@@ -36,14 +38,17 @@
 
   defineSlots<{
     /**
-     * The open tab's content, under the tabs. It fades out and the next
-     * one in on a switch. Left out, the tabs are only the row, and the
-     * app draws the content itself.
+     * The content of the open tab, shown below the tabs. On a switch, the
+     * old content fades out and the new one fades in. Without this slot,
+     * only the row of tabs is shown, and the app draws the content itself.
      */
     default?: (props: { active: K }) => unknown;
   }>();
 
   const baseId = useId();
+
+  // Counts in the app's language; in English while it set none, as before.
+  const localeCode = useLocaleCode();
   const tabId = (key: K) => `${baseId}-tab-${encodeURIComponent(String(key))}`;
   const panelId = `${baseId}-panel`;
 
@@ -179,7 +184,7 @@
         <span
           v-else-if="tab.count !== undefined && !tab.countColor"
           class="c-tabs__count"
-          >{{ tab.count.toLocaleString('en') }}</span
+          >{{ tab.count.toLocaleString(localeCode ?? 'en') }}</span
         >
       </button>
     </div>

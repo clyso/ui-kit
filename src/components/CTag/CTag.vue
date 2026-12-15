@@ -7,19 +7,23 @@
   // Native attributes (`HTMLAttributes`) go to its root `<span>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'color'> {
     /**
-     * What the tag says about its thing. `neutral` for a state with no
-     * urgency (paused, draft); `primary` marks what is Clyso's own and is
-     * never a status.
+     * The colour, chosen by meaning: `success`, `info`, `warning`, `error`,
+     * or `neutral` for a state that needs no attention (paused, draft).
+     * `primary` marks something that belongs to Clyso; never use it for a
+     * state.
      */
     color?: Color;
 
-    /** A status dot before the text. The dot and the word carry the state; the colour reinforces it. */
+    /** Shows a small dot before the text. Use it when the tag shows a state. */
     dot?: boolean;
 
-    /** An icon before the text, in place of the dot. */
+    /** The name of an icon to show before the text. The icon replaces the dot. */
     icon?: IconName;
 
-    /** The dot pulses slowly: something really connected and live. */
+    /**
+     * Makes the dot pulse slowly, for something that is connected right now.
+     * Shows the dot even without `dot`.
+     */
     live?: boolean;
   }
 
@@ -32,7 +36,7 @@
 
   // A tag is never clickable: one that filters or navigates is a button.
   defineSlots<{
-    /** The label: one or two words. */
+    /** The text of the tag: one or two words. */
     default?: () => unknown;
   }>();
 </script>

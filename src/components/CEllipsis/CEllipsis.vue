@@ -21,19 +21,21 @@
   // Native attributes (`HTMLAttributes`) go to its root `<span>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * How many lines the text may take before it is cut: one (the default)
-     * cuts it on its line, more cut it after the last one.
+     * How many lines the text may take before it is cut. With one line (the
+     * default), the text is cut at the end of that line; with more, it is
+     * cut at the end of the last line.
      */
     lineClamp?: number;
 
-    /** Where the whole text shows, as `CTooltip`'s `placement`. */
+    /** Where the tooltip with the full text appears. Takes the same values as `CTooltip`'s `placement`. */
     placement?: PopoverPlacement;
 
     /**
-     * How many characters at the end always stay in view: the text is cut
-     * in the middle, `replication-eu-cen…osd.14.log`, so a table shows
-     * both how a name starts and how it ends. One line of plain text only;
-     * with `lineClamp` above one, or markup in the text, it is ignored.
+     * How many characters at the end always stay visible. The text is then
+     * cut in the middle, as in `replication-eu-cen…osd.14.log`, so the
+     * reader sees both how a name starts and how it ends. It works only for
+     * one line of plain text: with `lineClamp` above one, or with markup in
+     * the text, it is ignored.
      */
     tail?: number;
   }
@@ -46,8 +48,8 @@
 
   defineSlots<{
     /**
-     * The text: plain, or with inline markup. The tooltip shows it whole,
-     * as plain text, and only when it is cut.
+     * The text, plain or with inline markup. When the text is cut, the
+     * tooltip shows all of it as plain text.
      */
     default?: () => unknown;
   }>();

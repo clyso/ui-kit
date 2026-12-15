@@ -7,50 +7,59 @@
   import CTooltip from '../CTooltip/CTooltip.vue';
   import CopyGlyph from './CopyGlyph.vue';
   import { useCopyState } from './useCopyState';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Native attributes (`HTMLAttributes`) go to its root `<span>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onCopy'> {
-    /** What goes on the clipboard: a command, a key, an id. */
+    /** The text to copy to the clipboard, such as a command, a key or an id. */
     value: string;
 
     /**
-     * What the button says, never changed by a click. With `iconOnly`, its
-     * accessible name and its tooltip.
+     * The text of the button. It does not change after a click. With
+     * `iconOnly`, it is the button's accessible name and its tooltip. When
+     * left out, the locale's text is used ("Copy" in English).
      */
     label?: string;
 
-    /** The tooltip for a moment once the value is on the clipboard. */
+    /**
+     * The tooltip shown for a moment after the value is copied. When left
+     * out, the locale's text is used ("Copied" in English).
+     */
     copiedText?: string;
 
     /**
-     * The tooltip for a moment when the browser refused the clipboard (no
-     * permission, the page not focused): copy it by hand.
+     * The tooltip shown for a moment when the browser did not allow access
+     * to the clipboard (no permission, or the page is not focused), so the
+     * user has to copy by hand. When left out, the locale's text is used
+     * ("Couldn’t copy" in English).
      */
     failedText?: string;
 
     /**
-     * The icon alone, `label` its accessible name and its tooltip: beside a
-     * value in a dense row, a field's end.
+     * Shows only the icon, without text. `label` becomes the accessible name
+     * and the tooltip. Use it next to a value in a dense row, or at the end
+     * of a field.
      */
     iconOnly?: boolean;
 
-    /** As `CButton`'s: `xs` in table rows, `sm` beside a value, `md` follows the density. */
+    /** The size, as in `CButton`: `xs` in table rows, `sm` next to a value, `md` follows the density. */
     size?: ButtonSize;
 
     /**
-     * `soft`, a soft fill (the default); `outline`, framed; `ghost`,
-     * nothing until the pointer is on it, in a strip or a row.
+     * The look of the button. `soft` (the default): a light fill. `outline`:
+     * a border. `ghost`: no fill or border until hovered, for a toolbar or a
+     * row.
      */
     variant?: CopyButtonVariant;
 
-    /** Shown, not usable: nothing to copy yet. */
+    /** The button is shown but cannot be clicked, for example when there is nothing to copy yet. */
     disabled?: boolean;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    label: 'Copy',
-    copiedText: 'Copied',
-    failedText: 'Couldn’t copy',
+    label: undefined,
+    copiedText: undefined,
+    failedText: undefined,
     iconOnly: false,
     size: 'sm',
     variant: 'soft',
@@ -58,11 +67,19 @@
   });
 
   const emit = defineEmits<{
-    /** The value was put on the clipboard. Not emitted when the browser refused. */
+    /** The value was copied to the clipboard. Receives the value. It is not emitted when the browser denied access to the clipboard. */
     copy: [value: string];
   }>();
 
   const { state, copy: copyNow } = useCopyState();
+
+  const locale = useLocale();
+
+  const words = computed(() => ({
+    label: props.label ?? locale.value.copyButton.label,
+    copied: props.copiedText ?? locale.value.common.copied,
+    failed: props.failedText ?? locale.value.common.copyFailed,
+  }));
 
   // The tooltip is open while the pointer or the focus is on the button, and
   // while the result of a copy is said: when that ends under the pointer,
@@ -73,11 +90,11 @@
   // click. A button with words says nothing on hover: the words are there.
   const tip = computed(() =>
     state.value === 'copied'
-      ? props.copiedText
+      ? words.value.copied
       : state.value === 'failed'
-        ? props.failedText
+        ? words.value.failed
         : props.iconOnly
-          ? props.label
+          ? words.value.label
           : '',
   );
 
@@ -106,13 +123,13 @@
         :variant="variant"
         :size="size"
         :disabled="disabled"
-        :label="iconOnly ? label : undefined"
+        :label="iconOnly ? words.label : undefined"
         @click="copy"
       >
         <template #icon>
           <CopyGlyph :state="state" />
         </template>
-        <template v-if="!iconOnly">{{ label }}</template>
+        <template v-if="!iconOnly">{{ words.label }}</template>
       </CButton>
     </CTooltip>
     <!-- The result, said once to a screen reader: the tooltip only shows. -->

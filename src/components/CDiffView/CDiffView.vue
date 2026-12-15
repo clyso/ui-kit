@@ -7,56 +7,85 @@
   import CIcon from '../CIcon/CIcon.vue';
   import CCollapseTransition from '../CCollapseTransition/CCollapseTransition.vue';
   import CText from '../CText/CText.vue';
-  import {
-    changesInEnglish,
-    diffLines,
-    foldInEnglish,
-    foldLines,
-    type DiffLine,
-  } from './diff';
+  import { useLocale } from '../../i18n/useLocale';
+  import { diffLines, foldLines, type DiffLine } from './diff';
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
-    /** The text as it was: a config before an edit, the last applied version. */
+    /**
+     * The old text, for example a configuration before an edit or the
+     * version that was last applied.
+     */
     before: string;
 
-    /** The text as it is now, or as it will be once applied. */
+    /** The new text: the current version, or the version about to be applied. */
     after: string;
 
-    /** How lines are coloured; `text` (the default) leaves them plain. */
+    /**
+     * The language used to colour the lines (syntax highlighting). `text`,
+     * the default, leaves them plain.
+     */
     language?: CodeLanguage;
 
-    /** The strip above the lines: what changed, usually a file name. */
+    /**
+     * A heading in the strip above the lines that names what changed,
+     * usually a file name. The strip also shows the language and the number
+     * of changes.
+     */
     title?: string;
 
     /**
-     * Unchanged lines kept on each side of a change; longer unchanged
-     * stretches fold into a row that opens them. `Infinity` shows every line.
+     * How many unchanged lines to show on each side of a change. Longer runs
+     * of unchanged lines are folded into one row, and clicking the row shows
+     * them. `0` shows only the changed lines; `Infinity` shows every line.
      */
     context?: number;
 
-    /** Long lines break instead of scrolling sideways. */
+    /**
+     * Breaks long lines onto the next line instead of scrolling them
+     * sideways.
+     */
     wrap?: boolean;
 
-    /** How the count of changes reads in the strip ("3 changes"). */
+    /**
+     * A function that returns the text for the number of changes shown in
+     * the strip. When left out, the text comes from the locale ("3 changes"
+     * in English).
+     */
     changesText?: (count: number) => string;
 
-    /** How a fold reads ("12 unchanged lines"). */
+    /**
+     * A function that returns the text of a folded row for the number of
+     * hidden lines. When left out, the text comes from the locale
+     * ("12 unchanged lines" in English).
+     */
     foldText?: (count: number) => string;
 
-    /** Shown in place of the lines when the two texts are the same. */
+    /**
+     * The message shown instead of the lines when the two texts are the
+     * same. When left out, the text comes from the locale ("No changes" in
+     * English).
+     */
     emptyText?: string;
 
     /**
-     * Shown when the texts differ only in their line breaks (CRLF or LF, a
-     * newline at the end), which the lines do not show.
+     * The message shown when the texts differ only in their line breaks
+     * (CRLF or LF line endings, or a newline at the end). The lines
+     * themselves cannot show this difference. When left out, the text comes
+     * from the locale ("Only the line breaks differ" in English).
      */
     breaksText?: string;
 
-    /** Read by a screen reader before a removed line. */
+    /**
+     * What screen readers announce before a removed line. When left out,
+     * the text comes from the locale ("Removed" in English).
+     */
     removedLabel?: string;
 
-    /** Read by a screen reader before an added line. */
+    /**
+     * What screen readers announce before an added line. When left out, the
+     * text comes from the locale ("Added" in English).
+     */
     addedLabel?: string;
   }
 
@@ -65,12 +94,28 @@
     title: undefined,
     context: 3,
     wrap: false,
-    changesText: changesInEnglish,
-    foldText: foldInEnglish,
-    emptyText: 'No changes',
-    breaksText: 'Only the line breaks differ',
-    removedLabel: 'Removed',
-    addedLabel: 'Added',
+    changesText: undefined,
+    foldText: undefined,
+    emptyText: undefined,
+    breaksText: undefined,
+    removedLabel: undefined,
+    addedLabel: undefined,
+  });
+
+  const locale = useLocale();
+
+  // The words: a prop given wins over the locale's.
+  const words = computed(() => {
+    const own = locale.value.diffView;
+
+    return {
+      changes: props.changesText ?? own.changes,
+      fold: props.foldText ?? own.fold,
+      empty: props.emptyText ?? own.empty,
+      breaks: props.breaksText ?? own.breaks,
+      removed: props.removedLabel ?? own.removed,
+      added: props.addedLabel ?? own.added,
+    };
   });
 
   const LANGUAGE_NAMES: Record<CodeLanguage, string> = {
@@ -181,7 +226,7 @@
     // Emptied first: the same words twice would not be announced again.
     announced.value = '';
     await nextTick();
-    announced.value = props.foldText(count);
+    announced.value = words.value.fold(count);
     body.value?.focus({ preventScroll: true });
   }
 
@@ -214,7 +259,7 @@
       Object.hasOwn(LANGUAGE_NAMES, props.language)
         ? LANGUAGE_NAMES[props.language]
         : '',
-      changes.value ? props.changesText(changes.value) : '',
+      changes.value ? words.value.changes(changes.value) : '',
     ]
       .filter(Boolean)
       .join(' · '),
@@ -270,7 +315,7 @@
       class="c-diff-view__empty"
       size="sm"
       :icon="before === after ? 'check-circle' : 'info'"
-      :title="before === after ? emptyText : breaksText"
+      :title="before === after ? words.empty : words.breaks"
     />
 
     <div
@@ -298,7 +343,7 @@
                 name="selector"
                 size="sm"
               />
-              {{ foldText(run.fold.count) }}
+              {{ words.fold(run.fold.count) }}
             </span>
           </button>
 
@@ -329,7 +374,7 @@
                 <span
                   v-if="row.kind !== 'same'"
                   class="c-diff-view__sr c-visually-hidden"
-                  >{{ row.kind === 'add' ? addedLabel : removedLabel }}:
+                  >{{ row.kind === 'add' ? words.added : words.removed }}:
                 </span>
                 <span class="c-diff-view__code"
                   ><span

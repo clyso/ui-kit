@@ -1,8 +1,11 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import type { LedgerRecord } from '../../../types/ledger';
 import CLedger from '../CLedger.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const actor = { name: 'Camila Ortega' };
 const ENTRIES: LedgerRecord[] = [
@@ -184,5 +187,20 @@ describe('CLedger', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('CLedger locale', () => {
+  it('writes its filter and empty state in the provided locale’s words', () => {
+    const words = extendLocale(en, {
+      ledger: { filter: 'Filter by', empty: 'No entries' },
+    });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words }, () => h(CLedger, { data: [] })),
+    );
+
+    expect(wrapper.find('[aria-label="Filter by"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('No entries');
+    wrapper.unmount();
   });
 });

@@ -1,7 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import CBarChart from '../CBarChart.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const ITEMS = [
   { label: 'logs', value: 128 },
@@ -214,5 +217,18 @@ describe('CBarChart, grouped', () => {
       'CBarChart: groups at most 5 series; 6 given.',
     );
     spy.mockRestore();
+  });
+
+  it('takes its words from the locale', () => {
+    const words = extendLocale(en, {
+      barChart: { empty: 'No buckets to compare' },
+    });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words, target: 'self' }, () =>
+        h(CBarChart, { data: [] }),
+      ),
+    );
+
+    expect(wrapper.text()).toContain('No buckets to compare');
   });
 });

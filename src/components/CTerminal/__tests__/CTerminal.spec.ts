@@ -1,6 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 import CTerminal from '../CTerminal.vue';
 
 // xterm.js draws on a real screen; here a stand-in keeps what is written
@@ -447,5 +450,28 @@ describe('CTerminal', () => {
       'osd-tree.txt',
     );
     click.mockRestore();
+  });
+
+  it('takes its words from the locale', async () => {
+    const locale = extendLocale(en, {
+      terminal: {
+        label: 'Shell',
+        inputLabel: 'Shell input',
+        search: 'Find in the output',
+      },
+    });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale }, () =>
+        h(CTerminal, { lines: ['x'], searchable: true }),
+      ),
+    );
+
+    await flushPromises();
+
+    expect(wrapper.get('.c-terminal').attributes('aria-label')).toBe('Shell');
+    expect(last().textarea.getAttribute('aria-label')).toBe('Shell input');
+    expect(
+      wrapper.get('.c-terminal__tools button').attributes('aria-label'),
+    ).toBe('Find in the output');
   });
 });

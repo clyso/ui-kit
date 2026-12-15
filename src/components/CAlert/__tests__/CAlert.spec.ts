@@ -5,6 +5,9 @@ import { resetButtonColor } from '../../../composables/useButtonColor';
 import CButton from '../../CButton/CButton.vue';
 import CIcon from '../../CIcon/CIcon.vue';
 import CAlert from '../CAlert.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 describe('CAlert', () => {
   it('is an info status with its icon by default', () => {
@@ -207,5 +210,19 @@ describe('CAlert', () => {
     await wrapper.get('.c-alert__close').trigger('click');
 
     expect(wrapper.emitted('update:show')).toEqual([[false]]);
+  });
+});
+
+describe('CAlert locale', () => {
+  it('names its close button with the provided locale’s word', () => {
+    const words = extendLocale(en, { alert: { dismiss: 'Hide notice' } });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words }, () =>
+        h(CAlert, { title: 'Paused', closable: true }),
+      ),
+    );
+
+    expect(wrapper.get('button').attributes('aria-label')).toBe('Hide notice');
+    wrapper.unmount();
   });
 });

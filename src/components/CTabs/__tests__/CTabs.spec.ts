@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { h, nextTick } from 'vue';
 import type { TabItem } from '../../../types/tabs';
 import CTabs from '../CTabs.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const TABS: TabItem<string>[] = [
   { key: 'servers', label: 'Servers', count: 48 },
@@ -196,5 +199,20 @@ describe('CTabs', () => {
 
     expect(w.find('[role="tabpanel"]').exists()).toBe(false);
     expect(tabs(w)[0]?.attributes('aria-controls')).toBeUndefined();
+  });
+
+  it('writes its counts in a provided locale’s format', () => {
+    wrapper = mount(CConfigProvider, {
+      props: { target: 'self', locale: extendLocale(en, { code: 'en-IN' }) },
+      slots: {
+        default: () =>
+          h(CTabs, {
+            items: [{ key: 'servers', label: 'Servers', count: 123456 }],
+            modelValue: 'servers',
+          }),
+      },
+    });
+
+    expect(wrapper.get('.c-tabs__count').text()).toBe('1,23,456');
   });
 });

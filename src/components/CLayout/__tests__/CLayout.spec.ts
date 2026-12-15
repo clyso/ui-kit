@@ -7,6 +7,9 @@ import {
   useViewport,
 } from '../../../composables/useViewport';
 import CLayout from '../CLayout.vue';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 async function resizeTo(width: number): Promise<void> {
   window.innerWidth = width;
@@ -223,5 +226,17 @@ describe('useViewport', () => {
     await resizeTo(1400);
     expect(viewport?.width.value).toBe(1400);
     expect(viewport?.isMobile.value).toBe(false);
+  });
+
+  it('takes its words from a provided locale', () => {
+    const wrapper = mount(CConfigProvider, {
+      props: {
+        target: 'self',
+        locale: extendLocale(en, { layout: { skipLink: 'Jump to the page' } }),
+      },
+      slots: { default: () => h(CLayout, null, { default: () => 'page' }) },
+    });
+
+    expect(wrapper.get('a').text()).toBe('Jump to the page');
   });
 });

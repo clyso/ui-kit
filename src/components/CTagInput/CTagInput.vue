@@ -14,6 +14,7 @@
   import { useRemovedStatus } from '../CSelect/removedStatus';
   import { useTokenCursor } from '../CSelect/tokenCursor';
   import { useFormState } from '../../composables/useFormState';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Attributes (a class, a test id) go to the box, which is what a layout
   // places and a test clicks.
@@ -27,68 +28,97 @@
         InputAttributes,
         'placeholder' | 'max' | 'size' | 'disabled' | 'readonly'
       > & {
-        /** Shown in the empty field: what a tag is, such as "Add a tag…". */
+        /**
+         * Grey text shown in the empty field. It says what a tag is, such as
+         * "Add a tag…".
+         */
         placeholder?: string;
 
         /**
-         * Checks the typed text as Enter is pressed: a message refuses it and
-         * goes to `v-model:error`, nothing (or `true`) lets it in. Once a
-         * message is shown, it is checked again as the text changes, so the
-         * message goes as soon as the text is right.
+         * A function that checks the typed text when the user presses Enter.
+         * Return a message to refuse the tag; the message goes to
+         * `v-model:error`. Return nothing (or `true`) to accept the tag. While
+         * a message is shown, the text is checked again on every change, so
+         * the message disappears as soon as the text is right.
          */
         validate?: (tag: string, tags: string[]) => string | true | undefined;
 
-        /** The message for a tag that is already in the list. */
+        /**
+         * A function that returns the message for a tag that is already in the
+         * list. When it is left out, the message comes from the current
+         * language ("“staging” is already in the list." in English).
+         */
         duplicateMessage?: (tag: string) => string;
 
-        /** The most tags: at that many, the field takes no more typing. */
+        /**
+         * The largest number of tags. Once the field holds that many, it stops
+         * taking typing.
+         */
         max?: number;
 
-        /** A button at the end that removes every tag. */
+        /** Adds a button at the end that removes all the tags. */
         clearable?: boolean;
 
         /**
-         * `md` follows the density. `sm` (30) for a filter in a toolbar,
-         * `lg` (44) for a prominent field, `touch` (44) where a finger is
-         * the input.
+         * The height of the field. `md` follows the density. Use `sm` (30 px)
+         * for a filter in a toolbar, `lg` (44 px) for a prominent field, and
+         * `touch` (44 px) where the user taps with a finger.
          */
         size?: 'sm' | 'md' | 'lg' | 'touch';
 
-        /** Dimmed, not focusable; the tags stay readable. */
+        /**
+         * Turns the tag input off: it looks dimmed and cannot take focus. The
+         * tags stay readable.
+         */
         disabled?: boolean;
 
         /**
-         * Shown and focusable, but no tag can be added or taken out: tags the
-         * user may read and copy but not edit.
+         * The tag input looks normal and can take focus, but no tag can be
+         * added or removed. Use it for tags that the user may read and copy
+         * but not edit.
          */
         readonly?: boolean;
 
         /**
-         * A red frame and `aria-invalid`, for a tag input outside a `CField`.
-         * Inside one, the field's `error` does this.
+         * Marks the value as wrong: the field gets a red frame, and screen
+         * readers hear that the value is invalid (`aria-invalid`). Use it for
+         * a tag input outside a `CField`; inside a field, the field's `error`
+         * does this.
          */
         invalid?: boolean;
 
         /**
-         * Accessible name for a tag input with no visible label. Inside a
-         * `CField`, its label names it.
+         * The name that screen readers announce for a tag input with no
+         * visible label. Inside a `CField`, the field's label names it.
          */
         ariaLabel?: string;
 
-        /** Accessible name of a tag's remove button, before the tag. */
+        /**
+         * The word that screen readers announce for a tag's remove button,
+         * before the tag. When it is left out, the text comes from the current
+         * language ("Remove staging" in English).
+         */
         removeLabel?: string;
 
-        /** What a screen reader hears when a tag is taken out, before it: "Removed staging". */
+        /**
+         * The word that screen readers announce when a tag is removed, before
+         * the tag. When it is left out, the text comes from the current
+         * language ("Removed staging" in English).
+         */
         removedLabel?: string;
 
-        /** Accessible name of the clear button. */
+        /**
+         * The name that screen readers announce for the clear button. When it
+         * is left out, the text comes from the current language ("Clear" in
+         * English).
+         */
         clearLabel?: string;
       }
     >(),
     {
       placeholder: undefined,
       validate: undefined,
-      duplicateMessage: (tag: string) => `“${tag}” is already in the list.`,
+      duplicateMessage: undefined,
       max: undefined,
       clearable: false,
       size: 'md',
@@ -96,10 +126,26 @@
       readonly: false,
       invalid: false,
       ariaLabel: undefined,
-      removeLabel: 'Remove',
-      removedLabel: 'Removed',
-      clearLabel: 'Clear',
+      removeLabel: undefined,
+      removedLabel: undefined,
+      clearLabel: undefined,
     },
+  );
+
+  const locale = useLocale();
+
+  // A word given as a prop goes before the tag; the locale's words the
+  // whole phrase.
+  const removeName = (tag: string) =>
+    props.removeLabel !== undefined
+      ? `${props.removeLabel} ${tag}`
+      : locale.value.tagInput.remove(tag);
+  const removedText = (tag: string) =>
+    props.removedLabel !== undefined
+      ? `${props.removedLabel} ${tag}`
+      : locale.value.tagInput.removed(tag);
+  const clearName = computed(
+    () => props.clearLabel ?? locale.value.common.clear,
   );
 
   // The form's disabled and read-only states reach the control here.
@@ -111,26 +157,33 @@
   // focus, but nothing is added or taken out.
   const isLocked = computed(() => isDisabled.value || isReadonly.value);
 
-  /** The tags, in the order they were added. */
+  /** The list of tags, in the order they were added. */
   const model = defineModel<string[]>({ default: () => [] });
 
   /**
-   * Why the typed text was not let in, or `''`. Bind it to the `CField`'s
-   * `error`, so the message stands where every other control's does.
+   * The message that says why the typed text was refused, or `''`. Bind it
+   * to the `error` of the `CField`, so that the message appears in the same
+   * place as for every other control.
    */
   const error = defineModel<string>('error', { default: '' });
 
   const emit = defineEmits<{
-    /** A tag went in with Enter. */
+    /** Emitted when the user adds a tag with Enter. */
     add: [tag: string];
-    /** A tag was taken out, by its × or the keyboard; the clear button sends `clear`. */
+    /**
+     * Emitted when a tag is removed with its × button or the keyboard. The
+     * clear button emits `clear` instead.
+     */
     remove: [tag: string];
-    /** The clear button removed every tag. */
+    /** Emitted when the user removes all the tags with the clear button. */
     clear: [];
   }>();
 
   defineSlots<{
-    /** A tag's text in place of the plain one: a key in bold, an icon. */
+    /**
+     * Your own content for a tag in place of its plain text, such as a key
+     * in bold or an icon. `tag` is the text and `index` its place in the list.
+     */
     tag?: (props: { tag: string; index: number }) => unknown;
   }>();
 
@@ -178,7 +231,7 @@
 
   function check(tag: string): string {
     if (model.value.includes(tag)) {
-      return props.duplicateMessage(tag);
+      return (props.duplicateMessage ?? locale.value.tagInput.duplicate)(tag);
     }
 
     const verdict = props.validate?.(tag, model.value);
@@ -214,7 +267,7 @@
     }
 
     model.value = model.value.filter((_, at) => at !== index);
-    announce(`${props.removedLabel} ${tag}`);
+    announce(removedText(tag));
     emit('remove', tag);
   }
 
@@ -419,7 +472,7 @@
   }
 
   defineExpose({
-    /** Puts the focus in the tag input. */
+    /** Moves the focus into the tag input. */
     focus: () => input.value?.focus(),
   });
 </script>
@@ -445,7 +498,7 @@
         :key="`${index}:${tag}`"
         :cursor="index === cursor"
         :removable="!isLocked"
-        :remove-label="`${removeLabel} ${tag}`"
+        :remove-label="removeName(tag)"
         :disabled="isDisabled"
         @remove="removeAt(index)"
       >
@@ -492,7 +545,7 @@
       v-if="showsClear"
       type="button"
       class="c-tag-input__clear"
-      :aria-label="clearLabel"
+      :aria-label="clearName"
       @click="clear"
     >
       <CIcon name="x" />

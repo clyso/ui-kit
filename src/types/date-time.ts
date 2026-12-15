@@ -1,61 +1,78 @@
 /**
  * What a date and time picker picks: a day, a time of day, both, or a
- * range of days with or without times (Element's and naive's names).
+ * range of days with or without times.
  */
 export type DateTimeType =
   'date' | 'time' | 'datetime' | 'daterange' | 'datetimerange';
 
-/** A range's two ends as ISO text, start first. */
+/** The two ends of a range as ISO text, the start first. */
 export type DateTimeRange = [start: string, end: string];
 
-/** The words a date and time picker shows or reads out, for translation. */
+/**
+ * The words that a date and time picker shows or reads out, set through its
+ * `labels`. Each one replaces the text from the current language.
+ */
 export interface DateTimeLabels {
-  /** The head's left arrow on the days. */
+  /** The left arrow in the header of the days page. */
   previousMonth: string;
-  /** The head's right arrow on the days. */
+  /** The right arrow in the header of the days page. */
   nextMonth: string;
-  /** The left arrow on the month page. */
+  /** The left arrow on the months page. */
   previousYear: string;
-  /** The right arrow on the month page. */
+  /** The right arrow on the months page. */
   nextYear: string;
-  /** The left arrow on the year page. */
+  /** The left arrow on the years page. */
   previousYears: string;
-  /** The right arrow on the year page. */
+  /** The right arrow on the years page. */
   nextYears: string;
-  /** Read before the month's name in the head, which opens the month page. */
+  /**
+   * Read before the month's name in the header; clicking the name opens the
+   * months page.
+   */
   chooseMonth: string;
-  /** Read before the year in the head, which opens the year page. */
+  /**
+   * Read before the year in the header; clicking the year opens the years page.
+   */
   chooseYear: string;
-  /** The year page's title, back to the days. */
+  /** The title of the years page, which leads back to the days. */
   backToDays: string;
-  /** The foot's left button: today, or this minute. */
+  /** The left button in the footer: today, or the current minute. */
   now: string;
-  /** The × at the end of a range field. */
+  /** The × button at the end of a range field. */
   clear: string;
-  /** The foot's right button when a value takes two picks. */
+  /** The right button in the footer, when a value needs two picks. */
   confirm: string;
-  /** Accessible name of the panel. */
+  /** The name that screen readers announce for the panel. */
   dialog: string;
-  /** Accessible name of the panel when it picks a time only. */
+  /**
+   * The name that screen readers announce for the panel when it picks only a
+   * time.
+   */
   timeDialog: string;
-  /** Heading of the time list and note by the range's times: the zone. */
+  /**
+   * The heading of the time list, and the note beside a range's times: the
+   * time zone.
+   */
   time: string;
-  /** A range field's first half. */
+  /** The first half of a range field. */
   startDate: string;
-  /** A range field's second half. */
+  /** The second half of a range field. */
   endDate: string;
-  /** The foot of a range while its start is picked. */
+  /** The footer of a range while the user picks its start. */
   pickStart: string;
-  /** The foot of a range while its end is picked. */
+  /** The footer of a range while the user picks its end. */
   pickEnd: string;
-  /** Before a range's start time in the foot. */
+  /** Shown before a range's start time in the footer. */
   from: string;
-  /** Before a range's end time in the foot. */
+  /** Shown before a range's end time in the footer. */
   to: string;
-  /** Accessible name of a range's start time. */
+  /** The name that screen readers announce for a range's start time. */
   startTime: string;
-  /** Accessible name of a range's end time. */
+  /** The name that screen readers announce for a range's end time. */
   endTime: string;
-  /** The foot of a picked range: how many days it holds, ends counted. */
+  /**
+   * The footer of a picked range: how many days it holds, counting both
+   * ends.
+   */
   days: (count: number) => string;
 }

@@ -11,6 +11,7 @@
   import CLedgerEntry from '../CLedgerEntry/CLedgerEntry.vue';
   import CSkeleton from '../CSkeleton/CSkeleton.vue';
   import { toDate } from '../../helpers/time';
+  import { useLocale, useLocaleCode } from '../../i18n/useLocale';
   import CSegmented from '../CSegmented/CSegmented.vue';
   import CText from '../CText/CText.vue';
 
@@ -19,42 +20,53 @@
     HTMLAttributes,
     'title' | 'onSelect'
   > {
-    /** The records, in any order: shown newest first. */
+    /** The records to show, in any order. They are always shown newest first. */
     data: LedgerRecord[];
 
-    /** Over the stream, small: "Trust ledger · last 24 h · 14 entries". */
+    /** A small heading above the entries, such as "Trust ledger · last 24 h · 14 entries". */
     title?: string;
 
-    /** The filter by class: all, destructive, config, bots. */
+    /**
+     * Shows the filter above the entries. It lets the user show all entries,
+     * only destructive actions, only high-impact config changes, or only
+     * the bots' actions.
+     */
     showFilter?: boolean;
 
     /**
-     * The entries open a detail pane: clicking one sets `v-model:selected-key`
-     * and emits `select`.
+     * Lets the user open an entry's details. Clicking an entry sets
+     * `v-model:selected-key` and emits `select`.
      */
     selectable?: boolean;
 
-    /** The language of "4 minutes ago"; left out, the browser's. */
+    /**
+     * The language of relative times such as "4 minutes ago". When not set,
+     * the app's language is used (its locale's `code`), or else the
+     * browser's.
+     */
     locale?: string;
 
-    /** The level of each entry's heading, as the page's outline needs it. */
+    /** The heading level (`h2` to `h5`) of each entry's title. Choose it to fit the page's heading structure. */
     level?: 2 | 3 | 4 | 5;
 
-    /** The words, for translation. */
+    /** Your own words for the ledger's texts. Each word you set replaces the locale's word. */
     labels?: Partial<LedgerLabels>;
 
     /**
-     * Gives each entry an id, this and the record's: `ledger-` makes
-     * `ledger-l-1`, the anchor a `CPersona`'s `href` can point to.
+     * Gives each entry an HTML id made of this prefix and the record's id:
+     * with `ledger-`, the record `l-1` gets the id `ledger-l-1`. A link,
+     * such as a `CPersona`'s `href`, can then point to the entry.
      */
     idPrefix?: string;
 
     /**
-     * Waiting for records. With none yet: skeleton entries in the list's
-     * place, the title and the filter in place. With entries on screen (a
-     * refresh): they stay in place, dimmed and out of reach under a spinner
-     * (as `CLoading`: after 200 ms, held at least 300 ms), so the ledger
-     * keeps its height; the title and the filter stay live.
+     * Shows that the records are loading. When there are no records yet,
+     * skeleton placeholders stand in place of the entries, while the title
+     * and the filter are shown. When entries are already on screen (a
+     * refresh), they stay in place, dimmed and not clickable, under a
+     * spinner, so the ledger keeps its height. As in `CLoading`, the spinner
+     * appears after 200 ms and stays at least 300 ms. The title and the
+     * filter stay usable.
      */
     loading?: boolean;
   }
@@ -72,34 +84,27 @@
 
   const emit = defineEmits<{
     /**
-     * An entry was opened: show its detail. Its title opens at once, a
-     * click on the entry 250 ms later; a double click or a text selection
-     * opens nothing.
+     * Emitted when the user opens an entry; show its details in response.
+     * A click on the entry's title opens it at once, and a click elsewhere
+     * on the entry opens it after 250 ms. A double click or selecting text
+     * does not open it.
      */
     select: [record: LedgerRecord];
   }>();
 
-  /** The filter shown: `v-model:filter`. */
+  /** The selected filter: `v-model:filter`. */
   const filter = defineModel<LedgerFilter>('filter', { default: 'all' });
 
-  /** The id of the entry whose detail is open: `v-model:selected-key`. */
+  /** The id of the entry whose details are open: `v-model:selected-key`. */
   const selected = defineModel<string | null>('selectedKey', {
     default: null,
   });
 
-  const DEFAULT_LABELS: LedgerLabels = {
-    all: 'All',
-    destructive: 'Destructive',
-    config: 'Config',
-    bots: 'Bots',
-    filter: 'Show',
-    empty: 'Nothing recorded',
-    bot: 'bot',
-    high: 'High impact',
-    routine: 'Routine',
-  };
+  const locale = useLocale();
+  const localeCode = useLocaleCode();
+  const code = computed(() => props.locale ?? localeCode.value);
 
-  const text = computed(() => ({ ...DEFAULT_LABELS, ...props.labels }));
+  const text = computed(() => ({ ...locale.value.ledger, ...props.labels }));
 
   const filters = computed(() => [
     { value: 'all' as const, label: text.value.all },
@@ -213,7 +218,7 @@
           <CLedgerEntry
             :record="record"
             :now="now"
-            :locale="locale"
+            :locale="code"
             :level="level"
             :selectable="selectable"
             :selected="selectable && selected === record.id"

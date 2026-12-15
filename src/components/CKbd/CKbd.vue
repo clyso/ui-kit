@@ -6,37 +6,42 @@
     parseShortcut,
     type KeyPlatform,
   } from '../../helpers/keys';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Native attributes (`HTMLAttributes`) go to its root `<kbd>`.
   interface Props extends /* @vue-ignore */ HTMLAttributes {
     /**
-     * The shortcut: keys pressed together joined by `+`, steps one after
-     * the other by a space. `mod` is ⌘ on a Mac and Ctrl elsewhere:
-     * `mod+k`, `shift+enter`, `esc`, `g d`. Left out, the default slot is
-     * drawn as one key.
+     * The shortcut. Join keys pressed together with `+`, and separate keys
+     * pressed one after the other with a space. `mod` is ⌘ on a Mac and
+     * Ctrl on other computers. Examples: `mod+k`, `shift+enter`, `esc`,
+     * `g d`. When not set, the default slot is shown as one key.
      */
     keys?: string;
 
     /**
-     * Whose keyboard to draw. `auto` asks the browser; set it to show a
-     * Mac's keys on every machine, as in docs.
+     * Which keyboard to show. `auto` detects it from the browser. Set `mac`
+     * or `other` to show the same keys on every computer, for example in
+     * docs.
      */
     platform?: 'auto' | 'mac' | 'other';
 
     /**
-     * Text, not plates: the keys in the surrounding text's colour and
-     * weight, for a menu row or a footer of hints that would be noisy with
-     * frames.
+     * Shows the keys as plain text, without frames, in the colour and
+     * weight of the text around them. Use it in a menu row or a row of
+     * hints, where frames would look too busy.
      */
     plain?: boolean;
 
     /**
-     * What a screen reader says instead of the key names ("Command K").
-     * Left out, the names are read.
+     * What screen readers say instead of the key names. When not set, they
+     * read the key names, such as "Command K".
      */
     ariaLabel?: string;
 
-    /** The word between the steps of a sequence (`g d`), seen and read. */
+    /**
+     * The word shown and read between keys pressed one after the other
+     * (`g d`). When not set, the locale's word is used ("then" in English).
+     */
     thenText?: string;
   }
 
@@ -45,11 +50,11 @@
     platform: 'auto',
     plain: false,
     ariaLabel: undefined,
-    thenText: 'then',
+    thenText: undefined,
   });
 
   defineSlots<{
-    /** One key of your own text (`Fn`, `↑ ↓`) where `keys` is left out. */
+    /** Your own text for one key, such as `Fn` or `↑ ↓`. Used when `keys` is not set. */
     default?: () => unknown;
   }>();
 
@@ -65,8 +70,14 @@
     props.platform === 'auto' ? detected.value : props.platform,
   );
 
+  const locale = useLocale();
+
+  const then = computed(() => props.thenText ?? locale.value.kbd.sequence);
+
   const steps = computed(() =>
-    props.keys ? parseShortcut(props.keys, platform.value) : [],
+    props.keys
+      ? parseShortcut(props.keys, platform.value, locale.value.kbd)
+      : [],
   );
 
   // ⌘ ⇧ ↵ ↑: a mono face draws them small, or not at all.
@@ -79,7 +90,7 @@
       props.ariaLabel ??
       steps.value
         .map((step) => step.map((key) => key.name).join(' '))
-        .join(`, ${props.thenText} `),
+        .join(`, ${then.value} `),
   );
 </script>
 
@@ -100,7 +111,7 @@
           <span
             v-if="s > 0"
             class="c-kbd__then"
-            >{{ thenText }}</span
+            >{{ then }}</span
           >
           <kbd
             v-for="(key, k) in step"

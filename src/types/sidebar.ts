@@ -4,62 +4,79 @@ import type { RouteTo } from './route';
 
 /** One row of the side menu. */
 export interface SidebarItem {
-  /** Unique within the menu. */
+  /** A key that no other row in the menu has. */
   key: Key;
-  /** The row's name as shown, and as read out. */
+  /** The row's text. Screen readers read it out too. */
   label: string;
-  /** Before the label: it is all that shows when the menu is folded. */
+  /**
+   * The icon before the label. It is all that shows when the menu is
+   * narrowed to icons.
+   */
   icon?: IconName;
-  /** A route: rendered as vue-router's `RouterLink`. */
+  /** A route inside the app. The row becomes a vue-router `RouterLink`. */
   to?: RouteTo;
-  /** An address outside the app: a plain `<a>`. */
+  /** An address outside the app. The row becomes a plain `<a>` link. */
   href?: string;
-  /** Open `href` in a new tab. */
+  /** Opens the `href` in a new browser tab. */
   external?: boolean;
   /**
-   * Whether the row is the current page. Leave it out for a `to` row and the
-   * router decides, by `match`.
+   * Marks the row as the current page. Leave it out for a row with `to`:
+   * the router then decides, as `match` says.
    */
   active?: boolean;
   /**
-   * How a `to` row matches the current path: `prefix` (the default) also
-   * lights it on every page below it (`/clusters` on `/clusters/7`),
-   * `exact` only on its own. Give a root row (`/`) `exact`.
+   * How a row with `to` decides that it is the current page. `prefix` (the
+   * default) also marks it on every page under its address (`/clusters` on
+   * `/clusters/7`). `exact` marks it only on its own address. Give the row
+   * of the root page (`/`) `exact`, or it is marked on every page.
    */
   match?: 'prefix' | 'exact';
-  /** Left out of the menu: a page the user's role or the app's flags hide. */
+  /**
+   * Leaves the row out of the menu, for example a page that the user's role
+   * may not see.
+   */
   hidden?: boolean;
   /**
-   * Shown but not followed: dimmed, no hover, skipped by Tab — a page that
-   * is not there yet, or not for this user.
+   * Shows the row dimmed and makes it do nothing: it does not react to the
+   * pointer, and Tab skips it. Use it for a page that is not ready yet, or
+   * not open to this user.
    */
   disabled?: boolean;
   /**
-   * A number at the end of the row. `plain` is a total ("122 clusters");
-   * `chip` counts what waits for you ("2 running tasks"), is filled, and
-   * hides itself at 0.
+   * A number at the end of the row. `countStyle` sets how it looks. While
+   * the menu is narrowed to icons the number is hidden, and a `chip` count
+   * leaves a dot on the icon's corner.
    */
   count?: number;
-  /** `plain` (the default) or `chip`; see `count`. */
+  /**
+   * How `count` looks. `plain` (the default) is a total, such as 122
+   * clusters. `chip` is filled and stands for things that wait for the user,
+   * such as 2 running tasks; it hides at 0.
+   */
   countStyle?: 'plain' | 'chip';
 }
 
-/** A block of rows under a heading. */
+/** A group of rows in the side menu, under a heading. */
 export interface SidebarGroup {
-  /** Unique within the menu. */
+  /** A key that no other group in the menu has. */
   key: Key;
-  /** Its heading. Leave it out for a group with no heading. */
+  /** The group's heading. Leave it out for a group without a heading. */
   label?: string;
-  /** The rows. A group with none left to show is left out. */
+  /** The rows. A group with no rows left to show is not shown. */
   children: SidebarItem[];
-  /** Left out of the menu, rows and all. */
+  /** Leaves the whole group out of the menu, with its rows. */
   hidden?: boolean;
-  /** Pushed to the foot of the menu: pages that belong to no scope. */
+  /**
+   * Moves the group to the bottom of the menu, for example for pages that
+   * stand apart from the rest.
+   */
   pinned?: boolean;
   /**
-   * The heading opens and closes the rows under it, with a chevron at its
-   * end; the open groups are the menu's `v-model:expandedKeys`. Needs a
-   * `label`. On the rail every row shows, folded or not.
+   * Lets the user close and open the group: its heading gets an arrow, and
+   * a click on it hides or shows the rows. The menu's
+   * `v-model:expandedKeys` holds the open groups. Works only with a
+   * `label`. While the menu is narrowed to icons, every row shows, whether
+   * the group is closed or not.
    */
   collapsible?: boolean;
 }

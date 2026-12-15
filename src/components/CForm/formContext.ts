@@ -41,19 +41,6 @@ export interface FormContext {
 export const FORM_INJECTION_KEY: InjectionKey<FormContext> =
   Symbol('clyso-form');
 
-export const DEFAULT_FORM_LABELS: FormLabels = {
-  required: (label) =>
-    label ? `${label} is required.` : 'This field is required.',
-  minLength: (min) => `At least ${min} characters.`,
-  maxLength: (max) => `At most ${max} characters.`,
-  minItems: (min) => `Choose at least ${min}.`,
-  maxItems: (max) => `Choose at most ${max}.`,
-  minValue: (min) => `At least ${min}.`,
-  maxValue: (max) => `At most ${max}.`,
-  pattern: 'Not in the expected format.',
-  invalid: 'Not a valid value.',
-};
-
 function segments(path: string): string[] {
   return path.split('.').filter((part) => part !== '');
 }

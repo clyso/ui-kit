@@ -4,6 +4,7 @@
   import CIcon from '../CIcon/CIcon.vue';
   import CInput from '../CInput/CInput.vue';
   import { useFormState } from '../../composables/useFormState';
+  import { useLocale } from '../../i18n/useLocale';
 
   // Attributes go to the <input>, a class and a style to the box, as CInput
   // does.
@@ -22,62 +23,88 @@
     | 'disabled'
     | 'type'
   > {
-    /** The smallest value. The minus button stops there. */
+    /**
+     * The smallest allowed value. The minus button turns off when it is
+     * reached.
+     */
     min?: number;
 
-    /** The largest value. The plus button stops there. */
+    /**
+     * The largest allowed value. The plus button turns off when it is reached.
+     */
     max?: number;
 
     /**
-     * How much a button press or an arrow key changes the value. Page Up
-     * and Page Down change it by ten steps.
+     * How much one press of a button or an arrow key changes the value. Page
+     * Up and Page Down change it by ten steps.
      */
     step?: number;
 
     /**
-     * Decimal places. The value is rounded to them when the field is left,
-     * and shown with them (`1.50`). Left out, it follows `step`, `min` and
-     * `max`.
+     * The number of decimal places. The value is shown with exactly this many
+     * places (`1.50`) and is rounded to them when the user leaves the field.
+     * When it is left out, the places follow `step`, `min` and `max`.
      */
     precision?: number;
 
-    /** An example value, shown while the field is empty. */
+    /** Grey text shown while the field is empty, such as an example value. */
     placeholder?: string;
 
     /**
-     * A button that empties the field, shown while it has a value. Its
-     * place is kept while the field is empty, so the field keeps its width.
+     * Adds a button that empties the field and sets the value to `null`. It
+     * is shown while the field has a value. Its space is kept while the field
+     * is empty, so the number does not jump.
      */
     clearable?: boolean;
 
     /**
-     * `md` follows the density. `sm` (30) in a toolbar or a table row,
-     * `lg` (44) for a prominent field, `touch` where a finger is the input.
+     * The height of the input. `md` follows the density. Use `sm` (30 px) in
+     * a toolbar or a table row, `lg` (44 px) for a prominent field, and
+     * `touch` where the user taps with a finger.
      */
     size?: 'sm' | 'md' | 'lg' | 'touch';
 
-    /** Shown, focusable and copyable, but not editable. */
+    /** The value is shown and can be focused and copied, but not changed. */
     readonly?: boolean;
 
-    /** Dimmed, not focusable and left out of a submitted form. */
+    /**
+     * Turns the input off: it looks dimmed, cannot take focus, and its value
+     * is not sent with the form.
+     */
     disabled?: boolean;
 
     /**
-     * A red frame and `aria-invalid`, for a control outside a `CField`.
-     * Inside one, the field's `error` does this.
+     * Marks the value as wrong: the box gets a red frame, and screen readers
+     * hear that the value is invalid (`aria-invalid`). Use it for an input
+     * outside a `CField`; inside a field, the field's `error` does this.
      */
     invalid?: boolean;
 
-    /** Accessible name for a field with no visible label. */
+    /**
+     * The name that screen readers announce for an input with no visible
+     * label. Inside a `CField`, the field's label names the input.
+     */
     ariaLabel?: string;
 
-    /** Accessible name of the clear button. */
+    /**
+     * The name that screen readers announce for the clear button. When it is
+     * left out, the text comes from the current language ("Clear" in
+     * English).
+     */
     clearLabel?: string;
 
-    /** Accessible name of the minus button. */
+    /**
+     * The name that screen readers announce for the minus button. When it is
+     * left out, the text comes from the current language ("Decrease" in
+     * English).
+     */
     decreaseLabel?: string;
 
-    /** Accessible name of the plus button. */
+    /**
+     * The name that screen readers announce for the plus button. When it is
+     * left out, the text comes from the current language ("Increase" in
+     * English).
+     */
     increaseLabel?: string;
   }
 
@@ -93,10 +120,18 @@
     disabled: false,
     invalid: false,
     ariaLabel: undefined,
-    clearLabel: 'Clear',
-    decreaseLabel: 'Decrease',
-    increaseLabel: 'Increase',
+    clearLabel: undefined,
+    decreaseLabel: undefined,
+    increaseLabel: undefined,
   });
+
+  const locale = useLocale();
+  const decreaseName = computed(
+    () => props.decreaseLabel ?? locale.value.inputNumber.decrease,
+  );
+  const increaseName = computed(
+    () => props.increaseLabel ?? locale.value.inputNumber.increase,
+  );
 
   // The form's disabled and read-only states reach the control here.
   const { isDisabled, isReadonly } = useFormState(() => ({
@@ -104,16 +139,16 @@
     readonly: props.readonly,
   }));
 
-  /** The number, or `null` while the field is empty. */
+  /** The number in the input, or `null` while the field is empty. */
   const model = defineModel<number | null>({ default: null });
 
   const emit = defineEmits<{
-    /** The clear button emptied the field. */
+    /** Emitted when the user empties the field with the clear button. */
     clear: [];
   }>();
 
   defineSlots<{
-    /** After the number, inside the box: its unit, such as `MB`. */
+    /** Text after the number, inside the box, such as its unit (`MB`). */
     suffix?: () => unknown;
   }>();
 
@@ -407,9 +442,9 @@
   });
 
   defineExpose({
-    /** Puts the caret in the field. */
+    /** Moves the focus into the input, with the text cursor in it. */
     focus: () => field.value?.focus(),
-    /** Selects the whole value, to replace it by typing. */
+    /** Selects the whole value, so that typing replaces it. */
     select: () => field.value?.select(),
   });
 </script>
@@ -457,8 +492,8 @@
         type="button"
         class="c-input-number__step"
         tabindex="-1"
-        :aria-label="decreaseLabel"
-        :title="`${decreaseLabel} (↓)`"
+        :aria-label="decreaseName"
+        :title="`${decreaseName} (↓)`"
         :disabled="!canDecrease"
         @pointerdown="press(-1, $event)"
         @pointerup="releasePress"
@@ -473,8 +508,8 @@
         type="button"
         class="c-input-number__step"
         tabindex="-1"
-        :aria-label="increaseLabel"
-        :title="`${increaseLabel} (↑)`"
+        :aria-label="increaseName"
+        :title="`${increaseName} (↑)`"
         :disabled="!canIncrease"
         @pointerdown="press(1, $event)"
         @pointerup="releasePress"

@@ -1,7 +1,8 @@
-The form checks values; it does not bind them. Each control keeps its own
+The form checks values, but it does not bind them. Each control keeps its own
 `v-model`, and the `CField` around it carries the `name` of that value in the
-model, which is the key of its rules. Give the rules the model's type: a
-misspelt name is then an error, and each `validator` gets its field's type.
+model; the same name is the key of its rules. Give the rules the model's type:
+a misspelt name is then an error, and each `validator` gets the type of its
+field.
 
 ```vue
 <script setup lang="ts">
@@ -80,19 +81,19 @@ misspelt name is then an error, and each `validator` gets its field's type.
 </template>
 ```
 
-- A rule whose name has no `CField` on screen checks nothing: a control
+- A rule whose name has no `CField` on screen checks nothing, so a control
   outside a `CField` is not checked.
-- `submit` comes only when every check passes; a `validator` that throws
-  fails with its rule's `message` and logs the error.
-- An error from the server after the save goes on the field: `CField`'s
-  `error`.
+- The `submit` event comes only when every check passes. A `validator` that
+  throws fails with its rule's `message` and logs the error.
+- To show an error that the server returns after the save, set the `error`
+  of the matching `CField`.
 
 **A form in a modal or a drawer.** The buttons of a `CModal` or a
-`CDrawer` go in its `#footer`, which is outside the form in its body. Tie
-them to the form the HTML way: give the form an `id`, and the footer's
-Submit `type="submit"` and `form` with that id. A click on it and Enter in
-a field then check the form and send `submit`, as a button inside it would;
-the form's `#actions` stays empty.
+`CDrawer` go in its `#footer`, which lies outside the form in its body. Tie
+them to the form in the usual HTML way: give the form an `id`, and give the
+footer's Submit button `type="submit"` and `form` with that id. Then a click
+on that button, or Enter in a field, checks the form and emits `submit`,
+just as a button inside the form would. Leave the form's `#actions` empty.
 
 ```vue
 <script setup lang="ts">
@@ -151,9 +152,9 @@ the form's `#actions` stays empty.
 </template>
 ```
 
-- A button outside the form does not take its `disabled` or `readonly`:
-  give Submit `loading` while it saves, Cancel `disabled`, and the modal or
-  drawer `persistent`.
-- A modal asks for one value, such as a new name. A few fields to create
-  something go in a `CDrawer`, beside the list, its actions one under the
-  other; a longer form is a page.
+- A button outside the form does not follow the form's `disabled` or
+  `readonly`. While the form saves, give Submit `loading`, give Cancel
+  `disabled`, and make the modal or drawer `persistent`.
+- Use a modal to ask for one value, such as a new name. Put a few fields
+  that create something in a `CDrawer` beside the list, with its actions one
+  under the other. Give a longer form a page of its own.

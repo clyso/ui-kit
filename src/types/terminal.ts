@@ -1,43 +1,48 @@
-/** A colour a terminal's output carries: success, a warning, an error, a note, a quiet line. */
+/** The colours a terminal line can have: `ok` for success, `warn`, `error`, `info` for a note, and `dim` for a quiet line. */
 export const TERMINAL_TONES = ['ok', 'warn', 'error', 'info', 'dim'] as const;
 
 export type TerminalTone = (typeof TERMINAL_TONES)[number];
 
-/** One line in a terminal: a command typed at the prompt, or what it printed. */
+/** One line in a terminal: a command typed at the prompt, or output that a command printed. */
 export interface TerminalLine {
-  /** A stable key, unique among the lines (`1` and `'1'` are two); left out, the line's place is its key. */
+  /**
+   * A stable key, unique among the lines (`1` and `'1'` count as different
+   * keys). If you leave it out, the line's position is used.
+   */
   id?: string | number;
-  /** `command` is drawn after the prompt; `output` (the default) is printed text. */
+  /** `command` shows the text after the prompt, as a typed command. `output` (the default) shows it as printed text. */
   type?: 'command' | 'output';
   /**
-   * The text, as a CLI prints it: ANSI colours (`\u001b[32m`) are drawn in
-   * the design system's colours (green as `ok`, yellow `warn`, red `error`,
-   * blue, cyan and magenta `info`, grey `dim`), and every other terminal code
-   * acts as in a terminal — a carriage return rewrites the line, so a
-   * progress bar shows its last state. A line break starts a new line.
+   * The text, exactly as a CLI prints it. ANSI colours (`\u001b[32m`) are
+   * shown in the design system's colours: green as `ok`, yellow as `warn`,
+   * red as `error`, blue, cyan and magenta as `info`, and grey as `dim`.
+   * Every other terminal code works as in a real terminal. For example, a
+   * carriage return rewrites the line, so a progress bar shows its last
+   * state. A line break starts a new line.
    */
   text: string;
-  /** The whole line's colour, over any in its text. */
+  /** A colour for the whole line. It overrides any colours in the text. */
   tone?: TerminalTone;
 }
 
-/** What a `run` handler gets besides the command. */
+/** The second argument of a `run` handler, passed with the command. */
 export interface TerminalRunContext {
-  /** Aborted when the user presses Ctrl+C: stop the work. */
+  /** Aborted when the user presses Ctrl+C. Stop the command's work when it fires. */
   signal: AbortSignal;
-  /** Prints output while the command runs, as it arrives. */
+  /** Prints output while the command is still running, as it arrives. */
   write(text: string): void;
 }
 
 /**
- * What a command printed when it ended: a string (line breaks start new
- * lines), the lines, or nothing.
+ * What a `run` handler returns when the command ends: a string (each line
+ * break starts a new line), an array of lines, or nothing.
  */
 export type TerminalRunResult = string | (string | TerminalLine)[] | void;
 
 /**
- * A command typed at an interactive terminal: print its output and return
- * when it is done. While its promise is pending the prompt waits.
+ * Runs a command the user typed in an interactive terminal and returns its
+ * output when it is done. If it returns a promise, the prompt comes back
+ * only when the promise settles.
  */
 export type TerminalRunHandler = (
   command: string,
@@ -45,47 +50,49 @@ export type TerminalRunHandler = (
 ) => TerminalRunResult | Promise<TerminalRunResult>;
 
 /**
- * A live session on a server (a shell over a WebSocket): every key goes to
- * it, and it prints everything, the echo of typed keys too.
+ * A live session on a server, such as a shell over a WebSocket. Every key
+ * the user presses goes to the server, and the terminal prints everything
+ * the server sends back, including the echo of the typed keys.
  */
 export interface TerminalConnection {
-  /** The user's keys and pastes, as a terminal sends them. */
+  /** Sends the user's keys and pasted text to the server, encoded as a terminal sends them. */
   send(data: string): void;
-  /** Starts the server's output; returns a function that stops it. */
+  /** Starts passing the server's output to `write`. Returns a function that stops it. */
   subscribe(write: (data: string) => void): () => void;
-  /** The screen's size changed: tell the server's terminal. */
+  /** Called when the terminal's size changes, in columns and lines. Pass the new size to the server. */
   resize?(cols: number, rows: number): void;
 }
 
-/** The words a terminal's tools say, for translation. */
+/** The texts of a terminal's tools, given through its `labels` prop. Each text you give replaces the locale's one. */
 export interface TerminalLabels {
-  /** The search button and field: "Search the output". */
+  /** The label of the search button and field: "Search the output". */
   search: string;
-  /** The previous match. */
+  /** The button that goes to the previous match. */
   previous: string;
-  /** The next match. */
+  /** The button that goes to the next match. */
   next: string;
-  /** Closes the search. */
+  /** The button that closes the search. */
   closeSearch: string;
-  /** Where the match is among them: "3 of 12". */
+  /** The current match and the number of matches: "3 of 12". */
   matches: (current: number, total: number) => string;
-  /** The search found nothing. */
+  /** Shown when the search finds nothing. */
   noMatches: string;
-  /** Copies the whole output. */
+  /** The button that copies the whole output. */
   copy: string;
-  /** After copying. */
+  /** Shown after the output was copied. */
   copied: string;
-  /** The browser refused the clipboard. */
+  /** Shown when the browser did not allow copying to the clipboard. */
   copyFailed: string;
-  /** Saves the output as a file. */
+  /** The button that saves the output as a file. */
   download: string;
-  /** Clears the screen. */
+  /** The button that clears the screen. */
   clear: string;
-  /** Back to the newest output, shown once the user scrolled up. */
+  /** The button that scrolls back to the newest output. It appears after the user scrolls up. */
   latest: string;
   /**
-   * How to leave a terminal that keeps Tab (a shell, completion): read
-   * out with its input, and shown as keys while the keyboard is in it.
+   * Explains how to move the focus out of a terminal that uses Tab itself
+   * (a shell, or completion). A screen reader reads it with the input, and
+   * it is shown as keys while the terminal has the keyboard focus.
    */
   leave: string;
 }

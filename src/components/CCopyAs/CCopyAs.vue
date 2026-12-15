@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
   import type { HTMLAttributes } from 'vue';
+  import { useLocale } from '../../i18n/useLocale';
   import type { Key } from '../../types/key';
   import type { CopyFormat } from '../../types/copy-as';
   import type { DropdownOption } from '../../types/dropdown';
@@ -13,40 +14,45 @@
   // Native attributes (`HTMLAttributes`) go to its root `<span>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'onCopy'> {
     /**
-     * The same action written for other tools, already filled in with the
-     * form's values: chorusctl, curl, kubectl, Terraform.
+     * The formats to offer: the same operation written for other tools, such
+     * as chorusctl, curl, kubectl or Terraform, already filled in with the
+     * form's values. When the list is empty, the button is disabled.
      */
     formats: CopyFormat[];
 
-    /** The button's text: "Copy as". */
+    /** The text of the button. When left out, the locale's text is used ("Copy as" in English). */
     label?: string;
 
-    /** The tooltip for a moment once the code is on the clipboard. */
+    /**
+     * The tooltip shown for a moment after the code is copied. When left
+     * out, the locale's text is used ("Copied" in English).
+     */
     copiedText?: string;
 
     /**
-     * The tooltip for a moment when the browser refused the clipboard (no
-     * permission, not a secure page).
+     * The tooltip shown for a moment when the browser did not allow access
+     * to the clipboard (no permission, or the page is not secure). When
+     * left out, the locale's text is used ("Couldn’t copy" in English).
      */
     failedText?: string;
 
-    /** The size of the buttons it sits beside, as `CButton`'s. */
+    /** The size, as in `CButton`. Match it to the buttons next to it. */
     size?: 'sm' | 'md';
 
-    /** Shown, not usable: the form is not valid yet. */
+    /** The button is shown but cannot be clicked, for example while the form is not valid yet. */
     disabled?: boolean;
   }
 
   const props = withDefaults(defineProps<Props>(), {
-    label: 'Copy as',
-    copiedText: 'Copied',
-    failedText: 'Couldn’t copy',
+    label: undefined,
+    copiedText: undefined,
+    failedText: undefined,
     size: 'md',
     disabled: false,
   });
 
   const emit = defineEmits<{
-    /** The format's code was put on the clipboard. */
+    /** A format's code was copied to the clipboard. Receives the format. */
     copy: [format: CopyFormat];
   }>();
 
@@ -63,8 +69,12 @@
   const { state, copy: copyNow } = useCopyState();
   const open = ref(false);
 
+  const locale = useLocale();
+  const buttonText = computed(() => props.label ?? locale.value.copyAs.label);
   const tip = computed(() =>
-    state.value === 'failed' ? props.failedText : props.copiedText,
+    state.value === 'failed'
+      ? (props.failedText ?? locale.value.common.copyFailed)
+      : (props.copiedText ?? locale.value.common.copied),
   );
 
   async function copy(chosen: CopyFormat | undefined): Promise<void> {
@@ -109,7 +119,7 @@
           <template #icon>
             <CopyGlyph :state="state" />
           </template>
-          {{ label }}
+          {{ buttonText }}
         </CButton>
       </CDropdown>
     </CTooltip>

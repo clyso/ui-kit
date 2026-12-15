@@ -1,7 +1,11 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick, type VNode } from 'vue';
 import CHelpTip from '../CHelpTip.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
+import type { LocaleOverrides } from '../../../i18n/types';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 
 enableAutoUnmount(afterEach);
 
@@ -96,5 +100,30 @@ describe('CHelpTip', () => {
 
     await wrapper.get('button').trigger('click');
     expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+// Inside a provider whose locale changes the given words.
+function inLocale(overrides: LocaleOverrides, render: () => VNode | VNode[]) {
+  return mount(
+    () =>
+      h(
+        CConfigProvider,
+        { locale: extendLocale(en, overrides), target: 'self' },
+        render,
+      ),
+    { attachTo: document.body },
+  );
+}
+
+describe('CHelpTip in a locale', () => {
+  it('is named with the locale’s word', () => {
+    const wrapper = inLocale({ helpTip: { label: 'More about it' } }, () =>
+      h(CHelpTip, { content: 'Text' }),
+    );
+
+    expect(wrapper.get('button').attributes('aria-label')).toBe(
+      'More about it',
+    );
   });
 });

@@ -2,62 +2,77 @@ import type { Key } from './key';
 import type { IconName } from '../icons/registry';
 import type { RouteTo } from './route';
 
-/** A command in a dropdown. */
+/** An item of a dropdown: a command the user can choose. */
 export interface DropdownItem<K extends Key = Key> {
-  /** Left out: every entry without a `type` is an item. */
+  /** Can be left out: every entry without a `type` is an item. */
   type?: 'item';
-  /** Unique within the dropdown; `select` and `v-model` carry it. */
+  /** A key that is unique within the dropdown. `select` and `v-model` pass it. */
   key: K;
-  /** The command's name, as shown and read out. Typing its first letters jumps to it. */
+  /**
+   * The item's text, shown and read by a screen reader. Typing its first
+   * letters moves the focus to the item.
+   */
   label: string;
-  /** Before the label. */
+  /** An icon shown before the label. */
   icon?: IconName;
-  /** A second, muted line under the label: what the choice means. */
+  /**
+   * A second line in a lighter colour under the label. Use it to explain what
+   * the choice means.
+   */
   description?: string;
   /**
-   * A keyboard shortcut at the end of the row, as `CKbd` takes it:
-   * `mod+r` is ⌘R on a Mac and Ctrl R elsewhere. Shown only: the app binds
-   * it.
+   * A keyboard shortcut shown at the end of the row, in the format `CKbd`
+   * takes: `mod+r` is shown as ⌘R on a Mac and Ctrl R elsewhere. It is only
+   * shown; the app must handle the key itself.
    */
   shortcut?: string;
-  /** Shown but not chosen; the arrow keys pass over it. */
+  /** The item is shown but cannot be chosen. The arrow keys skip it. */
   disabled?: boolean;
-  /** A destructive command, in red, put last by convention. */
+  /**
+   * Marks a destructive command, such as Delete, and shows it in red. By
+   * convention it goes last.
+   */
   danger?: boolean;
-  /** A page of the app: the item is a `RouterLink` to it. */
+  /** A page of the app. The item becomes a `RouterLink` to this page. */
   to?: RouteTo;
   /**
-   * A setting the item turns on and off, such as "Show full document": the
-   * item is a checkbox, shows a tick while `true`, and the dropdown stays
-   * open when it is chosen. The app flips it on `select`.
+   * Makes the item a toggle for a setting, such as "Show full document". The
+   * item works as a checkbox and shows a tick while the value is `true`.
+   * Choosing it does not close the menu. The app changes the value itself
+   * in the `select` handler.
    */
   checked?: boolean;
 }
 
-/** Items under a heading. */
+/** A group of items under a heading. */
 export interface DropdownGroup<K extends Key = Key> {
   /** Marks a group. */
   type: 'group';
   /** Unique within the dropdown. */
   key: Key;
-  /** The heading, also the group's accessible name. */
+  /** The heading. A screen reader also uses it as the group's name. */
   label: string;
   /** The group's items. */
   children: DropdownItem<K>[];
 }
 
-/** A line between groups of items. */
+/** A horizontal line that separates items. */
 export interface DropdownDivider {
   /** Marks a divider. */
   type: 'divider';
-  /** Unique within the dropdown, if dividers are reordered. */
+  /** A key unique within the dropdown. Set it if the dividers can be reordered. */
   key?: Key;
 }
 
-/** One entry of a dropdown's `options`. */
+/** One entry of a dropdown's `options`: an item, a group or a divider. */
 export type DropdownOption<K extends Key = Key> =
   DropdownItem<K> | DropdownGroup<K> | DropdownDivider;
 
-export const DROPDOWN_PLACEMENTS = ['bottom-start', 'bottom-end'] as const;
+export const DROPDOWN_PLACEMENTS = [
+  'bottom-start',
+  'bottom-end',
+  'top-start',
+  'top-end',
+] as const;
 
 export type DropdownPlacement = (typeof DROPDOWN_PLACEMENTS)[number];

@@ -1,6 +1,7 @@
 /**
- * How `CTime` writes a moment: `relative` ("5 minutes ago"), the reader's
- * `date`, `time` (the clock) or `datetime`, or `utc` ("14:22:18 UTC").
+ * How `CTime` writes a moment: `relative` ("5 minutes ago"); `date`, `time`
+ * (the clock) or `datetime` in the reader's time zone; or `utc`
+ * ("14:22:18 UTC").
  */
 export const TIME_FORMATS = [
   'relative',

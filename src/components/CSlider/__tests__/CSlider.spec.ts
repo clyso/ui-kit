@@ -297,4 +297,82 @@ describe('CSlider readonly', () => {
     expect(thumb.attributes('aria-readonly')).toBe('true');
     expect(thumb.attributes('disabled')).toBeUndefined();
   });
+
+  it('shows the value under a resting pointer, and the dragged one, in a tooltip', async () => {
+    const wrapper = mount(CSlider, {
+      props: {
+        modelValue: 10,
+        showTooltip: true,
+        formatTooltip: (value: number) => `${value} s`,
+      },
+      attachTo: document.body,
+    });
+    const track = wrapper.find('.c-slider__track').element as HTMLElement;
+    const tooltip = () => document.querySelector('[role="tooltip"]');
+
+    track.getBoundingClientRect = () =>
+      ({ left: 0, width: 200, top: 0, height: 14 }) as DOMRect;
+    expect(tooltip()).toBeNull();
+
+    track.dispatchEvent(
+      new MouseEvent('pointermove', { clientX: 150, bubbles: true }),
+    );
+    await wrapper.vm.$nextTick();
+    expect(tooltip()?.textContent).toBe('75 s');
+
+    track.dispatchEvent(new MouseEvent('pointerleave'));
+    await wrapper.vm.$nextTick();
+    expect(tooltip()).toBeNull();
+
+    track.dispatchEvent(
+      new MouseEvent('pointerdown', { clientX: 60, bubbles: true }),
+    );
+    await wrapper.setProps({ modelValue: 30 });
+    expect(tooltip()?.textContent).toBe('30 s');
+
+    track.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(tooltip()).toBeNull();
+    wrapper.unmount();
+  });
+
+  it('draws a band from the start to the value under a resting pointer', async () => {
+    const wrapper = mount(CSlider, {
+      props: { modelValue: 10, showTooltip: true },
+      attachTo: document.body,
+    });
+    const track = wrapper.find('.c-slider__track').element as HTMLElement;
+
+    track.getBoundingClientRect = () =>
+      ({ left: 0, width: 200, top: 0, height: 14 }) as DOMRect;
+    expect(wrapper.find('.c-slider__hover').exists()).toBe(false);
+
+    track.dispatchEvent(
+      new MouseEvent('pointermove', { clientX: 150, bubbles: true }),
+    );
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.c-slider__hover').attributes('style')).toContain(
+      '--_hover-to: 75%',
+    );
+
+    track.dispatchEvent(new MouseEvent('pointerleave'));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.c-slider__hover').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('shows no tooltip unless asked', async () => {
+    const wrapper = mount(CSlider, {
+      props: { modelValue: 10 },
+      attachTo: document.body,
+    });
+    const track = wrapper.find('.c-slider__track').element as HTMLElement;
+
+    track.dispatchEvent(
+      new MouseEvent('pointermove', { clientX: 50, bubbles: true }),
+    );
+    await wrapper.vm.$nextTick();
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+    wrapper.unmount();
+  });
 });

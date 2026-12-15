@@ -2,10 +2,11 @@
   import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
   import type { HTMLAttributes } from 'vue';
   import { usableLocale } from '../../helpers/locale';
+  import { useLocale, useLocaleCode } from '../../i18n/useLocale';
   import type { ChartFormat, ChartLabels, StackItem } from '../../types/chart';
   import ChartHead from '../charts/ChartHead.vue';
   import CEllipsis from '../CEllipsis/CEllipsis.vue';
-  import { CHART_LABELS } from '../charts/labels';
+  import { useChartLabels } from '../charts/labels';
   import { localeFormat, percentText, percents } from '../charts/scale';
   import CLoading from '../CLoading/CLoading.vue';
   import CResult from '../CResult/CResult.vue';
@@ -14,47 +15,79 @@
 
   // Native attributes (`HTMLAttributes`) go to its root `<div>`.
   interface Props extends /* @vue-ignore */ Omit<HTMLAttributes, 'title'> {
-    /** The parts of one total. */
+    /**
+     * The parts of the total, each with a `label` and a `value`. Negative
+     * values and values that are not numbers are ignored.
+     */
     data: StackItem[];
 
     /**
-     * `category` (pools, tenants): largest first, three colours and the rest
-     * folded into one grey "Other", always last. `sequence` (size or age
-     * ranges): kept in the order given, one colour from strong to light;
-     * past five, the last ones fold into the fifth, labelled `otherText`.
+     * How the parts are ordered and coloured. `category` (pools, tenants)
+     * sorts them from largest to smallest and leaves out empty ones; with
+     * more than four parts, the three largest keep their colours, and the
+     * rest are combined into one grey "Other" part at the end. `sequence`
+     * (size or age ranges) keeps the order you give, even for an empty
+     * range, and shades one colour from strong to light; with more than
+     * five parts, the fifth and all after it are combined into one part,
+     * named by `otherText`.
      */
     type?: 'category' | 'sequence';
 
-    /** The header: the total and what it is ("Capacity by pool · 1.4 PiB used"). */
+    /**
+     * The heading above the chart: the total and what it is, for example
+     * "Capacity by pool · 1.4 PiB used".
+     */
     title?: string;
 
-    /** How a part's absolute value reads in its tooltip ("336 k objects"). */
+    /**
+     * Turns a part's value into the text shown in its tooltip, for example
+     * "336 k objects". When left out, numbers are written for `locale`.
+     */
     format?: ChartFormat;
 
-    /** The language of the numbers and percents ("42 %" in German); left out, the browser's. */
+    /**
+     * The language used to write numbers and percentages ("42 %" in
+     * German), as a language tag such as `de`. When left out, the app's
+     * language (the `code` of its locale) is used; when the app has set no
+     * locale, the browser's language.
+     */
     locale?: string;
 
     /**
-     * One sentence for screen readers. Left out, one is written from every
-     * part's name, share and value.
+     * One sentence that tells screen-reader users what the bar shows. When
+     * left out, the chart writes one from the name, share and value of each
+     * part.
      */
     summary?: string;
 
-    /** The words the chart says, for translation. */
+    /**
+     * Replaces some of the chart's built-in words, such as what a screen
+     * reader hears, with your own. The words you leave out come from the
+     * current locale.
+     */
     labels?: Partial<ChartLabels>;
 
-    /** The label of the folded rest. */
+    /**
+     * The name of the part that combines the rest. When only one part is
+     * left over, it keeps its own name. When left out, the locale's text
+     * ("Other" in English).
+     */
     otherText?: string;
 
     /**
-     * Waiting for data. With no `data` yet: a skeleton bar and legend, the
-     * header in place. With parts on screen (a refresh): they stay in
-     * place, dimmed and out of reach under a spinner (as `CLoading`: after
-     * 200 ms, held at least 300 ms), so the chart keeps its height.
+     * Shows that data is loading. When there is no `data` yet, a grey
+     * placeholder bar and legend stand in their place under the title. When
+     * parts are already on screen, as during a refresh, they stay in place
+     * under a spinner, dimmed and out of reach of the mouse and the
+     * keyboard, so the chart keeps its height. As in `CLoading`, the
+     * spinner appears after 200 ms and stays for at least 300 ms.
      */
     loading?: boolean;
 
-    /** Shown in the bar's place when the total is nothing. */
+    /**
+     * The text shown in place of the bar when the total is zero. When left
+     * out, the locale's text ("Nothing to break down yet" in English).
+     */
     emptyText?: string;
   }
 
@@ -65,13 +98,20 @@
     locale: undefined,
     summary: undefined,
     labels: () => ({}),
-    otherText: 'Other',
+    otherText: undefined,
     loading: false,
-    emptyText: 'Nothing to break down yet',
+    emptyText: undefined,
   });
 
-  // A tag the browser does not take reads in its own language.
-  const lang = computed(() => usableLocale(props.locale));
+  // Its own `locale`, else the app's; a tag the browser does not take
+  // reads in the browser's language.
+  const localeCode = useLocaleCode();
+  const lang = computed(() => usableLocale(props.locale ?? localeCode.value));
+
+  const locale = useLocale();
+  const emptyTitle = computed(
+    () => props.emptyText ?? locale.value.stackedBar.empty,
+  );
 
   interface Part extends StackItem {
     /** Its colour slot, 1 to 5. */
@@ -88,7 +128,7 @@
       rest.length === 1
         ? rest[0]
         : {
-            label: props.otherText,
+            label: props.otherText ?? locale.value.stackedBar.other,
             value: rest.reduce((sum, item) => sum + item.value, 0),
           };
 
@@ -139,12 +179,15 @@
     return percentText(part.share, lang.value);
   }
 
-  const text = computed(() => ({ ...CHART_LABELS, ...props.labels }));
+  const text = useChartLabels(() => props.labels);
   // Left out, numbers in the chart's language.
   const format = computed(() => props.format ?? localeFormat(lang.value));
 
   defineSlots<{
-    /** In place of the bar when the total is nothing: a result with an action. */
+    /**
+     * Replaces the empty message when the total is zero, for example with a
+     * `CResult` and a button that adds the first item.
+     */
     empty?: () => unknown;
   }>();
 
@@ -371,7 +414,7 @@
         <CResult
           size="sm"
           icon="activity"
-          :title="emptyText"
+          :title="emptyTitle"
         />
       </slot>
 

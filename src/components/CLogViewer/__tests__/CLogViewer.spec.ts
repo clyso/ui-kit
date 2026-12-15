@@ -1,6 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { h } from 'vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 import type { LogLine } from '../../../types/log';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
 import CLogViewer from '../CLogViewer.vue';
 
 const LINES: LogLine[] = [
@@ -275,5 +279,33 @@ describe('CLogViewer', () => {
     });
 
     expect(named.find('.c-log__count').text()).toBe('Fetching…');
+  });
+
+  it('takes its words from the locale', () => {
+    const locale = extendLocale(en, {
+      logViewer: {
+        label: 'Daemon output',
+        count: (total: number) => `${total} entries`,
+        error: 'failure',
+        empty: 'Nothing logged.',
+      },
+    });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale }, () =>
+        h(CLogViewer, { lines: LINES, total: 12448 }),
+      ),
+    );
+
+    expect(wrapper.find('[role="log"]').attributes('aria-label')).toBe(
+      'Daemon output',
+    );
+    expect(wrapper.find('.c-log__count').text()).toBe('12448 entries');
+    expect(wrapper.find('.c-log__levels').text()).toContain('failure');
+    expect(wrapper.find('.c-log__level--error').text()).toBe('failure');
+    expect(
+      mount(() =>
+        h(CConfigProvider, { locale }, () => h(CLogViewer, { lines: [] })),
+      ).text(),
+    ).toContain('Nothing logged.');
   });
 });

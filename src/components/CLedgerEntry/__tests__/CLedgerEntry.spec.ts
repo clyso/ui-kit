@@ -1,8 +1,12 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { h } from 'vue';
 import type { LedgerRecord } from '../../../types/ledger';
 import CLedgerEntry from '../CLedgerEntry.vue';
 import { cancel } from '../pending';
+import CConfigProvider from '../../CConfigProvider/CConfigProvider.vue';
+import { en } from '../../../i18n/en';
+import { extendLocale } from '../../../i18n/extend';
 
 const NOW = Date.UTC(2026, 10, 19, 14, 26, 0);
 
@@ -231,5 +235,25 @@ describe('CLedgerEntry', () => {
 
     expect(wrapper.get('time').text()).toBe('just now');
     expect(wrapper.find('.c-ledger-entry__rel').exists()).toBe(false);
+  });
+});
+
+describe('CLedgerEntry locale', () => {
+  it('writes its class and the bot mark in the provided locale’s words', () => {
+    const words = extendLocale(en, {
+      ledger: { destructive: 'Irreversible', bot: 'automation' },
+    });
+    const wrapper = mount(() =>
+      h(CConfigProvider, { locale: words }, () =>
+        h(CLedgerEntry, {
+          record: { ...RECORD, actor: { name: 'flux-cd', bot: true } },
+          now: NOW,
+        }),
+      ),
+    );
+
+    expect(wrapper.get('.c-ledger-entry__sr').text()).toBe('Irreversible');
+    expect(wrapper.get('.c-ledger-entry__bot').text()).toBe('automation');
+    wrapper.unmount();
   });
 });
