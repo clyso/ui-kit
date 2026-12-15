@@ -120,7 +120,7 @@ ceph orch upgrade status`;
 export const cCodeBlockDemo: ComponentDemo = {
   name: 'CCodeBlock',
   summary:
-    'Code to read or to copy: a command to run, a config, a key. Pass it as `code`; `language` colours it (`text`, the default, leaves it plain), `title` names it, and a copy button comes with it.',
+    'A code block shows a piece of code that the user reads or copies, such as a command to run, a configuration file or an access key. Use it for code that is shown but not edited; for code the user types or changes, use `CCodeEditor`. Pass the text in `code` and set `language` to colour it (the default, `text`, leaves it plain). `title` adds a heading above the code, and a copy button is included by default.',
   component: CCodeBlock,
   playgroundStyle: 'width: min(560px, 100%)',
   propOptions: { language: CODE_LANGUAGES },
@@ -133,7 +133,7 @@ export const cCodeBlockDemo: ComponentDemo = {
     {
       title: 'A command to run',
       description:
-        '`title` names it in a strip with the copy button at its end. `language="shell"` colours the strings and the flags.',
+        '`title` adds a heading strip above the code, with the copy button at its end. `language="shell"` colours the strings and the flags of the command.',
       alignTop: true,
       items: [
         {
@@ -147,9 +147,9 @@ export const cCodeBlockDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Config',
+      title: 'Configuration files',
       description:
-        '`json`, `yaml` and `ini` for configuration; without a title the copy button floats over the top corner of the code, on the code’s own ground. Give the block the width of its longest line plus the button, or the whole row.',
+        'Use `json`, `yaml` or `ini` for configuration. Without a title, the copy button floats over the top-right corner of the code. Make the block as wide as its longest line plus the button, or let it fill the whole row.',
       alignTop: true,
       items: [
         { props: { code: CONFIG, language: 'json' }, block: true },
@@ -160,7 +160,7 @@ export const cCodeBlockDemo: ComponentDemo = {
     {
       title: 'Long lines on a narrow block',
       description:
-        'Without a title, every line keeps the block’s whole width: only the first runs under the copy button. Its scroll runs past the button, so its last characters come out from under it; with `wrap`, it flows round the button instead. On a phone, try both.',
+        'Without a title, the lines use the full width of the block, and only the first line runs under the copy button. A long first line scrolls sideways far enough for its last characters to come out from under the button. With `wrap`, the text breaks onto new lines and flows around the button instead. Try both on a phone.',
       alignTop: true,
       items: [
         {
@@ -176,7 +176,7 @@ export const cCodeBlockDemo: ComponentDemo = {
     {
       title: 'Code to read, not to run',
       description:
-        '`:copyable="false"` drops the copy button for code that is only shown: an API response, an excerpt of a log.',
+        '`:copyable="false"` hides the copy button. Use it for code that the user only reads, such as an API response or part of a log.',
       alignTop: true,
       items: [
         {
@@ -193,7 +193,7 @@ export const cCodeBlockDemo: ComponentDemo = {
     {
       title: 'TypeScript and HTML',
       description:
-        '`language="typescript"` for a script, `language="html"` for markup to paste into a page. `title` names the file.',
+        'Use `language="typescript"` for a script and `language="html"` for markup to paste into a page. Here `title` shows the file name.',
       alignTop: true,
       items: [
         {
@@ -207,9 +207,9 @@ export const cCodeBlockDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'SDKs, queries and answers',
+      title: 'Other languages',
       description:
-        "`language` takes what a console shows beside its own commands: an SDK's example (`python`, `go`, `java`, `csharp`, `rust`…), a query (`sql`), an API's answer (`xml`), a build or server file (`dockerfile`, `nginx`). The playground's `language` lists them all.",
+        '`language` also covers SDK examples (`python`, `go`, `java`, `csharp`, `rust` and more), queries (`sql`), API responses (`xml`) and build or server files (`dockerfile`, `nginx`). The `language` control in the playground lists every supported language.',
       alignTop: true,
       items: [
         {
@@ -231,16 +231,16 @@ export const cCodeBlockDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'React to a copy',
+      title: 'Doing something after a copy',
       description:
-        '`@copy` fires once the code is on the clipboard, with the code: show a toast through `useToast`, or log the action.',
+        'The `copy` event fires after the code is copied to the clipboard and receives the code. Use it to show a toast with `useToast` or to log the action.',
       items: [],
       live: { component: CodeBlockCopyToast, source: codeBlockCopyToastSource },
     },
     {
-      title: 'Markup, and a key that wraps',
+      title: 'Vue markup, and a long key that wraps',
       description:
-        '`vue` colours a template, its bindings (`:prop`, `@event`) as TypeScript. `wrap` breaks a long line instead of scrolling it; `plain` for a block inside a card or an alert.',
+        '`language="vue"` colours a Vue template and its bindings (`:prop`, `@event`) as TypeScript. `wrap` breaks a long line instead of scrolling it. `plain` hides the coloured bar on the left, for a block inside a card or an alert.',
       alignTop: true,
       items: [
         {

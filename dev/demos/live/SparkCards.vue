@@ -1,8 +1,9 @@
 <script setup lang="ts">
   import { CSparkline, CStatCard } from '../../../src';
 
-  // Throughput over a day, replication lag with a spike, a worker count
-  // that steps; a gap where the agent did not answer.
+  // Three series: throughput over a day, replication lag with a spike, and a
+  // worker count that changes in steps. The `null` values leave a gap where
+  // the agent did not answer.
   const throughput = [
     270, 290, 280, 320, 330, 350, 340, 370, 360, 380, 390, 370, 400, 390, 410,
     420, 400, 430, 410, 420, 440, 420, 412,

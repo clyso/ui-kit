@@ -9,8 +9,8 @@
   } from '../../../src';
   import { notifications } from '../notification-data';
 
-  // The panel's three states: the first fetch, nothing at all, the events.
-  // Pick one, then open the bell.
+  // The panel has three states: loading for the first time, empty, and a list
+  // of events. Pick a state, then open the bell.
   const state = ref<'loading' | 'empty' | 'events'>('loading');
   const read = ref(new Set<string | number>());
 

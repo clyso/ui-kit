@@ -15,7 +15,9 @@
       size="sm"
       tone="muted"
     >
-      Drag the corner: the end stays, the middle gives way.
+      Drag the corner of the box to resize it. On the left, the last 14
+      characters always stay visible and the middle is cut. On the right, the
+      end is cut.
     </CText>
     <div class="ellipsis-tail__box">
       <div class="ellipsis-tail__column">

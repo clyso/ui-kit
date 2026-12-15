@@ -20,7 +20,7 @@ const BOX = 'display: block; width: 280px';
 export const cTreeSelectDemo: ComponentDemo = {
   name: 'CTreeSelect',
   summary:
-    'A select whose list is a tree: a bucket or a prefix, a host or an OSD in the CRUSH map. Pass the nodes as `data`, as for `CTree`; `v-model` is the picked key. [[down]] or [[enter]] opens it and puts the focus in the tree: the arrows walk it, [[right]] opens a folder, [[enter]] picks, [[esc]] closes and gives the focus back, [[up]] on the first row goes back to the field. With `filterable` typing narrows the tree; with `multiple` the rows get checkboxes and the picks are tokens.',
+    'A tree select is a select whose list is a tree: items nested inside other items, such as buckets and their prefixes, or the hosts and OSDs of a CRUSH map. Use it when the user picks one or several items from such a hierarchy; for a flat list, use `CSelect`. Pass the nodes in `data`, in the same shape as for `CTree`; `v-model` holds the key of the picked node. [[down]] or [[enter]] opens the tree and moves the focus into it. There, the arrow keys move through the rows, [[right]] opens a folder (a node that holds other nodes), [[enter]] picks the row, and [[esc]] closes the tree and returns the focus to the field; [[up]] on the first row also returns to the field. With `filterable`, typing narrows the tree. With `multiple`, the rows get checkboxes and the picked nodes show as tokens.',
   component: CTreeSelect,
   playgroundStyle: 'width: 300px',
   playgroundProps: {
@@ -43,7 +43,7 @@ export const cTreeSelectDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        'Empty, picked, an OSD of the CRUSH map with `showPath`, `invalid` for a select outside a field, `readonly` (focusable, not opened), `disabled`, and `loading` while the nodes are on their way. `legacy-archive` is a `disabled` node: shown, not picked.',
+        'The select can be empty or have a picked node. With `showPath`, the field shows the whole path to a picked OSD of the CRUSH map. `invalid` is for a select outside a `CField`. A `readonly` select can take focus but does not open. A `disabled` select is off, and `loading` shows a spinner while the nodes are on their way. In the tree, `legacy-archive` is a `disabled` node: it is shown, but the user cannot pick it.',
       alignTop: true,
       items: [
         {
@@ -119,9 +119,9 @@ export const cTreeSelectDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Many picks on one line',
+      title: 'Many picked values on one line',
       description:
-        '`maxTagCount` keeps a `multiple` field to one line, for a filter in a toolbar: the picks past it are a `+N` count, and hovering it names them.',
+        '`maxTagCount` keeps a `multiple` field to one line, which suits a filter in a toolbar. The values past that number are replaced by a `+N` count; pointing at the count lists them.',
       items: [
         {
           props: {
@@ -146,7 +146,7 @@ export const cTreeSelectDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        'The select’s sizes: `sm` for a filter in a toolbar, `md` follows the density, `lg` for a prominent field, `touch` where a finger is the input. The tree’s rows keep their own height.',
+        'The sizes are the same as those of `CSelect`: `sm` for a filter in a toolbar, `md` (which follows the density), `lg` for a prominent field, and `touch` where the user taps with a finger. The rows of the tree keep their own height.',
       items: [
         {
           props: {
@@ -190,9 +190,9 @@ export const cTreeSelectDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Several, with checkboxes',
+      title: 'Several values, with checkboxes',
       description:
-        '`multiple`: `v-model` is an array of keys, the tree gets checkboxes and stays open while you pick. [[space]] or [[enter]] checks the focused row, a click on a file checks it, a click on a folder opens it. Checking a folder checks all it holds. `checkStrategy` says what goes into `v-model`: `parent` (the default) keeps a full folder instead of its contents, `child` only what holds nothing, `all` every one. In the field, [[backspace]] takes the last, [[left]] walks into them, naming each to a screen reader.',
+        'With `multiple`, `v-model` is an array of keys, the tree gets checkboxes, and it stays open while you pick. [[space]] or [[enter]] checks the focused row. A click on a node without children checks it; a click on a folder opens it. Checking a folder checks everything inside it. `checkStrategy` decides what goes into `v-model`: `parent` (the default) puts a fully checked folder in place of its contents, `child` puts only the nodes without children, and `all` puts every checked node. In the field, [[backspace]] removes the last token, and [[left]] moves back into the tokens, which screen readers name one by one.',
       items: [],
       live: {
         component: TreeSelectReplication,
@@ -200,9 +200,9 @@ export const cTreeSelectDemo: ComponentDemo = {
       },
     },
     {
-      title: 'Each box on its own',
+      title: 'Independent checkboxes',
       description:
-        '`checkStrictly`: with `multiple`, a box is its node’s own. Checking a host leaves its OSDs as they are, checking all its OSDs leaves the host unchecked, and no folder shows a dash. `v-model` lists exactly what is checked, in the order it was picked, so `checkStrategy` does not apply; a token, or [[backspace]], takes that one node out. Here `noout` goes on a host as a group flag or on single OSDs.',
+        'With `multiple` and `checkStrictly`, each checkbox belongs to its own node only. Checking a host leaves its OSDs as they are, checking all its OSDs leaves the host unchecked, and no folder shows a dash. `v-model` lists exactly the checked nodes, in the order they were picked, so `checkStrategy` does not apply. Removing a token, or pressing [[backspace]], removes only that node. Here the `noout` flag can be set on a whole host or on single OSDs.',
       items: [],
       live: {
         component: TreeSelectStrict,
@@ -212,28 +212,28 @@ export const cTreeSelectDemo: ComponentDemo = {
     {
       title: 'The CRUSH map',
       description:
-        '`leafOnly`: only a node that holds nothing can be picked, and [[enter]] on a host opens it. `showPath` puts the racks and the host before the OSD in the field. `filterable`: type `osd.1` and the tree keeps the matches and the folders on the way to them, opened. Inside a `CField` its label names the field and the tree, and its error marks the box.',
+        'With `leafOnly`, only a node without children can be picked, and [[enter]] on a host opens it. `showPath` shows the rack and the host before the OSD in the field. With `filterable`, type `osd.1`: the tree keeps the matching nodes and opens the folders that lead to them. Inside a `CField`, the field’s label names both the field and the tree, and the field’s error marks the box.',
       items: [],
       live: { component: TreeSelectCrush, source: treeSelectCrushSource },
     },
     {
-      title: 'Loading on opening',
+      title: 'Loading children when a folder opens',
       description:
-        '`onLoad`, as on `CTree`: a node with `isLeaf: false` and no `children` is fetched the first time it opens. What came back is kept, so the next opening asks no more, and the filter searches it.',
+        '`onLoad` works as on `CTree`: the children of a node with `isLeaf: false` and no `children` are fetched the first time it opens. The answer is kept, so the next opening does not ask again, and the filter searches the loaded nodes too.',
       items: [],
       live: { component: TreeSelectLazy, source: treeSelectLazySource },
     },
     {
-      title: 'In a panel of another theme',
+      title: 'In a panel with another theme',
       description:
-        'Inside a `CConfigProvider` with `target="self"`, the open list takes that provider’s theme, not the page’s.',
+        'Inside a `CConfigProvider` with `target="self"`, the open tree takes that provider’s theme, not the page’s theme.',
       items: [],
       live: { component: TreeSelectScoped, source: treeSelectScopedSource },
     },
     {
       title: 'Thousands of nodes',
       description:
-        '`virtual-scroll` draws only the rows in sight of the open tree, and a few past each edge: here a CRUSH map of 10,006 nodes, five racks of forty hosts with 49 OSDs each, all open. Each row is taken to be as tall as the first ones drawn, which follows the density, so keep a row to one line. The keys, the filter and the checks work over every node, drawn or not: [[end]] goes to the last OSD, and typing `osd.42` then [[enter]] to the first match. With `checkStrategy: "child"` `v-model` lists the OSDs a checked host holds, not the host, and `maxTagCount` keeps them to one line.',
+        'With `virtual-scroll`, the open tree draws only the rows in view, plus a few beyond each edge. Here a CRUSH map of 10,006 nodes is fully open: five racks of forty hosts, with 49 OSDs each. The select assumes that every row is as tall as the first ones drawn (this height follows the density), so keep each row to one line. The keys, the filter and the checkboxes work over all the nodes, drawn or not: [[end]] goes to the last OSD, and typing `osd.42` and pressing [[enter]] goes to the first match. With `checkStrategy: "child"`, `v-model` lists the OSDs of a checked host instead of the host, and `maxTagCount` keeps them to one line.',
       items: [],
       live: { component: TreeSelectVirtual, source: treeSelectVirtualSource },
     },

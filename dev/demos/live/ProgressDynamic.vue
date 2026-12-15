@@ -2,7 +2,7 @@
   import { computed, ref } from 'vue';
   import { CButton, CProgress } from '../../../src';
 
-  // The value moves with the buttons; at 100 the job is done.
+  // The buttons change the value. At 100, the job is done.
   const percentage = ref(40);
   const done = computed(() => percentage.value >= 100);
 

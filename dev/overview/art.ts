@@ -373,6 +373,19 @@ export const ART: Record<string, string> = {
     `<circle class="ln" cx="116" cy="48" r="8"/><path class="p" d="M116 40a8 8 0 010 16z"/>`,
   ].join(''),
 
+  CLanguagePicker: [
+    `<rect class="f" x="62" y="20" width="58" height="22" rx="4"/>`,
+    `<circle class="ln" cx="83" cy="31" r="6"/>`,
+    `<path class="ln" d="M77.5 28.5h11M77.5 33.5h11M83 25c-1.6 1.7-2.3 3.7-2.3 6s.7 4.3 2.3 6M83 25c1.6 1.7 2.3 3.7 2.3 6s-.7 4.3-2.3 6"/>`,
+    `<path class="p" d="M95 27h16v8H95z"/>`,
+    `<rect class="f" x="40" y="48" width="80" height="40" rx="6"/>`,
+    box(43, 51, 74, 16),
+    `<circle class="ln" cx="52" cy="59" r="5"/>`,
+    `<path class="ln" d="M62 59h28"/>`,
+    `<circle class="ln" cx="52" cy="76" r="5"/>`,
+    `<path class="ln" d="M62 76h36"/>`,
+  ].join(''),
+
   CDensityPicker: [
     `<rect class="f" x="18" y="24" width="124" height="48" rx="6"/>`,
     box(62, 27, 36, 42),
@@ -408,6 +421,42 @@ export const ART: Record<string, string> = {
     bar(26, 57, 18, 't1'),
     `<rect class="f" x="56" y="52" width="38" height="16" rx="3"/>`,
     bar(62, 57, 26, 't1'),
+  ].join(''),
+
+  // Blocks on a grid: three small numbers, a chart, and one block lifted
+  // off its place, the dashed frame where it lands.
+  CDashboard: [
+    box(14, 10, 40, 22),
+    bar(19, 15, 18, 'tsm'),
+    bar(19, 22, 24, 't1'),
+    box(60, 10, 40, 22),
+    bar(65, 15, 18, 'tsm'),
+    bar(65, 22, 20, 't1'),
+    box(14, 38, 86, 48),
+    bar(19, 43, 26, 'tsm'),
+    `<path class="po" d="M20 78l12-9 10 4 13-12 12 6 12-10 14 5"/>`,
+    `<rect class="d" x="106.5" y="10.5" width="39" height="75" rx="4"/>`,
+    box(112, 30, 40, 22),
+    bar(117, 35, 18, 'tsm'),
+    bar(117, 42, 22, 't1'),
+    `<path class="ln-sm" d="M147 45v3.5h-3.5"/>`,
+  ].join(''),
+
+  // Three panels in a frame: a tree on the left, its bar lit as it is
+  // dragged; on the right two panels one above the other.
+  CSplitter: [
+    box(14, 12, 132, 72),
+    bar(22, 22, 26, 't1'),
+    bar(26, 34, 22),
+    bar(26, 44, 18),
+    bar(26, 54, 24),
+    `<path class="po" d="M58 13v70"/>`,
+    `<rect class="f" x="68" y="22" width="34" height="22" rx="3"/>`,
+    `<path class="sep" d="M110 13v70M110 50h35"/>`,
+    bar(118, 22, 20, 't1'),
+    bar(118, 32, 16),
+    bar(118, 60, 20, 'tsm'),
+    bar(118, 70, 14, 'tsm'),
   ].join(''),
 
   // ── Navigation ──
@@ -811,6 +860,18 @@ export const ART: Record<string, string> = {
         `<rect class="${level}" x="48" y="${18 + i * 13}" width="12" height="6" rx="3"/>` +
         bar(66, 18 + i * 13, w as number, 'ct'),
     ),
+  ].join(''),
+
+  // The row of controls: Play, the timeline, the time, the speed.
+  CPlayer: [
+    box(10, 34, 140, 28),
+    `<rect class="p" x="16" y="40" width="16" height="16" rx="2"/>`,
+    `<path class="on" d="M21.5 43.5v9l7-4.5z"/>`,
+    `<rect class="f" x="40" y="47" width="54" height="2" rx="1"/>`,
+    `<rect class="p" x="40" y="47" width="22" height="2" rx="1"/>`,
+    `<circle class="p" cx="62" cy="48" r="4"/>`,
+    bar(100, 45, 20, 'tsm'),
+    box(124, 40, 20, 16),
   ].join(''),
 
   // ── Charts ──

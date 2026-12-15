@@ -12,7 +12,7 @@
 
     return /^[a-z0-9-]+$/.test(name.value)
       ? undefined
-      : 'Lowercase letters, digits and hyphens only.';
+      : 'Use only lowercase letters, digits and hyphens.';
   });
 
   // Shown from the first blur on, then kept up to date as the user fixes it.
@@ -25,7 +25,7 @@
   <div class="field-validation">
     <CField
       label="Cluster name"
-      hint="Lowercase, hyphens, max 63 chars."
+      hint="Use lowercase letters, digits and hyphens, up to 63 characters."
       :error="shownError"
       required
     >

@@ -11,7 +11,7 @@ import type { ComponentDemo } from '../types';
 export const cBadgeDemo: ComponentDemo = {
   name: 'CBadge',
   summary:
-    'A count, or a dot for “something changed here”, pinned to the top-right corner of a button, an icon button or a menu item it wraps; wrapping nothing, it stands in the line. It is small and hidden from screen readers, so the anchor’s own label says the same (“Alerts, 3 new”). One per anchor; the anchor needs a visible border or fill, so not on a ghost button; not on tabs, where the count goes in the label.',
+    'A badge is a small number or dot in the top-right corner of a button or a menu item. It tells the user that there is something new there, such as three unread alerts. Wrap the button in `CBadge` and set `value` to the count, or set `dot` when there is no number to show. Use one badge per element, and only on an element with a visible border or fill, so not on a ghost button. On tabs, put the count in the tab’s label instead. Screen readers do not announce the badge, so the element’s own label must say the same thing, for example “Alerts, 3 new”. With nothing inside, the badge stands in the line of text, for example next to a heading.',
   component: CBadge,
   scene: BadgeScene,
   slotCode: '<CButton variant="outline">Alerts</CButton>',
@@ -20,21 +20,21 @@ export const cBadgeDemo: ComponentDemo = {
     {
       title: 'Counts and dots',
       description:
-        'Past `max` (99) the count reads `99+`. At 0 the badge is gone unless `showZero`. `dot` says something changed, with no number.',
+        'A count above `max` (99 by default) shows as `99+`. A count of 0 hides the badge unless you set `showZero`. With `dot`, the badge shows a dot without a number: something has changed.',
       items: [],
       live: { component: BadgeCounts, source: badgeCountsSource },
     },
     {
-      title: 'Types',
+      title: 'Colours',
       description:
-        '`color` takes the tag’s names. `error`, the default, for what needs attention; `neutral` for a count with no urgency.',
+        '`color` takes the same names as `CTag`. The default, `error`, is for something that needs attention. Use `neutral` for a count that is not urgent, such as the number of selected items.',
       items: [],
       live: { component: BadgeTypes, source: badgeTypesSource },
     },
     {
-      title: 'In the line',
+      title: 'In a line of text',
       description:
-        'With nothing in its slot the badge stands where it is written: a dot beside a host, a count beside a heading. Write the state in words beside it too.',
+        'When the default slot is empty, the badge stays where it is written, for example a dot next to a host name or a count next to a heading. Also write the state in words next to it.',
       items: [],
       live: { component: BadgeInline, source: badgeInlineSource },
     },

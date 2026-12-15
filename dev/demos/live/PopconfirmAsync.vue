@@ -5,8 +5,8 @@
   const toast = useToast();
   const failNext = ref(true);
 
-  // Your API call. This one fails the first time, to show the panel
-  // staying open so the operator can try again.
+  // Your API call goes here. This one fails the first time, to show that the
+  // panel stays open so the operator can try again.
   function deleteSnapshot(): Promise<void> {
     return new Promise((resolve, reject) => {
       window.setTimeout(() => {

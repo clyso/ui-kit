@@ -9,14 +9,15 @@
     type ToastPlacement,
   } from '../../../src';
 
-  // An app sets it once, in main.ts: configureToasts({ placement: 'bottom-right' }).
+  // An app sets the placement once, in main.ts: configureToasts({ placement: 'bottom-right' }).
   const placement = ref<ToastPlacement>('top-right');
   const toast = useToast();
   let count = 0;
 
   watch(placement, (value) => configureToasts({ placement: value }));
 
-  // The playground's other pages keep the default place.
+  // Restore the default placement, so the playground's other pages are not
+  // affected.
   onBeforeUnmount(() => configureToasts({ placement: 'top-right' }));
 
   function show(): void {

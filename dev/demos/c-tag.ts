@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cTagDemo: ComponentDemo = {
   name: 'CTag',
   summary:
-    'A label on a thing: its state, in one or two words. `color` sets the state, `dot` puts a dot before the word. Never clickable: one that filters or navigates is a `CButton`, one you remove is a token in a `CSelect`.',
+    'A tag is a small coloured label that shows the state or the kind of something in one or two words, such as “Healthy” next to a cluster’s name. Use it beside the thing it describes: in a table row, after a title, in a list. A tag is never clickable. For something that filters or navigates, use a `CButton`; for a value the user can remove, use the tokens of a `CSelect`. Put the words in the default slot, choose the meaning with `color`, and add `dot` when the tag shows a state.',
   component: CTag,
   children: 'Healthy',
   playgroundProps: { color: 'success', dot: true },
@@ -14,7 +14,7 @@ export const cTagDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        'A `dot` before the word. `success`, `info`, `warning`, `error`, and `neutral` for a state with no urgency.',
+        'A state tag has a `dot` before the word. Choose the `color` by meaning: `success`, `info`, `warning` and `error`, or `neutral` for a state that needs no attention, such as “Paused”.',
       items: [
         { props: { color: 'success', dot: true }, children: 'Healthy' },
         { props: { color: 'info', dot: true }, children: 'Syncing' },
@@ -26,7 +26,7 @@ export const cTagDemo: ComponentDemo = {
     {
       title: 'Without a dot',
       description:
-        'Leave out `dot` for a tag that names a kind rather than a state (a role, a region), or where a dot beside every row would be noise. A state keeps its `dot`.',
+        'Leave out `dot` when the tag names a kind of thing rather than a state, such as a role or a region. You can also leave it out where a dot in every row would be too busy. A tag that shows a state should keep its dot.',
       items: [
         { props: { color: 'neutral' }, children: 'Read-only' },
         { props: { color: 'info' }, children: 'Frankfurt' },
@@ -38,7 +38,7 @@ export const cTagDemo: ComponentDemo = {
     {
       title: 'With an icon',
       description:
-        'An `icon` takes the dot’s place; never both, never at the end.',
+        'Set `icon` to show an icon before the word. The icon replaces the dot, so a tag never has both. The icon is always at the start, never at the end.',
       items: [
         { props: { color: 'neutral', icon: 'clock' }, children: 'Scheduled' },
         { props: { color: 'info', icon: 'filter' }, children: 'Filtered' },
@@ -49,16 +49,16 @@ export const cTagDemo: ComponentDemo = {
     {
       title: 'Live, and Clyso’s own',
       description:
-        '`live` pulses the dot, for something connected right now. `color="primary"` marks what is Clyso’s own, such as a built-in profile; it is never a state.',
+        'With `live`, the dot slowly pulses. Use it for something that is connected right now. `color="primary"` marks something that belongs to Clyso, such as a built-in profile. Never use `primary` for a state.',
       items: [
         { props: { color: 'success', live: true }, children: 'Live' },
         { props: { color: 'primary' }, children: 'Clyso' },
       ],
     },
     {
-      title: 'Beside its thing',
+      title: 'Next to what it describes',
       description:
-        'A tag sits after what it is about, on the same line: a cluster’s name, a row of a table, a page’s title. Never floating on its own, never in place of the name.',
+        'Place a tag after the thing it is about, on the same line: after a cluster’s name, in a table row, or after a page title. A tag never stands alone and never replaces the name.',
       items: [],
       live: { component: TagInContext, source: tagInContextSource },
     },

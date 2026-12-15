@@ -13,7 +13,7 @@ import type { ComponentDemo } from '../types';
 export const cPopconfirmDemo: ComponentDemo = {
   name: 'CPopconfirm',
   summary:
-    'A question asked right at the button, before an action that is small but hard to take back: revoke a key, delete a stored file, remove a tag. Wrap the button; `@confirm` does the work. For a bigger loss, `CDialog`.',
+    'A popconfirm is a small panel that opens next to a button and asks the user to confirm before an action that is small but hard to undo: revoking a key, deleting a stored file, removing a tag. Wrap the button in `CPopconfirm`, write the question in `title`, and do the work in `@confirm`; it runs only when the user confirms. For a bigger loss, use a `CDialog`.',
   component: CPopconfirm,
   scene: PopconfirmScene,
   slotCode:
@@ -27,30 +27,30 @@ export const cPopconfirmDemo: ComponentDemo = {
   propOptions: { placement: POPOVER_PLACEMENTS },
   examples: [
     {
-      title: 'At the button',
+      title: 'A question at the button',
       description:
-        '`title` names the thing ("Revoke key AKIA4F2KX7Q?"), `description` says what follows, and `confirmText` is the verb. `danger` for an action that loses something: the button turns red and the focus starts on Cancel, so a stray [[enter]] does nothing. [[esc]] or a click elsewhere cancels. `icon` puts an icon before the question, by name as in `CIcon`: amber, red with `danger`; `#icon` takes art of your own.',
+        '`title` names the thing ("Revoke key AKIA4F2KX7Q?"), `description` says what happens next, and `confirmText` is the verb on the button. Set `danger` for an action that loses something: the button turns red and the focus starts on Cancel, so pressing [[enter]] by mistake does nothing. [[esc]] or a click elsewhere cancels. `icon` puts an icon before the question, by name as in `CIcon`; it is amber, or red with `danger`. The `#icon` slot takes your own picture.',
       items: [],
       live: { component: PopconfirmKeys, source: popconfirmKeysSource },
     },
     {
       title: 'Waiting for the server',
       description:
-        'Return a Promise from `@confirm` and the panel stays open with the button spinning; it closes when the Promise resolves and stays when it rejects, so the user can try again. A `@confirm` that returns `false`, or a Promise of `false`, keeps it open with nothing reported. This one fails the first time.',
+        'Return a Promise from `@confirm`, and the panel stays open with a spinner on the button. It closes when the Promise resolves and stays open when it rejects, so the user can try again. If `@confirm` returns `false`, or a Promise of `false`, the panel stays open and no error is reported. This example fails the first time.',
       items: [],
       live: { component: PopconfirmAsync, source: popconfirmAsyncSource },
     },
     {
-      title: 'Words, markup, placement, off',
+      title: 'Button text, markup, placement and turning it off',
       description:
-        '`cancelText` names the way out (“Keep it”). The `#description` slot takes markup. `placement` puts the panel on any side; `:show-arrow="false"` drops its arrow. `disabled` asks nothing: the button’s own click does the work, for a question asked only sometimes (turn Ask before deleting off).',
+        '`cancelText` names the way out (“Keep it”). The `#description` slot takes markup. `placement` puts the panel on any side, and `:show-arrow="false"` removes its arrow. With `disabled`, no question is asked and the button’s own click does the work; use it for a question that is asked only sometimes (here, turn off Ask before deleting).',
       items: [],
       live: { component: PopconfirmParts, source: popconfirmPartsSource },
     },
     {
-      title: 'Popconfirm or modal',
+      title: 'Popconfirm or dialog',
       description:
-        'A popconfirm for one small thing: a key, a tag, a file, a session. A `CDialog` when much is lost for good, the consequences need reading, the name must be typed (`confirmName`, as here), there are options, or the action covers many selected rows. Undoable actions ask nothing: do them and offer Undo in a toast.',
+        'Use a popconfirm for one small thing: a key, a tag, a file, a session. Use a `CDialog` when much is lost for good, when the consequences need reading, when the user must type the name (`confirmName`, as here), when there are options, or when the action covers many selected rows. Actions that can be undone need no question: do them and offer Undo in a toast.',
       items: [],
       live: { component: PopconfirmOrModal, source: popconfirmOrModalSource },
     },

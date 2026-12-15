@@ -8,8 +8,8 @@
     type SelectValue,
   } from '../../../src';
 
-  // A switcher over a hundred clusters: `sm` rows, the current one ticked
-  // through `v-model`.
+  // A switcher between a hundred clusters. The rows are small (`sm`), and the
+  // current cluster, set by `v-model`, has a tick.
   const REGIONS = ['Frankfurt', 'Stockholm', 'Lisbon', 'Vienna', 'Oslo'];
   const KINDS = ['prod', 'stage', 'archive', 'backup', 'lab'];
 

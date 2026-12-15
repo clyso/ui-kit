@@ -2,8 +2,8 @@
   import { ref } from 'vue';
   import { CButton, CSteps } from '../../../src';
 
-  // A check that did not pass holds the flow: the step turns red and says
-  // why under its title; Retry runs it again.
+  // A failed check stops the flow. The step turns red and shows the reason
+  // under its title. Retry runs the check again.
   const current = ref(1);
   const failed = ref(true);
   const checking = ref(false);

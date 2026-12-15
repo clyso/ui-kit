@@ -2,8 +2,9 @@
   import { ref } from 'vue';
   import { CField, CUploadDrop, CUploadItem, CUploadList } from '../../../src';
 
-  // `accept` and `maxSize`: anything else is turned down, with the reason
-  // in the field's error. Try a PDF, or a photo over 5 MB.
+  // `accept` and `maxSize` limit which files the zone takes. Any other file
+  // is rejected, and the field's error says why. Try a PDF, or a photo over
+  // 5 MB.
   const error = ref<string>();
   const images = ref<{ name: string; size: number }[]>([]);
 
@@ -18,7 +19,7 @@
   <div class="upload-images">
     <CField
       label="Team photos"
-      hint="Try a PDF, or a picture over 5 MB, to see it turned down."
+      hint="Try a PDF or a picture over 5 MB to see how a file is rejected."
       :error="error"
     >
       <CUploadDrop

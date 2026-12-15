@@ -7,8 +7,9 @@
     type TableColumn,
   } from '../../../src';
 
-  // The server holds the rows: a new page or size asks it again. The rows
-  // shown stay, dimmed, until the next ones come.
+  // The rows live on the server. Choosing another page or page size asks the
+  // server again. Until the new rows arrive, the current ones stay on screen,
+  // dimmed.
   interface Entry {
     id: number;
     at: string;
@@ -25,7 +26,7 @@
   ];
   const WHO = ['anna', 'ben', 'flux-cd', 'grace', 'lena'];
 
-  // What a server would answer for a page.
+  // Pretends to be the server: returns the rows of one page after a delay.
   function fetchPage(page: number, size: number): Promise<Entry[]> {
     const first = (page - 1) * size;
 

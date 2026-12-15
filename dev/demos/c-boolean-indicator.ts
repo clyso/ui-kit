@@ -6,14 +6,14 @@ import type { ComponentDemo } from '../types';
 export const cBooleanIndicatorDemo: ComponentDemo = {
   name: 'CBooleanIndicator',
   summary:
-    'Yes, no, or not known, as a word with an icon, to report a setting or a fact. Set `value`; `labels` changes the words. For a setting the user changes, use a `CSwitch`.',
+    'A boolean indicator shows a yes-or-no value as a word with an icon: “Yes”, “No”, or “Unknown” when the value is not known. Use it to show the state of a setting or a fact that the user reads but does not change here. For a setting the user can change, use a `CSwitch`. Set `value` to `true`, `false` or `null`, and use `labels` to replace the words, for example with “On” and “Off”.',
   component: CBooleanIndicator,
   playgroundProps: { value: true },
   examples: [
     {
       title: 'Three states',
       description:
-        '`true`, `false`, and `null` for a value that is not known (not loaded, does not apply).',
+        '`value` can be `true`, `false`, or `null` for a value that is not known, for example because it has not loaded yet or does not apply.',
       items: [
         { props: { value: true } },
         { props: { value: false } },
@@ -21,8 +21,9 @@ export const cBooleanIndicatorDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Words of its own',
-      description: '`labels` for what the value means. `sm` in a table row.',
+      title: 'Own words and a small size',
+      description:
+        'Use `labels` to choose words that say what the value means, such as “On” and “Off”. Use `size="sm"` in a table row.',
       items: [
         {
           props: { value: true, labels: { yes: 'On', no: 'Off' } },
@@ -34,7 +35,7 @@ export const cBooleanIndicatorDemo: ComponentDemo = {
     {
       title: 'In a table',
       description:
-        'Columns of settings at `size="sm"`; one lock is `null`, not known.',
+        'A table of settings uses `size="sm"`. One of the values is `null`, so it shows as unknown.',
       items: [],
       live: { component: BooleanSettings, source: booleanSettingsSource },
     },

@@ -3,11 +3,13 @@
   import { CText, CTree, type Key, type TreeNode } from '../../../src';
   import { BUCKETS } from '../tree-data';
 
-  // What to replicate to Stockholm: checking a folder takes all it holds.
+  // What to replicate to Stockholm. Checking a folder selects everything
+  // inside it.
   const checked = ref<Key[]>(['photos-frankfurt/thumbs/']);
   const expanded = ref<Key[]>(['photos-frankfurt']);
 
-  // The files a checked folder takes: listed or not, all it holds.
+  // Counts every file inside the checked folders, including files in folders
+  // that are not open.
   const nodes = new Map<Key, TreeNode>();
   const walk = (list: TreeNode[]) =>
     list.forEach((node) => {

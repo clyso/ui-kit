@@ -31,8 +31,9 @@
   let nextId = 2;
   let started = 0;
 
-  // Your upload goes here (fetch, XHR for progress). This one pretends:
-  // every third file fails halfway, so Retry can be tried.
+  // Your upload code goes here (fetch, or XHR if you need progress). This one
+  // only pretends to upload. Every third file fails halfway, so you can try
+  // Retry.
   function start(item: Upload): void {
     const fails = ++started % 3 === 0;
 
@@ -69,7 +70,8 @@
     timers.delete(id);
   }
 
-  // A file from a dropped folder comes with its path: "photos/2026/a.jpg".
+  // A file from a dropped folder comes with its path, for example
+  // "photos/2026/a.jpg".
   function add(picked: File[], paths: string[]): void {
     picked.forEach((file, index) => {
       const item: Upload = {
@@ -90,7 +92,8 @@
     files.value = files.value.filter((file) => file.id !== item.id);
   }
 
-  // A stored file stays, busy, until the server says it is gone.
+  // A stored file stays in the list, shown as busy, until the server confirms
+  // that it is deleted.
   function remove(item: Upload): void {
     if (item.status !== 'success') {
       cancel(item);
@@ -109,7 +112,7 @@
   <div class="upload-bucket">
     <CField
       label="Upload to invoices-2026"
-      hint="Any files, or whole folders dragged in, up to 50 MB each. Every third upload fails, to show Retry."
+      hint="Choose any files, or drag in whole folders. Each file can be up to 50 MB. Every third upload fails, so you can try Retry."
       :error="error"
     >
       <CUploadDrop

@@ -14,7 +14,7 @@
       :label="`Concurrency · ${concurrency}`"
       :error="
         concurrency > 12
-          ? 'Above 12 exhausts the gateway\'s connection pool.'
+          ? 'A value above 12 uses up the gateway\'s connection pool.'
           : undefined
       "
     >

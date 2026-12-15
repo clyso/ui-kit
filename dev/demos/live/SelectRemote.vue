@@ -2,7 +2,7 @@
   import { onBeforeUnmount, ref } from 'vue';
   import { CField, CSelect, CStack, type SelectOption } from '../../../src';
 
-  // The cluster's hosts, as a server holds them.
+  // The cluster's hosts, as they are stored on the server.
   const HOSTS = [
     ...['fra', 'sto', 'lis', 'osl'].flatMap((site) =>
       ['01', '02', '03', '04', '05', '06'].map((at) => `ceph-${site}-${at}`),
@@ -12,7 +12,8 @@
     ),
   ];
 
-  // The server's search: the first hosts holding the text, after a moment.
+  // Pretends to be the server's search. After a short delay, it returns the
+  // first eight hosts whose names contain the text.
   function searchHosts(text: string): Promise<SelectOption[]> {
     const found = HOSTS.filter((host) => host.includes(text.toLowerCase()))
       .slice(0, 8)
@@ -21,8 +22,8 @@
     return new Promise((resolve) => setTimeout(() => resolve(found), 600));
   }
 
-  // One search per field: it waits for a pause in the typing, 300 ms, and
-  // only the answer to the last one is shown.
+  // Each field gets its own search. It waits until the user stops typing for
+  // 300 ms, and it shows only the answer to the latest search.
   function useHostSearch() {
     const options = ref<SelectOption[]>([]);
     const loading = ref(false);
@@ -49,7 +50,7 @@
 
     onBeforeUnmount(() => clearTimeout(timer));
 
-    // The hosts to start from, before anything is typed.
+    // Load the first hosts before anything is typed.
     search('');
 
     return { options, loading, search };
@@ -66,7 +67,7 @@
   <CStack class="select-remote">
     <CField
       label="Host"
-      hint="Type part of a host name; the server finds the hosts."
+      hint="Type part of a host name. The server finds the matching hosts."
     >
       <CSelect
         v-model="host"

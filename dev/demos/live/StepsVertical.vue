@@ -9,8 +9,8 @@
     CText,
   } from '../../../src';
 
-  // Vertical: the steps down the side, the open step's content beside them.
-  // A narrow box puts the content under the steps.
+  // Vertical steps run down the side, and the content of the open step sits
+  // next to them. In a narrow box, the content moves under the steps.
   const current = ref(0);
   const name = ref('');
   const access = ref('read');
@@ -66,7 +66,7 @@
         <template v-else>
           Keys for {{ name || 'backup-writer' }} ({{
             access === 'read' ? 'read' : 'read and write'
-          }}) are made when you finish.
+          }}) are created when you finish.
         </template>
       </CText>
 

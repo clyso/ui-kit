@@ -13,7 +13,8 @@
       class="ledger-tombstone__lead"
       tag="p"
     >
-      Kept as a tombstone for 90 days. Who deleted it, and why:
+      The bucket is deleted, but a record of it (a tombstone) is kept for 90
+      days. Here is who deleted it, and why:
     </CText>
     <CLedgerEntry
       :record="LEDGER[0]"

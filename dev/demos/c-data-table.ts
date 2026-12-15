@@ -49,7 +49,7 @@ const live = (component: Component, source: string) => ({
 export const cDataTableDemo: ComponentDemo = {
   name: 'CDataTable',
   summary:
-    'A table of records: buckets, users, tasks. Give it `columns` and `data`; draw a cell of your own, or add to a heading beside its label, in a slot named after its column (`#cell-status`, `#head-size`). Sorting, selection, opened rows and the widths of `resizable` columns are `v-model`s; `clickable` rows open a record, and `row-context-menu` gives a row a menu on right-click; `loading`, `error` and an empty list show their own states. The examples go from the least a table needs to what an app adds.',
+    'A data table shows a list of records in rows and columns, such as buckets, users or tasks, and lets the user sort, select and open them. Use it for any list where each item has the same fields; for the fields of one single item, use `CDescriptionList`. Pass the columns in `columns` and the rows in `data`. To draw a cell yourself, use a slot named after its column (`#cell-status`); to add something next to a heading’s label, use `#head-<key>` (`#head-size`). Sorting, selected rows, opened rows and the widths of `resizable` columns are all `v-model`s, so the app can read and set them. With `clickable`, a row opens a record when clicked, and `row-context-menu` gives a row a menu on right-click. The table has its own views for loading, for an error and for an empty list. The examples start with the least a table needs and go on to what an app usually adds.',
   // Generic over the row, which the demo type cannot carry.
   component: CDataTable as Component,
   // `virtual-scroll` draws the rows in sight of a table that scrolls on
@@ -139,116 +139,116 @@ function run(key: Key, bucket: Bucket): void {}`,
     {
       title: 'The least a table needs',
       description:
-        "`columns`, `data`, `row-key` and an `aria-label`. A column’s `key` is the row field it shows; its `label` is the heading. A cell with no value (`null`, `undefined` or `''`) shows a muted dash, as a `CDescriptionItem` does: Reports has no owner. Nothing else is on: no sorting, no checkboxes, no chevrons, rows do not react to a click.",
+        "A table needs `columns`, `data`, `row-key` and an `aria-label`. A column’s `key` is the field of the row it shows, and its `label` is the heading. A cell with no value (`null`, `undefined` or `''`) shows a grey dash, as in a `CDescriptionItem`; here Reports has no owner. Everything else is off: there is no sorting, no checkboxes and no chevrons, and rows do not react to a click.",
       ...live(TableBasic, tableBasicSource),
     },
     {
-      title: 'Numbers, ids and text from a value',
+      title: 'Numbers, ids and formatted values',
       description:
-        '`format` turns a value into the cell’s text (1204331 → 1,204,331; true → On). `type: "number"` puts digits in the code font so they line up; `align: "right"` for what is compared by size. `type: "id"` sets an id in the code font, dimmed. `width` fixes a column, its padding included; the others share the rest. `minWidth` is the narrowest a column gets. A number or an id never wraps.',
+        '`format` turns a value into the text of its cell (1204331 becomes 1,204,331, true becomes On). `type: "number"` shows digits in the code font so that they line up; add `align: "right"` to columns whose values are compared by size. `type: "id"` shows an id in the code font, in a dimmer colour. `width` gives a column a fixed width, padding included, and the other columns share the rest. `minWidth` is the narrowest a column can get. Numbers and ids never wrap to a second line.',
       ...live(TableFormat, tableFormatSource),
     },
     {
-      title: 'Cells and headings with markup',
+      title: 'Custom cells and headings',
       description:
-        'A slot named after a column draws its cells: `#cell-name` sets the name in bold, `#cell-status` a tag, `#cell-cluster` two values in one cell. `#head-<key>` draws beside the column’s `label`, which stays: `#head-cluster` adds “· city”, `#head-objects` a `CHelpTip` in a sortable heading, pressed on its own, the sort button named by the `label` alone. A slot gets `row`, typed from the rows.',
+        'A slot named after a column draws that column’s cells: here `#cell-name` shows the name in bold, `#cell-status` shows a tag, and `#cell-cluster` shows two values in one cell. The slot gets the `row`, typed from your rows. `#head-<key>` adds content next to the column’s `label`, which stays: `#head-cluster` adds “· city”, and `#head-objects` adds a `CHelpTip` to a sortable heading. The help tip opens on its own click, and the sort button’s name is still just the `label`.',
       ...live(TableCells, tableCellsSource),
     },
     {
       title: 'Sorting',
       description:
-        '`sortable: true` sorts a column by its value; a function sorts by your own order (Status: worst first). A click on a heading goes none → ascending → descending → none. `v-model:sort` holds the column and the order: here the table opens sorted by size, largest first. With rows sorted on the server, `manual-sort` only reports the change.',
+        '`sortable: true` sorts a column by its values; a function instead sorts by your own order (here Status puts the worst first). Each click on a heading moves through: not sorted, ascending, descending, and back to not sorted. `v-model:sort` holds the sorted column and the order; here the table starts sorted by size, largest first. When the server sorts the rows, set `manual-sort`: the table then only reports the change and leaves the order of `data` as it is.',
       ...live(TableSort, tableSortSource),
     },
     {
       title: 'Clickable rows and row actions',
       description:
-        '`clickable` makes a row react to a click and emit `row-click`, for a row that opens a drawer; `row-to` instead makes it a link to a page, as in the second table. The first column with a heading carries the row’s button or link, which the keyboard reaches with [[tab]] (a link opens in a new tab from its menu, too); keep that column’s `#cell-<key>` slot free of anything to press. A column with `type: "actions"` holds buttons, filled in `#cell-actions`: a click on a button is the button’s, and a click that misses one in that cell does nothing.',
+        '`clickable` makes a row react to a click and emit `row-click`, for example to open a drawer. `row-to` instead turns each row into a link to a page, as in the second table. The row’s button or link sits in the first column that has a heading, and the keyboard reaches it with [[tab]]; a link can also be opened in a new tab from the browser’s menu. Do not put anything clickable in that column’s `#cell-<key>` slot. A column with `type: "actions"` holds buttons, which you put in `#cell-actions`. A click on a button only does what the button does, and a click elsewhere in that cell does nothing.',
       ...live(TableActions, tableActionsSource),
     },
     {
-      title: 'Rows that open, with chevrons',
+      title: 'Expandable rows with chevrons',
       description:
-        'An `#expanded` slot gives each row a chevron at the left that opens it under itself. `v-model:expanded-row-keys` holds the open rows’ keys (here Photos starts open); `row-expandable` takes the chevron off rows with nothing to show (Videos, offline). `row-label` names a row for its chevron: “Open Photos”.',
+        'With an `#expanded` slot, each row gets a chevron on the left that opens more content under the row. `v-model:expanded-row-keys` holds the keys of the open rows; here Photos starts open. `row-expandable` removes the chevron from rows that have nothing to show (Videos, which is offline). `row-label` gives each chevron its accessible name, such as “Open Photos”.',
       ...live(TableOpen, tableOpenSource),
     },
     {
-      title: 'Rows that open from a button, no chevrons',
+      title: 'Rows opened by a button, without chevrons',
       description:
-        '`:expand-column="false"` leaves the chevron column out: a control of the row opens it instead. A cell slot gets `expanded` and `toggleExpanded`, so the Edit button opens and closes its row, and `#expanded` gets `collapse` for a Done button. `single` keeps one row open at a time.',
+        '`:expand-column="false"` removes the chevron column, so a control in the row opens it instead. A cell slot gets `expanded` and `toggleExpanded`: here the Edit button opens and closes its row. The `#expanded` slot gets `collapse`, used by the Done button. `single` allows only one open row at a time.',
       ...live(TableOpenButton, tableOpenButtonSource),
     },
     {
       title: 'Selecting rows',
       description:
-        '`checkable` puts a checkbox on each row and one in the header; `v-model:checked-row-keys` holds the selected keys (shown under the table). The header box selects the rows shown, never more. `row-checkable` turns single rows off (Videos, offline: a disabled box); `row-label` names each box for a screen reader: “Select Photos”.',
+        '`checkable` adds a checkbox to each row and one to the header. `v-model:checked-row-keys` holds the keys of the selected rows, shown under the table. The header checkbox selects only the rows that are shown. `row-checkable` disables the checkbox of single rows (Videos, which is offline). `row-label` gives each checkbox its accessible name for screen readers, such as “Select Photos”.',
       ...live(TableSelect, tableSelectSource),
     },
     {
       title: 'Actions on the selected rows',
       description:
-        'Put the actions in the row above the table: those on the selected rows on the left, the list’s own (Add) on the right. Disable them, rather than hide them, while nothing is selected. Each shows the count of rows it would touch in a neutral `CBadge` on its corner, counted from `v-model:checked-row-keys` (Pause skips the offline ones), and says the count in its `aria-label`.',
+        'Put the actions in a row above the table: the actions on the selected rows on the left, and the actions of the list itself (Add) on the right. While nothing is selected, disable these actions rather than hide them. Each action shows how many rows it would change in a neutral `CBadge` on its corner, counted from `v-model:checked-row-keys` (Pause skips the offline rows), and includes that number in its `aria-label`.',
       ...live(TableBulk, tableBulkSource),
     },
     {
       title: 'A context menu on a row',
       description:
-        '`row-context-menu` gives a row’s commands, as a `CDropdown`’s `options`. A right-click on the row opens them where it was pressed; [[shift+f10]] or the menu key on a control in the row, its checkbox here, opens them under that control, and [[esc]] closes them and gives the focus back. `context-menu-select` gives the command’s key and the row. The menu acts on the row pressed alone, checked or not: Photos and Backups stay checked. Its row stays lit while it is open. A phone has no right-click (Android opens the menu on a long press, an iPhone does not), and a row with nothing to focus has no key for it: put the same commands in the row’s actions too, as the ⋮ button does here. A field in a row keeps the browser’s own menu.',
+        '`row-context-menu` returns a row’s commands, in the same form as a `CDropdown`’s `options`. A right-click on the row opens the menu where the pointer is. [[shift+f10]] or the menu key, pressed on a control in the row (here its checkbox), opens the menu under that control, and [[esc]] closes it and returns the focus. `context-menu-select` gives the key of the chosen command and the row. The menu acts only on the row it was opened on, whether that row is checked or not: here Photos and Backups stay checked. The row stays highlighted while its menu is open. Phones have no right-click (Android opens the menu on a long press, an iPhone does not), and a row with nothing to focus cannot open it from the keyboard, so put the same commands in the row’s actions too, as the ⋮ button does here. A text field in a row keeps the browser’s own menu.',
       ...live(TableContextMenu, tableContextMenuSource),
     },
     {
       title: 'Sizes',
       description:
-        'A table’s size is its row height, set by `density`: `compact` for a log or an audit read in bulk, `cozy` (the default) for most lists, `comfortable` for a short list read slowly. Left out, the table follows the page’s density. There is no other size: the text and the controls follow the density too.',
+        'A table’s size is the height of its rows, set with `density`. Use `compact` for long lists such as a log or an audit trail, `cozy` (the default) for most lists, and `comfortable` for a short list that is read slowly. When left out, the table follows the page’s density. There is no separate size prop: the text and the controls follow the density too.',
       ...live(TableSizes, tableSizesSource),
     },
     {
-      title: 'Loading, empty, nothing matching, failed',
+      title: 'Loading, empty, no matches and errors',
       description:
-        'One frame, the header in place. `loading` with no rows yet draws skeleton rows; with rows, they stay under a spinner (next example). No rows: `#empty` says what is missing and how to add the first; with `filtered` it says nothing matches instead — never the same message. `error` says what failed and offers Retry (`retry`). Each has a default and a slot; a slot gets the `size` the table would use, for a `CResult` of its own. The results are `md` here: `result-size="auto"`, the default, makes them `sm` only in a table narrower than 480 px (a card, a drawer).',
+        'Each state shows in the same frame, with the header in place. `loading` before any rows have arrived shows skeleton rows; when there are rows already, they stay under a spinner (see the next example). With no rows, `#empty` says what is missing and how to add the first one. With `filtered`, it says that nothing matches instead, so the two cases never show the same message. `error` says what failed and offers a Retry button, which emits `retry`. Each state has a default view and a slot; the slot gets the `size` the table would use, for your own `CResult`. Here the results are `md`. With `result-size="auto"`, the default, they become `sm` only in a table narrower than 480 px, such as one in a card or a drawer.',
       ...live(TableStates, tableStatesSource),
     },
     {
       title: 'Refreshing',
       description:
-        '`loading` while rows are there keeps them in place, dimmed and out of reach, under a spinner; the header stays live. A fast answer shows no spinner at all. `loading-label` is what a screen reader hears.',
+        'When `loading` is set while rows are shown, the rows stay in place, dimmed and not clickable, under a spinner; the header still works. If the answer comes quickly, no spinner shows at all. `loading-label` is what a screen reader announces.',
       ...live(TableRefresh, tableRefreshSource),
     },
     {
-      title: 'A table that is the whole page',
+      title: 'A table that fills the page',
       description:
-        'When the table is all a page shows, `result-size="lg"` makes its empty and failed results page-sized, with their illustrations. Here `#empty` puts in a `CResult` of its own: a line on what a bucket is and the button that adds the first.',
+        'When the table is the only thing on a page, `result-size="lg"` makes its empty and error views page-sized, with their illustrations. Here `#empty` holds a custom `CResult` with a line that explains what a bucket is and a button that adds the first one.',
       ...live(TablePage, tablePageSource),
     },
     {
-      title: 'Narrow: scrolls sideways, the name and the actions stay',
+      title: 'A narrow table that scrolls sideways',
       description:
-        'A column’s `minWidth` is the narrowest it gets, its padding included; past that the table scrolls inside its frame, not the page. `sticky: "start"` keeps the name in view and `sticky: "end"` the actions. `max-height` makes the table scroll on its own with the header in place.',
+        'A column’s `minWidth` is the narrowest it can get, padding included. When the columns do not fit, the table scrolls sideways inside its frame, not the whole page. `sticky: "start"` keeps the name column in view, and `sticky: "end"` keeps the actions column in view. `max-height` makes the table scroll up and down on its own, with the header staying in place.',
       ...live(TableWide, tableWideSource),
     },
     {
-      title: 'Column widths set by hand',
+      title: 'Resizable columns',
       description:
-        '`resizable: true` gives a column a handle on the right edge of its heading: drag it, or reach it with [[tab]] and move it with [[left]] and [[right]]; [[home]] and [[end]] take it to its narrowest and widest. It goes no narrower than the column’s `minWidth` and no wider than its `maxWidth` (Bucket: 120 to 320 px); left out, 48 px and the width of the table’s frame. `v-model:column-widths` holds the widths by column key, shown under the table: save it with the user’s settings and give it back to keep them. A width there takes the place of the column’s `width`, and `{}` brings back the app’s own (Reset widths). A column with no width, Size here, takes the room the others leave; past the frame, the table scrolls sideways with its sticky columns in place. A column the picker hides keeps its width for when it comes back.',
+        '`resizable: true` gives a column a handle on the right edge of its heading. Drag the handle, or reach it with [[tab]] and move it with [[left]] and [[right]]; [[home]] and [[end]] make the column as narrow or as wide as it can be. A column gets no narrower than its `minWidth` and no wider than its `maxWidth` (here Bucket goes from 120 to 320 px). Without them, the limits are 48 px and the width of the table’s frame. `v-model:column-widths` holds the widths by column key, shown under the table; save it with the user’s settings and pass it back to restore them. A width there replaces the column’s `width`, and `{}` restores the widths set by the app (Reset widths). A column without a width, here Size, takes the room the others leave; when the columns are wider than the frame, the table scrolls sideways and its sticky columns stay in place. A column hidden with the column picker keeps its width for when it comes back, and a column moved to a new place (the picker is `draggable` here) keeps its width there.',
       ...live(TableResize, tableResizeSource),
     },
     {
       title: 'Pages',
       description:
-        'A long table split into pages: a `CPagination` in the row under it, the count on the left. The table holds one page, so the app filters, sorts and slices the rows, or asks the server for the page: `total` is the number of rows that match, a new search or sort goes back to page 1, and `manual-sort` leaves the order to the app, which sorts every matching row before it cuts the page. For a list that grows as it scrolls instead, see the next example.',
+        'A long list split into pages, with a `CPagination` in a row under the table and the count on the left. The table only gets one page of rows, so the app filters, sorts and cuts the rows itself, or asks the server for the page. `total` is the number of rows that match. A new search or a new sort goes back to page 1. `manual-sort` leaves the order to the app, which sorts all matching rows before it takes the page out of them. For a list that grows as the user scrolls, see the next example.',
       items: [],
       live: { component: TablePages, source: tablePagesSource },
     },
     {
-      title: 'More rows as it scrolls',
+      title: 'Loading more rows on scroll',
       description:
-        '`has-more` says more rows wait past the last one: near the end the table emits `load-more`, and `loading-more` puts skeleton rows under the last row while the next page comes. It asks again on its own when a page is too short to scroll. Here the table scrolls inside `max-height`; without it, the page’s scroll does. With more rows on the server, sort there too (`manual-sort`).',
+        '`has-more` tells the table that more rows come after the last one. When the user scrolls near the end, the table emits `load-more`, and `loading-more` shows skeleton rows under the last row while the next page loads. If a page is too short to scroll, the table asks for more on its own. Here the table scrolls inside `max-height`; without it, the page’s scroll is used. When the remaining rows are on the server, sort there too (`manual-sort`).',
       ...live(TableMore, tableMoreSource),
     },
     {
       title: 'Thousands of rows',
       description:
-        '`virtual-scroll` draws only the rows in sight of a table with `max-height`, and a few past each edge: here 10,000 objects show at once and scroll smoothly. Each row is taken to be as tall as the first ones drawn, which follows the density, so keep a row to one line. The rest works as in any table: sorting, the sticky header and column, the checkboxes (the header box checks all 10,000, drawn or not), `loading` and the empty state. A screen reader hears how many rows there are and which one it is on. Rows do not open (`#expanded`) in such a table. [[tab]] reaches the controls of the rows drawn; to go further, scroll the table from its frame with the arrows and [[pagedown]]. The row holding the focus stays drawn while the table scrolls away from it.',
+        'In a table with `max-height`, `virtual-scroll` draws only the rows in view and a few beyond each edge: here 10,000 objects scroll smoothly. Every row is assumed to be as tall as the first ones drawn, which depends on the density, so keep each row to one line. Everything else works as in any table: sorting, the sticky header and column, the checkboxes (the header checkbox checks all 10,000 rows, drawn or not), `loading` and the empty state. A screen reader announces how many rows there are and which one it is on. Rows cannot expand (`#expanded`) in such a table. [[tab]] reaches the controls of the drawn rows; to go further, focus the table’s frame and scroll with the arrow keys and [[pagedown]]. The row that holds the focus stays drawn while the table scrolls away from it.',
       ...live(TableVirtual, tableVirtualSource),
     },
   ],

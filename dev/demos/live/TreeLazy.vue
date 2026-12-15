@@ -2,8 +2,9 @@
   import { ref } from 'vue';
   import { CText, CTree, type TreeNode } from '../../../src';
 
-  // Prefixes listed only when a folder opens, as an S3 listing does: the
-  // first open of each waits for the "server"; "quarantine/" fails once.
+  // Prefixes are listed only when a folder opens, the way an S3 listing
+  // works. The first time a folder opens, it waits for the "server". The
+  // "quarantine/" folder fails on the first try.
   const buckets: TreeNode[] = [
     { key: 'media-frankfurt', label: 'media-frankfurt', isLeaf: false },
     { key: 'logs-stockholm', label: 'logs-stockholm', isLeaf: false },
@@ -15,7 +16,8 @@
   function list(node: TreeNode): Promise<TreeNode[]> {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
-        // A bucket's prefixes start at its root: "media-frankfurt/2026/".
+        // A bucket's prefixes start at its root, for example
+        // "media-frankfurt/2026/".
         const key = String(node.key).endsWith('/')
           ? String(node.key)
           : `${node.key}/`;

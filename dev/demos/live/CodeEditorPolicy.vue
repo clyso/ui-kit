@@ -34,13 +34,13 @@ Statement:
 
     for (const [index, line] of lines.entries()) {
       if (/^ *\t/.test(line)) {
-        return `Line ${index + 1}: indent with spaces; YAML takes no tabs.`;
+        return `Line ${index + 1}: indent with spaces. YAML does not allow tabs.`;
       }
 
       const effect = /^\s*Effect:\s*(\S+)/.exec(line)?.[1];
 
       if (effect && effect !== 'Allow' && effect !== 'Deny') {
-        return `Line ${index + 1}: Effect is Allow or Deny, not ${effect}.`;
+        return `Line ${index + 1}: Effect must be Allow or Deny, not ${effect}.`;
       }
     }
 
@@ -74,7 +74,7 @@ Statement:
     <CField
       name="policy"
       label="Bucket policy"
-      hint="YAML. Checked as you leave the field, then as you fix it."
+      hint="Write the policy in YAML. It is checked when you leave the field, and again as you correct it."
     >
       <CCodeEditor
         v-model="model.policy"

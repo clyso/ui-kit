@@ -8,7 +8,7 @@ import type { ComponentDemo } from '../types';
 export const cNotificationCenterDemo: ComponentDemo = {
   name: 'CNotificationCenter',
   summary:
-    'The inbox of system events that outlast a `CToast`: a bell for `CHeader`’s `#end` with the unread count, and a panel of the events by day, filtered by All, Unread, Mentions and Alerts. Pass the events as `items`. Choosing a row fires `@select` (go to what it is about) and `@read`; the app sets `read` on those items.',
+    'A notification center is the inbox of system events: a bell with the number of unread events, which opens a panel with the events listed by day. Use it for events the user may want to come back to, which outlast a `CToast`. Put it in the `#end` slot of `CHeader` and pass the events as `items`. The panel has the tabs All, Unread, Mentions and Alerts. When the user chooses a row, the component emits `select` (go to what the event is about) and `read`; the app then sets `read` on those items.',
   component: CNotificationCenter,
   scene: NotificationScene,
   playgroundStyle: 'width: 100%',
@@ -39,7 +39,7 @@ function open(item: NotificationItem): void {}`,
     {
       title: 'Loading and empty',
       description:
-        '`loading` draws skeleton rows while the first fetch runs. With no events at all the panel says so; the Unread tab with nothing left reads "You’re all caught up". Pick a state, then open the bell.',
+        'While the first fetch runs, `loading` draws placeholder (skeleton) rows. With no events at all, the panel says so, and the Unread tab with nothing left says "You’re all caught up". Pick a state, then open the bell.',
       items: [],
       live: { component: NotificationStates, source: notificationStatesSource },
     },

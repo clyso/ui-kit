@@ -10,8 +10,8 @@
       :width="320"
     >
       <template #content>
-        Keeps every version of an object for the set time: nobody can delete it
-        before then, an admin included.
+        Object lock keeps every version of an object for a set time. Nobody can
+        delete it before that time is up, not even an admin.
         <CButton
           variant="link"
           color="primary"

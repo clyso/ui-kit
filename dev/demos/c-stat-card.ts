@@ -10,7 +10,7 @@ import type { ComponentDemo } from '../types';
 export const cStatCardDemo: ComponentDemo = {
   name: 'CStatCard',
   summary:
-    'One number that matters, in a card: a dashboard’s headline figure. Give it a `label`, a `value` (grouped and rounded to `precision`) and its `unit`; `delta` with `trend` and `sentiment` says how it moved, `note` against what. `color` colours a state worth looking at, `to` makes the card a link, `loading` waits for the number. One number a card: a second number is a second card.',
+    'A stat card shows one important number in a card, such as the replication lag or the number of objects. Use it for the main figures at the top of a dashboard or an overview page. Each card shows one number; for a second number, add a second card. Set `label` to say what the number is, `value` for the number itself, and `unit`, such as “s” or “TB”. To show how the number has changed, add `delta` with `trend` (the direction of the arrow) and `sentiment` (whether the change is good or bad), and use `note` to say what it is compared with. `color` marks a number that needs attention, `to` makes the card a link, and `loading` shows that the number is loading. Inside an editable `CDashboard`, the user moves the block by the grip in the card’s top right corner.',
   component: CStatCard,
   playgroundProps: {
     label: 'Replication lag',
@@ -26,21 +26,21 @@ export const cStatCardDemo: ComponentDemo = {
     {
       title: 'A row of numbers',
       description:
-        'A row of cards: a grid of columns at least `--page-stat-min-w` wide that fill the row, so a wide screen fits more cards and a phone one a row, full width. `value` is grouped and rounded to `precision`, as the browser’s language writes numbers; `locale` sets another. `trend` sets the arrow, `sentiment` whether the move is good: lag falling is down and good, failures rising up and bad. Set `color` only when the number is a state worth looking at. With `to` the card is a link.',
+        'Put the cards in a grid whose columns are at least `--page-stat-min-w` wide and fill the row. A wide screen then fits more cards in a row, and a phone shows one full-width card per row. A number in `value` is rounded to `precision` digits, when it is set, and written with thousands separators in the app’s language, or in the browser’s language when the app sets none; `locale` sets another language. `trend` sets the direction of the arrow, and `sentiment` says whether the change is good. For example, falling lag is `down` and `good`, while rising failures are `up` and `bad`. Set `color` only when the number shows a state that needs attention. With `to`, the card is a link.',
       items: [],
       live: { component: StatRow, source: statRowSource },
     },
     {
       title: 'With a trend line',
       description:
-        'The `#chart` slot puts a `CSparkline` under the number: how it got there, at a glance. The line takes the card’s `color`; a `color` on the sparkline itself overrides it (Error rate). `area` fills under the line; a `null` in `data` breaks it. A `sm` card shows no line.',
+        'Put a `CSparkline` in the `#chart` slot to show a small chart under the number, so the reader sees at a glance how the number got there. The line takes the card’s `color`; a `color` set on the sparkline itself wins (see Error rate). `area` fills the space under the line, and a `null` in `data` makes a gap in it. A card with `size="sm"` shows no chart.',
       items: [],
       live: { component: StatTrend, source: statTrendSource },
     },
     {
-      title: 'Loading, no reading, an old reading, small',
+      title: 'Loading, no value, an old value, sizes',
       description:
-        '`loading` on a first load: a skeleton in the number’s place (Objects). Once the card has been shown, `loading` keeps what it shows, the number or the dash and their note, dimmed under a spinner, so the card keeps its height: press Refresh. No `value`: a dash, and the reason in `note` — a metric with no reading is not a metric reading zero. `stale` keeps the last good number, dimmed, with its age. `size="sm"` for a dense grid; `lg` for the one number a page is about.',
+        'With `loading` on the first load, a skeleton placeholder stands in place of the number (see Objects). After the card has been shown once, `loading` keeps the number or the dash and the note in place, dimmed under a spinner, so the card keeps its height; press Refresh to see it. Without a `value`, the card shows a dash; explain the reason in `note`, because a missing value is not the same as zero. `stale` keeps the last known number, dimmed, and shows how old it is. Use `size="sm"` for a dense grid and `lg` for the one main number of a page.',
       items: [],
       live: { component: StatStates, source: statStatesSource },
     },

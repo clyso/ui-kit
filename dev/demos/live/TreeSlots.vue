@@ -8,7 +8,8 @@
     type TreeNode,
   } from '../../../src';
 
-  // A bucket's state and totals, kept in `data` and read by the slots.
+  // Each bucket keeps its state and totals in `data`, and the slots read them
+  // from there.
   interface BucketInfo {
     status: string;
     color: Color;
@@ -111,7 +112,7 @@
     },
   ];
 
-  // The buckets open, their prefixes shut.
+  // The buckets start open, and their prefixes start closed.
   const expanded = ref<Key[]>(buckets.map((bucket) => bucket.key));
 
   const info = (node: TreeNode) => node.data as BucketInfo | undefined;

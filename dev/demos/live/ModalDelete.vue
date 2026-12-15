@@ -25,8 +25,8 @@
         strong
         >Photos</CText
       >
-      taken last night is deleted. The bucket and its other snapshots stay. This
-      cannot be undone.
+      taken last night will be deleted. The bucket and its other snapshots stay.
+      This cannot be undone.
     </CText>
     <template #footer>
       <CButton @click="show = false">Cancel</CButton>

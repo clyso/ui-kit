@@ -10,7 +10,7 @@
       ok: name.value.length >= 3 && name.value.length <= 63,
     },
     {
-      text: 'Lowercase letters, digits and hyphens',
+      text: 'Use lowercase letters, digits and hyphens',
       ok: /^[a-z0-9-]*$/.test(name.value) && name.value !== '',
     },
     {

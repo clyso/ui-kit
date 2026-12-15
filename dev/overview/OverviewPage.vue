@@ -11,6 +11,7 @@
     CTooltip,
   } from '../../src';
   import { href } from '../base';
+  import { translateDemo, ui } from '../i18n';
   import { displayName } from '../names';
   import { DEMOS, MENU, PROGRESS } from '../registry';
   import OverviewArt from './OverviewArt.vue';
@@ -59,16 +60,14 @@
 
 <template>
   <section class="ov">
-    <CPageHeader title="Overview">
+    <CPageHeader :title="ui.overview">
       <template #description>
         <CText
           class="ov__lead"
           tag="p"
           size="lg"
         >
-          Every component of the kit, {{ PROGRESS.done }} of them, by what it is
-          for. Open one for its playground, every state and the code of each
-          example.
+          {{ ui.find.lead(PROGRESS.done) }}
         </CText>
       </template>
     </CPageHeader>
@@ -82,8 +81,8 @@
         type="search"
         icon="search"
         clearable
-        aria-label="Find a component"
-        placeholder="Find a component: button, CSelect, upload…"
+        :aria-label="ui.find.label"
+        :placeholder="ui.find.placeholder"
       />
     </div>
 
@@ -99,7 +98,7 @@
       >
         <h2 class="ov__group-title">
           <CText eyebrow>
-            {{ group.title }}
+            {{ ui.groups[group.title] ?? group.title }}
             <span class="ov__group-count">{{ group.items.length }}</span>
           </CText>
         </h2>
@@ -116,7 +115,9 @@
           >
             <CTooltip
               :content="
-                item.hasDemo ? plain(DEMOS[item.name].summary) : 'Planned'
+                item.hasDemo
+                  ? plain(translateDemo(DEMOS[item.name]).summary)
+                  : ui.find.planned
               "
               :show-delay="600"
             >
@@ -136,7 +137,7 @@
                       v-if="item.toReview"
                       :color="item.isNew ? 'error' : 'warning'"
                       dot
-                      title="Not reviewed yet"
+                      :title="ui.notReviewed"
                     />
                   </div>
                 </CCard>
@@ -165,11 +166,11 @@
     <CResult
       v-if="found === 0"
       size="sm"
-      :title="`No component called “${query.trim()}”`"
-      description="Try a shorter word, or the code name: CSelect, CUploadDrop."
+      :title="ui.find.none(query.trim())"
+      :description="ui.find.noneDescription"
     >
       <template #actions>
-        <CButton @click="query = ''">Show all</CButton>
+        <CButton @click="query = ''">{{ ui.find.showAll }}</CButton>
       </template>
     </CResult>
   </section>

@@ -5,7 +5,7 @@ import type { ComponentDemo } from '../types';
 export const cCheckboxGroupDemo: ComponentDemo = {
   name: 'CCheckboxGroup',
   summary:
-    "Boxes ticked together: `v-model` is the list of the ticked boxes' values, each `CCheckbox` gives its `value`. In a `CField`, the field's label names the group, its hint describes it and its error marks every box. Stacked by default; `row` puts the boxes side by side.",
+    "A checkbox group collects several checkboxes into one list, so the user can tick any number of options. Put one `CCheckbox` with a `value` for each option in the default slot; the group's `v-model` holds the list of the ticked values. Inside a `CField`, the field's label names the group, its hint describes the group, and its error marks every box. The boxes stand one under another; `row` places them side by side.",
   component: CCheckboxGroup,
   scene: CheckboxGroupScene,
   slotCode: `<CCheckbox value="frankfurt">Frankfurt</CCheckbox>

@@ -5,7 +5,8 @@
   import IconSet from '../demos/live/IconSet.vue';
   import TypeText from '../demos/live/TypeText.vue';
   import TypeTitles from '../demos/live/TypeTitles.vue';
-  import { GUIDES } from '../guides';
+  import { CHANGELOG, localChangelog, localGuides } from '../guides';
+  import { ui } from '../i18n';
 
   const props = defineProps<{ slug: string }>();
 
@@ -16,13 +17,20 @@
     'config-as-code': ConfigAsCode,
   };
 
-  const guide = computed(() => GUIDES.find((item) => item.slug === props.slug));
+  const guide = computed(() =>
+    props.slug === CHANGELOG
+      ? localChangelog.value
+      : localGuides.value.find((item) => item.slug === props.slug),
+  );
 
   // The icons guide shows the set itself, as the CIcon page does: the
   // markdown in docs/ only points at it.
   const sections = computed(() =>
     props.slug === 'icons'
-      ? [...(guide.value?.sections ?? []), { id: 'the-set', title: 'The set' }]
+      ? [
+          ...(guide.value?.sections ?? []),
+          { id: 'the-set', title: ui.value.theSet },
+        ]
       : (guide.value?.sections ?? []),
   );
 </script>
@@ -182,6 +190,13 @@
   .guide__set h2 {
     margin: var(--space-8) 0 var(--space-3);
     font-size: var(--title-2-size);
+    color: var(--title-fg);
+  }
+
+  /* The changelog's added, changed and fixed under each version. */
+  .guide__prose :deep(h3) {
+    margin: var(--space-5) 0 var(--space-2);
+    font-size: var(--title-3-size);
     color: var(--title-fg);
   }
 

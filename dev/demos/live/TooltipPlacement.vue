@@ -2,7 +2,8 @@
   import { CButton, CTooltip } from '../../../src';
   import type { PopoverPlacement } from '../../../src';
 
-  // The twelve places round the trigger, laid out where each one opens.
+  // The twelve placements around the trigger. Each button sits on the side
+  // where its tooltip opens.
   const TOP: PopoverPlacement[] = ['top-start', 'top', 'top-end'];
   const LEFT: PopoverPlacement[] = ['left-start', 'left', 'left-end'];
   const RIGHT: PopoverPlacement[] = ['right-start', 'right', 'right-end'];

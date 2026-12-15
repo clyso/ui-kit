@@ -23,7 +23,8 @@
   const share = (bucket: Bucket): number =>
     (bucket.usedGb / bucket.quotaGb) * 100;
 
-  // The app's own thresholds: the bar has none.
+  // The app decides when a quota is nearly full. The bar has no thresholds of
+  // its own.
   function color(bucket: Bucket): 'neutral' | 'warning' | 'error' {
     const used = share(bucket);
 
@@ -34,8 +35,8 @@
     return used >= 80 ? 'warning' : 'neutral';
   }
 
-  // What a screen reader hears after the percentage, in place of a job's
-  // "Warning" and "Failed".
+  // What a screen reader says after the percentage. These words replace the
+  // default "Warning" and "Failed", which suit a job, not a quota.
   const QUOTA_WORDS = { warning: 'Nearly full', error: 'Full' };
 
   const size = (gb: number): string =>

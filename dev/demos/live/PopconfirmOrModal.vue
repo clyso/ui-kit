@@ -5,7 +5,7 @@
   const toast = useToast();
   const show = ref(false);
 
-  // Confirming closes the dialog.
+  // The dialog closes by itself when the user confirms.
   function remove(): void {
     toast.success('Bucket Photos deleted');
   }
@@ -13,7 +13,7 @@
 
 <template>
   <div class="popconfirm-or-modal">
-    <!-- One small thing, said in one line: ask where it was clicked. -->
+    <!-- A small action that one line can explain: ask right where the user clicked. -->
     <CPopconfirm
       title="Remove tag env=staging?"
       confirm-text="Remove"
@@ -27,7 +27,7 @@
       >
     </CPopconfirm>
 
-    <!-- Data lost for good, consequences to read, a name to type: a dialog. -->
+    <!-- Data lost for good, consequences to read and a name to type: use a dialog. -->
     <CButton
       variant="outline"
       color="error"
@@ -50,7 +50,7 @@
           strong
           >Photos</CText
         >
-        are deleted, with every version of them. This cannot be undone.
+        will be deleted, with all their versions. This cannot be undone.
       </CText>
     </CDialog>
   </div>

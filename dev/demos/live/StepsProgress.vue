@@ -2,8 +2,8 @@
   import { ref } from 'vue';
   import { CButton, CSteps } from '../../../src';
 
-  // A long operation, followed: the steps only show where it is, nobody
-  // clicks them. Here a button stands in for the operation moving on.
+  // Following a long operation. The steps only show how far it has got, and
+  // nobody clicks them. Here a button stands in for the operation moving on.
   const PHASES = [
     { title: 'Prepare the cluster', description: 'Noout set, balancer off' },
     { title: 'Upgrade managers', description: '3 managers, one at a time' },

@@ -18,7 +18,7 @@
       description: () =>
         h('span', [
           h(CText, { strong: true }, () => 'rgw.frankfurt.example.io'),
-          ' timed out after 30 s. Check TLS and the firewall.',
+          ' timed out after 30 s. Check the TLS settings and the firewall.',
         ]),
       actions: [{ label: 'Ignore' }, { label: 'Retry', onClick: failed }],
     });
@@ -27,12 +27,12 @@
   function quota(): void {
     toast.warning({
       title: 'Quota at 90%',
-      description: 'Videos will stop taking writes at 100%.',
+      description: 'Videos will stop accepting writes at 100%.',
     });
   }
 
   function update(): void {
-    toast.primary('A new version is ready: your session stays open');
+    toast.primary('A new version is ready. Your session stays open.');
   }
 
   function upload(): void {
@@ -61,7 +61,8 @@
     }, 400);
   }
 
-  // Pressed again and again: one toast, shown afresh, never a pile.
+  // Every press uses the same `key`, so the one toast is shown again instead
+  // of a new toast piling up each time.
   function copied(): void {
     toast.success({ key: 'endpoint-copied', title: 'Endpoint copied' });
   }

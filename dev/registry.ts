@@ -22,6 +22,7 @@ import { cCodeBlockDemo } from './demos/c-code-block';
 import { cCodeEditorDemo } from './demos/c-code-editor';
 import { cCommandPaletteDemo } from './demos/c-command-palette';
 import { cDataTableDemo } from './demos/c-data-table';
+import { cDashboardDemo } from './demos/c-dashboard';
 import { cColumnPickerDemo } from './demos/c-column-picker';
 import { cPaginationDemo } from './demos/c-pagination';
 import { cTabsDemo } from './demos/c-tabs';
@@ -42,6 +43,7 @@ import { cRadioDemo } from './demos/c-radio';
 import { cRadioGroupDemo } from './demos/c-radio-group';
 import { cSegmentedDemo } from './demos/c-segmented';
 import { cKbdDemo } from './demos/c-kbd';
+import { cLanguagePickerDemo } from './demos/c-language-picker';
 import { cTextDemo } from './demos/c-text';
 import { cTitleDemo } from './demos/c-title';
 import { cLogViewerDemo } from './demos/c-log-viewer';
@@ -77,6 +79,7 @@ import { cLedgerDemo } from './demos/c-ledger';
 import { cLedgerEntryDemo } from './demos/c-ledger-entry';
 import { cPersonaDemo } from './demos/c-persona';
 import { cDiffViewDemo } from './demos/c-diff-view';
+import { cPlayerDemo } from './demos/c-player';
 import { cTerminalDemo } from './demos/c-terminal';
 import { cNotificationCenterDemo } from './demos/c-notification-center';
 import { cShortcutOverlayDemo } from './demos/c-shortcut-overlay';
@@ -94,6 +97,7 @@ import { cBooleanIndicatorDemo } from './demos/c-boolean-indicator';
 import { cAvatarDemo } from './demos/c-avatar';
 import { cStackDemo } from './demos/c-stack';
 import { cSpaceDemo } from './demos/c-space';
+import { cSplitterDemo } from './demos/c-splitter';
 import type { ComponentDemo } from './types';
 
 /**
@@ -113,6 +117,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CRadioGroup: cRadioGroupDemo,
   CSegmented: cSegmentedDemo,
   CKbd: cKbdDemo,
+  CLanguagePicker: cLanguagePickerDemo,
   CTitle: cTitleDemo,
   CText: cTextDemo,
   CLogViewer: cLogViewerDemo,
@@ -123,6 +128,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CLedgerEntry: cLedgerEntryDemo,
   CPersona: cPersonaDemo,
   CDiffView: cDiffViewDemo,
+  CPlayer: cPlayerDemo,
   CTerminal: cTerminalDemo,
   CNotificationCenter: cNotificationCenterDemo,
   CShortcutOverlay: cShortcutOverlayDemo,
@@ -153,6 +159,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CCodeEditor: cCodeEditorDemo,
   CResult: cResultDemo,
   CDataTable: cDataTableDemo,
+  CDashboard: cDashboardDemo,
   CColumnPicker: cColumnPickerDemo,
   CPagination: cPaginationDemo,
   CTabs: cTabsDemo,
@@ -193,6 +200,7 @@ export const DEMOS: Record<string, ComponentDemo> = {
   CAvatar: cAvatarDemo,
   CStack: cStackDemo,
   CSpace: cSpaceDemo,
+  CSplitter: cSplitterDemo,
 };
 
 /** Whole-screen previews, opened with `?preview=<name>`. */
@@ -251,9 +259,12 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CCoverPage',
       'CSignInPage',
       'CThemePicker',
+      'CLanguagePicker',
       'CDensityPicker',
       'CStack',
       'CSpace',
+      'CSplitter',
+      'CDashboard',
     ],
   },
   {
@@ -316,6 +327,7 @@ const GROUPS: { title: string; names: string[] }[] = [
       'CDiffView',
       'CTerminal',
       'CLogViewer',
+      'CPlayer',
     ],
   },
   {

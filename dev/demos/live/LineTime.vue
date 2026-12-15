@@ -50,7 +50,7 @@
   const shown = computed(() =>
     period.value
       ? `Zoomed to ${when.format(period.value[0])} – ${when.format(period.value[1])}`
-      : 'The whole week: drag across the plot to zoom in',
+      : 'The whole week is shown. Drag across the chart to zoom in.',
   );
 </script>
 

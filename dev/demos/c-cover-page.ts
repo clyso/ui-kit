@@ -7,7 +7,7 @@ import type { ComponentDemo } from '../types';
 export const cCoverPageDemo: ComponentDemo = {
   name: 'CCoverPage',
   summary:
-    "One page that fills the window, with no menu: a product's start page, a first-run welcome. Render it in place of the app's `CLayout` on its route. The page's content goes in the default slot, one block that fills the room between the minimal `CHeader` (its `brand` and `end` slots) and the `CFooter` (the `footer` slot) and places what it holds: on the left, where the waves keep clear of the words, or in the middle. The design system's waves fill the window behind it: they drift and catch a light that follows the pointer; without motion they stand still, in high contrast they are outlines. `CSignInPage` is one, with its card in the middle.",
+    "A cover page is a full-window page without the app's side menu, for a product's start page or a first-run welcome. It has a small header at the top, a footer at the bottom, and the design system's waves in the background. Render it instead of the app's `CLayout` on its route. Put the page's content in the default slot: it fills the space between the header and the footer, and you place your content in it, either on the left, where the waves leave room for text, or in the middle. The `brand` and `end` slots fill the header, and the `footer` slot replaces the footer. The waves drift slowly and catch a light that follows the pointer; they stand still when the user has turned motion off, and are drawn as outlines in the high-contrast theme. For a sign-in screen, use `CSignInPage`, which is a cover page with a card in the middle.",
   component: CCoverPage,
   playgroundProps: {},
   slotCode: `<div class="start">
@@ -28,7 +28,7 @@ export const cCoverPageDemo: ComponentDemo = {
     {
       title: 'Start page',
       description:
-        "The defaults: the CLYSO wordmark in the header, a plain `CFooter` at the foot. The content is two halves, its block in the middle of the left one, clear of the waves: a line above, the product's name as the page's `h1`, broken to a column, a line under it, the next steps. The block is as wide as its words, so it stands in the middle at any width; on a phone it takes the column. In high contrast the waves are lines across the right of the window, and the words keep clear of them. Move the pointer over the frame: a light follows it across the waves.",
+        "With the defaults, the header shows the CLYSO wordmark, and a plain `CFooter` sits at the bottom. The content is split into two halves, with the text block in the middle of the left half, away from the waves. The block holds a small line above, the product's name as the page's `h1` (broken into a narrow column), a line under it and the next steps. The block is only as wide as its text, so it stays centred in its half at any width; on a phone it fills the column. In the high-contrast theme the waves are lines across the right of the window, and the text stays clear of them. Move the pointer over the frame to see a light follow it across the waves.",
       height: 760,
       query: 'example=basic&breakpoint=600',
       code: coverBasicSource,
@@ -36,7 +36,7 @@ export const cCoverPageDemo: ComponentDemo = {
     {
       title: 'Header and footer',
       description:
-        "`brand` replaces the header's logo, `end` fills its end: links, hidden on a phone (its `mobile`), and a `CThemePicker`. `footer` puts a `CFooter` with the app's links and meta in place of the plain one; the waves sink into the ground above it, so its small words stay readable.",
+        "The `brand` slot replaces the logo in the header. The `end` slot fills the right end of the header: here with links, which are hidden on a phone (the slot's `mobile` value tells you when), and a `CThemePicker`. The `footer` slot replaces the plain footer, here with a `CFooter` that has the app's links and details. The waves fade out above the footer, so its small text stays readable.",
       height: 820,
       query: 'example=branded&breakpoint=600',
       code: coverBrandedSource,
@@ -44,15 +44,15 @@ export const cCoverPageDemo: ComponentDemo = {
     {
       title: 'Phone',
       description:
-        'Below `breakpoint` (768 by default) the header sticks, the footer stacks, and the waves are a band across the top of the page: the content starts where they have faded. Scroll inside the frame.',
+        'When the window is narrower than `breakpoint` (768 px by default), the page switches to its phone layout. The header stays at the top while the page scrolls, the parts of the footer stack, and the waves become a band across the top of the page; the content starts where they fade out. Scroll inside the frame to see it.',
       width: 390,
       height: 760,
       query: 'example=branded',
     },
     {
-      title: 'In the middle',
+      title: 'Content in the middle',
       description:
-        'A block that stands in the middle, a first-run welcome here: the `CStack` centres a `CCard` both ways. Words in the middle stand on a card, whose ground keeps the waves from behind them: in high contrast the waves are lines.',
+        'Content can also stand in the middle of the page, like this first-run welcome: a `CStack` centres a `CCard` both ways. Text in the middle must stand on a card, because the card’s background keeps the waves out from behind it. This matters most in the high-contrast theme, where the waves are lines.',
       height: 640,
       query: 'example=first-run&breakpoint=600',
       code: coverFirstRunSource,
@@ -60,7 +60,7 @@ export const cCoverPageDemo: ComponentDemo = {
     {
       title: 'Waves at the foot on a phone',
       description:
-        '`mobileWaves="bottom"`: on a phone the band of waves goes behind the footer, and the top is free for content that fills it, a form or a block in the middle. `CSignInPage` does this.',
+        'With `mobileWaves="bottom"`, the band of waves on a phone moves behind the footer, which leaves the top free for content that fills it, such as a form or a block in the middle. `CSignInPage` works this way.',
       width: 390,
       height: 760,
       query: 'example=first-run',

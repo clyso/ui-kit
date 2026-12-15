@@ -6,7 +6,7 @@ import type { ComponentDemo } from '../types';
 export const cIconDemo: ComponentDemo = {
   name: 'CIcon',
   summary:
-    'An icon from the kit’s set, by `name`, in the colour of the text around it; `size` sets how big. Put it before a label, never after it.',
+    "Icon draws one of the kit's icons. Use it wherever a small picture helps the user recognize something: in buttons, lists, table rows, or next to a status. Choose the icon with `name` and its size with `size`. The icon takes the colour of the text around it. When an icon goes with a label, put the icon before the label, never after it.",
   component: CIcon,
   playgroundProps: { name: 'cluster' },
   propOptions: { name: ICON_NAMES },
@@ -14,7 +14,7 @@ export const cIconDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        '`sm` 14 in buttons and dense rows, `md` 16 inline, `lg` 20 in table rows and lists, `xl` 24 standalone. `2xl`, `3xl` and `4xl` (32, 40, 48) are for the result icon of a card, a section and a whole page.',
+        '`sm` (14 px) is for buttons and dense rows, `md` (16 px) for icons inside text, `lg` (20 px) for table rows and lists, and `xl` (24 px) for an icon on its own. `2xl`, `3xl` and `4xl` (32, 40 and 48 px) are for the large icon of a result message in a card, a section or a whole page.',
       items: (['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'] as const).map(
         (size) => ({
           props: { name: 'cluster', size },
@@ -23,9 +23,9 @@ export const cIconDemo: ComponentDemo = {
       ),
     },
     {
-      title: 'In text',
+      title: 'Icon inside text',
       description:
-        '`inherit` is 1em, so the icon is as big as the text it sits in, and like every icon it takes the text colour.',
+        'With `size="inherit"`, the icon is 1em, so it is as big as the text around it. Like every icon, it also takes the colour of that text.',
       items: [
         {
           props: { name: 'warning', size: 'inherit' },
@@ -44,9 +44,9 @@ export const cIconDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Alone',
+      title: 'Icon without text',
       description:
-        'With no text beside it, give it an `aria-label`: a screen reader then reads the icon as an image with that name. Next to text it stays decorative and hidden.',
+        'When no text next to the icon says what it means, give the icon an `aria-label`. Screen readers then read it as an image with that name. Next to text, an icon is decorative, and screen readers skip it.',
       items: [
         {
           props: { name: 'warning', size: 'lg', ariaLabel: 'Warning' },
@@ -57,7 +57,7 @@ export const cIconDemo: ComponentDemo = {
     {
       title: `The set · ${ICON_NAMES.length} icons`,
       description:
-        'Every icon in the set, by the `name` to pass. Type to find one. An application adds its own with `registerIcons` (see COMPONENTS.md).',
+        'Every icon in the kit, with the `name` to pass for it. Type in the search field to find one. An application can add its own icons with `registerIcons` (see COMPONENTS.md).',
       items: [],
       live: { component: IconSet, source: iconSetSource },
     },

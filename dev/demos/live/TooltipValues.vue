@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { CText, CTime, CTooltip } from '../../../src';
 
-  // A relative time is CTime: its tooltip with the exact time is built in.
+  // Use CTime for a relative time. It already has a tooltip with the exact
+  // time.
   const backedUp = Date.now() - 2 * 60_000;
 </script>
 

@@ -41,7 +41,7 @@
   <div class="dialog-destructive">
     <CField
       label="Reason"
-      hint="At least 10 characters: it goes into the trust ledger."
+      hint="Write at least 10 characters. The reason is saved in the trust ledger."
       required
     >
       <CTextarea

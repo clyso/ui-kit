@@ -36,7 +36,7 @@
 
   const toast = useToast();
 
-  // Comes only when every check passes.
+  // Runs only when every check passes.
   function signIn(credentials: Credentials): void {
     toast.success({ title: 'Signed in', description: credentials.email });
   }

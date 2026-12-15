@@ -7,7 +7,7 @@ const BOX = 'display: block; width: 280px';
 export const cInputDemo: ComponentDemo = {
   name: 'CInput',
   summary:
-    'One line of text: the value, the placeholder, an `icon` or short text at either end, a clear or reveal button. The label above and the hint or error below come from the `CField` around it. Search and password are `type`s of this input; a number takes `CInputNumber`. An attribute it has no prop for (`autocomplete`, `name`, `maxlength`) goes to the native `<input>`; a `class` and a `style` go to the box.',
+    'An input is a box where the user types one line of text, such as a name, an address or a search query. Bind the text with `v-model`. The box can also show a placeholder, an `icon` or short text at either end, and a button that clears the value or reveals a password. Wrap the input in a `CField` to give it a label above and a hint or an error below. Search and password fields are `type`s of this input; for a number, use `CInputNumber`, and for several lines, `CTextarea`. An attribute that has no prop (`autocomplete`, `name`, `maxlength`) goes to the native `<input>`, while `class` and `style` go to the box around it.',
   component: CInput,
   playgroundStyle: 'width: 320px',
   playgroundProps: {
@@ -18,7 +18,7 @@ export const cInputDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        'The placeholder is an example value, not an instruction. `invalid` draws the red frame for an input outside a field; inside one, the field’s `error` does it. `readonly` can still be focused and copied.',
+        'Use the placeholder for an example value, not for an instruction. `invalid` draws a red frame for an input outside a `CField`; inside a field, the field’s `error` does this. A `readonly` input cannot be edited, but the user can still focus it and copy its value.',
       items: [
         {
           props: { placeholder: 'prod-eu-central-1', ariaLabel: 'Default' },
@@ -56,9 +56,9 @@ export const cInputDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'At either end',
+      title: 'Icons, prefix, suffix and a clear button',
       description:
-        'An `icon` at the start; short text in the `prefix` or `suffix` slot, which is not clickable. `clearable` adds a button that empties the field while it has a value; its place is kept while the field is empty, so the field does not widen as you type.',
+        'Set `icon` to show an icon at the start. Put short text in the `prefix` or `suffix` slot; this text cannot be clicked. `clearable` adds a button that empties the field while it has a value. The space for the button is kept while the field is empty, so the text does not jump when you start typing.',
       items: [
         {
           props: {
@@ -95,7 +95,7 @@ export const cInputDemo: ComponentDemo = {
     {
       title: 'Search',
       description:
-        '`type="search"` draws the magnifier itself. Add `clearable` for a search that filters as you type; one that submits on [[enter]] often goes without. A shortcut hint at the end is inert text.',
+        'With `type="search"`, the input draws the magnifier icon itself. Add `clearable` to a search that filters as the user types; a search that runs on [[enter]] often does without it. A keyboard shortcut hint at the end is plain text that cannot be clicked.',
       items: [
         {
           props: {
@@ -123,9 +123,9 @@ export const cInputDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Password and a check in progress',
+      title: 'Password, and a check in progress',
       description:
-        '`type="password"` adds the button that shows and hides the value. `loading` puts a spinner at the end while the value is checked, say on blur; typing goes on.',
+        '`type="password"` adds a button that shows and hides the value. `loading` shows a spinner at the end while the value is being checked, for example after the user leaves the field. The user can keep typing meanwhile.',
       items: [
         {
           props: {
@@ -150,7 +150,7 @@ export const cInputDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        '`md` follows the density. `sm` for a filter in a toolbar or a field in a table row, `lg` for a prominent single field, `touch` where a finger is the input.',
+        '`md` follows the density. Use `sm` for a filter in a toolbar or a field in a table row, `lg` for a single prominent field, and `touch` where the user taps with a finger.',
       items: [
         {
           props: {

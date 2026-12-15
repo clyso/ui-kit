@@ -28,7 +28,7 @@
       </CTooltip>
     </div>
 
-    <CTooltip content="Empty the bucket first: it still holds 1,204 files.">
+    <CTooltip content="Empty the bucket first. It still holds 1,204 files.">
       <span>
         <CButton
           variant="outline"

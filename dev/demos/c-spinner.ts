@@ -4,13 +4,13 @@ import type { ComponentDemo } from '../types';
 export const cSpinnerDemo: ComponentDemo = {
   name: 'CSpinner',
   summary:
-    'A short wait with no known total. It takes the text colour of whatever it sits in. For work with a known total use `CProgress`; over a block that is already there, `CLoading`.',
+    'A spinner is a small rotating circle that shows the user that something is loading and the wait has no known length. It takes the text colour of the element it stands in. For work with a known total, use `CProgress`; to cover a block that is already on the page while it is busy, use `CLoading`. Set `size`, and give `aria-label` when no text next to the spinner says what is loading.',
   component: CSpinner,
   examples: [
     {
       title: 'Sizes',
       description:
-        '`sm` goes inside a button, `md` beside a label or in a table cell, `lg` alone in a panel, a page or an empty state.',
+        'Use `sm` inside a button, `md` next to a label or in a table cell, and `lg` on its own in a panel, a page or an empty state.',
       items: [
         { props: { size: 'sm' }, label: 'sm · 14' },
         { props: { size: 'md' }, label: 'md · 20' },
@@ -20,7 +20,7 @@ export const cSpinnerDemo: ComponentDemo = {
     {
       title: 'In place of an icon',
       description:
-        '`size="inherit"` makes the spinner as big as the icon or text it stands in for, so nothing around it moves.',
+        '`size="inherit"` makes the spinner exactly as big as the icon or text it replaces, so nothing around it moves.',
       items: [
         {
           props: { size: 'inherit' },
@@ -37,9 +37,9 @@ export const cSpinnerDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Beside a label',
+      title: 'Next to a label',
       description:
-        'When text beside it says what is happening, leave out `aria-label`. The spinner takes the colour of its line.',
+        'When text next to the spinner says what is happening, leave out `aria-label`. The spinner takes the colour of the text on its line.',
       items: [
         {
           props: { size: 'sm' },
@@ -58,9 +58,9 @@ export const cSpinnerDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Alone',
+      title: 'On its own',
       description:
-        'With no text beside it, give it an `aria-label`. It becomes a status, and a screen reader announces what is loading.',
+        'With no text next to it, give the spinner an `aria-label`. It then becomes a status, and a screen reader announces what is loading.',
       items: [
         {
           props: { size: 'lg', ariaLabel: 'Loading clusters' },

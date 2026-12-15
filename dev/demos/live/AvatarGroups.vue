@@ -19,7 +19,7 @@
         :items="REVIEWERS.slice(0, 3)"
         aria-label="Owners"
       />
-      <CText tone="muted">all shown</CText>
+      <CText tone="muted">All three are shown.</CText>
     </div>
     <div class="avatar-groups__row">
       <CAvatarGroup
@@ -27,7 +27,10 @@
         :max="4"
         aria-label="Reviewers"
       />
-      <CText tone="muted">max 4: hover or Tab to +4</CText>
+      <CText tone="muted"
+        >With max 4, the rest hide behind +4. Hover over it or tab to it to see
+        them.</CText
+      >
     </div>
     <div class="avatar-groups__row">
       <CAvatarGroup
@@ -36,7 +39,7 @@
         size="sm"
         aria-label="Watchers"
       />
-      <CText tone="muted">sm, in a table row</CText>
+      <CText tone="muted">The small size, for a table row.</CText>
     </div>
   </div>
 </template>

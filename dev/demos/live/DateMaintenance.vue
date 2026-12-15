@@ -20,7 +20,7 @@
     <CField
       name="start"
       label="Maintenance window opens (UTC)"
-      hint="From today on, never on a weekend."
+      hint="Pick today or a later day. Weekends cannot be picked."
     >
       <CDateTimePicker
         v-model="model.start"

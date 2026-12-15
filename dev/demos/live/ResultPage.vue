@@ -6,14 +6,16 @@
   function addCluster(): void {
     toast.info({
       title: 'Add a cluster',
-      description: 'The form opens here: name, address, region and access key.',
+      description:
+        'In an app, the form opens here. It asks for a name, an address, a region and an access key.',
     });
   }
 
   function readGuide(): void {
     toast.info({
       title: 'Opening the guide',
-      description: 'Adding a cluster, in docs.clyso.com/replication.',
+      description:
+        'The guide “Adding a cluster” is at docs.clyso.com/replication.',
     });
   }
 </script>

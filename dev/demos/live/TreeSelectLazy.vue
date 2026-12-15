@@ -2,7 +2,8 @@
   import { ref } from 'vue';
   import { CField, CTreeSelect, type Key, type TreeNode } from '../../../src';
 
-  // Prefixes listed only when a folder opens, as an S3 listing does.
+  // Prefixes are listed only when a folder opens, the way an S3 listing
+  // works.
   const buckets: TreeNode[] = [
     { key: 'media-frankfurt/', label: 'media-frankfurt', isLeaf: false },
     { key: 'logs-stockholm/', label: 'logs-stockholm', isLeaf: false },
@@ -33,7 +34,7 @@
   <CField
     class="tree-select-lazy"
     label="Lifecycle rule applies to"
-    hint="Opening a bucket lists its prefixes; the filter searches what is listed."
+    hint="Opening a bucket loads its prefixes. The filter searches only what is already loaded."
   >
     <CTreeSelect
       v-model="prefix"

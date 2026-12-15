@@ -9,7 +9,7 @@ import type { ComponentDemo } from '../types';
 export const cHeatmapDemo: ComponentDemo = {
   name: 'CHeatmap',
   summary:
-    'Activity across two time scales — day × hour, week × day — to see busy and quiet periods, not exact values. Give it `data` with `rowLabels` and `columnLabels`; hover a cell, or focus the map and use the arrow keys, for its value. For exact comparisons, `CBarChart`.',
+    'A heatmap is a grid of coloured cells that shows activity across two time scales, such as day × hour or week × day. The stronger the colour, the more activity, so the reader sees busy and quiet periods at a glance. It is not meant for reading exact values: to compare exact values, use `CBarChart`. Pass the values in `data`, one array per row, and name the rows and columns with `rowLabels` and `columnLabels` (by default, the days of the week and the hours of the day). To see the value of a cell, hover it, or focus the map and use the arrow keys.',
   component: CHeatmap,
   playgroundProps: {
     title: 'Replication volume · last 7 days · GiB',
@@ -21,14 +21,14 @@ export const cHeatmapDemo: ComponentDemo = {
     {
       title: 'Weeks by day',
       description:
-        'Any two scales: `rowLabels` names the rows (here the weeks), `columnLabels` the columns (the days). `format` writes a cell’s value in the tooltip with its unit. `lessText` and `moreText` name the ends of the key. In a narrow card the cells shrink.',
+        'The two scales can be anything: here `rowLabels` names the rows (the weeks), and `columnLabels` names the columns (the days). `format` turns the value of a cell into the text of its tooltip, with its unit. `lessText` and `moreText` name the two ends of the colour key. In a narrow card the cells get smaller.',
       items: [],
       live: { component: HeatmapWeeks, source: heatmapWeeksSource },
     },
     {
       title: 'Loading and empty',
       description:
-        '`loading` draws a skeleton grid under the title while the first fetch runs. Press Reload to refresh: the cells stay, dimmed under a spinner, and the chart keeps its height. With no rows the grid gives way to `emptyText` (here set for Vienna), or to the `#empty` slot: a `CResult` with the action that starts the activity.',
+        'While the first data loads, `loading` shows a grey placeholder grid (a skeleton) under the title. Press Reload to see a refresh: the cells stay on screen, dimmed under a spinner, and the chart keeps its height. When there are no rows, the chart shows `emptyText` (here a custom text for Vienna), or the content of the `#empty` slot: here a `CResult` with a button that sets up the activity.',
       items: [],
       live: { component: HeatmapStates, source: heatmapStatesSource },
     },

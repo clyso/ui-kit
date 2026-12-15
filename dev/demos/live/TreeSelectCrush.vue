@@ -10,8 +10,8 @@
   } from '../../../src';
   import { CRUSH } from '../tree-select-data';
 
-  // Moving a placement group's primary: the OSD must be a disk, and the
-  // failure domain a host or a rack.
+  // Moving a placement group's primary. The OSD must be a disk, and the
+  // failure domain must be a host or a rack.
   const model = reactive({
     osd: 'osd.7' as Key | null,
     domain: null as Key | null,
@@ -31,7 +31,7 @@
     <CField
       name="osd"
       label="Primary OSD"
-      hint="Only an OSD can be picked; osd.5 is out."
+      hint="Only an OSD can be picked. osd.5 is out, so it is disabled."
     >
       <CTreeSelect
         v-model="model.osd"

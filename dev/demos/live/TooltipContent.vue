@@ -14,7 +14,7 @@
       <template #content> Search <CKbd keys="mod+k" /> </template>
     </CTooltip>
 
-    <!-- A value in bold, the rest muted by weight alone. -->
+    <!-- The value is bold. The rest is set apart only by its lighter weight, not by colour. -->
     <CTooltip>
       <CText
         tone="strong"

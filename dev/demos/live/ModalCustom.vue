@@ -61,7 +61,7 @@
     persistent
   >
     <CText tag="p">
-      Sign in again to keep working; nothing you changed is lost.
+      Sign in again to keep working. Nothing you changed is lost.
     </CText>
     <template #footer>
       <CButton

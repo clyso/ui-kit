@@ -4,27 +4,27 @@ import type { ComponentDemo } from '../types';
 export const cHeaderDemo: ComponentDemo = {
   name: 'CHeader',
   summary:
-    "The bar across the top of the app. Put it in `CLayout`'s `header` slot; `brand` holds the logo, `start` and `end` the app's switches and buttons, `sheet` what does not fit on a phone. It brings only the phone's menu button and ⋮.",
+    'The header is the bar across the top of the app, with the logo and the buttons that work on every page, such as an account menu or a theme switch. Put it in the `header` slot of a `CLayout`. You fill it through slots: `brand` for the logo at the start, `start` for content after the logo, `end` for switches and buttons at the end, and `sheet` for what does not fit in the bar on a phone. The header adds only two buttons of its own. The menu button opens the side menu on a phone. On a phone, the ⋮ button opens the `sheet`.',
   component: CHeader,
   frames: [
     {
       title: 'Desktop',
       description:
-        '`brand` at the start, the `end` slot at the end. The bar scrolls away with the page.',
+        'The `brand` slot sits at the start of the bar and the `end` slot at the end. On a wide screen the bar scrolls away with the page.',
       height: 280,
       query: 'breakpoint=600',
     },
     {
       title: 'Phone',
       description:
-        'The bar sticks to the top. With a menu in the layout it starts with the menu button, which opens the menu drawer. The `end` slot is told it is on a phone (`mobile`) and shows only what fits; whatever else the app gives the `sheet` slot sits under the ⋮, in a panel under the bar. Tap ⋮.',
+        'On a phone the bar stays at the top of the screen. If the layout has a menu, the bar starts with the menu button, which opens the menu drawer. The `end` slot gets `mobile: true`, so the app can show there only what fits. Put the rest in the `sheet` slot: the ⋮ button opens it as a panel under the bar. Tap ⋮ to try it.',
       width: 390,
       height: 480,
     },
     {
-      title: 'Minimal',
+      title: 'For signed-out pages',
       description:
-        '`minimal` for signed-out pages: the wordmark alone, and only what the `end` slot holds (here a language switch).',
+        'Set `minimal` on pages where the user is not signed in yet. The bar is taller and has no menu button. Here it holds only the logo and, in the `end` slot, a language switch.',
       height: 280,
       query: 'bar=minimal&sidebar=off&breakpoint=600',
     },

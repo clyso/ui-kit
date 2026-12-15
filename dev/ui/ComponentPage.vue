@@ -18,6 +18,8 @@
   } from '../../src';
   import { API, defaultState, isDefault } from '../api';
   import { BASE } from '../base';
+  import { translateApi, translateDemo, ui } from '../i18n';
+  import { language } from '../i18n/language';
   import { displayName, slugOf } from '../names';
   import { DEMOS, MENU } from '../registry';
   import { buildSnippet, isUnbound, sourceCode } from '../snippet';
@@ -30,7 +32,11 @@
 
   const props = defineProps<{ name: string }>();
 
-  const demo = computed(() => DEMOS[props.name]);
+  const demo = computed(() => {
+    const found = DEMOS[props.name];
+
+    return found && translateDemo(found);
+  });
   const menuItem = computed(() =>
     MENU.flatMap((group) => group.items).find(
       (item) => item.name === props.name,
@@ -48,7 +54,7 @@
 
     return [
       ...(page.playground !== false
-        ? [{ id: 'playground', title: 'Playground' }]
+        ? [{ id: 'playground', title: ui.value.playground }]
         : []),
       ...(page.frames ?? []).map((frame) => ({
         id: slugOf(frame.title),
@@ -65,7 +71,11 @@
       })),
     ];
   });
-  const api = computed(() => API[props.name]);
+  const api = computed(() => {
+    const found = API[props.name];
+
+    return found && translateApi(props.name, found);
+  });
 
   function initialState(name: string): Record<string, unknown> {
     return { ...defaultState(name), ...DEMOS[name]?.playgroundProps };
@@ -126,6 +136,7 @@
     params.set('preview', props.name);
     params.set('theme', theme.value);
     params.set('density', density.value);
+    params.set('lang', language.value);
 
     // The playground's own index.html, wherever it is deployed: a host
     // without a fallback (GitHub Pages) answers a page's path with a 404.
@@ -313,7 +324,9 @@
 
     return buildSnippet({
       name: control.name,
-      props: API[control.name]?.props ?? [],
+      props: API[control.name]
+        ? translateApi(control.name, API[control.name]!).props
+        : [],
       state: {
         ...defaultState(control.name),
         ...control.props,
@@ -396,7 +409,7 @@
           <CTag
             :color="menuItem?.isNew ? 'error' : 'warning'"
             dot
-            >To review</CTag
+            >{{ ui.toReview }}</CTag
           >
         </template>
         <template #description>
@@ -422,7 +435,7 @@
         v-if="demo.playground !== false"
         id="playground"
         tabindex="-1"
-        title="Playground"
+        :title="ui.playground"
         :code="snippet"
         open-code
       >
@@ -447,7 +460,7 @@
           <iframe
             ref="playgroundIframe"
             class="page__frame"
-            title="Playground"
+            :title="ui.playground"
             :src="frameSrc(playgroundQuery)"
             @load="onPlaygroundLoad"
             :style="{
@@ -503,7 +516,7 @@
             >
               <CAccordionItem
                 name="props"
-                title="Props"
+                :title="ui.props"
                 :extra="String(panelProps.length)"
               >
                 <div
@@ -516,7 +529,8 @@
                       class="page__slot"
                     >
                       <template #label>
-                        default <span class="page__slot-kind">slot</span>
+                        default
+                        <span class="page__slot-kind">{{ ui.slot }}</span>
                       </template>
 
                       <CInput
@@ -530,7 +544,7 @@
                       class="page__slot"
                     >
                       <template #label>
-                        icon <span class="page__slot-kind">slot</span>
+                        icon <span class="page__slot-kind">{{ ui.slot }}</span>
                       </template>
 
                       <CSwitch
@@ -702,7 +716,7 @@
         </CTitle>
         <ApiTable
           v-if="API[part]"
-          :api="API[part]!"
+          :api="translateApi(part, API[part]!)"
         />
       </section>
     </div>

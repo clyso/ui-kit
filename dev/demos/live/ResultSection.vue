@@ -11,7 +11,7 @@
       retrying.value = false;
       toast.error({
         title: 'Still no answer from Production',
-        description: 'It returned a 503 again. Try in a minute.',
+        description: 'It returned a 503 error again. Try again in a minute.',
       });
     }, 1200);
   }
@@ -22,7 +22,7 @@
     <CResult
       color="error"
       title="Couldn’t load the buckets"
-      description="Production returned a 503 after 30 s. It is likely temporary; if it keeps happening, send the request ID to support."
+      description="Production returned a 503 after 30 s. This is probably temporary. If it keeps happening, send the request ID to support."
       meta="req-7b4e2f9a-3c1d"
     >
       <template #actions>

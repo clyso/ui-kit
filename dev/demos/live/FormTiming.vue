@@ -17,11 +17,17 @@
   const rules = {
     cluster: [
       { required: true },
-      { pattern: /^[a-z0-9-]+$/, message: 'Lowercase, digits and hyphens.' },
+      {
+        pattern: /^[a-z0-9-]+$/,
+        message: 'Use only lowercase letters, digits and hyphens.',
+      },
     ],
     endpoint: [
       { required: true },
-      { pattern: /^https:\/\//, message: 'Starts with https://' },
+      {
+        pattern: /^https:\/\//,
+        message: 'The endpoint must start with https://',
+      },
     ],
   };
 

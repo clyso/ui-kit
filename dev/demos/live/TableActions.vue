@@ -61,7 +61,7 @@
       {{
         route.path.startsWith('/buckets/')
           ? `Went to ${route.path}`
-          : 'Each row here is a link to its bucket: ⌘ or Ctrl and a click, or its menu, opens it in a new tab.'
+          : 'Each row here is a link to its bucket. A ⌘ or Ctrl click, or the browser’s menu, opens it in a new tab.'
       }}
     </CText>
   </div>

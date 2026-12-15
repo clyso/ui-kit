@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { CText, CTime } from '../../../src';
 
-  // Times from the moment the page opened: the first moves on each second.
+  // The times count back from the moment the page opened. The first one
+  // updates every second.
   const opened = Date.now();
   const EVENTS = [
     { text: 'Scrub finished on osd.14', at: opened - 20_000 },

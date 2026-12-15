@@ -11,6 +11,7 @@
   } from '../../src';
   import { controlKind, numberValues, type PropMeta } from '../api';
   import DevText from './DevText.vue';
+  import { ui } from '../i18n';
 
   const properties = defineProps<{
     props: PropMeta[];
@@ -135,7 +136,7 @@
         v-else-if="controlKind(prop) === 'unset'"
         size="sm"
         clearable
-        placeholder="left out"
+        :placeholder="ui.leftOut"
         :options="UNSET"
         :model-value="tristateOf(state[prop.name])"
         @update:model-value="set(prop.name, fromTristate($event))"

@@ -7,16 +7,16 @@ const PARAGRAPH =
 export const cSkeletonDemo: ComponentDemo = {
   name: 'CSkeleton',
   summary:
-    'Shapes standing in for content still arriving, on a page whose layout is known. Size them like that content so nothing moves when it lands. For an action the user just took, use `CSpinner`, or `CLoading` over a block already there. A wait under 300 ms shows nothing, and the space is held.',
+    'A skeleton shows grey placeholder shapes where content will appear once it has loaded. Use it on the first load of a page or a block whose layout is known. Make the shapes the same size as the content, so nothing moves when the content arrives. For an action the user has just taken, use a `CSpinner`, or `CLoading` over a block that is already there. Choose the shape with `type` (`text`, `block` or `round`) and the number of shapes with `repeat`. A wait shorter than 300 ms shows nothing, but the space is kept.',
   component: CSkeleton,
   // A skeleton has no width of its own: it takes its place's.
   playgroundStyle: 'width: min(420px, 100%)',
   playgroundProps: { type: 'text', repeat: 3 },
   examples: [
     {
-      title: 'Text that matches its type',
+      title: 'Lines of text',
       description:
-        '`type="text"` takes the font size and line height of where it stands. Put it where the text will be: four skeleton lines are as tall as four lines of that text. Left, body text; right, a heading. Each beside the real text.',
+        '`type="text"` takes the font size and line height of the place where it stands. Put it where the text will be, and four skeleton lines are exactly as tall as four lines of that text. On the left is body text, on the right a heading, each next to the real text.',
       items: [
         {
           props: { type: 'text', repeat: 4, width: 260 },
@@ -37,9 +37,9 @@ export const cSkeletonDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'A ragged edge',
+      title: 'Lines of different lengths',
       description:
-        'Give `width` a list, one per line, and the paragraph ends as real ones do. The last width repeats for any further lines.',
+        'Give `width` a list with one value per line, so the paragraph ends unevenly like a real one. The last width repeats for any further lines.',
       items: [
         {
           props: {
@@ -59,7 +59,7 @@ export const cSkeletonDemo: ComponentDemo = {
     {
       title: 'Rows of a list',
       description:
-        '`block` bars as tall as the rows (`height`) and as far apart (`gap`), one per row that will arrive (`repeat`).',
+        'Use `block` bars as tall as the rows (`height`), with the same space between them (`gap`), one for each row that will arrive (`repeat`).',
       items: [
         {
           props: { repeat: 4, height: 40, gap: 2 },
@@ -71,7 +71,7 @@ export const cSkeletonDemo: ComponentDemo = {
     {
       title: 'A value, a tag, an avatar',
       description:
-        'A `block` sized like the value it stands for; with `radius` for a pill-shaped tag; `round` for an avatar, as big as it (`height`).',
+        'A `block` sized like the value it stands for; a `block` with `radius` for a pill-shaped tag; and `round` for an avatar, with `height` as its size.',
       items: [
         { props: { width: 64, height: 32 }, label: 'value' },
         { props: { width: 72, height: 20, radius: 999 }, label: 'tag' },

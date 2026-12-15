@@ -16,50 +16,50 @@ import type { ComponentDemo } from '../types';
 export const cEllipsisDemo: ComponentDemo = {
   name: 'CEllipsis',
   summary:
-    'Text cut to the room it has, at the end or in the middle, one line or a few, with the whole text in a tooltip, but only when it is really cut. `lineClamp` sets how many lines, `tail` cuts in the middle. Cut, it takes a tab stop so the keyboard can read the rest; whole, it is plain text.',
+    'Ellipsis shortens text that does not fit into its space and ends it with “…”. Use it for long names, paths and descriptions in narrow places such as table cells, cards and menus. When the text is really cut, the full text shows in a tooltip on hover, and the text can be reached with the keyboard so that keyboard users can read it too. When the text fits, it is plain text with no tooltip. Put the text in the default slot. `lineClamp` sets how many lines the text may take, and `tail` cuts it in the middle instead of at the end.',
   component: CEllipsis,
   children: 'replication-target-eu-central-ceph-prod-03-archive-2024-q3-photos',
   playgroundStyle: 'width: 240px; max-width: 100%',
   examples: [
     {
-      title: 'Cut, or not',
+      title: 'Cut or not',
       description:
-        'Text that fits is plain text: no tooltip, no tab stop. Cut, it gets both. Hover or Tab to each.',
+        'Text that fits is plain text, with no tooltip and no keyboard stop. Text that is cut gets both. Hover each one, or move to it with [[tab]].',
       items: [],
       live: { component: EllipsisFits, source: ellipsisFitsSource },
     },
     {
       title: 'Lines',
       description:
-        '`lineClamp` is how many lines it may take before it is cut: one by default.',
+        '`lineClamp` sets how many lines the text may take before it is cut. The default is one line.',
       items: [],
       live: { component: EllipsisLines, source: ellipsisLinesSource },
     },
     {
       title: 'Cut in the middle',
       description:
-        '`tail` keeps that many characters at the end in view and cuts before them, so names that differ only at the end (a date, a number, an extension) stay apart. One line of plain text.',
+        '`tail` keeps this number of characters at the end visible and cuts the text before them. This way, names that differ only at the end, such as by a date, a number or a file extension, can still be told apart. It works only for one line of plain text.',
       items: [],
       live: { component: EllipsisTail, source: ellipsisTailSource },
     },
     {
       title: 'Markup, and where the tooltip shows',
       description:
-        'The text may carry inline markup; the tooltip shows it whole as plain text. `placement` puts the tooltip anywhere `CTooltip` can: here below.',
+        'The text can contain inline markup, such as bold or code. The tooltip shows the full text as plain text. `placement` sets where the tooltip appears, with the same values as in `CTooltip`; here it is below the text.',
       items: [],
       live: { component: EllipsisMarkup, source: ellipsisMarkupSource },
     },
     {
-      title: 'Resized',
+      title: 'When the width changes',
       description:
-        'It takes the width it is given and never pushes its row wider, and cuts again as that width changes: drag the box’s corner. The second one has `lineClamp` 2.',
+        'The text takes the width it is given and never makes its row wider. When the width changes, the text is cut again. Drag the corner of the box to try it. The second text has `lineClamp` set to 2.',
       items: [],
       live: { component: EllipsisResize, source: ellipsisResizeSource },
     },
     {
       title: 'In a table',
       description:
-        'A table gives a column the width of its longest line, so in a cell the text needs a `max-width` of its own to be cut. Inside a link or a button it takes no tab stop: the control already reads it out whole.',
+        'A table makes each column as wide as its longest text, so text in a cell is cut only when you give it a `max-width`. Inside a link or a button, the text gets no keyboard stop of its own, because the link or button already gives screen readers the full text.',
       items: [],
       live: { component: EllipsisTable, source: ellipsisTableSource },
     },

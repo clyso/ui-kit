@@ -1,5 +1,7 @@
 import { CSelect } from '../../src';
 import ClusterSelect from './live/ClusterSelect.vue';
+import OwnerSelect from './live/OwnerSelect.vue';
+import ownerSelectSource from './live/OwnerSelect.vue?raw';
 import clusterSelectSource from './live/ClusterSelect.vue?raw';
 import RegionField from './live/RegionField.vue';
 import regionFieldSource from './live/RegionField.vue?raw';
@@ -16,7 +18,7 @@ const WIDE = 'display: block; width: 320px';
 export const cSelectDemo: ComponentDemo = {
   name: 'CSelect',
   summary:
-    'One value, or several, from a list the app supplies in `options`; `v-model` is the picked value. With the focus in the field, [[down]] or [[up]] opens the list, the arrows walk it, [[enter]] picks, [[esc]] closes, and typing a label’s first letters goes to it. For a few options that need comparing, use `CRadioGroup`.',
+    'A select lets the user pick one value, or several, from a list that opens below the field. Use it when there are too many options to show at once, or when the options need no comparing; for a few options that the user should compare, use `CRadioGroup`. Pass the options in `options`; `v-model` holds the picked value. The list can be filtered by typing, loaded from a server, and can hold thousands of options. With the focus in the field, [[down]] or [[up]] opens the list, the arrow keys move through it, [[enter]] picks the highlighted option, and [[esc]] closes the list. Typing the first letters of a label jumps to that option.',
   component: CSelect,
   playgroundStyle: 'width: 280px',
   playgroundProps: {
@@ -29,7 +31,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        'Empty, picked, `invalid` for a select outside a field, and `disabled`. In the list São Paulo is a `disabled` option.',
+        'A select can be empty, have a picked value, be `invalid` (for a select outside a `CField`), or be `disabled`. In the list, São Paulo is a `disabled` option: it is shown, but the user cannot pick it.',
       items: [
         {
           props: {
@@ -72,9 +74,9 @@ export const cSelectDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Clear and filter',
+      title: 'Clearing and filtering',
       description:
-        '`clearable`: point at the field, or tab into it, and a clear button shows. `filterable`: type in the field to narrow the list. Type `sto` to find Stockholm; [[esc]] gives the picked value back. When nothing matches, the list says so, and a screen reader hears it.',
+        'With `clearable`, a clear button appears when you point at the field or move the focus into it. With `filterable`, typing in the field narrows the list. Type `sto` to find Stockholm; [[esc]] brings the picked value back. When nothing matches, the list says so, and screen readers announce it.',
       items: [
         {
           props: {
@@ -104,7 +106,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Several values',
       description:
-        '`multiple`: `v-model` is an array and each pick is a token in the field. The list stays open while you pick; [[enter]], or [[space]] before you type, toggles the row. Type to narrow the list. [[backspace]] on an empty filter takes the last token; [[left]] walks back into the tokens, naming each to a screen reader, where [[backspace]] or [[delete]] takes the one under the cursor. The clear button takes them all. `maxTagCount` keeps a toolbar filter to one line; hovering the `+N more` count names the rest.',
+        'With `multiple`, `v-model` is an array, and each picked value shows as a token (a small chip) in the field. The list stays open while you pick. [[enter]], or [[space]] before you start typing, picks or unpicks the highlighted row. Type to narrow the list. [[backspace]] in an empty field removes the last token. [[left]] moves back into the tokens, and screen readers name each one; there, [[backspace]] or [[delete]] removes the token under the cursor. The clear button removes all of them. `maxTagCount` keeps a filter in a toolbar to one line; pointing at the `+N more` count lists the hidden values.',
       alignTop: true,
       items: [
         {
@@ -138,7 +140,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'A value not in the list',
       description:
-        '`allowCreate`: what is typed heads the list as a new row, for a value the list may not hold, such as the address of someone outside the team. A match keeps the cursor, so [[enter]] after `an` picks Anna; [[up]] reaches the typed row. With `multiple` the typed value becomes a token.',
+        'With `allowCreate`, the typed text appears as a new row at the top of the list, so the user can pick a value that the list does not hold, such as the address of someone outside the team. When an option matches, the highlight stays on it, so [[enter]] after typing `an` picks Anna; press [[up]] to reach the typed row. With `multiple`, the typed value becomes a token.',
       alignTop: true,
       items: [
         {
@@ -168,7 +170,7 @@ export const cSelectDemo: ComponentDemo = {
     },
     {
       title: 'Icons',
-      description: 'An option’s `icon` stands before its label.',
+      description: 'Give an option an `icon` to show it before the label.',
       items: [
         {
           props: {
@@ -182,9 +184,16 @@ export const cSelectDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'Text at the row’s end',
+      title: 'A picture in place of the icon',
       description:
-        'An option’s `description` goes at its row’s end, for what tells like rows apart: a city’s country, a person’s team. The field shows only the label. A `filterable` select matches it too: type `swe` to find Stockholm.',
+        'The `icon` slot puts your own picture, here a person’s `CAvatar`, where an option’s icon would stand. The select still draws the label and the description.',
+      items: [],
+      live: { component: OwnerSelect, source: ownerSelectSource },
+    },
+    {
+      title: 'Text at the end of a row',
+      description:
+        'An option’s `description` appears at the end of its row. Use it for details that tell similar rows apart, such as a city’s country or a person’s team. The field shows only the label. A `filterable` select searches the description too: type `swe` to find Stockholm.',
       items: [
         {
           props: {
@@ -201,7 +210,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Loading',
       description:
-        '`loading` while the options are on their way: the field shows a spinner and the open list says so. The `loading` slot names what is coming.',
+        'Set `loading` while the options are on their way: the field shows a spinner, and the open list says that it is loading. Use the `loading` slot to name what is coming.',
       items: [
         {
           props: {
@@ -219,7 +228,7 @@ export const cSelectDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        'The input’s sizes: `sm` for a filter in a toolbar, `md` follows the density, `lg` for a prominent field, `touch` where a finger is the input.',
+        'The sizes are the same as those of `CInput`: `sm` for a filter in a toolbar, `md` (which follows the density), `lg` for a prominent field, and `touch` where the user taps with a finger.',
       items: [
         {
           props: {
@@ -263,30 +272,30 @@ export const cSelectDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'In a field',
+      title: 'In a form field',
       description:
-        'The field’s label names the select and its hint describes it. Press Create bucket with no city: the error takes the hint’s place.',
+        'The `CField`’s label names the select, and its hint describes it. Press Create bucket without choosing a city: the error replaces the hint.',
       items: [],
       live: { component: RegionField, source: regionFieldSource },
     },
     {
       title: 'A row of your own',
       description:
-        'The `option` slot draws a row: here a cluster’s health before its name. The field shows the label.',
+        'The `option` slot lets you draw each row yourself; here it adds a cluster’s health before its name. The field still shows only the label.',
       items: [],
       live: { component: ClusterSelect, source: clusterSelectSource },
     },
     {
       title: 'Search on a server',
       description:
-        '`remote`: the field takes typing and emits `search` with the text; the app asks its server, passes the answer as `options` and sets `loading` while it waits. Wait for a pause in the typing and keep only the answer to the last search. The select does not narrow the options itself, and a picked host keeps its label when the next answer no longer holds it. With `multiple` too. Picking or closing empties the field and emits an empty search: here it brings back the first hosts.',
+        'With `remote`, the user types in the field and the select emits `search` with the text. The app asks its server, passes the answer as `options`, and sets `loading` while it waits. Wait for a pause in the typing before you ask, and use only the answer to the last search. The select does not filter the options itself, and a picked host keeps its label even when the next answer no longer contains it. This works with `multiple` too. Picking a value or closing the list empties the field and emits an empty search; here, the empty search brings back the first hosts.',
       items: [],
       live: { component: SelectRemote, source: selectRemoteSource },
     },
     {
       title: 'Thousands of options',
       description:
-        '`virtual-scroll` draws only the rows in sight of the open list, and a few past each edge: here 5,000 buckets on five clusters, and 5,000 OSDs, open at once and scroll smoothly. A group’s heading is a row too. Each option is taken to be as tall as the first ones drawn, which follows the density, so keep an option to one line, the `option` slot’s too. The rest works over every option, drawn or not: the arrows, [[pageup]] and [[pagedown]], the filter, `multiple` and its tokens, and on a select you do not type into [[home]], [[end]] and a label’s first letters. The lit row stays drawn wherever the list is scrolled, and a screen reader hears its place in its group: 403 of 1,000.',
+        'With `virtual-scroll`, the open list draws only the rows in view, plus a few beyond each edge. Here, 5,000 buckets on five clusters and 5,000 OSDs open at once and scroll smoothly. A group’s heading counts as a row too. The select assumes that every option is as tall as the first ones drawn (this height follows the density), so keep each option to one line, also in the `option` slot. Everything else works over all the options, drawn or not: the arrow keys, [[pageup]] and [[pagedown]], the filter, `multiple` and its tokens, and, on a select without typing, [[home]], [[end]] and jumping by first letters. The highlighted row stays drawn wherever the list is scrolled, and screen readers announce its place in its group, such as “403 of 1,000”.',
       items: [],
       live: { component: SelectVirtual, source: selectVirtualSource },
     },

@@ -11,7 +11,7 @@ import type { ComponentDemo } from '../types';
 export const cAnchorDemo: ComponentDemo = {
   name: 'CAnchor',
   summary:
-    'Where you are on a long page: its sections in a list beside it, the one in view lit on a rail. A click scrolls there. On a page it stands in a narrow column at the right that sticks as the page scrolls, as on this one, and is left out on a phone (`useViewport().isMobile`). `items` with an `id` and a `title`, `children` one level deeper, `offset` for a sticky header, `container` for a box that scrolls on its own.',
+    'An anchor is a list of the sections of a long page, shown beside the page. It highlights the section the user is reading, and a click on an entry scrolls the page to that section. Use it on long pages such as settings or reports. Place it in a narrow column on the right that stays in view while the page scrolls, as on this page, and leave it out on phones (`useViewport().isMobile`). Each entry in `items` has the `id` of a section and a `title`; `children` adds one level of subsections. Set `offset` when a sticky header covers the top of the page, and `container` when the sections scroll inside their own box instead of the window.',
   component: CAnchor,
   scene: AnchorScene,
   playgroundProps: {
@@ -27,21 +27,21 @@ export const cAnchorDemo: ComponentDemo = {
     {
       title: 'Beside a report',
       description:
-        'Here the report scrolls in its own box, passed as `container`; `children` nest Placement groups and Drives under Health. The section whose heading has passed the top is lit. A click scrolls the section to the top and moves the focus there, so give the headings `tabindex="-1"`. `v-model` reads the section in view. Hide the anchor on a narrow screen.',
+        'Here the report scrolls inside its own box, which is passed as `container`. The `children` of Health put Placement groups and Drives one level deeper. The highlighted entry is the last section whose heading has scrolled past the top. A click scrolls that section to the top and moves the keyboard focus to it, so give the headings `tabindex="-1"`. Bind `v-model` to read the `id` of the section in view. Hide the anchor on narrow screens.',
       items: [],
       live: { component: AnchorReport, source: anchorReportSource },
     },
     {
       title: 'Under a sticky header',
       description:
-        'Set `offset` to the height of what sticks over the sections, a header or a toolbar, plus a little: a section then lands under it, not behind it.',
+        'When a header or a toolbar sticks to the top over the content, set `offset` to its height plus a small gap. A clicked section then stops just below the header instead of behind it.',
       items: [],
       live: { component: AnchorSticky, source: anchorStickySource },
     },
     {
-      title: 'In the address',
+      title: 'Section in the URL',
       description:
-        '`hash` (on by default) puts the section in the address on a click, `#lifecycle`, so the place can be shared and opened again. Turn it off only where the app’s router keeps its own state in the hash.',
+        "With `hash` (on by default), a click also writes the section into the page URL, for example `#lifecycle`, so the link can be shared and opens at that section. Turn it off only when the app's router keeps its own state in the hash.",
       items: [],
       live: { component: AnchorAddress, source: anchorAddressSource },
     },

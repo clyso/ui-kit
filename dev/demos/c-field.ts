@@ -13,7 +13,7 @@ const BOX = 'display: block; width: 320px';
 export const cFieldDemo: ComponentDemo = {
   name: 'CField',
   summary:
-    'The `label`, the `hint` and the `error` of one control: put the control in the default slot. The label names the control, the hint and the error describe it, and `required` marks it. An `error` replaces the hint under the control and marks the label and the control as wrong, the same way for every control.',
+    'A field wraps one form control, such as an input or a select, and adds a label above it and a hint or an error message below it. Use it around every control in a form, so that all controls show their labels and errors in the same way. Put the control in the default slot and set `label`, `hint` and `error`. The label names the control for screen readers too, and `required` marks the field as required. When `error` is set, it replaces the hint, and the label and the control are marked as wrong. Inside a `CForm`, set `name` instead, and the form fills in the error from its rules.',
   component: CField,
   control: { name: 'CInput', component: CInput },
   playgroundStyle: 'width: 320px',
@@ -26,26 +26,26 @@ export const cFieldDemo: ComponentDemo = {
     {
       title: 'How the message changes',
       description:
-        'Step through the states. A message coming or going opens or closes the space under the control; an error as tall as the hint takes its place without moving anything.',
+        'Step through the states. When a message appears or disappears, the space under the control opens or closes smoothly. An error as tall as the hint replaces it without moving anything.',
       items: [],
       live: { component: FieldStates, source: fieldStatesSource },
     },
     {
       title: 'Checked when you leave the field',
       description:
-        'Type a name with a capital or a space, then press [[tab]]. The app sets `error` from the first blur and clears it as soon as the value is fixed, never on the first keystroke.',
+        'Type a name with a capital letter or a space, then press [[tab]]. The app sets `error` when the focus first leaves the field, and clears it as soon as the value is fixed. It never shows an error on the first keystroke.',
       items: [],
       live: { component: FieldValidation, source: fieldValidationSource },
     },
     {
       title: 'Hint and error',
       description:
-        '`error` takes the hint’s place right under the control, and the label shows the error too. Keep each message on its own field, never in a list at the bottom of the form.',
+        '`error` replaces the hint right under the control, and the label turns red too. Keep each message on its own field, never in a list at the bottom of the form.',
       items: [
         {
           props: {
             label: 'Bucket name',
-            hint: 'Lowercase letters, digits and hyphens.',
+            hint: 'Use lowercase letters, digits and hyphens.',
           },
           controlProps: { modelValue: 'logs-2026' },
           label: 'hint',
@@ -54,7 +54,7 @@ export const cFieldDemo: ComponentDemo = {
         {
           props: {
             label: 'Bucket name',
-            hint: 'Lowercase letters, digits and hyphens.',
+            hint: 'Use lowercase letters, digits and hyphens.',
             error: 'Use lowercase letters only; “L” is not allowed.',
           },
           controlProps: { modelValue: 'Logs_2026' },
@@ -66,14 +66,14 @@ export const cFieldDemo: ComponentDemo = {
     {
       title: 'Your own markup in the label and the hint',
       description:
-        'Every text of the field is also a slot: `label`, `hint`, `error`, `label-after` for a help tip right after the label, and `label-end` for an action at the end of its line. Fill them with any markup, styled by your app: a muted unit after the label, code and a link in the hint. The label slot stays inside the `<label>`, so what you put there is read as the control’s name.',
+        'Every text of the field is also a slot: `label`, `hint` and `error`, plus `label-after` for a help tip right after the label and `label-end` for an action at the end of the label’s line. Fill them with any markup that your app styles, such as a muted unit after the label, or code and a link in the hint. The `label` slot stays inside the `<label>` element, so screen readers read its content as the control’s name.',
       items: [],
       live: { component: FieldSlots, source: fieldSlotsSource },
     },
     {
-      title: 'An error with a link, an action by the label',
+      title: 'An error with a link, and an action next to the label',
       description:
-        'When the message needs a link or a button, set `error` to `true` and put the message in the `error` slot. The `label-end` slot holds an action about the field at the end of the label’s line, outside the label itself.',
+        'When the message needs a link or a button, set `error` to `true` and put the message in the `error` slot. The `label-end` slot holds an action for the field at the end of the label’s line, outside the label itself.',
       alignTop: true,
       items: [
         {
@@ -116,7 +116,7 @@ export const cFieldDemo: ComponentDemo = {
     {
       title: 'Required',
       description:
-        '`required` puts an asterisk after the label. Screen readers hear the control’s own `required` instead.',
+        '`required` puts an asterisk after the label. Screen readers skip the asterisk and announce that the control itself is required.',
       items: [
         {
           props: {
@@ -133,7 +133,7 @@ export const cFieldDemo: ComponentDemo = {
       title: 'Message of any length',
       alignTop: true,
       description:
-        'A field with no hint has no space under it until an error arrives. A long error wraps and the field grows by the difference.',
+        'A field without a hint has no space under the control until an error appears. A long error wraps onto several lines, and the field grows by the extra height.',
       items: [
         {
           props: {

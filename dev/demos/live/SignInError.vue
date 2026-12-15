@@ -28,14 +28,14 @@
 
   const toast = useToast();
 
-  // The last attempt was refused: the banner stays until the next one.
+  // The last attempt was refused. The banner stays until the next attempt.
   const failed = ref(true);
   const signingIn = ref(false);
   let timer = 0;
 
   onBeforeUnmount(() => window.clearTimeout(timer));
 
-  // A fake server: the password is "demo".
+  // A pretend server. The correct password is "demo".
   function signIn(credentials: Credentials): void {
     failed.value = false;
     signingIn.value = true;
@@ -64,7 +64,7 @@
       title="Wrong email or password"
       closable
     >
-      Check both and try again. The password here is “demo”.
+      Check both and try again. In this demo, the password is “demo”.
     </CAlert>
 
     <CForm

@@ -10,14 +10,14 @@ import type { ComponentDemo } from '../types';
 export const cCheckboxDemo: ComponentDemo = {
   name: 'CCheckbox',
   summary:
-    'A choice applied by a Save button, or one of several that can all be on. A setting that takes effect at once is a `CSwitch`. The box carries its own label, so a field around it adds only a description and an error. [[space]] ticks it; [[enter]] is left to submit the form.',
+    'A checkbox lets the user turn one option on or off. Use it for a choice that takes effect only when the user presses a Save button, or for one of several options that can all be on at once. For a setting that takes effect right away, use `CSwitch`. Bind the ticked state with `v-model`; to collect several boxes into one list, put them in a `CCheckboxGroup`. The box carries its own text, so a `CField` around it adds only a hint and an error. [[space]] ticks and unticks the box; [[enter]] does not tick it and stays free to submit the form.',
   component: CCheckbox,
   children: 'Enable replication',
   examples: [
     {
       title: 'States',
       description:
-        '`indeterminate` is a third value: "some of the children are on". A `disabled` box still shows whether it is ticked. `invalid` marks a box outside a `CField`; inside one, the field’s `error` does it.',
+        'A box can be off, on or indeterminate. Indeterminate means “some of the items below are on” and is drawn as a dash. A `disabled` box still shows whether it is ticked. `invalid` marks a box as wrong when it is outside a `CField`; inside a field, the field’s `error` does this.',
       alignTop: true,
       items: [
         { children: 'Enable replication', label: 'off' },
@@ -43,21 +43,21 @@ export const cCheckboxDemo: ComponentDemo = {
     {
       title: 'Select all',
       description:
-        'A box over a list: indeterminate while part of the list is ticked, and ticking it ticks the whole list. The list is a `CCheckboxGroup`.',
+        'A box above a list ticks or unticks the whole list. While only part of the list is ticked, the box is indeterminate. The list itself is a `CCheckboxGroup`.',
       items: [],
       live: { component: SelectAll, source: selectAllSource },
     },
     {
       title: 'In a form',
       description:
-        'A checkbox, a radio group and a switch in their fields. Press Start migration with the box unticked: each `CField` says what is wrong under its control.',
+        'A checkbox, a radio group and a switch, each in its own `CField`. Press Start migration while the box is unticked: every field with a problem shows its message under its control.',
       items: [],
       live: { component: ChoiceFields, source: choiceFieldsSource },
     },
     {
       title: 'Selecting rows',
       description:
-        'A box with the row\'s name beside it but not in it: the box gets an `aria-label` ("Select mcb-dr") so a screen reader says which row it ticks.',
+        'Each row’s box has no text of its own: the row’s name stands beside it, outside the box. Give such a box an `aria-label`, such as “Select mcb-dr”, so that a screen reader says which row it ticks.',
       items: [],
       live: { component: RowSelect, source: rowSelectSource },
     },

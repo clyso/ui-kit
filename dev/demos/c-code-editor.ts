@@ -93,7 +93,7 @@ labels:
 export const cCodeEditorDemo: ComponentDemo = {
   name: 'CCodeEditor',
   summary:
-    'Code to edit: a config in YAML, a policy in JSON. Bind it with `v-model`; `language` colours it (`yaml` by default). Tab and Shift+Tab indent and outdent the lines, Enter keeps the indent, Esc then Tab leaves the field. Its label, hint and error come from the `CField` around it, and a `CForm`’s rules check it.',
+    'A code editor is a text field for editing code, such as a YAML configuration or a JSON policy. It shows line numbers and colours the code. Use it when the user writes or changes code; to only show code, use `CCodeBlock`. Bind the text with `v-model` and set `language` to colour it (`yaml` by default). Tab and Shift+Tab indent and outdent lines, Enter keeps the indent of the previous line, and Esc followed by Tab moves the focus out of the editor. Put it inside a `CField` to give it a label, a hint and an error, and inside a `CForm` to check it with the form’s rules.',
   component: CCodeEditor,
   playgroundStyle: 'width: min(560px, 100%)',
   propOptions: { language: CODE_LANGUAGES },
@@ -105,9 +105,9 @@ export const cCodeEditorDemo: ComponentDemo = {
   playgroundMultiline: ['modelValue', 'placeholder'],
   examples: [
     {
-      title: 'Edit a config',
+      title: 'Editing a configuration',
       description:
-        'Tab indents the selected lines by `tabSize` spaces (two, for YAML) and Shift+Tab outdents them; a Tab at a caret adds spaces to the next stop. Enter starts the new line at the indent of the last one. Undo takes the indents back as it takes back typing. Tab stays in the field: Esc, then Tab, leaves it. The two keys show at its corner while it has the focus, in room kept under the code, and a screen reader is told.',
+        'Tab indents the selected lines by `tabSize` spaces (2 for YAML), and Shift+Tab outdents them. With nothing selected, Tab adds spaces up to the next indent step. Enter starts the new line with the same indent as the line before. Undo reverts indent changes just like typing. Because Tab indents, it does not move the focus out of the editor: press Esc, then Tab. While the editor has the focus, a hint with these two keys shows in its corner, below the code, and screen readers announce it too.',
       alignTop: true,
       items: [
         {
@@ -117,16 +117,16 @@ export const cCodeEditorDemo: ComponentDemo = {
       ],
     },
     {
-      title: 'In a form, checked by its rules',
+      title: 'In a form with validation',
       description:
-        'Inside a `CField` the field’s label names the editor and its hint and error are read with it; inside a `CForm` the rules of the field’s `name` check the code. The kit ships no YAML parser: a `validator` of the app checks the text and names the line it found. Change `Allow` to `Permit`, or paste in a line indented with a tab character, and leave the field.',
+        'Inside a `CField`, the field’s label names the editor, and screen readers read the field’s hint and error together with it. Inside a `CForm`, the rules for the field’s `name` check the code. The kit does not include a YAML parser, so the app supplies a `validator` that checks the text and names the line with the problem. To see it, change `Allow` to `Permit`, or paste a line indented with a tab character, then leave the field.',
       items: [],
       live: { component: CodeEditorPolicy, source: codeEditorPolicySource },
     },
     {
       title: 'JSON and other languages',
       description:
-        '`language="json"` for a policy or a lifecycle rule, with `tabSize` at four where the JSON is written so. `language="ini"` for a `ceph.conf` section; a few lines need no numbers: `:show-line-numbers="false"`.',
+        'Use `language="json"` for a policy or a lifecycle rule, and set `tabSize` to 4 if your JSON uses four-space indents. Use `language="ini"` for a section of `ceph.conf`. For just a few lines, hide the line numbers with `:show-line-numbers="false"`.',
       alignTop: true,
       items: [
         {
@@ -153,7 +153,7 @@ export const cCodeEditorDemo: ComponentDemo = {
     {
       title: 'Tab characters',
       description:
-        '`language="makefile"` indents with tab characters, as make requires: Tab adds one, Shift+Tab takes one away and Enter keeps the indent in tabs. `indentWithTabs` does it for any language, and `false` keeps a makefile in spaces. A tab character is drawn `tabSize` columns wide, four here.',
+        'With `language="makefile"`, the editor indents with tab characters, because make requires them. Tab adds one tab character, Shift+Tab removes one, and Enter keeps the indent in tabs. `indentWithTabs` turns this on for any language, and `:indent-with-tabs="false"` makes a makefile use spaces. A tab character is drawn `tabSize` columns wide (4 in this example).',
       items: [
         {
           props: {
@@ -169,7 +169,7 @@ export const cCodeEditorDemo: ComponentDemo = {
     {
       title: 'Long lines',
       description:
-        'A line longer than the editor scrolls sideways, and the line numbers stay in view. With `wrap` it breaks at the edge instead; its number stands at its first row. On a phone, try both.',
+        'A line longer than the editor scrolls sideways, and the line numbers stay in view. With `wrap`, a long line breaks at the edge instead, and its number is shown next to its first row. Try both on a phone.',
       alignTop: true,
       items: [
         {
@@ -189,7 +189,7 @@ export const cCodeEditorDemo: ComponentDemo = {
     {
       title: 'Height',
       description:
-        'The editor is `rows` lines high at the least and grows with its code up to `maxRows`, then scrolls inside. Empty, it shows its `placeholder`, an example of what goes in.',
+        'The editor is at least `rows` lines high. It grows with its code up to `maxRows` lines, then scrolls inside. When it is empty, it shows its `placeholder`: an example of the code that goes in.',
       alignTop: true,
       items: [
         {
@@ -216,7 +216,7 @@ export const cCodeEditorDemo: ComponentDemo = {
     {
       title: 'States',
       description:
-        '`invalid` marks an editor outside a field; inside one, the field’s `error` does it. `readonly` can be focused, scrolled, selected and copied, and Tab moves on. `disabled` takes no focus and drops the colours.',
+        '`invalid` shows an error frame on an editor outside a `CField`; inside a field, the field’s `error` does this. A `readonly` editor can be focused, scrolled, selected and copied, but not changed, and Tab moves the focus on. A `disabled` editor cannot be focused and shows its code without colours.',
       alignTop: true,
       items: [
         {

@@ -27,7 +27,8 @@
 
   const toast = useToast();
 
-  // While the server answers, the button spins and the form takes nothing.
+  // While the server is answering, the button shows a spinner and the form
+  // does not accept input.
   const signingIn = ref(false);
   let timer = 0;
 

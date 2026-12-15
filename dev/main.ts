@@ -11,6 +11,7 @@ import {
 } from '../src';
 import App from './App.vue';
 import { createDemoRouter } from './demo-router';
+import { language, locale } from './i18n/language';
 import { PREVIEWS } from './registry';
 
 // `?theme=dark&density=compact` — so a screenshot or a shared link opens in the
@@ -18,6 +19,13 @@ import { PREVIEWS } from './registry';
 const params = new URLSearchParams(window.location.search);
 const theme = params.get('theme');
 const density = params.get('density');
+
+// `?lang=de` too: a preview frame shows the page's language.
+const lang = params.get('lang');
+
+if (lang) {
+  language.value = lang;
+}
 
 if (THEMES.includes(theme as Theme)) {
   setTheme(theme as Theme);
@@ -37,7 +45,12 @@ if (preview) {
   const router = createDemoRouter(params.get('path') ?? '/clusters');
 
   createApp({
-    render: () => h(CConfigProvider, null, { default: () => h(preview) }),
+    render: () =>
+      h(
+        CConfigProvider,
+        { locale: locale.value },
+        { default: () => h(preview) },
+      ),
   })
     .use(router)
     .mount('#app');

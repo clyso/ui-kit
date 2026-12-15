@@ -7,11 +7,11 @@
 
   function validate(tag: string): string | undefined {
     if (/\s/.test(tag)) {
-      return `“${tag}” is not a valid label: no spaces.`;
+      return `“${tag}” is not a valid label. A label cannot contain spaces.`;
     }
 
     if (!/^[^:]+:[^:]+$/.test(tag)) {
-      return `“${tag}” is not a valid label: a key and a value, as team:billing.`;
+      return `“${tag}” is not a valid label. Write a key and a value, for example team:billing.`;
     }
 
     return undefined;

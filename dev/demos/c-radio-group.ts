@@ -7,7 +7,7 @@ import type { ComponentDemo } from '../types';
 export const cRadioGroupDemo: ComponentDemo = {
   name: 'CRadioGroup',
   summary:
-    "One choice of a few, all shown. `v-model` is the chosen radio's `value`. The group is one [[tab]] stop and the arrow keys move the choice. In a `CField`, the field's label names the group. For more than about six options, or options that need no comparing, use `CSelect`.",
+    "A radio group lets the user pick exactly one option out of a small set, with all the options visible at once. Use it for two to about six options that the user should compare before choosing. For more options, or for options that need no comparing, use `CSelect`. Put one `CRadio` for each option in the default slot; `v-model` holds the `value` of the chosen radio. The whole group is a single [[tab]] stop, and the arrow keys move the choice. Inside a `CField`, the field's label names the group.",
   component: CRadioGroup,
   scene: RadioScene,
   slotCode: `<CRadio value="async">Async replication</CRadio>
@@ -16,9 +16,9 @@ export const cRadioGroupDemo: ComponentDemo = {
   playgroundProps: { modelValue: 'async', ariaLabel: 'Replication mode' },
   examples: [
     {
-      title: 'In a field, side by side',
+      title: 'Options in a row, inside a form field',
       description:
-        "`row` for three short options. Choose Sync and press Start migration: the field's error marks the group, its label and its message.",
+        'With `row`, the options stand side by side, which suits a few short ones. Choose Sync and press Start migration: the field shows an error, and the group, the label and the message all turn red.',
       items: [],
       live: { component: ChoiceFields, source: choiceFieldsSource },
     },

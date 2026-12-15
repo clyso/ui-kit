@@ -11,7 +11,7 @@ import type { ComponentDemo } from '../types';
 export const cHelpTipDemo: ComponentDemo = {
   name: 'CHelpTip',
   summary:
-    'A quiet "?" beside a label that explains it on demand: hover, a click or Enter opens a sentence or three, Esc closes it. Give the text in `content`, or in `#content` for a link. Name it after what it helps with (`aria-label="Help: quota"`) where there are several. Never put there what the user needs to fill a form: that is a field’s `hint`, always shown.',
+    'A help tip is a small, quiet "?" button next to a label that explains the label when the user asks. Pointing at it, clicking it or pressing Enter on it opens one to three sentences of help; Esc closes them. Give the text in `content`, or in the `#content` slot when it needs a link. Where a page has several help tips, name each one after what it explains (`aria-label="Help: quota"`). Never put information the user needs to fill in a form here: that is a field’s `hint`, which is always visible.',
   component: CHelpTip,
   scene: HelpTipScene,
   playgroundProps: {
@@ -20,30 +20,30 @@ export const cHelpTipDemo: ComponentDemo = {
   },
   examples: [
     {
-      title: 'Beside a field’s label',
+      title: 'Next to a field’s label',
       description:
-        'In `CField`’s `#label-after` slot, right after the label and outside it: inside `#label`, "Help" would join the field’s own name. The field’s `hint` under it stays for what the user must know; the help only explains.',
+        'Put it in the `#label-after` slot of `CField`, right after the label and outside it. Inside `#label`, the word "Help" would become part of the field’s name. The field’s `hint` below stays for what the user must know; the help tip only explains.',
       items: [],
       live: { component: HelpTipField, source: helpTipFieldSource },
     },
     {
-      title: 'Beside a card’s title or a stat’s label',
+      title: 'Next to a card’s title or a stat’s label',
       description:
-        'After the text, never in the card’s corner, where its actions go. `placement` opens it where there is room.',
+        'Put it right after the text, never in the corner of the card, where the card’s actions go. Use `placement` to open it where there is room.',
       items: [],
       live: { component: HelpTipStat, source: helpTipStatSource },
     },
     {
       title: 'With a link',
       description:
-        '`#content` takes the help with markup: a link to the docs, a key. `width` gives a longer text room.',
+        'The `#content` slot takes help with markup, such as a link to the docs or a key. `width` gives a longer text more room.',
       items: [],
       live: { component: HelpTipLink, source: helpTipLinkSource },
     },
     {
       title: 'Placement',
       description:
-        '`placement` from the button: `top` by default, any of the twelve sides and ends.',
+        '`placement` sets where the panel opens from the button: `top` by default, or any of the twelve positions on the four sides.',
       items: (['top', 'bottom', 'left', 'right'] as const).map((placement) => ({
         props: { placement, content: 'Counted on raw space.' },
         label: placement,

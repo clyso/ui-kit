@@ -16,7 +16,7 @@ import type { ComponentDemo } from '../types';
 export const cResultDemo: ComponentDemo = {
   name: 'CResult',
   summary:
-    'One block for every outcome where content would be: empty, no results, an error, a success. `title` names what happened, `description` gives the cause the user can act on, and `#actions` offers one next step. While content loads, use `CSkeleton` instead.',
+    'A result is a block with an icon, a title and a short text that stands where content would be when there is none to show: the list is empty, a search found nothing, loading failed, or a job succeeded. Every empty state in the kit is a `CResult`. `title` says what happened, `description` gives the reason the user can act on, and the `#actions` slot offers one next step. `size` fits the height of the block it stands in. While content is loading, use `CSkeleton` instead.',
   component: CResult,
   playgroundProps: {
     title: 'No tasks yet',
@@ -27,42 +27,42 @@ export const cResultDemo: ComponentDemo = {
     {
       title: 'Sizes',
       description:
-        '`size` fits the height of the block the result stands in: `xs` a dropdown or a small widget, `sm` a table, a card or a panel, `md` a section, `lg` a whole page. Every part scales with it: the icon or `illustration`, the title, the text, `meta` and the buttons, which take the result’s size by themselves (`xs` buttons in `xs`, `md` on `lg`); a `size` on a button still wins. In `xs` and `sm` the buttons stand side by side, in `md` and `lg` one under the other.',
+        '`size` fits the height of the block the result stands in: `xs` for a dropdown or a small widget, `sm` for a table, a card or a panel, `md` for a section, and `lg` for a whole page. Every part scales with it: the icon or `illustration`, the title, the text, `meta` and the buttons. The buttons take the result’s size on their own (`xs` buttons in an `xs` result, `md` buttons in an `lg` result); a `size` set on a button still wins. In `xs` and `sm` the buttons stand side by side, in `md` and `lg` one under the other.',
       items: [],
       live: { component: ResultSizes, source: resultSizesSource },
     },
     {
       title: 'In a dropdown and a small widget',
       description:
-        '`size="xs"` where room is short. A select draws one itself when nothing matches (type “oslo”); a small widget with nothing to show gets one with an `illustration`. The title alone is often enough.',
+        'Use `size="xs"` where space is short. A select shows one on its own when nothing matches (type “oslo”). Here a small widget with nothing to show has one with an `illustration`. The title alone is often enough.',
       items: [],
       live: { component: ResultSmall, source: resultSmallSource },
     },
     {
       title: 'Inside a table, a card or a panel',
       description:
-        '`size="sm"` inside a table, a card or a panel. When filters hide everything, repeat them in the default slot and offer to clear them in `#actions`.',
+        'Use `size="sm"` inside a table, a card or a panel. When filters hide everything, repeat the filters in the default slot and offer to clear them in `#actions`.',
       items: [],
       live: { component: ResultInCard, source: resultInCardSource },
     },
     {
-      title: 'A section that failed, or finished',
+      title: 'A section that failed or succeeded',
       description:
-        'The default size. `color="error"` says what failed and why, with the request ID in `meta`; `success` for a result the user waited for. The icon follows the type.',
+        'This is the default size. `color="error"` says what failed and why, with the request ID in `meta`. Use `success` for a result the user was waiting for. The icon follows the colour.',
       items: [],
       live: { component: ResultSection, source: resultSectionSource },
     },
     {
-      title: 'A page that is empty as a whole',
+      title: 'An empty page',
       description:
-        '`size="lg"`: the first screen a new user sees. `illustration` puts a picture in place of the icon.',
+        'Use `size="lg"` for the first screen a new user sees. `illustration` shows a picture in place of the icon.',
       items: [],
       live: { component: ResultPage, source: resultPageSource },
     },
     {
       title: 'Markup in the title and the text',
       description:
-        'The `#title` slot takes a link, the default slot bold names. `level` sets the title’s heading level (here `2`, a section of its own). Actions go one under the other: the main button, then a `link` button.',
+        'The `#title` slot can hold a link, and the default slot can hold names in bold. `level` sets the heading level of the title (here `2`, for a section of its own). The actions stand one under the other: the main button, then a `link` button.',
       items: [],
       live: { component: ResultSlots, source: resultSlotsSource },
     },

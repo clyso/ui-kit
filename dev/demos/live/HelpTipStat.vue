@@ -12,7 +12,7 @@
         Raw used
         <CHelpTip
           aria-label="Help: raw used"
-          content="Space taken on the disks, every replica counted: three copies of 4 TiB take 12 TiB."
+          content="The space used on the disks, with every replica counted. For example, three copies of 4 TiB take 12 TiB."
           placement="right"
         />
       </template>
@@ -23,7 +23,7 @@
         Replication
         <CHelpTip
           aria-label="Help: replication"
-          content="A policy applies to objects written after it is saved; older ones keep the copies they have."
+          content="A policy applies only to objects written after it is saved. Older objects keep the copies they already have."
         />
       </template>
       Production → Backup, every 15 min.

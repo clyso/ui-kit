@@ -55,8 +55,8 @@
       />
 
       <template #hint>
-        Days before an object can be deleted; at least <code>14</code> on this
-        tenant.
+        The number of days before an object can be deleted. On this tenant it
+        must be at least <code>14</code>.
       </template>
     </CField>
   </div>

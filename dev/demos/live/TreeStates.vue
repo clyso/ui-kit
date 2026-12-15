@@ -2,7 +2,7 @@
   import { onBeforeUnmount, ref } from 'vue';
   import { CButton, CResult, CText, CTree, type TreeNode } from '../../../src';
 
-  // The buckets of a cluster, as the gateway lists them: each reload finds
+  // The buckets of a cluster, as the gateway lists them. Each reload finds
   // more objects in the logs bucket.
   const listed = ref<TreeNode[]>([]);
   const loading = ref(false);
