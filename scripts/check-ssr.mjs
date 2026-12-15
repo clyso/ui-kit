@@ -1,9 +1,10 @@
 // The built package on a server, as an app gets it: installed in its
 // node_modules and loaded through Vite's server rendering with
 // `ssr.noExternal`, the setting the README asks for (each component imports
-// its own CSS, which Node alone cannot load). Every component that renders
-// without props must render to a string; the terminal and the code block,
-// the two with heavy libraries, render too. Run after `yarn build`.
+// its own CSS, which Node alone cannot load). Every component the package
+// exports must render to a string, those with required props given the least
+// they need; any error fails the check. The terminal and the code block, the
+// two with heavy libraries, must show their content. Run after `yarn build`.
 import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
@@ -56,19 +57,65 @@ writeFileSync(
 import { renderToString } from 'vue/server-renderer';
 import * as kit from '@clyso/ui-kit';
 
+// The least each component with a required prop needs.
+const record = {
+  id: '1',
+  at: 0,
+  impact: 'routine',
+  action: 'Create · bucket',
+  target: 'logs',
+  actor: { name: 'flux-cd' },
+};
+const columns = [{ key: 'name', label: 'Name' }];
+const PROPS = {
+  CAvatarGroup: { items: [{ name: 'Ana Lee' }] },
+  CBarChart: { data: [{ label: 'a', value: 1 }] },
+  CBottomBar: { items: [{ key: 'home', label: 'Home', icon: 'home' }] },
+  CBreadcrumbs: { items: [{ label: 'Home' }] },
+  CCodeBlock: { code: 'size: 3' },
+  CColumnPicker: { columns },
+  CCopyAs: { formats: [{ key: 'yaml', label: 'YAML', code: 'size: 3' }] },
+  CDataTable: { columns, data: [{ name: 'logs' }], rowKey: 'name' },
+  CDiffView: { before: 'a', after: 'b' },
+  CHeatmap: { data: [[1, null]] },
+  CLanguagePicker: { languages: ['en', 'de'] },
+  CLedger: { data: [record] },
+  CLedgerEntry: { record },
+  CLineChart: { series: [{ name: 'a', data: [1, 2] }] },
+  CLogViewer: { lines: [{ message: 'started' }] },
+  CNotificationCenter: { items: [{ key: 1, type: 'info', title: 'Done' }] },
+  CSelect: { options: [{ label: 'a', value: 'a' }] },
+  CSidebar: {
+    groups: [{ key: 'main', children: [{ key: 'home', label: 'Home' }] }],
+  },
+  CSparkline: { data: [1, null, 2] },
+  CStackedBar: { data: [{ label: 'a', value: 1 }] },
+  CSteps: { items: [{ title: 'Create' }] },
+  CTree: { data: [{ key: 1, label: 'logs' }], ariaLabel: 'Buckets' },
+};
+
 export async function render() {
-  // Components rendered without their required props warn: not checked.
+  // Vue's warnings (an attribute a component does not take) are not checked.
   console.warn = () => {};
   const rendered = [];
+  const failures = [];
+
+  for (const name of Object.keys(PROPS)) {
+    if (!kit[name]) failures.push(name + ': listed with props, not exported');
+  }
 
   for (const [name, component] of Object.entries(kit)) {
     if (!/^C[A-Z]/.test(name) || typeof component !== 'object') continue;
 
     try {
-      await renderToString(createSSRApp({ render: () => h(component, null, { default: () => 'x' }) }));
+      await renderToString(
+        createSSRApp({
+          render: () => h(component, PROPS[name] ?? null, { default: () => 'x' }),
+        }),
+      );
       rendered.push(name);
-    } catch {
-      // A required prop left out: not what is checked here.
+    } catch (error) {
+      failures.push(name + ': ' + String(error?.message ?? error).split('\\n')[0]);
     }
   }
 
@@ -93,7 +140,7 @@ export async function render() {
     }),
   );
 
-  return { rendered, heavy };
+  return { rendered, failures, heavy };
 }
 `,
 );
@@ -118,14 +165,17 @@ process.on('unhandledRejection', (error) => {
 
 try {
   const { render } = await server.ssrLoadModule('/render.js');
-  const { rendered, heavy } = await render();
+  const { rendered, failures, heavy } = await render();
 
   // What a component started while rendering settles first.
   await new Promise((settled) => setTimeout(settled, 50));
 
-  if (rendered.length < 60) {
+  if (failures.length > 0) {
     failed = true;
-    process.stderr.write(`ssr: only ${rendered.length} components rendered\n`);
+    process.stderr.write(
+      `ssr: ${failures.length} components fail on a server:\n${failures.join('\n')}\n` +
+        '(a component with a required prop needs it in PROPS, in this script)\n',
+    );
   }
 
   if (!heavy.includes('c-terminal') || !heavy.includes('c-code-block')) {
