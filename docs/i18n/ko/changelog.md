@@ -18,7 +18,7 @@
 - `CStack`과 `CSpace`를 추가했습니다.
 - `CCodeEditor`를 추가했습니다.
 - `CCoverPage`와 `CSignInPage`를 추가했습니다.
-- `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind`, `fast-forward` 아이콘을 추가했습니다.
+- `building`, `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind`, `fast-forward` 아이콘을 추가했습니다.
 - `CCodeBlock`, `CCodeEditor`, `CDiffView`가 33개 언어의 구문 강조를 지원합니다(`CODE_LANGUAGES`).
 - `CDataTable`에 `virtualScroll`, `rowContextMenu`, `v-model:column-widths`를 추가했습니다.
 - `CTree`와 `CTreeSelect`에 `virtualScroll`을 추가했습니다.
@@ -41,6 +41,7 @@
 - `CLedger`에 `loading`, `CCollapseTransition`에 `disabled`, `CStatCard`에 `locale`을 추가했습니다.
 - `CButton`의 `soft`와 `ghost`에서 `info`, `success`, `warning`을 쓸 수 있습니다.
 - `strictTemplates`를 위해 props 타입이 해당 요소의 네이티브 속성을 받습니다.
+- 스타일시트가 모든 요소에 `box-sizing: border-box`를 지정하고 `body`의 여백을 없앱니다.
 
 ### 버그 수정
 
@@ -55,6 +56,9 @@
 - `CGreetingBanner`의 제목이 기본으로 `h1`입니다.
 - `CTooltip`은 텍스트가 바뀌면 트리거를 따라갑니다.
 - `CCard`는 내용 없이 설명만 있을 때도 아래 여백을 유지합니다.
+- `CFooter`의 `centered`는 넓은 화면에서 링크와 정보를 각각 한 줄로 유지합니다.
+- `CInput`, `CTextarea`, `CSelect`, `CTreeSelect`, `CTagInput`는 브라우저가 자동 완성해도 자체 색상을 유지합니다.
+- `CHeader` 끝의 텍스트가 있는 고스트 버튼은 아이콘만 있는 버튼과 같은 좌우 여백을 가집니다.
 - 아이콘도 텍스트도 없는 `CButton`이 `label`을 텍스트로 보여 줍니다.
 - `dns` 아이콘이 DNS로 읽힙니다.
 

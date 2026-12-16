@@ -130,14 +130,15 @@ Sin ella, los títulos se muestran en Noto Sans, que sí viene con el kit.
 `@clyso/ui-kit/styles` trae, además de los componentes, la base del sistema de
 diseño, y sus reglas llegan más allá de los componentes:
 
-| Qué                                                                                     | Dónde                                             |                                                     |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------- |
-| La fuente, su tamaño e interlineado, el color del texto y el fondo                      | `html`, `body`                                    | el texto y la página del sistema de diseño          |
-| La fuente de los títulos, el peso y el margen; la fuente de texto y el margen           | `h1`–`h5`; `p`; `code`, `kbd`, `pre`              |                                                     |
-| El color de los enlaces, sin subrayado                                                  | `a`                                               |                                                     |
-| Una barra de desplazamiento fina con los colores del tema                               | todos los elementos                               | la del sistema mide 17 px de ancho en Windows       |
-| Animaciones y transiciones reducidas a un instante con `prefers-reduced-motion: reduce` | todos los elementos, también los de la aplicación | el sistema de diseño lo exige a todos los productos |
-| Variables sin prefijo: `--primary`, `--bg`, `--fg-1`, `--space-4`…                      | `:root`                                           | los nombres propios del sistema de diseño           |
+| Qué                                                                                     | Dónde                                             |                                                                                                                |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| La fuente, su tamaño e interlineado, el color del texto y el fondo                      | `html`, `body`                                    | el texto y la página del sistema de diseño                                                                     |
+| `box-sizing: border-box`; sin margen alrededor de la página                             | cada elemento; `body`                             | el tamaño de una caja incluye su relleno y su borde; la parte que necesite `content-box` lo define en sí misma |
+| La fuente de los títulos, el peso y el margen; la fuente de texto y el margen           | `h1`–`h5`; `p`; `code`, `kbd`, `pre`              |                                                                                                                |
+| El color de los enlaces, sin subrayado                                                  | `a`                                               |                                                                                                                |
+| Una barra de desplazamiento fina con los colores del tema                               | todos los elementos                               | la del sistema mide 17 px de ancho en Windows                                                                  |
+| Animaciones y transiciones reducidas a un instante con `prefers-reduced-motion: reduce` | todos los elementos, también los de la aplicación | el sistema de diseño lo exige a todos los productos                                                            |
+| Variables sin prefijo: `--primary`, `--bg`, `--fg-1`, `--space-4`…                      | `:root`                                           | los nombres propios del sistema de diseño                                                                      |
 
 Una regla propia de la aplicación con más especificidad se impone a todas ellas:
 `.article a { … }` se impone a `a`. Un movimiento que debe seguir aunque el

@@ -15,7 +15,7 @@ Native attributes (`HTMLAttributes`) go to its root `<div>`.
 | Slot | Props | Description |
 |---|---|---|
 | `brand` | — | The brand at the start of the bar, usually a `CLogo`. |
-| `end` | `{ mobile: boolean; }` | Content at the end of the bar: switches, buttons, the account menu. `mobile` is `true` on a phone, so the app can show there only what fits. |
+| `end` | `{ mobile: boolean; }` | Content at the end of the bar: switches, buttons, the account menu. `mobile` is `true` on a phone, so the app can show there only what fits. A ghost button with text there has the side padding of an icon-only one, so icons and words stand evenly apart. |
 | `sheet` | `{ close: () => void; }` | Phone only: what does not fit in the bar. When this slot is given, a ⋮ button at the end of the bar opens it as a panel under the bar. Call `close` to close the panel. |
 | `start` | `{ mobile: boolean; }` | Content right after the brand. `mobile` is `true` on a phone. |
 

@@ -12,7 +12,7 @@ Native attributes (`HTMLAttributes`) go to its root `<footer>`.
 | `linksLabel` | `string` | `undefined` | no | The accessible name of the row of links, read by screen readers. When left out, the locale's text is used ("Footer" in English). |
 | `markHref` | `string` | `undefined` | no | Makes the CLYSO wordmark a link to this address, such as the company's site. |
 | `markLabel` | `string` | `"CLYSO"` | no | The accessible name of the wordmark when it is a link, read by screen readers. |
-| `centered` | `boolean` | `false` | no | Puts everything in one centred column with the wordmark on top. Use it on a page without a menu, such as a first-run page or an error page. On a phone, the footer always uses this layout. |
+| `centered` | `boolean` | `false` | no | Centres the footer: the wordmark on top, the row of links and the row of details under it, each still one line. Use it on a page without a menu, such as a first-run page or an error page. On a phone, the footer is always centred, with the links one under another. |
 
 | Event | Payload | Description |
 |---|---|---|

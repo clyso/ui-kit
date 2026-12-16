@@ -1548,7 +1548,7 @@ Native attributes (`HTMLAttributes`) go to its root `<footer>`.
 | `linksLabel` | `string` | `undefined` | no | The accessible name of the row of links, read by screen readers. When left out, the locale's text is used ("Footer" in English). |
 | `markHref` | `string` | `undefined` | no | Makes the CLYSO wordmark a link to this address, such as the company's site. |
 | `markLabel` | `string` | `"CLYSO"` | no | The accessible name of the wordmark when it is a link, read by screen readers. |
-| `centered` | `boolean` | `false` | no | Puts everything in one centred column with the wordmark on top. Use it on a page without a menu, such as a first-run page or an error page. On a phone, the footer always uses this layout. |
+| `centered` | `boolean` | `false` | no | Centres the footer: the wordmark on top, the row of links and the row of details under it, each still one line. Use it on a page without a menu, such as a first-run page or an error page. On a phone, the footer is always centred, with the links one under another. |
 
 | Event | Payload | Description |
 |---|---|---|
@@ -1806,7 +1806,7 @@ Native attributes (`HTMLAttributes`) go to its root `<div>`.
 | Slot | Props | Description |
 |---|---|---|
 | `brand` | — | The brand at the start of the bar, usually a `CLogo`. |
-| `end` | `{ mobile: boolean; }` | Content at the end of the bar: switches, buttons, the account menu. `mobile` is `true` on a phone, so the app can show there only what fits. |
+| `end` | `{ mobile: boolean; }` | Content at the end of the bar: switches, buttons, the account menu. `mobile` is `true` on a phone, so the app can show there only what fits. A ghost button with text there has the side padding of an icon-only one, so icons and words stand evenly apart. |
 | `sheet` | `{ close: () => void; }` | Phone only: what does not fit in the bar. When this slot is given, a ⋮ button at the end of the bar opens it as a panel under the bar. Call `close` to close the panel. |
 | `start` | `{ mobile: boolean; }` | Content right after the brand. `mobile` is `true` on a phone. |
 
@@ -4923,4 +4923,4 @@ declare module '@clyso/ui-kit' {
 registerIcons({ 'crush-osd': '<path d="M6 3h12v18H6z" />' });
 ```
 
-`home`, `clusters`, `buckets`, `policies`, `monitor`, `activity`, `settings`, `users`, `vm`, `vm-set`, `network`, `subnet`, `dns`, `globe`, `load-balancer`, `disk-hdd`, `disk-ssd`, `add`, `delete`, `edit`, `copy`, `search`, `filter`, `sort`, `export`, `upload`, `check`, `check-circle`, `x`, `x-circle`, `warning`, `info`, `calendar`, `clock`, `chevron-right`, `chevron-left`, `chevron-down`, `chevron-up`, `arrow-right`, `sidebar`, `sidebar-open`, `menu`, `panel-left-open`, `panel-left-close`, `more-vertical`, `logout`, `chevrons-left`, `chevrons-right`, `bell`, `at`, `play`, `plus`, `trash`, `plug`, `folder`, `file`, `cube`, `arrow-up`, `server`, `database`, `git-branch`, `grid`, `archive`, `sun`, `moon`, `pause`, `volume`, `volume-x`, `maximize`, `minimize`, `captions`, `skip-back`, `skip-forward`, `rewind`, `fast-forward`, `skip-start`, `skip-end`, `refresh`, `eye`, `headset`, `bot`, `fleet`, `cluster`, `profiles`, `audit`, `tag`, `logs`, `video`, `selector`, `user`, `lock`, `lock-open`, `key`, `minus`, `arrow-left`, `arrow-down`, `external-link`, `link`, `eye-off`, `power`, `star`, `pin`, `paperclip`, `help-circle`, `alert-circle`, `bulb`, `minus-circle`, `columns`, `grip-vertical`, `density-compact`, `density-cozy`, `density-comfortable`
+`home`, `clusters`, `buckets`, `policies`, `monitor`, `activity`, `settings`, `users`, `vm`, `vm-set`, `network`, `subnet`, `dns`, `globe`, `load-balancer`, `disk-hdd`, `disk-ssd`, `add`, `delete`, `edit`, `copy`, `search`, `filter`, `sort`, `export`, `upload`, `check`, `check-circle`, `x`, `x-circle`, `warning`, `info`, `calendar`, `clock`, `chevron-right`, `chevron-left`, `chevron-down`, `chevron-up`, `arrow-right`, `sidebar`, `sidebar-open`, `menu`, `panel-left-open`, `panel-left-close`, `more-vertical`, `logout`, `chevrons-left`, `chevrons-right`, `bell`, `at`, `play`, `plus`, `trash`, `plug`, `folder`, `file`, `cube`, `arrow-up`, `server`, `database`, `git-branch`, `grid`, `archive`, `sun`, `moon`, `pause`, `volume`, `volume-x`, `maximize`, `minimize`, `captions`, `skip-back`, `skip-forward`, `rewind`, `fast-forward`, `skip-start`, `skip-end`, `refresh`, `eye`, `headset`, `bot`, `fleet`, `cluster`, `building`, `profiles`, `audit`, `tag`, `logs`, `video`, `selector`, `user`, `lock`, `lock-open`, `key`, `minus`, `arrow-left`, `arrow-down`, `external-link`, `link`, `eye-off`, `power`, `star`, `pin`, `paperclip`, `help-circle`, `alert-circle`, `bulb`, `minus-circle`, `columns`, `grip-vertical`, `density-compact`, `density-cozy`, `density-comfortable`

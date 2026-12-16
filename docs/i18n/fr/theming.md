@@ -132,14 +132,15 @@ Sans elle, les titres sont en Noto Sans, que le kit fournit.
 `@clyso/ui-kit/styles` contient la base du design system en plus des
 composants, et sa portée va au-delà de ceux-ci :
 
-| Quoi                                                                                           | Sur                                                |                                                   |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
-| La police, sa taille et sa hauteur de ligne, la couleur du texte, le fond                      | `html`, `body`                                     | le texte et la page du design system              |
-| La police de titrage, la graisse et la marge ; la police du texte et la marge                  | `h1`–`h5` ; `p` ; `code`, `kbd`, `pre`             |                                                   |
-| La couleur des liens, sans soulignement                                                        | `a`                                                |                                                   |
-| Une barre de défilement fine aux couleurs du thème                                             | tous les éléments                                  | celle du système fait 17 px de large sous Windows |
-| Les animations et les transitions réduites à un instant, sous `prefers-reduced-motion: reduce` | tous les éléments, y compris ceux de l’application | le design system l’exige de chaque produit        |
-| Des variables sans préfixe : `--primary`, `--bg`, `--fg-1`, `--space-4`…                       | `:root`                                            | les noms propres du design system                 |
+| Quoi                                                                                           | Sur                                                |                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| La police, sa taille et sa hauteur de ligne, la couleur du texte, le fond                      | `html`, `body`                                     | le texte et la page du design system                                                                                               |
+| `box-sizing: border-box` ; pas de marge autour de la page                                      | chaque élément ; `body`                            | la taille d’une boîte inclut sa marge intérieure et sa bordure ; une partie qui a besoin de `content-box` le définit sur elle-même |
+| La police de titrage, la graisse et la marge ; la police du texte et la marge                  | `h1`–`h5` ; `p` ; `code`, `kbd`, `pre`             |                                                                                                                                    |
+| La couleur des liens, sans soulignement                                                        | `a`                                                |                                                                                                                                    |
+| Une barre de défilement fine aux couleurs du thème                                             | tous les éléments                                  | celle du système fait 17 px de large sous Windows                                                                                  |
+| Les animations et les transitions réduites à un instant, sous `prefers-reduced-motion: reduce` | tous les éléments, y compris ceux de l’application | le design system l’exige de chaque produit                                                                                         |
+| Des variables sans préfixe : `--primary`, `--bg`, `--fg-1`, `--space-4`…                       | `:root`                                            | les noms propres du design system                                                                                                  |
 
 Une règle de l’application plus spécifique l’emporte sur chacune d’elles :
 `.article a { … }` sur `a`. Un mouvement qui doit continuer même pour ceux qui

@@ -18,7 +18,7 @@
 - 新增 `CStack` 和 `CSpace`。
 - 新增 `CCodeEditor`。
 - 新增 `CCoverPage` 和 `CSignInPage`。
-- 新增 `globe`、`grip-vertical`、`panel-left-open`、`panel-left-close`、`rewind` 和 `fast-forward` 图标。
+- 新增 `building`、`globe`、`grip-vertical`、`panel-left-open`、`panel-left-close`、`rewind` 和 `fast-forward` 图标。
 - `CCodeBlock`、`CCodeEditor` 和 `CDiffView` 支持 33 种语言的语法高亮（`CODE_LANGUAGES`）。
 - `CDataTable` 新增 `virtualScroll`、`rowContextMenu` 和 `v-model:column-widths`。
 - `CTree` 和 `CTreeSelect` 新增 `virtualScroll`。
@@ -41,6 +41,7 @@
 - `CLedger` 新增 `loading`；`CCollapseTransition` 新增 `disabled`；`CStatCard` 新增 `locale`。
 - `CButton` 的 `soft` 和 `ghost` 新增 `info`、`success` 和 `warning`。
 - Props 类型接受其元素的原生属性，以支持 `strictTemplates`。
+- 样式表为所有元素设置 `box-sizing: border-box`，并去掉 `body` 的外边距。
 
 ### 修复
 
@@ -55,6 +56,9 @@
 - `CGreetingBanner` 的标题默认为 `h1`。
 - `CTooltip` 的文字变化时会跟随其触发元素。
 - `CCard` 只有描述、没有内容时，也保留底部内边距。
+- `CFooter` 的 `centered` 在宽屏上让链接和信息各保持一行。
+- `CInput`、`CTextarea`、`CSelect`、`CTreeSelect` 和 `CTagInput` 在浏览器自动填充时保持自身的颜色。
+- `CHeader` 末端带文字的幽灵按钮使用纯图标按钮的左右内边距。
 - `CButton` 没有图标和文字时，以 `label` 作为文字。
 - `dns` 图标读作 DNS。
 
