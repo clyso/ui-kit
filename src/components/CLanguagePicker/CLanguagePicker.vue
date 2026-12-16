@@ -93,13 +93,14 @@
     @update:model-value="choose"
   >
     <!-- Named by the language and the letters it shows, so a voice saying
-         "DE" finds it (the visible label is a part of the name). -->
+         "DE" finds it (the visible label is a part of the name). Not in
+         brackets: a name's words in brackets do not count as its words. -->
     <CButton
       v-bind="$attrs"
       class="c-language-picker"
       variant="ghost"
       icon="globe"
-      :aria-label="`${label}: ${languageName(current, current)} (${languageShort(current)})`"
+      :aria-label="`${label}: ${languageName(current, current)}, ${languageShort(current)}`"
       >{{ languageShort(current) }}</CButton
     >
 

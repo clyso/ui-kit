@@ -332,8 +332,8 @@
   }
 
   .c-code-block--titled > .c-code-block__copy {
-    /* Centred on the head, whatever the button's height. */
-    top: calc(var(--codeblock-head-h) / 2);
+    /* Centred on the head above its rule, whatever the button's height. */
+    top: calc((var(--codeblock-head-h) - var(--bw-hair)) / 2);
     translate: 0 -50%;
     right: var(--space-1);
     padding: 0;

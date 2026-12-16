@@ -602,6 +602,10 @@
   /* In a status colour, the ink holds on hover and press, and the tint is
      the ground they show. */
   .c-button--ghost {
+    /* Its ends, which a bar of ghost buttons can bring in to an icon-only
+       button's (CHeader). Before the sizes, so they keep theirs; `sm` has
+       its own below. */
+    --_pad: var(--btn-ghost-pad-md);
     --_fg: var(--_tone-fg, var(--btn-ghost-fg));
     --_bg: transparent;
     --_border: transparent;
@@ -719,6 +723,10 @@
     --_spinner: var(--btn-spinner-sm);
 
     font-size: var(--btn-font-sm);
+  }
+
+  .c-button--ghost.c-button--sm {
+    --_pad: var(--btn-ghost-pad-sm);
   }
 
   .c-button--lg {

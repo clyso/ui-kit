@@ -135,11 +135,12 @@ describe('CFooter', () => {
     expect(wrapper.find('.c-footer__wordmark').exists()).toBe(false);
   });
 
-  it('stacks in one centred column when asked', () => {
-    expect(mount(CFooter, { props: { centered: true } }).classes()).toContain(
-      'c-footer--stacked',
-    );
-    expect(mount(CFooter).classes()).not.toContain('c-footer--stacked');
+  it('centres on a wide screen when asked, keeping the links in one line', () => {
+    const classes = mount(CFooter, { props: { centered: true } }).classes();
+
+    expect(classes).toContain('c-footer--centered');
+    expect(classes).not.toContain('c-footer--stacked');
+    expect(mount(CFooter).classes()).not.toContain('c-footer--centered');
   });
 
   it('stacks on a phone', async () => {

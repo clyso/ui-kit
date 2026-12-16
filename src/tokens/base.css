@@ -9,6 +9,38 @@ p,
   font-size: var(--d-text-base);
 }
 
+/*
+ * A small reset, as an app expects of a kit's stylesheet: every box is
+ * measured with its padding and border, and the page has no margin around
+ * it. As light as a rule can be, so any rule of the app's own wins: a part
+ * that needs `box-sizing: content-box` sets it on itself.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:where(body) {
+  margin: 0;
+}
+
+/*
+ * A field the browser fills in keeps the field's own colours: the
+ * browser's fill and text colour wait behind a transition too long to run.
+ */
+:where(
+  .c-input__control,
+  .c-textarea,
+  .c-select__control,
+  .c-tree-select__control,
+  .c-tag-input__input
+):autofill {
+  transition:
+    background-color 0s 100000s,
+    color 0s 100000s;
+}
+
 /* Text for a screen reader only: kept in the page, out of sight. */
 .c-visually-hidden {
   position: absolute;

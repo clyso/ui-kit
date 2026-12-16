@@ -32,7 +32,7 @@ describe('CLanguagePicker', () => {
 
     expect(button.element.tagName).toBe('BUTTON');
     expect(button.text()).toBe('DE');
-    expect(button.attributes('aria-label')).toBe('Language: Deutsch (DE)');
+    expect(button.attributes('aria-label')).toBe('Language: Deutsch, DE');
   });
 
   it('lists each language by its own name, and by the current one’s under it', async () => {
