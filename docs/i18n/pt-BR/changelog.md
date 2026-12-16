@@ -18,7 +18,7 @@
 - Novos `CStack` e `CSpace`.
 - Novo `CCodeEditor`.
 - Novos `CCoverPage` e `CSignInPage`.
-- Novos ícones `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind` e `fast-forward`.
+- Novos ícones `building`, `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind` e `fast-forward`.
 - `CCodeBlock`, `CCodeEditor` e `CDiffView` destacam a sintaxe de 33 linguagens (`CODE_LANGUAGES`).
 - `CDataTable` ganha `virtualScroll`, `rowContextMenu` e `v-model:column-widths`.
 - `CTree` e `CTreeSelect` ganham `virtualScroll`.
@@ -41,6 +41,7 @@
 - `CLedger` ganha `loading`; `CCollapseTransition` ganha `disabled`; `CStatCard` ganha `locale`.
 - `CButton` ganha `info`, `success` e `warning` em `soft` e `ghost`.
 - Os tipos das props aceitam os atributos nativos do elemento, para `strictTemplates`.
+- A folha de estilos aplica `box-sizing: border-box` a cada elemento e tira a margem de `body`.
 
 ### Correções
 
@@ -55,6 +56,9 @@
 - O título do `CGreetingBanner` é um `h1` por padrão.
 - `CTooltip` acompanha o gatilho quando o texto muda.
 - `CCard` mantém o espaçamento inferior abaixo de uma descrição sem conteúdo.
+- `CFooter` com `centered` mantém links e detalhes em uma só linha em telas largas.
+- `CInput`, `CTextarea`, `CSelect`, `CTreeSelect` e `CTagInput` mantêm as próprias cores quando o navegador os preenche automaticamente.
+- `CHeader` dá a um botão fantasma com texto no final as margens laterais de um botão só com ícone.
 - `CButton` mostra `label` como texto quando não tem ícone nem texto.
 - O ícone `dns` é lido como DNS.
 

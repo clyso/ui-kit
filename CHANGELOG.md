@@ -18,7 +18,7 @@
 - Add `CStack` and `CSpace`.
 - Add `CCodeEditor`.
 - Add `CCoverPage` and `CSignInPage`.
-- Add the `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind` and `fast-forward` icons.
+- Add the `building`, `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind` and `fast-forward` icons.
 - `CCodeBlock`, `CCodeEditor` and `CDiffView` highlight 33 languages (`CODE_LANGUAGES`).
 - `CDataTable` adds `virtualScroll`, `rowContextMenu` and `v-model:column-widths`.
 - `CTree` and `CTreeSelect` add `virtualScroll`.
@@ -40,6 +40,7 @@
 - `CGreetingBanner` adds `animated`.
 - `CLedger` adds `loading`; `CCollapseTransition` adds `disabled`; `CStatCard` adds `locale`.
 - `CButton` adds `info`, `success` and `warning` on `soft` and `ghost`.
+- The stylesheet sets `box-sizing: border-box` on every element and no margin on `body`.
 - Props types take the native attributes of their element, for `strictTemplates`.
 
 ### Fixes
@@ -55,6 +56,9 @@
 - `CGreetingBanner` title is an `h1` by default.
 - `CTooltip` follows its trigger when its text changes.
 - `CCard` keeps its bottom padding under a description with no content.
+- `CFooter` `centered` keeps its links and details in one line on wide screens.
+- `CInput`, `CTextarea`, `CSelect`, `CTreeSelect` and `CTagInput` keep their colours when the browser autofills them.
+- `CHeader` gives a ghost button with text at its end the side padding of an icon-only button.
 - `CButton` shows `label` as its text when it has no icon or text.
 - The `dns` icon reads as DNS.
 

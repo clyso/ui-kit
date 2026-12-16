@@ -128,14 +128,15 @@ Senza di esso, i titoli sono in Noto Sans, incluso nel kit.
 `@clyso/ui-kit/styles` contiene la base del design system oltre ai componenti,
 e agisce anche al di fuori di essi:
 
-| Cosa                                                                                | Su                                      |                                              |
-| ----------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------- |
-| Il font, la sua dimensione e l’interlinea, il colore del testo, lo sfondo           | `html`, `body`                          | il testo e la pagina del design system       |
-| Il font display, il peso e il margine; il font del testo e il margine               | `h1`–`h5`; `p`; `code`, `kbd`, `pre`    |                                              |
-| Il colore dei link, senza sottolineatura                                            | `a`                                     |                                              |
-| Una barra di scorrimento sottile nei colori del tema                                | ogni elemento                           | quella di sistema è larga 17 px su Windows   |
-| Animazioni e transizioni ridotte a un istante, con `prefers-reduced-motion: reduce` | ogni elemento, compresi quelli dell’app | il design system lo richiede a ogni prodotto |
-| Variabili senza prefisso: `--primary`, `--bg`, `--fg-1`, `--space-4`…               | `:root`                                 | i nomi propri del design system              |
+| Cosa                                                                                | Su                                      |                                                                                                                         |
+| ----------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Il font, la sua dimensione e l’interlinea, il colore del testo, lo sfondo           | `html`, `body`                          | il testo e la pagina del design system                                                                                  |
+| `box-sizing: border-box`; nessun margine attorno alla pagina                        | ogni elemento; `body`                   | la dimensione di un riquadro include padding e bordo; una parte che ha bisogno di `content-box` lo imposta su se stessa |
+| Il font display, il peso e il margine; il font del testo e il margine               | `h1`–`h5`; `p`; `code`, `kbd`, `pre`    |                                                                                                                         |
+| Il colore dei link, senza sottolineatura                                            | `a`                                     |                                                                                                                         |
+| Una barra di scorrimento sottile nei colori del tema                                | ogni elemento                           | quella di sistema è larga 17 px su Windows                                                                              |
+| Animazioni e transizioni ridotte a un istante, con `prefers-reduced-motion: reduce` | ogni elemento, compresi quelli dell’app | il design system lo richiede a ogni prodotto                                                                            |
+| Variabili senza prefisso: `--primary`, `--bg`, `--fg-1`, `--space-4`…               | `:root`                                 | i nomi propri del design system                                                                                         |
 
 Una regola propria dell’app con più specificità ha la meglio su tutte: `.article a { … }` su `a`. Un
 movimento che deve continuare anche per chi chiede di ridurlo, come quello di

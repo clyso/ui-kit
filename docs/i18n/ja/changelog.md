@@ -18,7 +18,7 @@
 - `CStack`と`CSpace`を追加しました。
 - `CCodeEditor`を追加しました。
 - `CCoverPage`と`CSignInPage`を追加しました。
-- `globe`、`grip-vertical`、`panel-left-open`、`panel-left-close`、`rewind`、`fast-forward`アイコンを追加しました。
+- `building`、`globe`、`grip-vertical`、`panel-left-open`、`panel-left-close`、`rewind`、`fast-forward`アイコンを追加しました。
 - `CCodeBlock`、`CCodeEditor`、`CDiffView`が33言語のシンタックスハイライトに対応しました（`CODE_LANGUAGES`）。
 - `CDataTable`に`virtualScroll`、`rowContextMenu`、`v-model:column-widths`を追加しました。
 - `CTree`と`CTreeSelect`に`virtualScroll`を追加しました。
@@ -41,6 +41,7 @@
 - `CLedger`に`loading`、`CCollapseTransition`に`disabled`、`CStatCard`に`locale`を追加しました。
 - `CButton`の`soft`と`ghost`で、`info`、`success`、`warning`を使えるようになりました。
 - プロパティの型が、それぞれの要素のネイティブ属性を受け付けるようになりました（`strictTemplates`向け）。
+- スタイルシートがすべての要素に `box-sizing: border-box` を設定し、`body` の余白をなくします。
 
 ### 修正
 
@@ -55,6 +56,9 @@
 - `CGreetingBanner`のタイトルが、デフォルトで`h1`になりました。
 - `CTooltip`のテキストが変わると、トリガーの位置に追従するようになりました。
 - `CCard` は、内容のない説明の下にも下の余白を保つようになりました。
+- `CFooter` の `centered` は、広い画面でリンクと詳細をそれぞれ1行に保ちます。
+- `CInput`、`CTextarea`、`CSelect`、`CTreeSelect`、`CTagInput` は、ブラウザーが自動入力しても自身の色を保ちます。
+- `CHeader` の末尾にあるテキスト付きゴーストボタンは、アイコンのみのボタンと同じ左右の余白になります。
 - アイコンもテキストもない`CButton`が、`label`をテキストとして表示するようになりました。
 - `dns`アイコンがDNSを表す絵柄になりました。
 

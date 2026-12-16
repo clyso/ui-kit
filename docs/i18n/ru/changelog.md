@@ -18,7 +18,7 @@
 - Добавлены `CStack` и `CSpace`.
 - Добавлен `CCodeEditor`.
 - Добавлены `CCoverPage` и `CSignInPage`.
-- Добавлены иконки `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind` и `fast-forward`.
+- Добавлены иконки `building`, `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind` и `fast-forward`.
 - `CCodeBlock`, `CCodeEditor` и `CDiffView` подсвечивают 33 языка (`CODE_LANGUAGES`).
 - В `CDataTable` появились `virtualScroll`, `rowContextMenu` и `v-model:column-widths`.
 - В `CTree` и `CTreeSelect` появился `virtualScroll`.
@@ -41,6 +41,7 @@
 - В `CLedger` появился `loading`, в `CCollapseTransition` — `disabled`, в `CStatCard` — `locale`.
 - `CButton` поддерживает цвета `info`, `success` и `warning` в вариантах `soft` и `ghost`.
 - Типы пропсов включают нативные атрибуты элемента компонента — для `strictTemplates`.
+- Стили задают `box-sizing: border-box` всем элементам и убирают внешний отступ у `body`.
 
 ### Исправления
 
@@ -55,6 +56,9 @@
 - Заголовок `CGreetingBanner` по умолчанию — `h1`.
 - `CTooltip` следует за своим триггером, когда меняется его текст.
 - `CCard` сохраняет нижний отступ под описанием, когда под ним нет содержимого.
+- `CFooter` с `centered` на широком экране оставляет ссылки и сведения в одну строку.
+- `CInput`, `CTextarea`, `CSelect`, `CTreeSelect` и `CTagInput` сохраняют свои цвета, когда браузер заполняет их сам.
+- `CHeader` даёт кнопке-призраку с текстом в своём конце боковые отступы кнопки с одной иконкой.
 - `CButton` без иконки и текста показывает `label` как текст.
 - Иконка `dns` теперь читается как DNS.
 

@@ -130,14 +130,15 @@ Sem ela, os títulos ficam em Noto Sans, que já vem com o kit.
 `@clyso/ui-kit/styles` traz a base do design system além dos componentes, e
 o alcance dela vai além deles:
 
-| O quê                                                                                | Onde                                            |                                              |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------- | -------------------------------------------- |
-| A fonte, o tamanho e a altura de linha dela, a cor do texto, o fundo                 | `html`, `body`                                  | o texto e a página do design system          |
-| A fonte de destaque, o peso e a margem; a fonte de texto e a margem                  | `h1`–`h5`; `p`; `code`, `kbd`, `pre`            |                                              |
-| A cor dos links, sem sublinhado                                                      | `a`                                             |                                              |
-| Uma barra de rolagem fina, nas cores do tema                                         | todos os elementos                              | a do sistema tem 17 px de largura no Windows |
-| Animações e transições reduzidas a um instante, com `prefers-reduced-motion: reduce` | todos os elementos, inclusive os do próprio app | o design system exige isso de todo produto   |
-| Variáveis sem prefixo: `--primary`, `--bg`, `--fg-1`, `--space-4`…                   | `:root`                                         | os nomes do próprio design system            |
+| O quê                                                                                | Onde                                            |                                                                                                                     |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| A fonte, o tamanho e a altura de linha dela, a cor do texto, o fundo                 | `html`, `body`                                  | o texto e a página do design system                                                                                 |
+| `box-sizing: border-box`; sem margem em volta da página                              | cada elemento; `body`                           | o tamanho de uma caixa inclui o preenchimento e a borda; a parte que precisar de `content-box` o define em si mesma |
+| A fonte de destaque, o peso e a margem; a fonte de texto e a margem                  | `h1`–`h5`; `p`; `code`, `kbd`, `pre`            |                                                                                                                     |
+| A cor dos links, sem sublinhado                                                      | `a`                                             |                                                                                                                     |
+| Uma barra de rolagem fina, nas cores do tema                                         | todos os elementos                              | a do sistema tem 17 px de largura no Windows                                                                        |
+| Animações e transições reduzidas a um instante, com `prefers-reduced-motion: reduce` | todos os elementos, inclusive os do próprio app | o design system exige isso de todo produto                                                                          |
+| Variáveis sem prefixo: `--primary`, `--bg`, `--fg-1`, `--space-4`…                   | `:root`                                         | os nomes do próprio design system                                                                                   |
 
 Uma regra do próprio app com mais especificidade vence todas elas:
 `.article a { … }` vence `a`. Uma animação que precisa continuar para quem

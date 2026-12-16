@@ -131,14 +131,15 @@ Ohne sie stehen Überschriften in Noto Sans, das das Kit mitliefert.
 `@clyso/ui-kit/styles` enthält neben den Komponenten auch die Basis des
 Designsystems und wirkt über sie hinaus:
 
-| Was                                                                                             | Auf                                  |                                                |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------- |
-| Die Schrift, ihre Größe und Zeilenhöhe, die Textfarbe, der Hintergrund                          | `html`, `body`                       | Text und Seite des Designsystems               |
-| Die Displayschrift, Schriftstärke und Außenabstand; die Textschrift und Außenabstand            | `h1`–`h5`; `p`; `code`, `kbd`, `pre` |                                                |
-| Die Linkfarbe, keine Unterstreichung                                                            | `a`                                  |                                                |
-| Eine schmale Scrollleiste in den Farben des Designs                                             | jedes Element                        | die des Systems ist unter Windows 17 px breit  |
-| Animationen und Übergänge auf einen Augenblick verkürzt, unter `prefers-reduced-motion: reduce` | jedes Element, auch die der App      | das Designsystem verlangt es von jedem Produkt |
-| Variablen ohne Präfix: `--primary`, `--bg`, `--fg-1`, `--space-4`…                              | `:root`                              | die eigenen Namen des Designsystems            |
+| Was                                                                                             | Auf                                  |                                                                                                                         |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Die Schrift, ihre Größe und Zeilenhöhe, die Textfarbe, der Hintergrund                          | `html`, `body`                       | Text und Seite des Designsystems                                                                                        |
+| `box-sizing: border-box`; kein Rand um die Seite                                                | jedes Element; `body`                | die Größe einer Box schließt Innenabstand und Rahmen ein; ein Teil, der `content-box` braucht, setzt es bei sich selbst |
+| Die Displayschrift, Schriftstärke und Außenabstand; die Textschrift und Außenabstand            | `h1`–`h5`; `p`; `code`, `kbd`, `pre` |                                                                                                                         |
+| Die Linkfarbe, keine Unterstreichung                                                            | `a`                                  |                                                                                                                         |
+| Eine schmale Scrollleiste in den Farben des Designs                                             | jedes Element                        | die des Systems ist unter Windows 17 px breit                                                                           |
+| Animationen und Übergänge auf einen Augenblick verkürzt, unter `prefers-reduced-motion: reduce` | jedes Element, auch die der App      | das Designsystem verlangt es von jedem Produkt                                                                          |
+| Variablen ohne Präfix: `--primary`, `--bg`, `--fg-1`, `--space-4`…                              | `:root`                              | die eigenen Namen des Designsystems                                                                                     |
 
 Eine eigene Regel der App mit höherer Spezifität gewinnt gegen alle davon:
 `.article a { … }` gegen `a`. Eine Bewegung, die auch für diejenigen

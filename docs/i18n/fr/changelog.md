@@ -18,7 +18,7 @@
 - Nouveaux composants `CStack` et `CSpace`.
 - Nouveau composant `CCodeEditor`.
 - Nouveaux composants `CCoverPage` et `CSignInPage`.
-- Nouvelles icônes `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind` et `fast-forward`.
+- Nouvelles icônes `building`, `globe`, `grip-vertical`, `panel-left-open`, `panel-left-close`, `rewind` et `fast-forward`.
 - `CCodeBlock`, `CCodeEditor` et `CDiffView` colorent la syntaxe de 33 langages (`CODE_LANGUAGES`).
 - `CDataTable` ajoute `virtualScroll`, `rowContextMenu` et `v-model:column-widths`.
 - `CTree` et `CTreeSelect` ajoutent `virtualScroll`.
@@ -41,6 +41,7 @@
 - `CLedger` ajoute `loading` ; `CCollapseTransition` ajoute `disabled` ; `CStatCard` ajoute `locale`.
 - `CButton` accepte `info`, `success` et `warning` en `soft` et `ghost`.
 - Les types des props acceptent les attributs natifs de leur élément, pour `strictTemplates`.
+- La feuille de style applique `box-sizing: border-box` à chaque élément et supprime la marge de `body`.
 
 ### Corrections
 
@@ -55,6 +56,9 @@
 - Le titre de `CGreetingBanner` est un `h1` par défaut.
 - `CTooltip` suit son déclencheur quand son texte change.
 - `CCard` garde sa marge intérieure du bas sous une description sans contenu.
+- `CFooter` avec `centered` garde ses liens et ses informations sur une seule ligne sur grand écran.
+- `CInput`, `CTextarea`, `CSelect`, `CTreeSelect` et `CTagInput` gardent leurs couleurs quand le navigateur les remplit automatiquement.
+- `CHeader` donne à un bouton fantôme avec du texte à sa fin les marges latérales d’un bouton à icône seule.
 - `CButton` affiche `label` comme texte quand il n’a ni icône ni texte.
 - L’icône `dns` se lit bien comme DNS.
 
