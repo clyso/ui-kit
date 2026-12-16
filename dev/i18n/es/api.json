@@ -683,7 +683,7 @@
         "linksLabel": "El nombre accesible de la fila de enlaces, que lee el lector de pantalla. Si no se indica, se usa el texto de la configuración regional (“Pie de página” en español).",
         "markHref": "Convierte el logotipo de CLYSO en un enlace a esta dirección, como el sitio de la empresa.",
         "markLabel": "El nombre accesible del logotipo cuando es un enlace, que lee el lector de pantalla.",
-        "centered": "Coloca todo en una sola columna centrada, con el logotipo arriba. Úsalo en una página sin menú, como una página del primer arranque o una página de error. En un teléfono, el footer usa siempre este layout."
+        "centered": "Centra el pie de página: el logotipo arriba y, debajo, la fila de enlaces y la fila de datos, cada una todavía en una sola línea. Úsalo en una página sin menú, como una página de primer inicio o una página de error. En un teléfono, el pie siempre está centrado, con los enlaces uno debajo de otro."
       },
       "events": {
         "select": "Se emite al hacer clic en un enlace sin `href` ni `to`. Recibe el enlace."
@@ -756,7 +756,7 @@
       "events": {},
       "slots": {
         "brand": "La marca al principio de la barra, normalmente un `CLogo`.",
-        "end": "Contenido al final de la barra: selectores, botones, el menú de la cuenta. `mobile` es `true` en un teléfono, para que la aplicación muestre ahí solo lo que cabe.",
+        "end": "Contenido al final de la barra: selectores, botones, el menú de la cuenta. `mobile` es `true` en un teléfono, para que la aplicación muestre ahí solo lo que cabe. Un botón fantasma con texto toma aquí los márgenes laterales de un botón solo con icono, así iconos y palabras quedan a la misma distancia.",
         "sheet": "Solo en teléfono: lo que no cabe en la barra. Si se indica este slot, un botón ⋮ al final de la barra lo abre como un panel bajo la barra. Llama a `close` para cerrar el panel.",
         "start": "Contenido justo después de la marca. `mobile` es `true` en un teléfono."
       }

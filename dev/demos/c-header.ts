@@ -1,4 +1,6 @@
 import { CHeader } from '../../src';
+import HeaderButtons from './live/HeaderButtons.vue';
+import headerButtonsSource from './live/HeaderButtons.vue?raw';
 import type { ComponentDemo } from '../types';
 
 export const cHeaderDemo: ComponentDemo = {
@@ -29,5 +31,13 @@ export const cHeaderDemo: ComponentDemo = {
       query: 'bar=minimal&sidebar=off&breakpoint=600',
     },
   ],
-  examples: [],
+  examples: [
+    {
+      title: 'Buttons at the end',
+      description:
+        'Put switches and buttons in the `end` slot as ghost buttons. A ghost button with text, such as the tenant or the account here, gets the side padding of an icon-only button, so every icon and word in the bar stands as far from the next.',
+      items: [],
+      live: { component: HeaderButtons, source: headerButtonsSource },
+    },
+  ],
 };

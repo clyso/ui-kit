@@ -1696,7 +1696,7 @@
       },
       "Centred": {
         "title": "Zentriert",
-        "description": "Mit `centered` erhalten auch breite Bildschirme die zentrierte Spalte. Verwenden Sie es auf einer Seite ohne Menü, etwa einer Ersteinrichtungs- oder einer Fehlerseite."
+        "description": "Mit `centered` ist der Footer zentriert: der Schriftzug oben, darunter die Links und die Angaben, jede Reihe weiterhin in einer Zeile. Verwenden Sie es auf einer Seite ohne Menü, etwa einer Ersteinrichtungs- oder einer Fehlerseite."
       }
     }
   },
@@ -1715,8 +1715,8 @@
         "title": "Icon ohne Text",
         "description": "Sagt kein Text neben dem Icon, was es bedeutet, geben Sie dem Icon ein `aria-label`. Screenreader lesen es dann als Bild mit diesem Namen vor. Neben Text ist ein Icon dekorativ, und Screenreader überspringen es."
       },
-      "The set · 112 icons": {
-        "title": "Das Set · 112 Icons",
+      "The set · 113 icons": {
+        "title": "Das Set · 113 Icons",
         "description": "Jedes Icon des Kits mit dem `name`, den Sie dafür übergeben. Tippen Sie ins Suchfeld, um eines zu finden. Eine Anwendung kann mit `registerIcons` eigene Icons hinzufügen (siehe COMPONENTS.md)."
       }
     }
@@ -1981,6 +1981,10 @@
       "For signed-out pages": {
         "title": "Für Seiten ohne Anmeldung",
         "description": "Setzen Sie `minimal` auf Seiten, auf denen der Benutzer noch nicht angemeldet ist. Die Leiste ist höher und hat keinen Menü-Button. Hier enthält sie nur das Logo und im Slot `end` einen Sprachumschalter."
+      },
+      "Buttons at the end": {
+        "title": "Buttons am Ende",
+        "description": "Legen Sie Umschalter und Buttons als Ghost-Buttons in den Slot `end`. Ein Ghost-Button mit Text, wie hier der Tenant und das Konto, bekommt die seitlichen Abstände eines Buttons nur mit Icon, sodass jedes Icon und jedes Wort in der Leiste gleich weit vom nächsten entfernt steht."
       }
     }
   },

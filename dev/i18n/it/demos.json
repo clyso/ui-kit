@@ -1696,7 +1696,7 @@
       },
       "Centred": {
         "title": "Centrato",
-        "description": "Con `centered` anche gli schermi larghi hanno la colonna centrata. Usalo in una pagina senza menu, come una pagina di primo avvio o una pagina di errore."
+        "description": "Con `centered` il footer è centrato: il logo in alto, sotto i link e i dettagli, ciascuna riga sempre su una sola linea. Usalo in una pagina senza menu, come una pagina di primo avvio o una pagina di errore."
       }
     }
   },
@@ -1715,8 +1715,8 @@
         "title": "Icona senza testo",
         "description": "Quando nessun testo accanto all’icona dice cosa significa, dai all’icona un `aria-label`. Gli screen reader la leggono allora come un’immagine con quel nome. Accanto a un testo, un’icona è decorativa, e gli screen reader la saltano."
       },
-      "The set · 112 icons": {
-        "title": "Il set · 112 icone",
+      "The set · 113 icons": {
+        "title": "Il set · 113 icone",
         "description": "Tutte le icone del kit, ciascuna con il `name` da passare. Scrivi nel campo di ricerca per trovarne una. Un’applicazione può aggiungere icone proprie con `registerIcons` (vedi COMPONENTS.md)."
       }
     }
@@ -1981,6 +1981,10 @@
       "For signed-out pages": {
         "title": "Per le pagine senza accesso",
         "description": "Imposta `minimal` nelle pagine in cui l’utente non ha ancora effettuato l’accesso. La barra è più alta e non ha il pulsante del menu. Qui contiene solo il logo e, nello slot `end`, un selettore di lingua."
+      },
+      "Buttons at the end": {
+        "title": "I pulsanti alla fine",
+        "description": "Mettete selettori e pulsanti nello slot `end` come pulsanti ghost. Un pulsante ghost con testo, come qui il tenant e l’account, prende i margini laterali di un pulsante con sola icona, così ogni icona e ogni parola della barra sta alla stessa distanza dalla successiva."
       }
     }
   },

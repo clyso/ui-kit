@@ -25,7 +25,7 @@ export const cFooterDemo: ComponentDemo = {
     {
       title: 'Centred',
       description:
-        'With `centered`, wide screens also get the centred column. Use it on a page without a menu, such as a first-run page or an error page.',
+        'With `centered`, the footer is centred: the wordmark on top, the links and the details under it, each still in one line. Use it on a page without a menu, such as a first-run page or an error page.',
       height: 520,
       query: 'short=1&sidebar=off&bar=minimal&breakpoint=600',
     },

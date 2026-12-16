@@ -683,7 +683,7 @@
         "linksLabel": "Der zugängliche Name der Linkreihe, den Screenreader vorlesen. Ohne Angabe wird der Text der Locale verwendet (auf Deutsch „Footer“).",
         "markHref": "Macht den CLYSO-Schriftzug zu einem Link auf diese Adresse, etwa die Website des Unternehmens.",
         "markLabel": "Der zugängliche Name des Schriftzugs, wenn er ein Link ist, den Screenreader vorlesen.",
-        "centered": "Setzt alles in eine zentrierte Spalte mit dem Schriftzug oben. Verwenden Sie es auf einer Seite ohne Menü, etwa einer Ersteinrichtungs- oder einer Fehlerseite. Auf einem Smartphone verwendet der Footer immer dieses Layout."
+        "centered": "Zentriert den Footer: der Schriftzug oben, darunter die Linkreihe und die Reihe der Angaben, jede weiterhin in einer Zeile. Verwenden Sie es auf einer Seite ohne Menü, etwa einer Ersteinrichtungs- oder einer Fehlerseite. Auf einem Smartphone ist der Footer immer zentriert, die Links stehen untereinander."
       },
       "events": {
         "select": "Ein Link ohne `href` oder `to` wurde angeklickt. Erhält den Link."
@@ -756,7 +756,7 @@
       "events": {},
       "slots": {
         "brand": "Die Marke am Anfang der Leiste, meist ein `CLogo`.",
-        "end": "Inhalt am Ende der Leiste: Umschalter, Buttons, das Kontomenü. `mobile` ist auf einem Smartphone `true`, damit die App dort nur zeigen kann, was hineinpasst.",
+        "end": "Inhalt am Ende der Leiste: Umschalter, Buttons, das Kontomenü. `mobile` ist auf einem Smartphone `true`, damit die App dort nur zeigen kann, was hineinpasst. Ein Ghost-Button mit Text bekommt hier die seitlichen Abstände eines Buttons nur mit Icon, sodass Icons und Wörter gleich weit auseinanderstehen.",
         "sheet": "Nur auf Smartphones: was nicht in die Leiste passt. Ist dieser Slot angegeben, öffnet ein Button ⋮ am Ende der Leiste ihn als Panel unter der Leiste. Rufen Sie `close` auf, um das Panel zu schließen.",
         "start": "Inhalt direkt nach der Marke. `mobile` ist auf einem Smartphone `true`."
       }

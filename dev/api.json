@@ -4940,7 +4940,7 @@
         "values": null,
         "default": "false",
         "required": false,
-        "description": "Puts everything in one centred column with the wordmark on top. Use it on a page without a menu, such as a first-run page or an error page. On a phone, the footer always uses this layout."
+        "description": "Centres the footer: the wordmark on top, the row of links and the row of details under it, each still one line. Use it on a page without a menu, such as a first-run page or an error page. On a phone, the footer is always centred, with the links one under another."
       }
     ],
     "events": [
@@ -5672,7 +5672,7 @@
       {
         "name": "end",
         "props": "{ mobile: boolean; }",
-        "description": "Content at the end of the bar: switches, buttons, the account menu. `mobile` is `true` on a phone, so the app can show there only what fits."
+        "description": "Content at the end of the bar: switches, buttons, the account menu. `mobile` is `true` on a phone, so the app can show there only what fits. A ghost button with text there has the side padding of an icon-only one, so icons and words stand evenly apart."
       },
       {
         "name": "sheet",

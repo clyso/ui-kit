@@ -683,7 +683,7 @@
         "linksLabel": "Le nom accessible de la rangée de liens, annoncé par le lecteur d’écran. S’il est omis, le texte de la locale est utilisé (« Pied de page » en français).",
         "markHref": "Fait du logotype CLYSO un lien vers cette adresse, par exemple le site de l’entreprise.",
         "markLabel": "Le nom accessible du logotype quand c’est un lien, annoncé par le lecteur d’écran.",
-        "centered": "Place tout le contenu dans une seule colonne centrée, logotype en haut. Utilisez-la sur une page sans menu, comme une page de premier lancement ou une page d’erreur. Sur mobile, le footer utilise toujours cette disposition."
+        "centered": "Centre le pied de page : le logo en haut, puis la ligne de liens et la ligne d’informations, chacune toujours sur une seule ligne. À utiliser sur une page sans menu, comme une page de premier lancement ou une page d’erreur. Sur un téléphone, le pied de page est toujours centré, avec les liens les uns sous les autres."
       },
       "events": {
         "select": "Un lien sans `href` ni `to` a été cliqué. Reçoit le lien."
@@ -756,7 +756,7 @@
       "events": {},
       "slots": {
         "brand": "La marque au début de la barre, en général un `CLogo`.",
-        "end": "Le contenu à la fin de la barre : sélecteurs, boutons, menu de compte. `mobile` vaut `true` sur mobile : l’application peut n’y afficher que ce qui tient.",
+        "end": "Le contenu à la fin de la barre : sélecteurs, boutons, menu de compte. `mobile` vaut `true` sur mobile : l’application peut n’y afficher que ce qui tient. Un bouton fantôme avec du texte y prend les marges latérales d’un bouton à icône seule : icônes et mots sont espacés de façon égale.",
         "sheet": "Mobile uniquement : ce qui ne tient pas dans la barre. Quand ce slot est fourni, un bouton ⋮ au bout de la barre l’ouvre dans un panneau sous la barre. Appelez `close` pour fermer le panneau.",
         "start": "Le contenu juste après la marque. `mobile` vaut `true` sur mobile."
       }

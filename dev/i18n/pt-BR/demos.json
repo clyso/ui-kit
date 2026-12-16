@@ -1696,7 +1696,7 @@
       },
       "Centred": {
         "title": "Centralizado",
-        "description": "Com `centered`, as telas largas também recebem a coluna centralizada. Use em uma página sem menu, como uma página de primeiro acesso ou uma página de erro."
+        "description": "Com `centered`, o rodapé fica centralizado: o logotipo em cima e, embaixo, os links e os detalhes, cada linha ainda em uma só linha. Use em uma página sem menu, como uma página de primeiro acesso ou de erro."
       }
     }
   },
@@ -1715,8 +1715,8 @@
         "title": "Ícone sem texto",
         "description": "Quando nenhum texto ao lado do ícone diz o que ele significa, dê ao ícone um `aria-label`. Assim, os leitores de tela o leem como uma imagem com esse nome. Ao lado de um texto, o ícone é decorativo, e os leitores de tela o ignoram."
       },
-      "The set · 112 icons": {
-        "title": "O conjunto · 112 ícones",
+      "The set · 113 icons": {
+        "title": "O conjunto · 113 ícones",
         "description": "Todos os ícones do kit, com o `name` que você passa para cada um. Digite no campo de pesquisa para encontrar um. Um app pode adicionar os próprios ícones com `registerIcons` (veja COMPONENTS.md)."
       }
     }
@@ -1981,6 +1981,10 @@
       "For signed-out pages": {
         "title": "Para páginas sem login",
         "description": "Defina `minimal` nas páginas em que o usuário ainda não entrou. A barra fica mais alta e não tem botão de menu. Aqui ela contém só o logotipo e, no slot `end`, um seletor de idioma."
+      },
+      "Buttons at the end": {
+        "title": "Os botões do final",
+        "description": "Coloque seletores e botões no slot `end` como botões fantasma. Um botão fantasma com texto, como aqui o tenant e a conta, ganha as margens laterais de um botão só com ícone, então cada ícone e cada palavra da barra ficam à mesma distância do próximo."
       }
     }
   },

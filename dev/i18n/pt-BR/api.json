@@ -683,7 +683,7 @@
         "linksLabel": "O nome acessível da linha de links, lido pelos leitores de tela. Se omitida, usa-se o texto do locale (“Rodapé” em português).",
         "markHref": "Transforma o logotipo da CLYSO em um link para esse endereço, como o site da empresa.",
         "markLabel": "O nome acessível do logotipo quando ele é um link, lido pelos leitores de tela.",
-        "centered": "Coloca tudo em uma única coluna centralizada, com o logotipo no topo. Use em uma página sem menu, como uma página de primeiro acesso ou uma página de erro. No celular, o footer sempre usa esse layout."
+        "centered": "Centraliza o rodapé: o logotipo em cima e, embaixo, a linha de links e a linha de detalhes, cada uma ainda em uma só linha. Use em uma página sem menu, como uma página de primeiro acesso ou de erro. No celular, o rodapé fica sempre centralizado, com os links um embaixo do outro."
       },
       "events": {
         "select": "Um link sem `href` nem `to` foi clicado. Recebe o link."
@@ -756,7 +756,7 @@
       "events": {},
       "slots": {
         "brand": "A marca no início da barra, normalmente um `CLogo`.",
-        "end": "Conteúdo no final da barra: seletores, botões, o menu da conta. `mobile` é `true` no celular, para que o app mostre ali só o que cabe.",
+        "end": "Conteúdo no final da barra: seletores, botões, o menu da conta. `mobile` é `true` no celular, para que o app mostre ali só o que cabe. Um botão fantasma com texto ganha ali as margens laterais de um botão só com ícone, para que ícones e palavras fiquem à mesma distância.",
         "sheet": "Só no celular: o que não cabe na barra. Quando este slot é passado, um botão ⋮ no final da barra o abre como um painel abaixo dela. Chame `close` para fechar o painel.",
         "start": "Conteúdo logo depois da marca. `mobile` é `true` no celular."
       }

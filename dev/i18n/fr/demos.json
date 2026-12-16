@@ -1696,7 +1696,7 @@
       },
       "Centred": {
         "title": "Centré",
-        "description": "Avec `centered`, les grands écrans affichent eux aussi la colonne centrée. Utilisez-le sur une page sans menu, comme une page de premier lancement ou une page d’erreur."
+        "description": "Avec `centered`, le pied de page est centré : le logo en haut, puis les liens et les informations, chacun toujours sur une seule ligne. À utiliser sur une page sans menu, comme une page de premier lancement ou une page d’erreur."
       }
     }
   },
@@ -1715,8 +1715,8 @@
         "title": "Icône sans texte",
         "description": "Quand aucun texte à côté de l’icône ne dit ce qu’elle signifie, donnez-lui un `aria-label`. Le lecteur d’écran la lit alors comme une image portant ce nom. À côté d’un texte, une icône est décorative, et le lecteur d’écran l’ignore."
       },
-      "The set · 112 icons": {
-        "title": "Le jeu d’icônes · 112 icônes",
+      "The set · 113 icons": {
+        "title": "Le jeu d’icônes · 113 icônes",
         "description": "Toutes les icônes du kit, avec le `name` à passer pour chacune. Tapez dans le champ de recherche pour en trouver une. Une application peut ajouter ses propres icônes avec `registerIcons` (voir COMPONENTS.md)."
       }
     }
@@ -1981,6 +1981,10 @@
       "For signed-out pages": {
         "title": "Pour les pages hors connexion",
         "description": "Activez `minimal` sur les pages où l’utilisateur n’est pas encore connecté. La barre est plus haute et n’a pas de bouton de menu. Ici, elle ne contient que le logo et, dans le slot `end`, un sélecteur de langue."
+      },
+      "Buttons at the end": {
+        "title": "Les boutons à la fin",
+        "description": "Placez les sélecteurs et les boutons dans le slot `end`, en boutons fantômes. Un bouton fantôme avec du texte, comme ici le tenant et le compte, prend les marges latérales d’un bouton à icône seule : chaque icône et chaque mot de la barre sont à la même distance du suivant."
       }
     }
   },
