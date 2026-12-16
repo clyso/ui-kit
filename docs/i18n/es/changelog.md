@@ -2,7 +2,7 @@
 
 ## 2.0.0-alpha.2
 
-`unreleased`
+`2026-12-16`
 
 ### Cambios incompatibles
 
