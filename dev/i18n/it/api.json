@@ -683,7 +683,7 @@
         "linksLabel": "Il nome accessibile della fila di link, letto dagli screen reader. Se omessa, si usa il testo del locale (“Footer” in italiano).",
         "markHref": "Trasforma il logotipo CLYSO in un link a questo indirizzo, come il sito dell’azienda.",
         "markLabel": "Il nome accessibile del logotipo quando è un link, letto dagli screen reader.",
-        "centered": "Mette tutto in un’unica colonna centrata con il logotipo in alto. Usala in una pagina senza menu, come una pagina di primo avvio o una pagina di errore. Su un telefono il footer usa sempre questo layout."
+        "centered": "Centra il footer: il logo in alto, sotto la riga dei link e la riga dei dettagli, ciascuna sempre su una sola linea. Usalo in una pagina senza menu, come una pagina di primo avvio o una pagina di errore. Su un telefono il footer è sempre centrato, con i link uno sotto l’altro."
       },
       "events": {
         "select": "È stato fatto clic su un link senza `href` né `to`. Riceve il link."
@@ -756,7 +756,7 @@
       "events": {},
       "slots": {
         "brand": "Il brand all’inizio della barra, di solito un `CLogo`.",
-        "end": "Contenuto alla fine della barra: selettori, pulsanti, il menu dell’account. `mobile` è `true` su un telefono, così l’app può mostrarvi solo ciò che entra.",
+        "end": "Contenuto alla fine della barra: selettori, pulsanti, il menu dell’account. `mobile` è `true` su un telefono, così l’app può mostrarvi solo ciò che entra. Un pulsante ghost con testo prende qui i margini laterali di un pulsante con sola icona, così icone e parole restano alla stessa distanza.",
         "sheet": "Solo su telefono: ciò che non entra nella barra. Quando questo slot è presente, un pulsante ⋮ alla fine della barra lo apre come pannello sotto la barra. Chiama `close` per chiudere il pannello.",
         "start": "Contenuto subito dopo il brand. `mobile` è `true` su un telefono."
       }

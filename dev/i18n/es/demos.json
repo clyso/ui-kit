@@ -1696,7 +1696,7 @@
       },
       "Centred": {
         "title": "Centrado",
-        "description": "Con `centered`, las pantallas anchas también muestran la columna centrada. Úsalo en una página sin menú, como una página de primer inicio o una página de error."
+        "description": "Con `centered`, el pie de página queda centrado: el logotipo arriba y, debajo, los enlaces y los datos, cada fila todavía en una sola línea. Úsalo en una página sin menú, como una página de primer inicio o una página de error."
       }
     }
   },
@@ -1715,8 +1715,8 @@
         "title": "Icono sin texto",
         "description": "Cuando ningún texto junto al icono dice lo que significa, da al icono un `aria-label`. Así, los lectores de pantalla lo leen como una imagen con ese nombre. Junto a un texto, un icono es decorativo, y los lectores de pantalla lo omiten."
       },
-      "The set · 112 icons": {
-        "title": "El conjunto · 112 iconos",
+      "The set · 113 icons": {
+        "title": "El conjunto · 113 iconos",
         "description": "Todos los iconos del kit, con el `name` que hay que pasar para cada uno. Escribe en el campo de búsqueda para encontrar uno. Una aplicación puede agregar sus propios iconos con `registerIcons` (consulta COMPONENTS.md)."
       }
     }
@@ -1981,6 +1981,10 @@
       "For signed-out pages": {
         "title": "Para páginas sin sesión iniciada",
         "description": "Pon `minimal` en las páginas en las que el usuario aún no ha iniciado sesión. La barra es más alta y no tiene botón de menú. Aquí solo contiene el logotipo y, en el slot `end`, un selector de idioma."
+      },
+      "Buttons at the end": {
+        "title": "Los botones del final",
+        "description": "Ponga los selectores y los botones en el slot `end` como botones fantasma. Un botón fantasma con texto, como aquí el tenant y la cuenta, toma los márgenes laterales de un botón solo con icono, así cada icono y cada palabra de la barra quedan a la misma distancia del siguiente."
       }
     }
   },

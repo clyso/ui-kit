@@ -185,7 +185,7 @@
     display: grid;
     gap: var(--space-5);
     align-content: center;
-    max-width: var(--home-content-w);
+    max-width: calc(var(--home-content-w) + 2 * var(--home-pad-x));
     padding: var(--space-6) var(--home-pad-x);
   }
 
