@@ -30,11 +30,14 @@
   --btn-disclosure-stroke: 2;
   --btn-disclosure-gap: var(--space-1);
   --btn-pad-md: 14px;
-  /* The language picker's button, an icon and a code: its ends as far from
-     the icon as an icon-only button's beside it (the theme, the density). */
-  --language-picker-pad: calc(
+  --btn-ghost-pad-md: var(--btn-pad-md);
+  /* A button's ends as far from its icon as an icon-only button's. */
+  --btn-pad-as-icon-md: calc(
     (var(--d-input-h) - var(--btn-icon-md)) / 2 - var(--btn-border-width)
   );
+  /* The language picker's button, an icon and a code, beside icon-only
+     buttons (the theme, the density). */
+  --language-picker-pad: var(--btn-pad-as-icon-md);
   --btn-icon-md: var(--ico-md);
   /* Inside a table row only. */
   --btn-h-xs: 26px;
@@ -44,6 +47,10 @@
   --btn-icon-xs: 13px;
   --btn-h-sm: 30px;
   --btn-pad-sm: 12px;
+  --btn-ghost-pad-sm: var(--btn-pad-sm);
+  --btn-pad-as-icon-sm: calc(
+    (var(--btn-h-sm) - var(--btn-icon-sm)) / 2 - var(--btn-border-width)
+  );
   --btn-font-sm: var(--fs-xs);
   --btn-icon-sm: var(--ico-sm);
   --btn-h-lg: 44px;
@@ -141,7 +148,8 @@
   --sidebar-item-pad: 14px;
   --sidebar-icon: var(--ico-lg);
   --sidebar-drawer-width: min(300px, 86vw);
-  --sidebar-drawer-head-h: 56px;
+  /* The drawer head with its 1 px rule under it. */
+  --sidebar-drawer-head-h: 57px;
   --sidebar-motion: 200ms var(--ease-precise);
   --sidebar-z-scrim: 35;
   --sidebar-z-drawer: 40;
@@ -152,6 +160,8 @@
   /* The drawer head's room after its ×. */
   --sidebar-close-inset: 6px;
   --sidebar-count-min-w: 18px;
+  /* A chip: the count's width and its padding. */
+  --sidebar-chip-min-w: 30px;
   --sidebar-chip-pad: 1px 6px;
   --sidebar-chip-radius: 9px;
   /* The dot on a row's icon: its size, how far it rises above the icon
@@ -179,6 +189,10 @@
   --header-gap: var(--space-4);
   --header-start-gap: var(--space-3);
   --header-end-gap: var(--space-2);
+  /* A ghost button with text at the end of the bar: its ends as an
+     icon-only button's, so every icon and word there stands as far apart. */
+  --header-end-ghost-pad: var(--btn-pad-as-icon-md);
+  --header-end-ghost-pad-sm: var(--btn-pad-as-icon-sm);
   --header-mobile-pad: 0 var(--space-3) 0 var(--space-1);
   --header-mobile-gap: var(--space-2);
   /* Signed-out pages: taller, nothing beside the brand. */
@@ -198,7 +212,7 @@
   --crumbs-icon-gap: 6px;
   /* Between the lines of a trail that wraps (a phone). */
   --crumbs-row-gap: 6px;
-  --crumbs-pill-h: 22px;
+  --crumbs-pill-h: 24px;
   --crumbs-pill-pad: 0 10px 0 var(--space-2);
   /* The description's line length: a readable measure on a wide screen. */
   --page-desc-max-w: 72ch;
@@ -364,7 +378,8 @@
   /* ── Command palette ── high on the screen, 560 wide. */
   --palette-top: 12vh;
   --palette-width: 560px;
-  --palette-search-h: 48px;
+  /* The search with its 1 px rule under it. */
+  --palette-search-h: 49px;
   --palette-search-fs: var(--fs-base);
   /* A palette's rows: roomier than a menu's, rounder corners. */
   --palette-row-h: 44px;
@@ -377,7 +392,8 @@
   /* ── Code block ── the accent rail is the brand cue. */
   --codeblock-radius: var(--radius-md);
   --codeblock-rail-width: var(--bw-accent);
-  --codeblock-head-h: 32px;
+  /* The head with its 1 px rule under it. */
+  --codeblock-head-h: 33px;
   /* The copy button's room until it is measured: an `xs` button. */
   --codeblock-copy-w: 84px;
   --codeblock-copy-h: var(--btn-h-xs);
@@ -433,8 +449,9 @@
   /* ── Dashboard ── a grid of rows this tall, blocks this far apart. */
   --dsh-row-h: 48px;
   --dsh-gap: var(--space-4);
-  /* The angle drawn in a block's resize corner, and how far in it sits. */
-  --dsh-corner-size: var(--space-2);
+  /* The angle drawn in a block's resize corner (with its 2 px lines), and
+     how far in it sits. */
+  --dsh-corner-size: calc(var(--space-2) + var(--bw-base));
   --dsh-corner-inset: var(--space-1);
 
   /* ── Tag ── a pill of small capitals; colours come from the palette in
@@ -543,7 +560,8 @@
   --slider-end-w: 128px;
 
   /* ── Upload ── */
-  --upload-drop-min-h: 132px;
+  /* With its padding. */
+  --upload-drop-min-h: 172px;
   --upload-drop-pad: 20px;
   --upload-drop-icon: 30px;
   --upload-list-gap: 8px;
@@ -1102,10 +1120,11 @@
   --stat-spark-h-lg: 44px;
   --stat-spark-gap: 2px;
   --stat-rail-w-hover: 6px;
-  /* The corner arrow of a link card: its circle, glyph, place and run. */
-  --stat-go-size: 20px;
-  --stat-go-size-sm: 18px;
-  --stat-go-size-lg: 26px;
+  /* The corner arrow of a link card: its circle (with its frame), glyph,
+     place and run. */
+  --stat-go-size: 22px;
+  --stat-go-size-sm: 20px;
+  --stat-go-size-lg: 28px;
   --stat-go-icon: 10px;
   --stat-go-right: 10px;
   --stat-go-bottom-sm: 9px;
@@ -1810,10 +1829,12 @@
   /* A high-contrast hover outline, a pixel inside the cell. */
   --picker-cell-outline-hover-offset: -1px;
   --picker-week-h: 22px;
-  --picker-time-w: 78px;
+  /* The time column with its 1 px rule at the left. */
+  --picker-time-w: 79px;
   --picker-time-w-alone: 132px;
   --picker-time-label-pad: var(--space-2) 10px var(--space-1);
-  --picker-slots-max-h: 218px;
+  /* With its padding. */
+  --picker-slots-max-h: 226px;
   --picker-slots-pad: 0 6px var(--space-2);
   --picker-slot-gap: 2px;
   --picker-slot-pad: 5px var(--space-2);
@@ -2826,6 +2847,10 @@ body.color-scheme-hc,
   --stat-bad-fg: #ffffff;
   --stat-stale-fg: #ffffff;
   --stat-go-frame: var(--bw-base) solid var(--accent);
+  /* Its 2 px frame takes 2 px more. */
+  --stat-go-size: 24px;
+  --stat-go-size-sm: 22px;
+  --stat-go-size-lg: 30px;
   --stat-go-fg: var(--accent);
   --stat-go-radius: 0;
   --progress-track: transparent;
@@ -2854,6 +2879,8 @@ body.color-scheme-hc,
   --log-error-pad: 3px;
   --diff-frame: var(--bw-base) solid #ffffff;
   --diff-rule: var(--bw-base) solid #ffffff;
+  /* The head with its 2 px rule under it. */
+  --diff-head-h: 34px;
   --diff-radius: 0;
   --diff-muted: #ffffff;
   --diff-fold-fg: #ffffff;
@@ -2861,6 +2888,8 @@ body.color-scheme-hc,
   --diff-fold-hover-fg: #000000;
   --term-frame: var(--bw-base) solid #ffffff;
   --term-rule: var(--bw-base) solid #ffffff;
+  /* The head with its 2 px rule under it. */
+  --term-head-h: 34px;
   --term-radius: 0;
   --term-dot: #ffffff;
   --term-prompt: var(--accent);

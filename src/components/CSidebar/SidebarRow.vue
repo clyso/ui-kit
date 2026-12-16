@@ -232,6 +232,7 @@
 
   /* Same box as a plain count, so the numbers line up down the menu. */
   .c-sidebar-row__count--chip {
+    min-width: var(--sidebar-chip-min-w);
     padding: var(--sidebar-chip-pad);
     color: var(--sidebar-chip-fg);
     background: var(--sidebar-chip-bg);

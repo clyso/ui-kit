@@ -29,9 +29,10 @@
     markLabel?: string;
 
     /**
-     * Puts everything in one centred column with the wordmark on top. Use it
-     * on a page without a menu, such as a first-run page or an error page.
-     * On a phone, the footer always uses this layout.
+     * Centres the footer: the wordmark on top, the row of links and the row
+     * of details under it, each still one line. Use it on a page without a
+     * menu, such as a first-run page or an error page. On a phone, the
+     * footer is always centred, with the links one under another.
      */
     centered?: boolean;
   }
@@ -70,7 +71,7 @@
   );
 
   const isStacked = computed(
-    () => props.centered || (layout?.isMobile.value ?? viewport.isMobile.value),
+    () => layout?.isMobile.value ?? viewport.isMobile.value,
   );
 
   const routerLink = computed(() => {
@@ -129,7 +130,10 @@
 <template>
   <footer
     class="c-footer"
-    :class="{ 'c-footer--stacked': isStacked }"
+    :class="{
+      'c-footer--centered': centered || isStacked,
+      'c-footer--stacked': isStacked,
+    }"
   >
     <div class="c-footer__main">
       <nav
@@ -189,7 +193,8 @@
 
 <style scoped>
   /* The wordmark stays at the end of the row; the links and the meta wrap
-     inside their column instead. Only the stacked layout breaks the row. */
+     inside their column instead. Only a phone puts the links one under
+     another. */
   .c-footer {
     display: flex;
     gap: var(--space-5);
@@ -290,20 +295,29 @@
     fill: var(--footer-mark-fg);
   }
 
-  /* ── Stacked: a phone, or a page with no menu ── */
+  /* ── Centred: a page with no menu, and a phone ── */
 
-  .c-footer--stacked {
+  .c-footer--centered {
     flex-direction: column;
     align-items: center;
     text-align: center;
   }
 
-  .c-footer--stacked .c-footer__mark {
+  .c-footer--centered .c-footer__mark {
     order: -1;
   }
 
-  .c-footer--stacked .c-footer__main {
+  .c-footer--centered .c-footer__main {
     align-items: center;
+  }
+
+  .c-footer--centered .c-footer__row {
+    justify-content: center;
+  }
+
+  /* ── Stacked: a phone, the links one under another ── */
+
+  .c-footer--stacked .c-footer__main {
     gap: var(--space-7);
   }
 

@@ -49,7 +49,8 @@
     /**
      * Content at the end of the bar: switches, buttons, the account menu.
      * `mobile` is `true` on a phone, so the app can show there only what
-     * fits.
+     * fits. A ghost button with text there has the side padding of an
+     * icon-only one, so icons and words stand evenly apart.
      */
     end?: (props: { mobile: boolean }) => unknown;
     /**
@@ -231,6 +232,9 @@
   }
 
   .c-header__end {
+    --btn-ghost-pad-md: var(--header-end-ghost-pad);
+    --btn-ghost-pad-sm: var(--header-end-ghost-pad-sm);
+
     display: flex;
     gap: var(--header-end-gap);
     align-items: center;
