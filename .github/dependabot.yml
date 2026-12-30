@@ -1,11 +1,16 @@
-# Weekly pull requests for the actions, pinned by commit in the workflows,
-# and for the packages; each runs the checks like any pull request.
+# Once a month, at most two pull requests: one for the actions, pinned by
+# commit in the workflows, and one for the packages, minor and patch
+# versions only. A major version is updated by hand, with what it touches
+# checked. A version waits a week after its release before it is offered.
+# Each pull request runs the checks like any other.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ['*']
@@ -13,8 +18,13 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
-      development:
-        dependency-type: development
+      packages:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
